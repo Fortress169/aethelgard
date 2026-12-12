@@ -1,0 +1,273 @@
+/* UI-Grundgerüst: Shell, Tabs, Sheets, Toasts, Pause */
+(function () {
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const icon = (id, cls = '') => `<svg class="ic ${cls}"><use href="#${id}"/></svg>`;
+  const fmt = n => n >= 10000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1) + 'k' : String(Math.round(n));
+
+  AG.Screens = {};
+  AG.$ = $; AG.icon = icon; AG.fmt = fmt;
+
+  const TABS = [
+    { id: 'village', label: 'Dorf', icon: 'i-village' },
+    { id: 'map', label: 'Karte', icon: 'i-map' },
+    { id: 'adventure', label: 'Abenteuer', icon: 'i-swords', center: true },
+    { id: 'heroes', label: 'Helden', icon: 'i-heroes' },
+    { id: 'bag', label: 'Tasche', icon: 'i-bag' }
+  ];
+
+  /* ---------- Werte ---------- */
+  AG.heroStats = function (id) {
+    const S = AG.Save.state, base = AG.HEROES[id].stats, h = S.heroes[id];
+    const mult = (1 + (h.level - 1) * 0.08) * (1 + (h.stars - 1) * 0.6);
+    const st = { hp: base.hp * mult, atk: base.atk * mult, def: base.def * mult, spd: base.spd };
+    for (const slot in h.gear) {
+      const it = S.bag.find(b => b.uid === h.gear[slot]);
+      if (it) for (const k in AG.ITEMS[it.id].stats) st[k] += AG.ITEMS[it.id].stats[k];
+    }
+    st.atk *= 1 + S.buildings.schmiede * 0.06;
+    st.hp *= 1 + S.buildings.alchemie * 0.08;
+    return st;
+  };
+  AG.heroPower = id => {
+    const s = AG.heroStats(id);
+    return s.hp * 0.35 + s.atk * 4 * (s.spd + 0.3) + s.def * 5;
+  };
+  AG.teamPower = () => Object.keys(AG.Save.state.heroes).filter(k => AG.Save.state.heroes[k].unlocked)
+    .reduce((a, k) => a + AG.heroPower(k), 0);
+
+  /* ---------- Shell ---------- */
+  AG.UI = {
+    tab: 'village',
+    screen: null,
+
+    showTitle() {
+      this.teardown();
+      AG.FX.clear();
+      $('#stage').innerHTML = '';
+      AG.Screens.title.render($('#stage'));
+      this.inGame = false;
+    },
+
+    enterGame(tab) {
+      this.teardown();
+      AG.FX.clear();
+      this.inGame = true;
+      $('#stage').innerHTML = `
+        <div class="shell">
+          <header class="topbar">
+            <div class="res" data-res="gold">${icon('i-coin')}<b data-val="gold"></b></div>
+            <div class="res" data-res="amber">${icon('i-amber')}<b data-val="amber"></b></div>
+            <div class="res power">${icon('i-power')}<b data-val="power"></b></div>
+            <button class="icon-btn" data-act="pause" aria-label="Pause">${icon('i-pause')}</button>
+          </header>
+          <main class="content" id="content"></main>
+          <nav class="tabbar">
+            ${TABS.map(t => `
+              <button class="tab ${t.center ? 'tab-center' : ''}" data-tab="${t.id}">
+                <span class="tab-ic">${icon(t.icon)}</span><span class="tab-lb">${t.label}</span>
+              </button>`).join('')}
+          </nav>
+        </div>`;
+      $('.topbar [data-act=pause]').onclick = () => this.pause();
+      document.querySelectorAll('.tab').forEach(b => b.onclick = () => this.go(b.dataset.tab));
+      this.refreshTop();
+      this.go(tab || this.tab, true);
+    },
+
+    teardown() {
+      if (this.screen && this.screen.destroy) this.screen.destroy();
+      this.screen = null;
+    },
+
+    go(tab, force) {
+      if (tab === this.tab && !force && this.screen) return;
+      this.teardown();
+      AG.FX.clear();
+      this.tab = tab;
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      const c = $('#content');
+      c.innerHTML = '';
+      c.className = 'content screen-' + tab;
+      const scr = AG.Screens[tab];
+      this.screen = scr;
+      scr.render(c);
+      c.classList.add('enter');
+    },
+
+    rerender() { this.go(this.tab, true); },
+
+    refreshTop() {
+      const S = AG.Save.state; if (!S) return;
+      const set = (k, v) => { const el = $(`[data-val=${k}]`); if (el) el.textContent = v; };
+      set('gold', fmt(S.gold)); set('amber', fmt(S.amber)); set('power', fmt(AG.teamPower()));
+    },
+
+    bump(res) {
+      const el = $(`[data-res=${res}]`); if (!el) return;
+      el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+    },
+
+    /* ---------- Toast ---------- */
+    toast(msg, kind = '') {
+      const t = document.createElement('div');
+      t.className = 'toast ' + kind;
+      t.innerHTML = msg;
+      $('#toast-layer').appendChild(t);
+      setTimeout(() => t.classList.add('out'), 2200);
+      setTimeout(() => t.remove(), 2700);
+    },
+
+    /* ---------- Bottom-Sheet ---------- */
+    sheet(html, opts = {}) {
+      const layer = $('#sheet-layer');
+      const wrap = document.createElement('div');
+      wrap.className = 'sheet-wrap' + (opts.center ? ' center' : '');
+      wrap.innerHTML = `<div class="sheet-backdrop"></div>
+        <div class="sheet panel ${opts.cls || ''}">
+          ${opts.noClose ? '' : `<button class="icon-btn sheet-x" aria-label="Schließen">${icon('i-close')}</button>`}
+          ${html}
+        </div>`;
+      layer.appendChild(wrap);
+      requestAnimationFrame(() => wrap.classList.add('open'));
+      const close = () => {
+        wrap.classList.remove('open');
+        setTimeout(() => wrap.remove(), 260);
+        opts.onClose && opts.onClose();
+      };
+      if (!opts.noClose) {
+        wrap.querySelector('.sheet-backdrop').onclick = close;
+        wrap.querySelector('.sheet-x').onclick = close;
+      }
+      return { el: wrap.querySelector('.sheet'), close };
+    },
+
+    closeSheets() { document.querySelectorAll('.sheet-wrap').forEach(w => w.remove()); },
+
+    confirm(title, text, okLabel, onOk) {
+      const s = this.sheet(`
+        <h2 class="sheet-title">${title}</h2>
+        <p class="muted center">${text}</p>
+        <div class="btn-row"><button class="btn ghost" data-a="no">Abbrechen</button>
+        <button class="btn danger" data-a="ok">${okLabel}</button></div>`, { center: true, cls: 'narrow' });
+      s.el.querySelector('[data-a=no]').onclick = s.close;
+      s.el.querySelector('[data-a=ok]').onclick = () => { s.close(); onOk(); };
+    },
+
+    /* ---------- Pause ---------- */
+    paused: false,
+    pause(auto) {
+      if (this.paused || !this.inGame) return;
+      this.paused = true; AG.FX.paused = true;
+      document.body.classList.add('is-paused');
+      const s = this.sheet(`
+        <div class="pause-emblem">${icon('i-pause')}</div>
+        <h2 class="sheet-title">Pausiert</h2>
+        <p class="muted center">${auto ? 'Das Spiel wurde angehalten, als du es verlassen hast.' : 'Die Laternen flackern geduldig weiter.'}</p>
+        <div class="stack">
+          <button class="btn primary" data-a="resume">Weiterspielen</button>
+          <button class="btn ghost" data-a="settings">${icon('i-gear')} Einstellungen</button>
+          <button class="btn ghost" data-a="title">Zum Hauptmenü</button>
+        </div>`, { center: true, noClose: true, cls: 'narrow pause-sheet' });
+      this._pauseSheet = s;
+      s.el.querySelector('[data-a=resume]').onclick = () => this.resume();
+      s.el.querySelector('[data-a=settings]').onclick = () => this.settings();
+      s.el.querySelector('[data-a=title]').onclick = () => { this.resume(); AG.Save.write(); this.showTitle(); };
+    },
+    resume() {
+      if (!this.paused) return;
+      this.paused = false; AG.FX.paused = false;
+      document.body.classList.remove('is-paused');
+      this._pauseSheet && this._pauseSheet.close();
+    },
+
+    /* ---------- Einstellungen & Spielstand ---------- */
+    settings() {
+      const S = AG.Save.state;
+      const tog = (k, label) => `<label class="toggle"><span>${label}</span>
+        <input type="checkbox" data-set="${k}" ${S && S.settings[k] ? 'checked' : ''} ${S ? '' : 'disabled'}><i></i></label>`;
+      const s = this.sheet(`
+        <h2 class="sheet-title">Einstellungen</h2>
+        <div class="group">${tog('music', 'Musik')}${tog('sfx', 'Soundeffekte')}</div>
+        <h3 class="sub">Spielstand</h3>
+        <div class="group">
+          <button class="btn ghost" data-a="export" ${S ? '' : 'disabled'}>Als Datei sichern</button>
+          <button class="btn ghost" data-a="copy" ${S ? '' : 'disabled'}>Code kopieren</button>
+          <button class="btn ghost" data-a="import">Spielstand laden …</button>
+          <input type="file" accept=".json,.txt,application/json" hidden data-a="file">
+        </div>
+        <button class="btn danger small" data-a="reset" ${S ? '' : 'disabled'}>Spielstand löschen</button>
+        <p class="tiny muted center">Aethelgard v${AG.VERSION} · Automatisch gespeichert</p>`, { cls: 'settings-sheet' });
+      const el = s.el;
+      el.querySelectorAll('[data-set]').forEach(i => i.onchange = () => { S.settings[i.dataset.set] = i.checked; AG.Save.write(); });
+      el.querySelector('[data-a=export]').onclick = () => {
+        const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `aethelgard-spielstand-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        this.toast('Spielstand gesichert');
+      };
+      el.querySelector('[data-a=copy]').onclick = async () => {
+        try { await navigator.clipboard.writeText(AG.Save.exportCode()); this.toast('Code in die Zwischenablage kopiert'); }
+        catch (e) { this.promptCode(AG.Save.exportCode()); }
+      };
+      const file = el.querySelector('[data-a=file]');
+      el.querySelector('[data-a=import]').onclick = () => this.importDialog(file);
+      file.onchange = () => {
+        const f = file.files[0]; if (!f) return;
+        f.text().then(t => this.doImport(t));
+      };
+      el.querySelector('[data-a=reset]').onclick = () => this.confirm('Spielstand löschen?',
+        'Dein gesamter Fortschritt geht verloren. Sichere ihn vorher, wenn du unsicher bist.', 'Löschen',
+        () => { AG.Save.reset(); this.closeSheets(); this.paused = false; AG.FX.paused = false; document.body.classList.remove('is-paused'); this.showTitle(); });
+    },
+
+    importDialog(file) {
+      const s = this.sheet(`
+        <h2 class="sheet-title">Spielstand laden</h2>
+        <p class="muted center">Füge einen Spielstand-Code ein oder wähle eine gesicherte Datei.</p>
+        <textarea class="code-box" placeholder="Code hier einfügen …"></textarea>
+        <div class="btn-row"><button class="btn ghost" data-a="file">Datei wählen</button>
+        <button class="btn primary" data-a="ok">Laden</button></div>`, { center: true, cls: 'narrow' });
+      s.el.querySelector('[data-a=file]').onclick = () => { s.close(); file.click(); };
+      s.el.querySelector('[data-a=ok]').onclick = () => { const v = s.el.querySelector('textarea').value; if (v.trim()) { s.close(); this.doImport(v); } };
+    },
+
+    promptCode(code) {
+      const s = this.sheet(`<h2 class="sheet-title">Spielstand-Code</h2>
+        <p class="muted center">Markiere und kopiere den Code.</p>
+        <textarea class="code-box" readonly>${code}</textarea>`, { center: true, cls: 'narrow' });
+      const ta = s.el.querySelector('textarea'); ta.focus(); ta.select();
+    },
+
+    doImport(text) {
+      try {
+        AG.Save.importCode(text);
+        this.closeSheets(); this.paused = false; AG.FX.paused = false; document.body.classList.remove('is-paused');
+        this.toast('Spielstand geladen', 'good');
+        this.enterGame('village');
+      } catch (e) { this.toast('Das ist kein gültiger Spielstand', 'bad'); }
+    },
+
+    /* ---------- Kleinteile ---------- */
+    stars(n, max = 3) {
+      return `<span class="stars">${Array.from({ length: max }, (_, i) => `<svg class="ic star ${i < n ? 'on' : ''}"><use href="#i-star"/></svg>`).join('')}</span>`;
+    },
+    cost(c) {
+      return [c.gold ? `<span class="cost">${icon('i-coin')}${fmt(c.gold)}</span>` : '',
+              c.amber ? `<span class="cost">${icon('i-amber')}${c.amber}</span>` : ''].join('');
+    },
+    canPay(c) { const S = AG.Save.state; return S.gold >= (c.gold || 0) && S.amber >= (c.amber || 0); },
+    pay(c) {
+      const S = AG.Save.state; S.gold -= c.gold || 0; S.amber -= c.amber || 0;
+      if (c.gold) this.bump('gold'); if (c.amber) this.bump('amber');
+    }
+  };
+
+  /* Bildschirm sperren / App verlassen → automatische Pause */
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { AG.Save.write(); if (AG.UI.inGame) AG.UI.pause(true); AG.FX.paused = true; }
+    else if (!AG.UI.paused) AG.FX.paused = false;
+  });
+  window.addEventListener('pagehide', () => AG.Save.write());
+})();
