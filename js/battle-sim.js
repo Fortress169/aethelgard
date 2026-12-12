@@ -81,22 +81,31 @@ window.AG = window.AG || {};
 
   /* Breitensuche zum nächsten freien Feld, von dem aus das Ziel in Reichweite ist */
   P.nextStep = function (u, t) {
-    const occ = new Set(this.units.filter(x => x.alive && x !== u).map(x => x.r * COLS + x.c));
-    const start = u.r * COLS + u.c, prev = new Map([[start, -1]]), q = [start];
+    const alive = this.units.filter(x => x.alive && x !== u);
+    const occ = new Set(alive.map(x => x.r * COLS + x.c));
+    const start = u.r * COLS + u.c, prev = new Map([[start, -1]]), depth = new Map([[start, 0]]), q = [start];
+    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1], [1, -1], [1, 1]];
+    let best = null, bestD = Infinity, bestScore = Infinity;
     while (q.length) {
-      const cur = q.shift(), r = (cur / COLS) | 0, c = cur % COLS;
+      const cur = q.shift(), r = (cur / COLS) | 0, c = cur % COLS, d = depth.get(cur);
+      if (d > bestD) break;
       if (cur !== start && Math.max(Math.abs(r - t.r), Math.abs(c - t.c)) <= u.range) {
-        let s = cur; while (prev.get(s) !== start) s = prev.get(s);
-        return { r: (s / COLS) | 0, c: s % COLS };
+        // Ziel-Feld wählen, auf dem man nicht direkt hinter einem Verbündeten steht (übersichtlicher)
+        const hide = alive.filter(x => x.side === u.side && x.c === c && Math.abs(x.r - r) === 1).length;
+        const score = hide * 2 + Math.abs(c - u.c) * 0.3 + Math.hypot(r - t.r, c - t.c) * 0.1;
+        if (score < bestScore) { best = cur; bestScore = score; bestD = d; }
+        continue;
       }
-      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      for (const [dr, dc] of dirs) {
         const nr = r + dr, nc = c + dc, k = nr * COLS + nc;
-        if ((dr || dc) && nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !occ.has(k) && !prev.has(k)) {
-          prev.set(k, cur); q.push(k);
+        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !occ.has(k) && !prev.has(k)) {
+          prev.set(k, cur); depth.set(k, d + 1); q.push(k);
         }
       }
     }
-    return null;
+    if (best === null) return null;
+    let s = best; while (prev.get(s) !== start) s = prev.get(s);
+    return { r: (s / COLS) | 0, c: s % COLS };
   };
 
   P.damage = function (src, tgt, base, o = {}) {
@@ -249,6 +258,7 @@ window.AG = window.AG || {};
       if (u.moving) {
         const s = Math.min(dist, 2.6 * dt);
         u.px += dx / dist * s; u.py += dy / dist * s;
+        u.movedAt = this.time;
         if (Math.abs(dx) > 0.05) u.face = Math.sign(dx);
         continue;
       }

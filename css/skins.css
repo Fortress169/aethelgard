@@ -216,3 +216,7 @@ html, body { height: 100%; }
 .rs-boss { bottom: 2%; }
 .rs-unit figcaption { font-size: 10.5px; padding: 2px 8px 3px; }
 @container (max-width: 360px) { .rs-left, .rs-right { width: 33%; } .rs-boss { width: 46%; } }
+
+/* v0.5.4 Kampf: hellerer Boden, keine schwarze Fläche unten */
+.bt-vignette { background: linear-gradient(180deg, rgba(10,8,18,.75) 0%, rgba(10,8,18,0) 12%, rgba(10,8,18,0) 80%, rgba(10,8,18,.45) 92%, rgba(10,8,18,.7) 100%),
+  radial-gradient(130% 75% at 50% 50%, transparent 65%, rgba(8,6,14,.4) 100%); }
