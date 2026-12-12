@@ -1,0 +1,80 @@
+/* ===== Vergleich: A = ganz ruhig, B = Mittelweg (gemeinsame Basis) ===== */
+#app:is(.skin-a, .skin-b) .panel {
+  border: 1px solid rgba(226,181,92,.38); border-image: none; border-radius: 14px; padding: 14px;
+  background: linear-gradient(180deg, rgba(30,23,40,.86), rgba(18,14,26,.92));
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  box-shadow: inset 0 1px 0 rgba(255,226,160,.08), 0 8px 24px rgba(0,0,0,.45); filter: none;
+}
+#app:is(.skin-a, .skin-b) .topbar::before { border-image: none; filter: none;
+  background: linear-gradient(180deg, rgba(10,8,16,.85), rgba(10,8,16,.45) 70%, transparent); }
+#app:is(.skin-a, .skin-b) .content { margin-top: -6px; }
+#app:is(.skin-a, .skin-b) .tabbar::before { border-image: none; filter: none;
+  background: linear-gradient(180deg, rgba(22,17,30,.96), rgba(12,9,18,1)); border-top: 1px solid rgba(226,181,92,.3); }
+#app:is(.skin-a, .skin-b) .tab-ic { background: none; filter: none; height: 40px; }
+#app:is(.skin-a, .skin-b) .tab-ic .ic.pic { width: 30px; height: 30px; filter: grayscale(.6) brightness(.75); opacity: .85; }
+#app:is(.skin-a, .skin-b) .tab { color: #8f8296; }
+#app:is(.skin-a, .skin-b) .tab.active { color: var(--gold-hi); }
+#app:is(.skin-a, .skin-b) .tab.active .tab-ic { transform: translateY(-2px); }
+#app:is(.skin-a, .skin-b) .tab.active .tab-ic .ic.pic { filter: drop-shadow(0 0 8px rgba(255,200,110,.75)); opacity: 1; }
+
+#app:is(.skin-a, .skin-b) .page-title { background: none; filter: none; min-width: 0; padding: 0; font-size: 24px;
+  color: var(--gold-hi); text-shadow: 0 2px 0 #2b1806, 0 0 14px rgba(255,190,90,.35); }
+#app:is(.skin-a, .skin-b) .sheet-title { background: none; padding: 0; color: var(--gold-hi); font-size: 22px; text-shadow: 0 0 14px rgba(255,190,90,.35); }
+#app:is(.skin-a, .skin-b) .page .page-head { min-height: 34px; }
+
+#app:is(.skin-a, .skin-b) .btn.ghost, #app:is(.skin-a, .skin-b) .btn.danger {
+  border: 1px solid rgba(226,181,92,.5); border-image: none; border-radius: 12px; padding: 10px 16px; filter: none;
+  background: rgba(20,16,30,.65); color: var(--gold-hi); text-shadow: none; }
+#app:is(.skin-a, .skin-b) .btn.danger { border-color: rgba(226,103,90,.6); color: #ffb8a8; }
+#app:is(.skin-a, .skin-b) .back-btn { border: 1px solid rgba(226,181,92,.45); border-image: none; border-radius: 18px; height: 36px; padding: 0 14px 0 8px;
+  background: rgba(16,12,24,.7); filter: none; }
+#app:is(.skin-a, .skin-b) .bonus-line > div, #app:is(.skin-a, .skin-b) .hv-stats > div, #app:is(.skin-a, .skin-b) .toggle, #app:is(.skin-a, .skin-b) .maxed {
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06); box-shadow: none; }
+#app:is(.skin-a, .skin-b) .gear-slot { background: rgba(255,255,255,.03); border: 1px dashed rgba(226,181,92,.35); border-radius: 12px; filter: none; }
+#app:is(.skin-a, .skin-b) .gear-slot.filled { background: rgba(226,181,92,.08); border-style: solid; }
+#app:is(.skin-a, .skin-b) .gear-slot.filled .gs-lb { color: var(--cream); }
+#app:is(.skin-a, .skin-b) .lf { background: rgba(255,255,255,.03); border: 1px solid rgba(226,181,92,.15); border-radius: 12px; filter: none; color: var(--muted); }
+#app:is(.skin-a, .skin-b) .lf.on { background: rgba(226,181,92,.12); border-color: var(--gold); color: var(--gold-hi); text-shadow: none; }
+#app:is(.skin-a, .skin-b) .hs-tag, #app:is(.skin-a, .skin-b) .pin-name { border: 1px solid rgba(226,181,92,.45); border-image: none; border-radius: 10px;
+  background: rgba(16,12,24,.8); padding: 3px 10px 4px; filter: none; box-shadow: 0 3px 10px rgba(0,0,0,.5); }
+#app:is(.skin-a, .skin-b) .toast { border: 1px solid rgba(226,181,92,.6); border-image: none; border-radius: 14px; padding: 10px 16px;
+  background: rgba(24,18,34,.96); color: var(--cream); filter: none; box-shadow: 0 8px 22px rgba(0,0,0,.6); }
+#app:is(.skin-a, .skin-b) .toast b { color: var(--gold-hi); }
+#app:is(.skin-a, .skin-b) .picker { background: rgba(18,14,26,.98); box-shadow: none; }
+
+/* Heldenkarten: schlanker Rand statt Zierrahmen */
+#app:is(.skin-a, .skin-b) .hcard .frame { display: none; }
+#app:is(.skin-a, .skin-b) .hcard { border-radius: 14px; overflow: hidden; filter: none; background: #1b1628;
+  border: 1.5px solid rgba(226,181,92,.6); box-shadow: 0 6px 16px rgba(0,0,0,.5), 0 0 18px -8px var(--c); }
+#app:is(.skin-a, .skin-b) .hcard-art, #app:is(.skin-a, .skin-b) .hcard::before { inset: 0; width: 100%; height: 100%; border-radius: 0; }
+#app:is(.skin-a, .skin-b) .hcard-info { left: 0; right: 0; bottom: 0; padding: 26px 10px 9px; border-radius: 0; }
+#app:is(.skin-a, .skin-b) .hcard .hcard-lv { top: 8px; right: 8px; }
+#app:is(.skin-a, .skin-b) .hcard > .stars { left: 8px; top: 10px; }
+
+/* ===== A: ganz ruhig ===== */
+#app.skin-a .res { background: rgba(10,8,16,.55); border: 1px solid rgba(226,181,92,.25); border-radius: 16px; height: 32px; min-width: 76px; padding: 0 12px 0 32px; }
+#app.skin-a .res .ic { left: 2px; width: 28px; height: 28px; }
+#app.skin-a .icon-btn { background: rgba(16,12,24,.75); border: 1px solid rgba(226,181,92,.45); filter: none; }
+#app.skin-a .icon-btn .ic.pic { width: 58%; height: 58%; }
+#app.skin-a .btn.primary { border: 0; border-image: none; border-radius: 12px; padding: 10px 18px; filter: none;
+  background: linear-gradient(180deg, #ffe3a0, #e5ae52 55%, #c4882e); color: #2b1806; text-shadow: none;
+  box-shadow: 0 0 0 1px #6a4416, 0 4px 14px rgba(255,170,60,.25), inset 0 1px 0 rgba(255,255,255,.55); }
+#app.skin-a .slot:is(.r-common, .r-rare, .r-epic, .r-legendary)::after { border-image: none; border: 1.5px solid var(--r); border-radius: 10px; }
+#app.skin-a .slot { border-radius: 10px; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--r, #000) 20%, #241c30), #15111c 85%); }
+
+/* ===== B: Mittelweg ===== */
+#app.skin-b .panel { background: linear-gradient(180deg, rgba(42,28,20,.88), rgba(24,16,12,.93)); border-color: rgba(226,181,92,.5);
+  box-shadow: inset 0 0 0 3px rgba(20,12,6,.6), inset 0 0 0 4px rgba(226,181,92,.18), 0 8px 24px rgba(0,0,0,.45); }
+#app.skin-b .res { height: 32px; }
+#app.skin-b .slot:is(.r-common, .r-rare, .r-epic, .r-legendary)::after { opacity: .95; }
+#app.skin-b .tab.active .tab-ic { background: url(../assets/ui/tab_on.webp) center / contain no-repeat; width: 46px; height: 44px; }
+#app.skin-b .tab.active .tab-ic .ic.pic { width: 30px; height: 30px; filter: drop-shadow(0 1px 1px rgba(80,40,0,.6)); }
+
+/* Gewählt: B, mit Holz-Menüleiste unten */
+#app.skin-b .tabbar::before { background: none; border-top: 0;
+  border-image: url(../assets/ui/panel.webp) 130 fill / 22px / 0 stretch; filter: drop-shadow(0 -4px 8px rgba(0,0,0,.5)); }
+#app.skin-b .tab { color: #d9c29a; text-shadow: 0 1px 2px #000; }
+#app.skin-b .tab.active { color: #ffe9a8; }
+#app.skin-b .tab-ic .ic.pic { filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)) saturate(.8) brightness(.9); opacity: 1; }
+.region-info b { white-space: normal; overflow: visible; font-size: 13px; line-height: 1.15; align-self: center; }
+@container (max-width: 360px) { .region-info b { font-size: 12px; } }

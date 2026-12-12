@@ -1,5 +1,5 @@
 /* Offline-Cache. Bei jeder Veröffentlichung CACHE-Version erhöhen. */
-const CACHE = 'aethelgard-v0.5.0';
+const CACHE = 'aethelgard-v0.5.1';
 const ASSETS = [
   'assets/ui/banner.webp',
   'assets/ui/btn_gold.webp',
@@ -115,6 +115,7 @@ const ASSETS = [
 ];
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/main.css',
+  'css/skins.css',
   'js/data.js', 'js/save.js', 'js/sprites.js', 'js/fx.js', 'js/ui.js', 'js/main.js',
   'js/screens/title.js', 'js/screens/village.js', 'js/screens/map.js',
   'js/screens/building.js', 'js/screens/region.js', 'js/screens/heroes.js', 'js/screens/loot.js',
