@@ -5,9 +5,23 @@
 
   function loop(t) {
     if (!running) return;
-    const dt = Math.min(50, t - (last || t)); last = t;
-    layers.forEach(l => l.step(dt, t));
+    if (t - last >= 30 || !last) {
+      const dt = Math.min(60, t - (last || t)); last = t;
+      layers.forEach(l => l.step(dt, t));
+    }
     requestAnimationFrame(loop);
+  }
+
+  /* Ein weiches Lichtpünktchen je Farbe, einmal gemalt */
+  const dots = {};
+  function dot(c) {
+    if (!dots[c]) {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 32;
+      const g = cv.getContext('2d'), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+      gr.addColorStop(0, `rgba(${c},.9)`); gr.addColorStop(0.25, `rgba(${c},.35)`); gr.addColorStop(1, `rgba(${c},0)`);
+      g.fillStyle = gr; g.fillRect(0, 0, 32, 32); dots[c] = cv;
+    }
+    return dots[c];
   }
 
   AG.FX = {
@@ -24,7 +38,7 @@
       const ctx = cv.getContext('2d');
       let W = 0, H = 0, dpr = 1;
       const fit = () => {
-        dpr = Math.min(2, window.devicePixelRatio || 1);
+        dpr = Math.min(1.5, window.devicePixelRatio || 1);
         W = cv.clientWidth; H = cv.clientHeight;
         cv.width = W * dpr; cv.height = H * dpr;
       };
@@ -42,6 +56,7 @@
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, W, H);
           ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 1;
           for (const p of ps) {
             p.y -= o.rise * p.sp * dt / 1000;
             p.x += (Math.sin(t / 1300 * p.sp + p.ph) * 0.02 + p.dx) * dt / 1000;
@@ -49,12 +64,8 @@
             if (p.x < -0.05) p.x = 1.05; if (p.x > 1.05) p.x = -0.05;
             const a = 0.35 + 0.65 * Math.max(0, Math.sin(t / 700 * p.sp + p.ph));
             const x = p.x * W, y = p.y * H, R = p.r * 5;
-            const g = ctx.createRadialGradient(x, y, 0, x, y, R);
-            g.addColorStop(0, `rgba(${p.c},${0.9 * a})`);
-            g.addColorStop(0.25, `rgba(${p.c},${0.35 * a})`);
-            g.addColorStop(1, `rgba(${p.c},0)`);
-            ctx.fillStyle = g;
-            ctx.beginPath(); ctx.arc(x, y, R, 0, 6.283); ctx.fill();
+            ctx.globalAlpha = a;
+            ctx.drawImage(dot(p.c), x - R, y - R, R * 2, R * 2);
           }
         },
         destroy() { ro.disconnect(); cv.remove(); }

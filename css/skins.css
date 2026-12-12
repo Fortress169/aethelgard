@@ -1,8 +1,7 @@
 /* ===== Vergleich: A = ganz ruhig, B = Mittelweg (gemeinsame Basis) ===== */
 #app:is(.skin-a, .skin-b) .panel {
   border: 1px solid rgba(226,181,92,.38); border-image: none; border-radius: 14px; padding: 14px;
-  background: linear-gradient(180deg, rgba(30,23,40,.86), rgba(18,14,26,.92));
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  background: linear-gradient(180deg, rgba(30,23,40,.93), rgba(18,14,26,.96));
   box-shadow: inset 0 1px 0 rgba(255,226,160,.08), 0 8px 24px rgba(0,0,0,.45); filter: none;
 }
 #app:is(.skin-a, .skin-b) .topbar::before { border-image: none; filter: none;
@@ -292,7 +291,10 @@ html.pwa #app { position: absolute; top: 0; bottom: auto; height: max(100lvh, va
   background: radial-gradient(circle at 50% 35%, #5a2a2a, #1e1016 70%); box-shadow: 0 0 22px rgba(226,103,90,.45), 0 4px 10px rgba(0,0,0,.6); }
 .exp-node.t-boss .ic { width: 54px; height: 54px; }
 .exp-node:not(.open):not(.done):not(.lost):not(.here) { filter: saturate(.55) brightness(.72); }
-.exp-node.open { border-color: var(--gold-hi); animation: nodepulse 1.6s ease-in-out infinite; z-index: 2; }
+.exp-node.open { border-color: var(--gold-hi); z-index: 2; box-shadow: 0 0 16px rgba(255,200,110,.55), 0 4px 10px rgba(0,0,0,.6); }
+.exp-node.open::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid rgba(255,222,150,.9);
+  animation: nodering 1.6s ease-out infinite; pointer-events: none; }
+@keyframes nodering { from { transform: scale(1); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
 .exp-node.open:active { transform: scale(.94); }
 @keyframes nodepulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,214,130,.55), 0 4px 10px rgba(0,0,0,.6); }
   50% { box-shadow: 0 0 0 9px rgba(255,214,130,0), 0 0 18px rgba(255,200,110,.6), 0 4px 10px rgba(0,0,0,.6); } }
@@ -340,3 +342,23 @@ button.bless:active { transform: scale(.98); }
 .bt-dots.bt-hearts { gap: 2px; }
 .bt-dots.bt-hearts .ic { width: 20px; height: 20px; }
 .exp-scene .vh-title .kicker { white-space: nowrap; }
+
+/* v0.6.1 Leistung: nur noch transform/opacity animieren */
+.sheet-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(8,6,14,.72); }
+.slot.r-legendary { animation: none; filter: drop-shadow(0 0 6px rgba(255,179,64,.55)); }
+.pin-medal { animation: none; }
+.pin:not(.locked):not(.home)::before { content: ''; position: absolute; left: 50%; top: -8px; width: 66px; height: 66px; margin-left: -33px;
+  border-radius: 50%; pointer-events: none; z-index: -1;
+  background: radial-gradient(circle, rgba(255,200,110,.55), rgba(255,200,110,0) 70%); animation: pinhalo 2.6s ease-in-out infinite; }
+@keyframes pinhalo { 50% { opacity: .35; transform: scale(1.2); } }
+.tab-center.active .tab-ic { animation: none; }
+/* gemalte Expeditionskarte: läuft mit dem Weg mit, Rand dunkel */
+.exp-track.painted { background-repeat: no-repeat; background-position: center bottom; }
+.exp-track.painted::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(10,8,18,.55), rgba(10,8,18,0) 18%, rgba(10,8,18,0) 82%, rgba(10,8,18,.55)), rgba(14,10,24,.12); }
+.exp-track.painted .exp-node, .exp-track.painted .exp-sec, .exp-track.painted .exp-paths { z-index: 1; }
+.exp-track.painted .exp-node.open { z-index: 2; }
+.exp-bg img:not(.fallback) { filter: brightness(.35) saturate(.8); }
+.exp-track.painted .exp-paths path { stroke: rgba(255,246,225,.55); }
+.exp-track.painted .exp-paths path.walked, .exp-track.painted .exp-paths path.open { stroke: #fff1c9; filter: none; }
+.exp-track.painted .exp-sec span { color: #fff1d0; background: linear-gradient(90deg, rgba(10,8,18,.75), rgba(10,8,18,0)); }

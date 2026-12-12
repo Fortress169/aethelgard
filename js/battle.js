@@ -23,6 +23,17 @@
     }
     return c;
   }
+  const tintCache = new Map();
+  function tint(im, col) {
+    const key = im.src + col; let c = tintCache.get(key);
+    if (!c && im.complete && im.naturalWidth) {
+      c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+      const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+      x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height);
+      tintCache.set(key, c);
+    }
+    return c;
+  }
   const FALLBACK = { run: 'idle', skill: 'attack', hit: 'idle', ko: 'hit', attack: 'idle' };
   function poseOf(kind, pose) {
     const m = AG.SPRITES.units[kind];
@@ -123,7 +134,7 @@
       AG.FX.motes(root, { count: 22, colors: ['200,255,170', '255,220,140', '170,230,255'] });
       this.fit = () => {
         const r = root.getBoundingClientRect();
-        this.dpr = Math.min(2.5, window.devicePixelRatio || 1);
+        this.dpr = Math.min(2, window.devicePixelRatio || 1);
         this.W = r.width; this.H = r.height;
         this.cv.width = Math.round(this.W * this.dpr); this.cv.height = Math.round(this.H * this.dpr);
         this.k = Math.max(this.W / IMG_W, this.H / IMG_H);
@@ -222,8 +233,12 @@
         for (let r = ROWS - 1; r >= HERO_ROW && h.bench; r--) for (let c = 0; c < COLS && h.bench; c++)
           if (!used.has(r * COLS + c)) { h.r = r; h.c = c; h.px = c; h.py = r; h.bench = false; used.add(r * COLS + c); onBoard++; }
       });
-      this.foes = fight.foes.map(([k, r, c]) => AG.Sim.makeUnit({ kind: k, side: 'foe', r, c,
-        stats: AG.Sim.foeStats(k, fight.scale || 1) }));
+      this.foes = fight.foes.map(([k, r, c, el]) => {
+        const st = AG.Sim.foeStats(k, fight.scale || 1);
+        if (!el) return AG.Sim.makeUnit({ kind: k, side: 'foe', r, c, stats: st });
+        st.hp *= 1.9; st.atk *= 1.35; st.def *= 1.25;
+        return AG.Sim.makeUnit({ kind: k, side: 'foe', r, c, stats: st, elite: true, size: (AG.COMBAT[k].size || 1) * 1.22 });
+      });
       preload([...ids, ...this.foes.map(f => f.kind)]);
       this.setHeader();
       this.saveFormation();
@@ -408,7 +423,7 @@
         if (f.boss) E.finishRegion();
         this.fx.push({ name: 'levelup', r: 4, c: 1.5, h: 0.4, s: 3.2, dur: 1.4, t: 0 });
       } else {
-        E.loseHeart();
+        E.loseHeart(); this.setHeader();
         if (!f.boss) E.complete(this.node.id, true);   // Boss bleibt stehen: mit Herzen übrig darf man es nochmal versuchen
       }
       run.phase = 'result'; run.res = res;
@@ -595,8 +610,9 @@
       const hero = u.side === 'hero', rw = it.tw * 0.34 * Math.max(1, u.size * 0.85);
       c.save();
       c.beginPath(); c.ellipse(it.x, it.y, rw, rw * 0.34, 0, 0, 6.283);
-      c.fillStyle = hero ? 'rgba(120,230,210,.14)' : 'rgba(240,90,80,.14)'; c.fill();
-      c.lineWidth = 2; c.strokeStyle = hero ? 'rgba(130,235,215,.85)' : 'rgba(240,100,85,.85)'; c.stroke();
+      c.fillStyle = hero ? 'rgba(120,230,210,.14)' : u.elite ? 'rgba(255,170,60,.2)' : 'rgba(240,90,80,.14)'; c.fill();
+      c.lineWidth = u.elite ? 3 : 2; c.strokeStyle = hero ? 'rgba(130,235,215,.85)' : u.elite ? 'rgba(255,196,90,.95)' : 'rgba(240,100,85,.85)'; c.stroke();
+      if (u.elite) { c.beginPath(); c.ellipse(it.x, it.y, rw * 1.18, rw * 0.4, 0, 0, 6.283); c.lineWidth = 1.5; c.strokeStyle = 'rgba(255,150,60,.6)'; c.stroke(); }
       c.restore();
     },
 
@@ -648,6 +664,15 @@
       c.save();
       c.globalAlpha = alpha;
       c.translate(x, y); c.rotate(rot); c.scale(sx * flip, sy);
+      if (u.elite && u.alive) {
+        const au = tint(P.im, '#ff9a3c');
+        if (au) {
+          const k = 1.1; c.globalCompositeOperation = 'lighter';
+          c.globalAlpha = alpha * (0.6 + 0.2 * Math.sin(t * 3 + ph));
+          c.drawImage(au, -ax * k, -ay * k, w * k, h * k);
+          c.globalCompositeOperation = 'source-over'; c.globalAlpha = alpha;
+        }
+      }
       c.drawImage(P.im, -ax, -ay, w, h);
       if (u.flash > 0) {
         const wh = white(P.im);
@@ -679,7 +704,8 @@
       const w = clamp(it.tw * 0.62 * Math.max(1, u.size * 0.75), 38, 84), h = 6;
       const x = it.x - w / 2, y = (it.top || it.y - 60) - 6;
       c.save();
-      c.fillStyle = 'rgba(10,8,16,.85)';
+      c.fillStyle = u.elite ? '#e9b04e' : 'rgba(10,8,16,.85)';
+      if (u.elite) { roundRect(c, x - 3, y - 3, w + 6, h + 6, 4); c.fill(); c.fillStyle = 'rgba(10,8,16,.9)'; }
       roundRect(c, x - 1.5, y - 1.5, w + 3, h + (u.maxMana ? 6 : 3), 3); c.fill();
       const f = clamp(u.hp / u.maxHp, 0, 1);
       c.fillStyle = u.side === 'hero' ? '#8fd16a' : '#e2675a';
@@ -695,6 +721,7 @@
         const full = u.mana >= u.maxMana;
         c.fillStyle = full ? '#d2f4ff' : '#6ab8ff'; c.fillRect(x, y + h + 1, w * clamp(u.mana / u.maxMana, 0, 1), 3);
       }
+      if (u.elite) { const sk = img('assets/ui/ic_elite.webp'); if (sk.complete) c.drawImage(sk, x - 21, y - 8, 22, 22); }
       if (u.side === 'hero' && u.stars > 1 && this.phase === 'prep') {
         c.font = '700 10px Cinzel, serif'; c.textAlign = 'center'; c.fillStyle = '#ffe2a0';
         c.strokeStyle = 'rgba(10,8,16,.9)'; c.lineWidth = 2.5;

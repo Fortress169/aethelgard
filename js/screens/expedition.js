@@ -1,7 +1,7 @@
 /* Expedition: gemalte Pfadkarte von unten (Waldrand) nach oben (Boss) */
 AG.Screens.expedition = {
   GAP: 92,
-  BG: {},   // gemalte Expeditionskarten je Gebiet, z. B. fluesterwald: 'assets/backgrounds/expedition_fluesterwald.webp'
+  BG: { fluesterwald: 'assets/backgrounds/expedition_fluesterwald.webp' },   // gemalte Expeditionskarten je Gebiet, z. B. fluesterwald: 'assets/backgrounds/expedition_fluesterwald.webp'
 
   render(root) {
     const E = AG.Expedition, r = E.run();
@@ -34,9 +34,11 @@ AG.Screens.expedition = {
 
   drawTrack(reach) {
     const E = AG.Expedition, r = E.run(), track = this.root.querySelector('.exp-track'), sc = this.root.querySelector('.exp-scroll');
-    const floors = r.floors, G = this.GAP, padB = 70, padT = 80;
+    const floors = r.floors, G = this.GAP, padB = 70, padT = 110;
     const H = padT + padB + (floors.length - 1) * G;
     track.style.height = H + 'px';
+    const bg = this.BG[r.region];
+    if (bg) { track.style.backgroundImage = `url(${bg})`; track.style.backgroundSize = `auto ${H + 140}px`; track.classList.add('painted'); }
     const W = sc.clientWidth || 360;
     const pos = n => ({ x: n.x * W, y: H - padB - n.f * G });
     const done = new Set(r.done), lost = new Set(r.lost);

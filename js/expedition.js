@@ -45,8 +45,8 @@
 
   function fightFor(regionId, sec, step, kind) {
     const P = poolFor(regionId), r = AG.REGIONS.find(x => x.id === regionId), danger = r.danger || 1;
-    const scale = danger + sec * 0.14 + step * 0.03 + (kind === 'elite' ? 0.08 : kind === 'boss' ? -0.2 : 0);
-    let n = Math.min(6, 3 + (sec >= 1 ? 1 : 0) + (step >= 2 ? 1 : 0) + (kind === 'elite' ? 1 : 0));
+    const scale = danger + sec * 0.14 + step * 0.03 + (kind === 'elite' ? 0.2 : kind === 'boss' ? -0.2 : 0);
+    let n = Math.min(6, 3 + (sec >= 1 ? 1 : 0) + (step >= 2 ? 1 : 0) - (kind === 'elite' && sec >= 1 ? 1 : 0));
     const foes = [], used = new Set();
     const put = (k, rows) => {
       for (const row of rows) {
@@ -63,6 +63,8 @@
       const k = pick(P.foes), ranged = (AG.COMBAT[k].range || 1) > 1;
       put(k, ranged ? [0, 1, 2] : [2, 1, 0]);
     }
+    // Elite: ein bzw. zwei Champions – größer, stärker, mit Aura
+    if (kind === 'elite') shuffle(foes.map((f, i) => i)).slice(0, sec === 0 ? 1 : 2).forEach(i => { foes[i][3] = 1; });
     const NAMES = {
       fight: ['Kobold-Späher', 'Das Glutnest', 'Funkenflug', 'Hinterhalt im Farn', 'Aschewolke', 'Unruhige Lichtung', 'Pilzkreis'],
       elite: ['Die Glutwache', 'Der Ascheschwarm', 'Funkenrudel']

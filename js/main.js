@@ -4,6 +4,12 @@
   if (AG.Save.load()) AG.UI.enterGame();
   else AG.UI.showTitle();
 
+  // Heldengesichter & Symbole vorab dekodieren – sonst erscheinen sie in Fenstern (z. B. Sieg) verzögert
+  AG._keep = [];
+  const warm = src => { const i = new Image(); i.src = src; AG._keep.push(i); if (i.decode) i.decode().catch(() => {}); };
+  Object.keys(AG.HEROES).forEach(h => warm(`assets/heroes/${h}_face.webp`));
+  ['ic_heart', 'ic_star', 'ic_gold', 'ic_amber', 'ic_elite', 'ic_boss', 'ic_rest', 'ic_event', 'ic_shop', 'ic_power'].forEach(n => warm(`assets/ui/${n}.webp`));
+
   // Offline-Fähigkeit (nur über http/https, nicht bei file://)
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
