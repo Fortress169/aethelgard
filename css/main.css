@@ -928,4 +928,21 @@ body.is-paused .shell { filter: saturate(.6) brightness(.8); transition: filter 
   .region-info b { font-size: 12.5px; }
   .res { min-width: 74px; font-size: 13px; padding-right: 12px; }
 }
-@container (max-height: 600px) { .hcard .stars { display: none; } }
+
+.hcard-art, .hcard::before { inset: 8% 12% 8%; width: 76%; height: 84%; }
+.hcard-info { left: 12%; right: 12%; bottom: 8%; padding: 22px 8px 8px; text-align: center; justify-items: center; }
+.hcard .hcard-lv { top: 13%; right: 15%; }
+.hcard .stars { position: absolute; left: 0; right: 0; top: -2px; transform: translateY(-100%); justify-content: center; }
+.hcard-info { overflow: visible; }
+.hcard .stars .star { width: 14px; height: 14px; }
+@container (max-width: 360px) { .tchip { font-size: 9.5px; gap: 4px; } .tchip b { min-width: 26px; } }
+.hcard-info { position: absolute; }
+.hcard .stars { position: absolute; }
+.hcard > .stars { position: absolute; left: 14%; top: 13%; z-index: 5; transform: none; gap: 0; }
+.hcard > .stars .star:not(.on) { display: none; }
+.hcard > .stars .star { width: 20px; height: 20px; }
+.hcard-info { bottom: 11%; padding-bottom: 4px; }
+.hcard-art, .hcard::before { bottom: 9%; height: 83%; }
+.hcard > .stars { right: auto; justify-content: flex-start; }
+.hcard-info { bottom: 12.5%; }
+.hcard > .stars { left: 15%; top: 14.5%; }

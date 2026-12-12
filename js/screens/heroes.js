@@ -24,10 +24,10 @@ AG.Screens.heroes = {
       <button class="hcard" data-h="${id}" style="--c:${h.color}">
         <img class="hcard-art" src="assets/heroes/${id}_portrait.webp" alt="">
         <span class="hcard-lv">${st.level}</span>
+        ${AG.UI.stars(st.stars)}
         <span class="hcard-info">
           <span class="hcard-name">${h.name}</span>
           <span class="hcard-title">${h.title}</span>
-          ${AG.UI.stars(st.stars)}
         </span>
         <span class="frame"></span>
       </button>`;
