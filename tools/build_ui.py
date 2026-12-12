@@ -18,6 +18,8 @@ SHEETS = {
     'ui_karten':  ('green',   ['card_common', 'card_rare', 'card_epic', 'card_legendary'], 520),
     'ui_symbole': ('magenta', ['ic_village', 'ic_map', 'ic_heroes', 'ic_loot', 'ic_gold', 'ic_amber', 'ic_power', 'ic_gear',
                                'ic_star', 'ic_lock', 'ic_elite', 'ic_rest', 'ic_event', 'ic_boss', 'ic_shop', 'ic_heart'], 256),
+    'ui_items':   ('magenta', ['it_sword', 'it_shield', 'it_staff', 'it_ring', 'it_potion', 'it_amulet', 'it_herb', 'it_bow',
+                               'it_dagger', 'it_axe', 'it_helmet', 'it_armor', 'it_boots', 'it_book', 'it_mushroom', 'it_crystal'], 256),
 }
 TIGHT = {'ic_amber'}   # Leuchtschein im Bogen ist mit Magenta vermischt → abschneiden
 HOLLOW = {'card_common', 'card_rare', 'card_epic', 'card_legendary'}   # Innenfläche durchsichtig machen

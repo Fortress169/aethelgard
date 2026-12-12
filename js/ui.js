@@ -5,7 +5,11 @@
   const PAINTED = { 'i-coin': 'ic_gold', 'i-amber': 'ic_amber', 'i-power': 'ic_power', 'i-gear': 'ic_gear', 'i-star': 'ic_star',
     'i-lock': 'ic_lock', 'i-village': 'ic_village', 'i-map': 'ic_map', 'i-heroes': 'ic_heroes', 'i-bag': 'ic_loot',
     'i-swords': 'ic_power', 'i-skull': 'ic_elite', 'i-boss': 'ic_boss', 'i-rest': 'ic_rest', 'i-event': 'ic_event',
-    'i-shop': 'ic_shop', 'i-heart': 'ic_heart' };
+    'i-shop': 'ic_shop', 'i-heart': 'ic_heart',
+    'it-sword': 'it_sword', 'it-shield': 'it_shield', 'it-staff': 'it_staff', 'it-ring': 'it_ring',
+    'it-potion': 'it_potion', 'it-amulet': 'it_amulet', 'it-herb': 'it_herb', 'it-bow': 'it_bow', 'it-dagger': 'it_dagger',
+    'it-axe': 'it_axe', 'it-helmet': 'it_helmet', 'it-armor': 'it_armor', 'it-boots': 'it_boots', 'it-book': 'it_book',
+    'it-mushroom': 'it_mushroom', 'it-crystal': 'it_crystal' };
   const icon = (id, cls = '') => PAINTED[id]
     ? `<img class="ic pic ${cls}" src="assets/ui/${PAINTED[id]}.webp" alt="" draggable="false">`
     : `<svg class="ic ${cls}"><use href="#${id}"/></svg>`;

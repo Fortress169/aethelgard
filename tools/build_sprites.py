@@ -32,6 +32,8 @@ UNITS = {
     'pippa': (300, [('pippa_a', ['idle', 'run', 'attack']), ('pippa_b', ['skill', 'hit', 'ko'])]),
     'kael':  (300, [('kael_a', ['idle', 'run', 'attack']), ('kael_b', ['skill', 'hit', 'ko'])]),
     'funkenkobold': (300, [('funkenkobold_a', ['idle', 'run', 'attack']), ('funkenkobold_b', ['hit', 'ko'])]),
+    'feuerkobold': (300, [('feuerkobold_a', ['idle', 'run', 'attack']), ('feuerkobold_b', ['hit', 'ko'])]),
+    'aschegeist': (300, [('aschegeist_a', ['idle', 'run', 'attack']), ('aschegeist_b', ['hit', 'ko'])]),
     'bernsteinwaechter': (380, [('bernsteinwaechter_a', ['idle', 'run', 'attack']),
                                 ('bernsteinwaechter_b', ['skill', 'hit', 'ko'])]),
 }
@@ -161,6 +163,7 @@ def main():
                 rows.append((start, y))
             start = None
     for name, (r0, r1) in zip(names, rows):
+        if name in UNITS: continue   # gibt es schon als eigenen, hochaufgelösten Bogen
         band = alpha[r0:r1]
         cuts = column_splits(band, 4, skip)
         poses = extract_poses(rgb[r0:r1], band, cuts)
