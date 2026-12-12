@@ -41,8 +41,8 @@ AG.Screens.map = {
       <p class="flavor">${r.desc}</p>
       <div class="section-title small"><span>Bewohner</span></div>
       <div class="foe-row">
-        ${r.enemies.map(e => `<div class="foe"><img src="assets/enemies/${e}_idle.webp" alt="" loading="lazy"><span>${AG.ENEMIES[e].name}</span></div>`).join('')}
-        ${r.boss ? `<div class="foe boss"><img src="assets/enemies/${r.boss}_idle.webp" alt="" loading="lazy"><span>${AG.ENEMIES[r.boss].name}</span></div>` : ''}
+        ${r.enemies.map(e => `<div class="foe"><img src="assets/units/${e}_idle.webp" alt="" loading="lazy"><span>${AG.ENEMIES[e].name}</span></div>`).join('')}
+        ${r.boss ? `<div class="foe boss"><img src="assets/units/${r.boss}_idle.webp" alt="" loading="lazy"><span>${AG.ENEMIES[r.boss].name}</span></div>` : ''}
       </div>
       ${locked
         ? `<div class="maxed">Besiege zuerst das vorherige Gebiet</div>`

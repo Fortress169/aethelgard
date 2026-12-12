@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""
+Aethelgard Sprite-Builder
+=========================
+Liest die Rohbögen aus art/raw/, stellt sie frei, schneidet die Posen aus,
+skaliert jede Figur einheitlich und schreibt:
+
+  assets/units/<figur>_<pose>.webp
+  assets/fx/<effekt>.webp
+  js/sprites.js            (Maße + Ankerpunkte für das Spiel)
+
+Neue Figur hinzufügen: Rohbild nach art/raw/ legen, unten in UNITS eintragen,
+dann  python3 tools/build_sprites.py  ausführen.
+Benötigt: pip install pillow numpy scipy
+"""
+import json
+import os
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RAW = os.path.join(ROOT, 'art', 'raw')
+OUT_UNITS = os.path.join(ROOT, 'assets', 'units')
+OUT_FX = os.path.join(ROOT, 'assets', 'fx')
+
+# Figur: (Zielhöhe der Stehpose in px, [(Rohbild, [Posen in Reihenfolge links→rechts])])
+UNITS = {
+    'bram':  (300, [('bram_a', ['idle', 'run', 'attack']), ('bram_b', ['skill', 'hit', 'ko'])]),
+    'lyra':  (300, [('lyra_a', ['idle', 'run', 'attack']), ('lyra_b', ['skill', 'hit', 'ko'])]),
+    'pippa': (300, [('pippa_a', ['idle', 'run', 'attack']), ('pippa_b', ['skill', 'hit', 'ko'])]),
+    'kael':  (300, [('kael_a', ['idle', 'run', 'attack']), ('kael_b', ['skill', 'hit', 'ko'])]),
+    'funkenkobold': (300, [('funkenkobold_a', ['idle', 'run', 'attack']), ('funkenkobold_b', ['hit', 'ko'])]),
+    'bernsteinwaechter': (380, [('bernsteinwaechter_a', ['idle', 'run', 'attack']),
+                                ('bernsteinwaechter_b', ['skill', 'hit', 'ko'])]),
+}
+# Alter Monsterbogen: eine Figur pro Zeile, 4 Posen
+SHEET_ROWS = ('monsterbogen_1', 92,
+              ['eiskobold', 'frostwolf', 'yeti', 'frostgeist', 'feuerkobold',
+               'lavagolem', 'aschegeist', 'glitzerkralle', 'hortdrache'],
+              ['idle', 'attack', 'hit', 'ko'])
+EFFECTS = ('effekte_1', 3, 3, ['bolt', 'flask', 'slash', 'impact', 'heal', 'shard', 'leaves', 'levelup', 'rune'])
+
+
+def load(name):
+    return np.asarray(Image.open(os.path.join(RAW, name + '.webp')).convert('RGB')).astype(np.float32)
+
+
+def cut_background(px, lo=16.0, hi=48.0):
+    """Weiche Freistellung: Hintergrund, der mit dem Bildrand verbunden ist, wird transparent.
+    Halbtransparente Kanten (Glühen) werden farblich vom Hintergrund 'entmischt'."""
+    h, w, _ = px.shape
+    border = np.concatenate([px[0], px[-1], px[:, 0], px[:, -1]])
+    bg = np.median(border, axis=0)
+    dist = np.sqrt(((px - bg) ** 2).sum(axis=2))
+    cand = dist < hi
+    lab, _ = ndimage.label(cand)
+    edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+    region = np.isin(lab, edge[edge > 0])
+    alpha = np.ones((h, w), np.float32)
+    alpha[region] = np.clip((dist[region] - lo) / (hi - lo), 0, 1)
+    a = np.maximum(alpha, 1e-3)[..., None]
+    rgb = np.clip((px - (1 - a) * bg) / a, 0, 255)
+    return rgb, alpha
+
+
+def column_splits(alpha, n, x0=0):
+    """Trennlinien zwischen n Posen: jeweils die 'leerste' Spalte nahe der gleichmäßigen Teilung."""
+    w = alpha.shape[1] - x0
+    prof = alpha[:, x0:].sum(axis=0)
+    cuts = [x0]
+    for i in range(1, n):
+        c = int(w * i / n)
+        r = int(w * 0.12)
+        seg = prof[c - r:c + r]
+        cuts.append(x0 + c - r + int(np.argmin(seg)))
+    cuts.append(alpha.shape[1])
+    return cuts
+
+
+def bbox(alpha, thr=0.08):
+    ys, xs = np.where(alpha > thr)
+    if len(xs) == 0:
+        return None
+    return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+
+
+def save_rgba(rgb, alpha, path, scale):
+    img = Image.fromarray(np.dstack([rgb, alpha * 255]).astype(np.uint8), 'RGBA')
+    if scale != 1:
+        img = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
+    img.save(path, quality=90, method=6)
+    return img.size
+
+
+def extract_poses(rgb, alpha, cuts, rows=None):
+    poses = []
+    y0, y1 = rows or (0, alpha.shape[0])
+    for i in range(len(cuts) - 1):
+        a = alpha[y0:y1, cuts[i]:cuts[i + 1]].copy()
+        # Bruchstücke der Nachbarpose entfernen: kleine Teile, die den Schnittrand berühren
+        lab, n = ndimage.label(a > 0.08)
+        if n > 1:
+            sizes = ndimage.sum(np.ones_like(a), lab, range(1, n + 1))
+            total = sizes.sum()
+            for k in range(1, n + 1):
+                m = lab == k
+                xs = np.where(m.any(axis=0))[0]
+                touches = xs[0] <= 1 or xs[-1] >= a.shape[1] - 2
+                if touches and sizes[k - 1] < 0.08 * total:
+                    a[ndimage.binary_dilation(m, iterations=2)] = 0
+        b = bbox(a)
+        bx0, by0, bx1, by1 = b
+        sub_a = a[by0:by1, bx0:bx1]
+        sub_rgb = rgb[y0:y1, cuts[i]:cuts[i + 1]][by0:by1, bx0:bx1]
+        # Ankerpunkt: Schwerpunkt (x) auf Fußhöhe (unterer Rand)
+        cx = float((sub_a.sum(axis=0) * np.arange(sub_a.shape[1])).sum() / sub_a.sum())
+        poses.append(dict(rgb=sub_rgb, alpha=sub_a, ax=cx, ay=float(sub_a.shape[0])))
+    return poses
+
+
+def write_unit(name, poses_by_name, target_h, manifest):
+    idle = poses_by_name['idle']
+    k = target_h / idle['alpha'].shape[0]
+    info = {'h': target_h, 'poses': {}}
+    for pose, p in poses_by_name.items():
+        w, h = save_rgba(p['rgb'], p['alpha'], os.path.join(OUT_UNITS, f'{name}_{pose}.webp'), k)
+        info['poses'][pose] = {'w': w, 'h': h, 'ax': round(p['ax'] * k, 1), 'ay': round(p['ay'] * k, 1)}
+    manifest['units'][name] = info
+    print(f'  {name}: {", ".join(info["poses"])}')
+
+
+def main():
+    os.makedirs(OUT_UNITS, exist_ok=True)
+    os.makedirs(OUT_FX, exist_ok=True)
+    manifest = {'units': {}, 'fx': {}}
+
+    for name, (target_h, sheets) in UNITS.items():
+        by = {}
+        for sheet, pose_names in sheets:
+            rgb, alpha = cut_background(load(sheet))
+            cuts = column_splits(alpha, len(pose_names))
+            for pn, p in zip(pose_names, extract_poses(rgb, alpha, cuts)):
+                by[pn] = p
+        write_unit(name, by, target_h, manifest)
+
+    sheet, skip, names, pose_names = SHEET_ROWS
+    rgb, alpha = cut_background(load(sheet))
+    prof = (alpha[:, skip:] > 0.08).sum(axis=1) > 0
+    rows, start = [], None
+    for y, v in enumerate(list(prof) + [False]):
+        if v and start is None:
+            start = y
+        elif not v and start is not None:
+            if y - start > 40:
+                rows.append((start, y))
+            start = None
+    for name, (r0, r1) in zip(names, rows):
+        band = alpha[r0:r1]
+        cuts = column_splits(band, 4, skip)
+        poses = extract_poses(rgb[r0:r1], band, cuts)
+        write_unit(name, dict(zip(pose_names, poses)), 240 if name not in ('glitzerkralle', 'hortdrache') else 340, manifest)
+
+    # Effekte: schwarzer Hintergrund -> Alpha über Helligkeit ("unscreen")
+    sheet, cols, rws, fx_names = EFFECTS
+    px = load(sheet)
+    a = np.clip(px.max(axis=2) / 255.0 * 1.25, 0, 1)
+    rgb = np.clip(px / np.maximum(a, 1e-3)[..., None], 0, 255)
+    H, W = a.shape
+    for i, fname in enumerate(fx_names):
+        cx, cy = i % cols, i // cols
+        x0, x1 = W * cx // cols, W * (cx + 1) // cols
+        y0, y1 = H * cy // rws, H * (cy + 1) // rws
+        sa = a[y0:y1, x0:x1].copy()
+        sa[sa < 0.05] = 0
+        b = bbox(sa, 0.05)
+        bx0, by0, bx1, by1 = b
+        w, h = save_rgba(rgb[y0:y1, x0:x1][by0:by1, bx0:bx1], sa[by0:by1, bx0:bx1],
+                         os.path.join(OUT_FX, f'{fname}.webp'), min(1, 360 / max(bx1 - bx0, by1 - by0)))
+        manifest['fx'][fname] = {'w': w, 'h': h}
+    print('  Effekte:', ', '.join(fx_names))
+
+    with open(os.path.join(ROOT, 'js', 'sprites.js'), 'w') as f:
+        f.write('/* Automatisch erzeugt von tools/build_sprites.py – nicht von Hand bearbeiten */\n')
+        f.write('window.AG = window.AG || {};\nAG.SPRITES = ' + json.dumps(manifest, separators=(',', ':')) + ';\n')
+    print('fertig')
+
+
+if __name__ == '__main__':
+    main()

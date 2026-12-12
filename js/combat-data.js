@@ -1,0 +1,63 @@
+/* Kampfwerte aller Einheiten + Kampffolgen der Gebiete */
+window.AG = window.AG || {};
+
+/* Helden: Grundwerte kommen aus AG.HEROES (+ Stufe, Sterne, Ausrüstung, Gebäude). Hier nur das Kampfverhalten. */
+AG.COMBAT = {
+  bram:  { range: 1, mana: 100, startMana: 10, skill: 'barkwall', hitFx: 'leaves' },
+  lyra:  { range: 3, mana: 80,  startMana: 20, skill: 'starfall', proj: 'bolt' },
+  pippa: { range: 2, mana: 90,  startMana: 30, skill: 'spores',   proj: 'flask' },
+  kael:  { range: 1, mana: 70,  startMana: 0,  skill: 'whirl',    hitFx: 'slash', crit: 0.25 },
+
+  funkenkobold:      { hp: 360,  atk: 30, def: 8,  spd: 0.9,  range: 1 },
+  feuerkobold:       { hp: 300,  atk: 34, def: 6,  spd: 0.85, range: 2, proj: 'ember' },
+  aschegeist:        { hp: 380,  atk: 30, def: 8,  spd: 0.75, range: 2, proj: 'ember' },
+  frostgeist:        { hp: 300,  atk: 34, def: 4,  spd: 0.8,  range: 3, proj: 'frost' },
+  eiskobold:         { hp: 340,  atk: 30, def: 10, spd: 0.9,  range: 1 },
+  frostwolf:         { hp: 420,  atk: 36, def: 8,  spd: 1.1,  range: 1 },
+  yeti:              { hp: 900,  atk: 46, def: 20, spd: 0.6,  range: 1, size: 1.2 },
+  lavagolem:         { hp: 950,  atk: 44, def: 24, spd: 0.55, range: 1, size: 1.2 },
+  bernsteinwaechter: { hp: 2300, atk: 58, def: 24, spd: 0.55, range: 1, size: 1.65, boss: true,
+                       mana: 100, startMana: 30, skill: 'eruption', hitFx: 'shard' },
+  glitzerkralle:     { hp: 2800, atk: 70, def: 22, spd: 0.6,  range: 2, size: 1.5, boss: true, proj: 'frost',
+                       mana: 100, startMana: 20, skill: 'eruption' },
+  hortdrache:        { hp: 3600, atk: 85, def: 28, spd: 0.6,  range: 2, size: 1.6, boss: true, proj: 'ember',
+                       mana: 100, startMana: 20, skill: 'eruption' }
+};
+
+AG.SKILLS = {
+  barkwall: { name: 'Borkenwall',     desc: 'Schild aus Rinde für sich selbst (25 % Leben) und kleinere Schilde für Nachbarn.' },
+  starfall: { name: 'Sternenregen',   desc: 'Sterne stürzen auf das Ziel und alle Gegner daneben (200 % Angriff).' },
+  spores:   { name: 'Sporenwolke',    desc: 'Heilt die zwei am stärksten verletzten Verbündeten.' },
+  whirl:    { name: 'Klingenwirbel',  desc: 'Trifft alle angrenzenden Gegner (150 % Angriff).' },
+  eruption: { name: 'Bernsteinbruch', desc: 'Kristalle brechen aus dem Boden, Schaden und Betäubung in der Nähe.' }
+};
+
+/* Gegner-Aufstellung: [Einheit, Reihe 0–3 (3 = vorne), Spalte 0–3] */
+AG.FIGHTS = {
+  fluesterwald: [
+    { name: 'Kobold-Späher', reward: { gold: 60 },
+      foes: [['funkenkobold', 3, 1], ['funkenkobold', 3, 2], ['feuerkobold', 1, 1]] },
+    { name: 'Das Glutnest', reward: { gold: 80 },
+      foes: [['funkenkobold', 3, 0], ['funkenkobold', 3, 3], ['funkenkobold', 3, 1], ['aschegeist', 1, 2], ['feuerkobold', 0, 1]] },
+    { name: 'Der Bernsteinwächter', boss: true, reward: { gold: 160, amber: 2 },
+      foes: [['bernsteinwaechter', 2, 1], ['funkenkobold', 3, 0], ['funkenkobold', 3, 3], ['feuerkobold', 0, 2]] }
+  ]
+};
+
+/* Für Gebiete ohne eigene Liste: Kämpfe aus den Bewohnern erzeugen */
+AG.fightsFor = function (regionId) {
+  if (AG.FIGHTS[regionId]) return AG.FIGHTS[regionId];
+  const r = AG.REGIONS.find(x => x.id === regionId);
+  const e = r.enemies;
+  const pick = i => e[i % e.length];
+  return [
+    { name: 'Vorposten', reward: { gold: 70 + r.danger * 20 }, scale: r.danger,
+      foes: [[pick(0), 3, 1], [pick(1), 3, 2], [pick(2), 1, 1], [pick(0), 3, 0]] },
+    { name: 'Hinterhalt', reward: { gold: 90 + r.danger * 25 }, scale: r.danger,
+      foes: [[pick(1), 3, 0], [pick(0), 3, 1], [pick(0), 3, 2], [pick(2), 1, 3], [pick(2), 0, 1]] },
+    { name: r.boss ? AG.ENEMIES[r.boss].name : 'Die Wächter', boss: true, scale: r.danger,
+      reward: { gold: 180 + r.danger * 40, amber: 2 + r.danger },
+      foes: r.boss ? [[r.boss, 2, 1], [pick(0), 3, 0], [pick(1), 3, 3]]
+                   : [[pick(2), 3, 1], [pick(2), 3, 2], [pick(1), 3, 0], [pick(1), 3, 3], [pick(0), 1, 1], [pick(0), 1, 2]] }
+  ];
+};
