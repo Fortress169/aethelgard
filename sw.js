@@ -1,11 +1,11 @@
 /* Offline-Cache. Bei jeder Veröffentlichung CACHE-Version erhöhen. */
-const CACHE = 'aethelgard-v0.1.0';
+const CACHE = 'aethelgard-v0.1.1';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/main.css',
   'js/data.js', 'js/save.js', 'js/fx.js', 'js/ui.js', 'js/main.js',
   'js/screens/title.js', 'js/screens/village.js', 'js/screens/map.js',
   'js/screens/adventure.js', 'js/screens/heroes.js', 'js/screens/bag.js',
-  'assets/backgrounds/worldmap.webp', 'assets/backgrounds/arena_forest.webp',
+  'assets/backgrounds/title.webp', 'assets/backgrounds/worldmap.webp', 'assets/backgrounds/arena_forest.webp',
   'assets/fonts/cinzel-decorative-latin-700-normal.woff2', 'assets/fonts/cinzel-latin-400-normal.woff2',
   'assets/fonts/cinzel-latin-700-normal.woff2', 'assets/fonts/alegreya-sans-latin-400-normal.woff2',
   'assets/fonts/alegreya-sans-latin-700-normal.woff2', 'assets/ui/icon-192.png'
