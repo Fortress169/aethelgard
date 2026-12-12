@@ -31,12 +31,15 @@ UNITS = {
     'lyra':  (300, [('lyra_a', ['idle', 'run', 'attack']), ('lyra_b', ['skill', 'hit', 'ko'])]),
     'pippa': (300, [('pippa_a', ['idle', 'run', 'attack']), ('pippa_b', ['skill', 'hit', 'ko'])]),
     'kael':  (300, [('kael_a', ['idle', 'run', 'attack']), ('kael_b', ['skill', 'hit', 'ko'])]),
+    'elowen': (300, [('elowen_a', ['idle', 'run', 'attack'])]),
     'funkenkobold': (300, [('funkenkobold_a', ['idle', 'run', 'attack']), ('funkenkobold_b', ['hit', 'ko'])]),
     'feuerkobold': (300, [('feuerkobold_a', ['idle', 'run', 'attack']), ('feuerkobold_b', ['hit', 'ko'])]),
     'aschegeist': (300, [('aschegeist_a', ['idle', 'run', 'attack']), ('aschegeist_b', ['hit', 'ko'])]),
     'bernsteinwaechter': (380, [('bernsteinwaechter_a', ['idle', 'run', 'attack']),
                                 ('bernsteinwaechter_b', ['skill', 'hit', 'ko'])]),
 }
+# Figuren, bei denen eingeschlossener Hintergrund (Bogen/Sehne, Laternen) entfernt wird
+ISLANDS = {'elowen'}
 # Alter Monsterbogen: eine Figur pro Zeile, 4 Posen
 SHEET_ROWS = ('monsterbogen_1', 92,
               ['eiskobold', 'frostwolf', 'yeti', 'frostgeist', 'feuerkobold',
@@ -49,7 +52,7 @@ def load(name):
     return np.asarray(Image.open(os.path.join(RAW, name + '.webp')).convert('RGB')).astype(np.float32)
 
 
-def cut_background(px, lo=16.0, hi=48.0):
+def cut_background(px, lo=16.0, hi=48.0, islands=False):
     """Weiche Freistellung: Hintergrund, der mit dem Bildrand verbunden ist, wird transparent.
     Halbtransparente Kanten (Glühen) werden farblich vom Hintergrund 'entmischt'."""
     h, w, _ = px.shape
@@ -60,6 +63,15 @@ def cut_background(px, lo=16.0, hi=48.0):
     lab, _ = ndimage.label(cand)
     edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
     region = np.isin(lab, edge[edge > 0])
+    # eingeschlossene Hintergrund-Inseln (z. B. zwischen Bogen und Sehne): groß und fast genau Hintergrundfarbe
+    tight, nt = ndimage.label(dist < 6.5) if islands else (None, 0)
+    if nt:
+        sizes = ndimage.sum(np.ones_like(dist), tight, index=np.arange(1, nt + 1))
+        big = np.where(sizes > 600)[0] + 1
+        if len(big):
+            isl = np.isin(tight, big) & ~region
+            isl = ndimage.binary_dilation(isl, iterations=5) & cand
+            region |= isl
     alpha = np.ones((h, w), np.float32)
     alpha[region] = np.clip((dist[region] - lo) / (hi - lo), 0, 1)
     a = np.maximum(alpha, 1e-3)[..., None]
@@ -145,7 +157,7 @@ def main():
     for name, (target_h, sheets) in UNITS.items():
         by = {}
         for sheet, pose_names in sheets:
-            rgb, alpha = cut_background(load(sheet))
+            rgb, alpha = cut_background(load(sheet), islands=name in ISLANDS)
             cuts = column_splits(alpha, len(pose_names))
             for pn, p in zip(pose_names, extract_poses(rgb, alpha, cuts)):
                 by[pn] = p

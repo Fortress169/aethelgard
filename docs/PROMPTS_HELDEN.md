@@ -1,228 +1,285 @@
-# Helden-Prompts (copy & paste)
+# Helden-Prompts – neuer Stil (copy & paste)
+
+**Stil:** junge Helden (ca. 3 Köpfe hoch), jeder mit eigenem Erkennungsmerkmal. Vorbild ist Elowens Testbild.
 
 **Ablauf pro Held, alles im selben Chat:**
-1. **Porträt**: Referenz Bram-Porträt (nur für den Stil), Format 1:1
-2. **Teil 1**: Referenz das neue Porträt, Format 16:9
-3. **Teil 2**: Referenz das Bild von Teil 1, Format 16:9
+1. **Teil 1** – Referenz: Elowens Bild (nur für den Stil) · 16:9
+2. **Teil 2** – Referenz: das Bild von Teil 1 · 16:9
+3. **Porträt** – Referenz: das Bild von Teil 1 · 1:1
 
-## 1. Lyra – Hexen-Arkanistin
+## 1. Elowen – Dornenschützin
 
-**Porträt** · Referenz: Bram-Porträt · 1:1
-```
-Square character portrait (head and shoulders) in exactly the same painterly art style as the reference image, but a NEW character: a young witch girl arcanist with long wavy silver-lavender hair, big violet eyes and rosy cheeks, a wide-brimmed midnight-blue witch hat embroidered with tiny gold stars, a deep-blue cape with a gold star clasp, holding a slender wooden staff with a glowing violet crystal, a floating open spellbook with glowing teal runes beside her. Cute chibi proportions with big expressive eyes. Centered, looking slightly to the right, friendly characterful expression, soft warm rim light from a lantern, dark violet-blue vignette background with a few glowing fireflies. No text, no frame.
-```
+*Teil 1 ist fertig.*
 
-**Teil 1** · Referenz: das Porträt · 16:9
+**Teil 2** · Referenz: das Bild von Teil 1 · 16:9
 ```
-Character sprite sheet, part 1 of 2, for a mobile auto-battler game, based on the character in the reference image (same face, hair, colors and details): a young witch girl arcanist with long wavy silver-lavender hair, big violet eyes and rosy cheeks, a wide-brimmed midnight-blue witch hat embroidered with tiny gold stars, a deep-blue cape with a gold star clasp, holding a slender wooden staff with a glowing violet crystal, a floating open spellbook with glowing teal runes beside her. Drawn as a cute full-body chibi with 2.5-head proportions.
+Character sprite sheet, part 2 of 2, for a mobile auto-battler game. The reference image is part 1 of this sheet: keep EXACTLY the same character (a unique elf archer heroine in her late teens. Her left arm is made of living dark wood from fingertips to shoulder, with small glowing amber cracks, and her longbow grows directly out of that wooden arm as one piece, thorny and curved. Short messy silver-white hair with a few bright red autumn leaves growing in it, glowing amber eyes, a sharp confident smirk, a small thorn crown of twigs, a ragged dark-red leaf mantle over one shoulder, dark leather armor with amber clasps, arrows with red leaf fletching), the same design, proportions, colors, size, scale and art style.
 Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
-1) IDLE – standing ready, staff in hand, spellbook floating close beside her, gentle smile
-2) RUN – hurrying forward mid-stride, cape fluttering, one hand holding her hat, spellbook following close
-3) ATTACK – pointing her crystal staff forward, a violet magic burst directly at the staff tip, spellbook glowing close beside her
-Cute chibi fantasy game sprite, thick clean dark-brown outlines, soft cel shading, subtle warm rim light, crisp edges. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+1) SKILL – aiming her wooden bow-arm up to the sky, the arrow blazing amber, a swirl of red leaves and amber sparks close around her
+2) HIT – flinching backwards from a hit, eyes squeezed shut, gritting teeth
+3) DEFEATED – lying flat on the ground knocked out, eyes closed, bow-arm limp, a few red leaves on top of her, not gory
+Vibrant saturated colors, strong contrast, glowing magical accents, dynamic poses, hand-painted premium mobile game style, thick clean dark-brown outlines, bold readable silhouette, soft cel shading, warm rim light. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+```
+
+**Porträt** · Referenz: das Bild von Teil 1 · 1:1
+```
+Square character portrait (head and shoulders) of EXACTLY the character from the reference image (a unique elf archer heroine in her late teens. Her left arm is made of living dark wood from fingertips to shoulder, with small glowing amber cracks, and her longbow grows directly out of that wooden arm as one piece, thorny and curved. Short messy silver-white hair with a few bright red autumn leaves growing in it, glowing amber eyes, a sharp confident smirk, a small thorn crown of twigs, a ragged dark-red leaf mantle over one shoulder, dark leather armor with amber clasps, arrows with red leaf fletching): same face, hair, colors and outfit, same art style. Centered, looking slightly to the right, confident characterful expression, soft warm rim light from one side, cool twilight light from the other, dark violet-blue vignette background with a few glowing fireflies. No text, no frame.
+```
+
+## 2. Lyra – Sternenhexe
+
+**Teil 1** · Referenz: Elowens Bild · 16:9
+```
+Character sprite sheet, part 1 of 2, for a mobile auto-battler game, in exactly the same art style, proportions, outlines and coloring as the reference image, but a NEW character: a young star witch in her late teens, long wavy dark-blue hair whose tips dissolve into glittering starlight, glowing pale-violet eyes, a confident mysterious smile, a wide-brimmed midnight-blue witch hat with a band of tiny gold stars, a deep-blue high-collared coat with gold embroidery, instead of a staff she carries a long iron lantern pole with a captured glowing star inside the lantern, a small spellbook chained to her belt.
+Stylized heroic proportions, about 3 heads tall: head and hands slightly oversized, big expressive eyes, but a mature, confident face and a heroic stance – a cool young hero, not a little child, not realistic.
+Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
+1) IDLE – standing ready, star lantern raised beside her, starlight drifting from her hair
+2) RUN – hurrying forward mid-stride, coat and hair flowing, lantern swinging
+3) ATTACK – thrusting the star lantern forward, a violet star bolt bursting directly from the lantern
+Vibrant saturated colors, strong contrast, glowing magical accents, dynamic poses, hand-painted premium mobile game style, thick clean dark-brown outlines, bold readable silhouette, soft cel shading, warm rim light. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
 ```
 
 **Teil 2** · Referenz: das Bild von Teil 1 · 16:9
 ```
-Character sprite sheet, part 2 of 2, for a mobile auto-battler game. The reference image is part 1 of this sheet: keep EXACTLY the same character (a young witch girl arcanist with long wavy silver-lavender hair, big violet eyes and rosy cheeks, a wide-brimmed midnight-blue witch hat embroidered with tiny gold stars, a deep-blue cape with a gold star clasp, holding a slender wooden staff with a glowing violet crystal, a floating open spellbook with glowing teal runes beside her), the same design, colors, size, scale and art style.
+Character sprite sheet, part 2 of 2, for a mobile auto-battler game. The reference image is part 1 of this sheet: keep EXACTLY the same character (a young star witch in her late teens, long wavy dark-blue hair whose tips dissolve into glittering starlight, glowing pale-violet eyes, a confident mysterious smile, a wide-brimmed midnight-blue witch hat with a band of tiny gold stars, a deep-blue high-collared coat with gold embroidery, instead of a staff she carries a long iron lantern pole with a captured glowing star inside the lantern, a small spellbook chained to her belt), the same design, proportions, colors, size, scale and art style.
 Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
-1) SKILL – staff raised high, spellbook wide open above her head, a big swirl of violet and teal stars circling close around her
-2) HIT – flinching backwards from a hit, eyes squeezed shut, small sweat drops
-3) DEFEATED – lying flat on the ground knocked out, swirly eyes, hat fallen over her face, spellbook closed beside her, comedic and cute, not gory
-Cute chibi fantasy game sprite, thick clean dark-brown outlines, soft cel shading, subtle warm rim light, crisp edges. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+1) SKILL – lantern raised high above her head, the captured star blazing, a swirl of violet and gold stars circling close around her
+2) HIT – flinching backwards from a hit, eyes squeezed shut, gritting teeth
+3) DEFEATED – lying flat on the ground knocked out, eyes closed, hat fallen beside her, lantern dimmed, not gory
+Vibrant saturated colors, strong contrast, glowing magical accents, dynamic poses, hand-painted premium mobile game style, thick clean dark-brown outlines, bold readable silhouette, soft cel shading, warm rim light. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
 ```
 
-## 2. Kael – Klingentänzer
-
-**Porträt** · Referenz: Bram-Porträt · 1:1
+**Porträt** · Referenz: das Bild von Teil 1 · 1:1
 ```
-Square character portrait (head and shoulders) in exactly the same painterly art style as the reference image, but a NEW character: a nimble young blade dancer with messy copper-red hair, a confident sly grin, a long forest-green scarf, light brown leather armor with a belt full of pouches, wielding two short curved silver sabres with glowing rune engravings. Cute chibi proportions with big expressive eyes. Centered, looking slightly to the right, friendly characterful expression, soft warm rim light from a lantern, dark violet-blue vignette background with a few glowing fireflies. No text, no frame.
+Square character portrait (head and shoulders) of EXACTLY the character from the reference image (a young star witch in her late teens, long wavy dark-blue hair whose tips dissolve into glittering starlight, glowing pale-violet eyes, a confident mysterious smile, a wide-brimmed midnight-blue witch hat with a band of tiny gold stars, a deep-blue high-collared coat with gold embroidery, instead of a staff she carries a long iron lantern pole with a captured glowing star inside the lantern, a small spellbook chained to her belt): same face, hair, colors and outfit, same art style. Centered, looking slightly to the right, confident characterful expression, soft warm rim light from one side, cool twilight light from the other, dark violet-blue vignette background with a few glowing fireflies. No text, no frame.
 ```
 
-**Teil 1** · Referenz: das Porträt · 16:9
+## 3. Kael – Maskentänzer
+
+**Teil 1** · Referenz: Elowens Bild · 16:9
 ```
-Character sprite sheet, part 1 of 2, for a mobile auto-battler game, based on the character in the reference image (same face, hair, colors and details): a nimble young blade dancer with messy copper-red hair, a confident sly grin, a long forest-green scarf, light brown leather armor with a belt full of pouches, wielding two short curved silver sabres with glowing rune engravings. Drawn as a cute full-body chibi with 2.5-head proportions.
+Character sprite sheet, part 1 of 2, for a mobile auto-battler game, in exactly the same art style, proportions, outlines and coloring as the reference image, but a NEW character: a young blade dancer in his late teens, messy copper-red hair, a cracked white porcelain half-mask covering the left side of his face, one sharp amber eye visible, a cocky grin, dark leather armor with a forest-green sash, two curved silver sabres with long red silk ribbons tied to the hilts that trail behind like flames.
+Stylized heroic proportions, about 3 heads tall: head and hands slightly oversized, big expressive eyes, but a mature, confident face and a heroic stance – a cool young hero, not a little child, not realistic.
 Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
-1) IDLE – agile ready stance, a sabre in each hand, sly grin
-2) RUN – dashing forward low to the ground, sabres held back, scarf streaming behind him
-3) ATTACK – lunging forward with both sabres in a fast slash, a short silver slash arc directly attached to the blades
-Cute chibi fantasy game sprite, thick clean dark-brown outlines, soft cel shading, subtle warm rim light, crisp edges. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+1) IDLE – low agile ready stance, sabres crossed, ribbons hanging
+2) RUN – dashing forward low to the ground, sabres held back, red ribbons streaming behind
+3) ATTACK – lunging forward with both sabres in a fast slash, a short silver slash arc directly attached to the blades, red ribbons whipping
+Vibrant saturated colors, strong contrast, glowing magical accents, dynamic poses, hand-painted premium mobile game style, thick clean dark-brown outlines, bold readable silhouette, soft cel shading, warm rim light. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
 ```
 
 **Teil 2** · Referenz: das Bild von Teil 1 · 16:9
 ```
-Character sprite sheet, part 2 of 2, for a mobile auto-battler game. The reference image is part 1 of this sheet: keep EXACTLY the same character (a nimble young blade dancer with messy copper-red hair, a confident sly grin, a long forest-green scarf, light brown leather armor with a belt full of pouches, wielding two short curved silver sabres with glowing rune engravings), the same design, colors, size, scale and art style.
+Character sprite sheet, part 2 of 2, for a mobile auto-battler game. The reference image is part 1 of this sheet: keep EXACTLY the same character (a young blade dancer in his late teens, messy copper-red hair, a cracked white porcelain half-mask covering the left side of his face, one sharp amber eye visible, a cocky grin, dark leather armor with a forest-green sash, two curved silver sabres with long red silk ribbons tied to the hilts that trail behind like flames), the same design, proportions, colors, size, scale and art style.
 Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
-1) SKILL – spinning in a whirlwind with both sabres extended, silver circular slash trails close around him, scarf flying
-2) HIT – flinching backwards from a hit, eyes squeezed shut, small sweat drops
-3) DEFEATED – lying flat on the ground knocked out, swirly eyes, sabres crossed on the ground beside him, comedic and cute, not gory
-Cute chibi fantasy game sprite, thick clean dark-brown outlines, soft cel shading, subtle warm rim light, crisp edges. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+1) SKILL – spinning in a whirlwind, silver circular slash trails and red ribbons spiraling close around him
+2) HIT – flinching backwards from a hit, eyes squeezed shut, gritting teeth
+3) DEFEATED – lying flat on the ground knocked out, eyes closed, mask slipped sideways, sabres beside him, not gory
+Vibrant saturated colors, strong contrast, glowing magical accents, dynamic poses, hand-painted premium mobile game style, thick clean dark-brown outlines, bold readable silhouette, soft cel shading, warm rim light. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
 ```
 
-## 3. Borin – Zwergen-Wächter
-
-**Porträt** · Referenz: Bram-Porträt · 1:1
+**Porträt** · Referenz: das Bild von Teil 1 · 1:1
 ```
-Square character portrait (head and shoulders) in exactly the same painterly art style as the reference image, but a NEW character: a stout dwarf guardian with a big braided ginger beard with small gold rings, a round steel helmet with short horns, chunky steel and leather armor, carrying a huge rectangular tower shield with a glowing blue rune and a short rune hammer. Cute chibi proportions with big expressive eyes. Centered, looking slightly to the right, friendly characterful expression, soft warm rim light from a lantern, dark violet-blue vignette background with a few glowing fireflies. No text, no frame.
+Square character portrait (head and shoulders) of EXACTLY the character from the reference image (a young blade dancer in his late teens, messy copper-red hair, a cracked white porcelain half-mask covering the left side of his face, one sharp amber eye visible, a cocky grin, dark leather armor with a forest-green sash, two curved silver sabres with long red silk ribbons tied to the hilts that trail behind like flames): same face, hair, colors and outfit, same art style. Centered, looking slightly to the right, confident characterful expression, soft warm rim light from one side, cool twilight light from the other, dark violet-blue vignette background with a few glowing fireflies. No text, no frame.
 ```
 
-**Teil 1** · Referenz: das Porträt · 16:9
+## 4. Borin – Türschild-Zwerg
+
+**Teil 1** · Referenz: Elowens Bild · 16:9
 ```
-Character sprite sheet, part 1 of 2, for a mobile auto-battler game, based on the character in the reference image (same face, hair, colors and details): a stout dwarf guardian with a big braided ginger beard with small gold rings, a round steel helmet with short horns, chunky steel and leather armor, carrying a huge rectangular tower shield with a glowing blue rune and a short rune hammer. Drawn as a cute full-body chibi with 2.5-head proportions.
+Character sprite sheet, part 1 of 2, for a mobile auto-battler game, in exactly the same art style, proportions, outlines and coloring as the reference image, but a NEW character: a stout, broad-shouldered dwarf guardian, a long braided ginger beard with brass rings, a battered steel helmet with short horns, his right arm is a mechanical brass prosthetic arm with glowing blue runes, he carries a heavy iron-bound wooden dungeon door with a small barred window as his shield, a short rune hammer on his belt, a gruff determined look.
+Stylized heroic proportions, about 3 heads tall: head and hands slightly oversized, big expressive eyes, but a mature, confident face and a heroic stance – a cool young hero, not a little child, not realistic.
 Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
-1) IDLE – standing firm, tower shield planted in front, hammer resting on his shoulder
-2) RUN – stomping forward mid-stride, shield in front, beard bouncing
-3) ATTACK – bashing forward with his tower shield, a small burst of blue rune sparks directly at the shield
-Cute chibi fantasy game sprite, thick clean dark-brown outlines, soft cel shading, subtle warm rim light, crisp edges. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+1) IDLE – standing firm behind his door shield, hammer resting on his shoulder
+2) RUN – charging forward with heavy steps, door shield held in front
+3) ATTACK – slamming the door shield forward, a burst of blue rune sparks directly at the shield
+Vibrant saturated colors, strong contrast, glowing magical accents, dynamic poses, hand-painted premium mobile game style, thick clean dark-brown outlines, bold readable silhouette, soft cel shading, warm rim light. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
 ```
 
 **Teil 2** · Referenz: das Bild von Teil 1 · 16:9
 ```
-Character sprite sheet, part 2 of 2, for a mobile auto-battler game. The reference image is part 1 of this sheet: keep EXACTLY the same character (a stout dwarf guardian with a big braided ginger beard with small gold rings, a round steel helmet with short horns, chunky steel and leather armor, carrying a huge rectangular tower shield with a glowing blue rune and a short rune hammer), the same design, colors, size, scale and art style.
+Character sprite sheet, part 2 of 2, for a mobile auto-battler game. The reference image is part 1 of this sheet: keep EXACTLY the same character (a stout, broad-shouldered dwarf guardian, a long braided ginger beard with brass rings, a battered steel helmet with short horns, his right arm is a mechanical brass prosthetic arm with glowing blue runes, he carries a heavy iron-bound wooden dungeon door with a small barred window as his shield, a short rune hammer on his belt, a gruff determined look), the same design, proportions, colors, size, scale and art style.
 Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
-1) SKILL – slamming his shield into the ground, a glowing blue rune dome rising close around him
-2) HIT – flinching backwards from a hit, eyes squeezed shut, small sweat drops
-3) DEFEATED – lying flat on the ground knocked out, swirly eyes, helmet rolled off beside his head, comedic and cute, not gory
-Cute chibi fantasy game sprite, thick clean dark-brown outlines, soft cel shading, subtle warm rim light, crisp edges. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+1) SKILL – slamming the door into the ground, a glowing blue rune dome rising close around him, brass arm glowing
+2) HIT – flinching backwards from a hit, eyes squeezed shut, gritting teeth
+3) DEFEATED – lying flat on the ground knocked out, eyes closed, door shield fallen across his legs, helmet rolled off beside his head, not gory
+Vibrant saturated colors, strong contrast, glowing magical accents, dynamic poses, hand-painted premium mobile game style, thick clean dark-brown outlines, bold readable silhouette, soft cel shading, warm rim light. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
 ```
 
-## 4. Elowen – Elfen-Schützin
-
-**Porträt** · Referenz: Bram-Porträt · 1:1
+**Porträt** · Referenz: das Bild von Teil 1 · 1:1
 ```
-Square character portrait (head and shoulders) in exactly the same painterly art style as the reference image, but a NEW character: a graceful young elf archer with long golden-blonde braided hair, pointed ears, green eyes, a hooded cloak made of green leaves, light leather armor, a slender wooden longbow with vines and small white flowers, a quiver of green-feathered arrows. Cute chibi proportions with big expressive eyes. Centered, looking slightly to the right, friendly characterful expression, soft warm rim light from a lantern, dark violet-blue vignette background with a few glowing fireflies. No text, no frame.
+Square character portrait (head and shoulders) of EXACTLY the character from the reference image (a stout, broad-shouldered dwarf guardian, a long braided ginger beard with brass rings, a battered steel helmet with short horns, his right arm is a mechanical brass prosthetic arm with glowing blue runes, he carries a heavy iron-bound wooden dungeon door with a small barred window as his shield, a short rune hammer on his belt, a gruff determined look): same face, hair, colors and outfit, same art style. Centered, looking slightly to the right, confident characterful expression, soft warm rim light from one side, cool twilight light from the other, dark violet-blue vignette background with a few glowing fireflies. No text, no frame.
 ```
 
-**Teil 1** · Referenz: das Porträt · 16:9
+## 5. Tilda – Turm-Tüftlerin
+
+**Teil 1** · Referenz: Elowens Bild · 16:9
 ```
-Character sprite sheet, part 1 of 2, for a mobile auto-battler game, based on the character in the reference image (same face, hair, colors and details): a graceful young elf archer with long golden-blonde braided hair, pointed ears, green eyes, a hooded cloak made of green leaves, light leather armor, a slender wooden longbow with vines and small white flowers, a quiver of green-feathered arrows. Drawn as a cute full-body chibi with 2.5-head proportions.
+Character sprite sheet, part 1 of 2, for a mobile auto-battler game, in exactly the same art style, proportions, outlines and coloring as the reference image, but a NEW character: a young gnome tinkerer woman, small but clearly adult, wild curly pink-red hair in two big buns, oversized brass goggles pushed up on her head, a soot-smudged mustard-yellow work coat, a large brass crossbow turret mounted on a backpack frame on her back with gears and venting steam, an oversized mechanical brass gauntlet with gears on her right hand that fires bolts, a mischievous grin.
+Stylized heroic proportions, about 3 heads tall: head and hands slightly oversized, big expressive eyes, but a mature, confident face and a heroic stance – a cool young hero, not a little child, not realistic.
 Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
-1) IDLE – standing ready, longbow held low, calm focused look
-2) RUN – running forward lightly mid-stride, bow in hand, leaf cloak fluttering
-3) ATTACK – drawing the bow and releasing an arrow, a small burst of glowing green leaves directly at the bow
-Cute chibi fantasy game sprite, thick clean dark-brown outlines, soft cel shading, subtle warm rim light, crisp edges. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+1) IDLE – standing ready, gauntlet raised, backpack turret aimed forward
+2) RUN – trotting forward mid-stride, steam puffing from the backpack, buns bouncing
+3) ATTACK – firing a bolt from the gauntlet, a small puff of orange sparks and steam directly at the gauntlet
+Vibrant saturated colors, strong contrast, glowing magical accents, dynamic poses, hand-painted premium mobile game style, thick clean dark-brown outlines, bold readable silhouette, soft cel shading, warm rim light. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
 ```
 
 **Teil 2** · Referenz: das Bild von Teil 1 · 16:9
 ```
-Character sprite sheet, part 2 of 2, for a mobile auto-battler game. The reference image is part 1 of this sheet: keep EXACTLY the same character (a graceful young elf archer with long golden-blonde braided hair, pointed ears, green eyes, a hooded cloak made of green leaves, light leather armor, a slender wooden longbow with vines and small white flowers, a quiver of green-feathered arrows), the same design, colors, size, scale and art style.
+Character sprite sheet, part 2 of 2, for a mobile auto-battler game. The reference image is part 1 of this sheet: keep EXACTLY the same character (a young gnome tinkerer woman, small but clearly adult, wild curly pink-red hair in two big buns, oversized brass goggles pushed up on her head, a soot-smudged mustard-yellow work coat, a large brass crossbow turret mounted on a backpack frame on her back with gears and venting steam, an oversized mechanical brass gauntlet with gears on her right hand that fires bolts, a mischievous grin), the same design, proportions, colors, size, scale and art style.
 Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
-1) SKILL – aiming her bow up to the sky, the arrow glowing bright green, a swirl of glowing leaves close around her
-2) HIT – flinching backwards from a hit, eyes squeezed shut, small sweat drops
-3) DEFEATED – lying flat on the ground knocked out, swirly eyes, bow lying beside her, a few leaves on top of her, comedic and cute, not gory
-Cute chibi fantasy game sprite, thick clean dark-brown outlines, soft cel shading, subtle warm rim light, crisp edges. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+1) SKILL – goggles pulled down, backpack turret unfolded and firing a rapid volley, a ring of orange sparks, small gears and steam close around her
+2) HIT – flinching backwards from a hit, eyes squeezed shut, gritting teeth
+3) DEFEATED – lying flat on the ground knocked out, eyes closed, goggles crooked, backpack turret smoking, not gory
+Vibrant saturated colors, strong contrast, glowing magical accents, dynamic poses, hand-painted premium mobile game style, thick clean dark-brown outlines, bold readable silhouette, soft cel shading, warm rim light. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
 ```
 
-## 5. Tilda – Gnom-Tüftlerin
-
-**Porträt** · Referenz: Bram-Porträt · 1:1
+**Porträt** · Referenz: das Bild von Teil 1 · 1:1
 ```
-Square character portrait (head and shoulders) in exactly the same painterly art style as the reference image, but a NEW character: a tiny cheerful gnome tinkerer girl with two big curly pink-red pigtails, oversized brass goggles on her forehead, a mustard-yellow work overall with many tools in the pockets, holding a small mechanical brass crossbow with gears and a glowing orange core, a little wrench on her belt. Cute chibi proportions with big expressive eyes. Centered, looking slightly to the right, friendly characterful expression, soft warm rim light from a lantern, dark violet-blue vignette background with a few glowing fireflies. No text, no frame.
+Square character portrait (head and shoulders) of EXACTLY the character from the reference image (a young gnome tinkerer woman, small but clearly adult, wild curly pink-red hair in two big buns, oversized brass goggles pushed up on her head, a soot-smudged mustard-yellow work coat, a large brass crossbow turret mounted on a backpack frame on her back with gears and venting steam, an oversized mechanical brass gauntlet with gears on her right hand that fires bolts, a mischievous grin): same face, hair, colors and outfit, same art style. Centered, looking slightly to the right, confident characterful expression, soft warm rim light from one side, cool twilight light from the other, dark violet-blue vignette background with a few glowing fireflies. No text, no frame.
 ```
 
-**Teil 1** · Referenz: das Porträt · 16:9
+## 6. Selene – Mondzauberin
+
+**Teil 1** · Referenz: Elowens Bild · 16:9
 ```
-Character sprite sheet, part 1 of 2, for a mobile auto-battler game, based on the character in the reference image (same face, hair, colors and details): a tiny cheerful gnome tinkerer girl with two big curly pink-red pigtails, oversized brass goggles on her forehead, a mustard-yellow work overall with many tools in the pockets, holding a small mechanical brass crossbow with gears and a glowing orange core, a little wrench on her belt. Drawn as a cute full-body chibi with 2.5-head proportions.
+Character sprite sheet, part 1 of 2, for a mobile auto-battler game, in exactly the same art style, proportions, outlines and coloring as the reference image, but a NEW character: a serene moon elf sorceress in her late teens, very long flowing silver-white hair, pale skin with a faint lilac tint, glowing silver eyes, a calm cool expression, a floating glowing crescent moon halo behind her head, a deep-indigo robe whose lower half dissolves into a starry night sky full of tiny stars, a slender silver staff topped with a pale-blue star.
+Stylized heroic proportions, about 3 heads tall: head and hands slightly oversized, big expressive eyes, but a mature, confident face and a heroic stance – a cool young hero, not a little child, not realistic.
 Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
-1) IDLE – standing ready, crossbow held with both hands, big grin
-2) RUN – trotting forward mid-stride, crossbow raised, pigtails bouncing
-3) ATTACK – firing her crossbow forward, a small puff of orange sparks and steam directly at the crossbow
-Cute chibi fantasy game sprite, thick clean dark-brown outlines, soft cel shading, subtle warm rim light, crisp edges. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+1) IDLE – floating slightly above the ground, staff upright, calm cool look
+2) RUN – gliding forward, the starry lower robe trailing behind her
+3) ATTACK – pointing her staff forward, a pale-blue starlight burst directly at the staff tip
+Vibrant saturated colors, strong contrast, glowing magical accents, dynamic poses, hand-painted premium mobile game style, thick clean dark-brown outlines, bold readable silhouette, soft cel shading, warm rim light. Plain flat solid magenta background (#FF00FF), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
 ```
 
 **Teil 2** · Referenz: das Bild von Teil 1 · 16:9
 ```
-Character sprite sheet, part 2 of 2, for a mobile auto-battler game. The reference image is part 1 of this sheet: keep EXACTLY the same character (a tiny cheerful gnome tinkerer girl with two big curly pink-red pigtails, oversized brass goggles on her forehead, a mustard-yellow work overall with many tools in the pockets, holding a small mechanical brass crossbow with gears and a glowing orange core, a little wrench on her belt), the same design, colors, size, scale and art style.
+Character sprite sheet, part 2 of 2, for a mobile auto-battler game. The reference image is part 1 of this sheet: keep EXACTLY the same character (a serene moon elf sorceress in her late teens, very long flowing silver-white hair, pale skin with a faint lilac tint, glowing silver eyes, a calm cool expression, a floating glowing crescent moon halo behind her head, a deep-indigo robe whose lower half dissolves into a starry night sky full of tiny stars, a slender silver staff topped with a pale-blue star), the same design, proportions, colors, size, scale and art style.
 Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
-1) SKILL – goggles pulled down over her eyes, firing a rapid volley, a ring of orange sparks, little gears and steam close around her
-2) HIT – flinching backwards from a hit, eyes squeezed shut, small sweat drops
-3) DEFEATED – lying flat on the ground knocked out, swirly eyes, goggles crooked, crossbow beside her with a little steam puff, comedic and cute, not gory
-Cute chibi fantasy game sprite, thick clean dark-brown outlines, soft cel shading, subtle warm rim light, crisp edges. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+1) SKILL – both arms raised, halo blazing, a large glowing crescent moon and pale-blue stars circling close around her
+2) HIT – flinching backwards from a hit, eyes squeezed shut, gritting teeth
+3) DEFEATED – lying flat on the ground knocked out, eyes closed, halo faded, staff beside her, not gory
+Vibrant saturated colors, strong contrast, glowing magical accents, dynamic poses, hand-painted premium mobile game style, thick clean dark-brown outlines, bold readable silhouette, soft cel shading, warm rim light. Plain flat solid magenta background (#FF00FF), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
 ```
 
-## 6. Selene – Mondelfen-Zauberin
-
-**Porträt** · Referenz: Bram-Porträt · 1:1
+**Porträt** · Referenz: das Bild von Teil 1 · 1:1
 ```
-Square character portrait (head and shoulders) in exactly the same painterly art style as the reference image, but a NEW character: a serene moon elf sorceress with very long flowing silver-white hair, pointed ears, pale skin with a faint lilac tint, a glowing crescent moon mark on her forehead, a flowing deep-indigo robe with silver star embroidery, holding a tall silver staff topped with a glowing crescent moon and a pale-blue star. Cute chibi proportions with big expressive eyes. Centered, looking slightly to the right, friendly characterful expression, soft warm rim light from a lantern, dark violet-blue vignette background with a few glowing fireflies. No text, no frame.
-```
-
-**Teil 1** · Referenz: das Porträt · 16:9
-```
-Character sprite sheet, part 1 of 2, for a mobile auto-battler game, based on the character in the reference image (same face, hair, colors and details): a serene moon elf sorceress with very long flowing silver-white hair, pointed ears, pale skin with a faint lilac tint, a glowing crescent moon mark on her forehead, a flowing deep-indigo robe with silver star embroidery, holding a tall silver staff topped with a glowing crescent moon and a pale-blue star. Drawn as a cute full-body chibi with 2.5-head proportions.
-Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
-1) IDLE – standing calmly, staff held upright, soft mysterious smile
-2) RUN – gliding forward with light steps, robe and hair flowing behind her
-3) ATTACK – pointing her moon staff forward, a pale-blue starlight burst directly at the staff tip
-Cute chibi fantasy game sprite, thick clean dark-brown outlines, soft cel shading, subtle warm rim light, crisp edges. Plain flat solid magenta background (#FF00FF), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
-```
-
-**Teil 2** · Referenz: das Bild von Teil 1 · 16:9
-```
-Character sprite sheet, part 2 of 2, for a mobile auto-battler game. The reference image is part 1 of this sheet: keep EXACTLY the same character (a serene moon elf sorceress with very long flowing silver-white hair, pointed ears, pale skin with a faint lilac tint, a glowing crescent moon mark on her forehead, a flowing deep-indigo robe with silver star embroidery, holding a tall silver staff topped with a glowing crescent moon and a pale-blue star), the same design, colors, size, scale and art style.
-Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
-1) SKILL – staff raised high, a large glowing silver crescent moon and pale-blue stars circling close around her
-2) HIT – flinching backwards from a hit, eyes squeezed shut, small sweat drops
-3) DEFEATED – lying flat on the ground knocked out, swirly eyes, hair spread around her, staff beside her, comedic and cute, not gory
-Cute chibi fantasy game sprite, thick clean dark-brown outlines, soft cel shading, subtle warm rim light, crisp edges. Plain flat solid magenta background (#FF00FF), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+Square character portrait (head and shoulders) of EXACTLY the character from the reference image (a serene moon elf sorceress in her late teens, very long flowing silver-white hair, pale skin with a faint lilac tint, glowing silver eyes, a calm cool expression, a floating glowing crescent moon halo behind her head, a deep-indigo robe whose lower half dissolves into a starry night sky full of tiny stars, a slender silver staff topped with a pale-blue star): same face, hair, colors and outfit, same art style. Centered, looking slightly to the right, confident characterful expression, soft warm rim light from one side, cool twilight light from the other, dark violet-blue vignette background with a few glowing fireflies. No text, no frame.
 ```
 
 ## 7. Rhen – Schattenklinge
 
-**Porträt** · Referenz: Bram-Porträt · 1:1
+**Teil 1** · Referenz: Elowens Bild · 16:9
 ```
-Square character portrait (head and shoulders) in exactly the same painterly art style as the reference image, but a NEW character: a mysterious young rogue in a dark violet hooded cloak, a dark scarf over his mouth, glowing violet eyes under the hood, dark leather armor with silver buckles, wielding two short daggers with glowing violet edges. Cute chibi proportions with big expressive eyes. Centered, looking slightly to the right, friendly characterful expression, soft warm rim light from a lantern, dark violet-blue vignette background with a few glowing fireflies. No text, no frame.
-```
-
-**Teil 1** · Referenz: das Porträt · 16:9
-```
-Character sprite sheet, part 1 of 2, for a mobile auto-battler game, based on the character in the reference image (same face, hair, colors and details): a mysterious young rogue in a dark violet hooded cloak, a dark scarf over his mouth, glowing violet eyes under the hood, dark leather armor with silver buckles, wielding two short daggers with glowing violet edges. Drawn as a cute full-body chibi with 2.5-head proportions.
+Character sprite sheet, part 1 of 2, for a mobile auto-battler game, in exactly the same art style, proportions, outlines and coloring as the reference image, but a NEW character: a mysterious young shadow rogue, a dark violet hooded cloak whose lower edge frays into drifting black smoke, a black mask with two glowing lantern-yellow eye slits, dark leather armor with silver buckles, two short daggers with glowing violet edges, and right behind him his own living shadow stands as a separate dark violet silhouette with glowing eyes, copying his moves.
+Stylized heroic proportions, about 3 heads tall: head and hands slightly oversized, big expressive eyes, but a mature, confident face and a heroic stance – a cool young hero, not a little child, not realistic.
 Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
-1) IDLE – crouched ready stance, a dagger in each hand, eyes glowing under the hood
-2) RUN – sprinting forward low to the ground, daggers held back, cloak streaming behind him
-3) ATTACK – stabbing forward with both daggers, a short violet slash arc directly attached to the blades
-Cute chibi fantasy game sprite, thick clean dark-brown outlines, soft cel shading, subtle warm rim light, crisp edges. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+1) IDLE – crouched ready stance, daggers ready, his living shadow looming close behind him
+2) RUN – sprinting forward low to the ground, cloak smoke trailing, his shadow following close
+3) ATTACK – stabbing forward with both daggers, a short violet slash arc directly attached to the blades, his shadow mirroring the strike
+Vibrant saturated colors, strong contrast, glowing magical accents, dynamic poses, hand-painted premium mobile game style, thick clean dark-brown outlines, bold readable silhouette, soft cel shading, warm rim light. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
 ```
 
 **Teil 2** · Referenz: das Bild von Teil 1 · 16:9
 ```
-Character sprite sheet, part 2 of 2, for a mobile auto-battler game. The reference image is part 1 of this sheet: keep EXACTLY the same character (a mysterious young rogue in a dark violet hooded cloak, a dark scarf over his mouth, glowing violet eyes under the hood, dark leather armor with silver buckles, wielding two short daggers with glowing violet edges), the same design, colors, size, scale and art style.
+Character sprite sheet, part 2 of 2, for a mobile auto-battler game. The reference image is part 1 of this sheet: keep EXACTLY the same character (a mysterious young shadow rogue, a dark violet hooded cloak whose lower edge frays into drifting black smoke, a black mask with two glowing lantern-yellow eye slits, dark leather armor with silver buckles, two short daggers with glowing violet edges, and right behind him his own living shadow stands as a separate dark violet silhouette with glowing eyes, copying his moves), the same design, proportions, colors, size, scale and art style.
 Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
-1) SKILL – half-dissolved into swirling violet shadow smoke close around him, daggers crossed and glowing
-2) HIT – flinching backwards from a hit, eyes squeezed shut, small sweat drops
-3) DEFEATED – lying flat on the ground knocked out, swirly eyes, hood pulled over his face, daggers beside him, comedic and cute, not gory
-Cute chibi fantasy game sprite, thick clean dark-brown outlines, soft cel shading, subtle warm rim light, crisp edges. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+1) SKILL – half-dissolved into swirling violet shadow smoke, his living shadow lunging forward close beside him, daggers glowing
+2) HIT – flinching backwards from a hit, eyes squeezed shut, gritting teeth
+3) DEFEATED – lying flat on the ground knocked out, eyes closed, mask cracked, his shadow faded to a faint wisp, not gory
+Vibrant saturated colors, strong contrast, glowing magical accents, dynamic poses, hand-painted premium mobile game style, thick clean dark-brown outlines, bold readable silhouette, soft cel shading, warm rim light. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
 ```
 
-## 8. Lumi – Lichtfee
-
-**Porträt** · Referenz: Bram-Porträt · 1:1
+**Porträt** · Referenz: das Bild von Teil 1 · 1:1
 ```
-Square character portrait (head and shoulders) in exactly the same painterly art style as the reference image, but a NEW character: a tiny cute light fairy girl with short fluffy pale-yellow hair, big warm golden eyes, four translucent glowing golden wings, a dress made of white and yellow flower petals, a soft golden glow around her, holding a little wand topped with a glowing star. Cute chibi proportions with big expressive eyes. Centered, looking slightly to the right, friendly characterful expression, soft warm rim light from a lantern, dark violet-blue vignette background with a few glowing fireflies. No text, no frame.
+Square character portrait (head and shoulders) of EXACTLY the character from the reference image (a mysterious young shadow rogue, a dark violet hooded cloak whose lower edge frays into drifting black smoke, a black mask with two glowing lantern-yellow eye slits, dark leather armor with silver buckles, two short daggers with glowing violet edges, and right behind him his own living shadow stands as a separate dark violet silhouette with glowing eyes, copying his moves): same face, hair, colors and outfit, same art style. Centered, looking slightly to the right, confident characterful expression, soft warm rim light from one side, cool twilight light from the other, dark violet-blue vignette background with a few glowing fireflies. No text, no frame.
 ```
 
-**Teil 1** · Referenz: das Porträt · 16:9
+## 8. Lumi – Laternenfee
+
+**Teil 1** · Referenz: Elowens Bild · 16:9
 ```
-Character sprite sheet, part 1 of 2, for a mobile auto-battler game, based on the character in the reference image (same face, hair, colors and details): a tiny cute light fairy girl with short fluffy pale-yellow hair, big warm golden eyes, four translucent glowing golden wings, a dress made of white and yellow flower petals, a soft golden glow around her, holding a little wand topped with a glowing star. Drawn as a cute full-body chibi with 2.5-head proportions.
+Character sprite sheet, part 1 of 2, for a mobile auto-battler game, in exactly the same art style, proportions, outlines and coloring as the reference image, but a NEW character: a small light fairy heroine with a gentle but confident adult face, short fluffy pale-gold hair, glowing golden eyes, four large wings like colorful stained-glass church windows with dark lead lines, a simple white and gold petal dress, carrying an old brass lantern that is bigger than herself and holds warm golden healing light.
+Stylized heroic proportions, about 3 heads tall: head and hands slightly oversized, big expressive eyes, but a mature, confident face and a heroic stance – a cool young hero, not a little child, not realistic.
 Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
-1) IDLE – floating ready, wand held up, wings spread, happy smile
-2) RUN – flying forward quickly, wings blurred, sparkle trail close behind her
-3) ATTACK – flicking her star wand forward, a small burst of golden sparkles directly at the wand tip
-Cute chibi fantasy game sprite, thick clean dark-brown outlines, soft cel shading, subtle warm rim light, crisp edges. Plain flat solid magenta background (#FF00FF), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+1) IDLE – hovering in the air, holding the big lantern with both hands, wings spread
+2) RUN – flying forward fast, wings blurred, lantern swinging, a sparkle trail close behind her
+3) ATTACK – swinging the lantern forward, a burst of golden sparkles directly at the lantern
+Vibrant saturated colors, strong contrast, glowing magical accents, dynamic poses, hand-painted premium mobile game style, thick clean dark-brown outlines, bold readable silhouette, soft cel shading, warm rim light. Plain flat solid magenta background (#FF00FF), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
 ```
 
 **Teil 2** · Referenz: das Bild von Teil 1 · 16:9
 ```
-Character sprite sheet, part 2 of 2, for a mobile auto-battler game. The reference image is part 1 of this sheet: keep EXACTLY the same character (a tiny cute light fairy girl with short fluffy pale-yellow hair, big warm golden eyes, four translucent glowing golden wings, a dress made of white and yellow flower petals, a soft golden glow around her, holding a little wand topped with a glowing star), the same design, colors, size, scale and art style.
+Character sprite sheet, part 2 of 2, for a mobile auto-battler game. The reference image is part 1 of this sheet: keep EXACTLY the same character (a small light fairy heroine with a gentle but confident adult face, short fluffy pale-gold hair, glowing golden eyes, four large wings like colorful stained-glass church windows with dark lead lines, a simple white and gold petal dress, carrying an old brass lantern that is bigger than herself and holds warm golden healing light), the same design, proportions, colors, size, scale and art style.
 Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
-1) SKILL – arms wide, wand raised, a big ring of glowing golden star dust and small plus-shaped sparkles close around her
-2) HIT – flinching backwards from a hit, eyes squeezed shut, small sweat drops
-3) DEFEATED – lying flat on the ground knocked out, swirly eyes, wings drooping, wand beside her, her glow dimmed, comedic and cute, not gory
-Cute chibi fantasy game sprite, thick clean dark-brown outlines, soft cel shading, subtle warm rim light, crisp edges. Plain flat solid magenta background (#FF00FF), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+1) SKILL – lantern raised high and blazing, a big ring of golden light and small plus-shaped sparkles close around her
+2) HIT – flinching backwards from a hit, eyes squeezed shut, gritting teeth
+3) DEFEATED – lying flat on the ground knocked out, eyes closed, wings drooping, lantern dimmed beside her, not gory
+Vibrant saturated colors, strong contrast, glowing magical accents, dynamic poses, hand-painted premium mobile game style, thick clean dark-brown outlines, bold readable silhouette, soft cel shading, warm rim light. Plain flat solid magenta background (#FF00FF), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+```
+
+**Porträt** · Referenz: das Bild von Teil 1 · 1:1
+```
+Square character portrait (head and shoulders) of EXACTLY the character from the reference image (a small light fairy heroine with a gentle but confident adult face, short fluffy pale-gold hair, glowing golden eyes, four large wings like colorful stained-glass church windows with dark lead lines, a simple white and gold petal dress, carrying an old brass lantern that is bigger than herself and holds warm golden healing light): same face, hair, colors and outfit, same art style. Centered, looking slightly to the right, confident characterful expression, soft warm rim light from one side, cool twilight light from the other, dark violet-blue vignette background with a few glowing fireflies. No text, no frame.
+```
+
+## 9. Pippa – Sporen-Alchemistin
+
+**Teil 1** · Referenz: Elowens Bild · 16:9
+```
+Character sprite sheet, part 1 of 2, for a mobile auto-battler game, in exactly the same art style, proportions, outlines and coloring as the reference image, but a NEW character: a young mushroom alchemist in her late teens, brown bob hair under a big red fly-agaric mushroom cap hat with white spots that glows softly, a leather bandolier full of small bubbling glowing vials, a cream blouse with rolled-up sleeves, a brown leather apron, a brass respirator mask hanging around her neck, her right hand stained mint-green, holding a glowing mint-green spore potion flask, a sly confident smile.
+Stylized heroic proportions, about 3 heads tall: head and hands slightly oversized, big expressive eyes, but a mature, confident face and a heroic stance – a cool young hero, not a little child, not realistic.
+Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
+1) IDLE – standing ready, flask in hand, other hand on her hip
+2) RUN – running forward mid-stride, vials clinking, mushroom hat bouncing
+3) ATTACK – throwing her glowing green flask forward, a small puff of green sparkles directly at her hand
+Vibrant saturated colors, strong contrast, glowing magical accents, dynamic poses, hand-painted premium mobile game style, thick clean dark-brown outlines, bold readable silhouette, soft cel shading, warm rim light. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+```
+
+**Teil 2** · Referenz: das Bild von Teil 1 · 16:9
+```
+Character sprite sheet, part 2 of 2, for a mobile auto-battler game. The reference image is part 1 of this sheet: keep EXACTLY the same character (a young mushroom alchemist in her late teens, brown bob hair under a big red fly-agaric mushroom cap hat with white spots that glows softly, a leather bandolier full of small bubbling glowing vials, a cream blouse with rolled-up sleeves, a brown leather apron, a brass respirator mask hanging around her neck, her right hand stained mint-green, holding a glowing mint-green spore potion flask, a sly confident smile), the same design, proportions, colors, size, scale and art style.
+Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
+1) SKILL – respirator pulled up over her mouth, holding a big flask high, a swirling cloud of glowing green healing spores close around her
+2) HIT – flinching backwards from a hit, eyes squeezed shut, gritting teeth
+3) DEFEATED – lying flat on the ground knocked out, eyes closed, mushroom hat beside her, a few vials scattered, not gory
+Vibrant saturated colors, strong contrast, glowing magical accents, dynamic poses, hand-painted premium mobile game style, thick clean dark-brown outlines, bold readable silhouette, soft cel shading, warm rim light. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+```
+
+**Porträt** · Referenz: das Bild von Teil 1 · 1:1
+```
+Square character portrait (head and shoulders) of EXACTLY the character from the reference image (a young mushroom alchemist in her late teens, brown bob hair under a big red fly-agaric mushroom cap hat with white spots that glows softly, a leather bandolier full of small bubbling glowing vials, a cream blouse with rolled-up sleeves, a brown leather apron, a brass respirator mask hanging around her neck, her right hand stained mint-green, holding a glowing mint-green spore potion flask, a sly confident smile): same face, hair, colors and outfit, same art style. Centered, looking slightly to the right, confident characterful expression, soft warm rim light from one side, cool twilight light from the other, dark violet-blue vignette background with a few glowing fireflies. No text, no frame.
+```
+
+## 10. Bram – Borkenritter
+
+**Teil 1** · Referenz: Elowens Bild · 16:9
+```
+Character sprite sheet, part 1 of 2, for a mobile auto-battler game, in exactly the same art style, proportions, outlines and coloring as the reference image, but a NEW character: an ancient treant knight guardian made of dark oak bark and moss, broad and sturdy, a warm green-gold lantern glow shining from inside his chest through cracks in the bark, glowing amber eyes deep in a bark face, small glowing mushrooms growing on his shoulders, his shield is a thick round cross-section of an old tree trunk with glowing growth rings and a rune, a calm stoic expression.
+Stylized heroic proportions, about 3 heads tall: head and hands slightly oversized, big expressive eyes, but a mature, confident face and a heroic stance – a cool young hero, not a little child, not realistic.
+Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
+1) IDLE – standing ready, tree-trunk shield raised in front, chest lantern glowing
+2) RUN – stomping forward with heavy strides, shield in front, body leaning forward
+3) ATTACK – bashing forward with the tree-trunk shield, a burst of leaves directly at the shield
+Vibrant saturated colors, strong contrast, glowing magical accents, dynamic poses, hand-painted premium mobile game style, thick clean dark-brown outlines, bold readable silhouette, soft cel shading, warm rim light. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+```
+
+**Teil 2** · Referenz: das Bild von Teil 1 · 16:9
+```
+Character sprite sheet, part 2 of 2, for a mobile auto-battler game. The reference image is part 1 of this sheet: keep EXACTLY the same character (an ancient treant knight guardian made of dark oak bark and moss, broad and sturdy, a warm green-gold lantern glow shining from inside his chest through cracks in the bark, glowing amber eyes deep in a bark face, small glowing mushrooms growing on his shoulders, his shield is a thick round cross-section of an old tree trunk with glowing growth rings and a rune, a calm stoic expression), the same design, proportions, colors, size, scale and art style.
+Show the SAME character 3 times in ONE horizontal row, evenly spaced with wide empty space between them, all the same size and scale, full body visible, 3/4 view facing slightly to the right:
+1) SKILL – planting the shield into the ground, a glowing green-gold rune barrier of bark and leaves rising close around him, chest lantern blazing
+2) HIT – flinching backwards from a hit, eyes squeezed shut, gritting teeth
+3) DEFEATED – lying flat on the ground knocked out, eyes closed, chest lantern dimmed, moss scattered around him, not gory
+Vibrant saturated colors, strong contrast, glowing magical accents, dynamic poses, hand-painted premium mobile game style, thick clean dark-brown outlines, bold readable silhouette, soft cel shading, warm rim light. Plain flat solid light warm-grey background (#E6E2D6), perfectly uniform, no gradient, no floor, no shadows. No text, no labels, no numbers.
+```
+
+**Porträt** · Referenz: das Bild von Teil 1 · 1:1
+```
+Square character portrait (head and shoulders) of EXACTLY the character from the reference image (an ancient treant knight guardian made of dark oak bark and moss, broad and sturdy, a warm green-gold lantern glow shining from inside his chest through cracks in the bark, glowing amber eyes deep in a bark face, small glowing mushrooms growing on his shoulders, his shield is a thick round cross-section of an old tree trunk with glowing growth rings and a rune, a calm stoic expression): same face, hair, colors and outfit, same art style. Centered, looking slightly to the right, confident characterful expression, soft warm rim light from one side, cool twilight light from the other, dark violet-blue vignette background with a few glowing fireflies. No text, no frame.
 ```
 
 ## Nachbessern (in denselben Chat schreiben)
+- Zu kindlich: `Same character, but make the face and body more mature, like a confident young hero in their late teens.`
 - Pose falsch: `Keep all other poses exactly as they are, redo pose 3 so the character lies flat on the ground knocked out.`
 - Zu eng: `Same image, but put much more empty space between the poses.`
-- Hintergrund unruhig: `Same image, but make the background one perfectly flat uniform color.`
 - Figur sieht anders aus: `Make the character look exactly like in the reference image: same face, hair, proportions, size and colors.`
