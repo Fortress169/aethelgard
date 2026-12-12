@@ -170,15 +170,15 @@
   <script src="js/battle.js"></script>
   <script src="js/main.js"></script>
 <script>
-/* iOS-Homescreen-App meldet die Fensterhöhe oft zu kurz → unten bliebe ein schwarzer Streifen */
+/* iOS-Homescreen-App: Fensterhöhe kommt um die Statusleiste zu kurz an (WebKit-Fehler) → selbst auffüllen */
 (function () {
-  if (navigator.standalone !== true) return;
-  var app = document.getElementById('app');
+  var sa = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (!sa) return;
+  var de = document.documentElement; de.classList.add('pwa');
   function fit() {
     var h = window.innerHeight;
-    if (window.innerHeight > window.innerWidth) h = Math.max(h, screen.height);
-    app.style.height = h + 'px'; app.style.bottom = 'auto';
-    document.documentElement.style.height = h + 'px'; document.body.style.height = h + 'px';
+    if (window.innerHeight > window.innerWidth && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)) h = Math.max(h, screen.height);
+    de.style.setProperty('--apph', h + 'px');
   }
   fit(); window.addEventListener('resize', fit); window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
 })();

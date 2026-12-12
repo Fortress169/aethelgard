@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.5.5';
+AG.VERSION = '0.5.6';
 
 AG.TRAITS = {
   waldvolk: { name: 'Waldvolk', color: '#8fd16a', desc: 'Regeneriert im Kampf langsam Leben.' },
