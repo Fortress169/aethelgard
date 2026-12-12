@@ -7,14 +7,17 @@ window.AG = window.AG || {};
   let UID = 1;
 
   /* Synergien: ab wie vielen verschiedenen Helden aktiv */
-  const TRAIT_NEED = { waldvolk: 2, tierblut: 2, waechter: 1, arkan: 1, alchemie: 1, klinge: 1 };
+  const TRAIT_NEED = { sylvaner: 2, eisenklan: 2, lunari: 2, grenzlaeufer: 2, waechter: 1, arkan: 1, alchemie: 1, klinge: 1, schuetze: 1 };
   const TRAIT_EFFECT = {
-    waldvolk: 'Waldvolk-Helden regenerieren 1 % Leben pro Sekunde.',
-    tierblut: 'Tierblut-Helden greifen 25 % schneller an.',
+    sylvaner: 'Sylvaner regenerieren 1 % Leben pro Sekunde.',
+    eisenklan: 'Eisenklan-Helden haben 25 % mehr Leben.',
+    lunari: 'Lunari starten jeden Kampf mit 40 Mana.',
+    grenzlaeufer: 'Grenzläufer greifen 25 % schneller an.',
     waechter: 'Helden in den hinteren zwei Reihen erhalten +20 Rüstung.',
     arkan: 'Fähigkeiten verursachen 30 % mehr Schaden.',
     alchemie: 'Alle Heilungen und Schilde wirken 35 % stärker.',
-    klinge: 'Klingen-Helden erhalten +20 % kritische Trefferchance.'
+    klinge: 'Klingen-Helden erhalten +20 % kritische Trefferchance.',
+    schuetze: 'Schützen erhalten +20 % Angriff.'
   };
 
   function traitCounts(heroIds) {
@@ -54,7 +57,11 @@ window.AG = window.AG || {};
     this.on = on;
     if (snap) return;
     heroes.forEach(h => {
-      if (on.tierblut && h.traits.includes('tierblut')) h.spd *= 1.25;
+      const has = t => on[t] && h.traits.includes(t);
+      if (has('grenzlaeufer')) h.spd *= 1.25;
+      if (has('eisenklan')) { h.maxHp *= 1.25; h.hp = h.maxHp; }
+      if (has('lunari') && h.maxMana) h.mana = Math.min(h.maxMana - 1, h.mana + 40);
+      if (has('schuetze')) h.atk *= 1.2;
       if (on.klinge && h.traits.includes('klinge')) h.crit += 0.2;
       if (on.waechter && h.r >= 4) h.def += 20;
     });
@@ -164,11 +171,15 @@ window.AG = window.AG || {};
       const amp = this.on.arkan && u.side === 'hero' ? 1.3 : 1;
       this.damage(u, t, u.atk * 2 * amp, { magic: true });
       this.fx('levelup', t, { s: 1.1, dur: 0.45 });
+    } else if (p.mult) {
+      this.damage(u, t, u.atk * p.mult, { magic: !!p.magic });
+      if (p.stun) t.stun = Math.max(t.stun, p.stun);
+      this.fx('impact', t, { s: 0.8, dur: 0.32 });
     } else this.damage(u, t, u.atk);
   };
 
-  P.shoot = function (u, t, kind, eff, from) {
-    const p = { kind, eff, src: u, tgt: t, x: from ? from.c : u.px, y: from ? from.r : u.py, h0: from ? from.h : 0.5,
+  P.shoot = function (u, t, kind, eff, from, extra) {
+    const p = { kind, eff, src: u, tgt: t, ...(extra || {}), x: from ? from.c : u.px, y: from ? from.r : u.py, h0: from ? from.h : 0.5,
       tx: t.px, ty: t.py, speed: kind === 'bolt' ? 9 : kind === 'flask' ? 6 : 7.5, trail: [] };
     p.len = Math.hypot(p.tx - p.x, p.ty - p.y) || 0.01; p.go = 0;
     this.proj.push(p);
@@ -217,6 +228,60 @@ window.AG = window.AG || {};
         es.forEach(e => { this.damage(u, e, u.atk * 1.5 * amp); this.fx('impact', e, { s: 0.7, dur: 0.3 }); });
         this.emit({ t: 'shout', u, text: 'Klingenwirbel' });
       },
+      runebash: () => {
+        const k = this.on.alchemie ? 1.35 : 1;
+        u.shield += u.maxHp * 0.2 * k;
+        this.fx('rune', u, { h: 0.02, s: 1.6, dur: 0.9, flat: true });
+        near(u, 1).forEach(e => { this.damage(u, e, u.atk * 0.8 * amp); e.stun = Math.max(e.stun, 1.2); this.fx('impact', e, { s: 0.9, dur: 0.35 }); });
+        this.emit({ t: 'shake', v: 4 });
+        this.emit({ t: 'shout', u, text: 'Runenwall' });
+      },
+      volley: () => {
+        const t = u.target && u.target.alive ? u.target : this.pickTarget(u);
+        if (!t) return;
+        const rest = this.enemiesOf(u).filter(e => e !== t).sort(() => Math.random() - 0.5).slice(0, 2);
+        [t, ...rest].forEach((e, i) => this.timers.push({ t: i * 0.12, src: u, tgt: e, kind: u.proj, mult: 1.5 * amp }));
+        this.fx('leaves', u, { h: 0.6, s: 1.1, dur: 0.6 });
+        this.emit({ t: 'shout', u, text: 'Blättersalve' });
+      },
+      salvo: () => {
+        const t = u.target && u.target.alive ? u.target : this.pickTarget(u);
+        if (!t) return;
+        for (let i = 0; i < 5; i++) this.timers.push({ t: i * 0.11, src: u, tgt: t, kind: u.proj, mult: 0.75 * amp });
+        this.emit({ t: 'shout', u, text: 'Zahnradhagel' });
+      },
+      moonbeam: () => {
+        const t = u.target && u.target.alive ? u.target : this.pickTarget(u);
+        if (!t) return;
+        this.damage(u, t, u.atk * 2.4 * amp, { magic: true });
+        t.stun = Math.max(t.stun, 1.5);
+        this.fx('levelup', t, { s: 1.4, dur: 0.6 });
+        this.fx('rune', t, { h: 0.02, s: 1.1, dur: 0.7, flat: true });
+        this.emit({ t: 'shout', u, text: 'Mondstrahl' });
+      },
+      shadowstrike: () => {
+        const es = this.enemiesOf(u);
+        if (!es.length) return;
+        const t = es.sort((a, b) => a.hp - b.hp)[0];
+        // hinter das schwächste Ziel springen, wenn dort Platz ist
+        const free = (r, c) => r >= 0 && r < ROWS && c >= 0 && c < COLS && !this.units.some(x => x.alive && x !== u && x.r === r && x.c === c);
+        const spots = [[t.r - 1, t.c], [t.r, t.c - 1], [t.r, t.c + 1], [t.r + 1, t.c], [t.r - 1, t.c - 1], [t.r - 1, t.c + 1], [t.r + 1, t.c - 1], [t.r + 1, t.c + 1]];
+        const sp = spots.find(([r, c]) => free(r, c));
+        this.fx('slash', u, { s: 1.2, dur: 0.3 });
+        if (sp) { u.r = sp[0]; u.c = sp[1]; u.px = u.c; u.py = u.r; }
+        u.target = t;
+        this.damage(u, t, u.atk * 2.3 * amp);
+        this.fx('slash', t, { s: 1.4, dur: 0.4, rot: Math.random() * 6 });
+        this.emit({ t: 'shout', u, text: 'Schattenstoß' });
+      },
+      radiance: () => {
+        this.alliesOf(u).forEach(a => {
+          this.heal(u, a, a.maxHp * 0.08 + u.atk * 0.9 * amp);
+          this.fx('heal', a, { s: 1, dur: 0.8, rise: true });
+        });
+        this.fx('levelup', u, { s: 1.6, dur: 0.7 });
+        this.emit({ t: 'shout', u, text: 'Lichtregen' });
+      },
       eruption: () => {
         const t = u.target && u.target.alive ? u.target : this.pickTarget(u);
         if (!t) return;
@@ -239,14 +304,16 @@ window.AG = window.AG || {};
     this.timers = this.timers.filter(x => {
       if ((x.t -= dt) > 0) return true;
       const e = x.tgt;
-      if (e.alive) this.shoot(x.src, e, 'star', 'star', { r: e.py - 2.6, c: e.px + 0.7, h: 1.2 });
+      if (!e.alive || !x.src.alive) return false;
+      if (x.kind) this.shoot(x.src, e, x.kind, 'skill', null, { mult: x.mult, magic: true });
+      else this.shoot(x.src, e, 'star', 'star', { r: e.py - 2.6, c: e.px + 0.7, h: 1.2 });
       return false;
     });
     for (const u of this.units) {
       u.flash = Math.max(0, u.flash - dt); u.knock = Math.max(0, u.knock - dt); u.glow = Math.max(0, u.glow - dt);
       if (u.anim) { u.anim.t += dt; if (u.anim.t >= u.anim.dur) u.anim = null; }
       if (!u.alive) { u.koT += dt; continue; }
-      if (this.on.waldvolk && u.side === 'hero' && u.traits.includes('waldvolk') && u.hp < u.maxHp) {
+      if (this.on.sylvaner && u.side === 'hero' && u.traits.includes('sylvaner') && u.hp < u.maxHp) {
         u.regenAcc = (u.regenAcc || 0) + u.maxHp * 0.01 * dt;
         if (u.regenAcc >= 12) { this.heal(u, u, u.regenAcc); u.regenAcc = 0; }
       }
@@ -312,6 +379,7 @@ window.AG = window.AG || {};
     const fix = o => { REF.forEach(k => { if (k in o) o[k] = o[k] != null ? by[o[k]] || null : null; });
       if (o.wind) fix(o.wind); return o; };
     units.forEach(fix);
+    units.forEach(u => { if (u.side === 'hero' && AG.HEROES[u.kind]) u.traits = AG.HEROES[u.kind].traits; });
     UID = Math.max(UID, ...units.map(u => u.uid + 1));
     const sim = new Sim(units, true);
     sim.time = snap.time; sim.over = snap.over;

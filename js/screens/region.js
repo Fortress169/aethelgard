@@ -4,7 +4,8 @@ AG.Screens.region = {
     const S = AG.Save.state, r = AG.REGIONS.find(x => x.id === id), st = S.regions[id] || {};
     const locked = !st.unlocked;
     const run = AG.Expedition.run();
-    const team = Object.keys(S.heroes).filter(k => S.heroes[k].unlocked);
+    const col = AG.Expedition.collection(), trupp = AG.Expedition.trupp(), tmax = AG.Expedition.truppSize();
+    const choose = !locked && !run;
     const fights = AG.fightsFor(id);
     const foes = [...new Set(fights.flatMap(f => f.foes.map(x => x[0])))].filter(e => !AG.COMBAT[e].boss);
     const boss = fights[fights.length - 1].foes.map(x => x[0]).find(e => AG.COMBAT[e].boss);
@@ -41,7 +42,10 @@ AG.Screens.region = {
             <div><b>${foes.length + (boss ? 1 : 0)}</b><span class="muted">Gegnerarten</span></div>
             <div><b>${AG.fmt(AG.teamPower())}</b><span class="muted">Deine Kampfkraft</span></div>
           </div>
-          <div class="team-row">${team.map(k => `<div class="medal-sm" style="--c:${AG.HEROES[k].color}"><span class="rune">${AG.face(k)}</span></div>`).join('')}</div>
+          ${choose ? `<div class="trupp-head"><b>Dein Trupp</b><span class="muted" data-a="tcount">${trupp.length}/${tmax}</span></div>` : ''}
+          <div class="team-row trupp-row">${(choose ? col : run && run.region === id ? run.trupp : trupp).map(k => `
+            <button class="medal-sm ${!choose || trupp.includes(k) ? '' : 'down'}" data-k="${k}" style="--c:${AG.HEROES[k].color}" ${choose ? '' : 'disabled'}>
+              <span class="rune">${AG.face(k)}</span><i>${AG.HEROES[k].name}</i></button>`).join('')}</div>
           ${locked ? `<div class="maxed">Besiege zuerst das vorherige Gebiet</div>`
             : run && run.region === id ? `<button class="btn primary big" data-a="cont">${AG.icon('i-map')} Expedition fortsetzen</button>`
             : run ? `<div class="maxed">Expedition in ${AG.REGIONS.find(x => x.id === run.region).name} läuft noch</div>`
@@ -52,6 +56,19 @@ AG.Screens.region = {
     root.querySelector('[data-a=back]').onclick = () => AG.UI.go('map', true);
     const go = root.querySelector('[data-a=go]');
     if (go) go.onclick = () => AG.Expedition.start(id);
+    if (choose) root.querySelectorAll('.trupp-row [data-k]').forEach(b => b.onclick = () => {
+      const k = b.dataset.k, t = S.trupp;
+      if (t.includes(k)) {
+        if (t.length <= 3) return AG.UI.toast('Mindestens 3 Helden müssen mit.');
+        t.splice(t.indexOf(k), 1);
+      } else {
+        if (t.length >= tmax) return AG.UI.toast(`Höchstens ${tmax} Helden – baue die Gildenhalle aus für mehr.`);
+        t.push(k);
+      }
+      AG.Save.write();
+      b.classList.toggle('down', !t.includes(k));
+      root.querySelector('[data-a=tcount]').textContent = `${t.length}/${tmax}`;
+    });
     const cont = root.querySelector('[data-a=cont]');
     if (cont) cont.onclick = () => AG.UI.view('expedition');
   }

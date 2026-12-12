@@ -20,6 +20,7 @@ AG.Screens.expedition = {
         <div class="exp-status">
           <span class="exp-hearts">${hearts}</span>
           <span class="exp-coins">${AG.icon('i-star')}<b>${r.coins}</b><small>Sternfunken</small></span>
+          <button class="exp-army-btn" data-a="army">${AG.icon('i-heroes')}<b>${r.army.length}</b></button>
           <button class="exp-bless-btn" data-a="bless" ${r.blessings.length ? '' : 'hidden'}>${AG.icon('i-event')}<b>${r.blessings.length}</b></button>
         </div>
         <div class="exp-scroll"><div class="exp-track"></div></div>
@@ -27,9 +28,11 @@ AG.Screens.expedition = {
     this.root = root;
     root.querySelector('[data-a=back]').onclick = () => AG.UI.view('region', r.region);
     root.querySelector('[data-a=bless]').onclick = () => this.showBlessings();
+    root.querySelector('[data-a=army]').onclick = () => this.recruit();
     this.drawTrack(reach);
     if (r.over) setTimeout(() => this.summary(), 350);
     else if (r.bless) setTimeout(() => this.chooseBlessing(), 350);
+    else if (r.recruit) setTimeout(() => this.recruit(), 300);
   },
 
   drawTrack(reach) {
@@ -146,6 +149,74 @@ AG.Screens.expedition = {
     bind();
   },
 
+  /* ---------- Anheuern: Laden mit 3 Helden aus dem Trupp ---------- */
+  recruit(onClose) {
+    const E = AG.Expedition, r = E.run();
+    if (!r || document.querySelector('.sheet.recruit')) return;
+    let sel = null;
+    const ORDER = Object.keys(AG.HEROES);
+    const stars = n => `<span class="rc-stars">${'★'.repeat(n)}</span>`;
+    const card = (id, i) => {
+      if (!id) return `<div class="rc-card empty"><span>Gekauft</span></div>`;
+      const H = AG.HEROES[id], p = E.price(id), n = E.copies(id, 1), can = E.canBuy(i);
+      return `<button class="rc-card ${can ? '' : 'off'}" data-i="${i}" style="--c:${H.color}">
+        <span class="rc-face">${AG.face(id)}</span>
+        <b>${H.name}</b>
+        <span class="rc-traits">${H.traits.map(t => `<i style="--t:${AG.TRAITS[t].color}">${AG.TRAITS[t].name}</i>`).join('')}</span>
+        <span class="rc-own">${n ? `<span class="rc-pips">${[0, 1, 2].map(k => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>` : ''}</span>
+        <em>${p ? `${AG.icon('i-star')}${p}` : 'Gratis'}</em></button>`;
+    };
+    const draw = () => {
+      const max = E.armyMax(), team = E.teamSize();
+      const a = r.army.find(x => x.u === sel);
+      return `
+      <h2 class="sheet-title">Helden anheuern</h2>
+      <p class="muted center rc-hint">${r.free ? 'Wähle einen Helden <b>gratis</b>.' : '3 gleiche Helden werden zu einem stärkeren ★★.'}</p>
+      <div class="rc-shop">${r.shop.map(card).join('')}</div>
+      <div class="rc-bar">
+        <span class="st-coins">${AG.icon('i-star')}<b>${r.coins}</b></span>
+        <button class="btn ghost rc-roll" data-a="roll" ${r.coins >= 1 ? '' : 'disabled'}>Neu würfeln <small>${AG.icon('i-star')}1</small></button>
+      </div>
+      <div class="rc-head"><b>Deine Gruppe</b><span class="muted">${r.army.length}/${max} · ${team} kämpfen</span></div>
+      <div class="rc-army" style="--n:${max <= 8 ? max : Math.ceil(max / 2)}">${r.army.slice().sort((x, y) => ORDER.indexOf(x.id) - ORDER.indexOf(y.id) || y.st - x.st).map(x => `
+        <button class="rc-unit ${x.u === sel ? 'sel' : ''}" data-u="${x.u}" style="--c:${AG.HEROES[x.id].color}">
+          <span class="medal-sm"><span class="rune">${AG.face(x.id)}</span></span>${x.st > 1 ? stars(x.st) : ''}</button>`).join('')}
+        ${Array.from({ length: Math.max(0, max - r.army.length) }, () => '<span class="rc-unit free"></span>').join('')}</div>
+      <div class="rc-sell">${a ? `<span><b>${AG.HEROES[a.id].name}</b> ${a.st > 1 ? stars(a.st) : ''}</span>
+        <button class="btn ghost" data-a="sell" ${r.army.length > 1 ? '' : 'disabled'}>Entlassen <small>+${AG.icon('i-star')}${E.sellValue(a)}</small></button>`
+        : '<span class="muted">Tippe einen Helden an, um ihn zu entlassen.</span>'}</div>
+      <button class="btn primary big" data-a="done">Weiter</button>`;
+    };
+    const s = AG.UI.sheet(draw(), { center: true, cls: 'narrow station recruit' });
+    let closed = false;
+    const close = () => {
+      if (closed) return; closed = true;
+      delete r.recruit; AG.Save.write(); s.close();
+      if (onClose) onClose(); else this.refresh();
+    };
+    const bind = () => {
+      s.el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+        const i = +b.dataset.i, id = r.shop[i];
+        if (!E.canBuy(i)) {
+          return AG.UI.toast(r.coins < E.price(id) ? 'Nicht genug Sternfunken.' : 'Deine Gruppe ist voll – entlasse zuerst einen Helden.');
+        }
+        const up = E.buy(i);
+        if (up) AG.UI.toast(`<b>${AG.HEROES[up.id].name} ${'★'.repeat(up.st)}</b> – drei wurden zu einem!`, 'good');
+        redraw();
+      });
+      s.el.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { sel = sel === +b.dataset.u ? null : +b.dataset.u; redraw(); });
+      s.el.querySelector('[data-a=roll]').onclick = () => { if (E.reroll()) redraw(); };
+      const sl = s.el.querySelector('[data-a=sell]');
+      if (sl) sl.onclick = () => { const v = E.sell(sel); if (v) AG.UI.toast(`+${v} Sternfunken`); sel = null; redraw(); };
+      s.el.querySelector('[data-a=done]').onclick = close;
+    };
+    const redraw = () => { s.el.innerHTML = draw(); bind(); };
+    bind();
+    // Schließen über den Hintergrund zählt wie „Weiter“
+    const bd = s.el.parentNode && s.el.parentNode.querySelector('.sheet-backdrop');
+    if (bd) bd.onclick = close;
+  },
+
   /* ---------- Segen ---------- */
   chooseBlessing() {
     const E = AG.Expedition, r = E.run();
@@ -185,6 +256,8 @@ AG.Screens.expedition = {
       <div class="bt-loot center-row">
         <span>${AG.icon('i-coin')}<b>+${r.gold}</b></span>${r.amber ? `<span>${AG.icon('i-amber')}<b>+${r.amber}</b></span>` : ''}
       </div>
+      ${r.newHero ? `<div class="sum-hero" style="--c:${AG.HEROES[r.newHero].color}"><span class="medal-sm"><span class="rune">${AG.face(r.newHero)}</span></span>
+        <span><small>Neuer Held in deiner Sammlung</small><b>${AG.HEROES[r.newHero].name}</b></span></div>` : ''}
       ${r.items.length ? `<div class="sum-items">${r.items.map(id => { const I = AG.ITEMS[id]; return `<span class="slot mini r-${I.rarity}">${AG.icon(I.icon, 'item')}</span>`; }).join('')}</div>` : ''}
       <button class="btn primary big" data-a="home">Heimkehren</button>`, { center: true, noClose: true, cls: 'narrow station' });
     s.el.querySelector('[data-a=home]').onclick = () => { s.close(); E.end(); };

@@ -73,7 +73,9 @@
     const gold = Math.round((kind === 'boss' ? 160 : kind === 'elite' ? 90 : 45) * (1 + (danger - 1) * 0.5) + sec * 15);
     const reward = { gold, coins: kind === 'boss' ? 0 : kind === 'elite' ? 7 : 4, amber: kind === 'boss' ? 2 + danger : kind === 'elite' ? 1 : 0,
       item: kind === 'elite' || kind === 'boss' };
-    return { name, boss: kind === 'boss', elite: kind === 'elite', scale, foes, reward };
+    // Gegner wachsen mit: später hat man meist schon verschmolzene ★★-Helden
+    const mul = 1 + sec * 0.1;
+    return { name, boss: kind === 'boss', elite: kind === 'elite', scale, mul, foes, reward };
   }
 
   function generate(regionId) {
@@ -109,16 +111,109 @@
   AG.Expedition = {
     KINDS, BLESSINGS, SECTIONS, PER, _fight: fightFor,
 
-    start(regionId) {
+    /* Trupp = die Helden aus der Sammlung, die auf diese Expedition mitkommen */
+    collection() { const S = AG.Save.state; return Object.keys(AG.HEROES).filter(k => S.heroes[k] && S.heroes[k].unlocked); },
+    truppSize() { return 4 + AG.Save.state.buildings.gildenhalle; },
+    teamSize() { return 3 + Math.ceil(AG.Save.state.buildings.gildenhalle / 2); },
+    armyMax() { return this.teamSize() + 4; },
+    trupp() {
+      const S = AG.Save.state, col = this.collection(), max = this.truppSize();
+      let t = (S.trupp || []).filter(k => col.includes(k));
+      if (t.length < 3) t = col.slice(0, max);
+      return S.trupp = t.slice(0, max);
+    },
+
+    /* Neu freigeschaltete Helden kommen gleich in den Trupp, solange Platz ist */
+    addToTrupp(id) {
       const S = AG.Save.state;
+      if (!S.trupp) return;
+      if (!S.trupp.includes(id) && S.trupp.length < this.truppSize()) S.trupp.push(id);
+    },
+
+    start(regionId) {
+      const S = AG.Save.state, trupp = this.trupp();
       S.run = { v: 2, region: regionId, floors: generate(regionId), at: null, done: [], lost: [],
         hearts: HEARTS, maxHearts: HEARTS, coins: 3, blessings: [], gold: 0, amber: 0, items: [], phase: 'map' };
+      this.initArmy(S.run, trupp);
       AG.Save.write();
       AG.UI.view('expedition');
     },
 
-    run() { const r = AG.Save.state.run; return r && r.v === 2 ? r : null; },
+    /* Start: drei Helden aus dem Trupp, dazu eine Gratis-Wahl im Laden */
+    initArmy(r, trupp) {
+      r.trupp = trupp.slice(); r.army = []; r.nextU = 1; r.free = 1; r.recruit = true;
+      shuffle(trupp.slice()).slice(0, 3).forEach(id => r.army.push({ u: r.nextU++, id, st: 1, at: null }));
+      this.rollShop(r);
+    },
+
+    run() {
+      const r = AG.Save.state.run;
+      if (!r || r.v !== 2) return null;
+      if (!r.army) {   // Expedition aus einer älteren Version: alle Helden der Sammlung mitnehmen
+        const f = AG.Save.state.formation || {};
+        this.initArmy(r, this.collection().slice(0, this.truppSize()));
+        r.army = this.collection().slice(0, this.teamSize()).map(id => ({ u: r.nextU++, id, st: 1, at: f[id] || null }));
+        r.free = 0; r.recruit = false;
+      }
+      return r;
+    },
+
     node(id) { const r = this.run(); for (const fl of r.floors) for (const n of fl) if (n.id === id) return n; return null; },
+
+    /* ---------- Anheuern (wie im Autobattler-Laden) ---------- */
+    rollShop(r) { r.shop = Array.from({ length: 3 }, () => pick(r.trupp)); },
+    price(id) { const r = this.run(); return r && r.free ? 0 : AG.HEROES[id].cost; },
+    copies(id, st = 1) { return this.run().army.filter(a => a.id === id && a.st === st).length; },
+    /* Würde ein Kauf drei Gleiche ergeben? Dann geht er auch mit voller Bank */
+    mergesOnBuy(id) { return this.copies(id, 1) >= 2; },
+    canBuy(i) {
+      const r = this.run(), id = r.shop[i];
+      if (!id) return false;
+      if (r.coins < this.price(id)) return false;
+      return r.army.length < this.armyMax() || this.mergesOnBuy(id);
+    },
+    buy(i) {
+      const r = this.run(), id = r.shop[i];
+      if (!this.canBuy(i)) return null;
+      r.coins -= this.price(id); if (r.free) r.free = 0;
+      r.army.push({ u: r.nextU++, id, st: 1, at: null });
+      r.shop[i] = null;
+      const up = this.merge();
+      AG.Save.write();
+      return up;
+    },
+    /* Drei gleiche Helden (gleiche Sterne) werden zu einem stärkeren */
+    merge() {
+      const r = this.run(); let up = null, again = true;
+      while (again) {
+        again = false;
+        for (const a of r.army) {
+          if (a.st >= 3) continue;
+          const same = r.army.filter(b => b.id === a.id && b.st === a.st);
+          if (same.length < 3) continue;
+          const keep = same.find(b => b.at) || same[0];
+          const gone = same.filter(b => b !== keep).slice(0, 2);
+          r.army = r.army.filter(b => !gone.includes(b));
+          keep.st++; up = keep; again = true;
+          break;
+        }
+      }
+      return up;
+    },
+    sellValue(a) { return AG.HEROES[a.id].cost * Math.pow(3, a.st - 1); },
+    sell(u) {
+      const r = this.run(), a = r.army.find(x => x.u === u);
+      if (!a || r.army.length <= 1) return 0;
+      r.army = r.army.filter(x => x !== a);
+      const v = this.sellValue(a); r.coins += v; AG.Save.write();
+      return v;
+    },
+    reroll() {
+      const r = this.run();
+      if (r.coins < 1) return false;
+      r.coins -= 1; this.rollShop(r); AG.Save.write();
+      return true;
+    },
 
     /* Welche Stationen jetzt wählbar sind */
     reachable() {
@@ -194,6 +289,14 @@
       return id;
     },
 
+    /* Nach jedem Kampf: frischer Laden */
+    afterFight() {
+      const r = this.run();
+      this.rollShop(r);
+      if (!r.over) r.recruit = true;
+      AG.Save.write();
+    },
+
     loseHeart() {
       const r = this.run();
       r.hearts = Math.max(0, r.hearts - 1);
@@ -204,7 +307,12 @@
     finishRegion() {
       const S = AG.Save.state, r = this.run();
       const reg = AG.REGIONS.find(x => x.id === r.region);
-      (S.regions[reg.id] = S.regions[reg.id] || {}).cleared = true;
+      const st = S.regions[reg.id] = S.regions[reg.id] || {};
+      if (!st.cleared) {   // erster Sieg über den Boss: ein neuer Held schließt sich an
+        const locked = Object.keys(AG.HEROES).filter(k => !S.heroes[k].unlocked);
+        if (locked.length) { const h = pick(locked); S.heroes[h].unlocked = true; r.newHero = h; this.addToTrupp(h); }
+      }
+      st.cleared = true;
       const nx = AG.REGIONS[AG.REGIONS.indexOf(reg) + 1];
       if (nx) (S.regions[nx.id] = S.regions[nx.id] || {}).unlocked = true;
       r.over = 'win';

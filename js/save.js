@@ -1,7 +1,14 @@
 /* Spielstand: localStorage + Export/Import */
 (function () {
   const KEY = 'aethelgard.save';
-  const SAVE_VERSION = 1;
+  const SAVE_VERSION = 2;
+  const START = ['bram', 'pippa', 'lyra', 'kael'];
+
+  function heroesFresh() {
+    const h = {};
+    Object.keys(AG.HEROES).forEach(id => { h[id] = { unlocked: START.includes(id), level: 1, gear: {} }; });
+    return h;
+  }
 
   function fresh() {
     return {
@@ -9,12 +16,7 @@
       created: Date.now(),
       gold: 450,
       amber: 3,
-      heroes: {
-        bram:  { unlocked: true, level: 1, stars: 1, gear: {} },
-        lyra:  { unlocked: true, level: 1, stars: 1, gear: {} },
-        pippa: { unlocked: true, level: 1, stars: 1, gear: {} },
-        kael:  { unlocked: true, level: 1, stars: 1, gear: {} }
-      },
+      heroes: heroesFresh(),
       buildings: { gildenhalle: 1, schmiede: 1, alchemie: 1 },
       bag: [
         { uid: 1, id: 'eichenklinge' }, { uid: 2, id: 'rindenschild' }, { uid: 3, id: 'sternenstab' },
@@ -31,6 +33,9 @@
     // spätere Versionen: hier Felder ergänzen
     const base = fresh();
     for (const k in base) if (!(k in s)) s[k] = base[k];
+    // v2: Sammlung mit allen Helden, Sterne gibt es nur noch in der Expedition
+    Object.keys(AG.HEROES).forEach(id => { if (!s.heroes[id]) s.heroes[id] = { unlocked: START.includes(id), level: 1, gear: {} }; });
+    Object.values(s.heroes).forEach(h => { delete h.stars; });
     s.v = SAVE_VERSION;
     return s;
   }

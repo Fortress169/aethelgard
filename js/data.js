@@ -1,32 +1,55 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.6.1';
+AG.VERSION = '0.7.0';
 
 AG.TRAITS = {
-  waldvolk: { name: 'Waldvolk', color: '#8fd16a', desc: 'Regeneriert im Kampf langsam Leben.' },
-  tierblut: { name: 'Tierblut', color: '#f0a35a', desc: 'Erhöhtes Angriffstempo.' },
-  waechter: { name: 'Wächter', color: '#c8b48a', desc: 'Schützt die hintere Reihe mit Rüstung.' },
-  arkan:    { name: 'Arkan',    color: '#a58cff', desc: 'Zauber treffen mehrere Ziele.' },
-  alchemie: { name: 'Alchemie', color: '#6fe0b8', desc: 'Heilungen wirken stärker.' },
-  klinge:   { name: 'Klinge',   color: '#ff8f8f', desc: 'Chance auf kritische Treffer.' }
+  sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
+  eisenklan:    { name: 'Eisenklan',   color: '#e0a868', desc: 'Mehr Leben.' },
+  lunari:       { name: 'Lunari',      color: '#9fb4ff', desc: 'Starten mit Mana.' },
+  grenzlaeufer: { name: 'Grenzläufer', color: '#f0a35a', desc: 'Erhöhtes Angriffstempo.' },
+  waechter:     { name: 'Wächter',     color: '#c8b48a', desc: 'Schützt die hintere Reihe mit Rüstung.' },
+  arkan:        { name: 'Arkan',       color: '#a58cff', desc: 'Fähigkeiten treffen härter.' },
+  alchemie:     { name: 'Alchemie',    color: '#6fe0b8', desc: 'Heilungen wirken stärker.' },
+  klinge:       { name: 'Klinge',      color: '#ff8f8f', desc: 'Chance auf kritische Treffer.' },
+  schuetze:     { name: 'Schütze',     color: '#e8d36a', desc: 'Mehr Angriff.' }
 };
 
-AG.ROLES = { tank: 'Verteidiger', mage: 'Zauberwirker', support: 'Unterstützer', assassin: 'Klingentänzer' };
+AG.ROLES = { tank: 'Verteidiger', mage: 'Zauberwirker', support: 'Unterstützer', assassin: 'Klingentänzer', ranger: 'Fernkämpfer' };
 
+/* cost = Preis im Expeditions-Laden (Sternfunken) · unlock = Bernstein in der Gildenhalle
+   ph = Platzhalter-Sprites, solange die eigenen Bilder fehlen */
 AG.HEROES = {
-  bram:  { name: 'Bram',  title: 'Borkenwächter',      role: 'tank',     traits: ['waldvolk', 'waechter'], color: '#9bc46a', rune: 'ᛒ',
-           stats: { hp: 820, atk: 38, def: 30, spd: 0.7 },
-           desc: 'Ein stämmiger Rindenhüne mit Eichenschild. Seine Moos-Laterne hat noch nie den Weg aus dem Wald verloren.' },
-  lyra:  { name: 'Lyra',  title: 'Eulen-Arkanistin',    role: 'mage',     traits: ['tierblut', 'arkan'],    color: '#a58cff', rune: 'ᛚ',
-           stats: { hp: 460, atk: 64, def: 10, spd: 0.8 },
-           desc: 'Unter ihrem Sternenhut liest sie aus einem schwebenden Runenbuch, das manchmal von selbst umblättert.' },
-  pippa: { name: 'Pippa', title: 'Pilz-Alchemistin',    role: 'support',  traits: ['waldvolk', 'alchemie'], color: '#ff7a6b', rune: 'ᛈ',
-           stats: { hp: 520, atk: 34, def: 14, spd: 0.9 },
-           desc: 'Ihr Sporentrank leuchtet im Dunkeln – und riecht angeblich nach Erdbeeren. Meistens.' },
-  kael:  { name: 'Kael',  title: 'Fuchs-Klingentänzer', role: 'assassin', traits: ['tierblut', 'klinge'],   color: '#ffa24d', rune: 'ᚲ',
-           stats: { hp: 540, atk: 58, def: 12, spd: 1.2 },
-           desc: 'Flink wie ein Schatten im Unterholz. Der grüne Schal war ein Geschenk – von wem, verrät er nicht.' }
+  bram:   { name: 'Bram',   title: 'Borkenwächter',      role: 'tank',     traits: ['sylvaner', 'waechter'],   color: '#9bc46a', rune: 'ᛒ', cost: 2,
+            stats: { hp: 820, atk: 38, def: 30, spd: 0.7 },
+            desc: 'Ein stämmiger Rindenhüne mit Eichenschild. Seine Moos-Laterne hat noch nie den Weg aus dem Wald verloren.' },
+  pippa:  { name: 'Pippa',  title: 'Pilz-Alchemistin',   role: 'support',  traits: ['sylvaner', 'alchemie'],   color: '#ff7a6b', rune: 'ᛈ', cost: 2,
+            stats: { hp: 520, atk: 34, def: 14, spd: 0.9 },
+            desc: 'Ihr Sporentrank leuchtet im Dunkeln – und riecht angeblich nach Erdbeeren. Meistens.' },
+  lyra:   { name: 'Lyra',   title: 'Hexen-Arkanistin',   role: 'mage',     traits: ['grenzlaeufer', 'arkan'],  color: '#a58cff', rune: 'ᛚ', cost: 3,
+            stats: { hp: 460, atk: 64, def: 10, spd: 0.8 },
+            desc: 'Unter ihrem Sternenhut liest sie aus einem schwebenden Runenbuch, das manchmal von selbst umblättert.' },
+  kael:   { name: 'Kael',   title: 'Klingentänzer',      role: 'assassin', traits: ['grenzlaeufer', 'klinge'], color: '#ffa24d', rune: 'ᚲ', cost: 3,
+            stats: { hp: 540, atk: 58, def: 12, spd: 1.2 },
+            desc: 'Zwei Säbel, ein grüner Schal und ein Grinsen, das schon so manchen Wachposten verwirrt hat.' },
+  borin:  { name: 'Borin',  title: 'Zwergen-Wächter',    role: 'tank',     traits: ['eisenklan', 'waechter'],  color: '#d98b5a', rune: 'ᛁ', cost: 2, unlock: 5, ph: 'bram',
+            stats: { hp: 880, atk: 34, def: 34, spd: 0.65 },
+            desc: 'Sein Turmschild hat mehr Kerben als sein Bart Zöpfe. Und das will etwas heißen.' },
+  elowen: { name: 'Elowen', title: 'Elfen-Schützin',     role: 'ranger',   traits: ['sylvaner', 'schuetze'],   color: '#7fd08a', rune: 'ᛖ', cost: 2, unlock: 5, ph: 'lyra',
+            stats: { hp: 470, atk: 52, def: 10, spd: 0.9 },
+            desc: 'Trifft ein Blatt im Herbstwind – sagt sie. Gesehen hat es noch niemand.' },
+  tilda:  { name: 'Tilda',  title: 'Gnom-Tüftlerin',     role: 'ranger',   traits: ['eisenklan', 'schuetze'],  color: '#f2c14e', rune: 'ᛏ', cost: 3, unlock: 6, ph: 'pippa',
+            stats: { hp: 480, atk: 40, def: 12, spd: 1.15 },
+            desc: 'Ihre Armbrust hat sieben Zahnräder. Wofür das siebte ist, weiß nicht einmal sie.' },
+  lumi:   { name: 'Lumi',   title: 'Lichtfee',           role: 'support',  traits: ['lunari', 'alchemie'],     color: '#ffe48a', rune: 'ᛃ', cost: 3, unlock: 6, ph: 'pippa',
+            stats: { hp: 470, atk: 32, def: 12, spd: 0.9 },
+            desc: 'Klein wie ein Glühwürmchen, aber wo sie fliegt, schließen sich Wunden.' },
+  selene: { name: 'Selene', title: 'Mondelfen-Zauberin', role: 'mage',     traits: ['lunari', 'arkan'],        color: '#9fb4ff', rune: 'ᛊ', cost: 4, unlock: 8, ph: 'lyra',
+            stats: { hp: 470, atk: 70, def: 10, spd: 0.75 },
+            desc: 'Sie spricht nur bei Mondlicht. Dann allerdings sehr deutlich.' },
+  rhen:   { name: 'Rhen',   title: 'Schattenklinge',     role: 'assassin', traits: ['lunari', 'klinge'],       color: '#b07bff', rune: 'ᚱ', cost: 4, unlock: 8, ph: 'kael',
+            stats: { hp: 520, atk: 62, def: 12, spd: 1.15 },
+            desc: 'Man hört ihn nie kommen. Nur den leisen Seufzer, wenn er wieder verschwindet.' }
 };
 
 AG.ENEMIES = {
@@ -46,7 +69,7 @@ AG.ENEMIES = {
 AG.BUILDINGS = {
   gildenhalle: { name: 'Gildenhalle', icon: 'b-guild', maxLevel: 5,
                  desc: 'Hier werben die Helden von Mooswinkel neue Gefährten an.',
-                 bonus: l => `+${l} Platz im Heldenpool · Teamgröße ${3 + Math.ceil(l / 2)}`,
+                 bonus: l => `Trupp ${4 + l} Helden · ${3 + Math.ceil(l / 2)} aufs Feld`,
                  cost: l => ({ gold: 120 * l * l, amber: l > 1 ? 2 * (l - 1) : 0 }),
                  spot: { x: 77, y: 41 } },
   schmiede:    { name: 'Schmiede', icon: 'b-forge', maxLevel: 5,

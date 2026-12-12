@@ -17,7 +17,12 @@
 
   AG.Screens = {};
   /* Rundes Heldengesicht; fällt auf die Rune zurück, solange es kein Bild gibt */
-  AG.face = id => `<img class="face" src="assets/heroes/${id}_face.webp" alt="" onerror="this.outerHTML='<b>${AG.HEROES[id].rune}</b>'">`;
+  AG.face = id => AG.HEROES[id].ph ? `<b>${AG.HEROES[id].rune}</b>`
+    : `<img class="face" src="assets/heroes/${id}_face.webp" alt="" onerror="this.outerHTML='<b>${AG.HEROES[id].rune}</b>'">`;
+  /* Großes Porträt oder – solange es noch fehlt – eine farbige Rune */
+  AG.portrait = (id, cls = '') => AG.HEROES[id].ph
+    ? `<span class="${cls} ph-art" style="--c:${AG.HEROES[id].color}"><b>${AG.HEROES[id].rune}</b></span>`
+    : `<img class="${cls}" src="assets/heroes/${id}_portrait.webp" alt="">`;
   AG.$ = $; AG.icon = icon; AG.fmt = fmt;
 
   const TABS = [
@@ -30,10 +35,12 @@
   const VIEW_TAB = { building: 'village', region: 'map', hero: 'heroes', expedition: 'map' };
 
   /* ---------- Werte ---------- */
-  AG.heroStats = function (id) {
+  /* Stufe und Ausrüstung bleiben dauerhaft, Sterne gibt es nur in der Expedition (durch Verschmelzen) */
+  const STAR_K = 0.4;
+  AG.heroStats = function (id, stars = 1) {
     const S = AG.Save.state, base = AG.HEROES[id].stats, h = S.heroes[id];
-    const mult = (1 + (h.level - 1) * 0.08) * (1 + (h.stars - 1) * 0.6);
-    const st = { hp: base.hp * mult, atk: base.atk * mult, def: base.def * mult, spd: base.spd };
+    const lv = 1 + (h.level - 1) * 0.08, sm = 1 + (stars - 1) * STAR_K;   // Sterne: mehr Leben und Angriff, Rüstung bleibt
+    const st = { hp: base.hp * lv * sm, atk: base.atk * lv * sm, def: base.def * lv, spd: base.spd };
     for (const slot in h.gear) {
       const it = S.bag.find(b => b.uid === h.gear[slot]);
       if (it) for (const k in AG.ITEMS[it.id].stats) st[k] += AG.ITEMS[it.id].stats[k];

@@ -3,7 +3,7 @@
   const { ROWS, COLS, HERO_ROW } = AG.Sim;
   const IMG_W = 1125, IMG_H = 2000;
   const ROW_Y0 = 0.285, ROW_Y1 = 0.775, ROW_W0 = 0.78, ROW_W1 = 0.78;
-  const BENCH_Y = 0.86;
+  const BENCH_K = 0.66;   // Bank-Helden sind kleiner
   const DT = 1 / 60;
 
   /* ---------- Bilder ---------- */
@@ -35,16 +35,23 @@
     return c;
   }
   const FALLBACK = { run: 'idle', skill: 'attack', hit: 'idle', ko: 'hit', attack: 'idle' };
+  /* Helden ohne eigene Bilder leihen sich vorerst die eines anderen (wird eingefärbt) */
+  const sk = kind => AG.SPRITES.units[kind] ? kind : (AG.HEROES[kind] && AG.HEROES[kind].ph) || kind;
   function poseOf(kind, pose) {
+    kind = sk(kind);
     const m = AG.SPRITES.units[kind];
     while (pose && !m.poses[pose]) pose = FALLBACK[pose];
     return { pose: pose || 'idle', meta: m.poses[pose || 'idle'], im: img(`assets/units/${kind}_${pose || 'idle'}.webp`) };
   }
   function preload(kinds) {
-    kinds.forEach(k => Object.keys(AG.SPRITES.units[k].poses).forEach(p => img(`assets/units/${k}_${p}.webp`)));
+    kinds.map(sk).forEach(k => Object.keys(AG.SPRITES.units[k].poses).forEach(p => img(`assets/units/${k}_${p}.webp`)));
     Object.keys(AG.SPRITES.fx).forEach(f => img(`assets/fx/${f}.webp`));
   }
 
+  const TRAIL = { ember: '255,140,50', frost: '150,220,255', bolt: '190,150,255', star: '255,220,140', flask: '140,255,170',
+    leaf: '150,235,110', moon: '170,185,255', gold: '255,215,110' };
+  const GLOW = { ember: ['255,236,170', '255,130,40'], frost: ['235,250,255', '120,200,255'], leaf: ['235,255,210', '110,220,90'],
+    moon: ['245,245,255', '150,165,255'], gold: ['255,250,225', '255,195,70'] };
   const ease = t => 1 - Math.pow(1 - t, 3);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -140,15 +147,16 @@
         this.k = Math.max(this.W / IMG_W, this.H / IMG_H);
         this.ox = (this.W - IMG_W * this.k) / 2; this.oy = (this.H - IMG_H * this.k) / 2;
         this.bgc = null;
-        // unterste Reihe bleibt über Merkmalen + Knöpfen sichtbar
+        // unten: Knöpfe + Merkmale, darüber die Bank, darüber das Feld
         const bot = this.q('bottom'), tw = ROW_W1 / COLS * IMG_W * this.k;
         let y1 = this.oy + ROW_Y1 * IMG_H * this.k;
         if (bot && bot.offsetHeight > 40) {
           const act = bot.querySelector('.bt-actions');
           const bh = act ? bot.offsetHeight : bot.offsetHeight + (this.actH || 64);
           if (act) this.actH = bot.offsetHeight - bot.querySelector('.bt-traits').offsetHeight;
-          y1 = Math.min(y1, r.height - bh - tw * 0.16);
-        }
+          this.benchY = r.height - bh - 16;
+          y1 = Math.min(y1, this.benchY - tw * BENCH_K * 1.04 - tw * 0.28);
+        } else this.benchY = r.height - 140;
         this.boardY1 = y1;
       };
       this.fit();
@@ -197,12 +205,12 @@
         tw: tw * IMG_W * this.k, s: ri.s };
     },
     benchSlot(i, n) {
-      const tw = ROW_W1 / COLS * IMG_W * this.k, gap = tw * 0.95;
-      return { x: this.W / 2 + (i - (n - 1) / 2) * gap, y: this.oy + BENCH_Y * IMG_H * this.k, tw: tw * 0.9, s: 0.78 };
+      const tw = ROW_W1 / COLS * IMG_W * this.k * BENCH_K, gap = tw * 1.12;
+      return { x: this.W / 2 + (i - (n - 1) / 2) * gap, y: this.benchY, tw, s: 0.78 };
     },
 
     /* ---------- Kampf vorbereiten ---------- */
-    teamSize() { return 3 + Math.ceil(AG.Save.state.buildings.gildenhalle / 2); },
+    teamSize() { return AG.Expedition.teamSize(); },
 
     setupFight(quiet) {
       const S = AG.Save.state, run = this.run, fight = this.fight;
@@ -210,31 +218,32 @@
       this.fx = []; this.nums = []; this.shouts = []; this.sim = null; this.endT = 0; this.resultShown = false;
       this.q('result').hidden = true;
 
-      const ids = Object.keys(S.heroes).filter(k => S.heroes[k].unlocked);
-      let form = S.formation;
-      if (!form || Object.values(form).some(f => f[0] < HERO_ROW || f[0] >= ROWS)) form = S.formation = { bram: [3, 1], kael: [3, 2], lyra: [5, 1], pippa: [5, 2] };
+      const army = AG.Expedition.run().army;
+      const ids = [...new Set(army.map(a => a.id))];
       const max = this.teamSize(), used = new Set();
       let onBoard = 0;
-      this.heroes = ids.map(id => {
-        const st = AG.Expedition.applyStats(AG.heroStats(id));
-        const u = AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st,
-          traits: AG.HEROES[id].traits, stars: S.heroes[id].stars });
+      this.heroes = army.map(a => {
+        const st = AG.Expedition.applyStats(AG.heroStats(a.id, a.st));
+        const u = AG.Sim.makeUnit({ kind: a.id, side: 'hero', r: ROWS - 1, c: 0, stats: st,
+          traits: AG.HEROES[a.id].traits, stars: a.st, au: a.u });
         if (u.maxMana) u.mana = Math.min(u.maxMana - 1, u.mana + AG.Expedition.startMana());
-        const f = form[id];
-        if (f && f[0] >= HERO_ROW && onBoard < max && !used.has(f[0] * COLS + f[1])) {
+        const f = a.at;
+        if (f && f[0] >= HERO_ROW && f[0] < ROWS && onBoard < max && !used.has(f[0] * COLS + f[1])) {
           u.r = f[0]; u.c = f[1]; used.add(u.r * COLS + u.c); onBoard++;
         } else u.bench = true;
         u.px = u.c; u.py = u.r;
         return u;
       });
-      // Bank-Helden auf freie Felder setzen, solange Platz ist
-      this.heroes.filter(h => h.bench).forEach(h => {
+      // neue Helden: Nahkämpfer nach vorne, Fernkämpfer nach hinten
+      this.heroes.filter(h => h.bench).sort((a, b) => a.range - b.range).forEach(h => {
         if (onBoard >= max) return;
-        for (let r = ROWS - 1; r >= HERO_ROW && h.bench; r--) for (let c = 0; c < COLS && h.bench; c++)
-          if (!used.has(r * COLS + c)) { h.r = r; h.c = c; h.px = c; h.py = r; h.bench = false; used.add(r * COLS + c); onBoard++; }
+        const rows = h.range > 1 ? [5, 4, 3] : [3, 4, 5], cols = [1, 2, 0, 3];
+        for (const r of rows) for (const c of cols)
+          if (h.bench && !used.has(r * COLS + c)) { h.r = r; h.c = c; h.px = c; h.py = r; h.bench = false; used.add(r * COLS + c); onBoard++; }
       });
       this.foes = fight.foes.map(([k, r, c, el]) => {
-        const st = AG.Sim.foeStats(k, fight.scale || 1);
+        const st = AG.Sim.foeStats(k, fight.scale || 1), mul = fight.mul || 1;
+        st.hp *= mul; st.atk *= mul;
         if (!el) return AG.Sim.makeUnit({ kind: k, side: 'foe', r, c, stats: st });
         st.hp *= 1.9; st.atk *= 1.35; st.def *= 1.25;
         return AG.Sim.makeUnit({ kind: k, side: 'foe', r, c, stats: st, elite: true, size: (AG.COMBAT[k].size || 1) * 1.22 });
@@ -249,14 +258,14 @@
     boardHeroes() { return this.heroes.filter(h => !h.bench); },
 
     saveFormation() {
-      const f = {};
-      this.heroes.forEach(h => { if (!h.bench) f[h.kind] = [h.r, h.c]; });
-      AG.Save.state.formation = f; AG.Save.write();
+      const army = AG.Expedition.run().army;
+      this.heroes.forEach(h => { const a = army.find(x => x.u === h.au); if (a) a.at = h.bench ? null : [h.r, h.c]; });
+      AG.Save.write();
     },
 
     renderPrep() {
       const n = this.boardHeroes().length, max = this.teamSize();
-      const traits = AG.Sim.traitCounts(this.boardHeroes().map(h => h.kind));
+      const traits = AG.Sim.traitCounts(this.boardHeroes().map(h => h.kind)).slice(0, 6);
       this.q('bottom').innerHTML = `
         <div class="bt-traits">${traits.map(t => {
           const T = AG.TRAITS[t.id];
@@ -264,7 +273,8 @@
             <b>${t.n}/${t.need}</b>${T.name}</button>`; }).join('')}</div>
         ${this.phase === 'prep' ? `
         <div class="bt-actions">
-          <button class="btn ghost bt-retreat" data-b="retreat">Zur Karte</button>
+          <button class="btn ghost bt-retreat" data-b="retreat">${AG.icon('i-map')}</button>
+          <button class="btn ghost bt-shop" data-b="shop">${AG.icon('i-heroes')}<span class="bt-shop-tx"> Anheuern</span> <small>${AG.icon('i-star')}${AG.Expedition.run().coins}</small></button>
           <button class="btn primary big bt-go" data-b="go">${AG.icon('i-swords')} Kämpfen <small>${n}/${max}</small></button>
         </div>` : ''}`;
       this.q('bottom').querySelectorAll('.bt-trait').forEach(b => b.onclick = () => {
@@ -275,6 +285,7 @@
       if (this.phase !== 'prep') return;
       this.q('go').onclick = () => this.start();
       this.q('retreat').onclick = () => this.back();
+      this.q('shop').onclick = () => AG.Screens.expedition.recruit(() => { if (this.phase === 'prep') this.setupFight(true); });
     },
 
     start() {
@@ -365,8 +376,8 @@
     },
 
     info(u) {
-      const H = AG.HEROES[u.kind], sk = AG.SKILLS[AG.COMBAT[u.kind].skill];
-      AG.UI.toast(`<b>${H.name}</b> · ${sk.name}: ${sk.desc}`);
+      const H = AG.HEROES[u.kind], sk2 = AG.SKILLS[AG.COMBAT[u.kind].skill];
+      AG.UI.toast(`<b>${H.name} ${'★'.repeat(u.stars)}</b> · ${sk2.name}: ${sk2.desc}`);
     },
 
     /* ---------- Ablauf ---------- */
@@ -426,6 +437,7 @@
         E.loseHeart(); this.setHeader();
         if (!f.boss) E.complete(this.node.id, true);   // Boss bleibt stehen: mit Herzen übrig darf man es nochmal versuchen
       }
+      E.afterFight();
       run.phase = 'result'; run.res = res;
       this.persist();
       AG.UI.refreshTop();
@@ -586,14 +598,14 @@
         bn.forEach((h, i) => {
           const s = this.benchSlot(i, bn.length);
           const hot = this.drag && this.drag.drop && this.drag.drop.bench;
-          c.beginPath(); c.ellipse(s.x, s.y, s.tw * 0.42, s.tw * 0.16, 0, 0, 6.283);
+          c.beginPath(); c.ellipse(s.x, s.y, s.tw * 0.44, s.tw * 0.17, 0, 0, 6.283);
           c.fillStyle = hot ? 'rgba(255,226,160,.25)' : 'rgba(20,16,32,.45)'; c.fill();
           c.lineWidth = 1.2; c.strokeStyle = hot ? 'rgba(255,226,160,.9)' : 'rgba(226,181,92,.45)'; c.stroke();
         });
         if (bn.length) {
-          const s = this.benchSlot(0, 1);
-          c.font = `700 ${11}px Cinzel, serif`; c.textAlign = 'center';
-          c.fillStyle = 'rgba(244,232,208,.7)'; c.fillText('BANK', s.x, s.y + s.tw * 0.34);
+          const s = this.benchSlot(0, bn.length);
+          c.font = `700 ${10}px Cinzel, serif`; c.textAlign = 'right';
+          c.fillStyle = 'rgba(244,232,208,.75)'; c.fillText('BANK', s.x - s.tw * 0.62, s.y + 3);
         }
       }
       c.restore();
@@ -623,7 +635,7 @@
       if (this.drag && this.drag.u === u) pose = 'run';
       const P = poseOf(u.kind, pose);
       if (!P.im.complete || !P.im.naturalWidth) return;
-      const m = AG.SPRITES.units[u.kind];
+      const m = AG.SPRITES.units[sk(u.kind)];
       const H = this.unitH(u, it), sc = H / m.h;
       let x = it.x, y = it.y, sx = 1, sy = 1, rot = 0, alpha = 1;
       const ph = u.phase, prog = u.anim ? u.anim.t / u.anim.dur : 0;
@@ -674,6 +686,10 @@
         }
       }
       c.drawImage(P.im, -ax, -ay, w, h);
+      if (sk(u.kind) !== u.kind) {
+        const ti = tint(P.im, AG.HEROES[u.kind].color);
+        if (ti) { c.globalAlpha = alpha * 0.5; c.drawImage(ti, -ax, -ay, w, h); c.globalAlpha = alpha; }
+      }
       if (u.flash > 0) {
         const wh = white(P.im);
         if (wh) { c.globalAlpha = alpha * (u.flash / 0.16) * 0.4; c.drawImage(wh, -ax, -ay, w, h); }
@@ -685,6 +701,13 @@
         u._foot = { x: it.x, y: it.y };
       }
       it.top = y - H * (P.pose === 'ko' ? 0.55 : 0.98);
+      // Sterne (durch Verschmelzen) an den Füßen
+      if (u.side === 'hero' && u.stars > 1 && u.alive) {
+        c.save(); c.font = `700 ${u.bench ? 11 : 13}px Cinzel, serif`; c.textAlign = 'center';
+        c.fillStyle = '#ffd76a'; c.strokeStyle = 'rgba(10,8,16,.9)'; c.lineWidth = 3; c.lineJoin = 'round';
+        const st = '★'.repeat(u.stars), sy = it.y + (u.bench ? 13 : it.tw * 0.17);
+        c.strokeText(st, it.x, sy); c.fillText(st, it.x, sy); c.restore();
+      }
       // Betäubt
       if (u.alive && u.stun > 0) {
         c.save(); c.globalCompositeOperation = 'lighter';
@@ -722,11 +745,6 @@
         c.fillStyle = full ? '#d2f4ff' : '#6ab8ff'; c.fillRect(x, y + h + 1, w * clamp(u.mana / u.maxMana, 0, 1), 3);
       }
       if (u.elite) { const sk = img('assets/ui/ic_elite.webp'); if (sk.complete) c.drawImage(sk, x - 21, y - 8, 22, 22); }
-      if (u.side === 'hero' && u.stars > 1 && this.phase === 'prep') {
-        c.font = '700 10px Cinzel, serif'; c.textAlign = 'center'; c.fillStyle = '#ffe2a0';
-        c.strokeStyle = 'rgba(10,8,16,.9)'; c.lineWidth = 2.5;
-        const s = '★'.repeat(u.stars); c.strokeText(s, it.x, it.y + it.tw * 0.24); c.fillText(s, it.x, it.y + it.tw * 0.24);
-      }
       c.restore();
     },
 
@@ -763,12 +781,12 @@
         // Schweif
         p.trail.forEach(([tx, ty, tp], i) => {
           const q = this.tile(ty, tx), qh = q.tw * 1.22 * q.s * (p.h0 * (1 - tp) + 0.45 * tp) + (p.kind === 'flask' ? Math.sin(tp * Math.PI) * q.tw * 0.7 : 0);
-          const col = { ember: '255,140,50', frost: '150,220,255', bolt: '190,150,255', star: '255,220,140', flask: '140,255,170' }[p.kind];
+          const col = TRAIL[p.kind] || '255,220,140';
           c.fillStyle = `rgba(${col},${0.06 + i * 0.05})`;
           c.beginPath(); c.arc(q.x, q.y - qh, a.tw * (0.04 + i * 0.012), 0, 6.283); c.fill();
         });
-        if (p.kind === 'ember' || p.kind === 'frost') {
-          const col = p.kind === 'ember' ? ['255,236,170', '255,130,40'] : ['235,250,255', '120,200,255'];
+        if (GLOW[p.kind]) {
+          const col = GLOW[p.kind];
           const R = a.tw * 0.16, g = c.createRadialGradient(x, y, 0, x, y, R);
           g.addColorStop(0, `rgba(${col[0]},1)`); g.addColorStop(0.35, `rgba(${col[1]},.8)`); g.addColorStop(1, `rgba(${col[1]},0)`);
           c.fillStyle = g; c.beginPath(); c.arc(x, y, R, 0, 6.283); c.fill();

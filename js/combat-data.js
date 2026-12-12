@@ -7,6 +7,12 @@ AG.COMBAT = {
   lyra:  { range: 3, mana: 80,  startMana: 20, skill: 'starfall', proj: 'bolt' },
   pippa: { range: 2, mana: 90,  startMana: 30, skill: 'spores',   proj: 'flask' },
   kael:  { range: 1, mana: 70,  startMana: 0,  skill: 'whirl',    hitFx: 'slash', crit: 0.25 },
+  borin:  { range: 1, mana: 100, startMana: 20, skill: 'runebash' },
+  elowen: { range: 4, mana: 80,  startMana: 10, skill: 'volley',   proj: 'leaf' },
+  tilda:  { range: 3, mana: 70,  startMana: 0,  skill: 'salvo',    proj: 'ember' },
+  lumi:   { range: 3, mana: 90,  startMana: 30, skill: 'radiance', proj: 'gold' },
+  selene: { range: 3, mana: 90,  startMana: 20, skill: 'moonbeam', proj: 'moon' },
+  rhen:   { range: 1, mana: 60,  startMana: 0,  skill: 'shadowstrike', hitFx: 'slash', crit: 0.2 },
 
   funkenkobold:      { hp: 360,  atk: 30, def: 8,  spd: 0.9,  range: 1 },
   feuerkobold:       { hp: 300,  atk: 34, def: 6,  spd: 0.85, range: 2, proj: 'ember' },
@@ -29,6 +35,12 @@ AG.SKILLS = {
   starfall: { name: 'Sternenregen',   desc: 'Sterne stürzen auf das Ziel und alle Gegner daneben (200 % Angriff).' },
   spores:   { name: 'Sporenwolke',    desc: 'Heilt die zwei am stärksten verletzten Verbündeten.' },
   whirl:    { name: 'Klingenwirbel',  desc: 'Trifft alle angrenzenden Gegner (150 % Angriff).' },
+  runebash: { name: 'Runenwall',      desc: 'Schild für sich selbst (20 % Leben), betäubt und trifft alle angrenzenden Gegner.' },
+  volley:   { name: 'Blättersalve',   desc: 'Drei Pfeile auf drei verschiedene Gegner (je 150 % Angriff).' },
+  salvo:    { name: 'Zahnradhagel',   desc: 'Fünf schnelle Bolzen auf ein Ziel (je 75 % Angriff).' },
+  radiance: { name: 'Lichtregen',     desc: 'Heilt alle Verbündeten ein wenig.' },
+  moonbeam: { name: 'Mondstrahl',     desc: 'Starker Zauber auf ein Ziel (240 % Angriff), betäubt es kurz.' },
+  shadowstrike: { name: 'Schattenstoß', desc: 'Springt zum schwächsten Gegner und trifft ihn hart (230 % Angriff).' },
   eruption: { name: 'Bernsteinbruch', desc: 'Kristalle brechen aus dem Boden, Schaden und Betäubung in der Nähe.' }
 };
 
