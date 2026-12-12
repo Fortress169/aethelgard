@@ -1,7 +1,7 @@
 /* Kampfsimulation: 8 Reihen × 4 Spalten (0–3 Gegner, 4–7 Helden), Echtzeit mit festen Schritten */
 window.AG = window.AG || {};
 (function () {
-  const ROWS = 8, COLS = 4;
+  const ROWS = 6, COLS = 4, HERO_ROW = 3;
   const cheb = (a, b) => Math.max(Math.abs(a.r - b.r), Math.abs(a.c - b.c));
   const rnd = (a, b) => a + Math.random() * (b - a);
   let UID = 1;
@@ -46,16 +46,17 @@ window.AG = window.AG || {};
     return { hp: b.hp * k * (b.boss ? 1.3 : 1.6), atk: b.atk * k * (b.boss ? 2.9 : 2.6), def: b.def * (1 + (scale - 1) * 0.25), spd: b.spd };
   }
 
-  function Sim(units) {
-    this.units = units; this.time = 0; this.proj = []; this.events = []; this.over = null;
+  function Sim(units, snap) {
+    this.units = units; this.time = 0; this.proj = []; this.timers = []; this.events = []; this.over = null;
     const heroes = units.filter(u => u.side === 'hero');
     this.traits = traitCounts(heroes.map(h => h.kind));
     const on = {}; this.traits.forEach(t => { if (t.on) on[t.id] = true; });
     this.on = on;
+    if (snap) return;
     heroes.forEach(h => {
       if (on.tierblut && h.traits.includes('tierblut')) h.spd *= 1.25;
       if (on.klinge && h.traits.includes('klinge')) h.crit += 0.2;
-      if (on.waechter && h.r >= 6) h.def += 20;
+      if (on.waechter && h.r >= 4) h.def += 20;
     });
   }
 
@@ -133,20 +134,33 @@ window.AG = window.AG || {};
   P.attack = function (u) {
     const t = u.target, rate = Math.min(1.7, Math.max(0.8, u.spd));
     this.anim(u, 'attack', 0.42 / rate);
-    u.wind = { t: 0.17 / rate, fn: () => {
-      if (u.proj) this.shoot(u, t, u.proj, () => this.damage(u, t, u.atk));
-      else if (t.alive) {
-        this.damage(u, t, u.atk);
-        this.fx(u.hitFx || 'impact', t, { s: u.hitFx === 'slash' ? 1.1 : 0.7, dur: 0.32, rot: u.hitFx === 'slash' ? (u.face > 0 ? 0 : Math.PI) : Math.random() * 6 });
-      }
-      if (u.maxMana) u.mana = Math.min(u.maxMana, u.mana + 10);
-    } };
+    u.wind = { t: 0.17 / rate, act: 'attack', tgt: t };
     u.cd = 1 / u.spd;
   };
 
-  P.shoot = function (u, t, kind, onHit, from) {
-    const p = { kind, src: u, tgt: t, x: from ? from.c : u.px, y: from ? from.r : u.py, h0: from ? from.h : 0.5,
-      tx: t.px, ty: t.py, onHit, speed: kind === 'bolt' ? 9 : kind === 'flask' ? 6 : 7.5, trail: [] };
+  P.resolve = function (u, w) {
+    if (w.act === 'skill') return this.skill(u);
+    const t = w.tgt;
+    if (u.proj) this.shoot(u, t, u.proj, 'basic');
+    else if (t.alive) {
+      this.damage(u, t, u.atk);
+      this.fx(u.hitFx || 'impact', t, { s: u.hitFx === 'slash' ? 1.1 : 0.7, dur: 0.32, rot: u.hitFx === 'slash' ? (u.face > 0 ? 0 : Math.PI) : Math.random() * 6 });
+    }
+    if (u.maxMana) u.mana = Math.min(u.maxMana, u.mana + 10);
+  };
+
+  P.hitProj = function (p) {
+    const u = p.src, t = p.tgt;
+    if (p.eff === 'star') {
+      const amp = this.on.arkan && u.side === 'hero' ? 1.3 : 1;
+      this.damage(u, t, u.atk * 2 * amp, { magic: true });
+      this.fx('levelup', t, { s: 1.1, dur: 0.45 });
+    } else this.damage(u, t, u.atk);
+  };
+
+  P.shoot = function (u, t, kind, eff, from) {
+    const p = { kind, eff, src: u, tgt: t, x: from ? from.c : u.px, y: from ? from.r : u.py, h0: from ? from.h : 0.5,
+      tx: t.px, ty: t.py, speed: kind === 'bolt' ? 9 : kind === 'flask' ? 6 : 7.5, trail: [] };
     p.len = Math.hypot(p.tx - p.x, p.ty - p.y) || 0.01; p.go = 0;
     this.proj.push(p);
   };
@@ -154,6 +168,10 @@ window.AG = window.AG || {};
   P.cast = function (u) {
     u.mana = 0; u.cd = 0.5 / u.spd + 0.3;
     this.anim(u, 'skill', 0.8); u.glow = 0.8;
+    u.wind = { t: 0.32, act: 'skill' };
+  };
+
+  P.skill = function (u) {
     const amp = this.on.arkan && u.side === 'hero' ? 1.3 : 1;
     const near = (c, r) => this.enemiesOf(u).filter(e => cheb(e, c) <= r);
     const S = {
@@ -171,13 +189,7 @@ window.AG = window.AG || {};
         const t = u.target && u.target.alive ? u.target : this.pickTarget(u);
         if (!t) return;
         const ts = [t, ...near(t, 1).filter(e => e !== t)];
-        ts.forEach((e, i) => setTimeoutSim(this, i * 0.09, () => {
-          if (!e.alive) return;
-          this.shoot(u, e, 'star', () => {
-            this.damage(u, e, u.atk * 2 * amp, { magic: true });
-            this.fx('levelup', e, { s: 1.1, dur: 0.45 });
-          }, { r: e.py - 2.6, c: e.px + 0.7, h: 1.2 });
-        }));
+        ts.forEach((e, i) => this.timers.push({ t: i * 0.09, src: u, tgt: e }));
         this.emit({ t: 'shout', u, text: 'Sternenregen' });
       },
       spores: () => {
@@ -209,15 +221,18 @@ window.AG = window.AG || {};
         this.emit({ t: 'shout', u, text: 'Bernsteinbruch' });
       }
     };
-    u.wind = { t: 0.32, fn: S[u.skill] };
+    S[u.skill] && S[u.skill]();
   };
-
-  function setTimeoutSim(sim, t, fn) { (sim.timers || (sim.timers = [])).push({ t, fn }); }
 
   P.step = function (dt) {
     if (this.over) return;
     this.time += dt;
-    if (this.timers) this.timers = this.timers.filter(x => (x.t -= dt) > 0 || (x.fn(), false));
+    this.timers = this.timers.filter(x => {
+      if ((x.t -= dt) > 0) return true;
+      const e = x.tgt;
+      if (e.alive) this.shoot(x.src, e, 'star', 'star', { r: e.py - 2.6, c: e.px + 0.7, h: 1.2 });
+      return false;
+    });
     for (const u of this.units) {
       u.flash = Math.max(0, u.flash - dt); u.knock = Math.max(0, u.knock - dt); u.glow = Math.max(0, u.glow - dt);
       if (u.anim) { u.anim.t += dt; if (u.anim.t >= u.anim.dur) u.anim = null; }
@@ -237,7 +252,7 @@ window.AG = window.AG || {};
         if (Math.abs(dx) > 0.05) u.face = Math.sign(dx);
         continue;
       }
-      if (u.wind) { u.wind.t -= dt; if (u.wind.t <= 0) { const f = u.wind.fn; u.wind = null; f && f(); } continue; }
+      if (u.wind) { u.wind.t -= dt; if (u.wind.t <= 0) { const w = u.wind; u.wind = null; this.resolve(u, w); } continue; }
       if (u.anim && (u.anim.pose === 'attack' || u.anim.pose === 'skill')) continue;
       u.retarget -= dt;
       if (!u.target || !u.target.alive || u.retarget <= 0) { u.target = this.pickTarget(u); u.retarget = 0.9; }
@@ -257,7 +272,7 @@ window.AG = window.AG || {};
       if (p.tgt.alive) { p.tx = p.tgt.px; p.ty = p.tgt.py; }
       const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), s = p.speed * dt;
       p.trail.push([p.x, p.y, p.go / p.len]); if (p.trail.length > 7) p.trail.shift();
-      if (d <= s) { if (p.tgt.alive) p.onHit(); return false; }
+      if (d <= s) { if (p.tgt.alive) this.hitProj(p); return false; }
       p.x += dx / d * s; p.y += dy / d * s; p.go += s; p.ang = Math.atan2(dy, dx);
       return true;
     });
@@ -266,5 +281,34 @@ window.AG = window.AG || {};
     else if (this.time > 90) this.over = 'lose';
   };
 
-  AG.Sim = { ROWS, COLS, TRAIT_NEED, TRAIT_EFFECT, traitCounts, makeUnit, foeStats, Sim, cheb };
+  /* Speichern/Laden: Verweise auf Einheiten werden zu IDs */
+  const REF = ['target', 'tgt', 'src'];
+  function strip(o) {
+    const r = {};
+    for (const k in o) {
+      if (k[0] === '_' || typeof o[k] === 'function') continue;
+      const v = o[k];
+      r[k] = REF.includes(k) ? (v ? v.uid : null) : (v && typeof v === 'object' && !Array.isArray(v) ? strip(v) : v);
+    }
+    return r;
+  }
+  P.snapshot = function () {
+    return { time: this.time, over: this.over, units: this.units.map(u => strip(u)),
+      proj: this.proj.map(p => strip(p)), timers: this.timers.map(t => strip(t)) };
+  };
+  function restore(snap) {
+    const units = snap.units.map(u => Object.assign({}, u));
+    const by = {}; units.forEach(u => { by[u.uid] = u; });
+    const fix = o => { REF.forEach(k => { if (k in o) o[k] = o[k] != null ? by[o[k]] || null : null; });
+      if (o.wind) fix(o.wind); return o; };
+    units.forEach(fix);
+    UID = Math.max(UID, ...units.map(u => u.uid + 1));
+    const sim = new Sim(units, true);
+    sim.time = snap.time; sim.over = snap.over;
+    sim.proj = snap.proj.map(p => fix(Object.assign({}, p))).filter(p => p.src && p.tgt);
+    sim.timers = snap.timers.map(t => fix(Object.assign({}, t))).filter(t => t.src && t.tgt);
+    return sim;
+  }
+
+  AG.Sim = { ROWS, COLS, HERO_ROW, restore, TRAIT_NEED, TRAIT_EFFECT, traitCounts, makeUnit, foeStats, Sim, cheb };
 })();

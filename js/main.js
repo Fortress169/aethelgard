@@ -1,7 +1,8 @@
 /* Start */
 (function () {
-  AG.Save.load();
-  AG.UI.showTitle();
+  /* Mit Spielstand direkt dorthin, wo man aufgehört hat – Titelbild nur beim ersten Start */
+  if (AG.Save.load()) AG.UI.enterGame();
+  else AG.UI.showTitle();
 
   // Offline-Fähigkeit (nur über http/https, nicht bei file://)
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

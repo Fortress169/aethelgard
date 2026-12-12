@@ -1,37 +1,34 @@
+/* Helden: 2×2 Karten + Synergien, alles auf einer Seite */
 AG.Screens.heroes = {
   render(root) {
     const S = AG.Save.state;
     const ids = Object.keys(AG.HEROES);
     root.innerHTML = `
-      <section class="pad top">
-        <div class="page-head"><h2 class="page-title">Helden</h2><span class="muted">${ids.filter(i => S.heroes[i] && S.heroes[i].unlocked).length} / ${ids.length} im Bund</span></div>
+      <section class="page">
+        <div class="page-head"><h2 class="page-title">Helden</h2>
+          <span class="muted">${ids.filter(i => S.heroes[i] && S.heroes[i].unlocked).length} / ${ids.length} im Bund</span></div>
         <div class="hero-grid">${ids.map(id => this.card(id)).join('')}</div>
-        <div class="section-title"><span>Synergien</span></div>
-        <div class="trait-list">${this.traits()}</div>
+        <div class="trait-grid">${this.traits()}</div>
       </section>`;
     AG.FX.motes(root, { count: 12, rise: 0.01 });
-    root.querySelectorAll('[data-h]').forEach(el => el.onclick = () => this.open(el.dataset.h));
-  },
-
-  portrait(id, big) {
-    const h = AG.HEROES[id];
-    return big
-      ? `<div class="portrait big" style="--c:${h.color}">${AG.face(id)}</div>`
-      : `<div class="portrait-art" style="--c:${h.color}"><img src="assets/heroes/${id}_portrait.webp" alt="" loading="lazy"></div>`;
+    root.querySelectorAll('[data-h]').forEach(el => el.onclick = () => AG.UI.view('hero', el.dataset.h));
+    root.querySelectorAll('[data-t]').forEach(el => el.onclick = () => {
+      const T = AG.TRAITS[el.dataset.t];
+      AG.UI.toast(`<b>${T.name}</b> (ab ${AG.Sim.TRAIT_NEED[el.dataset.t]}): ${AG.Sim.TRAIT_EFFECT[el.dataset.t]}`);
+    });
   },
 
   card(id) {
     const h = AG.HEROES[id], st = AG.Save.state.heroes[id];
     return `
       <button class="hcard" data-h="${id}" style="--c:${h.color}">
-        <span class="hcard-frame">
-          ${this.portrait(id)}
-          <span class="hcard-lv">${st.level}</span>
+        <img class="hcard-art" src="assets/heroes/${id}_portrait.webp" alt="">
+        <span class="hcard-lv">${st.level}</span>
+        <span class="hcard-info">
+          <span class="hcard-name">${h.name}</span>
+          <span class="hcard-title">${h.title}</span>
+          ${AG.UI.stars(st.stars)}
         </span>
-        <span class="hcard-name">${h.name}</span>
-        <span class="hcard-title">${h.title}</span>
-        ${AG.UI.stars(st.stars)}
-        <span class="chips">${h.traits.map(t => `<i style="--t:${AG.TRAITS[t].color}">${AG.TRAITS[t].name}</i>`).join('')}</span>
       </button>`;
   },
 
@@ -39,51 +36,86 @@ AG.Screens.heroes = {
     const S = AG.Save.state, cnt = {};
     Object.keys(S.heroes).filter(k => S.heroes[k].unlocked).forEach(k => AG.HEROES[k].traits.forEach(t => cnt[t] = (cnt[t] || 0) + 1));
     return Object.keys(AG.TRAITS).map(t => {
-      const n = cnt[t] || 0, T = AG.TRAITS[t];
-      return `<div class="trait ${n >= 2 ? 'active' : ''}" style="--t:${T.color}">
-        <span class="trait-hex">${n}</span>
-        <span class="trait-body"><b>${T.name}</b><span class="muted">${T.desc}</span></span>
-        <span class="trait-need">${n}/2</span></div>`;
+      const n = cnt[t] || 0, T = AG.TRAITS[t], need = AG.Sim.TRAIT_NEED[t];
+      return `<button class="tchip ${n >= need ? 'on' : ''}" data-t="${t}" style="--c:${T.color}"><b>${n}/${need}</b>${T.name}</button>`;
     }).join('');
-  },
+  }
+};
 
-  open(id) {
-    const S = AG.Save.state, h = AG.HEROES[id], st = S.heroes[id];
-    const s0 = AG.heroStats(id);
-    const bar = (label, v, max, cls) => `<div class="stat"><span>${label}</span><div class="bar ${cls}"><i style="width:${Math.min(100, v / max * 100)}%"></i></div><b>${Math.round(v)}</b></div>`;
-    const slots = { weapon: 'Waffe', armor: 'Rüstung', trinket: 'Talisman' };
+/* Einzelner Held als eigene Vollbild-Ansicht */
+AG.Screens.hero = {
+  SLOTS: { weapon: 'Waffe', armor: 'Rüstung', trinket: 'Talisman' },
+
+  render(root, id) {
+    const S = AG.Save.state, h = AG.HEROES[id], st = S.heroes[id], s0 = AG.heroStats(id);
+    const cb = AG.COMBAT[id], sk = AG.SKILLS[cb.skill];
     const lvCost = { gold: 60 * st.level * st.level };
-    const s = AG.UI.sheet(`
-      <div class="hero-sheet-top" style="--c:${h.color}">
-        ${this.portrait(id, true)}
-        <div>
-          <div class="kicker">${AG.ROLES[h.role]}</div>
-          <h2 class="sheet-title left">${h.name}</h2>
-          <div class="muted">${h.title}</div>
-          ${AG.UI.stars(st.stars)}
+    const ids = Object.keys(AG.HEROES), i = ids.indexOf(id);
+    root.innerHTML = `
+      <section class="hero-view" style="--c:${h.color}">
+        <div class="hv-art"><img src="assets/heroes/${id}_portrait.webp" alt=""></div>
+        <header class="view-head">
+          <button class="back-btn" data-a="back" aria-label="Zurück">${AG.icon('i-heroes')}<span>Helden</span></button>
+          <div class="hv-nav">
+            <button class="icon-btn" data-go="${ids[(i + ids.length - 1) % ids.length]}" aria-label="Vorheriger">‹</button>
+            <button class="icon-btn" data-go="${ids[(i + 1) % ids.length]}" aria-label="Nächster">›</button>
+          </div>
+        </header>
+        <div class="hv-name">
+          <div class="kicker">${AG.ROLES[h.role]} · Stufe ${st.level}</div>
+          <h2>${h.name}</h2>
+          <div class="hv-sub">${h.title} ${AG.UI.stars(st.stars)}</div>
+          <div class="hv-traits">${h.traits.map(t => `<i style="--t:${AG.TRAITS[t].color}">${AG.TRAITS[t].name}</i>`).join('')}</div>
         </div>
-      </div>
-      <p class="flavor">${h.desc}</p>
-      <div class="stats">
-        ${bar('Leben', s0.hp, 1600, 'hp')}${bar('Angriff', s0.atk, 140, 'atk')}
-        ${bar('Rüstung', s0.def, 70, 'def')}${bar('Tempo', s0.spd * 100, 160, 'spd')}
-      </div>
-      <div class="section-title small"><span>Ausrüstung</span></div>
-      <div class="gear-row">
-        ${Object.keys(slots).map(sl => {
-          const it = S.bag.find(b => b.uid === st.gear[sl]);
-          const I = it && AG.ITEMS[it.id];
-          return `<button class="gear-slot ${I ? 'filled' : ''}" data-slot="${sl}" style="--r:${I ? AG.RARITY[I.rarity].color : 'transparent'}">
-            ${I ? AG.icon(I.icon, 'item') : '<span class="plus">+</span>'}<span class="gs-lb">${I ? I.name : slots[sl]}</span></button>`;
-        }).join('')}
-      </div>
-      <button class="btn primary big" data-a="lvl" ${AG.UI.canPay(lvCost) ? '' : 'disabled'}>
-        Stufe ${st.level + 1} trainieren <span class="cost-row">${AG.UI.cost(lvCost)}</span></button>`, { cls: 'hero-sheet' });
-    s.el.querySelector('[data-a=lvl]').onclick = () => {
-      AG.UI.pay(lvCost); st.level++; AG.Save.write(); AG.UI.refreshTop();
-      s.close(); AG.UI.rerender(); this.open(id);
+        <div class="hv-panel panel">
+          <div class="hv-stats">
+            ${[['Leben', s0.hp], ['Angriff', s0.atk], ['Rüstung', s0.def], ['Tempo', s0.spd * 100]].map(([l, v]) =>
+              `<div><b>${Math.round(v)}</b><span>${l}</span></div>`).join('')}
+          </div>
+          <div class="hv-skill"><b>${sk.name}</b><span>${sk.desc}</span></div>
+          <div class="hv-gear">
+            ${Object.keys(this.SLOTS).map(sl => {
+              const it = S.bag.find(b => b.uid === st.gear[sl]), I = it && AG.ITEMS[it.id];
+              return `<button class="gear-slot ${I ? 'filled' : ''}" data-slot="${sl}" style="--r:${I ? AG.RARITY[I.rarity].color : 'transparent'}">
+                ${I ? AG.icon(I.icon, 'item') : '<span class="plus">+</span>'}<span class="gs-lb">${I ? I.name : this.SLOTS[sl]}</span></button>`;
+            }).join('')}
+          </div>
+          <button class="btn primary big" data-a="lvl" ${AG.UI.canPay(lvCost) ? '' : 'disabled'}>
+            Auf Stufe ${st.level + 1} trainieren <span class="cost-row">${AG.UI.cost(lvCost)}</span></button>
+          <div class="picker" hidden></div>
+        </div>
+      </section>`;
+    AG.FX.motes(root.querySelector('.hero-view'), { count: 10, rise: 0.01 });
+    root.querySelector('[data-a=back]').onclick = () => AG.UI.go('heroes', true);
+    root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => AG.UI.view('hero', b.dataset.go));
+    root.querySelector('[data-a=lvl]').onclick = () => {
+      if (!AG.UI.canPay(lvCost)) return;
+      AG.UI.pay(lvCost); st.level++; AG.Save.write(); AG.UI.refreshTop(); AG.UI.rerender();
       AG.UI.toast(`${h.name} ist jetzt Stufe ${st.level}!`, 'good');
     };
-    s.el.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { s.close(); AG.Screens.bag.pickFor(id, b.dataset.slot); });
+    root.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => this.pick(root, id, b.dataset.slot));
+  },
+
+  /* Auswahl direkt in der Tafel statt eines neuen Fensters */
+  pick(root, id, slot) {
+    const S = AG.Save.state, cur = S.heroes[id].gear[slot];
+    const items = S.bag.filter(b => AG.ITEMS[b.id].type === slot);
+    const pk = root.querySelector('.picker');
+    pk.innerHTML = `
+      <div class="pk-head"><b>${this.SLOTS[slot]} wählen</b><button class="icon-btn" data-a="x">${AG.icon('i-close')}</button></div>
+      <div class="pk-list">${items.length ? items.map(b => {
+        const I = AG.ITEMS[b.id], o = AG.Screens.loot.owner(b.uid);
+        return `<button class="pk-item ${b.uid === cur ? 'cur' : ''}" data-u="${b.uid}" style="--r:${AG.RARITY[I.rarity].color}">
+          <span class="slot mini">${AG.icon(I.icon, 'item')}</span>
+          <span class="pi-body"><b>${I.name}</b><span class="muted">${AG.Screens.loot.statText(I.stats)}</span></span>
+          ${o ? `<span class="worn" style="--c:${AG.HEROES[o].color}">${AG.face(o)}</span>` : ''}</button>`;
+      }).join('') : '<p class="muted center">Noch nichts Passendes erbeutet.</p>'}</div>
+      ${cur ? '<button class="btn ghost" data-a="off">Ablegen</button>' : ''}`;
+    pk.hidden = false;
+    const done = () => { AG.Save.write(); AG.UI.refreshTop(); AG.UI.rerender(); };
+    pk.querySelector('[data-a=x]').onclick = () => { pk.hidden = true; };
+    pk.querySelectorAll('[data-u]').forEach(el => el.onclick = () => { AG.Screens.loot.equip(id, +el.dataset.u); done(); });
+    const off = pk.querySelector('[data-a=off]');
+    if (off) off.onclick = () => { delete S.heroes[id].gear[slot]; done(); };
   }
 };

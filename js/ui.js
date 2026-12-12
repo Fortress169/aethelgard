@@ -12,10 +12,11 @@
   const TABS = [
     { id: 'village', label: 'Dorf', icon: 'i-village' },
     { id: 'map', label: 'Karte', icon: 'i-map' },
-    { id: 'adventure', label: 'Abenteuer', icon: 'i-swords', center: true },
     { id: 'heroes', label: 'Helden', icon: 'i-heroes' },
-    { id: 'bag', label: 'Tasche', icon: 'i-bag' }
+    { id: 'loot', label: 'Beute', icon: 'i-bag' }
   ];
+  /* Unteransichten gehören zu einem Tab (für die Markierung unten) */
+  const VIEW_TAB = { building: 'village', region: 'map', hero: 'heroes' };
 
   /* ---------- Werte ---------- */
   AG.heroStats = function (id) {
@@ -43,6 +44,7 @@
     screen: null,
 
     showTitle() {
+      if (AG.Battle && AG.Battle.active()) AG.Battle.destroy();
       this.teardown();
       AG.FX.clear();
       $('#stage').innerHTML = '';
@@ -50,7 +52,11 @@
       this.inGame = false;
     },
 
+    /* Spiel öffnen – standardmäßig genau dort, wo man zuletzt war */
     enterGame(tab) {
+      const S = AG.Save.state;
+      const ui = tab ? { tab } : (S.ui || { tab: 'village' });
+      if (!AG.Screens[ui.view || ui.tab]) { ui.tab = 'village'; ui.view = null; }
       this.teardown();
       AG.FX.clear();
       this.inGame = true;
@@ -60,7 +66,7 @@
             <div class="res" data-res="gold">${icon('i-coin')}<b data-val="gold"></b></div>
             <div class="res" data-res="amber">${icon('i-amber')}<b data-val="amber"></b></div>
             <div class="res power">${icon('i-power')}<b data-val="power"></b></div>
-            <button class="icon-btn" data-act="pause" aria-label="Pause">${icon('i-pause')}</button>
+            <button class="icon-btn" data-act="menu" aria-label="Einstellungen">${icon('i-gear')}</button>
           </header>
           <main class="content" id="content"></main>
           <nav class="tabbar">
@@ -70,10 +76,11 @@
               </button>`).join('')}
           </nav>
         </div>`;
-      $('.topbar [data-act=pause]').onclick = () => this.pause();
-      document.querySelectorAll('.tab').forEach(b => b.onclick = () => this.go(b.dataset.tab));
+      $('.topbar [data-act=menu]').onclick = () => this.settings();
+      document.querySelectorAll('.tab').forEach(b => b.onclick = () => this.go(b.dataset.tab, this.viewName));
       this.refreshTop();
-      this.go(tab || this.tab, true);
+      if (ui.view) this.view(ui.view, ui.param, true); else this.go(ui.tab, true);
+      if (!tab && S.run && AG.Battle) AG.Battle.resume();
     },
 
     teardown() {
@@ -82,21 +89,32 @@
     },
 
     go(tab, force) {
-      if (tab === this.tab && !force && this.screen) return;
+      if (tab === this.tab && !force && this.screen && !this.viewName) return;
+      this.show(tab, null, tab);
+    },
+
+    /* Vollbild-Unteransicht (Gebäude betreten, Held, Gebiet) */
+    view(name, param) { this.show(name, param, VIEW_TAB[name]); },
+
+    show(name, param, tab) {
       this.teardown();
       AG.FX.clear();
-      this.tab = tab;
+      this.tab = tab; this.viewName = name === tab ? null : name; this.param = param;
+      const S = AG.Save.state;
+      if (S) { S.ui = { tab, view: this.viewName, param }; AG.Save.write(); }
       document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       const c = $('#content');
       c.innerHTML = '';
-      c.className = 'content screen-' + tab;
-      const scr = AG.Screens[tab];
+      c.className = 'content screen-' + name;
+      const scr = AG.Screens[name];
       this.screen = scr;
-      scr.render(c);
+      scr.render(c, param);
       c.classList.add('enter');
     },
 
-    rerender() { this.go(this.tab, true); },
+    back() { this.go(this.tab, true); },
+
+    rerender() { this.show(this.viewName || this.tab, this.param, this.tab); },
 
     refreshTop() {
       const S = AG.Save.state; if (!S) return;
@@ -155,33 +173,6 @@
       s.el.querySelector('[data-a=ok]').onclick = () => { s.close(); onOk(); };
     },
 
-    /* ---------- Pause ---------- */
-    paused: false,
-    pause(auto) {
-      if (this.paused || !this.inGame) return;
-      this.paused = true; AG.FX.paused = true;
-      document.body.classList.add('is-paused');
-      const s = this.sheet(`
-        <div class="pause-emblem">${icon('i-pause')}</div>
-        <h2 class="sheet-title">Pausiert</h2>
-        <p class="muted center">${auto ? 'Das Spiel wurde angehalten, als du es verlassen hast.' : 'Die Laternen flackern geduldig weiter.'}</p>
-        <div class="stack">
-          <button class="btn primary" data-a="resume">Weiterspielen</button>
-          <button class="btn ghost" data-a="settings">${icon('i-gear')} Einstellungen</button>
-          <button class="btn ghost" data-a="title">Zum Hauptmenü</button>
-        </div>`, { center: true, noClose: true, cls: 'narrow pause-sheet' });
-      this._pauseSheet = s;
-      s.el.querySelector('[data-a=resume]').onclick = () => this.resume();
-      s.el.querySelector('[data-a=settings]').onclick = () => this.settings();
-      s.el.querySelector('[data-a=title]').onclick = () => { this.resume(); AG.Save.write(); this.showTitle(); };
-    },
-    resume() {
-      if (!this.paused) return;
-      this.paused = false; AG.FX.paused = false;
-      document.body.classList.remove('is-paused');
-      this._pauseSheet && this._pauseSheet.close();
-    },
-
     /* ---------- Einstellungen & Spielstand ---------- */
     settings() {
       const S = AG.Save.state;
@@ -197,9 +188,12 @@
           <button class="btn ghost" data-a="import">Spielstand laden …</button>
           <input type="file" accept=".json,.txt,application/json" hidden data-a="file">
         </div>
+        ${this.inGame ? '<button class="btn ghost" data-a="title">Zum Hauptmenü</button>' : ''}
         <button class="btn danger small" data-a="reset" ${S ? '' : 'disabled'}>Spielstand löschen</button>
         <p class="tiny muted center">Aethelgard v${AG.VERSION} · Automatisch gespeichert</p>`, { cls: 'settings-sheet' });
       const el = s.el;
+      const tt = el.querySelector('[data-a=title]');
+      if (tt) tt.onclick = () => { s.close(); if (AG.Battle && AG.Battle.active()) AG.Battle.persist(); AG.Save.write(); this.showTitle(); };
       el.querySelectorAll('[data-set]').forEach(i => i.onchange = () => { S.settings[i.dataset.set] = i.checked; AG.Save.write(); });
       el.querySelector('[data-a=export]').onclick = () => {
         const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
@@ -221,7 +215,7 @@
       };
       el.querySelector('[data-a=reset]').onclick = () => this.confirm('Spielstand löschen?',
         'Dein gesamter Fortschritt geht verloren. Sichere ihn vorher, wenn du unsicher bist.', 'Löschen',
-        () => { AG.Save.reset(); this.closeSheets(); this.paused = false; AG.FX.paused = false; document.body.classList.remove('is-paused'); this.showTitle(); });
+        () => { AG.Save.reset(); this.closeSheets(); this.showTitle(); });
     },
 
     importDialog(file) {
@@ -245,9 +239,9 @@
     doImport(text) {
       try {
         AG.Save.importCode(text);
-        this.closeSheets(); this.paused = false; AG.FX.paused = false; document.body.classList.remove('is-paused');
+        this.closeSheets();
         this.toast('Spielstand geladen', 'good');
-        this.enterGame('village');
+        this.enterGame();
       } catch (e) { this.toast('Das ist kein gültiger Spielstand', 'bad'); }
     },
 
@@ -267,9 +261,10 @@
   };
 
   /* Bildschirm sperren / App verlassen → automatische Pause */
+  const persist = () => { if (AG.Battle && AG.Battle.active()) AG.Battle.persist(); else AG.Save.write(); };
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { AG.Save.write(); if (AG.UI.inGame) AG.UI.pause(true); AG.FX.paused = true; }
-    else if (!AG.UI.paused) AG.FX.paused = false;
+    if (document.hidden) { persist(); AG.FX.paused = true; }
+    else AG.FX.paused = false;
   });
-  window.addEventListener('pagehide', () => AG.Save.write());
+  window.addEventListener('pagehide', persist);
 })();

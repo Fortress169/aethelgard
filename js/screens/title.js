@@ -31,7 +31,7 @@ AG.Screens.title = {
         </div>
       </div>`;
     AG.FX.motes(root.querySelector('.title-screen'), { count: 34 });
-    const go = () => { root.querySelector('.title-screen').classList.add('leaving'); setTimeout(() => AG.UI.enterGame('village'), 420); };
+    const go = tab => { root.querySelector('.title-screen').classList.add('leaving'); setTimeout(() => AG.UI.enterGame(tab), 420); };
     const q = a => root.querySelector(`[data-a=${a}]`);
     if (has) q('continue').onclick = () => { AG.Save.load(); go(); };
     q('new').onclick = () => {

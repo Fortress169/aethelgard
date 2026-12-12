@@ -32,15 +32,15 @@ AG.SKILLS = {
   eruption: { name: 'Bernsteinbruch', desc: 'Kristalle brechen aus dem Boden, Schaden und Betäubung in der Nähe.' }
 };
 
-/* Gegner-Aufstellung: [Einheit, Reihe 0–3 (3 = vorne), Spalte 0–3] */
+/* Gegner-Aufstellung: [Einheit, Reihe 0–2 (2 = vorne), Spalte 0–3] */
 AG.FIGHTS = {
   fluesterwald: [
     { name: 'Kobold-Späher', reward: { gold: 60 },
-      foes: [['funkenkobold', 3, 1], ['funkenkobold', 3, 2], ['feuerkobold', 1, 1]] },
+      foes: [['funkenkobold', 2, 1], ['funkenkobold', 2, 2], ['feuerkobold', 0, 1]] },
     { name: 'Das Glutnest', reward: { gold: 80 },
-      foes: [['funkenkobold', 3, 0], ['funkenkobold', 3, 3], ['funkenkobold', 3, 1], ['aschegeist', 1, 2], ['feuerkobold', 0, 1]] },
+      foes: [['funkenkobold', 2, 0], ['funkenkobold', 2, 3], ['funkenkobold', 2, 1], ['aschegeist', 1, 2], ['feuerkobold', 0, 1]] },
     { name: 'Der Bernsteinwächter', boss: true, reward: { gold: 160, amber: 2 },
-      foes: [['bernsteinwaechter', 2, 1], ['funkenkobold', 3, 0], ['funkenkobold', 3, 3], ['feuerkobold', 0, 2]] }
+      foes: [['bernsteinwaechter', 1, 1], ['funkenkobold', 2, 0], ['funkenkobold', 2, 3], ['feuerkobold', 0, 2]] }
   ]
 };
 
@@ -52,12 +52,12 @@ AG.fightsFor = function (regionId) {
   const pick = i => e[i % e.length];
   return [
     { name: 'Vorposten', reward: { gold: 70 + r.danger * 20 }, scale: r.danger,
-      foes: [[pick(0), 3, 1], [pick(1), 3, 2], [pick(2), 1, 1], [pick(0), 3, 0]] },
+      foes: [[pick(0), 2, 1], [pick(1), 2, 2], [pick(2), 0, 1], [pick(0), 2, 0]] },
     { name: 'Hinterhalt', reward: { gold: 90 + r.danger * 25 }, scale: r.danger,
-      foes: [[pick(1), 3, 0], [pick(0), 3, 1], [pick(0), 3, 2], [pick(2), 1, 3], [pick(2), 0, 1]] },
+      foes: [[pick(1), 2, 0], [pick(0), 2, 1], [pick(0), 2, 2], [pick(2), 1, 3], [pick(2), 0, 1]] },
     { name: r.boss ? AG.ENEMIES[r.boss].name : 'Die Wächter', boss: true, scale: r.danger,
       reward: { gold: 180 + r.danger * 40, amber: 2 + r.danger },
-      foes: r.boss ? [[r.boss, 2, 1], [pick(0), 3, 0], [pick(1), 3, 3]]
-                   : [[pick(2), 3, 1], [pick(2), 3, 2], [pick(1), 3, 0], [pick(1), 3, 3], [pick(0), 1, 1], [pick(0), 1, 2]] }
+      foes: r.boss ? [[r.boss, 1, 1], [pick(0), 2, 0], [pick(1), 2, 3]]
+                   : [[pick(2), 2, 1], [pick(2), 2, 2], [pick(1), 2, 0], [pick(1), 2, 3], [pick(0), 0, 1], [pick(0), 0, 2]] }
   ];
 };

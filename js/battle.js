@@ -1,8 +1,8 @@
 /* Kampfbildschirm: Arena, Aufstellung per Ziehen, Echtzeitkampf, Ergebnis */
 (function () {
-  const { ROWS, COLS } = AG.Sim;
+  const { ROWS, COLS, HERO_ROW } = AG.Sim;
   const IMG_W = 1125, IMG_H = 2000;
-  const ROW_Y0 = 0.27, ROW_Y1 = 0.795, ROW_W0 = 0.48, ROW_W1 = 0.74;
+  const ROW_Y0 = 0.30, ROW_Y1 = 0.79, ROW_W0 = 0.56, ROW_W1 = 0.80;
   const BENCH_Y = 0.86;
   const DT = 1 / 60;
 
@@ -40,9 +40,56 @@
   AG.Battle = {
     open(regionId) {
       const S = AG.Save.state;
-      this.run = { region: regionId, idx: 0, fights: AG.fightsFor(regionId), gold: 0, amber: 0 };
+      S.run = { region: regionId, idx: 0, gold: 0, amber: 0, phase: 'prep' };
+      this.run = S.run; this.fl = AG.fightsFor(regionId);
       this.build();
       this.setupFight();
+    },
+
+    /* Nach dem Neuladen genau dort weitermachen, wo man war */
+    resume() {
+      const run = AG.Save.state.run;
+      if (!run) return false;
+      this.run = run; this.fl = AG.fightsFor(run.region);
+      this.build();
+      if (run.phase === 'prep' || !run.snap) this.setupFight(true);
+      else this.restoreFight();
+      return true;
+    },
+
+    active() { return !!(this.el && this.el.isConnected); },
+
+    persist() {
+      if (!this.active() || !this.run) return;
+      if (this.sim && this.run.phase !== 'prep') this.run.snap = this.sim.snapshot();
+      AG.Save.write();
+    },
+
+    setHeader() {
+      const run = this.run, fight = this.fight, region = AG.REGIONS.find(r => r.id === run.region);
+      this.q('region').textContent = `${region.name} · Kampf ${run.idx + 1}/${this.fl.length}`;
+      this.q('name').textContent = fight.name;
+      this.q('dots').innerHTML = this.fl.map((f, i) =>
+        `<i class="${i < run.idx ? 'done' : i === run.idx ? 'cur' : ''} ${f.boss ? 'boss' : ''}"></i>`).join('');
+      const boss = this.foes.find(f => f.boss);
+      this.q('boss').hidden = !boss;
+      if (boss) { this.q('bossname').textContent = AG.ENEMIES[boss.kind].name; this.bossU = boss; } else this.bossU = null;
+    },
+
+    restoreFight() {
+      const run = this.run;
+      this.fight = this.fl[run.idx];
+      this.fx = []; this.nums = []; this.shouts = []; this.endT = 0; this.acc = 0;
+      this.sim = AG.Sim.restore(run.snap);
+      this.heroes = this.sim.units.filter(u => u.side === 'hero');
+      this.foes = this.sim.units.filter(u => u.side === 'foe');
+      preload([...this.heroes, ...this.foes].map(u => u.kind));
+      this.setHeader();
+      this.q('result').hidden = true;
+      if (run.phase === 'result') { this.phase = 'done'; this.q('bottom').innerHTML = ''; this.showResult(run.res); return; }
+      this.phase = this.sim.over ? 'end' : 'fight';
+      this.resultShown = false;
+      this.renderPrep();
     },
 
     build() {
@@ -83,7 +130,13 @@
       };
       this.fit();
       this.ro = new ResizeObserver(this.fit); this.ro.observe(root);
-      this.q('pause').onclick = () => AG.UI.pause();
+      this.userPaused = false;
+      this.q('pause').onclick = () => {
+        this.userPaused = !this.userPaused;
+        this.q('pause').classList.toggle('on', this.userPaused);
+        this.el.classList.toggle('halted', this.userPaused);
+        this.persist();
+      };
       const S = AG.Save.state;
       this.speed = S.settings.speed === 2 ? 2 : 1;
       const sp = this.q('speed');
@@ -95,7 +148,7 @@
       const loop = t => {
         if (!root.isConnected) return this.destroy();
         const dt = Math.min(0.05, (t - (this.last || t)) / 1000); this.last = t;
-        if (!AG.UI.paused && !document.hidden) this.update(dt);
+        if (!this.userPaused && !document.hidden) this.update(dt);
         this.draw();
         this.raf = requestAnimationFrame(loop);
       };
@@ -127,28 +180,24 @@
     /* ---------- Kampf vorbereiten ---------- */
     teamSize() { return 3 + Math.ceil(AG.Save.state.buildings.gildenhalle / 2); },
 
-    setupFight() {
-      const S = AG.Save.state, run = this.run, fight = run.fights[run.idx];
-      const region = AG.REGIONS.find(r => r.id === run.region);
+    setupFight(quiet) {
+      const S = AG.Save.state, run = this.run, fight = this.fl[run.idx];
       this.fight = fight;
-      this.phase = 'prep';
-      this.fx = []; this.nums = []; this.shouts = []; this.sim = null; this.endT = 0;
-      this.q('region').textContent = `${region.name} · Kampf ${run.idx + 1}/${run.fights.length}`;
-      this.q('name').textContent = fight.name;
-      this.q('dots').innerHTML = run.fights.map((f, i) =>
-        `<i class="${i < run.idx ? 'done' : i === run.idx ? 'cur' : ''} ${f.boss ? 'boss' : ''}"></i>`).join('');
+      this.phase = 'prep'; run.phase = 'prep'; delete run.snap; delete run.res;
+      this.fx = []; this.nums = []; this.shouts = []; this.sim = null; this.endT = 0; this.resultShown = false;
       this.q('result').hidden = true;
 
       const ids = Object.keys(S.heroes).filter(k => S.heroes[k].unlocked);
-      const form = S.formation || (S.formation = { bram: [4, 1], kael: [4, 2], lyra: [7, 1], pippa: [7, 2] });
+      let form = S.formation;
+      if (!form || Object.values(form).some(f => f[0] < HERO_ROW || f[0] >= ROWS)) form = S.formation = { bram: [3, 1], kael: [3, 2], lyra: [5, 1], pippa: [5, 2] };
       const max = this.teamSize(), used = new Set();
       let onBoard = 0;
       this.heroes = ids.map(id => {
         const st = AG.heroStats(id);
-        const u = AG.Sim.makeUnit({ kind: id, side: 'hero', r: 7, c: 0, stats: st,
+        const u = AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st,
           traits: AG.HEROES[id].traits, stars: S.heroes[id].stars });
         const f = form[id];
-        if (f && f[0] >= 4 && onBoard < max && !used.has(f[0] * COLS + f[1])) {
+        if (f && f[0] >= HERO_ROW && onBoard < max && !used.has(f[0] * COLS + f[1])) {
           u.r = f[0]; u.c = f[1]; used.add(u.r * COLS + u.c); onBoard++;
         } else u.bench = true;
         u.px = u.c; u.py = u.r;
@@ -157,18 +206,16 @@
       // Bank-Helden auf freie Felder setzen, solange Platz ist
       this.heroes.filter(h => h.bench).forEach(h => {
         if (onBoard >= max) return;
-        for (let r = 7; r >= 4 && h.bench; r--) for (let c = 0; c < COLS && h.bench; c++)
+        for (let r = ROWS - 1; r >= HERO_ROW && h.bench; r--) for (let c = 0; c < COLS && h.bench; c++)
           if (!used.has(r * COLS + c)) { h.r = r; h.c = c; h.px = c; h.py = r; h.bench = false; used.add(r * COLS + c); onBoard++; }
       });
       this.foes = fight.foes.map(([k, r, c]) => AG.Sim.makeUnit({ kind: k, side: 'foe', r, c,
         stats: AG.Sim.foeStats(k, fight.scale || 1) }));
       preload([...ids, ...this.foes.map(f => f.kind)]);
+      this.setHeader();
       this.saveFormation();
-      const boss = this.foes.find(f => f.boss);
-      this.q('boss').hidden = !boss;
-      if (boss) { this.q('bossname').textContent = AG.ENEMIES[boss.kind].name; this.bossU = boss; } else this.bossU = null;
       this.renderPrep();
-      this.banner(fight.boss ? 'Bosskampf' : `Kampf ${run.idx + 1}`, run.idx === 0 ? 'Ziehe deine Helden auf ihre Felder' : fight.name);
+      if (!quiet) this.banner(fight.boss ? 'Bosskampf' : `Kampf ${run.idx + 1}`, run.idx === 0 ? 'Ziehe deine Helden auf ihre Felder' : fight.name);
     },
 
     boardHeroes() { return this.heroes.filter(h => !h.bench); },
@@ -206,6 +253,7 @@
       this.phase = 'fight';
       this.heroes.filter(h => h.bench).forEach(h => { h.hidden = true; });
       this.sim = new AG.Sim.Sim([...this.boardHeroes(), ...this.foes]);
+      this.run.phase = 'fight'; this.persist(); this.saveT = 0;
       this.renderPrep();
       this.banner('Kampf!', '', true);
     },
@@ -222,7 +270,7 @@
       const cv = this.cv;
       const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
       cv.addEventListener('pointerdown', e => {
-        if (this.phase !== 'prep' || AG.UI.paused) return;
+        if (this.phase !== 'prep' || this.userPaused) return;
         const p = pos(e);
         const hit = this.heroes.slice().reverse().find(h => {
           const b = h._box; return b && p.x >= b.x0 && p.x <= b.x1 && p.y >= b.y0 && p.y <= b.y1;
@@ -250,7 +298,7 @@
 
     dropAt(x, y) {
       let best = null, bd = 1e9;
-      for (let r = 4; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      for (let r = HERO_ROW; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
         const t = this.tile(r, c), d = Math.hypot(t.x - x, (t.y - y) * 1.3);
         if (d < bd && d < t.tw * 0.85) { bd = d; best = { r, c }; }
       }
@@ -303,6 +351,7 @@
         for (const e of this.sim.events) this.onEvent(e);
         this.sim.events.length = 0;
         if (this.sim.over && this.phase === 'fight') { this.phase = 'end'; this.endT = 0; }
+        if (this.phase === 'fight' && (this.saveT = (this.saveT || 0) + dt) > 2) { this.saveT = 0; this.persist(); }
       } else {
         // Vorbereitung: nur Atmen
         [...this.heroes, ...this.foes].forEach(u => { if (u.anim) { u.anim.t += dt; if (u.anim.t > u.anim.dur) u.anim = null; } });
@@ -337,20 +386,30 @@
     stackFor(u) { return this.nums.filter(n => n.u === u && n.t < 0.35).length % 3; },
 
     finish(res) {
-      const S = AG.Save.state, run = this.run, f = this.fight, last = run.idx === run.fights.length - 1;
-      const box = this.q('result');
+      const S = AG.Save.state, run = this.run, f = this.fight, last = run.idx === this.fl.length - 1;
       this.resultShown = true;
-      this.q('bottom').innerHTML = '';
       if (res === 'win') {
         const g = f.reward.gold || 0, a = f.reward.amber || 0;
         S.gold += g; S.amber += a; run.gold += g; run.amber += a;
         if (last) { const reg = AG.REGIONS.find(r => r.id === run.region); (S.regions[reg.id] = S.regions[reg.id] || {}).cleared = true;
           const i = AG.REGIONS.indexOf(reg), nx = AG.REGIONS[i + 1]; if (nx) (S.regions[nx.id] = S.regions[nx.id] || {}).unlocked = true; }
-        AG.Save.write();
-        this.fx.push({ name: 'levelup', r: 5.5, c: 1.5, h: 0.4, s: 3.2, dur: 1.4, t: 0 });
+        this.fx.push({ name: 'levelup', r: 4, c: 1.5, h: 0.4, s: 3.2, dur: 1.4, t: 0 });
+      }
+      run.phase = 'result'; run.res = res;
+      this.persist();
+      this.showResult(res);
+    },
+
+    showResult(res) {
+      const run = this.run, f = this.fight, last = run.idx === this.fl.length - 1;
+      const box = this.q('result');
+      this.resultShown = true;
+      this.q('bottom').innerHTML = '';
+      if (res === 'win') {
+        const g = f.reward.gold || 0, a = f.reward.amber || 0;
         box.innerHTML = `
           <div class="bt-res panel win">
-            <div class="kicker">${last ? 'Gebiet befreit' : `Kampf ${run.idx + 1} von ${run.fights.length}`}</div>
+            <div class="kicker">${last ? 'Gebiet befreit' : `Kampf ${run.idx + 1} von ${this.fl.length}`}</div>
             <h2 class="bt-res-title">Sieg!</h2>
             <div class="bt-loot">
               ${g ? `<span>${AG.icon('i-coin')}<b>+${g}</b></span>` : ''}${a ? `<span>${AG.icon('i-amber')}<b>+${a}</b></span>` : ''}
@@ -387,6 +446,7 @@
     },
 
     leave() {
+      delete AG.Save.state.run; AG.Save.write();
       this.destroy();
       AG.UI.refreshTop();
       AG.UI.go('map', true);
@@ -418,7 +478,7 @@
 
     unitPos(u) {
       if (this.drag && this.drag.u === u) {
-        return { x: this.drag.x + this.drag.dx, y: this.drag.y + this.drag.dy, tw: this.tile(5, 1).tw, s: 1.04, lift: 1 };
+        return { x: this.drag.x + this.drag.dx, y: this.drag.y + this.drag.dy, tw: this.tile(ROWS - 2, 1).tw, s: 1.04, lift: 1 };
       }
       if (u.bench) {
         const bn = this.benchList(), i = bn.indexOf(u);
@@ -465,7 +525,7 @@
       if (fade <= 0) return;
       c.save();
       for (let r = 0; r < ROWS; r++) for (let col = 0; col < COLS; col++) {
-        const mine = r >= 4;
+        const mine = r >= HERO_ROW;
         this.tileQuad(c, r, col);
         const dropHere = this.drag && this.drag.drop && !this.drag.drop.bench && this.drag.drop.r === r && this.drag.drop.c === col;
         if (mine) {
@@ -498,7 +558,7 @@
       c.restore();
     },
 
-    unitH(u, p) { return p.tw * 1.08 * p.s * u.size * (u.side === 'hero' ? 1 : 0.95); },
+    unitH(u, p) { return p.tw * 1.22 * p.s * u.size * (u.side === 'hero' ? 1 : 0.95); },
 
     drawShadow(c, it) {
       const { u } = it, w = it.tw * 0.36 * u.size;
@@ -616,7 +676,7 @@
         if (!im.complete || !meta) continue;
         const p = this.tile(f.r, f.c), pr = f.t / f.dur;
         const size = p.tw * f.s * (0.7 + 0.4 * ease(Math.min(1, pr * 1.6)));
-        const H = p.tw * 1.08 * p.s;
+        const H = p.tw * 1.22 * p.s;
         let y = p.y - H * f.h - (f.rise ? pr * H * 0.3 : 0);
         const a = pr < 0.15 ? pr / 0.15 : 1 - Math.max(0, (pr - 0.45) / 0.55);
         const asp = meta.h / meta.w;
@@ -635,13 +695,13 @@
       if (!this.sim) return;
       for (const p of this.sim.proj) {
         const a = this.tile(p.y, p.x), prog = clamp(p.go / p.len, 0, 1);
-        const H = a.tw * 1.08 * a.s;
+        const H = a.tw * 1.22 * a.s;
         const hgt = H * (p.h0 * (1 - prog) + 0.45 * prog) + (p.kind === 'flask' ? Math.sin(prog * Math.PI) * a.tw * 0.7 : 0);
         const x = a.x, y = a.y - hgt;
         c.save(); c.globalCompositeOperation = 'lighter';
         // Schweif
         p.trail.forEach(([tx, ty, tp], i) => {
-          const q = this.tile(ty, tx), qh = q.tw * 1.08 * q.s * (p.h0 * (1 - tp) + 0.45 * tp) + (p.kind === 'flask' ? Math.sin(tp * Math.PI) * q.tw * 0.7 : 0);
+          const q = this.tile(ty, tx), qh = q.tw * 1.22 * q.s * (p.h0 * (1 - tp) + 0.45 * tp) + (p.kind === 'flask' ? Math.sin(tp * Math.PI) * q.tw * 0.7 : 0);
           const col = { ember: '255,140,50', frost: '150,220,255', bolt: '190,150,255', star: '255,220,140', flask: '140,255,170' }[p.kind];
           c.fillStyle = `rgba(${col},${0.06 + i * 0.05})`;
           c.beginPath(); c.arc(q.x, q.y - qh, a.tw * (0.04 + i * 0.012), 0, 6.283); c.fill();

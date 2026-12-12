@@ -28,26 +28,8 @@ AG.Screens.map = {
 
   open(id) {
     const r = AG.REGIONS.find(x => x.id === id);
-    const st = AG.Save.state.regions[id] || {};
-    if (r.kind === 'home') { AG.UI.go('village'); return; }
-    const locked = !st.unlocked;
-    const skulls = Array.from({ length: 5 }, (_, i) => `<i class="${i < r.danger ? 'on' : ''}"></i>`).join('');
-    const s = AG.UI.sheet(`
-      <div class="region-head">
-        <div class="emblem big act">${locked ? AG.icon('i-lock') : `<b>${r.act}</b>`}</div>
-        <div><h2 class="sheet-title left">${r.name}</h2>
-          <div class="danger"><span class="muted">Gefahr</span><span class="dots">${skulls}</span></div></div>
-      </div>
-      <p class="flavor">${r.desc}</p>
-      <div class="section-title small"><span>Bewohner</span></div>
-      <div class="foe-row">
-        ${r.enemies.map(e => `<div class="foe"><img src="assets/units/${e}_idle.webp" alt="" loading="lazy"><span>${AG.ENEMIES[e].name}</span></div>`).join('')}
-        ${r.boss ? `<div class="foe boss"><img src="assets/units/${r.boss}_idle.webp" alt="" loading="lazy"><span>${AG.ENEMIES[r.boss].name}</span></div>` : ''}
-      </div>
-      ${locked
-        ? `<div class="maxed">Besiege zuerst das vorherige Gebiet</div>`
-        : `<button class="btn primary big" data-a="go">Expedition vorbereiten</button>`}`);
-    const go = s.el.querySelector('[data-a=go]');
-    if (go) go.onclick = () => { s.close(); AG.Screens.adventure.region = id; AG.UI.go('adventure'); };
+    if (r.kind === 'home') return AG.UI.go('village');
+    if (!(AG.Save.state.regions[id] || {}).unlocked) return AG.UI.toast(`<b>${r.name}</b> – besiege zuerst das vorherige Gebiet.`);
+    AG.UI.view('region', id);
   }
 };
