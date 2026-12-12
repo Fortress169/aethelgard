@@ -102,14 +102,14 @@
           <div class="bt-stage">
             <span class="kicker" data-b="region"></span>
             <b data-b="name"></b>
-            <div class="bt-dots" data-b="dots"></div>
+            <div class="bt-row"><div class="bt-dots" data-b="dots"></div>
+            <div class="bt-boss" data-b="boss" hidden><span data-b="bossname"></span><div class="bt-bossbar"><i data-b="bosshp"></i><em data-b="bosssh"></em></div></div></div>
           </div>
           <div class="bt-btns">
             <button class="icon-btn bt-speed" data-b="speed" aria-label="Tempo">1×</button>
             <button class="icon-btn" data-b="pause" aria-label="Pause">${AG.icon('i-pause')}</button>
           </div>
         </div>
-        <div class="bt-boss" data-b="boss" hidden><span data-b="bossname"></span><div class="bt-bossbar"><i data-b="bosshp"></i><em data-b="bosssh"></em></div></div>
         <div class="bt-banner" data-b="banner"></div>
         <div class="bt-bottom" data-b="bottom"></div>
         <div class="bt-result" data-b="result" hidden></div>`;
@@ -678,6 +678,7 @@
       const u = it.u;
       if (!u.alive || u.hidden) return;
       if (this.phase === 'prep' && u.side === 'hero' && u.bench) return;
+      if (u === this.bossU) return; // Boss-Leben steht oben in der Kopfzeile
       const w = clamp(it.tw * 0.62 * Math.max(1, u.size * 0.75), 38, 84), h = 6;
       const x = it.x - w / 2, y = (it.top || it.y - 60) - 6;
       c.save();

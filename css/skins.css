@@ -220,3 +220,12 @@ html, body { height: 100%; }
 /* v0.5.4 Kampf: hellerer Boden, keine schwarze Fläche unten */
 .bt-vignette { background: linear-gradient(180deg, rgba(10,8,18,.75) 0%, rgba(10,8,18,0) 12%, rgba(10,8,18,0) 80%, rgba(10,8,18,.45) 92%, rgba(10,8,18,.7) 100%),
   radial-gradient(130% 75% at 50% 50%, transparent 65%, rgba(8,6,14,.4) 100%); }
+
+/* v0.5.5 Boss-Leben in der Kopfzeile statt über dem Spielfeld */
+.bt-stage { flex: 1; }
+.bt-row { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.bt-row .bt-dots { margin-top: 0; flex: none; }
+.bt-boss { position: static; transform: none; width: auto; flex: 1; min-width: 0; max-width: 220px; }
+.bt-boss[hidden] { display: none; }
+.bt-boss > span { display: none; }
+.bt-bossbar { margin-top: 0; height: 10px; }

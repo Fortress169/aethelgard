@@ -169,5 +169,19 @@
   <script src="js/battle-sim.js"></script>
   <script src="js/battle.js"></script>
   <script src="js/main.js"></script>
+<script>
+/* iOS-Homescreen-App meldet die Fensterhöhe oft zu kurz → unten bliebe ein schwarzer Streifen */
+(function () {
+  if (navigator.standalone !== true) return;
+  var app = document.getElementById('app');
+  function fit() {
+    var h = window.innerHeight;
+    if (window.innerHeight > window.innerWidth) h = Math.max(h, screen.height);
+    app.style.height = h + 'px'; app.style.bottom = 'auto';
+    document.documentElement.style.height = h + 'px'; document.body.style.height = h + 'px';
+  }
+  fit(); window.addEventListener('resize', fit); window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+})();
+</script>
 </body>
 </html>
