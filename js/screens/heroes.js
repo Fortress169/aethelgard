@@ -6,7 +6,7 @@ AG.Screens.heroes = {
     root.innerHTML = `
       <section class="page">
         <div class="page-head"><h2 class="page-title">Helden</h2>
-          <span class="muted">${ids.filter(i => S.heroes[i] && S.heroes[i].unlocked).length} / ${ids.length} im Bund</span></div>
+          <span class="page-count">${ids.filter(i => S.heroes[i] && S.heroes[i].unlocked).length} / ${ids.length} im Bund</span></div>
         <div class="hero-grid">${ids.map(id => this.card(id)).join('')}</div>
         <div class="trait-grid">${this.traits()}</div>
       </section>`;
@@ -29,6 +29,7 @@ AG.Screens.heroes = {
           <span class="hcard-title">${h.title}</span>
           ${AG.UI.stars(st.stars)}
         </span>
+        <span class="frame"></span>
       </button>`;
   },
 
@@ -81,7 +82,7 @@ AG.Screens.hero = {
             }).join('')}
           </div>
           <button class="btn primary big" data-a="lvl" ${AG.UI.canPay(lvCost) ? '' : 'disabled'}>
-            Auf Stufe ${st.level + 1} trainieren <span class="cost-row">${AG.UI.cost(lvCost)}</span></button>
+            Training → Stufe ${st.level + 1} <span class="cost-row">${AG.UI.cost(lvCost)}</span></button>
           <div class="picker" hidden></div>
         </div>
       </section>`;

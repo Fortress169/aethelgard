@@ -716,3 +716,216 @@ body.is-paused .shell { filter: saturate(.6) brightness(.8); transition: filter 
   .rf img { width: 18cqw; } .rf.boss img { width: 28cqw; } .rf.f2 img { width: 16cqw; }
   .loot-detail { min-height: 112px; }
 }
+
+/* ============ v0.5: Holz & Pergament ============ */
+:root {
+  --ui: '../assets/ui/';
+  --wood-ink: #3a2410;
+  --parch-ink: #4a2e14;
+}
+.ic.pic { object-fit: contain; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.55)); }
+
+/* Tafeln: Holz mit Messingecken (9-Slice) */
+.panel {
+  background: none; border-radius: 0; box-shadow: none;
+  border: 10px solid transparent;
+  border-image: url(../assets/ui/panel.webp) 130 fill / 26px / 0 stretch;
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,.5));
+}
+.panel::before, .panel::after { content: none; }
+
+/* Knöpfe */
+.btn { border-radius: 0; letter-spacing: .04em; }
+.btn.primary, .btn.ghost, .btn.danger {
+  background: none; box-shadow: none; border: 12px solid transparent; padding: 2px 10px;
+  border-image: url(../assets/ui/btn_gold.webp) 120 120 fill / 22px 26px / 0 stretch;
+  filter: drop-shadow(0 4px 4px rgba(0,0,0,.45));
+  margin-bottom: 0;
+}
+.btn.primary { color: var(--wood-ink); text-shadow: 0 1px 0 rgba(255,244,210,.8); }
+.btn.primary:active:not(:disabled) { transform: translateY(2px) scale(.985); box-shadow: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)) brightness(.96); }
+.btn.ghost, .btn.danger { border-image-source: url(../assets/ui/btn_wood.webp); color: var(--gold-hi); text-shadow: 0 2px 2px rgba(0,0,0,.7); }
+.btn.danger { color: #ffb8a8; }
+.btn:disabled { filter: grayscale(.85) brightness(.7) drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+.btn.primary .cost-row { border-left-color: rgba(58,36,16,.35); }
+.btn.ghost .cost-row { border-left-color: rgba(255,226,160,.25); }
+.btn .ic.pic { width: 1.5em; height: 1.5em; margin: -.2em 0; }
+.cost .ic.pic { width: 20px; height: 20px; }
+
+.icon-btn {
+  background: url(../assets/ui/btn_round.webp) center / 100% 100% no-repeat; border: 0; border-radius: 50%;
+  box-shadow: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); color: var(--gold-hi);
+  font-family: var(--head); font-weight: 700; text-shadow: 0 1px 2px #000;
+}
+.icon-btn .ic.pic { width: 62%; height: 62%; }
+.icon-btn:active:not(:disabled) { transform: scale(.94); }
+.icon-btn.on, .bt-btns .icon-btn.on, .bt-speed.on { background: url(../assets/ui/btn_round.webp) center / 100% 100% no-repeat; color: #ffe9a8;
+  filter: drop-shadow(0 0 6px rgba(255,200,100,.9)) brightness(1.15); }
+
+/* Kopfleiste: Holzbrett mit Zählern */
+.topbar {
+  background: none; border: 0; box-shadow: none; gap: 6px;
+  padding: calc(9px + var(--sat)) 12px 11px;
+}
+.topbar::before { content: ''; position: absolute; inset: 0; z-index: -1;
+  border: 0 solid transparent; border-image: url(../assets/ui/plank.webp) 40 70 fill / 10px 22px / 0 stretch;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,.55)); }
+.topbar::after { content: none; }
+.res {
+  position: relative; height: 34px; min-width: 84px; padding: 0 16px 0 30px; border: 0; border-radius: 0; justify-content: center;
+  background: url(../assets/ui/counter.webp) center / 100% 100% no-repeat;
+  font-family: var(--head); font-size: 14px; color: #fff1cf; text-shadow: 0 1px 2px #000;
+}
+.res .ic { position: absolute; left: -6px; top: 50%; width: 34px; height: 34px; transform: translateY(-50%); }
+.res.power { margin-left: auto; }
+.res.power b { color: #ffe9a8; }
+.topbar .icon-btn { width: 40px; height: 40px; }
+
+/* Tableiste: Holz mit Kacheln */
+.tabbar {
+  background: none; border: 0; box-shadow: none; padding: 8px 8px calc(6px + var(--sab)); gap: 4px;
+}
+.tabbar::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 1; height: auto;
+  border: 0 solid transparent; border-image: url(../assets/ui/panel.webp) 130 fill / 22px / 0 stretch;
+  filter: drop-shadow(0 -4px 8px rgba(0,0,0,.5)); }
+.tab { padding: 2px 0 0; gap: 1px; color: #d9c29a; }
+.tab-ic { width: 52px; height: 48px; border-radius: 0; background: url(../assets/ui/tab_off.webp) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); transition: transform .2s; }
+.tab-ic .ic.pic { width: 34px; height: 34px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)) saturate(.75) brightness(.9); }
+.tab-lb { font-size: 11px; text-shadow: 0 1px 2px #000; }
+.tab.active { color: #ffe9a8; }
+.tab.active .tab-ic { background: url(../assets/ui/tab_on.webp) center / 100% 100% no-repeat; transform: translateY(-3px);
+  filter: drop-shadow(0 0 8px rgba(255,200,100,.55)) drop-shadow(0 3px 3px rgba(0,0,0,.5)); }
+.tab.active .tab-ic .ic.pic { filter: drop-shadow(0 1px 1px rgba(80,40,0,.6)); }
+
+/* Seitentitel auf Pergamentband */
+.page .page-head { position: relative; display: flex; justify-content: center; align-items: center; min-height: 46px; }
+.page-title {
+  min-width: 62%; padding: 7px 46px 15px; text-align: center; font-size: 20px; letter-spacing: .08em;
+  background: url(../assets/ui/banner.webp) center / 100% 100% no-repeat; color: var(--parch-ink);
+  text-shadow: 0 1px 0 rgba(255,245,220,.7); filter: drop-shadow(0 3px 4px rgba(0,0,0,.5));
+}
+.page-count { position: absolute; right: 0; top: 50%; transform: translateY(-60%); font-size: 11px; color: var(--muted); max-width: 70px; text-align: right; line-height: 1.15; }
+
+/* Seltenheitsrahmen (Karten): die Mitte wird nie gestreckt, das Juwel bleibt rund */
+.frame, .slot.r-common::after, .slot.r-rare::after, .slot.r-epic::after, .slot.r-legendary::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 4;
+  border: 0 solid transparent; border-image: url(../assets/ui/card_legendary.webp) 13.5% 50% / 19% 50% / 0 stretch;
+}
+.slot.r-common::after { border-image-source: url(../assets/ui/card_common.webp); }
+.slot.r-rare::after { border-image-source: url(../assets/ui/card_rare.webp); }
+.slot.r-epic::after { border-image-source: url(../assets/ui/card_epic.webp); }
+
+/* Heldenkarten */
+.hcard { border: 0; border-radius: 6px; box-shadow: 0 6px 14px rgba(0,0,0,.55), 0 0 22px -8px var(--c); overflow: visible; background: #1b1628; }
+.hcard-art { border-radius: 8px; inset: 3%; width: 94%; height: 94%; }
+.hcard-info { left: 3%; right: 3%; bottom: 3%; border-radius: 0 0 8px 8px; padding: 26px 12px 10px; }
+.hcard .hcard-lv { top: 12%; right: 9%; z-index: 5; min-width: 30px; height: 30px; border: 0; border-radius: 50%;
+  background: url(../assets/ui/btn_round.webp) center / 100% 100% no-repeat; color: #ffe9a8; text-shadow: 0 1px 2px #000; font-size: 13px; }
+.stars .star { width: 16px; height: 16px; opacity: .3; filter: grayscale(1) brightness(.7); }
+.stars .star.on { opacity: 1; filter: drop-shadow(0 0 3px rgba(255,200,100,.8)); }
+.tchip { background: rgba(28,18,10,.88); border-color: rgba(201,150,80,.35); border-radius: 8px; }
+.tchip b { border-radius: 6px; }
+
+/* Beute-Fächer */
+.slot { border: 0; border-radius: 8px; overflow: visible;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--r, #000) 30%, #3a2a1e), #1a120c 85%);
+  box-shadow: inset 0 0 12px rgba(0,0,0,.7); }
+.slot.empty { background: rgba(20,12,6,.45); border: 1px solid rgba(201,150,80,.16); border-radius: 8px; }
+.slot.sel { outline: 0; filter: drop-shadow(0 0 8px var(--gold-hi)) brightness(1.12); }
+.slot .item { width: 56%; height: 56%; z-index: 2; position: relative; }
+.slot .qty, .slot .worn { z-index: 5; }
+.slot.r-legendary { animation: legendGlow 3s ease-in-out infinite; }
+@keyframes legendGlow { 50% { filter: drop-shadow(0 0 8px rgba(255,179,64,.7)); } }
+.lf { border: 0; border-radius: 0; background: url(../assets/ui/tab_off.webp) center / 100% 100% no-repeat; color: #d9c29a; padding: 8px 2px 7px;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); text-shadow: 0 1px 2px #000; }
+.lf.on { background: url(../assets/ui/tab_on.webp) center / 100% 100% no-repeat; color: var(--wood-ink); text-shadow: 0 1px 0 rgba(255,240,200,.7); box-shadow: none; }
+.lf .ic.pic { width: 26px; height: 26px; }
+.item-big { border-radius: 10px; }
+
+/* Einsätze auf Holz: dunkle, geschnitzte Mulden */
+.bonus-line > div, .hv-stats > div, .compare, .toggle, .maxed {
+  background: rgba(26,15,6,.45); border: 1px solid rgba(255,214,150,.12); box-shadow: inset 0 2px 6px rgba(0,0,0,.45); border-radius: 8px; }
+.region-info > div + div { border-left-color: rgba(255,214,150,.18); }
+.flavor { border-left-color: rgba(255,214,150,.4); color: #ecdcbc; }
+.hv-skill { border-radius: 8px; }
+.gear-slot { border: 0; border-radius: 0; background: url(../assets/ui/tab_off.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)); }
+.gear-slot.filled { background: url(../assets/ui/tab_on.webp) center / 100% 100% no-repeat; }
+.gear-slot.filled .gs-lb { color: var(--wood-ink); font-weight: 700; }
+.gear-slot .plus { color: rgba(255,220,150,.55); }
+
+/* Rücksprung-Knopf */
+.back-btn { height: 40px; padding: 0 16px 0 10px; border-radius: 0; background: none; box-shadow: none;
+  border: 8px solid transparent; border-image: url(../assets/ui/btn_wood.webp) 110 120 fill / 18px 22px / 0 stretch;
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); text-shadow: 0 1px 2px #000; }
+.back-btn::before { content: none; }
+.back-btn .ic.pic { width: 24px; height: 24px; }
+
+/* Gebiet: Gefahr als Totenköpfe */
+.skulls { display: flex; gap: 2px; }
+.skulls .ic { width: 18px; height: 18px; opacity: .3; filter: grayscale(1) brightness(.8); }
+.skulls .ic.on { opacity: 1; filter: drop-shadow(0 0 4px rgba(255,120,80,.6)); }
+
+/* Dorf & Karte: Schilder statt dunkler Kästchen */
+.hs-tag, .pin-name { border: 7px solid transparent; border-radius: 0; background: none; box-shadow: none;
+  border-image: url(../assets/ui/plaque.webp) 90 110 fill / 14px 18px / 0 stretch; padding: 1px 8px 2px;
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,.55)); color: #ffe9a8; text-shadow: 0 1px 2px #000; }
+.hs-tag::after { content: none; }
+.hs-tag i { color: #d9c29a; }
+.pin.locked .pin-name { color: #cfc4b4; filter: drop-shadow(0 3px 4px rgba(0,0,0,.55)) grayscale(.8); }
+.pin-medal { background: url(../assets/ui/btn_round.webp) center / 100% 100% no-repeat; border: 0; color: #ffe9a8; text-shadow: 0 1px 2px #000;
+  box-shadow: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)) drop-shadow(0 0 10px rgba(255,190,90,.6)); animation: pinGlow 2.6s ease-in-out infinite; width: 50px; height: 50px; }
+.pin.home .pin-medal, .pin.locked .pin-medal { background: url(../assets/ui/btn_round.webp) center / 100% 100% no-repeat; border: 0; box-shadow: none; }
+.pin.home .pin-medal { filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)) drop-shadow(0 0 12px rgba(127,227,208,.8)); }
+.pin.locked .pin-medal { filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)) grayscale(.7) brightness(.8); animation: none; }
+.pin-medal .ic.pic { width: 28px; height: 28px; }
+@keyframes pinGlow { 50% { filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(255,200,110,.95)); } }
+
+/* Hinweise auf Pergament */
+.toast { border: 10px solid transparent; border-radius: 0; background: none; box-shadow: none;
+  border-image: url(../assets/ui/parchment.webp) 90 fill / 18px / 0 stretch; color: var(--parch-ink); padding: 4px 10px;
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,.55)); text-shadow: none; }
+.toast b { color: #7a3e10; }
+.toast .ic.pic { width: 20px; height: 20px; }
+
+/* Fenster (Einstellungen usw.) */
+.sheet { background: none; border-radius: 0; padding: 18px 16px calc(18px + var(--sab)); }
+.sheet-wrap.center .sheet { border-radius: 0; }
+.sheet-title { display: block; width: fit-content; min-width: 60%; margin: -4px auto 10px; padding: 6px 40px 14px; font-size: 19px;
+  background: url(../assets/ui/banner.webp) center / 100% 100% no-repeat; color: var(--parch-ink); text-shadow: 0 1px 0 rgba(255,245,220,.7); }
+.sheet-x { width: 38px; height: 38px; right: 6px; top: 4px; }
+.sub { color: #f3c86a; }
+
+/* Kampf-Oberfläche */
+.bt-btns .icon-btn { width: 44px; height: 44px; }
+.bt-trait { background: rgba(28,18,10,.88); border-color: rgba(201,150,80,.35); border-radius: 8px; }
+.bt-trait b { border-radius: 6px; }
+.bt-res-title { font-family: var(--head); font-size: 30px; color: var(--parch-ink); text-shadow: 0 1px 0 rgba(255,245,220,.7);
+  padding: 8px 54px 18px; margin-top: -40px; background: url(../assets/ui/banner.webp) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,.55)); }
+.bt-res.lose .bt-res-title { color: #6a1e14; text-shadow: 0 1px 0 rgba(255,235,220,.6); filter: drop-shadow(0 4px 6px rgba(0,0,0,.55)) saturate(.6); }
+.bt-res { padding-top: 30px; }
+.bt-loot .ic.pic { width: 30px; height: 30px; }
+.medal-sm .rune, .portrait { border-color: #e2b55c; box-shadow: 0 0 0 3px #3a2410, 0 3px 6px rgba(0,0,0,.5); }
+/* Feinschliff Karten & Auswahl */
+.hcard { background: transparent; box-shadow: none; filter: drop-shadow(0 6px 10px rgba(0,0,0,.55)); }
+.hcard-art { inset: 6% 7% 5%; width: 86%; height: 89%; border-radius: 4px; }
+.hcard-info { left: 7%; right: 7%; bottom: 5%; padding: 24px 8px 12px; border-radius: 0 0 4px 4px; }
+.hcard .hcard-lv { top: 13%; right: 11%; }
+.hcard::before { content: ''; position: absolute; inset: 6% 7% 5%; border-radius: 4px; box-shadow: 0 0 22px -4px var(--c); }
+.hv-panel .btn.primary { white-space: nowrap; font-size: 15px; }
+.picker { background: linear-gradient(180deg, #4a2f18, #2c1b0d); border-radius: 6px; box-shadow: inset 0 0 0 2px rgba(226,181,92,.35); }
+.pk-item { background: rgba(26,15,6,.45); border-color: rgba(255,214,150,.12); }
+.pk-item.cur { border-color: var(--gold); background: rgba(226,181,92,.15); }
+.hcard-art, .hcard::before { inset: 7% 11% 6%; width: 78%; height: 87%; }
+.hcard-info { left: 11%; right: 11%; bottom: 6%; padding: 22px 6px 10px; }
+.hcard .hcard-name { font-size: 16px; }
+.hcard .hcard-title { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hcard .hcard-lv { top: 12%; right: 14%; }
+.region-info b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@container (max-width: 360px) {
+  .page-count { display: none; }
+  .region-info b { font-size: 12.5px; }
+  .res { min-width: 74px; font-size: 13px; padding-right: 12px; }
+}
+@container (max-height: 600px) { .hcard .stars { display: none; } }

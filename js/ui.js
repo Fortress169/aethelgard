@@ -1,7 +1,14 @@
 /* UI-Grundgerüst: Shell, Tabs, Sheets, Toasts, Pause */
 (function () {
   const $ = (sel, root = document) => root.querySelector(sel);
-  const icon = (id, cls = '') => `<svg class="ic ${cls}"><use href="#${id}"/></svg>`;
+  /* Gemalte Symbole ersetzen die alten Linien-Icons, wo es eins gibt */
+  const PAINTED = { 'i-coin': 'ic_gold', 'i-amber': 'ic_amber', 'i-power': 'ic_power', 'i-gear': 'ic_gear', 'i-star': 'ic_star',
+    'i-lock': 'ic_lock', 'i-village': 'ic_village', 'i-map': 'ic_map', 'i-heroes': 'ic_heroes', 'i-bag': 'ic_loot',
+    'i-swords': 'ic_power', 'i-skull': 'ic_elite', 'i-boss': 'ic_boss', 'i-rest': 'ic_rest', 'i-event': 'ic_event',
+    'i-shop': 'ic_shop', 'i-heart': 'ic_heart' };
+  const icon = (id, cls = '') => PAINTED[id]
+    ? `<img class="ic pic ${cls}" src="assets/ui/${PAINTED[id]}.webp" alt="" draggable="false">`
+    : `<svg class="ic ${cls}"><use href="#${id}"/></svg>`;
   const fmt = n => n >= 10000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1) + 'k' : String(Math.round(n));
 
   AG.Screens = {};
@@ -247,7 +254,7 @@
 
     /* ---------- Kleinteile ---------- */
     stars(n, max = 3) {
-      return `<span class="stars">${Array.from({ length: max }, (_, i) => `<svg class="ic star ${i < n ? 'on' : ''}"><use href="#i-star"/></svg>`).join('')}</span>`;
+      return `<span class="stars">${Array.from({ length: max }, (_, i) => icon('i-star', 'star' + (i < n ? ' on' : ''))).join('')}</span>`;
     },
     cost(c) {
       return [c.gold ? `<span class="cost">${icon('i-coin')}${fmt(c.gold)}</span>` : '',

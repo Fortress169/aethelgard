@@ -7,7 +7,7 @@ AG.Screens.region = {
     const fights = AG.fightsFor(id);
     const foes = [...new Set(fights.flatMap(f => f.foes.map(x => x[0])))].filter(e => !AG.COMBAT[e].boss).slice(0, 3);
     const boss = fights[fights.length - 1].foes.map(x => x[0]).find(e => AG.COMBAT[e].boss);
-    const skulls = Array.from({ length: 5 }, (_, i) => `<i class="${i < r.danger ? 'on' : ''}"></i>`).join('');
+    const skulls = Array.from({ length: 5 }, (_, i) => AG.icon('i-skull', i < r.danger ? 'on' : '')).join('');
     root.innerHTML = `
       <section class="full-scene region-scene">
         <div class="cover-art"><img src="assets/backgrounds/arena_fluesterwald.webp" alt=""></div>
@@ -15,7 +15,7 @@ AG.Screens.region = {
         <header class="view-head">
           <button class="back-btn" data-a="back" aria-label="Zurück">${AG.icon('i-map')}<span>Karte</span></button>
           <div class="vh-title"><div class="kicker">Akt ${r.act} · ${st.cleared ? 'Befreit' : 'Expedition'}</div><h2>${r.name}</h2>
-            <div class="danger"><span class="dots">${skulls}</span></div></div>
+            <div class="danger"><span class="skulls">${skulls}</span></div></div>
         </header>
         <div class="region-foes">
           ${boss ? `<div class="rf boss"><img src="assets/units/${boss}_idle.webp" alt=""><span>${AG.ENEMIES[boss].name}</span></div>` : ''}

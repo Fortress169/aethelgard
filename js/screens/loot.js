@@ -14,7 +14,7 @@ AG.Screens.loot = {
     const S = AG.Save.state;
     root.innerHTML = `
       <section class="page loot-page">
-        <div class="page-head"><h2 class="page-title">Beute</h2><span class="muted">${S.bag.length} Gegenstände</span></div>
+        <div class="page-head"><h2 class="page-title">Beute</h2><span class="page-count">${S.bag.length} Gegenstände</span></div>
         <div class="loot-filters">${this.FILTERS.map(f => `
           <button class="lf ${f.id === this.filter ? 'on' : ''}" data-f="${f.id}">${AG.icon(f.icon, 'item')}<span>${f.label}</span></button>`).join('')}</div>
         <div class="loot-grid"></div>
