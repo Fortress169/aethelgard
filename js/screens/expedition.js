@@ -1,0 +1,190 @@
+/* Expedition: gemalte Pfadkarte von unten (Waldrand) nach oben (Boss) */
+AG.Screens.expedition = {
+  GAP: 92,
+  BG: {},   // gemalte Expeditionskarten je Gebiet, z. B. fluesterwald: 'assets/backgrounds/expedition_fluesterwald.webp'
+
+  render(root) {
+    const E = AG.Expedition, r = E.run();
+    if (!r) { setTimeout(() => AG.UI.go('map', true)); return; }
+    const reg = AG.REGIONS.find(x => x.id === r.region);
+    const reach = E.reachable(), cur = r.at === null ? null : E.node(r.at);
+    const sec = cur ? Math.min(E.SECTIONS, cur.sec + (cur.step === E.PER - 1 ? 2 : 1)) : 1;
+    const hearts = Array.from({ length: r.maxHearts }, (_, i) => AG.icon('i-heart', i < r.hearts ? 'on' : 'off')).join('');
+    root.innerHTML = `
+      <section class="full-scene exp-scene">
+        <div class="exp-bg">${this.BG[r.region] ? `<img src="${this.BG[r.region]}" alt="">` : '<img class="fallback" src="assets/backgrounds/arena_fluesterwald.webp" alt="">'}</div>
+        <header class="view-head exp-head">
+          <button class="back-btn" data-a="back" aria-label="Zurück">${AG.icon('i-map')}<span>Gebiet</span></button>
+          <div class="vh-title"><span class="kicker">Abschnitt ${sec} von ${E.SECTIONS}</span><h2>${reg.name}</h2></div>
+        </header>
+        <div class="exp-status">
+          <span class="exp-hearts">${hearts}</span>
+          <span class="exp-coins">${AG.icon('i-star')}<b>${r.coins}</b><small>Sternfunken</small></span>
+          <button class="exp-bless-btn" data-a="bless" ${r.blessings.length ? '' : 'hidden'}>${AG.icon('i-event')}<b>${r.blessings.length}</b></button>
+        </div>
+        <div class="exp-scroll"><div class="exp-track"></div></div>
+      </section>`;
+    this.root = root;
+    root.querySelector('[data-a=back]').onclick = () => AG.UI.view('region', r.region);
+    root.querySelector('[data-a=bless]').onclick = () => this.showBlessings();
+    this.drawTrack(reach);
+    if (r.over) setTimeout(() => this.summary(), 350);
+    else if (r.bless) setTimeout(() => this.chooseBlessing(), 350);
+  },
+
+  drawTrack(reach) {
+    const E = AG.Expedition, r = E.run(), track = this.root.querySelector('.exp-track'), sc = this.root.querySelector('.exp-scroll');
+    const floors = r.floors, G = this.GAP, padB = 70, padT = 80;
+    const H = padT + padB + (floors.length - 1) * G;
+    track.style.height = H + 'px';
+    const W = sc.clientWidth || 360;
+    const pos = n => ({ x: n.x * W, y: H - padB - n.f * G });
+    const done = new Set(r.done), lost = new Set(r.lost);
+    // gegangener Weg: Kette der erledigten Stationen
+    const walked = new Set();
+    r.done.forEach((id, i) => { if (i) walked.add(r.done[i - 1] + '-' + id); });
+    let paths = '';
+    floors.forEach(fl => fl.forEach(n => n.next.forEach(m => {
+      const a = pos(n), b = pos(E.node(m)), my = (a.y + b.y) / 2;
+      const cls = walked.has(n.id + '-' + m) ? 'walked' : (n.id === r.at && reach.includes(m)) ? 'open' : '';
+      paths += `<path class="${cls}" d="M${a.x},${a.y} C${a.x},${my} ${b.x},${my} ${b.x},${b.y}"/>`;
+    })));
+    if (r.at === null) reach.forEach(m => { const b = pos(E.node(m)); paths += `<path class="open" d="M${W / 2},${H - 8} C${W / 2},${H - 30} ${b.x},${b.y + 30} ${b.x},${b.y}"/>`; });
+    const nodes = floors.flat().map(n => {
+      const p = pos(n), K = E.KINDS[n.t];
+      const st = lost.has(n.id) ? 'lost' : done.has(n.id) ? 'done' : reach.includes(n.id) ? 'open' : '';
+      return `<button class="exp-node t-${n.t} ${st} ${n.id === r.at ? 'here' : ''}" data-n="${n.id}" style="left:${p.x}px;top:${p.y}px"
+                aria-label="${K.name}">${AG.icon(K.icon)}${st === 'done' ? '<i class="ok"></i>' : ''}</button>`;
+    }).join('');
+    // Abschnitts-Marken
+    const marks = Array.from({ length: E.SECTIONS }, (_, s) => {
+      const y = H - padB - (s * E.PER - 0.5) * G;
+      return s ? `<div class="exp-sec" style="top:${y}px"><span>Abschnitt ${s + 1}</span></div>` : '';
+    }).join('');
+    track.innerHTML = `<svg class="exp-paths" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${paths}</svg>${marks}${nodes}`;
+    track.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
+      const id = +b.dataset.n, n = E.node(id);
+      if (reach.includes(id)) return E.enter(id);
+      AG.UI.toast(done.has(id) ? `${E.KINDS[n.t].name} – erledigt` : `${E.KINDS[n.t].name}${n.fight ? ` · ${n.fight.name}` : ''} – noch nicht erreichbar`);
+    });
+    // zur aktuellen Höhe scrollen
+    const focus = reach.length ? E.node(reach[0]) : (r.at !== null ? E.node(r.at) : floors[0][0]);
+    requestAnimationFrame(() => { sc.scrollTop = Math.max(0, pos(focus).y - sc.clientHeight * 0.62); });
+  },
+
+  refresh() { if (AG.UI.viewName === 'expedition') AG.UI.rerender(); },
+
+  /* ---------- Stationen ---------- */
+  station(n) {
+    if (n.t === 'rest') return this.rest(n);
+    if (n.t === 'event') return this.event(n);
+    if (n.t === 'shop') return this.shop(n);
+  },
+
+  rest(n) {
+    const E = AG.Expedition, r = E.run(), full = r.hearts >= r.maxHearts;
+    const s = AG.UI.sheet(`
+      <div class="st-icon">${AG.icon('i-rest')}</div>
+      <h2 class="sheet-title">Lagerfeuer</h2>
+      <p class="muted center">Das Feuer knistert. Deine Gruppe kann sich ausruhen oder trainieren.</p>
+      <div class="st-choices">
+        <button class="btn primary" data-c="heal" ${full ? 'disabled' : ''}>${AG.icon('i-heart')} Ausruhen <small>+1 Herz</small></button>
+        <button class="btn ghost" data-c="train">${AG.icon('i-swords')} Trainieren <small>+8 % Angriff</small></button>
+      </div>`, { center: true, cls: 'narrow station' });
+    s.el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
+      if (b.dataset.c === 'heal') { r.hearts++; AG.UI.toast('+1 Herz', 'good'); }
+      else { r.training = (r.training || 0) + 1; AG.UI.toast('Deine Helden fühlen sich stärker: +8 % Angriff', 'good'); }
+      E.complete(n.id); s.close(); this.refresh();
+    });
+  },
+
+  event(n) {
+    const E = AG.Expedition, r = E.run();
+    if (n.ev === undefined) { n.ev = Math.floor(Math.random() * E.EVENTS.length); AG.Save.write(); }
+    const ev = E.EVENTS[n.ev];
+    const s = AG.UI.sheet(`
+      <div class="st-icon">${AG.icon('i-event')}</div>
+      <h2 class="sheet-title">${ev.title}</h2>
+      <p class="flavor center">${ev.text}</p>
+      <div class="st-choices">${ev.a.map((c, i) => `
+        <button class="btn ${i ? 'ghost' : 'primary'}" data-c="${i}" ${c.need && r.coins < c.need ? 'disabled' : ''}>${c.label}</button>`).join('')}</div>`,
+      { center: true, cls: 'narrow station' });
+    s.el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
+      const msg = ev.a[+b.dataset.c].run(r);
+      E.complete(n.id);
+      s.el.querySelector('.st-choices').innerHTML = `<p class="st-result">${msg}</p><button class="btn primary" data-a="ok">Weiter</button>`;
+      s.el.querySelector('[data-a=ok]').onclick = () => { s.close(); this.refresh(); };
+    });
+  },
+
+  shop(n) {
+    const E = AG.Expedition, r = E.run();
+    n.sold = n.sold || [];
+    const draw = () => `
+      <div class="st-icon">${AG.icon('i-shop')}</div>
+      <h2 class="sheet-title">Wandernder Händler</h2>
+      <p class="muted center">„Alles für ein paar Sternfunken, Freund!“</p>
+      <div class="st-coins">${AG.icon('i-star')}<b>${r.coins}</b> Sternfunken</div>
+      <div class="st-shop">${E.SHOP.map(o => {
+        const sold = n.sold.includes(o.id), can = !sold && r.coins >= o.cost && (!o.ok || o.ok(r));
+        return `<button class="st-offer ${sold ? 'sold' : ''}" data-o="${o.id}" ${can ? '' : 'disabled'}>
+          <b>${o.label}</b><span>${o.desc}</span><em>${sold ? 'Verkauft' : `${AG.icon('i-star')}${o.cost}`}</em></button>`; }).join('')}</div>
+      <button class="btn primary" data-a="go">Weiterziehen</button>`;
+    const s = AG.UI.sheet(draw(), { center: true, cls: 'narrow station' });
+    const bind = () => {
+      s.el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
+        const o = E.SHOP.find(x => x.id === b.dataset.o);
+        r.coins -= o.cost; o.run(r); n.sold.push(o.id); AG.Save.write();
+        AG.UI.toast(`${o.label} gekauft`, 'good');
+        if (o.id === 'bless') { E.complete(n.id); s.close(); this.refresh(); return; }
+        s.el.innerHTML = draw(); bind();
+      });
+      s.el.querySelector('[data-a=go]').onclick = () => { E.complete(n.id); s.close(); this.refresh(); };
+    };
+    bind();
+  },
+
+  /* ---------- Segen ---------- */
+  chooseBlessing() {
+    const E = AG.Expedition, r = E.run();
+    if (!r || !r.bless) return;
+    const s = AG.UI.sheet(`
+      <div class="kicker center">Abschnitt geschafft</div>
+      <h2 class="sheet-title">Wähle einen Segen</h2>
+      <div class="bless-list">${r.bless.map(b => { const B = E.BLESSINGS[b]; return `
+        <button class="bless" data-b="${b}"><span class="bless-ic">${AG.icon(B.icon)}</span>
+          <span class="bless-tx"><b>${B.name}</b><small>${B.desc}</small></span></button>`; }).join('')}</div>`,
+      { center: true, noClose: true, cls: 'narrow station' });
+    s.el.querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
+      E.takeBlessing(b.dataset.b); s.close();
+      AG.UI.toast(`Segen: <b>${E.BLESSINGS[b.dataset.b].name}</b>`, 'good');
+      this.refresh();
+    });
+  },
+
+  showBlessings() {
+    const E = AG.Expedition, r = E.run();
+    AG.UI.sheet(`<h2 class="sheet-title">Deine Segen</h2>
+      <div class="bless-list">${r.blessings.map(b => { const B = E.BLESSINGS[b]; return `
+        <div class="bless"><span class="bless-ic">${AG.icon(B.icon)}</span><span class="bless-tx"><b>${B.name}</b><small>${B.desc}</small></span></div>`; }).join('')}
+      ${r.training ? `<div class="bless"><span class="bless-ic">${AG.icon('i-swords')}</span><span class="bless-tx"><b>Training ×${r.training}</b><small>+${r.training * 8} % Angriff</small></span></div>` : ''}</div>`,
+      { center: true, cls: 'narrow station' });
+  },
+
+  /* ---------- Ende ---------- */
+  summary() {
+    const E = AG.Expedition, r = E.run();
+    if (!r || !r.over) return;
+    const win = r.over === 'win', reg = AG.REGIONS.find(x => x.id === r.region);
+    const s = AG.UI.sheet(`
+      <div class="kicker center">${reg.name}</div>
+      <h2 class="sheet-title">${win ? 'Gebiet befreit!' : 'Expedition beendet'}</h2>
+      <p class="muted center">${win ? 'Der Wächter ist besiegt – der Weg ins nächste Gebiet ist frei.' : 'Deine Gruppe ist erschöpft und kehrt heim. Die Beute behältst du.'}</p>
+      <div class="bt-loot center-row">
+        <span>${AG.icon('i-coin')}<b>+${r.gold}</b></span>${r.amber ? `<span>${AG.icon('i-amber')}<b>+${r.amber}</b></span>` : ''}
+      </div>
+      ${r.items.length ? `<div class="sum-items">${r.items.map(id => { const I = AG.ITEMS[id]; return `<span class="slot mini r-${I.rarity}">${AG.icon(I.icon, 'item')}</span>`; }).join('')}</div>` : ''}
+      <button class="btn primary big" data-a="home">Heimkehren</button>`, { center: true, noClose: true, cls: 'narrow station' });
+    s.el.querySelector('[data-a=home]').onclick = () => { s.close(); E.end(); };
+  }
+};

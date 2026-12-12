@@ -249,3 +249,94 @@ html.pwa #app { position: absolute; top: 0; bottom: auto; height: max(100lvh, va
 .loot-detail .flavor.small { margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ld-equip { min-height: 40px; }
 @container (max-height: 540px) { .loot-detail { height: 140px; padding: 8px 12px; gap: 6px; } }
+
+/* ===== v0.6 Expedition: Pfadkarte ===== */
+.exp-scene { display: flex; flex-direction: column; padding-top: calc(var(--tbh) + 64px); }
+.exp-scene .view-head { background: none; }
+.exp-bg { position: absolute; inset: 0; z-index: 0; }
+.exp-bg img { width: 100%; height: 100%; object-fit: cover; }
+.exp-bg img.fallback { filter: brightness(.42) saturate(.75); }
+.exp-bg::after { content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(10,8,18,.78) 0%, rgba(10,8,18,.2) 22%, rgba(10,8,18,.1) 80%, rgba(10,8,18,.6) 100%); }
+.exp-status { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; margin: 0 12px 6px; padding: 6px 12px;
+  border-radius: 14px; background: rgba(16,12,24,.72); border: 1px solid rgba(226,181,92,.3); }
+.exp-hearts { display: flex; gap: 3px; }
+.exp-hearts .ic, .bt-hearts .ic, .bt-res-hearts .ic { width: 24px; height: 24px; }
+.ic.off { filter: grayscale(1) brightness(.45); opacity: .7; }
+.exp-coins { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; }
+.exp-coins .ic { width: 22px; height: 22px; }
+.exp-coins b { font-family: var(--head); font-size: 18px; color: var(--gold-hi); }
+.exp-coins small { font-size: 11px; color: var(--muted); }
+.exp-bless-btn { display: inline-flex; align-items: center; gap: 3px; height: 32px; padding: 0 8px; border-radius: 16px;
+  border: 1px solid rgba(226,181,92,.5); background: rgba(226,181,92,.12); color: var(--gold-hi); font-family: var(--head); font-weight: 700; }
+.exp-bless-btn .ic { width: 22px; height: 22px; }
+.exp-bless-btn[hidden] { display: none; }
+.exp-scroll { position: relative; z-index: 1; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22px, #000 calc(100% - 16px), transparent); }
+.exp-scroll::-webkit-scrollbar { display: none; }
+.exp-track { position: relative; }
+.exp-paths { position: absolute; left: 0; top: 0; overflow: visible; }
+.exp-paths path { fill: none; stroke: rgba(240,225,190,.28); stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; }
+.exp-paths path.walked { stroke: rgba(255,214,130,.85); stroke-width: 4; stroke-dasharray: 2 8; }
+.exp-paths path.open { stroke: rgba(255,236,190,.95); stroke-width: 4; stroke-dasharray: 2 8; animation: dashmove 1.2s linear infinite; }
+@keyframes dashmove { to { stroke-dashoffset: -20; } }
+.exp-sec { position: absolute; left: 10px; right: 0; height: 0; display: flex; justify-content: flex-start; pointer-events: none; }
+.exp-sec span { transform: translateY(-50%); font-family: var(--head); font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase;
+  color: rgba(240,225,190,.55); padding: 2px 12px; background: linear-gradient(90deg, transparent, rgba(10,8,18,.6), transparent); }
+.exp-node { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 35%, #3a2d48, #1a1424 70%); border: 2px solid rgba(226,181,92,.45);
+  box-shadow: 0 4px 10px rgba(0,0,0,.6), inset 0 0 0 2px rgba(0,0,0,.35); transition: transform .15s; }
+.exp-node .ic { width: 34px; height: 34px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+.exp-node.t-elite { width: 62px; height: 62px; margin: -31px 0 0 -31px; border-color: rgba(226,103,90,.7); }
+.exp-node.t-boss { width: 84px; height: 84px; margin: -42px 0 0 -42px; border: 3px solid #e2675a;
+  background: radial-gradient(circle at 50% 35%, #5a2a2a, #1e1016 70%); box-shadow: 0 0 22px rgba(226,103,90,.45), 0 4px 10px rgba(0,0,0,.6); }
+.exp-node.t-boss .ic { width: 54px; height: 54px; }
+.exp-node:not(.open):not(.done):not(.lost):not(.here) { filter: saturate(.55) brightness(.72); }
+.exp-node.open { border-color: var(--gold-hi); animation: nodepulse 1.6s ease-in-out infinite; z-index: 2; }
+.exp-node.open:active { transform: scale(.94); }
+@keyframes nodepulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,214,130,.55), 0 4px 10px rgba(0,0,0,.6); }
+  50% { box-shadow: 0 0 0 9px rgba(255,214,130,0), 0 0 18px rgba(255,200,110,.6), 0 4px 10px rgba(0,0,0,.6); } }
+.exp-node.done, .exp-node.lost { filter: grayscale(.6) brightness(.6); }
+.exp-node.here { filter: none; border-color: var(--gold-hi); }
+.exp-node.lost { border-color: rgba(226,103,90,.6); }
+.exp-node .ok { position: absolute; right: -3px; bottom: -3px; width: 20px; height: 20px; border-radius: 50%; background: #6fbf5a; border: 2px solid #1a1424; }
+.exp-node .ok::after { content: ''; position: absolute; left: 6px; top: 2.5px; width: 4px; height: 9px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+
+/* Stationen (Lagerfeuer, Begegnung, Händler, Segen) */
+.station { text-align: center; }
+.st-icon { display: flex; justify-content: center; margin-bottom: 4px; }
+.st-icon .ic { width: 64px; height: 64px; filter: drop-shadow(0 4px 8px rgba(0,0,0,.6)); }
+.st-choices { display: grid; gap: 10px; margin-top: 14px; }
+.st-choices .btn small { font-family: var(--body); font-weight: 400; font-size: 12px; opacity: .85; margin-left: 4px; }
+.st-result { margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(226,181,92,.1); border: 1px solid rgba(226,181,92,.3); color: var(--cream); }
+.st-coins { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 6px 0 10px; color: var(--muted); }
+.st-coins .ic { width: 22px; height: 22px; } .st-coins b { font-family: var(--head); font-size: 18px; color: var(--gold-hi); }
+.st-shop { display: grid; gap: 8px; margin-bottom: 12px; }
+.st-offer { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; text-align: left; gap: 0 10px; padding: 10px 12px;
+  border-radius: 12px; border: 1px solid rgba(226,181,92,.35); background: rgba(255,255,255,.04); color: var(--cream); }
+.st-offer b { font-family: var(--head); color: var(--gold-hi); font-size: 15px; }
+.st-offer span { grid-row: 2; font-size: 12.5px; color: var(--muted); }
+.st-offer em { grid-row: 1 / 3; grid-column: 2; align-self: center; display: inline-flex; align-items: center; gap: 4px; font-style: normal;
+  font-family: var(--head); font-weight: 700; color: var(--gold-hi); font-size: 17px; }
+.st-offer em .ic { width: 20px; height: 20px; }
+.st-offer:disabled { opacity: .45; }
+.st-offer.sold em { font-size: 12px; color: var(--muted); }
+.bless-list { display: grid; gap: 8px; margin-top: 10px; }
+.bless { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; text-align: left; color: var(--cream);
+  border: 1px solid rgba(226,181,92,.45); background: radial-gradient(120% 140% at 0% 50%, rgba(226,181,92,.16), rgba(20,16,30,.6)); }
+button.bless:active { transform: scale(.98); }
+.bless-ic { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(10,8,18,.6); border: 1px solid rgba(226,181,92,.5); }
+.bless-ic .ic { width: 30px; height: 30px; }
+.bless-tx { display: grid; gap: 1px; }
+.bless-tx b { font-family: var(--head); color: var(--gold-hi); font-size: 16px; }
+.bless-tx small { font-size: 12.5px; color: #d8ccb4; }
+.center-row { justify-content: center; margin: 10px 0; }
+.sum-items { display: flex; justify-content: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.sum-items .slot.mini, .bt-item .slot.mini { width: 48px; height: 48px; }
+.bt-item { display: flex; align-items: center; gap: 10px; justify-content: center; }
+.bt-item small { display: block; font-size: 11px; color: var(--muted); } .bt-item b { font-family: var(--head); color: var(--gold-hi); }
+.bt-res-hearts { display: flex; justify-content: center; gap: 4px; }
+.bt-res-hearts .ic { width: 30px; height: 30px; }
+.bt-dots.bt-hearts { gap: 2px; }
+.bt-dots.bt-hearts .ic { width: 20px; height: 20px; }
+.exp-scene .vh-title .kicker { white-space: nowrap; }

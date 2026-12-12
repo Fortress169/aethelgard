@@ -1,0 +1,256 @@
+/* Expedition: Pfadkarte mit 3 Abschnitten, Herzen, Sternfunken und Segen */
+(function () {
+  const SECTIONS = 3, PER = 4;             // 3 Abschnitte × 4 Stationen
+  const FLOORS = SECTIONS * PER;
+  const HEARTS = 3;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  /* Wer im Gebiet wohnt (Flüsterwald hat eigene Kobolde) */
+  const POOL = { fluesterwald: { foes: ['funkenkobold', 'feuerkobold', 'aschegeist'], boss: 'bernsteinwaechter' } };
+  function poolFor(regionId) {
+    if (POOL[regionId]) return POOL[regionId];
+    const r = AG.REGIONS.find(x => x.id === regionId);
+    return { foes: r.enemies, boss: r.boss || null };
+  }
+
+  const KINDS = {
+    fight: { name: 'Kampf', icon: 'i-swords' },
+    elite: { name: 'Elite', icon: 'i-skull' },
+    boss:  { name: 'Boss', icon: 'i-boss' },
+    rest:  { name: 'Lagerfeuer', icon: 'i-rest' },
+    event: { name: 'Begegnung', icon: 'i-event' },
+    shop:  { name: 'Händler', icon: 'i-shop' }
+  };
+
+  const BLESSINGS = {
+    eichenkraft:  { name: 'Eichenkraft',    desc: '+20 % Leben für alle Helden.',          icon: 'i-heart' },
+    funkenklinge: { name: 'Funkenklinge',   desc: '+15 % Angriff für alle Helden.',        icon: 'i-swords' },
+    flinkepfoten: { name: 'Flinke Pfoten',  desc: '+15 % Angriffstempo für alle Helden.',  icon: 'i-star' },
+    sternenstaub: { name: 'Sternenstaub',   desc: 'Helden starten jeden Kampf mit +35 Mana.', icon: 'i-event' },
+    rindenhaut:   { name: 'Rindenhaut',     desc: '+12 Rüstung für alle Helden.',          icon: 'i-lock' },
+    zweitesherz:  { name: 'Zweites Herz',   desc: '+1 Herz (auch über das Maximum).',      icon: 'i-heart' },
+    gluecksfund:  { name: 'Glücksfund',     desc: 'Jeder Sieg bringt +2 Sternfunken extra.', icon: 'i-coin' }
+  };
+
+  /* Monoton verbinden: jede Station bekommt Vorgänger, Linien kreuzen sich nie */
+  function link(a, b) {
+    const n = a.length, m = b.length;
+    a.forEach((node, i) => {
+      const lo = Math.floor(i * m / n), hi = Math.max(lo, Math.ceil((i + 1) * m / n) - 1);
+      for (let j = lo; j <= hi; j++) node.next.push(b[j].id);
+    });
+  }
+
+  function fightFor(regionId, sec, step, kind) {
+    const P = poolFor(regionId), r = AG.REGIONS.find(x => x.id === regionId), danger = r.danger || 1;
+    const scale = danger + sec * 0.14 + step * 0.03 + (kind === 'elite' ? 0.08 : kind === 'boss' ? -0.2 : 0);
+    let n = Math.min(6, 3 + (sec >= 1 ? 1 : 0) + (step >= 2 ? 1 : 0) + (kind === 'elite' ? 1 : 0));
+    const foes = [], used = new Set();
+    const put = (k, rows) => {
+      for (const row of rows) {
+        const cols = shuffle([0, 1, 2, 3]);
+        for (const c of cols) if (!used.has(row * 4 + c)) { used.add(row * 4 + c); foes.push([k, row, c]); return; }
+      }
+    };
+    if (kind === 'boss') {
+      const b = P.boss || pick(P.foes);
+      foes.push([b, 1, 1]); used.add(5); used.add(6); used.add(1); used.add(2);
+      n = 4;
+    }
+    for (let i = foes.length; i < n; i++) {
+      const k = pick(P.foes), ranged = (AG.COMBAT[k].range || 1) > 1;
+      put(k, ranged ? [0, 1, 2] : [2, 1, 0]);
+    }
+    const NAMES = {
+      fight: ['Kobold-Späher', 'Das Glutnest', 'Funkenflug', 'Hinterhalt im Farn', 'Aschewolke', 'Unruhige Lichtung', 'Pilzkreis'],
+      elite: ['Die Glutwache', 'Der Ascheschwarm', 'Funkenrudel']
+    };
+    const name = kind === 'boss' ? (P.boss ? AG.ENEMIES[P.boss].name : 'Die Wächter') : pick(NAMES[kind]);
+    const gold = Math.round((kind === 'boss' ? 160 : kind === 'elite' ? 90 : 45) * (1 + (danger - 1) * 0.5) + sec * 15);
+    const reward = { gold, coins: kind === 'boss' ? 0 : kind === 'elite' ? 7 : 4, amber: kind === 'boss' ? 2 + danger : kind === 'elite' ? 1 : 0,
+      item: kind === 'elite' || kind === 'boss' };
+    return { name, boss: kind === 'boss', elite: kind === 'elite', scale, foes, reward };
+  }
+
+  function generate(regionId) {
+    const floors = [];
+    let id = 0;
+    for (let f = 0; f < FLOORS; f++) {
+      const sec = Math.floor(f / PER), step = f % PER;
+      const last = step === PER - 1;
+      let kinds;
+      if (last) kinds = [sec === SECTIONS - 1 ? 'boss' : 'elite'];
+      else if (f === 0) kinds = ['fight', 'fight', 'fight'];
+      else {
+        const n = Math.random() < 0.5 ? 3 : 2;
+        kinds = Array.from({ length: n }, () => {
+          const x = Math.random();
+          return x < 0.5 ? 'fight' : x < 0.7 ? 'event' : x < 0.85 ? 'rest' : 'shop';
+        });
+        if (!kinds.includes('fight')) kinds[0] = 'fight';
+        if (step === PER - 2 && !kinds.includes('rest') && Math.random() < 0.6) kinds[kinds.length - 1] = 'rest';
+        // gleiche Nicht-Kampf-Stationen nebeneinander vermeiden
+        kinds = kinds.map((k, i) => (i && k !== 'fight' && k === kinds[i - 1]) ? 'fight' : k);
+      }
+      floors.push(kinds.map((t, i) => {
+        const node = { id: id++, f, sec, step, t, x: kinds.length === 1 ? 0.5 : 0.18 + 0.64 * i / (kinds.length - 1) + rnd(-0.05, 0.05), next: [] };
+        if (t === 'fight' || t === 'elite' || t === 'boss') node.fight = fightFor(regionId, sec, step, t);
+        return node;
+      }));
+    }
+    for (let f = 0; f < FLOORS - 1; f++) link(floors[f], floors[f + 1]);
+    return floors;
+  }
+
+  AG.Expedition = {
+    KINDS, BLESSINGS, SECTIONS, PER, _fight: fightFor,
+
+    start(regionId) {
+      const S = AG.Save.state;
+      S.run = { v: 2, region: regionId, floors: generate(regionId), at: null, done: [], lost: [],
+        hearts: HEARTS, maxHearts: HEARTS, coins: 3, blessings: [], gold: 0, amber: 0, items: [], phase: 'map' };
+      AG.Save.write();
+      AG.UI.view('expedition');
+    },
+
+    run() { const r = AG.Save.state.run; return r && r.v === 2 ? r : null; },
+    node(id) { const r = this.run(); for (const fl of r.floors) for (const n of fl) if (n.id === id) return n; return null; },
+
+    /* Welche Stationen jetzt wählbar sind */
+    reachable() {
+      const r = this.run();
+      if (!r || r.over || r.bless) return [];
+      if (r.at === null) return r.floors[0].map(n => n.id);
+      return this.node(r.at).next;
+    },
+
+    has(b) { const r = this.run(); return !!(r && r.blessings.includes(b)); },
+
+    /* Segen wirken auf die Werte der Helden während der Expedition */
+    applyStats(st) {
+      if (this.has('eichenkraft')) st.hp *= 1.2;
+      if (this.has('funkenklinge')) st.atk *= 1.15;
+      if (this.has('flinkepfoten')) st.spd *= 1.15;
+      if (this.has('rindenhaut')) st.def += 12;
+      if (r2().training) st.atk *= 1 + r2().training * 0.08;
+      return st;
+    },
+    startMana() { return this.has('sternenstaub') ? 35 : 0; },
+
+    enter(id) {
+      const r = this.run(), n = this.node(id);
+      if (!this.reachable().includes(id)) return;
+      if (n.fight) {
+        r.node = id; r.phase = 'prep'; AG.Save.write();
+        AG.Battle.openNode(n);
+      } else {
+        AG.Screens.expedition.station(n);
+      }
+    },
+
+    /* Station abschließen (auch Kämpfe) */
+    complete(id, lost) {
+      const r = this.run();
+      r.at = id; r.done.push(id); if (lost) r.lost.push(id);
+      const n = this.node(id);
+      if (!lost && n.t === 'elite') r.bless = this.rollBlessings();
+      AG.Save.write();
+    },
+
+    rollBlessings() {
+      const r = this.run();
+      const free = Object.keys(BLESSINGS).filter(b => b === 'zweitesherz' || !r.blessings.includes(b));
+      return shuffle(free).slice(0, 3);
+    },
+
+    takeBlessing(b) {
+      const r = this.run();
+      r.blessings.push(b); delete r.bless;
+      if (b === 'zweitesherz') { r.hearts++; r.maxHearts++; }
+      AG.Save.write();
+    },
+
+    /* Belohnung eines gewonnenen Kampfes */
+    reward(fight) {
+      const S = AG.Save.state, r = this.run(), w = fight.reward;
+      const coins = w.coins + (this.has('gluecksfund') ? 2 : 0);
+      S.gold += w.gold; S.amber += w.amber || 0;
+      r.gold += w.gold; r.amber += w.amber || 0; r.coins += coins;
+      let item = null;
+      if (w.item) item = this.giveItem(fight.boss ? ['epic', 'legendary'] : ['rare', 'epic']);
+      return { gold: w.gold, amber: w.amber || 0, coins, item };
+    },
+
+    giveItem(rarities) {
+      const S = AG.Save.state, r = this.run();
+      const ids = Object.keys(AG.ITEMS).filter(k => AG.ITEMS[k].type !== 'material' && (!rarities || rarities.includes(AG.ITEMS[k].rarity)));
+      const id = pick(ids.length ? ids : Object.keys(AG.ITEMS));
+      AG.addItem(id);
+      r.items.push(id);
+      return id;
+    },
+
+    loseHeart() {
+      const r = this.run();
+      r.hearts = Math.max(0, r.hearts - 1);
+      if (!r.hearts) r.over = 'lose';
+      AG.Save.write();
+    },
+
+    finishRegion() {
+      const S = AG.Save.state, r = this.run();
+      const reg = AG.REGIONS.find(x => x.id === r.region);
+      (S.regions[reg.id] = S.regions[reg.id] || {}).cleared = true;
+      const nx = AG.REGIONS[AG.REGIONS.indexOf(reg) + 1];
+      if (nx) (S.regions[nx.id] = S.regions[nx.id] || {}).unlocked = true;
+      r.over = 'win';
+      AG.Save.write();
+    },
+
+    end() {
+      const S = AG.Save.state, reg = S.run && S.run.region;
+      delete S.run; AG.Save.write();
+      AG.UI.refreshTop();
+      if (reg) AG.UI.view('region', reg); else AG.UI.go('map', true);
+    },
+
+    /* ---------- Stationen ohne Kampf ---------- */
+    EVENTS: [
+      { id: 'gluehwuermchen', title: 'Der Glühwürmchen-Reigen',
+        text: 'Ein Schwarm Glühwürmchen tanzt über einer Lichtung und lockt dich vom Weg.',
+        a: [{ label: 'Dem Schwarm folgen', run: r => { r.coins += 5; return '+5 Sternfunken – sie führen dich zu einem Funkennest.'; } },
+            { label: 'Ausruhen und zusehen', run: r => { if (r.hearts < r.maxHearts) { r.hearts++; return 'Das Leuchten beruhigt dich. +1 Herz.'; } r.coins += 2; return 'Du fühlst dich ausgeruht. +2 Sternfunken.'; } }] },
+      { id: 'wanderer', title: 'Der müde Wanderer',
+        text: 'Ein alter Igel mit Wanderstab sitzt am Wegrand und seufzt.',
+        a: [{ label: 'Ihm 3 Sternfunken schenken', need: 3, run: r => { r.coins -= 3; AG.Expedition.giveItem(['rare', 'epic']); return 'Er drückt dir zum Dank etwas Glänzendes in die Pfote. Neuer Gegenstand!'; } },
+            { label: 'Freundlich grüßen', run: r => { r.coins += 1; return 'Er lächelt und schenkt dir einen Sternfunken.'; } }] },
+      { id: 'pilzkreis', title: 'Der Pilzkreis',
+        text: 'Ein Ring aus leuchtenden Pilzen summt leise. Man sagt, wer hineintritt, wird stärker – oder müder.',
+        a: [{ label: 'Hineintreten', run: r => { if (Math.random() < 0.65) { r.training = (r.training || 0) + 1; return 'Kraft durchströmt deine Helden. +8 % Angriff für diese Expedition.'; } r.hearts = Math.max(1, r.hearts - 1); return 'Dir wird schwindelig … −1 Herz.'; } },
+            { label: 'Vorsichtig umgehen', run: () => 'Du lässt den Kreis in Ruhe. Sicher ist sicher.' }] },
+      { id: 'truhe', title: 'Die moosige Truhe',
+        text: 'Halb im Moos versunken steht eine alte Truhe. Das Schloss ist verrostet.',
+        a: [{ label: 'Aufbrechen', run: r => { if (Math.random() < 0.6) { AG.Expedition.giveItem(); return 'Darin liegt ein Gegenstand!'; } r.coins += 2; return 'Nur ein paar Funken … +2 Sternfunken.'; } },
+            { label: 'Liegen lassen', run: r => { r.coins += 1; return 'Neben der Truhe findest du einen Sternfunken.'; } }] }
+    ],
+
+    SHOP: [
+      { id: 'heart', label: 'Heiltee', desc: '+1 Herz', cost: 5, ok: r => r.hearts < r.maxHearts, run: r => { r.hearts++; } },
+      { id: 'item', label: 'Fundstück', desc: 'Zufälliger Gegenstand', cost: 8, run: () => { AG.Expedition.giveItem(['common', 'rare', 'epic']); } },
+      { id: 'bless', label: 'Segenstrank', desc: 'Wähle einen Segen', cost: 12, run: r => { r.bless = AG.Expedition.rollBlessings(); } }
+    ]
+  };
+  const r2 = () => AG.Expedition.run() || {};
+
+  /* Gegenstand in den Beutel legen (Material stapelt) */
+  AG.addItem = function (id) {
+    const S = AG.Save.state;
+    if (AG.ITEMS[id].type === 'material') {
+      const b = S.bag.find(x => x.id === id);
+      if (b) { b.qty = (b.qty || 1) + 1; return b; }
+    }
+    const b = { uid: S.nextUid++, id }; S.bag.push(b); return b;
+  };
+})();

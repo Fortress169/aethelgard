@@ -27,7 +27,7 @@
     { id: 'loot', label: 'Beute', icon: 'i-bag' }
   ];
   /* Unteransichten gehören zu einem Tab (für die Markierung unten) */
-  const VIEW_TAB = { building: 'village', region: 'map', hero: 'heroes' };
+  const VIEW_TAB = { building: 'village', region: 'map', hero: 'heroes', expedition: 'map' };
 
   /* ---------- Werte ---------- */
   AG.heroStats = function (id) {

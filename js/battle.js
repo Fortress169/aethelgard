@@ -38,19 +38,20 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   AG.Battle = {
-    open(regionId) {
-      const S = AG.Save.state;
-      S.run = { region: regionId, idx: 0, gold: 0, amber: 0, phase: 'prep' };
-      this.run = S.run; this.fl = AG.fightsFor(regionId);
+    /* Kampf-Station der Expedition öffnen */
+    openNode(node) {
+      this.run = AG.Save.state.run; this.node = node; this.fight = node.fight;
       this.build();
       this.setupFight();
     },
 
     /* Nach dem Neuladen genau dort weitermachen, wo man war */
     resume() {
-      const run = AG.Save.state.run;
+      const S = AG.Save.state, run = S.run;
       if (!run) return false;
-      this.run = run; this.fl = AG.fightsFor(run.region);
+      if (run.v !== 2) { delete S.run; AG.Save.write(); return false; }   // alter Spielstand ohne Pfadkarte
+      if (run.node === undefined || run.node === null) return false;
+      this.run = run; this.node = AG.Expedition.node(run.node); this.fight = this.node.fight;
       this.build();
       if (run.phase === 'prep' || !run.snap) this.setupFight(true);
       else this.restoreFight();
@@ -67,10 +68,11 @@
 
     setHeader() {
       const run = this.run, fight = this.fight, region = AG.REGIONS.find(r => r.id === run.region);
-      this.q('region').textContent = `${region.name} · Kampf ${run.idx + 1}/${this.fl.length}`;
+      const tag = fight.boss ? 'Boss' : fight.elite ? 'Elite' : `Abschnitt ${this.node.sec + 1}/${AG.Expedition.SECTIONS}`;
+      this.q('region').textContent = `${region.name} · ${tag}`;
       this.q('name').textContent = fight.name;
-      this.q('dots').innerHTML = this.fl.map((f, i) =>
-        `<i class="${i < run.idx ? 'done' : i === run.idx ? 'cur' : ''} ${f.boss ? 'boss' : ''}"></i>`).join('');
+      this.q('dots').innerHTML = Array.from({ length: run.maxHearts }, (_, i) => AG.icon('i-heart', i < run.hearts ? 'on' : 'off')).join('');
+      this.q('dots').classList.add('bt-hearts');
       const boss = this.foes.find(f => f.boss);
       this.q('boss').hidden = !boss;
       if (boss) { this.q('bossname').textContent = AG.ENEMIES[boss.kind].name; this.bossU = boss; } else this.bossU = null;
@@ -78,7 +80,6 @@
 
     restoreFight() {
       const run = this.run;
-      this.fight = this.fl[run.idx];
       this.fx = []; this.nums = []; this.shouts = []; this.endT = 0; this.acc = 0;
       this.sim = AG.Sim.restore(run.snap);
       this.heroes = this.sim.units.filter(u => u.side === 'hero');
@@ -193,8 +194,7 @@
     teamSize() { return 3 + Math.ceil(AG.Save.state.buildings.gildenhalle / 2); },
 
     setupFight(quiet) {
-      const S = AG.Save.state, run = this.run, fight = this.fl[run.idx];
-      this.fight = fight;
+      const S = AG.Save.state, run = this.run, fight = this.fight;
       this.phase = 'prep'; run.phase = 'prep'; delete run.snap; delete run.res;
       this.fx = []; this.nums = []; this.shouts = []; this.sim = null; this.endT = 0; this.resultShown = false;
       this.q('result').hidden = true;
@@ -205,9 +205,10 @@
       const max = this.teamSize(), used = new Set();
       let onBoard = 0;
       this.heroes = ids.map(id => {
-        const st = AG.heroStats(id);
+        const st = AG.Expedition.applyStats(AG.heroStats(id));
         const u = AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st,
           traits: AG.HEROES[id].traits, stars: S.heroes[id].stars });
+        if (u.maxMana) u.mana = Math.min(u.maxMana - 1, u.mana + AG.Expedition.startMana());
         const f = form[id];
         if (f && f[0] >= HERO_ROW && onBoard < max && !used.has(f[0] * COLS + f[1])) {
           u.r = f[0]; u.c = f[1]; used.add(u.r * COLS + u.c); onBoard++;
@@ -227,7 +228,7 @@
       this.setHeader();
       this.saveFormation();
       this.renderPrep();
-      if (!quiet) this.banner(fight.boss ? 'Bosskampf' : `Kampf ${run.idx + 1}`, run.idx === 0 ? 'Ziehe deine Helden auf ihre Felder' : fight.name);
+      if (!quiet) this.banner(fight.boss ? 'Bosskampf' : fight.elite ? 'Elitekampf' : 'Kampf', run.done.length === 0 ? 'Ziehe deine Helden auf ihre Felder' : fight.name);
     },
 
     boardHeroes() { return this.heroes.filter(h => !h.bench); },
@@ -248,7 +249,7 @@
             <b>${t.n}/${t.need}</b>${T.name}</button>`; }).join('')}</div>
         ${this.phase === 'prep' ? `
         <div class="bt-actions">
-          <button class="btn ghost bt-retreat" data-b="retreat">Rückzug</button>
+          <button class="btn ghost bt-retreat" data-b="retreat">Zur Karte</button>
           <button class="btn primary big bt-go" data-b="go">${AG.icon('i-swords')} Kämpfen <small>${n}/${max}</small></button>
         </div>` : ''}`;
       this.q('bottom').querySelectorAll('.bt-trait').forEach(b => b.onclick = () => {
@@ -258,7 +259,7 @@
       this.fit();
       if (this.phase !== 'prep') return;
       this.q('go').onclick = () => this.start();
-      this.q('retreat').onclick = () => AG.UI.confirm('Rückzug?', 'Die Expedition endet. Bisher gesammelte Beute behältst du.', 'Rückzug', () => this.leave());
+      this.q('retreat').onclick = () => this.back();
     },
 
     start() {
@@ -399,70 +400,66 @@
     stackFor(u) { return this.nums.filter(n => n.u === u && n.t < 0.35).length % 3; },
 
     finish(res) {
-      const S = AG.Save.state, run = this.run, f = this.fight, last = run.idx === this.fl.length - 1;
+      const E = AG.Expedition, run = this.run, f = this.fight;
       this.resultShown = true;
       if (res === 'win') {
-        const g = f.reward.gold || 0, a = f.reward.amber || 0;
-        S.gold += g; S.amber += a; run.gold += g; run.amber += a;
-        if (last) { const reg = AG.REGIONS.find(r => r.id === run.region); (S.regions[reg.id] = S.regions[reg.id] || {}).cleared = true;
-          const i = AG.REGIONS.indexOf(reg), nx = AG.REGIONS[i + 1]; if (nx) (S.regions[nx.id] = S.regions[nx.id] || {}).unlocked = true; }
+        run.rw = E.reward(f);
+        E.complete(this.node.id);
+        if (f.boss) E.finishRegion();
         this.fx.push({ name: 'levelup', r: 4, c: 1.5, h: 0.4, s: 3.2, dur: 1.4, t: 0 });
+      } else {
+        E.loseHeart();
+        if (!f.boss) E.complete(this.node.id, true);   // Boss bleibt stehen: mit Herzen übrig darf man es nochmal versuchen
       }
       run.phase = 'result'; run.res = res;
       this.persist();
+      AG.UI.refreshTop();
       this.showResult(res);
     },
 
     showResult(res) {
-      const run = this.run, f = this.fight, last = run.idx === this.fl.length - 1;
+      const run = this.run, f = this.fight, rw = run.rw || {};
       const box = this.q('result');
       this.resultShown = true;
       this.q('bottom').innerHTML = '';
+      const hearts = Array.from({ length: run.maxHearts }, (_, i) => AG.icon('i-heart', i < run.hearts ? 'on' : 'off')).join('');
       if (res === 'win') {
-        const g = f.reward.gold || 0, a = f.reward.amber || 0;
+        const I = rw.item && AG.ITEMS[rw.item];
         box.innerHTML = `
           <div class="bt-res panel win">
-            <div class="kicker">${last ? 'Gebiet befreit' : `Kampf ${run.idx + 1} von ${this.fl.length}`}</div>
+            <div class="kicker">${f.boss ? 'Gebiet befreit' : f.name}</div>
             <h2 class="bt-res-title">Sieg!</h2>
             <div class="bt-loot">
-              ${g ? `<span>${AG.icon('i-coin')}<b>+${g}</b></span>` : ''}${a ? `<span>${AG.icon('i-amber')}<b>+${a}</b></span>` : ''}
+              ${rw.gold ? `<span>${AG.icon('i-coin')}<b>+${rw.gold}</b></span>` : ''}${rw.coins ? `<span>${AG.icon('i-star')}<b>+${rw.coins}</b></span>` : ''}${rw.amber ? `<span>${AG.icon('i-amber')}<b>+${rw.amber}</b></span>` : ''}
             </div>
+            ${I ? `<div class="bt-item"><span class="slot mini r-${I.rarity}">${AG.icon(I.icon, 'item')}</span><span><small>${AG.RARITY[I.rarity].name}</small><b>${I.name}</b></span></div>` : ''}
             <div class="bt-mvp">${this.heroes.filter(h => !h.bench).map(h => `
               <div class="medal-sm ${h.alive ? '' : 'down'}" style="--c:${AG.HEROES[h.kind].color}"><span class="rune">${AG.face(h.kind)}</span><i>${AG.HEROES[h.kind].name}</i></div>`).join('')}</div>
-            ${last ? `<p class="muted center">Beute dieser Expedition: ${AG.icon('i-coin')} ${run.gold}${run.amber ? ` · ${AG.icon('i-amber')} ${run.amber}` : ''}</p>
-              <button class="btn primary big" data-r="home">Heimkehren</button>`
-            : `<button class="btn primary big" data-r="next">Weiterziehen</button>
-               <button class="btn ghost" data-r="home">Mit der Beute heimkehren</button>`}
+            <button class="btn primary big" data-r="next">Weiter</button>
           </div>`;
       } else {
         box.innerHTML = `
           <div class="bt-res panel lose">
             <div class="kicker">${f.name}</div>
             <h2 class="bt-res-title">Niederlage</h2>
-            <p class="muted center">Deine Gruppe zieht sich ins Unterholz zurück.<br>Stell sie anders auf oder stärke sie im Dorf.</p>
-            <button class="btn primary big" data-r="retry">Nochmal versuchen</button>
-            <button class="btn ghost" data-r="home">Heimkehren</button>
+            <div class="bt-res-hearts">${hearts}</div>
+            <p class="muted center">${run.hearts ? `Du verlierst ein Herz – noch ${run.hearts} übrig.<br>${f.boss ? 'Stärke dich und fordere den Boss erneut heraus.' : 'Die Expedition geht weiter.'}` : 'Keine Herzen mehr – deine Gruppe kehrt heim.<br>Die Beute behältst du.'}</p>
+            <button class="btn primary big" data-r="next">${run.hearts ? 'Weiter' : 'Zur Auswertung'}</button>
           </div>`;
       }
       box.hidden = false;
       requestAnimationFrame(() => box.classList.add('show'));
-      const on = (k, fn) => { const b = box.querySelector(`[data-r=${k}]`); if (b) b.onclick = fn; };
-      on('next', () => { run.idx++; this.resetFight(); });
-      on('retry', () => this.resetFight());
-      on('home', () => this.leave());
+      box.querySelector('[data-r=next]').onclick = () => this.back();
     },
 
-    resetFight() {
-      const box = this.q('result'); box.classList.remove('show'); box.hidden = true;
-      this.resultShown = false;
-      this.setupFight();
-    },
-
-    leave() {
-      delete AG.Save.state.run; AG.Save.write();
+    /* Zurück zur Pfadkarte */
+    back() {
+      const run = this.run;
+      delete run.node; delete run.snap; delete run.res; delete run.rw;
+      run.phase = 'map'; AG.Save.write();
       this.destroy();
       AG.UI.refreshTop();
-      AG.UI.go('map', true);
+      AG.UI.view('expedition');
     },
 
     /* ---------- Zeichnen ---------- */

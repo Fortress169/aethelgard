@@ -3,6 +3,7 @@ AG.Screens.region = {
   render(root, id) {
     const S = AG.Save.state, r = AG.REGIONS.find(x => x.id === id), st = S.regions[id] || {};
     const locked = !st.unlocked;
+    const run = AG.Expedition.run();
     const team = Object.keys(S.heroes).filter(k => S.heroes[k].unlocked);
     const fights = AG.fightsFor(id);
     const foes = [...new Set(fights.flatMap(f => f.foes.map(x => x[0])))].filter(e => !AG.COMBAT[e].boss);
@@ -36,18 +37,22 @@ AG.Screens.region = {
         <div class="region-panel panel">
           <p class="flavor">${r.desc}</p>
           <div class="region-info">
-            <div><b>${fights.length}</b><span class="muted">Kämpfe</span></div>
+            <div><b>${AG.Expedition.SECTIONS * AG.Expedition.PER}</b><span class="muted">Stationen</span></div>
             <div><b>${foes.length + (boss ? 1 : 0)}</b><span class="muted">Gegnerarten</span></div>
             <div><b>${AG.fmt(AG.teamPower())}</b><span class="muted">Deine Kampfkraft</span></div>
           </div>
           <div class="team-row">${team.map(k => `<div class="medal-sm" style="--c:${AG.HEROES[k].color}"><span class="rune">${AG.face(k)}</span></div>`).join('')}</div>
           ${locked ? `<div class="maxed">Besiege zuerst das vorherige Gebiet</div>`
-                   : `<button class="btn primary big" data-a="go">${AG.icon('i-swords')} Aufbrechen</button>`}
+            : run && run.region === id ? `<button class="btn primary big" data-a="cont">${AG.icon('i-map')} Expedition fortsetzen</button>`
+            : run ? `<div class="maxed">Expedition in ${AG.REGIONS.find(x => x.id === run.region).name} läuft noch</div>`
+            : `<button class="btn primary big" data-a="go">${AG.icon('i-swords')} Aufbrechen</button>`}
         </div>
       </section>`;
     AG.FX.motes(root.querySelector('.region-scene'), { count: 20, colors: ['200,255,170', '255,220,140'] });
     root.querySelector('[data-a=back]').onclick = () => AG.UI.go('map', true);
     const go = root.querySelector('[data-a=go]');
-    if (go) go.onclick = () => AG.Battle.open(id);
+    if (go) go.onclick = () => AG.Expedition.start(id);
+    const cont = root.querySelector('[data-a=cont]');
+    if (cont) cont.onclick = () => AG.UI.view('expedition');
   }
 };
