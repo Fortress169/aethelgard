@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.1.1';
+AG.VERSION = '0.2.0';
 
 AG.TRAITS = {
   waldvolk: { name: 'Waldvolk', color: '#8fd16a', desc: 'Regeneriert im Kampf langsam Leben.' },
@@ -46,17 +46,17 @@ AG.BUILDINGS = {
                  desc: 'Hier werben die Helden von Mooswinkel neue Gefährten an.',
                  bonus: l => `+${l} Platz im Heldenpool · Teamgröße ${3 + Math.ceil(l / 2)}`,
                  cost: l => ({ gold: 120 * l * l, amber: l > 1 ? 2 * (l - 1) : 0 }),
-                 spot: { x: 85, y: 86 } },
+                 spot: { x: 77, y: 41 } },
   schmiede:    { name: 'Schmiede', icon: 'b-forge', maxLevel: 5,
                  desc: 'Der Amboss glüht die ganze Nacht. Bessere Klingen, festere Schilde.',
                  bonus: l => `+${l * 6}% Angriff für alle Helden`,
                  cost: l => ({ gold: 90 * l * l, amber: l > 1 ? l - 1 : 0 }),
-                 spot: { x: 18, y: 80 } },
+                 spot: { x: 24, y: 45 } },
   alchemie:    { name: 'Alchemiehütte', icon: 'b-alch', maxLevel: 5,
                  desc: 'Blubbernde Kessel, leuchtende Sporen, gelegentliche Explosionen.',
                  bonus: l => `+${l * 8}% Leben & Heilung`,
                  cost: l => ({ gold: 90 * l * l, amber: l > 1 ? l - 1 : 0 }),
-                 spot: { x: 58, y: 91 } }
+                 spot: { x: 66, y: 70 } }
 };
 
 /* Positionen in % der Weltkarte (assets/backgrounds/worldmap.webp) */

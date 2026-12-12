@@ -15,7 +15,7 @@ AG.Screens.bag = {
             const I = AG.ITEMS[b.id], owner = this.owner(b.uid);
             return `<button class="slot r-${I.rarity}" data-u="${b.uid}" style="--r:${AG.RARITY[I.rarity].color}">
               ${AG.icon(I.icon, 'item')}${b.qty > 1 ? `<span class="qty">${b.qty}</span>` : ''}
-              ${owner ? `<span class="worn" style="--c:${AG.HEROES[owner].color}">${AG.HEROES[owner].rune}</span>` : ''}</button>`;
+              ${owner ? `<span class="worn" style="--c:${AG.HEROES[owner].color}">${AG.face(owner)}</span>` : ''}</button>`;
           }).join('')}
         </div>
       </section>`;
@@ -49,7 +49,7 @@ AG.Screens.bag = {
         ? `<button class="btn ghost big" data-a="off">Ablegen</button>`
         : `<div class="section-title small"><span>Anlegen bei</span></div>
            <div class="team-row pick">${Object.keys(S.heroes).filter(k => S.heroes[k].unlocked).map(k => `
-             <button class="medal-sm" data-h="${k}" style="--c:${AG.HEROES[k].color}"><span class="rune">${AG.HEROES[k].rune}</span><i>${AG.HEROES[k].name}</i></button>`).join('')}</div>`}`);
+             <button class="medal-sm" data-h="${k}" style="--c:${AG.HEROES[k].color}"><span class="rune">${AG.face(k)}</span><i>${AG.HEROES[k].name}</i></button>`).join('')}</div>`}`);
     const off = s.el.querySelector('[data-a=off]');
     if (off) off.onclick = () => { const g = S.heroes[owner].gear; for (const k in g) if (g[k] === uid) delete g[k]; this.done(s, `${I.name} abgelegt`); };
     s.el.querySelectorAll('[data-h]').forEach(h => h.onclick = () => {
@@ -71,7 +71,7 @@ AG.Screens.bag = {
         return `<button class="pick-item ${b.uid === cur ? 'cur' : ''}" data-u="${b.uid}" style="--r:${AG.RARITY[I.rarity].color}">
           <span class="slot mini">${AG.icon(I.icon, 'item')}</span>
           <span class="pi-body"><b>${I.name}</b><span class="muted">${Object.keys(I.stats).map(k => `+${k === 'spd' ? Math.round(I.stats[k] * 100) + '%' : I.stats[k]} ${({ atk: 'Angriff', def: 'Rüstung', hp: 'Leben', spd: 'Tempo' })[k]}`).join(' · ')}</span></span>
-          ${o ? `<span class="worn" style="--c:${AG.HEROES[o].color}">${AG.HEROES[o].rune}</span>` : ''}</button>`;
+          ${o ? `<span class="worn" style="--c:${AG.HEROES[o].color}">${AG.face(o)}</span>` : ''}</button>`;
       }).join('')}</div>` : '<p class="muted center">Noch nichts Passendes in der Tasche.</p>'}
       ${cur ? '<button class="btn ghost" data-a="off">Ablegen</button>' : ''}`);
     s.el.querySelectorAll('[data-u]').forEach(el => el.onclick = () => {

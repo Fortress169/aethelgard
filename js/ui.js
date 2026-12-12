@@ -5,6 +5,8 @@
   const fmt = n => n >= 10000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1) + 'k' : String(Math.round(n));
 
   AG.Screens = {};
+  /* Rundes Heldengesicht; fällt auf die Rune zurück, solange es kein Bild gibt */
+  AG.face = id => `<img class="face" src="assets/heroes/${id}_face.webp" alt="" onerror="this.outerHTML='<b>${AG.HEROES[id].rune}</b>'">`;
   AG.$ = $; AG.icon = icon; AG.fmt = fmt;
 
   const TABS = [

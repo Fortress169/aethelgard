@@ -3,19 +3,23 @@ AG.Screens.village = {
     const S = AG.Save.state;
     const ids = Object.keys(AG.BUILDINGS);
     root.innerHTML = `
-      <section class="scene village-scene">
-        <div class="scene-img village-img"><img src="assets/backgrounds/worldmap.webp" alt="">
+      <section class="village-scene">
+        <div class="village-img"><img src="assets/backgrounds/village.webp" alt="">
+          ${[
+            [16, 52.5, 'torch'], [41, 53.2, 'lamp'], [51.5, 38.6, 'lamp'], [84, 55, 'lamp'], [34.2, 75, 'lamp'],
+            [60.5, 76.3, 'lamp'], [88, 43, 'window'], [80, 43, 'window'], [87, 33.5, 'window'],
+            [80.5, 80.5, 'green'], [56, 65, 'green small'], [74.5, 7.8, 'moon']
+          ].map(([x, y, c], i) => `<i class="glow ${c}" style="left:${x}%;top:${y}%;animation-delay:${-i * 0.41}s"></i>`).join('')}
           ${ids.map(id => { const b = AG.BUILDINGS[id]; return `
             <button class="hotspot ${b.spot.x < 30 ? 'al-l' : b.spot.x > 70 ? 'al-r' : ''}" data-b="${id}" style="left:${b.spot.x}%;top:${b.spot.y}%">
               <span class="hs-glow"></span><span class="hs-tag">${b.name}<i>Stufe ${S.buildings[id]}</i></span>
             </button>`; }).join('')}
         </div>
-        <div class="grade grade-dusk soft"></div>
-        <div class="scene-fade"></div>
-        <div class="scene-head">
+        <div class="village-top">
           <h2 class="place">Mooswinkel</h2>
           <p class="place-sub">Die Laternen sind entzündet. Der Wald wartet.</p>
         </div>
+        <div class="scene-fade"></div>
       </section>
       <section class="pad">
         <div class="section-title"><span>Gebäude</span></div>

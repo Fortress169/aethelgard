@@ -23,7 +23,7 @@ AG.Screens.adventure = {
         <div class="section-title"><span>Deine Gruppe</span></div>
         <div class="team-row">
           ${team.map(id => { const h = AG.HEROES[id]; return `
-            <div class="medal-sm" style="--c:${h.color}"><span class="rune">${h.rune}</span><i>${h.name}</i></div>`; }).join('')}
+            <div class="medal-sm" style="--c:${h.color}"><span class="rune">${AG.face(id)}</span><i>${h.name}</i></div>`; }).join('')}
         </div>
         <div class="run-info panel">
           <div><span class="muted">Kampfkraft</span><b>${AG.fmt(AG.teamPower())}</b></div>

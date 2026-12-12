@@ -128,6 +128,9 @@ img { -webkit-user-drag: none; }
 .glow.torch { width: 10%; aspect-ratio: 1; background: radial-gradient(circle, rgba(255,160,60,.7), rgba(255,110,40,.2) 45%, transparent 70%); animation: flicker 1.3s infinite; }
 .glow.shroom { width: 14%; aspect-ratio: 1; background: radial-gradient(circle, rgba(255,200,120,.35), transparent 65%); animation: pulse 4s ease-in-out infinite; }
 .glow.rune { width: 12%; aspect-ratio: .7; background: radial-gradient(ellipse, rgba(255,170,80,.4), transparent 65%); animation: pulse 3.4s ease-in-out infinite; }
+.glow.window { width: 9%; aspect-ratio: 1; background: radial-gradient(circle, rgba(255,190,100,.45), transparent 65%); animation: flicker 5s infinite; }
+.glow.green { width: 16%; aspect-ratio: 1; background: radial-gradient(circle, rgba(120,255,170,.5), rgba(80,220,140,.12) 45%, transparent 70%); animation: pulse 2.6s ease-in-out infinite; }
+.glow.green.small { width: 9%; }
 .glow.moon { width: 22%; aspect-ratio: 1; background: radial-gradient(circle, rgba(220,225,255,.28), transparent 65%); animation: pulse 7s ease-in-out infinite; }
 @keyframes flicker { 0%,100% { opacity: .9; } 12% { opacity: .65; } 20% { opacity: 1; } 47% { opacity: .75; } 52% { opacity: .95; } 78% { opacity: .7; } }
 @keyframes pulse { 50% { opacity: .35; transform: translate(-50%, -50%) scale(1.15); } }
@@ -199,7 +202,7 @@ img { -webkit-user-drag: none; }
   border: 2px solid #ffefc0; box-shadow: 0 0 0 3px #3b2410, 0 6px 16px rgba(0,0,0,.6), 0 0 20px rgba(255,180,80,.35);
 }
 .tab-center .tab-ic .ic { width: 30px; height: 30px; }
-.tab-center.active .tab-ic { animation: glowpulse 2.4s ease-in-out infinite; color: #2b1806; }
+.tab-center.active .tab-ic { animation: glowpulse 2.4s ease-in-out infinite; color: #2b1806; background: radial-gradient(circle at 50% 30%, #fff0c0, #eab052 60%, #a86c22); filter: none; }
 @keyframes glowpulse { 50% { box-shadow: 0 0 0 3px #3b2410, 0 6px 16px rgba(0,0,0,.6), 0 0 34px rgba(255,190,90,.75); } }
 
 /* ---------- Szenen-Kopf ---------- */
@@ -221,9 +224,12 @@ img { -webkit-user-drag: none; }
 .page-title { font-family: var(--head); font-weight: 700; letter-spacing: .04em; font-size: 26px; margin: 0; color: var(--gold-hi); text-shadow: 0 0 14px rgba(255,190,90,.35); }
 
 /* ---------- Dorf ---------- */
-.village-scene { height: min(50vh, 420px); }
-.village-img { position: absolute; width: 130%; left: -15%; bottom: 0; z-index: 1; }
+.village-scene { position: relative; overflow: hidden; margin-bottom: -40px; }
+.village-img { position: relative; z-index: 1; }
 .village-img > img { display: block; width: 100%; }
+.village-top { position: absolute; left: 0; right: 0; top: 0; z-index: 5; padding: 16px 20px 40px; text-align: center; pointer-events: none;
+  background: linear-gradient(180deg, rgba(14,11,30,.55), transparent); }
+.village-scene .scene-fade { height: 18%; }
 .hotspot { position: absolute; transform: translate(-50%, -50%); z-index: 5; }
 .hs-glow { position: absolute; left: 50%; top: 50%; width: 70px; height: 70px; transform: translate(-50%, -50%); border-radius: 50%;
   background: radial-gradient(circle, rgba(255,200,110,.45), transparent 65%); animation: breathe 3s ease-in-out infinite; }
@@ -263,7 +269,7 @@ img { -webkit-user-drag: none; }
 .map-scroll::-webkit-scrollbar { display: none; }
 .map-canvas { position: relative; }
 .map-canvas > img { display: block; width: 100%; }
-.map-grade { opacity: .9; }
+.map-grade { opacity: .25; }
 .pin { position: absolute; z-index: 5; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; }
 .pin-medal {
   width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: #2b1806;
@@ -323,17 +329,25 @@ img { -webkit-user-drag: none; }
 /* ---------- Helden ---------- */
 .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
 .hcard {
-  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 10px 12px; border-radius: 16px; overflow: hidden;
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 10px 12px; border-radius: 16px; overflow: hidden;
   background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--c) 28%, transparent), transparent 70%), linear-gradient(180deg, rgba(54,42,72,.95), rgba(28,22,40,.98));
   border: 1px solid rgba(226,181,92,.45); box-shadow: inset 0 1px 0 rgba(255,226,160,.12), 0 6px 16px rgba(0,0,0,.45); transition: transform .15s;
 }
 .hcard:active { transform: scale(.97); }
 .hcard-frame { position: relative; }
-.portrait { width: 84px; height: 84px; font-size: 40px; }
+.portrait-art { position: relative; width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden;
+  border: 2px solid var(--gold); box-shadow: 0 0 0 3px rgba(20,15,30,.9), 0 0 18px color-mix(in srgb, var(--c) 45%, transparent); }
+.portrait-art img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+.portrait-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 65%, rgba(20,15,30,.55)); }
+.hcard:active .portrait-art img { transform: scale(1.05); }
+.face, .medal-sm .rune b, .portrait b { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; }
+.worn .face { border-radius: 50%; }
+.worn { overflow: hidden; width: 24px; height: 24px; }
 .portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; }
 .portrait.big { width: 92px; height: 92px; flex: none; }
 .portrait .rune { font-family: serif; }
-.hcard-lv { position: absolute; right: -4px; bottom: -2px; min-width: 26px; height: 26px; padding: 0 4px; border-radius: 13px; display: grid; place-items: center;
+.hcard-frame { width: 100%; }
+.hcard-lv { position: absolute; right: 6px; bottom: 6px; z-index: 2; min-width: 26px; height: 26px; padding: 0 4px; border-radius: 13px; display: grid; place-items: center;
   font-family: var(--head); font-weight: 700; font-size: 13px; color: #2b1806; background: linear-gradient(180deg, #ffe7a6, #d79c42); border: 2px solid #3b2410; }
 .hcard-name { font-family: var(--head); font-weight: 700; font-size: 17px; color: var(--gold-hi); margin-top: 6px; }
 .hcard-title { font-size: 12.5px; color: var(--muted); margin-top: -3px; }

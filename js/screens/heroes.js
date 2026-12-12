@@ -15,9 +15,9 @@ AG.Screens.heroes = {
 
   portrait(id, big) {
     const h = AG.HEROES[id];
-    return `<div class="portrait ${big ? 'big' : ''}" style="--c:${h.color}">
-      <img src="assets/heroes/${id}_portrait.webp" alt="" onerror="this.remove()">
-      <span class="rune">${h.rune}</span></div>`;
+    return big
+      ? `<div class="portrait big" style="--c:${h.color}">${AG.face(id)}</div>`
+      : `<div class="portrait-art" style="--c:${h.color}"><img src="assets/heroes/${id}_portrait.webp" alt="" loading="lazy"></div>`;
   },
 
   card(id) {
