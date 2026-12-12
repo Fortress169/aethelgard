@@ -3,7 +3,7 @@
 Roguelike-Auto-Battler mit Dorfaufbau für das Handy (Hochformat).
 
 ## Spielen
-- **Online:** über GitHub Pages (Link folgt nach dem ersten Veröffentlichen)
+- **Online:** https://fortress169.github.io/aethelgard/
 - **Als App:** Seite auf dem Handy öffnen → „Zum Startbildschirm hinzufügen“. Läuft danach auch offline.
 
 ## Ordner
