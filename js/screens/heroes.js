@@ -107,7 +107,7 @@ AG.Screens.hero = {
       <div class="pk-list">${items.length ? items.map(b => {
         const I = AG.ITEMS[b.id], o = AG.Screens.loot.owner(b.uid);
         return `<button class="pk-item ${b.uid === cur ? 'cur' : ''}" data-u="${b.uid}" style="--r:${AG.RARITY[I.rarity].color}">
-          <span class="slot mini">${AG.icon(I.icon, 'item')}</span>
+          <span class="slot mini r-${I.rarity}">${AG.icon(I.icon, 'item')}</span>
           <span class="pi-body"><b>${I.name}</b><span class="muted">${AG.Screens.loot.statText(I.stats)}</span></span>
           ${o ? `<span class="worn" style="--c:${AG.HEROES[o].color}">${AG.face(o)}</span>` : ''}</button>`;
       }).join('') : '<p class="muted center">Noch nichts Passendes erbeutet.</p>'}</div>

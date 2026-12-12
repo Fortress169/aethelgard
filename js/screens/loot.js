@@ -64,7 +64,7 @@ AG.Screens.loot = {
     const heroes = Object.keys(S.heroes).filter(k => S.heroes[k].unlocked);
     box.innerHTML = `
       <div class="ld-head" style="--r:${R.color}">
-        <div class="item-big">${AG.icon(I.icon, 'item')}</div>
+        <div class="item-big slot r-${I.rarity}">${AG.icon(I.icon, 'item')}</div>
         <div class="ld-body">
           <div class="kicker" style="color:${R.color}">${R.name} · ${AG.ITEM_TYPES[I.type]}</div>
           <b class="ld-name">${I.name}${b.qty > 1 ? ` <span class="muted">×${b.qty}</span>` : ''}</b>

@@ -1,5 +1,5 @@
 /* Offline-Cache. Bei jeder Veröffentlichung CACHE-Version erhöhen. */
-const CACHE = 'aethelgard-v0.5.1';
+const CACHE = 'aethelgard-v0.5.2';
 const ASSETS = [
   'assets/ui/banner.webp',
   'assets/ui/btn_gold.webp',

@@ -705,7 +705,7 @@ body.is-paused .shell { filter: saturate(.6) brightness(.8); transition: filter 
 .bt-btns .icon-btn.on { color: #1b1628; background: linear-gradient(180deg, var(--gold-hi), var(--gold)); }
 
 /* Kleine Handys: Texte straffen, damit alles auf eine Seite passt */
-@container (max-height: 600px) {
+@container (max-height: 540px) {
   .int-panel .flavor, .hv-skill span { display: none; }
   .int-panel { gap: 8px; padding: 12px; }
   .hv-panel { gap: 8px; padding: 10px; }

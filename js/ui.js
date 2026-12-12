@@ -151,7 +151,7 @@
       wrap.className = 'sheet-wrap' + (opts.center ? ' center' : '');
       wrap.innerHTML = `<div class="sheet-backdrop"></div>
         <div class="sheet panel ${opts.cls || ''}">
-          ${opts.noClose ? '' : `<button class="icon-btn sheet-x" aria-label="Schließen">${icon('i-close')}</button>`}
+          ${opts.noClose || opts.center ? '' : `<button class="icon-btn sheet-x" aria-label="Schließen">${icon('i-close')}</button>`}
           ${html}
         </div>`;
       layer.appendChild(wrap);
@@ -163,7 +163,7 @@
       };
       if (!opts.noClose) {
         wrap.querySelector('.sheet-backdrop').onclick = close;
-        wrap.querySelector('.sheet-x').onclick = close;
+        const x = wrap.querySelector('.sheet-x'); if (x) x.onclick = close;
       }
       return { el: wrap.querySelector('.sheet'), close };
     },
