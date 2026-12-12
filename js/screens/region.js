@@ -1,31 +1,43 @@
-/* Gebiet: Vollbild mit Bewohnern, Gruppe und „Aufbrechen“ */
+/* Gebiet: Vollbild mit Boss und Bewohnern, Gruppe und „Aufbrechen“ */
 AG.Screens.region = {
   render(root, id) {
     const S = AG.Save.state, r = AG.REGIONS.find(x => x.id === id), st = S.regions[id] || {};
     const locked = !st.unlocked;
     const team = Object.keys(S.heroes).filter(k => S.heroes[k].unlocked);
     const fights = AG.fightsFor(id);
-    const foes = [...new Set(fights.flatMap(f => f.foes.map(x => x[0])))].filter(e => !AG.COMBAT[e].boss).slice(0, 3);
+    const foes = [...new Set(fights.flatMap(f => f.foes.map(x => x[0])))].filter(e => !AG.COMBAT[e].boss);
     const boss = fights[fights.length - 1].foes.map(x => x[0]).find(e => AG.COMBAT[e].boss);
     const skulls = Array.from({ length: 5 }, (_, i) => AG.icon('i-skull', i < r.danger ? 'on' : '')).join('');
+    const img = e => `assets/units/${e}_big.webp`;
+    /* Boss in der Mitte, zwei Bewohner links und rechts davon – nichts überlappt */
+    const bigH = e => ((AG.SPRITES.units[e] || {}).big || [0, 0])[1];
+    const side = [...foes].sort((a, b) => bigH(b) - bigH(a)).slice(0, 2);
     root.innerHTML = `
       <section class="full-scene region-scene">
         <div class="cover-art"><img src="assets/backgrounds/arena_fluesterwald.webp" alt=""></div>
-        <div class="int-shade"></div>
+        <div class="region-shade"></div>
         <header class="view-head">
           <button class="back-btn" data-a="back" aria-label="Zurück">${AG.icon('i-map')}<span>Karte</span></button>
           <div class="vh-title"><div class="kicker">Akt ${r.act} · ${st.cleared ? 'Befreit' : 'Expedition'}</div><h2>${r.name}</h2>
             <div class="danger"><span class="skulls">${skulls}</span></div></div>
         </header>
-        <div class="region-foes">
-          ${boss ? `<div class="rf boss"><img src="assets/units/${boss}_idle.webp" alt=""><span>${AG.ENEMIES[boss].name}</span></div>` : ''}
-          ${foes.map((e, i) => `<div class="rf f${i}"><img src="assets/units/${e}_idle.webp" alt=""><span>${AG.ENEMIES[e].name}</span></div>`).join('')}
+        <div class="region-stage">
+          ${side.map((e, i) => `
+            <figure class="rs-unit rs-${i ? 'right' : 'left'}">
+              <img src="${img(e)}" alt=""><i class="rs-ground"></i>
+              <figcaption>${AG.ENEMIES[e].name}</figcaption>
+            </figure>`).join('')}
+          ${boss ? `
+            <figure class="rs-unit rs-boss">
+              <img src="${img(boss)}" alt=""><i class="rs-ground"></i>
+              <figcaption>${AG.icon('i-boss')}${AG.ENEMIES[boss].name}</figcaption>
+            </figure>` : ''}
         </div>
-        <div class="int-panel panel">
+        <div class="region-panel panel">
           <p class="flavor">${r.desc}</p>
           <div class="region-info">
             <div><b>${fights.length}</b><span class="muted">Kämpfe</span></div>
-            <div><b>${boss ? AG.ENEMIES[boss].name : 'Wächter'}</b><span class="muted">Boss</span></div>
+            <div><b>${foes.length + (boss ? 1 : 0)}</b><span class="muted">Gegnerarten</span></div>
             <div><b>${AG.fmt(AG.teamPower())}</b><span class="muted">Deine Kampfkraft</span></div>
           </div>
           <div class="team-row">${team.map(k => `<div class="medal-sm" style="--c:${AG.HEROES[k].color}"><span class="rune">${AG.face(k)}</span></div>`).join('')}</div>

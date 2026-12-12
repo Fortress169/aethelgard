@@ -127,8 +127,12 @@ def write_unit(name, poses_by_name, target_h, manifest):
     for pose, p in poses_by_name.items():
         w, h = save_rgba(p['rgb'], p['alpha'], os.path.join(OUT_UNITS, f'{name}_{pose}.webp'), k)
         info['poses'][pose] = {'w': w, 'h': h, 'ax': round(p['ax'] * k, 1), 'ay': round(p['ay'] * k, 1)}
+    # Große Standpose für Vorschauen (Gebiet, Sammlung) in voller Auflösung
+    kb = min(1, 640 / idle['alpha'].shape[0])
+    bw, bh = save_rgba(idle['rgb'], idle['alpha'], os.path.join(OUT_UNITS, f'{name}_big.webp'), kb)
+    info['big'] = [bw, bh]
     manifest['units'][name] = info
-    print(f'  {name}: {", ".join(info["poses"])}')
+    print(f'  {name}: {", ".join(info["poses"])} · groß {bw}×{bh}')
 
 
 def main():

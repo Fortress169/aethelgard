@@ -1,6 +1,21 @@
 /* Offline-Cache. Bei jeder Veröffentlichung CACHE-Version erhöhen. */
-const CACHE = 'aethelgard-v0.5.2';
+const CACHE = 'aethelgard-v0.5.3';
 const ASSETS = [
+  'assets/units/aschegeist_big.webp',
+  'assets/units/bernsteinwaechter_big.webp',
+  'assets/units/bram_big.webp',
+  'assets/units/eiskobold_big.webp',
+  'assets/units/feuerkobold_big.webp',
+  'assets/units/frostgeist_big.webp',
+  'assets/units/frostwolf_big.webp',
+  'assets/units/funkenkobold_big.webp',
+  'assets/units/glitzerkralle_big.webp',
+  'assets/units/hortdrache_big.webp',
+  'assets/units/kael_big.webp',
+  'assets/units/lavagolem_big.webp',
+  'assets/units/lyra_big.webp',
+  'assets/units/pippa_big.webp',
+  'assets/units/yeti_big.webp',
   'assets/ui/banner.webp',
   'assets/ui/btn_gold.webp',
   'assets/ui/btn_round.webp',

@@ -171,3 +171,48 @@
   .settings-sheet { padding-top: 14px; }
   .settings-sheet .sub { margin: 12px 0 6px; }
 }
+
+/* ============ Gebiet: aufgeräumte Bühne ============ */
+.region-scene { display: flex; flex-direction: column; padding: calc(var(--tbh) + 92px) 10px 10px; }
+.region-shade { position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8,6,14,.35) 0%, transparent 22%, transparent 48%, rgba(8,6,14,.55) 72%, rgba(8,6,14,.92) 100%); }
+.region-scene .view-head { background: none; }
+.region-stage { position: relative; z-index: 3; flex: 1; min-height: 0; container-type: size; pointer-events: none; }
+.rs-unit { position: absolute; bottom: 4%; margin: 0; display: flex; flex-direction: column; align-items: center; }
+.rs-unit img { display: block; height: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: 50% 100%;
+  filter: drop-shadow(0 6px 6px rgba(0,0,0,.55)); transform-origin: 50% 100%; animation: idle 2.6s ease-in-out infinite; position: relative; z-index: 1; }
+.rs-ground { position: absolute; left: 50%; bottom: 20px; width: 80%; height: 16px; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0,0,0,.6), transparent); z-index: 0; }
+.rs-unit figcaption { margin-top: 4px; display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 3px; border-radius: 9px; white-space: nowrap;
+  font-family: var(--head); font-weight: 700; font-size: 11px; color: var(--cream); background: rgba(12,9,18,.82); border: 1px solid rgba(226,181,92,.35); }
+.rs-boss { left: 50%; transform: translateX(-50%); height: 96%; width: 52%; z-index: 2; }
+.rs-boss img { height: calc(100% - 26px); animation-duration: 3.2s; }
+.rs-boss figcaption { font-size: 12.5px; color: #ffd3b8; border-color: rgba(255,120,80,.6); box-shadow: 0 0 12px rgba(255,90,50,.3); }
+.rs-boss figcaption .ic { width: 16px; height: 16px; }
+.rs-boss::before { content: ''; position: absolute; left: 50%; top: 40%; width: 130%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,150,60,.22), transparent); z-index: 0; }
+.rs-left, .rs-right { height: 62%; width: 30%; z-index: 3; }
+.rs-left img, .rs-right img { height: calc(100% - 24px); }
+.rs-left { left: 1%; } .rs-right { right: 1%; }
+.rs-right img { animation-delay: -1.3s; }
+.region-panel { position: relative; z-index: 6; flex: none; display: grid; gap: 10px; }
+.region-panel .flavor { margin: 0; font-size: 14px; }
+.region-panel .team-row { margin: 0; justify-content: center; gap: 14px; }
+.region-panel .team-row .rune { width: 44px; height: 44px; }
+.region-panel .btn { margin: 0; }
+@container (max-height: 540px) {
+  .region-scene { padding-top: calc(var(--tbh) + 84px); }
+  .region-panel { gap: 8px; padding: 10px; }
+  .region-panel .flavor { display: none; }
+}
+
+/* iPhone: App füllt den ganzen Bildschirm (kein schwarzer Balken unten) */
+html, body { height: 100%; }
+#app { position: fixed; top: 0; bottom: 0; left: 0; right: 0; height: auto; margin: 0 auto; }
+#app.skin-b .tabbar { padding-bottom: max(10px, calc(var(--sab) - 6px)); }
+/* Oben: heller Verlauf, damit man vom Bild mehr sieht */
+#app.skin-b .topbar::before { background: linear-gradient(180deg, rgba(8,6,14,.7) 0%, rgba(8,6,14,.35) 60%, rgba(8,6,14,0) 100%); }
+.rs-left, .rs-right { bottom: 15%; height: 56%; }
+.rs-boss { bottom: 2%; }
+.rs-unit figcaption { font-size: 10.5px; padding: 2px 8px 3px; }
+@container (max-width: 360px) { .rs-left, .rs-right { width: 33%; } .rs-boss { width: 46%; } }
