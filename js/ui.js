@@ -103,7 +103,7 @@
     /* Vollbild-Unteransicht (Gebäude betreten, Held, Gebiet) */
     view(name, param) { this.show(name, param, VIEW_TAB[name]); },
 
-    show(name, param, tab) {
+    show(name, param, tab, quiet) {
       this.teardown();
       AG.FX.clear();
       this.tab = tab; this.viewName = name === tab ? null : name; this.param = param;
@@ -116,12 +116,12 @@
       const scr = AG.Screens[name];
       this.screen = scr;
       scr.render(c, param);
-      c.classList.add('enter');
+      if (!quiet) c.classList.add('enter');
     },
 
     back() { this.go(this.tab, true); },
 
-    rerender() { this.show(this.viewName || this.tab, this.param, this.tab); },
+    rerender() { this.show(this.viewName || this.tab, this.param, this.tab, true); },
 
     refreshTop() {
       const S = AG.Save.state; if (!S) return;

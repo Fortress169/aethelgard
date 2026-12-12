@@ -22,7 +22,12 @@ AG.Screens.loot = {
         <div class="loot-detail panel"></div>
       </section>`;
     this.root = root;
-    root.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { this.filter = b.dataset.f; this.page = 0; this.sel = null; AG.UI.rerender(); });
+    root.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+      if (this.filter === b.dataset.f) return;
+      this.filter = b.dataset.f; this.page = 0; this.sel = null;
+      root.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b));
+      this.fill(); this.detail();
+    });
     requestAnimationFrame(() => this.fill());
     this.detail();
   },
@@ -47,7 +52,11 @@ AG.Screens.loot = {
         ${AG.icon(I.icon, 'item')}${b.qty > 1 ? `<span class="qty">${b.qty}</span>` : ''}
         ${owner ? `<span class="worn" style="--c:${AG.HEROES[owner].color}">${AG.face(owner)}</span>` : ''}</button>`;
     }).join('');
-    grid.querySelectorAll('[data-u]').forEach(el => el.onclick = () => { this.sel = +el.dataset.u; this.fill(); this.detail(); });
+    grid.querySelectorAll('[data-u]').forEach(el => el.onclick = () => {
+      this.sel = +el.dataset.u;
+      grid.querySelectorAll('.slot.sel').forEach(x => x.classList.remove('sel'));
+      el.classList.add('sel'); this.detail();
+    });
     const pg = this.root.querySelector('.loot-pager');
     pg.innerHTML = pages > 1 ? `
       <button class="icon-btn" data-p="-1" ${this.page ? '' : 'disabled'}>‹</button>

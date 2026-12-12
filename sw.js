@@ -1,5 +1,5 @@
 /* Offline-Cache. Bei jeder Veröffentlichung CACHE-Version erhöhen. */
-const CACHE = 'aethelgard-v0.5.7';
+const CACHE = 'aethelgard-v0.5.8';
 const ASSETS = [
   'assets/units/aschegeist_big.webp',
   'assets/units/bernsteinwaechter_big.webp',
