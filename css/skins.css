@@ -233,3 +233,11 @@ html, body { height: 100%; }
 /* v0.5.6 iOS-Homescreen-App: ganze Bildschirmhöhe nutzen (kein schwarzer Streifen unten) */
 html.pwa, html.pwa body { height: max(100lvh, var(--apph, 100%)); min-height: calc(100% + env(safe-area-inset-top, 0px)); overflow: hidden; }
 html.pwa #app { position: absolute; top: 0; bottom: auto; height: max(100lvh, var(--apph, 100%), calc(100% + 0px)); }
+
+/* v0.5.7 Kampf-Kopfzeile: dunkles Band statt weicher Schatten → scharfe Schrift */
+.bt-top::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 34px); z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10,8,18,.88) 0%, rgba(10,8,18,.72) 55%, rgba(10,8,18,0) 100%); }
+.bt-top { padding-bottom: 4px; }
+.bt-stage { text-shadow: none; }
+.bt-stage .kicker { font-size: 11.5px; font-weight: 700; letter-spacing: .14em; color: #b8f5e8; text-shadow: 0 1px 0 rgba(0,0,0,.9); }
+.bt-stage b { font-size: 20px; font-weight: 700; color: #fff3dc; text-shadow: 0 1px 0 #2a1a08, 0 2px 0 rgba(0,0,0,.6); }
