@@ -13,6 +13,7 @@ Mobiles Hochformat-Spiel (Roguelike + Basisbau + Auto-Battler). Mit dem Nutzer a
 - Die Figuren sind im Spiel klein (etwa 1/4 der Breite, Feld 4×6). Einzelbilder mit großen Figuren täuschen, deshalb **immer in Originalgröße mit UI prüfen**.
 
 ## Arbeitsweise
+- **Zielgerät: iPhone 16 des Nutzers** (393×852, als Home-Bildschirm-App). Darauf abstimmen und damit prüfen (Playwright-Preset „iPhone 16“, Viewport auf 393×852 setzen). Andere Geräte nicht extra erwähnen.
 - Designideen **erst besprechen**, nicht blind übernehmen.
 - Keine unnötigen Technik-Erklärungen.
 - Grafiken macht der Nutzer mit Nano Banana. Prompts kommen **zum Kopieren in den Chat**. GitHub-Uploads mache ich.
