@@ -32,14 +32,14 @@ UNITS = {
     'pippa': (300, [('pippa_a', ['idle', 'run', 'attack']), ('pippa_b', ['skill', 'hit', 'ko'])]),
     'kael':  (300, [('kael_a', ['idle', 'run', 'attack']), ('kael_b', ['skill', 'hit', 'ko'])]),
     'elowen': (300, [('elowen_a', ['idle', 'run', 'attack'])]),
-    'funkenkobold': (300, [('funkenkobold_a', ['idle', 'run', 'attack'])]),
+    'funkenkobold': (300, [('funkenkobold_a', ['idle', 'run', 'attack']), ('funkenkobold_b', ['skill', 'hit', 'ko'])]),
     'feuerkobold': (300, [('feuerkobold_a', ['idle', 'run', 'attack']), ('feuerkobold_b', ['hit', 'ko'])]),
     'aschegeist': (300, [('aschegeist_a', ['idle', 'run', 'attack']), ('aschegeist_b', ['hit', 'ko'])]),
     'bernsteinwaechter': (380, [('bernsteinwaechter_a', ['idle', 'run', 'attack']),
                                 ('bernsteinwaechter_b', ['skill', 'hit', 'ko'])]),
 }
 # Figuren, bei denen eingeschlossener Hintergrund (Bogen/Sehne, Laternen) entfernt wird
-ISLANDS = {'elowen', 'lyra'}
+ISLANDS = {'elowen', 'lyra', 'funkenkobold'}
 # Alter Monsterbogen: eine Figur pro Zeile, 4 Posen
 SHEET_ROWS = ('monsterbogen_1', 92,
               ['eiskobold', 'frostwolf', 'yeti', 'frostgeist', 'feuerkobold',

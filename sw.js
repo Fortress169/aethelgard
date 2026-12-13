@@ -1,5 +1,5 @@
 /* Offline-Cache. Bei jeder Veröffentlichung CACHE-Version erhöhen. */
-const CACHE = 'aethelgard-v0.8.1';
+const CACHE = 'aethelgard-v0.8.2';
 const ASSETS = [
   'assets/units/aschegeist_attack.webp',
   'assets/units/aschegeist_big.webp',
@@ -44,10 +44,11 @@ const ASSETS = [
   'assets/units/frostwolf_ko.webp',
   'assets/units/funkenkobold_attack.webp',
   'assets/units/funkenkobold_big.webp',
-  
+  'assets/units/funkenkobold_hit.webp',
   'assets/units/funkenkobold_idle.webp',
-  
+  'assets/units/funkenkobold_ko.webp',
   'assets/units/funkenkobold_run.webp',
+  'assets/units/funkenkobold_skill.webp',
   'assets/units/glitzerkralle_attack.webp',
   'assets/units/glitzerkralle_big.webp',
   'assets/units/glitzerkralle_hit.webp',
