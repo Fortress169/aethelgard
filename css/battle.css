@@ -162,3 +162,14 @@
   .rc-btns .btn.big { font-size: 15px; padding: 0 10px; }
   .bx-title small { font-size: 9px; letter-spacing: .08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* Leistung: Was hinter dem Kampf liegt, steht still; Lichtpunkte nur in der Vorbereitung */
+body.in-battle .exp-scene, body.in-battle .exp-scene *, body.in-battle .exp-scene *::before, body.in-battle .exp-scene *::after { animation-play-state: paused !important; }
+body.in-battle .exp-scene { visibility: hidden; }
+.battle:not(.is-prep) > .fx-canvas { display: none; }
+.bt-bossbar i, .bt-bossbar em { width: 100%; transition: transform .15s; will-change: transform; }
+.bt-bossbar i { transform-origin: 0 50%; }
+.bt-bossbar em { transform-origin: 100% 50%; transform: scaleX(0); }
+
+/* Tableiste: Symbole mittig im Holzrahmen, auch mit Home-Balken; das aktive Feld ragt nicht über den Rand */
+#app.skin-b .tabbar { padding: 15px 12px max(15px, calc(var(--sab) - 8px)); }

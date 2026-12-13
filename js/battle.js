@@ -46,7 +46,11 @@
     return { pose: pose || 'idle', meta: m.poses[pose || 'idle'], im: img(`assets/units/${kind}_${pose || 'idle'}.webp`) };
   }
   function preload(kinds) {
-    kinds.map(sk).forEach(k => Object.keys(AG.SPRITES.units[k].poses).forEach(p => img(`assets/units/${k}_${p}.webp`)));
+    // Bilder vorab dekodieren und die Treffer-Blitz-Fassung gleich mit anlegen, damit mitten im Kampf nichts hakt
+    kinds.map(sk).forEach(k => Object.keys(AG.SPRITES.units[k].poses).forEach(p => {
+      const im = img(`assets/units/${k}_${p}.webp`);
+      (im.decode ? im.decode() : Promise.resolve()).then(() => white(im)).catch(() => {});
+    }));
     Object.keys(AG.SPRITES.fx).forEach(f => img(`assets/fx/${f}.webp`));
   }
 
@@ -123,6 +127,8 @@
     build() {
       const root = document.createElement('div');
       root.className = 'battle';
+      document.body.classList.add('in-battle');   // Karte dahinter ruht
+      this._bossHp = this._bossSh = null;
       root.innerHTML = `
         <canvas class="bt-canvas"></canvas>
         <div class="bx-top">
@@ -192,6 +198,7 @@
 
     destroy() {
       cancelAnimationFrame(this.raf);
+      document.body.classList.remove('in-battle');
       this.ro && this.ro.disconnect();
       if (this.el && this.el.isConnected) this.el.remove();
       this.el = null;
@@ -435,8 +442,10 @@
       this.shouts = this.shouts.filter(n => (n.t += dt) < 1.3);
       if (this.bossU) {
         const b = this.bossU;
-        this.q('bosshp').style.width = (b.hp / b.maxHp * 100) + '%';
-        this.q('bosssh').style.width = Math.min(100, b.shield / b.maxHp * 100) + '%';
+        // nur bei Änderung anfassen – sonst rechnet der Browser jedes Bild das Layout neu
+        const hp = Math.round(b.hp / b.maxHp * 400) / 4, shd = Math.round(Math.min(100, b.shield / b.maxHp * 100) * 4) / 4;
+        if (hp !== this._bossHp) { this._bossHp = hp; this.q('bosshp').style.transform = `scaleX(${hp / 100})`; }
+        if (shd !== this._bossSh) { this._bossSh = shd; this.q('bosssh').style.transform = `scaleX(${shd / 100})`; }
       }
     },
 

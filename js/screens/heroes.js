@@ -8,7 +8,6 @@ AG.Screens.heroes = {
         <div class="page-head"><h2 class="page-title">Helden</h2>
           <span class="page-count">${ids.filter(i => S.heroes[i] && S.heroes[i].unlocked).length} / ${ids.length} in der Sammlung</span></div>
         <div class="hero-grid">${ids.map(id => this.card(id)).join('')}</div>
-        <div class="trait-grid">${this.traits()}</div>
       </section>`;
     AG.FX.motes(root, { count: 12, rise: 0.01 });
     root.querySelectorAll('[data-h]').forEach(el => el.onclick = () => AG.UI.view('hero', el.dataset.h));
