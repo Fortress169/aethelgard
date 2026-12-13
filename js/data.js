@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.8.3';
+AG.VERSION = '0.9.0';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -26,7 +26,7 @@ AG.HEROES = {
   pippa:  { name: 'Pippa',  title: 'Pilz-Alchemistin',   role: 'support',  traits: ['sylvaner', 'alchemie'],   color: '#ff7a6b', rune: 'ᛈ', cost: 2,
             stats: { hp: 520, atk: 34, def: 14, spd: 0.9 },
             desc: 'Ihr Sporentrank leuchtet im Dunkeln – und riecht angeblich nach Erdbeeren. Meistens.' },
-  lyra:   { name: 'Lyra',   title: 'Hexen-Arkanistin',   role: 'mage',     traits: ['grenzlaeufer', 'arkan'],  color: '#a58cff', rune: 'ᛚ', cost: 3,
+  lyra:   { name: 'Lyra',   title: 'Hexen-Arkanistin',   role: 'mage',     traits: ['grenzlaeufer', 'arkan'],  color: '#3f6fd8', rune: 'ᛚ', cost: 3,
             stats: { hp: 460, atk: 64, def: 10, spd: 0.8 },
             desc: 'Unter ihrem Sternenhut liest sie aus einem schwebenden Runenbuch, das manchmal von selbst umblättert.' },
   kael:   { name: 'Kael',   title: 'Klingentänzer',      role: 'assassin', traits: ['grenzlaeufer', 'klinge'], color: '#ffa24d', rune: 'ᚲ', cost: 3,
