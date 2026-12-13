@@ -32,7 +32,6 @@ AG.Screens.expedition = {
     this.drawTrack(reach);
     if (r.over) setTimeout(() => this.summary(), 350);
     else if (r.bless) setTimeout(() => this.chooseBlessing(), 350);
-    else if (r.recruit) setTimeout(() => this.recruit(), 300);
   },
 
   drawTrack(reach) {
@@ -158,34 +157,34 @@ AG.Screens.expedition = {
     const stars = n => `<span class="rc-stars">${'★'.repeat(n)}</span>`;
     const card = (id, i) => {
       if (!id) return `<div class="rc-card empty"><span>Gekauft</span></div>`;
-      const H = AG.HEROES[id], p = E.price(id), n = E.copies(id, 1), can = E.canBuy(i);
-      return `<button class="rc-card ${can ? '' : 'off'}" data-i="${i}" style="--c:${H.color}">
-        <span class="rc-face">${AG.face(id)}</span>
+      const H = AG.HEROES[id], p = E.price(id), n = E.copies(id, 1), can = E.canBuy(i), up = n >= 2;
+      return `<button class="rc-card c${H.cost} ${can ? '' : 'off'} ${up ? 'up' : ''}" data-i="${i}" style="--c:${H.color}">
+        <span class="rc-art">${AG.portrait(id, 'rc-pic')}
+          ${n ? `<span class="rc-pips">${[0, 1].map(k => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>` : ''}
+          ${up ? '<span class="rc-up">★★ Aufstieg</span>' : ''}</span>
         <b>${H.name}</b>
         <span class="rc-traits">${H.traits.map(t => `<i style="--t:${AG.TRAITS[t].color}">${AG.TRAITS[t].name}</i>`).join('')}</span>
-        <span class="rc-own">${n ? `<span class="rc-pips">${[0, 1, 2].map(k => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>` : ''}</span>
         <em>${p ? `${AG.icon('i-star')}${p}` : 'Gratis'}</em></button>`;
     };
     const draw = () => {
       const max = E.armyMax(), team = E.teamSize();
       const a = r.army.find(x => x.u === sel);
       return `
-      <h2 class="sheet-title">Helden anheuern</h2>
-      <p class="muted center rc-hint">${r.free ? 'Wähle einen Helden <b>gratis</b>.' : '3 gleiche Helden werden zu einem stärkeren ★★.'}</p>
+      <div class="rc-head1"><h2 class="sheet-title">Anheuern</h2><span class="rc-coins">${AG.icon('i-star')}<b>${r.coins}</b></span></div>
+      <p class="rc-hint">${r.free ? 'Wähle einen Helden <b>gratis</b>.' : '3 gleiche Helden werden zu einem stärkeren <b>★★</b>.'}</p>
       <div class="rc-shop">${r.shop.map(card).join('')}</div>
-      <div class="rc-bar">
-        <span class="st-coins">${AG.icon('i-star')}<b>${r.coins}</b></span>
-        <button class="btn ghost rc-roll" data-a="roll" ${r.coins >= 1 ? '' : 'disabled'}>Neu würfeln <small>${AG.icon('i-star')}1</small></button>
-      </div>
-      <div class="rc-head"><b>Deine Gruppe</b><span class="muted">${r.army.length}/${max} · ${team} kämpfen</span></div>
-      <div class="rc-army" style="--n:${max <= 8 ? max : Math.ceil(max / 2)}">${r.army.slice().sort((x, y) => ORDER.indexOf(x.id) - ORDER.indexOf(y.id) || y.st - x.st).map(x => `
+      <div class="rc-head"><b>Deine Gruppe</b><span>${r.army.length}/${max} · ${team} aufs Feld</span></div>
+      <div class="rc-army">${r.army.slice().sort((x, y) => ORDER.indexOf(x.id) - ORDER.indexOf(y.id) || y.st - x.st).map(x => `
         <button class="rc-unit ${x.u === sel ? 'sel' : ''}" data-u="${x.u}" style="--c:${AG.HEROES[x.id].color}">
-          <span class="medal-sm"><span class="rune">${AG.face(x.id)}</span></span>${x.st > 1 ? stars(x.st) : ''}</button>`).join('')}
+          <span class="rc-face">${AG.face(x.id)}</span>${x.st > 1 ? stars(x.st) : ''}</button>`).join('')}
         ${Array.from({ length: Math.max(0, max - r.army.length) }, () => '<span class="rc-unit free"></span>').join('')}</div>
       <div class="rc-sell">${a ? `<span><b>${AG.HEROES[a.id].name}</b> ${a.st > 1 ? stars(a.st) : ''}</span>
-        <button class="btn ghost" data-a="sell" ${r.army.length > 1 ? '' : 'disabled'}>Entlassen <small>+${AG.icon('i-star')}${E.sellValue(a)}</small></button>`
-        : '<span class="muted">Tippe einen Helden an, um ihn zu entlassen.</span>'}</div>
-      <button class="btn primary big" data-a="done">Weiter</button>`;
+        <button class="btn ghost" data-a="sell" ${r.army.length > 1 ? '' : 'disabled'}>Verkaufen <small>+${E.sellValue(a)} ${AG.icon('i-star')}</small></button>`
+        : '<span class="muted">Tippe einen Helden an, um ihn zu verkaufen.</span>'}</div>
+      <div class="rc-btns">
+        <button class="btn ghost rc-roll" data-a="roll" ${r.coins >= 1 ? '' : 'disabled'}>Neu <small>${AG.icon('i-star')}1</small></button>
+        <button class="btn primary big" data-a="done">Aufstellen ›</button>
+      </div>`;
     };
     const s = AG.UI.sheet(draw(), { center: true, cls: 'narrow station recruit' });
     let closed = false;

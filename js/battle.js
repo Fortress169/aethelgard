@@ -2,8 +2,10 @@
 (function () {
   const { ROWS, COLS, HERO_ROW } = AG.Sim;
   const IMG_W = 1125, IMG_H = 2000;
-  const ROW_Y0 = 0.285, ROW_Y1 = 0.775, ROW_W0 = 0.78, ROW_W1 = 0.78;
-  const BENCH_K = 0.66;   // Bank-Helden sind kleiner
+  /* Steinbrett im Bild (Bildpixel): Reihenkanten, Mitte, Breite je Höhe, Bank-Mulden */
+  const EDGE_Y = [569, 665, 773, 884, 1007, 1140, 1288, 1446];
+  const CX = 562.5, boardW = y => 685 + (y - 620) * 0.27;
+  const BENCH_N = 5, BENCH_Y = 1548, BENCH_DX = 161, BENCH_TW = 118;
   const DT = 1 / 60;
 
   /* ---------- Bilder ---------- */
@@ -34,21 +36,6 @@
     }
     return c;
   }
-  /* Bühnen-Look: Figuren bekommen einen weichen Lichtsaum (Helden warm, Feinde kühl) */
-  const LOOK_OLD = /[?&]look=old/.test(location.search);
-  const haloCache = new Map();
-  function halo(im, col) {
-    const key = im.src + col; let c = haloCache.get(key);
-    if (!c && im.complete && im.naturalWidth) {
-      const pad = 28, W = im.naturalWidth, H = im.naturalHeight;
-      c = document.createElement('canvas'); c.width = W + pad * 2; c.height = H + pad * 2;
-      const x = c.getContext('2d');
-      x.shadowColor = `rgba(${col},1)`; x.shadowBlur = 9; x.shadowOffsetX = 10000;
-      x.drawImage(im, pad - 10000, pad); x.drawImage(im, pad - 10000, pad);
-      c.pad = pad; haloCache.set(key, c);
-    }
-    return c;
-  }
   const FALLBACK = { run: 'idle', skill: 'attack', hit: 'idle', ko: 'hit', attack: 'idle' };
   /* Helden ohne eigene Bilder leihen sich vorerst die eines anderen (wird eingefärbt) */
   const sk = kind => AG.SPRITES.units[kind] ? kind : (AG.HEROES[kind] && AG.HEROES[kind].ph) || kind;
@@ -76,6 +63,13 @@
       this.run = AG.Save.state.run; this.node = node; this.fight = node.fight;
       this.build();
       this.setupFight();
+      this.maybeShop();
+    },
+
+    /* Zwischen den Runden: Laden als Popup, danach aufstellen */
+    maybeShop() {
+      const r = AG.Expedition.run();
+      if (r && r.recruit && this.phase === 'prep') setTimeout(() => AG.Screens.expedition.recruit(() => { if (this.phase === 'prep') this.setupFight(true); }), 350);
     },
 
     /* Nach dem Neuladen genau dort weitermachen, wo man war */
@@ -86,7 +80,7 @@
       if (run.node === undefined || run.node === null) return false;
       this.run = run; this.node = AG.Expedition.node(run.node); this.fight = this.node.fight;
       this.build();
-      if (run.phase === 'prep' || !run.snap) this.setupFight(true);
+      if (run.phase === 'prep' || !run.snap) { this.setupFight(true); this.maybeShop(); }
       else this.restoreFight();
       return true;
     },
@@ -131,28 +125,32 @@
       root.className = 'battle';
       root.innerHTML = `
         <canvas class="bt-canvas"></canvas>
-        <div class="bt-vignette"></div>
-        <div class="bt-top">
-          <div class="bt-stage">
-            <span class="kicker" data-b="region"></span>
-            <b data-b="name"></b>
-            <div class="bt-row"><div class="bt-dots" data-b="dots"></div>
-            <div class="bt-boss" data-b="boss" hidden><span data-b="bossname"></span><div class="bt-bossbar"><i data-b="bosshp"></i><em data-b="bosssh"></em></div></div></div>
+        <div class="bx-top">
+          <button class="bx-ib" data-b="retreat" aria-label="Zur Karte">${AG.icon('i-map')}</button>
+          <div class="bx-title">
+            <small data-b="region"></small><b data-b="name"></b>
+            <div class="bx-hearts" data-b="dots"></div>
+            <div class="bt-boss" data-b="boss" hidden><span data-b="bossname"></span><div class="bt-bossbar"><i data-b="bosshp"></i><em data-b="bosssh"></em></div></div>
           </div>
-          <div class="bt-btns">
-            <button class="icon-btn bt-speed" data-b="speed" aria-label="Tempo">1×</button>
-            <button class="icon-btn" data-b="pause" aria-label="Pause">${AG.icon('i-pause')}</button>
-          </div>
+          <div class="bx-coins">${AG.icon('i-star')}<b data-b="coins"></b></div>
         </div>
         <div class="bt-banner" data-b="banner"></div>
-        <div class="bt-bottom" data-b="bottom"></div>
+        <div class="bx-bottom">
+          <div class="bx-traits" data-b="bottom"></div>
+          <div class="bx-act">
+            <button class="bx-go" data-b="go">${AG.icon('i-swords')}<span>Kampf!</span><small data-b="count"></small></button>
+            <button class="bx-ib bt-speed" data-b="speed" aria-label="Tempo">1×</button>
+            <button class="bx-ib" data-b="pause" aria-label="Pause">${AG.icon('i-pause')}</button>
+          </div>
+        </div>
+        <div class="bx-sell" data-b="sell"><span>Verkaufen</span><b data-b="sellv"></b></div>
         <div class="bt-result" data-b="result" hidden></div>`;
       document.getElementById('stage').appendChild(root);
       this.el = root;
       this.q = k => root.querySelector(`[data-b=${k}]`);
       this.cv = root.querySelector('.bt-canvas');
       this.ctx = this.cv.getContext('2d');
-      this.bg = img('assets/backgrounds/arena_fluesterwald.webp');
+      this.bg = img('assets/backgrounds/arena_brett.webp');
       AG.FX.motes(root, { count: 22, colors: ['200,255,170', '255,220,140', '170,230,255'] });
       this.fit = () => {
         const r = root.getBoundingClientRect();
@@ -162,17 +160,6 @@
         this.k = Math.max(this.W / IMG_W, this.H / IMG_H);
         this.ox = (this.W - IMG_W * this.k) / 2; this.oy = (this.H - IMG_H * this.k) / 2;
         this.bgc = null;
-        // unten: Knöpfe + Merkmale, darüber die Bank, darüber das Feld
-        const bot = this.q('bottom'), tw = ROW_W1 / COLS * IMG_W * this.k;
-        let y1 = this.oy + ROW_Y1 * IMG_H * this.k;
-        if (bot && bot.offsetHeight > 40) {
-          const act = bot.querySelector('.bt-actions');
-          const bh = act ? bot.offsetHeight : bot.offsetHeight + (this.actH || 64);
-          if (act) this.actH = bot.offsetHeight - bot.querySelector('.bt-traits').offsetHeight;
-          this.benchY = r.height - bh - 16;
-          y1 = Math.min(y1, this.benchY - tw * BENCH_K * 1.04 - tw * 0.28);
-        } else this.benchY = r.height - 140;
-        this.boardY1 = y1;
       };
       this.fit();
       this.ro = new ResizeObserver(this.fit); this.ro.observe(root);
@@ -189,6 +176,8 @@
       const showSp = () => { sp.textContent = this.speed + '×'; sp.classList.toggle('on', this.speed === 2); };
       showSp();
       sp.onclick = () => { this.speed = this.speed === 1 ? 2 : 1; S.settings.speed = this.speed; AG.Save.write(); showSp(); };
+      this.q('go').onclick = () => this.start();
+      this.q('retreat').onclick = () => { if (this.phase === 'prep') this.back(); };
       this.bindDrag();
       this.last = 0; this.acc = 0; this.clock = 0; this.shake = 0;
       const loop = t => {
@@ -209,19 +198,18 @@
     },
 
     /* ---------- Geometrie (Bildkoordinaten → Bildschirm) ---------- */
-    rowInfo(r) {
-      const f = r / (ROWS - 1);
-      return { y: ROW_Y0 + (ROW_Y1 - ROW_Y0) * f, w: ROW_W0 + (ROW_W1 - ROW_W0) * f, s: 1 };
+    /* Reihe (auch halbe Werte) → Bild-y; außerhalb wird weitergerechnet */
+    rowY(r) {
+      const e = r + 0.5, i = clamp(Math.floor(e), 0, EDGE_Y.length - 2), f = e - i;
+      return EDGE_Y[i] + (EDGE_Y[i + 1] - EDGE_Y[i]) * f;
     },
     tile(r, c) {
-      const ri = this.rowInfo(r), tw = ri.w / COLS;
-      const y0 = this.oy + ROW_Y0 * IMG_H * this.k, y1 = this.boardY1 || this.oy + ROW_Y1 * IMG_H * this.k;
-      return { x: this.ox + (0.5 + (c - 1.5) * tw) * IMG_W * this.k, y: y0 + (y1 - y0) * (r / (ROWS - 1)),
-        tw: tw * IMG_W * this.k, s: ri.s };
+      const y = this.rowY(r), w = boardW(y) / COLS, k = this.k;
+      return { x: this.ox + (CX + (c - (COLS - 1) / 2) * w) * k, y: this.oy + y * k, tw: w * k, s: 1 };
     },
-    benchSlot(i, n) {
-      const tw = ROW_W1 / COLS * IMG_W * this.k * BENCH_K, gap = tw * 1.12;
-      return { x: this.W / 2 + (i - (n - 1) / 2) * gap, y: this.benchY, tw, s: 0.78 };
+    benchSlot(i) {
+      const k = this.k;
+      return { x: this.ox + (CX + (i - (BENCH_N - 1) / 2) * BENCH_DX) * k, y: this.oy + BENCH_Y * k, tw: BENCH_TW * k, s: 0.8 };
     },
 
     /* ---------- Kampf vorbereiten ---------- */
@@ -252,7 +240,7 @@
       // neue Helden: Nahkämpfer nach vorne, Fernkämpfer nach hinten
       this.heroes.filter(h => h.bench).sort((a, b) => a.range - b.range).forEach(h => {
         if (onBoard >= max) return;
-        const rows = h.range > 1 ? [5, 4, 3] : [3, 4, 5], cols = [1, 2, 0, 3];
+        const rows = h.range > 1 ? [6, 5, 4] : [4, 5, 6], cols = [2, 1, 3, 0, 4];
         for (const r of rows) for (const c of cols)
           if (h.bench && !used.has(r * COLS + c)) { h.r = r; h.c = c; h.px = c; h.py = r; h.bench = false; used.add(r * COLS + c); onBoard++; }
       });
@@ -279,34 +267,25 @@
     },
 
     renderPrep() {
-      const n = this.boardHeroes().length, max = this.teamSize();
-      const traits = AG.Sim.traitCounts(this.boardHeroes().map(h => h.kind)).slice(0, 6);
-      this.q('bottom').innerHTML = `
-        <div class="bt-traits">${traits.map(t => {
-          const T = AG.TRAITS[t.id];
-          return `<button class="bt-trait ${t.on ? 'on' : ''}" style="--c:${T.color}" data-t="${t.id}">
-            <b>${t.n}/${t.need}</b>${T.name}</button>`; }).join('')}</div>
-        ${this.phase === 'prep' ? `
-        <div class="bt-actions">
-          <button class="btn ghost bt-retreat" data-b="retreat">${AG.icon('i-map')}</button>
-          <button class="btn ghost bt-shop" data-b="shop">${AG.icon('i-heroes')}<span class="bt-shop-tx"> Anheuern</span> <small>${AG.icon('i-star')}${AG.Expedition.run().coins}</small></button>
-          <button class="btn primary big bt-go" data-b="go">${AG.icon('i-swords')} Kämpfen <small>${n}/${max}</small></button>
-        </div>` : ''}`;
-      this.q('bottom').querySelectorAll('.bt-trait').forEach(b => b.onclick = () => {
+      const n = this.boardHeroes().length, max = this.teamSize(), prep = this.phase === 'prep';
+      this.el.classList.toggle('is-prep', prep);
+      const traits = AG.Sim.traitCounts(this.boardHeroes().map(h => h.kind));
+      this.q('bottom').innerHTML = traits.map(t => {
+        const T = AG.TRAITS[t.id];
+        return `<button class="bx-trait ${t.on ? 'on' : ''}" style="--c:${T.color}" data-t="${t.id}">
+          <i>${t.on ? t.n : t.n + '/' + t.need}</i><span>${T.name}</span></button>`; }).join('');
+      this.q('bottom').querySelectorAll('.bx-trait').forEach(b => b.onclick = () => {
         const T = AG.TRAITS[b.dataset.t];
         AG.UI.toast(`<b>${T.name}</b> (ab ${AG.Sim.TRAIT_NEED[b.dataset.t]}): ${AG.Sim.TRAIT_EFFECT[b.dataset.t]}`);
       });
+      this.q('count').textContent = `Feld ${n}/${max}`;
+      this.q('coins').textContent = AG.Expedition.run().coins;
       this.fit();
-      if (this.phase !== 'prep') return;
-      this.q('go').onclick = () => this.start();
-      this.q('retreat').onclick = () => this.back();
-      this.q('shop').onclick = () => AG.Screens.expedition.recruit(() => { if (this.phase === 'prep') this.setupFight(true); });
     },
 
     start() {
       if (!this.boardHeroes().length) return AG.UI.toast('Stelle mindestens einen Helden auf.');
       this.phase = 'fight';
-      this.heroes.filter(h => h.bench).forEach(h => { h.hidden = true; });
       this.sim = new AG.Sim.Sim([...this.boardHeroes(), ...this.foes]);
       this.run.phase = 'fight'; this.persist(); this.saveT = 0;
       this.renderPrep();
@@ -333,22 +312,31 @@
         if (!hit) return;
         cv.setPointerCapture(e.pointerId);
         this.drag = { u: hit, x: p.x, y: p.y, dx: hit._foot.x - p.x, dy: hit._foot.y - p.y, moved: false, sx: p.x, sy: p.y };
+        const a = this.armyOf(hit);
+        this.q('sellv').innerHTML = a ? `+${AG.Expedition.sellValue(a)} ${AG.icon('i-star')}` : '';
       });
       cv.addEventListener('pointermove', e => {
         if (!this.drag) return;
         const p = pos(e);
         this.drag.x = p.x; this.drag.y = p.y;
-        if (Math.hypot(p.x - this.drag.sx, p.y - this.drag.sy) > 6) this.drag.moved = true;
-        this.drag.drop = this.dropAt(p.x + this.drag.dx, p.y + this.drag.dy);
+        if (!this.drag.moved && Math.hypot(p.x - this.drag.sx, p.y - this.drag.sy) > 6) {
+          this.drag.moved = true; this.el.classList.add('dragging');
+        }
+        const sz = this.q('sell').getBoundingClientRect();
+        this.drag.sell = e.clientY >= sz.top && e.clientY <= sz.bottom && e.clientX >= sz.left && e.clientX <= sz.right;
+        this.q('sell').classList.toggle('hot', this.drag.sell);
+        this.drag.drop = this.drag.sell ? null : this.dropAt(p.x + this.drag.dx, p.y + this.drag.dy);
       });
       const end = e => {
         const d = this.drag; this.drag = null;
+        this.el.classList.remove('dragging'); this.q('sell').classList.remove('hot');
         if (!d) return;
         if (!d.moved) return this.info(d.u);
+        if (d.sell) return this.sell(d.u);
         if (d.drop) this.place(d.u, d.drop);
       };
       cv.addEventListener('pointerup', end);
-      cv.addEventListener('pointercancel', () => { this.drag = null; });
+      cv.addEventListener('pointercancel', () => { this.drag = null; this.el.classList.remove('dragging'); });
     },
 
     dropAt(x, y) {
@@ -357,23 +345,20 @@
         const t = this.tile(r, c), d = Math.hypot(t.x - x, (t.y - y) * 1.3);
         if (d < bd && d < t.tw * 0.85) { bd = d; best = { r, c }; }
       }
-      const bn = this.benchList(true);
-      bn.forEach((h, i) => {
-        const s = this.benchSlot(i, bn.length), d = Math.hypot(s.x - x, s.y - y);
-        if (d < bd && d < s.tw * 0.8) { bd = d; best = { bench: true }; }
-      });
+      for (let i = 0; i < BENCH_N; i++) {
+        const s = this.benchSlot(i), d = Math.hypot(s.x - x, s.y - y);
+        if (d < bd && d < s.tw * 0.9) { bd = d; best = { bench: true }; }
+      }
       return best;
     },
 
-    benchList(dragging) {
-      const b = this.heroes.filter(h => h.bench);
-      if (dragging && this.drag && !this.drag.u.bench) b.push(null);
-      return b;
-    },
+    benchList() { return this.heroes.filter(h => h.bench); },
 
     place(u, drop) {
       if (drop.bench) {
-        if (!u.bench && this.boardHeroes().length <= 1) return AG.UI.toast('Mindestens ein Held muss kämpfen.');
+        if (u.bench) return;
+        if (this.boardHeroes().length <= 1) return AG.UI.toast('Mindestens ein Held muss kämpfen.');
+        if (this.benchList().length >= BENCH_N) return AG.UI.toast('Die Bank ist voll.');
         u.bench = true;
       } else {
         const other = this.heroes.find(h => !h.bench && h !== u && h.r === drop.r && h.c === drop.c);
@@ -390,9 +375,39 @@
       this.renderPrep();
     },
 
+    armyOf(u) { return u && AG.Expedition.run().army.find(x => x.u === u.au); },
+
+    sell(u) {
+      const E = AG.Expedition;
+      if (E.run().army.length <= 1) return AG.UI.toast('Mindestens ein Held muss bleiben.');
+      const v = E.sell(u.au);
+      if (!v) return;
+      AG.UI.toast(`<b>${AG.HEROES[u.kind].name}</b> verkauft · +${v} Sternfunken`);
+      this.setupFight(true);
+    },
+
+    /* Antippen: Heldenkarte mit Werten, Fähigkeit und Verkaufen */
     info(u) {
-      const H = AG.HEROES[u.kind], sk2 = AG.SKILLS[AG.COMBAT[u.kind].skill];
-      AG.UI.toast(`<b>${H.name} ${'★'.repeat(u.stars)}</b> · ${sk2.name}: ${sk2.desc}`);
+      if (u.side !== 'hero') return;
+      const H = AG.HEROES[u.kind], C = AG.COMBAT[u.kind], S = AG.SKILLS[C.skill], a = this.armyOf(u), E = AG.Expedition;
+      const st = AG.heroStats(u.kind, u.stars), R = { 2: 'c2', 3: 'c3', 4: 'c4', 5: 'c5' };
+      const sh = AG.UI.sheet(`
+        <div class="hc ${R[H.cost] || 'c2'}" style="--c:${H.color}">
+          <div class="hc-art">${AG.portrait(u.kind, 'hc-pic')}<span class="hc-stars">${'★'.repeat(u.stars)}</span><span class="hc-cost">${AG.icon('i-star')}${H.cost}</span></div>
+          <div class="hc-body">
+            <h3>${H.name}</h3><div class="hc-title">${H.title} · ${AG.ROLES[H.role] || ''}</div>
+            <div class="hc-traits">${H.traits.map(t => `<button style="--t:${AG.TRAITS[t].color}" data-t="${t}">${AG.TRAITS[t].name}</button>`).join('')}</div>
+            <div class="hc-stats"><span><b>${Math.round(st.hp)}</b>Leben</span><span><b>${Math.round(st.atk)}</b>Angriff</span><span><b>${Math.round(st.def)}</b>Rüstung</span><span><b>${C.range > 1 ? C.range : 'Nah'}</b>Reichweite</span></div>
+            <div class="hc-skill"><b>${S.name}</b><span>${S.desc}</span></div>
+          </div>
+        </div>
+        ${this.phase === 'prep' && a ? `<div class="hc-btns"><button class="btn ghost" data-a="sell">Verkaufen <small>+${E.sellValue(a)} ${AG.icon('i-star')}</small></button>
+          <button class="btn primary" data-a="ok">Schließen</button></div>` : `<div class="hc-btns"><button class="btn primary" data-a="ok">Schließen</button></div>`}`,
+        { center: true, cls: 'narrow hero-card' });
+      sh.el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => AG.UI.toast(`<b>${AG.TRAITS[b.dataset.t].name}</b> (ab ${AG.Sim.TRAIT_NEED[b.dataset.t]}): ${AG.Sim.TRAIT_EFFECT[b.dataset.t]}`));
+      sh.el.querySelector('[data-a=ok]').onclick = sh.close;
+      const sb = sh.el.querySelector('[data-a=sell]');
+      if (sb) sb.onclick = () => { sh.close(); this.sell(u); };
     },
 
     /* ---------- Ablauf ---------- */
@@ -534,8 +549,7 @@
         return { x: this.drag.x + this.drag.dx, y: this.drag.y + this.drag.dy, tw: this.tile(ROWS - 2, 1).tw, s: 1.04, lift: 1 };
       }
       if (u.bench) {
-        const bn = this.benchList(), i = bn.indexOf(u);
-        return this.benchSlot(i, bn.length);
+        return this.benchSlot(Math.max(0, this.benchList().indexOf(u)));
       }
       return this.tile(u.py, u.px);
     },
@@ -543,31 +557,7 @@
     bakeBg() {
       const cv = document.createElement('canvas'); cv.width = this.cv.width; cv.height = this.cv.height;
       const g = cv.getContext('2d'); g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      const W = this.W, H = this.H;
-      if (LOOK_OLD) { g.drawImage(this.bg, this.ox, this.oy, IMG_W * this.k, IMG_H * this.k); this.bgc = cv; return; }
-      // weichzeichnen: klein rendern, wieder hochskalieren
-      const sm = document.createElement('canvas'); sm.width = Math.ceil(W / 3); sm.height = Math.ceil(H / 3);
-      const sg = sm.getContext('2d'); sg.imageSmoothingQuality = 'high';
-      sg.drawImage(this.bg, this.ox / 3, this.oy / 3, IMG_W * this.k / 3, IMG_H * this.k / 3);
-      g.imageSmoothingQuality = 'high';
-      g.drawImage(sm, 0, 0, W, H);
-      g.globalAlpha = 0.6; g.drawImage(this.bg, this.ox, this.oy, IMG_W * this.k, IMG_H * this.k); g.globalAlpha = 1;
-      // entsättigen
-      g.globalCompositeOperation = 'saturation'; g.fillStyle = 'rgba(128,128,128,.4)'; g.fillRect(0, 0, W, H);
-      // Zwielicht drüber
-      g.globalCompositeOperation = 'multiply'; g.fillStyle = '#8e86b8'; g.fillRect(0, 0, W, H);
-      g.globalCompositeOperation = 'source-over';
-      // Lichtkegel aufs Spielfeld, Ränder dunkel
-      const a = this.tile(0, 0), b = this.tile(ROWS - 1, COLS - 1);
-      const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, R = Math.max(W, (b.y - a.y)) * 0.75;
-      let gr = g.createRadialGradient(cx, cy, R * 0.3, cx, cy, R);
-      gr.addColorStop(0, 'rgba(8,6,20,0)'); gr.addColorStop(1, 'rgba(8,6,20,.55)');
-      g.fillStyle = gr; g.fillRect(0, 0, W, H);
-      g.globalCompositeOperation = 'lighter';
-      gr = g.createRadialGradient(cx, cy, 0, cx, cy, R * 0.6);
-      gr.addColorStop(0, 'rgba(255,200,140,.16)'); gr.addColorStop(1, 'rgba(255,200,140,0)');
-      g.fillStyle = gr; g.fillRect(0, 0, W, H);
-      g.globalCompositeOperation = 'source-over';
+      g.drawImage(this.bg, this.ox, this.oy, IMG_W * this.k, IMG_H * this.k);
       this.bgc = cv;
     },
     glowSprite(col) {
@@ -583,10 +573,8 @@
 
     drawAmbient(c, t) {
       const k = this.k, P = (x, y) => [this.ox + x * IMG_W * k, this.oy + y * IMG_H * k];
-      const L = [[0.205, 0.108, 70, '255,190,90'], [0.787, 0.105, 70, '255,190,90'], [0.237, 0.228, 60, '255,150,60'],
-        [0.745, 0.228, 60, '255,150,60'], [0.18, 0.27, 34, '255,170,90'], [0.82, 0.258, 34, '255,170,90'],
-        [0.215, 0.405, 40, '255,190,110'], [0.18, 0.64, 34, '120,240,230'], [0.875, 0.635, 44, '255,190,110'],
-        [0.24, 0.775, 50, '255,190,110'], [0.82, 0.41, 30, '120,240,230'], [0.84, 0.78, 26, '120,240,230']];
+      const L = [[0.142, 0.124, 70, '255,190,90'], [0.868, 0.125, 70, '255,190,90'], [0.615, 0.1, 40, '255,190,90'],
+        [0.15, 0.215, 30, '190,150,255'], [0.88, 0.205, 30, '190,150,255'], [0.79, 0.93, 26, '190,150,255']];
       c.save(); c.globalCompositeOperation = 'lighter';
       L.forEach(([x, y, r, col], i) => {
         const [X, Y] = P(x, y), R = r * k * 2.2 * (1 + 0.05 * Math.sin(t * 2.2 + i * 1.7) + 0.03 * Math.sin(t * 3.7 + i));
@@ -614,40 +602,38 @@
     drawTiles(c, t) {
       const prep = this.phase === 'prep';
       const fade = prep ? 1 : Math.max(0, 1 - (this.sim ? this.sim.time : 0) * 1.5);
-      if (fade <= 0) return;
-      c.save();
-      for (let r = 0; r < ROWS; r++) for (let col = 0; col < COLS; col++) {
-        const mine = r >= HERO_ROW;
-        this.tileQuad(c, r, col);
-        const dropHere = this.drag && this.drag.drop && !this.drag.drop.bench && this.drag.drop.r === r && this.drag.drop.c === col;
-        if (mine) {
-          c.fillStyle = dropHere ? 'rgba(255,226,160,.30)' : `rgba(20,16,32,${0.3 * fade})`;
-          c.fill();
-          c.lineWidth = dropHere ? 2 : 1.2;
-          c.strokeStyle = dropHere ? 'rgba(255,226,160,.95)' : `rgba(226,181,92,${(this.drag ? 0.8 : 0.55) * fade})`;
-          c.stroke();
-        } else {
-          c.fillStyle = `rgba(30,8,16,${0.18 * fade})`; c.fill();
-          c.lineWidth = 1.2; c.strokeStyle = `rgba(226,103,90,${0.38 * fade})`; c.stroke();
+      if (fade > 0) {
+        c.save();
+        for (let r = 0; r < ROWS; r++) for (let col = 0; col < COLS; col++) {
+          if (r >= HERO_ROW - 1 && r < HERO_ROW) continue;   // Niemandsland bleibt frei
+          const mine = r >= HERO_ROW;
+          this.tileQuad(c, r, col);
+          const dropHere = this.drag && this.drag.drop && !this.drag.drop.bench && this.drag.drop.r === r && this.drag.drop.c === col;
+          if (mine) {
+            c.fillStyle = dropHere ? 'rgba(255,214,120,.45)' : `rgba(255,236,190,${(this.drag ? 0.22 : 0.1) * fade})`;
+            c.fill();
+            c.lineWidth = dropHere ? 2.5 : 1.5;
+            c.strokeStyle = dropHere ? 'rgba(190,130,30,1)' : `rgba(190,140,50,${(this.drag ? 0.75 : 0.45) * fade})`;
+            c.stroke();
+          } else {
+            c.fillStyle = `rgba(160,40,40,${0.07 * fade})`; c.fill();
+            c.lineWidth = 1.2; c.strokeStyle = `rgba(170,60,50,${0.35 * fade})`; c.stroke();
+          }
         }
+        c.restore();
       }
-      // Bank
-      if (prep) {
-        const bn = this.benchList(true);
-        bn.forEach((h, i) => {
-          const s = this.benchSlot(i, bn.length);
-          const hot = this.drag && this.drag.drop && this.drag.drop.bench;
-          c.beginPath(); c.ellipse(s.x, s.y, s.tw * 0.44, s.tw * 0.17, 0, 0, 6.283);
-          c.fillStyle = hot ? 'rgba(255,226,160,.25)' : 'rgba(20,16,32,.45)'; c.fill();
-          c.lineWidth = 1.2; c.strokeStyle = hot ? 'rgba(255,226,160,.9)' : 'rgba(226,181,92,.45)'; c.stroke();
-        });
-        if (bn.length) {
-          const s = this.benchSlot(0, bn.length);
-          c.font = `700 ${10}px Cinzel, serif`; c.textAlign = 'right';
-          c.fillStyle = 'rgba(244,232,208,.75)'; c.fillText('BANK', s.x - s.tw * 0.62, s.y + 3);
+      // Bank-Mulden leuchten beim Ziehen auf
+      if (prep && this.drag) {
+        const hot = this.drag.drop && this.drag.drop.bench;
+        c.save();
+        for (let i = 0; i < BENCH_N; i++) {
+          const s = this.benchSlot(i);
+          c.beginPath(); c.ellipse(s.x, s.y - s.tw * 0.08, s.tw * 0.5, s.tw * 0.42, 0, 0, 6.283);
+          c.fillStyle = hot ? 'rgba(255,214,120,.28)' : 'rgba(255,236,190,.12)'; c.fill();
+          c.lineWidth = 2; c.strokeStyle = hot ? 'rgba(190,130,30,.95)' : 'rgba(190,140,50,.6)'; c.stroke();
         }
+        c.restore();
       }
-      c.restore();
     },
 
     unitH(u, p) { return p.tw * 1.04 * u.size; },
@@ -724,14 +710,6 @@
           c.globalCompositeOperation = 'source-over'; c.globalAlpha = alpha;
         }
       }
-      if (!LOOK_OLD && u.alive) {
-        const hl = halo(P.im, u.side === 'hero' ? '255,222,160' : '190,120,255');
-        if (hl) {
-          const q = hl.pad * sc;
-          c.globalAlpha = alpha * (u.side === 'hero' ? 0.7 : 0.6);
-          c.drawImage(hl, -ax - q, -ay - q, w + q * 2, h + q * 2); c.globalAlpha = alpha;
-        }
-      }
       c.drawImage(P.im, -ax, -ay, w, h);
       if (sk(u.kind) !== u.kind) {
         const ti = tint(P.im, AG.HEROES[u.kind].color);
@@ -769,7 +747,7 @@
     drawBars(c, it) {
       const u = it.u;
       if (!u.alive || u.hidden) return;
-      if (this.phase === 'prep' && u.side === 'hero' && u.bench) return;
+      if (u.side === 'hero' && u.bench) return;
       if (u === this.bossU) return; // Boss-Leben steht oben in der Kopfzeile
       const w = clamp(it.tw * 0.62 * Math.max(1, u.size * 0.75), 38, 84), h = 6;
       const x = it.x - w / 2, y = (it.top || it.y - 60) - 6;

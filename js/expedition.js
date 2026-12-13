@@ -50,13 +50,13 @@
     const foes = [], used = new Set();
     const put = (k, rows) => {
       for (const row of rows) {
-        const cols = shuffle([0, 1, 2, 3]);
-        for (const c of cols) if (!used.has(row * 4 + c)) { used.add(row * 4 + c); foes.push([k, row, c]); return; }
+        const cols = shuffle([0, 1, 2, 3, 4]);
+        for (const c of cols) if (!used.has(row * 5 + c)) { used.add(row * 5 + c); foes.push([k, row, c]); return; }
       }
     };
     if (kind === 'boss') {
       const b = P.boss || pick(P.foes);
-      foes.push([b, 1, 1]); used.add(5); used.add(6); used.add(1); used.add(2);
+      foes.push([b, 1, 2]); [1, 2, 3, 6, 7, 8].forEach(i => used.add(i));   // Boss braucht Platz
       n = 4;
     }
     for (let i = foes.length; i < n; i++) {
@@ -115,7 +115,7 @@
     collection() { const S = AG.Save.state; return Object.keys(AG.HEROES).filter(k => S.heroes[k] && S.heroes[k].unlocked); },
     truppSize() { return 4 + AG.Save.state.buildings.gildenhalle; },
     teamSize() { return 3 + Math.ceil(AG.Save.state.buildings.gildenhalle / 2); },
-    armyMax() { return this.teamSize() + 4; },
+    armyMax() { return this.teamSize() + 5; },   // 5 Bank-Mulden
     trupp() {
       const S = AG.Save.state, col = this.collection(), max = this.truppSize();
       let t = (S.trupp || []).filter(k => col.includes(k));
@@ -161,7 +161,7 @@
     node(id) { const r = this.run(); for (const fl of r.floors) for (const n of fl) if (n.id === id) return n; return null; },
 
     /* ---------- Anheuern (wie im Autobattler-Laden) ---------- */
-    rollShop(r) { r.shop = Array.from({ length: 3 }, () => pick(r.trupp)); },
+    rollShop(r) { r.shop = Array.from({ length: 4 }, () => pick(r.trupp)); },
     price(id) { const r = this.run(); return r && r.free ? 0 : AG.HEROES[id].cost; },
     copies(id, st = 1) { return this.run().army.filter(a => a.id === id && a.st === st).length; },
     /* Würde ein Kauf drei Gleiche ergeben? Dann geht er auch mit voller Bank */

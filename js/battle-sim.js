@@ -1,7 +1,7 @@
 /* Kampfsimulation: 8 Reihen × 4 Spalten (0–3 Gegner, 4–7 Helden), Echtzeit mit festen Schritten */
 window.AG = window.AG || {};
 (function () {
-  const ROWS = 6, COLS = 4, HERO_ROW = 3;
+  const ROWS = 7, COLS = 5, HERO_ROW = 4;   // Reihe 3 bleibt beim Aufstellen frei (Niemandsland)
   const cheb = (a, b) => Math.max(Math.abs(a.r - b.r), Math.abs(a.c - b.c));
   const rnd = (a, b) => a + Math.random() * (b - a);
   let UID = 1;
@@ -63,7 +63,7 @@ window.AG = window.AG || {};
       if (has('lunari') && h.maxMana) h.mana = Math.min(h.maxMana - 1, h.mana + 40);
       if (has('schuetze')) h.atk *= 1.2;
       if (on.klinge && h.traits.includes('klinge')) h.crit += 0.2;
-      if (on.waechter && h.r >= 4) h.def += 20;
+      if (on.waechter && h.r >= ROWS - 2) h.def += 20;
     });
   }
 
