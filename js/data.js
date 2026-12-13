@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.8.0';
+AG.VERSION = '0.8.1';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -53,7 +53,7 @@ AG.HEROES = {
 };
 
 AG.ENEMIES = {
-  funkenkobold:  { name: 'Funkenkobold' },
+  funkenkobold:  { name: 'Schattengoblin' },
   bernsteinwaechter: { name: 'Bernsteinwächter', boss: true },
   eiskobold:     { name: 'Eiskobold' },
   frostwolf:     { name: 'Frostwolf' },
