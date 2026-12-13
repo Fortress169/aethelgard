@@ -104,16 +104,17 @@ AG.Screens.loot = {
     const draw = () => {
       const owner = this.owner(uid);
       box.innerHTML = `${this.card(b)}
-        ${gear ? `<div class="mx-alts-h">Ausrüsten <span>Held antippen</span></div>
+        ${gear && !owner ? `<div class="mx-alts-h">Ausrüsten <span>Held antippen</span></div>
           <div class="mx-heroes">${heroes.map(k => `<button class="mx-hface ${k === owner ? 'on' : ''}" data-h="${k}" style="--c:${AG.HEROES[k].color}" aria-label="${AG.HEROES[k].name}">${AG.face(k)}</button>`).join('')}</div>` : ''}
         <div class="mx-row">${owner ? '<button class="mx-btn wood" data-a="off">Ablegen</button>' : '<span></span>'}<button class="mx-btn gold" data-a="x">Schließen</button></div>`;
       box.querySelector('[data-a=x]').onclick = s.close;
       const off = box.querySelector('[data-a=off]');
       if (off) off.onclick = () => { const g = S.heroes[owner].gear; for (const k in g) if (g[k] === uid) delete g[k]; AG.Save.write(); AG.UI.refreshTop(); this.fill(); draw(); };
       box.querySelectorAll('[data-h]').forEach(el => el.onclick = () => {
-        const h = el.dataset.h; if (h === owner) return;
+        const h = el.dataset.h; if (owner) return;
+        const prev = S.heroes[h].gear[I.type], prevI = prev && AG.ITEMS[(S.bag.find(x => x.uid === prev) || {}).id];
         this.equip(h, uid); AG.Save.write(); AG.UI.refreshTop(); this.fill(); draw();
-        AG.UI.toast(`${AG.HEROES[h].name} trägt jetzt ${I.name}`, 'good');
+        AG.UI.toast(`${AG.HEROES[h].name} trägt jetzt ${I.name}${prevI && prevI.name !== I.name ? ` statt ${prevI.name}` : ''}`, 'good');
       });
     };
     draw();

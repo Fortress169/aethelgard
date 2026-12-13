@@ -130,14 +130,15 @@ AG.Screens.hero = {
       const cur = S.heroes[id].gear[slot] || null, curB = S.bag.find(x => x.uid === cur);
       // feste Reihenfolge: Angelegtes zuerst, dann nach Seltenheit – beim Antippen springt nichts
       const RK = { legendary: 0, epic: 1, rare: 2, common: 3 };
-      const items = S.bag.filter(b => AG.ITEMS[b.id].type === slot)
+      // nur Freies und das eigene Stück – was andere Helden tragen, bleibt bei ihnen
+      const items = S.bag.filter(b => AG.ITEMS[b.id].type === slot && (!L.owner(b.uid) || b.uid === cur))
         .sort((x, y) => (y.uid === cur) - (x.uid === cur) || RK[AG.ITEMS[x.id].rarity] - RK[AG.ITEMS[y.id].rarity] || x.uid - y.uid);
       const selB = S.bag.find(x => x.uid === sel);
       const tiles = items.map(b => {
-        const I = AG.ITEMS[b.id], o = L.owner(b.uid), mine = b.uid === cur;
+        const I = AG.ITEMS[b.id], mine = b.uid === cur;
         const d = mine ? null : L.delta(I, curB && AG.ITEMS[curB.id]);
         return `<button class="mx-slot ${b.uid === sel ? 'sel' : ''}" data-u="${b.uid}" style="--r:${AG.RARITY[I.rarity].color}">${AG.icon(I.icon, 'item')}
-          ${mine ? '<span class="mx-tag">Angelegt</span>' : o ? `<span class="mx-who">${AG.face(o)}</span>` : ''}
+          ${mine ? '<span class="mx-tag">Angelegt</span>' : ''}
           ${d ? `<span class="mx-delta ${d.up ? 'up' : 'dn'}">${d.txt}</span>` : !mine && curB ? '<span class="mx-delta eq">gleich</span>' : ''}</button>`;
       });
       // höchstens zwei Reihen, mehr gibt es seitenweise – nichts scrollt
@@ -160,8 +161,7 @@ AG.Screens.hero = {
       box.querySelector('[data-a=x]').onclick = s.close;
       const on = box.querySelector('[data-a=on]');
       if (on) on.onclick = () => {
-        const o = L.owner(sel); L.equip(id, sel);
-        done(`${H.name} trägt jetzt ${AG.ITEMS[selB.id].name}${o && o !== id ? ` (von ${AG.HEROES[o].name})` : ''}`);
+        L.equip(id, sel); done(`${H.name} trägt jetzt ${AG.ITEMS[selB.id].name}`);
       };
       const off = box.querySelector('[data-a=off]');
       if (off) off.onclick = () => { delete S.heroes[id].gear[slot]; done(); };
