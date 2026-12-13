@@ -13,6 +13,8 @@ Mobiles Hochformat-Spiel (Roguelike + Basisbau + Auto-Battler). Mit dem Nutzer a
 - Die Figuren sind im Spiel klein (etwa 1/4 der Breite, Feld 4×6). Einzelbilder mit großen Figuren täuschen, deshalb **immer in Originalgröße mit UI prüfen**.
 
 ## Arbeitsweise
+- **Sorgfalt wie ein Vollblut-Spieleentwickler (vom Nutzer ausdrücklich gefordert):** Jede Arbeit so gründlich fertig machen, dass ein Gamer oder Profi-Entwickler nichts daran auszusetzen hätte. Der Nutzer soll nie hinterherräumen müssen. Vor dem Abliefern jede Änderung selbst wie ein Spieler durchklicken: alle Zustände (leer, voll, gesperrt, viele Einträge, gleiche Einträge), alle Helden, Popups und Auswahl, Rückwege. Prüfen, dass nichts überlappt, springt, abgeschnitten ist oder sich unerwartet verschiebt (Messung per Skript, nicht nur Augenmaß).
+- **Safari beachten:** Das Spiel läuft auf dem iPhone in Safari, getestet wird hier aber mit Chromium. Deshalb keine Layout-Tricks, die nur in einem Browser sicher funktionieren (z. B. Zentrieren per transform in Animationen, Prozent-Höhen in Flex-Kindern). Lieber robuste Flex- oder Grid-Lösungen verwenden.
 - **Zielgerät: iPhone 16 des Nutzers** (393×852, als Home-Bildschirm-App). Darauf abstimmen und damit prüfen (Playwright-Preset „iPhone 16“, Viewport auf 393×852 setzen). Andere Geräte nicht extra erwähnen.
 - Designideen **erst besprechen**, nicht blind übernehmen.
 - Keine unnötigen Technik-Erklärungen.

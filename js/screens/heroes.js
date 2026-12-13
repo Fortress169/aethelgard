@@ -53,10 +53,10 @@ AG.Screens.hero = {
     return out;
   },
 
-  figure(id) {
+  figure(id, extra = '') {
     const h = AG.HEROES[id];
-    return AG.SPRITES.units[id] ? `<img class="mx-fig" src="assets/units/${id}_idle.webp" alt="">`
-      : `<span class="mx-rune" style="--c:${h.color}">${h.rune}</span>`;
+    return `<div class="mx-figbox">${AG.SPRITES.units[id] ? `<img class="mx-fig" src="assets/units/${id}_idle.webp" alt="">`
+      : `<span class="mx-rune" style="--c:${h.color}">${h.rune}</span>`}${extra}</div>`;
   },
 
   render(root, id) {
@@ -84,8 +84,7 @@ AG.Screens.hero = {
             <div class="mx-sub">${h.title} · ${AG.ROLES[h.role]} · <b>${st.unlocked ? `Stufe ${st.level}` : 'nicht in der Sammlung'}</b></div>
           </div>
           <div class="mx-stage">
-            <div class="mx-ped"></div>${this.figure(id)}
-            ${st.unlocked ? '' : `<span class="mx-lock">${AG.icon('i-lock')}</span>`}
+            <div class="mx-ped"></div>${this.figure(id, st.unlocked ? '' : `<span class="mx-lock">${AG.icon('i-lock')}</span>`)}
             <div class="mx-col l">${slot('weapon')}${slot('armor')}</div>
             <div class="mx-col r">${slot('trinket')}
               <div class="mx-seals">${h.traits.map(t => `<button class="mx-seal" data-t="${t}" style="--t:${AG.TRAITS[t].color}"><i></i>${AG.TRAITS[t].name}</button>`).join('')}</div>
@@ -123,35 +122,47 @@ AG.Screens.hero = {
   /* Popup: angelegter Gegenstand als Karte, darunter alles Passende aus der Tasche mit Vergleich */
   gearPop(id, slot) {
     const S = AG.Save.state, L = AG.Screens.loot, H = AG.HEROES[id];
-    let sel = S.heroes[id].gear[slot] || null;
+    let sel = S.heroes[id].gear[slot] || null, page = 0;
     const s = AG.UI.sheet('<div class="mx-pop-in"></div>', { center: true, cls: 'mx-pop' });
     const box = s.el.querySelector('.mx-pop-in');
     const done = msg => { AG.Save.write(); AG.UI.refreshTop(); s.close(); AG.UI.rerender(); if (msg) AG.UI.toast(msg, 'good'); };
     const draw = () => {
       const cur = S.heroes[id].gear[slot] || null, curB = S.bag.find(x => x.uid === cur);
-      const items = S.bag.filter(b => AG.ITEMS[b.id].type === slot);
+      // feste Reihenfolge: Angelegtes zuerst, dann nach Seltenheit – beim Antippen springt nichts
+      const RK = { legendary: 0, epic: 1, rare: 2, common: 3 };
+      const items = S.bag.filter(b => AG.ITEMS[b.id].type === slot)
+        .sort((x, y) => (y.uid === cur) - (x.uid === cur) || RK[AG.ITEMS[x.id].rarity] - RK[AG.ITEMS[y.id].rarity] || x.uid - y.uid);
       const selB = S.bag.find(x => x.uid === sel);
-      const alts = items.filter(b => b.uid !== sel);
-      const tiles = alts.map(b => {
-        const I = AG.ITEMS[b.id], d = L.delta(I, curB && AG.ITEMS[curB.id]), o = L.owner(b.uid);
-        return `<button class="mx-slot" data-u="${b.uid}" style="--r:${AG.RARITY[I.rarity].color}">${AG.icon(I.icon, 'item')}
-          ${o ? `<span class="mx-who">${AG.face(o)}</span>` : ''}${d ? `<span class="mx-delta ${d.up ? 'up' : 'dn'}">${d.txt}</span>` : ''}</button>`;
+      const tiles = items.map(b => {
+        const I = AG.ITEMS[b.id], o = L.owner(b.uid), mine = b.uid === cur;
+        const d = mine ? null : L.delta(I, curB && AG.ITEMS[curB.id]);
+        return `<button class="mx-slot ${b.uid === sel ? 'sel' : ''}" data-u="${b.uid}" style="--r:${AG.RARITY[I.rarity].color}">${AG.icon(I.icon, 'item')}
+          ${mine ? '<span class="mx-tag">Angelegt</span>' : o ? `<span class="mx-who">${AG.face(o)}</span>` : ''}
+          ${d ? `<span class="mx-delta ${d.up ? 'up' : 'dn'}">${d.txt}</span>` : !mine && curB ? '<span class="mx-delta eq">gleich</span>' : ''}</button>`;
       });
-      while (tiles.length < 4) tiles.push('<div class="mx-slot empty"></div>');
+      // höchstens zwei Reihen, mehr gibt es seitenweise – nichts scrollt
+      const per = 8, pages = Math.max(1, Math.ceil(tiles.length / per)); page = Math.min(page, pages - 1);
+      const shown = tiles.slice(page * per, page * per + per), n = shown.length <= 4 ? 4 : 8;
+      while (shown.length < n) shown.push('<div class="mx-slot empty"></div>');
       box.innerHTML = `
         <h3>${this.SLOTS[slot]} · ${H.name}</h3>
-        ${selB ? L.card(selB, sel === cur ? null : curB) : `<div class="mx-icard none"><p>Noch nichts angelegt.<br>Wähle unten etwas aus der Tasche.</p></div>`}
-        <div class="mx-alts-h">Aus der Tasche <span>${alts.length ? 'Tippen zum Vergleichen' : 'nichts Passendes'}</span></div>
-        <div class="mx-alts">${tiles.join('')}</div>
+        ${selB ? L.card(selB, sel === cur ? null : curB) : `<div class="mx-icard none"><p>Noch nichts angelegt.<br>${items.length ? 'Tippe unten etwas aus der Tasche an.' : 'Passende Beute findest du auf Expeditionen.'}</p></div>`}
+        <div class="mx-alts-h">Aus der Tasche <span>${items.length ? 'Tippen zum Vergleichen' : 'nichts Passendes'}</span></div>
+        <div class="mx-alts">${shown.join('')}</div>
+        ${pages > 1 ? `<div class="mx-pager"><button class="mx-nav" data-p="-1" ${page ? '' : 'disabled'}>‹</button><span>${page + 1} / ${pages}</span><button class="mx-nav" data-p="1" ${page < pages - 1 ? '' : 'disabled'}>›</button></div>` : ''}
         <div class="mx-row">
           ${selB && sel !== cur
             ? `<button class="mx-btn wood" data-a="x">Schließen</button><button class="mx-btn gold" data-a="on">Anlegen</button>`
             : `${cur ? '<button class="mx-btn wood" data-a="off">Ablegen</button>' : '<span></span>'}<button class="mx-btn gold" data-a="x">Schließen</button>`}
         </div>`;
       box.querySelectorAll('[data-u]').forEach(el => el.onclick = () => { sel = +el.dataset.u; draw(); });
+      box.querySelectorAll('[data-p]').forEach(el => el.onclick = () => { page += +el.dataset.p; draw(); });
       box.querySelector('[data-a=x]').onclick = s.close;
       const on = box.querySelector('[data-a=on]');
-      if (on) on.onclick = () => { L.equip(id, sel); done(`${H.name} trägt jetzt ${AG.ITEMS[selB.id].name}`); };
+      if (on) on.onclick = () => {
+        const o = L.owner(sel); L.equip(id, sel);
+        done(`${H.name} trägt jetzt ${AG.ITEMS[selB.id].name}${o && o !== id ? ` (von ${AG.HEROES[o].name})` : ''}`);
+      };
       const off = box.querySelector('[data-a=off]');
       if (off) off.onclick = () => { delete S.heroes[id].gear[slot]; done(); };
     };

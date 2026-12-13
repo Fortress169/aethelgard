@@ -27,15 +27,18 @@
   background: radial-gradient(60% 60% at 50% 40%, #c9c2b2, #8e8676 70%, #6d6556);
   box-shadow: 0 6px 0 #4f4839, 0 12px 14px rgba(40,20,5,.45), inset 0 2px 0 rgba(255,255,255,.4); }
 .mx-ped::after { content: ''; position: absolute; inset: 6px 14px; border-radius: 50%; border: 2.5px solid var(--c); box-shadow: 0 0 12px var(--c); }
-.mx-fig { position: absolute; left: 50%; bottom: 38px; height: calc(100% - 56px); max-height: 240px; max-width: 46%; object-fit: contain; object-position: bottom;
-  transform: translateX(-50%); filter: drop-shadow(0 4px 3px rgba(40,20,5,.35)); transform-origin: 50% 100%; animation: mxBreath 3.2s ease-in-out infinite; }
-@keyframes mxBreath { 50% { transform: translateX(-50%) scale(1.012, .99); } }
-.mx-rune { position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%); width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center;
+/* Figur in einem festen Kasten zwischen den Fächern: zentriert ohne Verschiebung, unten auf dem Sockel */
+.mx-figbox { position: absolute; left: 88px; right: 88px; bottom: 36px; height: min(calc(100% - 44px), 250px);
+  display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
+.mx-fig { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%;
+  filter: drop-shadow(0 4px 3px rgba(40,20,5,.35)); transform-origin: 50% 100%; animation: mxBreath 3.2s ease-in-out infinite; }
+@keyframes mxBreath { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, .99); } }
+.mx-rune { flex: none; margin-bottom: 14px; width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center;
   font: 700 54px var(--head); color: #fff8e6; background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--c) 55%, #fff), var(--c));
   border: 3px solid var(--wood2); box-shadow: 0 6px 14px rgba(40,20,5,.4); }
 .mx-hero.locked .mx-fig { filter: brightness(0) opacity(.55); animation: none; }
 .mx-hero.locked .mx-rune { filter: grayscale(1) brightness(.6); }
-.mx-lock { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 54px; height: 54px; }
+.mx-lock { position: absolute; left: 50%; bottom: 42px; margin-left: -27px; width: 54px; height: 54px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
 .mx-lock .ic { width: 100%; height: 100%; }
 .mx-col { position: absolute; top: 14px; display: flex; flex-direction: column; gap: 14px; }
 .mx-col.l { left: 10px; } .mx-col.r { right: 10px; align-items: center; }
@@ -155,7 +158,7 @@ button.mx-slot.empty { cursor: pointer; }
   .mx-slot.empty b { font-size: 22px; }
   .mx-col { gap: 12px; top: 8px; } .mx-col.l { left: 8px; } .mx-col.r { right: 8px; }
   .mx-seal { font-size: 9.5px; padding: 1px 6px 1px 2px; } .mx-seal i { width: 12px; height: 12px; }
-  .mx-ped { width: 120px; height: 36px; bottom: 12px; } .mx-fig { bottom: 28px; height: calc(100% - 40px); }
+  .mx-ped { width: 120px; height: 36px; bottom: 12px; } .mx-figbox { left: 66px; right: 66px; bottom: 26px; height: calc(100% - 34px); } .mx-rune { width: 84px; height: 84px; font-size: 40px; margin-bottom: 8px; }
   .mx-st { padding: 4px 2px 3px; } .mx-st .ic { width: 18px; height: 18px; } .mx-st b { font-size: 14px; } .mx-st span { font-size: 9.5px; }
   .mx-skill { padding: 5px 8px; } .mx-orb { width: 30px; height: 30px; font-size: 16px; }
   .mx-skill b { font-size: 12px; } .mx-skill p { font-size: 10.5px; }
@@ -167,4 +170,12 @@ button.mx-slot.empty { cursor: pointer; }
 .mx-worn .face { position: static; width: 18px; height: 18px; border-radius: 50%; }
 .mx-ic-top h4 { font-size: clamp(14px, 5vw, 19px); }
 .mx-ic-top > div:last-child { min-width: 0; }
-.mx-fig { max-width: 52%; }
+/* Auswahl im Ausrüstungs-Popup */
+.mx-alts { padding: 8px 4px 10px; margin: -8px -4px 0; }
+.mx-pager { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 4px; font: 700 13px var(--head); color: #7a5c3a; }
+.mx-pager .mx-nav { width: 32px; height: 32px; font-size: 19px; }
+.mx-alts .mx-slot.sel { box-shadow: 0 0 0 3px #fff6dc, 0 0 0 5.5px var(--wood2), 0 0 14px 4px color-mix(in srgb, var(--r) 60%, transparent); transform: translateY(-2px); }
+.mx-tag { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); font: 800 9.5px var(--body); color: #fff4dc; background: var(--wood2);
+  padding: 1px 6px; border-radius: 8px; white-space: nowrap; }
+.mx-delta.eq { background: #8a7a62; }
+@media (max-height: 620px) { .mx-lock { bottom: 22px; } }
