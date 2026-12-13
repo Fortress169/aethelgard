@@ -1,0 +1,20 @@
+# Aethelgard – Leitlinien
+
+Mobiles Hochformat-Spiel (Roguelike + Basisbau + Auto-Battler). Mit dem Nutzer auf Deutsch und per „du“ reden.
+
+## Optik – oberste Regeln (vom Nutzer ausdrücklich festgelegt)
+- **Übersicht geht vor.** Der Spieler muss jederzeit auf einen Blick sehen, wer wo steht.
+- **Helden und Gegner müssen klar herausstechen**, sowohl vor dem Hintergrund als auch untereinander.
+- **Jeder Held hat eine eigene Signaturfarbe**, die man auch an einer kleinen Figur erkennt.
+- **Feinde haben eine eigene Bildsprache**: dunkel, mit leuchtenden Augen, damit sie sofort von den Helden unterscheidbar sind.
+- Es soll **schön und besonders** aussehen, kein 08/15-Look.
+- **Gern Tiefe und Brettspiel-Gefühl**; hochwertig wirken ist ein Plus, aber nicht das Wichtigste.
+- Die Arena darf atmosphärisch sein, aber ihre **Mitte bleibt ruhig**. Details gehören an den Rand.
+- Die Figuren sind im Spiel klein (etwa 1/4 der Breite, Feld 4×6). Einzelbilder mit großen Figuren täuschen, deshalb **immer in Originalgröße mit UI prüfen**.
+
+## Arbeitsweise
+- Designideen **erst besprechen**, nicht blind übernehmen.
+- Keine unnötigen Technik-Erklärungen.
+- Grafiken macht der Nutzer mit Nano Banana. Prompts kommen **zum Kopieren in den Chat**. GitHub-Uploads mache ich.
+- Bei Kampf-UI an typischen Auto-Battler-Abläufen orientieren: Laden als Popup zwischen den Runden, Hand bzw. Bank als Karten, Feld und Hand frei tauschbar, Verkaufen per Ziehen.
+- Nichts scrollen, außer auf der Expeditionskarte.
