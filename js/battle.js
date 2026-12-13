@@ -34,6 +34,21 @@
     }
     return c;
   }
+  /* Bühnen-Look: Figuren bekommen einen weichen Lichtsaum (Helden warm, Feinde kühl) */
+  const LOOK_OLD = /[?&]look=old/.test(location.search);
+  const haloCache = new Map();
+  function halo(im, col) {
+    const key = im.src + col; let c = haloCache.get(key);
+    if (!c && im.complete && im.naturalWidth) {
+      const pad = 28, W = im.naturalWidth, H = im.naturalHeight;
+      c = document.createElement('canvas'); c.width = W + pad * 2; c.height = H + pad * 2;
+      const x = c.getContext('2d');
+      x.shadowColor = `rgba(${col},1)`; x.shadowBlur = 9; x.shadowOffsetX = 10000;
+      x.drawImage(im, pad - 10000, pad); x.drawImage(im, pad - 10000, pad);
+      c.pad = pad; haloCache.set(key, c);
+    }
+    return c;
+  }
   const FALLBACK = { run: 'idle', skill: 'attack', hit: 'idle', ko: 'hit', attack: 'idle' };
   /* Helden ohne eigene Bilder leihen sich vorerst die eines anderen (wird eingefärbt) */
   const sk = kind => AG.SPRITES.units[kind] ? kind : (AG.HEROES[kind] && AG.HEROES[kind].ph) || kind;
@@ -528,7 +543,31 @@
     bakeBg() {
       const cv = document.createElement('canvas'); cv.width = this.cv.width; cv.height = this.cv.height;
       const g = cv.getContext('2d'); g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      g.drawImage(this.bg, this.ox, this.oy, IMG_W * this.k, IMG_H * this.k);
+      const W = this.W, H = this.H;
+      if (LOOK_OLD) { g.drawImage(this.bg, this.ox, this.oy, IMG_W * this.k, IMG_H * this.k); this.bgc = cv; return; }
+      // weichzeichnen: klein rendern, wieder hochskalieren
+      const sm = document.createElement('canvas'); sm.width = Math.ceil(W / 3); sm.height = Math.ceil(H / 3);
+      const sg = sm.getContext('2d'); sg.imageSmoothingQuality = 'high';
+      sg.drawImage(this.bg, this.ox / 3, this.oy / 3, IMG_W * this.k / 3, IMG_H * this.k / 3);
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(sm, 0, 0, W, H);
+      g.globalAlpha = 0.6; g.drawImage(this.bg, this.ox, this.oy, IMG_W * this.k, IMG_H * this.k); g.globalAlpha = 1;
+      // entsättigen
+      g.globalCompositeOperation = 'saturation'; g.fillStyle = 'rgba(128,128,128,.4)'; g.fillRect(0, 0, W, H);
+      // Zwielicht drüber
+      g.globalCompositeOperation = 'multiply'; g.fillStyle = '#8e86b8'; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'source-over';
+      // Lichtkegel aufs Spielfeld, Ränder dunkel
+      const a = this.tile(0, 0), b = this.tile(ROWS - 1, COLS - 1);
+      const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, R = Math.max(W, (b.y - a.y)) * 0.75;
+      let gr = g.createRadialGradient(cx, cy, R * 0.3, cx, cy, R);
+      gr.addColorStop(0, 'rgba(8,6,20,0)'); gr.addColorStop(1, 'rgba(8,6,20,.55)');
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'lighter';
+      gr = g.createRadialGradient(cx, cy, 0, cx, cy, R * 0.6);
+      gr.addColorStop(0, 'rgba(255,200,140,.16)'); gr.addColorStop(1, 'rgba(255,200,140,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'source-over';
       this.bgc = cv;
     },
     glowSprite(col) {
@@ -683,6 +722,14 @@
           c.globalAlpha = alpha * (0.6 + 0.2 * Math.sin(t * 3 + ph));
           c.drawImage(au, -ax * k, -ay * k, w * k, h * k);
           c.globalCompositeOperation = 'source-over'; c.globalAlpha = alpha;
+        }
+      }
+      if (!LOOK_OLD && u.alive) {
+        const hl = halo(P.im, u.side === 'hero' ? '255,222,160' : '190,120,255');
+        if (hl) {
+          const q = hl.pad * sc;
+          c.globalAlpha = alpha * (u.side === 'hero' ? 0.7 : 0.6);
+          c.drawImage(hl, -ax - q, -ay - q, w + q * 2, h + q * 2); c.globalAlpha = alpha;
         }
       }
       c.drawImage(P.im, -ax, -ay, w, h);
