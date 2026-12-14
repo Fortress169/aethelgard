@@ -54,6 +54,10 @@ window.AG = window.AG || {};
       anim: null, wind: null, flash: 0, knock: 0, kx: 0, ky: 0, stun: 0, koT: 0, glow: 0,
       face: u.side === 'hero' ? 1 : -1, phase: Math.random() * 6.28
     });
+    // Ausrüstung: Krit, Lebensraub, Regeneration, Startmana und Kniffe
+    const st = u.stats;
+    u.crit += st.crit || 0; u.ls = st.ls || 0; u.regen = st.regen || 0; u.perks = st.perks || {};
+    if (st.mana && u.maxMana) u.mana = Math.min(u.maxMana - 1, u.mana + st.mana);
     return u;
   }
 
@@ -78,6 +82,9 @@ window.AG = window.AG || {};
       if (has('schuetze')) h.atk *= 1 + tv(on, 'schuetze');
       if (has('klinge')) h.crit += tv(on, 'klinge');
       if (on.waechter && h.r >= ROWS - 2) h.def += tv(on, 'waechter');
+      const K = h.perks || {};
+      if (K.fullMana && h.maxMana) h.mana = h.maxMana;
+      if (K.startShield) h.shield += h.maxHp * K.startShield;
     });
   }
 
@@ -129,10 +136,15 @@ window.AG = window.AG || {};
     return { r: (s / COLS) | 0, c: s % COLS };
   };
 
+  const NOP = {};
+  /* Wie stark Fähigkeiten wirken: Arkan-Synergie und Ausrüstung */
+  const ampOf = (sim, u) => (u.side === 'hero' ? 1 + tv(sim.on, 'arkan') : 1) * (1 + ((u.perks || NOP).amp || 0));
+
   P.damage = function (src, tgt, base, o = {}) {
     if (!tgt.alive) return 0;
+    const SP = src.perks || NOP, TP = tgt.perks || NOP;
     const crit = !o.noCrit && Math.random() < src.crit;
-    let d = base * 100 / (100 + tgt.def * 3 * (o.magic ? 0.5 : 1)) * rnd(0.92, 1.08) * (crit ? 1.6 : 1);
+    let d = o.raw ? base : base * 100 / (100 + tgt.def * 3 * (o.magic ? 0.5 : 1)) * rnd(0.92, 1.08) * (crit ? 1.6 + (SP.critDmg || 0) : 1);
     d = Math.max(1, Math.round(d));
     let ab = 0;
     // Statistik: nur was wirklich ankommt (kein Überschuss beim letzten Schlag)
@@ -146,13 +158,33 @@ window.AG = window.AG || {};
     if (tgt.maxMana) tgt.mana = Math.min(tgt.maxMana, tgt.mana + 6);
     if (!tgt.anim || tgt.anim.pose === 'run' || tgt.anim.pose === 'hit') this.anim(tgt, 'hit', 0.24);
     this.emit({ t: 'dmg', u: tgt, v: d, crit, shield: ab, src });
-    if (tgt.hp <= 0) this.kill(tgt);
+    // Kniffe des Getroffenen: Notschild, Wiederaufstehen
+    if (TP.lowShield && !tgt.lowUsed && tgt.hp > 0 && tgt.hp < tgt.maxHp * 0.3) {
+      tgt.lowUsed = 1; this.shieldUp(tgt, tgt, tgt.maxHp * TP.lowShield);
+      this.fx('rune', tgt, { h: 0.02, s: 1.3, dur: 0.8, flat: true });
+    }
+    if (tgt.hp <= 0) {
+      if (TP.revive && !tgt.revived) {
+        tgt.revived = 1; tgt.hp = tgt.maxHp * TP.revive; tgt.stun = 0;
+        this.fx('levelup', tgt, { s: 1.4, dur: 0.7 });
+        this.emit({ t: 'shout', u: tgt, text: 'Bernsteinglanz' });
+      } else this.kill(tgt);
+    }
+    if (o.raw) return d;
+    // Lebensraub und Krit-Heilung sammeln sich, damit nicht jede Kleinigkeit eine Zahl zeigt
+    const steal = eff * ((src.ls || 0) + (crit ? SP.critHeal || 0 : 0));
+    if (steal > 0 && src.alive) {
+      src.lsAcc = (src.lsAcc || 0) + steal;
+      if (src.lsAcc >= 8) { this.heal(src, src, src.lsAcc, true); src.lsAcc = 0; }
+    }
+    // Dornen: ein Teil kommt ungebremst zurück
+    if (TP.thorns && src.alive && src !== tgt && eff > 0) this.damage(tgt, src, Math.max(1, Math.round(eff * TP.thorns)), { raw: true, noCrit: true });
     return d;
   };
 
-  P.heal = function (src, tgt, amt) {
+  P.heal = function (src, tgt, amt, plain) {
     if (!tgt.alive) return;
-    amt = Math.round(amt * (src.side === 'hero' ? 1 + tv(this.on, 'alchemie') : 1));
+    amt = Math.round(amt * (src.side === 'hero' && !plain ? 1 + tv(this.on, 'alchemie') : 1));
     const real = Math.min(amt, tgt.maxHp - tgt.hp);
     tgt.hp += real;
     src.sHeal = (src.sHeal || 0) + real;
@@ -189,7 +221,7 @@ window.AG = window.AG || {};
   P.hitProj = function (p) {
     const u = p.src, t = p.tgt;
     if (p.eff === 'star') {
-      const amp = u.side === 'hero' ? 1 + tv(this.on, 'arkan') : 1;
+      const amp = ampOf(this, u);
       this.damage(u, t, u.atk * 2 * amp, { magic: true });
       this.fx('levelup', t, { s: 1.1, dur: 0.45 });
     } else if (p.mult) {
@@ -207,17 +239,17 @@ window.AG = window.AG || {};
   };
 
   P.cast = function (u) {
-    u.mana = 0; u.cd = 0.5 / u.spd + 0.3;
+    u.mana = Math.min(u.maxMana - 1, (u.perks || NOP).manaOnCast || 0); u.cd = 0.5 / u.spd + 0.3;
     this.anim(u, 'skill', 0.8); u.glow = 0.8;
     u.wind = { t: 0.32, act: 'skill' };
   };
 
   P.skill = function (u) {
-    const amp = u.side === 'hero' ? 1 + tv(this.on, 'arkan') : 1;
+    const amp = ampOf(this, u);
     const near = (c, r) => this.enemiesOf(u).filter(e => cheb(e, c) <= r);
     const S = {
       barkwall: () => {
-        const k = 1 + tv(this.on, 'alchemie');
+        const k = (1 + tv(this.on, 'alchemie')) * (1 + ((u.perks || NOP).amp || 0));
         this.shieldUp(u, u, u.maxHp * 0.25 * k);
         this.fx('rune', u, { h: 0.02, s: 1.5, dur: 0.9, flat: true });
         this.fx('leaves', u, { h: 0.5, s: 1.2, dur: 0.7 });
@@ -250,7 +282,7 @@ window.AG = window.AG || {};
         this.emit({ t: 'shout', u, text: 'Klingenwirbel' });
       },
       runebash: () => {
-        const k = 1 + tv(this.on, 'alchemie');
+        const k = (1 + tv(this.on, 'alchemie')) * (1 + ((u.perks || NOP).amp || 0));
         this.shieldUp(u, u, u.maxHp * 0.2 * k);
         this.fx('rune', u, { h: 0.02, s: 1.6, dur: 0.9, flat: true });
         near(u, 1).forEach(e => { this.damage(u, e, u.atk * 0.8 * amp); e.stun = Math.max(e.stun, 1.2); this.fx('impact', e, { s: 0.9, dur: 0.35 }); });
@@ -334,9 +366,10 @@ window.AG = window.AG || {};
       u.flash = Math.max(0, u.flash - dt); u.knock = Math.max(0, u.knock - dt); u.glow = Math.max(0, u.glow - dt);
       if (u.anim) { u.anim.t += dt; if (u.anim.t >= u.anim.dur) u.anim = null; }
       if (!u.alive) { u.koT += dt; continue; }
-      if (this.on.sylvaner && u.side === 'hero' && u.traits.includes('sylvaner') && u.hp < u.maxHp) {
-        u.regenAcc = (u.regenAcc || 0) + u.maxHp * tv(this.on, 'sylvaner') * dt;
-        if (u.regenAcc >= 12) { this.heal(u, u, u.regenAcc); u.regenAcc = 0; }
+      const rg = (u.regen || 0) + (this.on.sylvaner && u.side === 'hero' && u.traits.includes('sylvaner') ? tv(this.on, 'sylvaner') : 0);
+      if (rg && u.hp < u.maxHp) {
+        u.regenAcc = (u.regenAcc || 0) + u.maxHp * rg * dt;
+        if (u.regenAcc >= 12) { this.heal(u, u, u.regenAcc, true); u.regenAcc = 0; }
       }
       u.cd = Math.max(0, u.cd - dt);
       if (u.stun > 0) { u.stun -= dt; continue; }

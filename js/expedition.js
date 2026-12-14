@@ -73,7 +73,7 @@
     const name = kind === 'boss' ? (P.boss ? AG.ENEMIES[P.boss].name : 'Die Wächter') : pick(NAMES[kind]);
     const gold = Math.round((kind === 'boss' ? 160 : kind === 'elite' ? 90 : 45) * (1 + (danger - 1) * 0.5) + sec * 15);
     const reward = { gold, coins: kind === 'boss' ? 0 : kind === 'elite' ? 7 : 4, amber: kind === 'boss' ? 2 + danger : kind === 'elite' ? 1 : 0,
-      item: kind === 'elite' || kind === 'boss' };
+      item: kind === 'elite' || kind === 'boss', chance: kind === 'fight' };
     // Gegner wachsen mit: später hat man meist schon verschmolzene ★★-Helden
     const mul = 1 + sec * 0.1;
     return { name, boss: kind === 'boss', elite: kind === 'elite', scale, mul, foes, reward };
@@ -278,14 +278,26 @@
       S.gold += w.gold; S.amber += w.amber || 0;
       r.gold += w.gold; r.amber += w.amber || 0; r.coins += coins;
       let item = null;
-      if (w.item) item = this.giveItem(fight.boss ? ['epic', 'legendary'] : ['rare', 'epic']);
+      if (fight.boss) {
+        // Bosse haben eigene Stücke, die es nur bei ihnen gibt
+        const boss = fight.foes.map(f => f[0]).find(k => AG.COMBAT[k] && AG.COMBAT[k].boss);
+        const own = Object.keys(AG.ITEMS).filter(k => AG.ITEMS[k].boss && AG.ITEMS[k].boss === boss);
+        item = own.length && Math.random() < 0.5 ? this.giveItem(null, pick(own)) : this.giveItem(Math.random() < 0.25 ? 'legendary' : 'epic');
+      } else if (w.item) item = this.giveItem(Math.random() < 0.3 ? 'epic' : 'rare');
+      else if (w.chance && Math.random() < 0.25) item = this.giveItem('common');
       return { gold: w.gold, amber: w.amber || 0, coins, item };
     },
 
-    giveItem(rarities) {
-      const S = AG.Save.state, r = this.run();
-      const ids = Object.keys(AG.ITEMS).filter(k => AG.ITEMS[k].type !== 'material' && (!rarities || rarities.includes(AG.ITEMS[k].rarity)));
-      const id = pick(ids.length ? ids : Object.keys(AG.ITEMS));
+    /* Ein Gegenstand der Seltenheit; Boss-Stücke gibt es nur beim jeweiligen Boss */
+    giveItem(rarity, id) {
+      const r = this.run();
+      if (!id) {
+        // ohne Angabe: meist Gewöhnliches, selten Legendäres; eine Liste heißt „eine davon“
+        if (!rarity) { const x = Math.random(); rarity = x < 0.5 ? 'common' : x < 0.85 ? 'rare' : x < 0.98 ? 'epic' : 'legendary'; }
+        if (Array.isArray(rarity)) rarity = pick(rarity);
+        const ids = AG.lootPool(rarity);
+        id = pick(ids.length ? ids : AG.lootPool());
+      }
       AG.addItem(id);
       r.items.push(id);
       return id;
@@ -362,6 +374,8 @@
   const r2 = () => AG.Expedition.run() || {};
 
   /* Gegenstand in den Beutel legen (Material stapelt) */
+  AG.lootPool = rarity => Object.keys(AG.ITEMS).filter(k => { const I = AG.ITEMS[k]; return I.type !== 'material' && !I.boss && (!rarity || I.rarity === rarity); });
+
   AG.addItem = function (id) {
     const S = AG.Save.state;
     if (AG.ITEMS[id].type === 'material') {

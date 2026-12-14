@@ -72,7 +72,7 @@ button.mx-slot.empty { cursor: pointer; }
 .mx-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; flex: none; }
 .mx-st { display: flex; flex-direction: column; align-items: center; padding: 6px 2px 5px; border-radius: 10px; background: rgba(255,250,235,.6); border: 1.5px solid rgba(110,67,29,.3); }
 .mx-st .ic { width: 24px; height: 24px; }
-.mx-st b { font: 700 17px var(--head); line-height: 1.1; white-space: nowrap; } .mx-st b em { font-style: normal; font-size: 11px; color: #3f8f2e; }
+.mx-st b { font: 700 17px var(--head); line-height: 1.1; white-space: nowrap; } .mx-st b em { font-style: normal; font-size: 11px; color: #3f8f2e; } .mx-st b em.dn { color: #a83a26; }
 .mx-st span { font: 700 10.5px var(--body); color: #7a5c3a; }
 .mx-skill { flex: none; display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px;
   background: rgba(255,250,235,.6); border: 1.5px solid rgba(110,67,29,.3); border-left: 5px solid var(--c); }
@@ -388,3 +388,84 @@ button.mx-slot.empty { cursor: pointer; }
 .mx-row .mx-btn:disabled { opacity: .45; filter: saturate(.4); }
 /* Kachel verschwindet nach dem Ausrüsten/Verkaufen sanft */
 .mx-grid .mx-slot.vanish { transition: transform .24s ease-in, opacity .24s ease-in; transform: scale(.4); opacity: 0; }
+.np-loot .maybe { opacity: .75; } .np-loot .maybe b { font-weight: 600; }
+
+/* ===== Ausrüstung 2.0: feste Popup-Höhe, Kniffe, Heldenranking, Vergleich ===== */
+.mx-pop .mx-pop-in.fixed { height: 566px; display: flex; flex-direction: column; }
+.mx-pop .mx-pop-in.fixed > .mx-row { margin-top: auto; }
+.mx-pop .mx-icard { height: 262px; flex: none; }
+.mx-pop .mx-icard .mx-lines { height: 72px; margin: 8px 0 4px; }
+.mx-ln.neg .g { color: #b8442f; }
+.mx-perk { min-height: 34px; font: italic 700 12.5px/1.35 var(--body); color: #9a6a12; }
+.mx-pop .mx-flav { height: 40px; }
+.mx-icard.none { height: 262px; }
+
+/* Wem bringt es am meisten? */
+.lp-heroes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px 6px; padding: 10px 2px 0; }
+.lp-hero { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: 0; padding: 0; cursor: pointer; }
+.lp-face { position: relative; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; overflow: visible;
+  background: color-mix(in srgb, var(--c) 30%, #3a2412); box-shadow: 0 0 0 2.5px var(--c), 0 3px 0 #2a170a; }
+.lp-face > .face, .lp-face > b { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; color: #fff4dc; font-size: 20px; }
+.lp-hero:active .lp-face { transform: translateY(2px); }
+.lp-cur { position: absolute; right: -7px; bottom: -5px; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center;
+  background: #fbf1dc; box-shadow: 0 0 0 2px var(--r), 0 2px 0 rgba(42,23,10,.6); }
+.lp-cur .ic { width: 19px; height: 19px; }
+.lp-free { position: absolute; right: -6px; bottom: -5px; font: 800 9.5px var(--body); color: #fff; background: #4c9a3a; padding: 1px 5px; border-radius: 7px; box-shadow: 0 2px 0 rgba(42,23,10,.5); }
+.lp-hero > b { font: 800 13px var(--body); color: #7a5c3a; }
+.lp-hero > b.up { color: #2f7a20; } .lp-hero > b.dn { color: #a83a26; }
+.lp-hero.best .lp-face { box-shadow: 0 0 0 2.5px var(--c), 0 0 0 5px #f0c24a, 0 0 14px 4px rgba(240,194,74,.7); }
+.lp-best { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); white-space: nowrap; z-index: 2;
+  font: 800 9px var(--body); letter-spacing: .02em; color: #3a2208; background: linear-gradient(#ffe39a, #e8b13c); padding: 1px 6px; border-radius: 7px; box-shadow: 0 1px 0 #7a4f10; }
+.lp-mat { padding: 26px 8px; text-align: center; font: 600 13.5px var(--body); color: #7a5c3a; }
+
+/* Kachel in der Beute: bringt jemandem mehr Kampfkraft */
+.mx-grid .mx-slot .mx-up { position: absolute; right: 3px; bottom: 2px; font: 900 11px var(--body); color: #fff; background: #4c9a3a;
+  width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 1px 0 rgba(42,23,10,.5); }
+
+/* Links-Rechts-Vergleich */
+.cv-head { display: grid; grid-template-columns: 34px 1fr 34px; align-items: center; gap: 8px; }
+.cv-head .mx-nav { width: 34px; height: 34px; font-size: 19px; position: static; }
+.cv-who { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
+.cv-face { position: relative; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; flex: none; box-shadow: 0 0 0 2px var(--c); display: grid; place-items: center;
+  background: color-mix(in srgb, var(--c) 30%, #3a2412); color: #fff4dc; }
+.cv-face .face { width: 36px; height: 36px; object-fit: cover; }
+.cv-who b { font: 700 18px var(--head); color: var(--ink); }
+.cv-who small { font: 700 11px var(--body); color: #7a5c3a; white-space: nowrap; }
+.cv-items { display: grid; grid-template-columns: 1fr 26px 1fr; align-items: center; margin-top: 12px; }
+.cv-vs { text-align: center; font: 800 13px var(--head); color: #9a7a52; }
+.cv-item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; min-width: 0; }
+.cv-item small { font: 800 10.5px var(--body); text-transform: uppercase; letter-spacing: .06em; color: #8a6a44; }
+.cv-item .mx-slot { width: 66px; height: 66px; cursor: default; }
+.cv-item b { font: 700 14px/1.15 var(--head); color: color-mix(in srgb, var(--r) 60%, #2a1206); height: 33px; display: flex; align-items: center; }
+.cv-item em { font: 700 11px var(--body); font-style: normal; color: var(--r); filter: brightness(.8); }
+.cv-item.none b { color: #8a6a44; } .cv-item.none em { color: #8a6a44; filter: none; }
+.cv-table { margin-top: 10px; display: grid; gap: 3px; height: 168px; align-content: start; }
+.cv-row { display: grid; grid-template-columns: 1fr 1.25fr 1fr 52px; align-items: center; height: 25px; border-radius: 7px; background: rgba(110,67,29,.07); padding: 0 4px; }
+.cv-row > span { text-align: center; font: 800 14px var(--body); color: #5a3a1c; }
+.cv-row > span.nil { color: #a8916e; font-weight: 600; }
+.cv-row > span.win { color: #2f7a20; }
+.cv-row > i { display: flex; align-items: center; justify-content: center; gap: 5px; font: 700 12px var(--body); font-style: normal; color: #7a5c3a; white-space: nowrap; }
+.cv-row > i .ic { width: 18px; height: 18px; }
+.cv-row .mx-d { margin: 0; justify-self: end; font-size: 11.5px; padding: 1px 6px; }
+.mx-d.eq { color: #8a7a62; }
+.cv-perks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; height: 52px; }
+.cv-perks p { margin: 0; font: italic 700 11.5px/1.3 var(--body); color: #a8916e; text-align: center; overflow: hidden; }
+.cv-perks p.on { color: #9a6a12; }
+.cv-power { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 8px; padding: 7px 10px; border-radius: 10px;
+  background: rgba(110,67,29,.1); font: 700 13px var(--body); color: #5a3a1c; }
+.cv-power .ic { width: 20px; height: 20px; }
+.cv-power b { font: 800 16px var(--head); } .cv-power i { font-style: normal; color: #9a7a52; }
+.cv-power em { font: 800 14px var(--body); font-style: normal; margin-left: 4px; }
+.cv-power.up em { color: #2f7a20; } .cv-power.dn em { color: #a83a26; }
+
+/* Heldenseite: Kampfkraft und Zusatzwerte oben auf der Bühne */
+.mx-top { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 46%; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; z-index: 2; }
+.mx-power { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px 3px 6px; border-radius: 999px; background: rgba(42,23,10,.78); color: #ffe6a3; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.mx-power .ic { width: 18px; height: 18px; } .mx-power b { font: 800 15px var(--head); } .mx-power small { font: 700 10px var(--body); color: #e8d3a8; }
+.mx-x { font: 800 10.5px var(--body); color: #5a3a1c; background: rgba(255,248,232,.85); border: 1px solid rgba(110,67,29,.35); border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+.mx-x.perk { color: #9a6a12; cursor: pointer; }
+
+/* Heldenübersicht: Stufe und Kampfkraft nebeneinander */
+.hx-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.hx-pw { display: inline-flex; align-items: center; gap: 2px; font: 800 11.5px var(--body); font-style: normal; color: #6a4a24; }
+.hx-pw .ic { width: 14px; height: 14px; }

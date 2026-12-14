@@ -10,7 +10,9 @@
     'it-potion': 'it_potion', 'it-amulet': 'it_amulet', 'it-herb': 'it_herb', 'it-bow': 'it_bow', 'it-dagger': 'it_dagger',
     'it-axe': 'it_axe', 'it-helmet': 'it_helmet', 'it-armor': 'it_armor', 'it-boots': 'it_boots', 'it-book': 'it_book',
     'it-mushroom': 'it_mushroom', 'it-crystal': 'it_crystal' };
-  const icon = (id, cls = '') => PAINTED[id]
+  const icon = (id, cls = '') => id.startsWith('itm-')
+    ? `<img class="ic pic ${cls}" src="assets/items/${id.slice(4)}.webp" alt="" draggable="false">`
+    : PAINTED[id]
     ? `<img class="ic pic ${cls}" src="assets/ui/${PAINTED[id]}.webp" alt="" draggable="false">`
     : `<svg class="ic ${cls}"><use href="#${id}"/></svg>`;
   const fmt = n => n >= 10000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1) + 'k' : String(Math.round(n));
@@ -37,21 +39,43 @@
   /* ---------- Werte ---------- */
   /* Stufe und Ausrüstung bleiben dauerhaft, Sterne gibt es nur in der Expedition (durch Verschmelzen) */
   const STAR_K = 0.4;
-  AG.heroStats = function (id, stars = 1) {
+  /* gear: wahlweise eine andere Belegung { weapon: uid, … } – für Vergleiche „was wäre, wenn“ */
+  AG.heroStats = function (id, stars = 1, gear) {
     const S = AG.Save.state, base = AG.HEROES[id].stats, h = S.heroes[id];
     const lv = 1 + (h.level - 1) * 0.08, sm = 1 + (stars - 1) * STAR_K;   // Sterne: mehr Leben und Angriff, Rüstung bleibt
-    const st = { hp: base.hp * lv * sm, atk: base.atk * lv * sm, def: base.def * lv, spd: base.spd };
-    for (const slot in h.gear) {
-      const it = S.bag.find(b => b.uid === h.gear[slot]);
-      if (it) for (const k in AG.ITEMS[it.id].stats) st[k] += AG.ITEMS[it.id].stats[k];
+    const st = { hp: base.hp * lv * sm, atk: base.atk * lv * sm, def: base.def * lv, spd: base.spd,
+      crit: 0, ls: 0, mana: 0, regen: 0, perks: {} };
+    const g = gear || h.gear;
+    for (const slot in g) {
+      const it = g[slot] != null && S.bag.find(b => b.uid === g[slot]), I = it && AG.ITEMS[it.id];
+      if (!I) continue;
+      for (const k in I.stats) st[k] += I.stats[k];
+      for (const k in I.perk || {}) st.perks[k] = (st.perks[k] || 0) + I.perk[k];
     }
     st.atk *= 1 + S.buildings.schmiede * 0.06;
     st.hp *= 1 + S.buildings.alchemie * 0.08;
+    st.hp = Math.max(1, st.hp); st.atk = Math.max(1, st.atk); st.spd = Math.max(0.2, st.spd);
     return st;
   };
-  AG.heroPower = id => {
-    const s = AG.heroStats(id);
-    return s.hp * 0.35 + s.atk * 4 * (s.spd + 0.3) + s.def * 5;
+  /* Kampfkraft: alle Werte in einer Zahl, gewichtet nach Rolle (Verteidigern bringen Leben und Rüstung mehr usw.) */
+  const ROLE_W = {
+    tank:     { a: 0.8,  d: 1.25, m: 1.5 },
+    mage:     { a: 1.15, d: 0.85, m: 3 },
+    support:  { a: 0.9,  d: 1,    m: 3 },
+    assassin: { a: 1.2,  d: 0.85, m: 2 },
+    ranger:   { a: 1.15, d: 0.85, m: 2 }
+  };
+  AG.heroPower = (id, gear) => {
+    const s = AG.heroStats(id, 1, gear), W = ROLE_W[AG.HEROES[id].role] || ROLE_W.ranger, P = s.perks;
+    const crit = Math.min(1, s.crit + ((AG.COMBAT[id] || {}).crit || 0));
+    const dps = s.atk * 4 * (s.spd + 0.3) * (1 + crit * (0.6 + (P.critDmg || 0)));
+    const tough = s.hp * 0.35 + s.def * 5;
+    let p = dps * W.a + tough * W.d;
+    p += s.ls * dps * 0.8 + s.regen * s.hp * 8 * W.d + s.mana * W.m;
+    p += (P.critHeal || 0) * dps * crit * 1.5 + (P.amp || 0) * dps * 0.6 + (P.manaOnCast || 0) * W.m * 1.5;
+    p += ((P.thorns || 0) * 0.6 + (P.lowShield || 0) * 0.5 + (P.revive || 0) * 0.8 + (P.startShield || 0) * 0.5) * s.hp * 0.35 * W.d * 3;
+    p += (P.fullMana ? 60 : 0) * W.m;
+    return p;
   };
   AG.teamPower = () => Object.keys(AG.Save.state.heroes).filter(k => AG.Save.state.heroes[k].unlocked)
     .reduce((a, k) => a + AG.heroPower(k), 0);

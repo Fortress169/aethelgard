@@ -68,7 +68,7 @@
     claimBonus() {
       if (!this.bonusReady()) return null;
       const S = AG.Save.state, Q = this.quests();
-      const ids = Object.keys(AG.ITEMS).filter(k => AG.ITEMS[k].type !== 'material' && ['rare', 'epic'].includes(AG.ITEMS[k].rarity));
+      const ids = AG.lootPool(Math.random() < 0.3 ? 'epic' : 'rare');
       const id = ids[Math.floor(Math.random() * ids.length)];
       AG.addItem(id); S.amber += 1; Q.bonus = true;
       AG.Save.write();

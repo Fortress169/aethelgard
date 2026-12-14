@@ -20,7 +20,7 @@ AG.Screens.heroes = {
         <span class="hx-pic">${AG.portrait(id, 'hx-img')}</span>
         <span class="hx-tx">
           <b>${h.name}</b><small>${h.title}</small>
-          ${st.unlocked ? `<em class="hx-lv">Stufe ${st.level}</em>` : `<em class="hx-lock">${AG.icon('i-lock')}${AG.icon('i-amber')}${h.unlock || 5}</em>`}
+          ${st.unlocked ? `<span class="hx-row"><em class="hx-lv">Stufe ${st.level}</em><em class="hx-pw">${AG.icon('i-power')}${Math.round(AG.heroPower(id))}</em></span>` : `<em class="hx-lock">${AG.icon('i-lock')}${AG.icon('i-amber')}${h.unlock || 5}</em>`}
         </span>
         ${hint ? `<span class="hx-hint ${hint === 'train' ? 'up' : ''}">${hint === 'train' ? '▲' : '!'}</span>` : ''}
       </button>`;
@@ -30,7 +30,6 @@ AG.Screens.heroes = {
 /* Einzelner Held: Figur auf dem Sockel, Ausrüstung drumherum – alles auf einem Pergamentblatt */
 AG.Screens.hero = {
   SLOTS: { weapon: 'Waffe', armor: 'Rüstung', trinket: 'Talisman' },
-  STAT_IC: { hp: 'i-heart', atk: 'it-sword', def: 'it-shield', spd: 'it-boots' },
 
   /* Was die Ausrüstung insgesamt dazugibt */
   gearBonus(id) {
@@ -58,7 +57,7 @@ AG.Screens.hero = {
     };
     const stat = (k, lab) => {
       const m = k === 'spd' ? 100 : 1, v = Math.round(s0[k] * m), b = Math.round(bon[k] * m);
-      return `<div class="mx-st">${AG.icon(this.STAT_IC[k])}<b>${v}${b ? `<em> +${b}</em>` : ''}</b><span>${lab}</span></div>`;
+      return `<div class="mx-st">${AG.icon(AG.STATS[k].icon)}<b>${v}${b ? `<em class="${b < 0 ? 'dn' : ''}"> ${b < 0 ? '−' + -b : '+' + b}</em>` : ''}</b><span>${lab}</span></div>`;
     };
     root.innerHTML = `
       <section class="page mx-page">
@@ -71,6 +70,9 @@ AG.Screens.hero = {
           </div>
           <div class="mx-stage">
             <div class="mx-ped"></div>${this.figure(id, st.unlocked ? '' : `<span class="mx-lock">${AG.icon('i-lock')}</span>`)}
+            <div class="mx-top"><span class="mx-power">${AG.icon('i-power')}<b>${Math.round(AG.heroPower(id))}</b><small>Kampfkraft</small></span>
+              ${['crit', 'ls', 'mana', 'regen'].filter(k => s0[k] > 0).map(k => `<span class="mx-x">${AG.STATS[k].short} ${L.fmt(k, s0[k])}</span>`).join('')}
+              ${Object.keys(s0.perks).length ? `<button class="mx-x perk" data-a="perks">✦ ${Object.keys(s0.perks).length} ${Object.keys(s0.perks).length === 1 ? 'Kniff' : 'Kniffe'}</button>` : ''}</div>
             <div class="mx-col l">${slot('weapon')}${slot('armor')}</div>
             <div class="mx-col r">${slot('trinket')}
               <div class="mx-seals">${h.traits.map(t => `<button class="mx-seal" data-t="${t}" style="--t:${AG.TRAITS[t].color}"><i></i>${AG.TRAITS[t].name}</button>`).join('')}</div>
@@ -102,58 +104,51 @@ AG.Screens.hero = {
       AG.UI.pay(lvCost); st.level++; AG.Daily.track('train'); AG.Save.write(); AG.UI.refreshTop(); AG.UI.rerender();
       AG.UI.toast(`${h.name} ist jetzt Stufe ${st.level}!`, 'good');
     };
+    const pk = root.querySelector('[data-a=perks]');
+    if (pk) pk.onclick = () => AG.UI.toast(['weapon', 'armor', 'trinket'].map(sl => { const b = S.bag.find(x => x.uid === st.gear[sl]), I = b && AG.ITEMS[b.id];
+      return I && I.perk ? `<b>${I.name}:</b> ${L.perkText(I)}` : ''; }).filter(Boolean).join('<br>'));
     root.querySelectorAll('[data-slot]').forEach(b => b.onclick = () =>
       st.unlocked ? this.gearPop(id, b.dataset.slot) : AG.UI.toast('Wirb den Helden zuerst an.'));
   },
 
-  /* Popup: angelegter Gegenstand als Karte, darunter alles Passende aus der Tasche mit Vergleich */
+  /* Popup am Helden: oben das Angelegte, darunter Passendes aus der Tasche nach Nutzen sortiert.
+     Antippen öffnet denselben Links-Rechts-Vergleich wie in der Beute. Feste Größe – nichts springt. */
   gearPop(id, slot) {
     const S = AG.Save.state, L = AG.Screens.loot, H = AG.HEROES[id];
-    let sel = S.heroes[id].gear[slot] || null, page = 0;
+    let page = 0;
     // was hier gezeigt wurde, ist gesehen
     const seen = () => { let ch = 0; S.bag.forEach(b => { if (b.isNew && AG.ITEMS[b.id].type === slot) { delete b.isNew; ch = 1; } }); if (ch) { AG.Save.write(); AG.UI.badges(); } };
-    const s = AG.UI.sheet('<div class="mx-pop-in"></div>', { center: true, cls: 'mx-pop', onClose: seen });
+    const s = AG.UI.sheet('<div class="mx-pop-in fixed"></div>', { center: true, cls: 'mx-pop', onClose: seen });
     const box = s.el.querySelector('.mx-pop-in');
-    const done = msg => { AG.Save.write(); AG.UI.refreshTop(); s.close(); AG.UI.rerender(); if (msg) AG.UI.toast(msg, 'good'); };
+    const done = () => { s.close(); AG.UI.rerender(); };
+    const list = () => S.bag.filter(b => AG.ITEMS[b.id].type === slot && !L.owner(b.uid))
+      .map(b => ({ b, d: L.gain(id, b.uid) })).sort((x, y) => y.d - x.d || x.b.uid - y.b.uid);
+    const cmp = (items, i) => L.compare(box, { hero: id, slot, uid: items[i].b.uid,
+      nav: items.length > 1 ? dir => cmp(items, (i + dir + items.length) % items.length) : null,
+      navLabel: `${this.SLOTS[slot]} · ${i + 1} von ${items.length}`, onBack: draw, onSwap: done });
     const draw = () => {
-      const cur = S.heroes[id].gear[slot] || null, curB = S.bag.find(x => x.uid === cur);
-      // feste Reihenfolge: Angelegtes zuerst, dann nach Seltenheit – beim Antippen springt nichts
-      const RK = { legendary: 0, epic: 1, rare: 2, common: 3 };
-      // nur Freies und das eigene Stück – was andere Helden tragen, bleibt bei ihnen
-      const items = S.bag.filter(b => AG.ITEMS[b.id].type === slot && (!L.owner(b.uid) || b.uid === cur))
-        .sort((x, y) => (y.uid === cur) - (x.uid === cur) || RK[AG.ITEMS[x.id].rarity] - RK[AG.ITEMS[y.id].rarity] || x.uid - y.uid);
-      const selB = S.bag.find(x => x.uid === sel);
-      const tiles = items.map(b => {
-        const I = AG.ITEMS[b.id], mine = b.uid === cur;
-        const d = mine ? null : L.delta(I, curB && AG.ITEMS[curB.id]);
-        return `<button class="mx-slot ${b.uid === sel ? 'sel' : ''}" data-u="${b.uid}" style="--r:${AG.RARITY[I.rarity].color}">${AG.icon(I.icon, 'item')}
-          ${mine ? '<span class="mx-tag">Angelegt</span>' : ''}${b.isNew ? '<span class="mx-newtag">Neu</span>' : ''}
-          ${d ? `<span class="mx-delta ${d.up ? 'up' : 'dn'}">${d.txt}</span>` : !mine && curB ? '<span class="mx-delta eq">gleich</span>' : ''}</button>`;
+      const cur = S.heroes[id].gear[slot], curB = S.bag.find(x => x.uid === cur), items = list();
+      const per = 8, pages = Math.max(1, Math.ceil(items.length / per)); page = Math.min(page, pages - 1);
+      const shown = items.slice(page * per, page * per + per).map((x, j) => {
+        const I = AG.ITEMS[x.b.id];
+        return `<button class="mx-slot" data-i="${page * per + j}" style="--r:${AG.RARITY[I.rarity].color}">${AG.icon(I.icon, 'item')}
+          ${x.b.isNew ? '<span class="mx-newtag">Neu</span>' : ''}
+          <span class="mx-delta ${x.d > 0 ? 'up' : x.d < 0 ? 'dn' : 'eq'}">${x.d > 0 ? '▲ ' + x.d : x.d < 0 ? '▼ ' + -x.d : 'gleich'}</span></button>`;
       });
-      // immer zwei Reihen und ein Platz fürs Blättern – das Popup behält seine Größe
-      const per = 8, pages = Math.max(1, Math.ceil(tiles.length / per)); page = Math.min(page, pages - 1);
-      const shown = tiles.slice(page * per, page * per + per);
       while (shown.length < per) shown.push('<div class="mx-slot empty"></div>');
-      const act = selB && sel !== cur ? '<button class="mx-btn gold" data-a="on">Anlegen</button>'
-        : cur && sel === cur ? '<button class="mx-btn gold" data-a="off">Ablegen</button>'
-        : '<button class="mx-btn gold" disabled>Anlegen</button>';
       box.innerHTML = `
         <h3>${this.SLOTS[slot]} · ${H.name}</h3>
-        ${selB ? L.card(selB, sel === cur ? null : curB) : `<div class="mx-icard none"><p>Noch nichts angelegt.<br>${items.length ? 'Tippe unten etwas aus der Tasche an.' : 'Passende Beute findest du auf Expeditionen.'}</p></div>`}
+        ${curB ? L.card(curB) : `<div class="mx-icard none"><p>Noch nichts angelegt.<br>${items.length ? 'Tippe unten etwas aus der Tasche an.' : 'Passende Beute findest du auf Expeditionen.'}</p></div>`}
         <div class="mx-alts-h">Aus der Tasche ${pages > 1
           ? `<span class="mx-pg"><button class="mx-nav" data-p="-1" ${page ? '' : 'disabled'} aria-label="Zurückblättern">‹</button>${page + 1} / ${pages}<button class="mx-nav" data-p="1" ${page < pages - 1 ? '' : 'disabled'} aria-label="Weiterblättern">›</button></span>`
-          : `<span>${items.length ? 'Tippen zum Vergleichen' : 'nichts Passendes'}</span>`}</div>
+          : `<span>${items.length ? 'Kampfkraft · Tippen zum Vergleichen' : 'nichts Passendes'}</span>`}</div>
         <div class="mx-alts">${shown.join('')}</div>
-        <div class="mx-row"><button class="mx-btn wood" data-a="x">Schließen</button>${act}</div>`;
-      box.querySelectorAll('[data-u]').forEach(el => el.onclick = () => { sel = +el.dataset.u; draw(); });
+        <div class="mx-row"><button class="mx-btn wood" data-a="x">Schließen</button>${cur ? '<button class="mx-btn gold" data-a="off">Ablegen</button>' : '<button class="mx-btn gold" disabled>Ablegen</button>'}</div>`;
+      box.querySelectorAll('[data-i]').forEach(el => el.onclick = () => cmp(items, +el.dataset.i));
       box.querySelectorAll('[data-p]').forEach(el => el.onclick = () => { page += +el.dataset.p; draw(); });
       box.querySelector('[data-a=x]').onclick = s.close;
-      const on = box.querySelector('[data-a=on]');
-      if (on) on.onclick = () => {
-        L.equip(id, sel); done(`${H.name} trägt jetzt ${AG.ITEMS[selB.id].name}`);
-      };
       const off = box.querySelector('[data-a=off]');
-      if (off) off.onclick = () => { delete S.heroes[id].gear[slot]; done(); };
+      if (off) off.onclick = () => { delete S.heroes[id].gear[slot]; AG.Save.write(); AG.UI.refreshTop(); done(); };
     };
     draw();
   }

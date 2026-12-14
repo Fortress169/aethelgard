@@ -109,7 +109,7 @@ AG.Screens.expedition = {
           ${w.gold ? `<span>${AG.icon('i-coin')}<b>${w.gold}</b></span>` : ''}
           ${w.coins ? `<span>${AG.icon('i-star')}<b>${w.coins + (E.has('gluecksfund') ? 2 : 0)}</b></span>` : ''}
           ${w.amber ? `<span>${AG.icon('i-amber')}<b>${w.amber}</b></span>` : ''}
-          ${w.item ? `<span>${AG.icon('i-bag')}<b>${f.boss ? 'Episch+' : 'Selten+'}</b></span>` : ''}</span></div>`;
+          ${w.item ? `<span>${AG.icon('i-bag')}<b>${f.boss ? 'Episch+' : 'Selten+'}</b></span>` : w.chance ? `<span class="maybe">${AG.icon('i-bag')}<b>Chance</b></span>` : ''}</span></div>`;
     } else {
       body = `<div class="np-station">${AG.icon(K.icon)}</div><p class="np-text">${this.INFO[n.t]}</p>`;
     }

@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.16';
+AG.VERSION = '0.9.17';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -117,12 +117,67 @@ AG.RARITY = {
 
 AG.ITEM_TYPES = { weapon: 'Waffe', armor: 'Rüstung', trinket: 'Talisman', material: 'Material' };
 
+/* Ausrüstung: feste, benannte Stücke. Werte: hp, atk, def, spd (Anteil), crit (Anteil), ls = Lebensraub (Anteil),
+   mana = Startmana, regen = Leben pro Sekunde (Anteil). perk = besonderer Kniff, boss = nur von diesem Boss. */
+const mkItem = (name, type, rarity, icon, stats, desc, perk, boss) => ({ name, type, rarity, icon, stats, desc, perk, boss });
 AG.ITEMS = {
-  eichenklinge:   { name: 'Eichenklinge',      type: 'weapon',   icon: 'it-sword',  rarity: 'common',    stats: { atk: 8 },  desc: 'Holzgriff, Stahlherz.' },
-  rindenschild:   { name: 'Rindenschild',      type: 'armor',    icon: 'it-shield', rarity: 'rare',      stats: { def: 10, hp: 60 }, desc: 'Wächst langsam nach, wenn man es gießt.' },
-  sternenstab:    { name: 'Sternenstab',       type: 'weapon',   icon: 'it-staff',  rarity: 'epic',      stats: { atk: 22 }, desc: 'Summt leise, wenn Sternschnuppen fallen.' },
-  runenring:      { name: 'Runenring',         type: 'trinket',  icon: 'it-ring',   rarity: 'rare',      stats: { spd: 0.1 }, desc: 'Die Rune pulsiert im Takt deines Herzens.' },
-  bernsteinamulett:{ name: 'Bernsteinamulett', type: 'trinket',  icon: 'it-amulet', rarity: 'legendary', stats: { hp: 120, atk: 10 }, desc: 'Darin eingeschlossen: ein Glühwürmchen, das nie erlischt.' },
-  sporentrank:    { name: 'Sporentrank',       type: 'material', icon: 'it-potion', rarity: 'common',    stats: {}, desc: 'Zutat für die Alchemiehütte.' },
-  mondkraut:      { name: 'Mondkraut',         type: 'material', icon: 'it-herb',   rarity: 'common',    stats: {}, desc: 'Blüht nur im Zwielicht.' }
+  // Waffen
+  eichenklinge:    mkItem('Eichenklinge', 'weapon', 'common', 'it-sword', { atk: 8 }, 'Holzgriff, Stahlherz.'),
+  rostzahn:        mkItem('Rostzahn', 'weapon', 'common', 'itm-rostzahn', { atk: 13, def: -4 }, 'Stumpf ist er nicht. Nur etwas rostig.'),
+  weidenbogen:     mkItem('Weidenbogen', 'weapon', 'common', 'itm-weidenbogen', { atk: 6, spd: 0.05 }, 'Biegt sich, bricht aber nie.'),
+  mondsichel:      mkItem('Mondsichel-Dolch', 'weapon', 'rare', 'itm-mondsichel', { atk: 10, crit: 0.08 }, 'Schneidet am besten bei Neumond.'),
+  klanhammer:      mkItem('Klanhammer', 'weapon', 'rare', 'itm-klanhammer', { atk: 14, def: 6, spd: -0.08 }, 'Jeder Schlag klingt wie ein Schwur.'),
+  funkenschleuder: mkItem('Funken\u00ADschleuder', 'weapon', 'rare', 'itm-funkenschleuder', { atk: 9, mana: 15 }, 'Der Stein im Beutel wird nie kalt.'),
+  sternenstab:     mkItem('Sternenstab', 'weapon', 'epic', 'it-staff', { atk: 22 }, 'Summt leise, wenn Sternschnuppen fallen.', { manaOnCast: 15 }),
+  glutklinge:      mkItem('Glutklinge', 'weapon', 'epic', 'itm-glutklinge', { atk: 18, crit: 0.06 }, 'Die Glut im Stahl erlischt nie ganz.', { critHeal: 0.3 }),
+  schattenbiss:    mkItem('Schattenbiss', 'weapon', 'epic', 'itm-schattenbiss', { atk: 14, crit: 0.15, hp: -60 }, 'Er findet die Lücke in jeder Rüstung.', { critDmg: 0.4 }),
+  weltenast:       mkItem('Weltenast', 'weapon', 'legendary', 'itm-weltenast', { atk: 26, hp: 80 }, 'Ein Zweig vom ältesten Baum des Waldes.', { amp: 0.25 }),
+  // Rüstung
+  lederwams:       mkItem('Lederwams', 'armor', 'common', 'itm-lederwams', { hp: 60 }, 'Riecht nach Regen und Abenteuer.'),
+  reisestiefel:    mkItem('Reisestiefel', 'armor', 'common', 'itm-reisestiefel', { hp: 20, spd: 0.08 }, 'Schon tausend Meilen gelaufen.'),
+  kettenhemd:      mkItem('Kettenhemd', 'armor', 'common', 'itm-kettenhemd', { def: 8, spd: -0.04 }, 'Klirrt bei jedem Schritt.'),
+  rindenschild:    mkItem('Rindenschild', 'armor', 'rare', 'it-shield', { def: 10, hp: 60 }, 'Wächst langsam nach, wenn man es gießt.'),
+  mooskapuze:      mkItem('Mooskapuze', 'armor', 'rare', 'itm-mooskapuze', { hp: 50, regen: 0.01 }, 'Das Moos wächst über jede Wunde.'),
+  klanhelm:        mkItem('Eisenhelm des Klans', 'armor', 'rare', 'itm-klanhelm', { hp: 40, def: 12 }, 'Die Rune vorn hat schon viele Hiebe gesehen.'),
+  sternenrobe:     mkItem('Sternenrobe', 'armor', 'rare', 'itm-sternenrobe', { hp: 40, mana: 20 }, 'Die Sterne darauf wandern nachts.'),
+  wurzelpanzer:    mkItem('Panzer des Wurzel\u00ADwächters', 'armor', 'epic', 'itm-wurzelpanzer', { hp: 140, def: 12, spd: -0.1 }, 'Wer zuschlägt, spürt die Dornen.', { thorns: 0.15 }),
+  windlaeufer:     mkItem('Windläufer-Stiefel', 'armor', 'epic', 'itm-windlaeufer', { spd: 0.15, crit: 0.05 }, 'Die Flügel flattern, bevor du losläufst.', { startShield: 0.1 }),
+  drachenschuppen: mkItem('Drachen\u00ADschuppen\u00ADpanzer', 'armor', 'legendary', 'itm-drachenschuppen', { hp: 200, def: 18 }, 'Jede Schuppe hat einen Helden überlebt.', { lowShield: 0.25 }, 'hortdrache'),
+  // Talismane
+  gluecksmuenze:   mkItem('Glücksmünze', 'trinket', 'common', 'itm-gluecksmuenze', { crit: 0.05 }, 'Kopf: Glück. Zahl: auch Glück.'),
+  wolfszahn:       mkItem('Wolfszahn-Kette', 'trinket', 'common', 'itm-wolfszahn', { atk: 6, hp: 30 }, 'Der Wolf wollte ihn nicht hergeben.'),
+  kraeuterbeutel:  mkItem('Kräuter\u00ADbeutel', 'trinket', 'common', 'itm-kraeuterbeutel', { hp: 30, regen: 0.005 }, 'Duftet nach Salbei und Sommer.'),
+  runenring:       mkItem('Runenring', 'trinket', 'rare', 'it-ring', { spd: 0.1 }, 'Die Rune pulsiert im Takt deines Herzens.'),
+  mondtropfen:     mkItem('Mondtropfen', 'trinket', 'rare', 'itm-mondtropfen', { mana: 30 }, 'Ein Schluck Mondlicht, gut verkorkt.'),
+  blutstein:       mkItem('Blutstein-Ring', 'trinket', 'rare', 'itm-blutstein', { atk: 6, ls: 0.1 }, 'Er wird wärmer, je länger du kämpfst.'),
+  foliant:         mkItem('Foliant des Lehrlings', 'trinket', 'epic', 'itm-foliant', { atk: 12, mana: 25 }, 'Die Hälfte der Seiten schreibt sich selbst.', { amp: 0.15 }),
+  dornenkranz:     mkItem('Dornenkranz', 'trinket', 'epic', 'itm-dornenkranz', { hp: 60, def: 8 }, 'Schön anzusehen. Schmerzhaft anzufassen.', { thorns: 0.2 }),
+  bernsteinamulett:mkItem('Bernstein\u00ADamulett', 'trinket', 'legendary', 'it-amulet', { hp: 120, atk: 10 }, 'Darin eingeschlossen: ein Glühwürmchen, das nie erlischt.', { revive: 0.3 }),
+  glutherz:        mkItem('Glutherz des Hortdrachen', 'trinket', 'legendary', 'itm-glutherz', { hp: 80, atk: 15 }, 'Es schlägt noch.', { fullMana: 1 }, 'hortdrache'),
+  // Material
+  sporentrank:     mkItem('Sporentrank', 'material', 'common', 'it-potion', {}, 'Zutat für die Alchemiehütte.'),
+  mondkraut:       mkItem('Mondkraut', 'material', 'common', 'it-herb', {}, 'Blüht nur im Zwielicht.')
+};
+
+/* Werte und Kniffe: Anzeige */
+AG.STATS = {
+  hp:    { name: 'Leben',      short: 'Leben', icon: 'i-heart' },
+  atk:   { name: 'Angriff',    short: 'Angr.', icon: 'it-sword' },
+  def:   { name: 'Rüstung',    short: 'Rüst.', icon: 'it-shield' },
+  spd:   { name: 'Tempo',      short: 'Tempo', icon: 'it-boots', pct: true },
+  crit:  { name: 'Krit',       short: 'Krit',  icon: 'it-dagger', pct: true },
+  ls:    { name: 'Lebensraub', short: 'Raub',  icon: 'itm-blutstein', pct: true },
+  mana:  { name: 'Startmana',  short: 'Mana',  icon: 'it-crystal' },
+  regen: { name: 'Leben/Sek.', short: 'Reg.',  icon: 'it-herb', pct: true, dec: 1 }
+};
+AG.PERKS = {
+  manaOnCast:  v => `Nach jeder Fähigkeit +${v} Mana`,
+  critHeal:    v => `Krits heilen ${Math.round(v * 100)} % des Schadens`,
+  critDmg:     v => `Krits treffen ${Math.round(v * 100)} % härter`,
+  amp:         v => `Fähigkeiten wirken ${Math.round(v * 100)} % stärker`,
+  thorns:      v => `Dornen: ${Math.round(v * 100)} % des erlittenen Schadens zurück`,
+  startShield: v => `Beginnt den Kampf mit einem Schild (${Math.round(v * 100)} % Leben)`,
+  lowShield:   v => `Unter 30 % Leben einmal ein Schild (${Math.round(v * 100)} % Leben)`,
+  revive:      v => `Steht nach dem ersten K.o. mit ${Math.round(v * 100)} % Leben wieder auf`,
+  fullMana:    () => 'Die erste Fähigkeit ist sofort bereit'
 };
