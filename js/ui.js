@@ -26,6 +26,9 @@
     ? `<span class="${cls} ph-art" style="--c:${AG.HEROES[id].color}"><b>${AG.HEROES[id].rune}</b></span>`
     : `<img class="${cls}" src="assets/heroes/${id}_portrait.webp" alt="">`;
   AG.$ = $; AG.icon = icon; AG.fmt = fmt;
+  /* Alle Bildquellen der Symbole (zum Vorladen) */
+  AG.iconSources = () => [...new Set([...Object.values(PAINTED).map(n => `assets/ui/${n}.webp`),
+    ...Object.values(AG.ITEMS).filter(I => I.icon.startsWith('itm-')).map(I => `assets/items/${I.icon.slice(4)}.webp`)])];
 
   const TABS = [
     { id: 'village', label: 'Dorf', icon: 'i-village' },

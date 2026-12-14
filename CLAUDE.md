@@ -21,3 +21,4 @@ Mobiles Hochformat-Spiel (Roguelike + Basisbau + Auto-Battler). Mit dem Nutzer a
 - Grafiken macht der Nutzer mit Nano Banana. Prompts kommen **zum Kopieren in den Chat**. GitHub-Uploads mache ich.
 - Bei Kampf-UI an typischen Auto-Battler-Abläufen orientieren: Laden als Popup zwischen den Runden, Hand bzw. Bank als Karten, Feld und Hand frei tauschbar, Verkaufen per Ziehen.
 - Nichts scrollen, außer auf der Expeditionskarte.
+- **Veröffentlichen:** `CACHE` in sw.js und `AG.VERSION` in js/data.js hochzählen. Nach jeder Änderung an `assets/` zusätzlich `python3 tools/build_sw.py` (Bilder mit Fingerabdruck, sonst lädt das Handy sie nicht neu bzw. Bilder erscheinen verzögert).
