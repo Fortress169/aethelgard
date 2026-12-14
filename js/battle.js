@@ -110,6 +110,7 @@
       this.q('name').textContent = fight.name;
       this.q('dots').innerHTML = Array.from({ length: run.maxHearts }, (_, i) => AG.icon('i-heart', i < run.hearts ? 'on' : 'off')).join('');
       this.q('dots').classList.add('bt-hearts');
+      this.q('coins').textContent = run.coins;
       const boss = this.foes.find(f => f.boss);
       this.q('boss').hidden = !boss;
       if (boss) { this.q('bossname').textContent = AG.ENEMIES[boss.kind].name; this.bossU = boss; } else this.bossU = null;
