@@ -549,6 +549,7 @@
       this.resultShown = true;
       const coins0 = run.coins;
       if (res === 'win') {
+        if (AG.Tut) AG.Tut.done();
         AG.UI.held = { gold: AG.Save.state.gold, amber: AG.Save.state.amber };
         run.rw = E.reward(f);
         AG.Daily.track('win'); if (f.elite) AG.Daily.track('elite');

@@ -25,12 +25,15 @@
       ],
       nextUid: 8,
       regions: { fluesterwald: { unlocked: true, cleared: false } },
-      settings: { music: true, sfx: true, speed: 1 }
+      settings: { music: true, sfx: true, speed: 1 },
+      tut: { seen: {} }
     };
   }
 
   function migrate(s) {
     // spätere Versionen: hier Felder ergänzen
+    // Wer schon gespielt hat, braucht keine Einführung mehr
+    if (!s.tut) s.tut = { done: 1, seen: { heroes: 1, loot: 1 } };
     const base = fresh();
     for (const k in base) if (!(k in s)) s[k] = base[k];
     // v2: Sammlung mit allen Helden, Sterne gibt es nur noch in der Expedition

@@ -1,0 +1,112 @@
+/* Geführter erster Lauf: ein leuchtender Rahmen und ein kurzer Satz zeigen den nächsten Schritt.
+   Nichts blockiert – man kann jederzeit etwas anderes tippen. Endet mit dem ersten gewonnenen Kampf.
+   Danach (und für alte Spielstände) gibt es nur noch einmalige Tipps beim ersten Öffnen von Helden und Beute. */
+AG.Tut = {
+  start() {
+    if (this.timer) return;
+    this.layer = document.createElement('div');
+    this.layer.className = 'coach';
+    this.layer.innerHTML = '<div class="coach-ring"></div><div class="coach-dot"></div><div class="coach-tip"></div>';
+    document.body.appendChild(this.layer);
+    this.timer = setInterval(() => this.tick(), 200);
+  },
+
+  st() { const S = AG.Save.state; return S && (S.tut || (S.tut = { done: 1, seen: { heroes: 1, loot: 1 } })); },
+  done() { const T = this.st(); if (T && !T.done) { T.done = 1; AG.Save.write(); this.hide(); } },
+
+  /* Was ist gerade der nächste sinnvolle Schritt? → { el | rect, text, drag } */
+  step() {
+    const $ = s => document.querySelector(s), vis = el => el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
+    const E = AG.Expedition, run = E.run && E.run(), B = AG.Battle;
+    const rc = $('.sheet.recruit');
+    if (rc) {
+      const c = rc.querySelector('.rc-card:not(.off):not(.empty)');
+      if (run && !run.army.length) return c && { el: c, below: true, text: 'Heuere deinen ersten Helden an – er ist gratis.' };
+      // solange noch Platz auf dem Feld ist und Sternfunken reichen: weiter anheuern (allein verliert man den ersten Kampf)
+      if (c && run && run.army.length < E.teamSize()) return { el: c, below: true, text: 'Mehr Helden, mehr Chancen – heuere noch einen an.' };
+      return { el: rc.querySelector('[data-a=done]') };
+    }
+    const np = $('.np-pop [data-a=go]');
+    if (vis(np)) return { el: np };
+    // andere offene Fenster (Einstellungen, Ergebnis …): nicht dazwischenfunken
+    if ([...document.querySelectorAll('.sheet-wrap')].some(vis)) return null;
+    if (B && B.active()) {
+      if (B.phase !== 'prep' || !B.heroes) return null;
+      if ($('.bt-result.show')) return null;
+      const on = B.boardHeroes();
+      if (B.benchList().length && on.length < B.teamSize()) {
+        // freies Feld in der Mitte suchen
+        const used = new Set(on.map(h => h.r * 5 + h.c));
+        let to = null;
+        for (const r of [5, 4, 6]) { for (const col of [2, 1, 3, 0, 4]) if (!used.has(r * 5 + col)) { to = B.tile(r, col); break; } if (to) break; }
+        const cv = B.cv.getBoundingClientRect(), a = B.benchSlot(0);
+        if (to) return { drag: [cv.left + a.x, cv.top + a.y - 14, cv.left + to.x, cv.top + to.y - 10],
+          text: on.length ? 'Zieh auch die anderen aufs Feld.' : 'Zieh deinen Helden auf ein Feld.' };
+      }
+      if (B.boardHeroes().length) return { el: B.q('go') };
+      return null;
+    }
+    const c = $('.content'), scr = c && (c.className.match(/screen-(\w+)/) || [])[1];
+    if (scr === 'expedition') { const n = $('.exp-node.open'); return n && { el: n, text: 'Wähle deinen ersten Kampf.' }; }
+    if (run) return null;
+    if (scr === 'region') { const g = $('[data-a=go]'); return vis(g) && { el: g }; }
+    if (scr === 'map') { const p = $('[data-r=fluesterwald]'); return p && { el: p.querySelector('.pin-medal') || p, text: 'Dein erstes Gebiet.' }; }
+    return { el: $('[data-tab=map]'), text: 'Hier beginnt dein Abenteuer.' };
+  },
+
+  tick() {
+    const T = this.st();
+    if (!T || !AG.UI.inGame || document.hidden) return this.hide();
+    this.once(T);
+    if (T.done) return this.hide();
+    let s = null;
+    try { s = this.step(); } catch (e) { s = null; }
+    if (!s || (!s.el && !s.drag)) return this.hide();
+    const L = this.layer, ring = L.firstChild, dot = ring.nextSibling, tip = L.lastChild;
+    L.classList.add('on');
+    // Selbsterklärende Knöpfe bekommen nur den Rahmen, keinen zusätzlichen Satz
+    tip.style.display = s.text ? 'block' : 'none';
+    if (s.text && tip.textContent !== s.text) tip.textContent = s.text;
+    let r;
+    if (s.drag) {
+      const [x1, y1, x2, y2] = s.drag;
+      ring.style.display = 'none'; dot.style.display = 'block';
+      dot.style.setProperty('--x1', x1 + 'px'); dot.style.setProperty('--y1', y1 + 'px');
+      dot.style.setProperty('--x2', x2 + 'px'); dot.style.setProperty('--y2', y2 + 'px');
+      r = { left: Math.min(x1, x2) - 30, right: Math.max(x1, x2) + 30, top: Math.min(y1, y2) - 30, bottom: Math.max(y1, y2) + 30 };
+    } else {
+      r = s.el.getBoundingClientRect();
+      if (!r.width) return this.hide();
+      const pad = 6, round = Math.abs(r.width - r.height) < 6;
+      dot.style.display = 'none'; ring.style.display = 'block';
+      Object.assign(ring.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px',
+        borderRadius: round ? '50%' : '16px' });
+    }
+    if (!s.text) return;
+    // Satz über das Ziel, sonst darunter – immer ganz im Bild
+    const W = tip.offsetWidth, H = tip.offsetHeight, m = 12;
+    const x = Math.min(innerWidth - W - m, Math.max(m, (r.left + r.right) / 2 - W / 2));
+    const above = !s.below && r.top - H - 16 > 70;
+    tip.style.left = x + 'px'; tip.style.top = (above ? r.top - H - 14 : r.bottom + 14) + 'px';
+  },
+
+  hide() { if (this.layer) this.layer.classList.remove('on'); },
+
+  /* Einmalige Tipps beim ersten Besuch – nur wenn gerade nichts anderes offen ist */
+  once(T) {
+    T.seen = T.seen || {};
+    const c = document.querySelector('.content'), scr = c && (c.className.match(/screen-(\w+)/) || [])[1];
+    if (!c || document.querySelector('.sheet-wrap, .mx-pop, .tipbox') || (AG.Battle && AG.Battle.active())) { this.since = 0; return; }
+    const map = {
+      heroes: ['.hx[data-h]:not(.locked), [data-h]', 'Tippe einen Helden an: Ausrüstung, Werte und Training.'],
+      loot: ['.mx-grid [data-u]', 'Tippe einen Gegenstand an – du siehst sofort, wem er am meisten bringt.']
+    }[scr];
+    if (!map || T.seen[scr]) { this.since = 0; return; }
+    // kurz warten, bis der Bildschirm ruhig steht
+    if ((this.since = (this.since || 0) + 1) < 3) return;
+    const el = document.querySelector(map[0]);
+    if (!el) return;
+    T.seen[scr] = 1; AG.Save.write(); this.since = 0;
+    AG.UI.tip(el, map[1]);
+  }
+};

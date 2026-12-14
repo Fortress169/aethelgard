@@ -130,6 +130,7 @@
 
     /* Spiel öffnen – standardmäßig genau dort, wo man zuletzt war */
     enterGame(tab) {
+      if (AG.Tut) AG.Tut.start();
       const S = AG.Save.state;
       const ui = tab ? { tab } : (S.ui || { tab: 'village' });
       if (!AG.Screens[ui.view || ui.tab]) { ui.tab = 'village'; ui.view = null; }
