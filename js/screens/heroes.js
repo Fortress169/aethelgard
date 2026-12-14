@@ -4,31 +4,25 @@ AG.Screens.heroes = {
     const S = AG.Save.state;
     const ids = Object.keys(AG.HEROES);
     root.innerHTML = `
-      <section class="page">
-        <div class="page-head"><h2 class="page-title">Helden</h2>
-          <span class="page-count">${ids.filter(i => S.heroes[i] && S.heroes[i].unlocked).length} / ${ids.length} in der Sammlung</span></div>
-        <div class="hero-grid">${ids.map(id => this.card(id)).join('')}</div>
+      <section class="page mx-page">
+        <div class="mx-sheet mx-heroes-ov">
+          <div class="mx-head"><h1>Helden</h1><span class="mx-cnt">${ids.filter(i => S.heroes[i] && S.heroes[i].unlocked).length} / ${ids.length}</span></div>
+          <div class="hx-grid">${ids.map(id => this.card(id)).join('')}</div>
+        </div>
       </section>`;
-    AG.FX.motes(root, { count: 12, rise: 0.01 });
     root.querySelectorAll('[data-h]').forEach(el => el.onclick = () => AG.UI.view('hero', el.dataset.h));
-    root.querySelectorAll('[data-t]').forEach(el => el.onclick = () => {
-      const T = AG.TRAITS[el.dataset.t];
-      AG.UI.toast(AG.Sim.traitInfo(el.dataset.t, +el.dataset.n || 0));
-    });
   },
 
   card(id) {
-    const h = AG.HEROES[id], st = AG.Save.state.heroes[id];
+    const h = AG.HEROES[id], st = AG.Save.state.heroes[id], hint = AG.hints.hero(id);
     return `
-      <button class="hcard ${st.unlocked ? '' : 'locked'}" data-h="${id}" style="--c:${h.color}">
-        ${AG.portrait(id, 'hcard-art')}
-        ${st.unlocked ? `<span class="hcard-lv">${st.level}</span>` : `<span class="hcard-lock">${AG.icon('i-lock')}</span>`}
-        ${{ gear: '<span class="hcard-hint">!</span>', unlock: '<span class="hcard-hint">!</span>', train: '<span class="hcard-hint up">▲</span>' }[AG.hints.hero(id)] || ''}
-        <span class="hcard-info">
-          <span class="hcard-name">${h.name}</span>
-          <span class="hcard-title">${h.title}</span>
+      <button class="hx ${st.unlocked ? '' : 'locked'}" data-h="${id}" style="--c:${h.color}">
+        <span class="hx-pic">${AG.portrait(id, 'hx-img')}</span>
+        <span class="hx-tx">
+          <b>${h.name}</b><small>${h.title}</small>
+          ${st.unlocked ? `<em class="hx-lv">Stufe ${st.level}</em>` : `<em class="hx-lock">${AG.icon('i-lock')}${AG.icon('i-amber')}${h.unlock || 5}</em>`}
         </span>
-        <span class="frame"></span>
+        ${hint ? `<span class="hx-hint ${hint === 'train' ? 'up' : ''}">${hint === 'train' ? '▲' : '!'}</span>` : ''}
       </button>`;
   }
 };
