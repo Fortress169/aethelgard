@@ -230,7 +230,7 @@
     teamSize() { return AG.Expedition.teamSize(); },
 
     /* Helden (mit gespeicherter Aufstellung) und Gegner eines Kampfes bauen – ohne Nebenwirkungen */
-    makeTeams(fight) {
+    makeTeams(fight, auto) {
       const army = AG.Expedition.run().army;
       const max = this.teamSize(), used = new Set();
       let onBoard = 0;
@@ -246,8 +246,11 @@
         u.px = u.c; u.py = u.r;
         return u;
       });
-      // neue Helden: Nahkämpfer nach vorne, Fernkämpfer nach hinten
-      heroes.filter(h => h.bench).sort((a, b) => a.range - b.range).forEach(h => {
+      // Neue Helden kommen auf die Bank – aufstellen tut der Spieler selbst.
+      // Nur was dort keinen Platz mehr hat (oder für Vorhersagen: auto) wird aufs Feld gesetzt.
+      const benched = heroes.filter(h => h.bench);
+      const extra = auto ? benched : benched.slice(BENCH_N);
+      extra.sort((a, b) => a.range - b.range).forEach(h => {
         if (onBoard >= max) return;
         const rows = h.range > 1 ? [6, 5, 4] : [4, 5, 6], cols = [2, 1, 3, 0, 4];
         for (const r of rows) for (const c of cols)
@@ -268,7 +271,7 @@
     _predict(fight, runs) {
       let wins = 0, left = 0;
       for (let i = 0; i < runs; i++) {
-        const T = this.makeTeams(fight), hs = T.heroes.filter(h => !h.bench);
+        const T = this.makeTeams(fight, true), hs = T.heroes.filter(h => !h.bench);
         if (!hs.length) return { level: 3, wins: 0 };
         const sim = new AG.Sim.Sim([...hs, ...T.foes]);
         while (!sim.over) { sim.step(DT * 2); sim.events.length = 0; }
@@ -349,6 +352,8 @@
         AG.UI.toast(AG.Sim.traitInfo(b.dataset.t, +b.dataset.n || 0));
       });
       this.q('count').textContent = `Feld ${n}/${max}`;
+      // Hinweis, wenn noch Plätze frei sind und Helden auf der Bank warten
+      this.q('go').classList.toggle('room', prep && n < max && this.benchList().length > 0);
       this.q('coins').textContent = AG.Expedition.run().coins;
       this.fit();
     },
