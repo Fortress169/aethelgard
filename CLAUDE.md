@@ -10,6 +10,7 @@ Mobiles Hochformat-Spiel (Roguelike + Basisbau + Auto-Battler). Mit dem Nutzer a
 - Es soll **schön und besonders** aussehen, kein 08/15-Look.
 - **Gern Tiefe und Brettspiel-Gefühl**; hochwertig wirken ist ein Plus, aber nicht das Wichtigste.
 - Die Arena darf atmosphärisch sein, aber ihre **Mitte bleibt ruhig**. Details gehören an den Rand.
+- **Symmetrie ist dem Nutzer wichtig (ausdrücklich gefordert):** Gleichrangige Elemente nebeneinander oder untereinander (Schilder, Knöpfe, Karten, Spalten) sind gleich breit und hoch, fluchten sauber und haben gleiche Abstände, unabhängig vom Inhalt. Vor dem Abliefern per Skript nachmessen (Breiten, Höhen, Kanten, Abstände), auch mit langen Texten und großen Zahlen.
 - Die Figuren sind im Spiel klein (etwa 1/4 der Breite, Feld 4×6). Einzelbilder mit großen Figuren täuschen, deshalb **immer in Originalgröße mit UI prüfen**.
 
 ## Arbeitsweise

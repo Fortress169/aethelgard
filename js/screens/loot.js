@@ -200,7 +200,7 @@ AG.Screens.loot = {
       box.innerHTML = `${this.card(b)}
         ${gear ? `<div class="mx-alts-h">Wem bringt es am meisten? <span>Kampfkraft</span></div>
           <div class="lp-heroes">${rank.map(chip).join('')}</div>` : '<div class="lp-mat">Material wird im Dorf verarbeitet – oder du verkaufst es.</div>'}
-        <div class="mx-row"><button class="mx-btn wood mx-sell ${armed ? 'armed' : ''}" data-a="sell">${armed ? 'Sicher?' : b.qty > 1 ? '1 verkaufen' : 'Verkaufen'}<span class="sep"></span>${AG.UI.cost({ gold: this.price(b) })}</button><button class="mx-btn gold" data-a="x">Schließen</button></div>`;
+        <div class="mx-row"><button class="mx-btn wood mx-sell ${armed ? 'armed' : ''}" data-a="sell"><span class="sl-t">${armed ? 'Sicher?' : b.qty > 1 ? '1 verkaufen' : 'Verkaufen'}</span>${AG.UI.cost({ gold: this.price(b) })}</button><button class="mx-btn gold" data-a="x">Schließen</button></div>`;
       box.querySelector('[data-a=x]').onclick = s.close;
       box.querySelector('[data-a=sell]').onclick = () => {
         // Wertvolles erst nach einer Rückfrage

@@ -90,7 +90,7 @@ button.mx-slot.empty { cursor: pointer; }
 .mx-btn .sep { width: 1px; height: 22px; background: rgba(60,30,0,.3); }
 .mx-btn .cost-row { display: inline-flex; align-items: center; gap: 3px; }
 .mx-btn .cost-row .ic { width: 20px; height: 20px; }
-.mx-row { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; margin-top: 14px; }
+.mx-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 14px; }
 
 /* Beute */
 .mx-filt { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; flex: none; }
@@ -233,8 +233,9 @@ button.mx-slot.empty { cursor: pointer; }
 .mx-sort { position: absolute; left: 0; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 9px;
   border-radius: 14px; border: 1.5px solid var(--p-line-2); background: rgba(255,250,235,.6); font: 700 11.5px var(--body); color: #6e5232; cursor: pointer; }
 .mx-sort:active { background: rgba(110,67,29,.15); }
-.mx-sell { font-size: 15px; padding: 0 12px; white-space: nowrap; }
-.mx-sell .cost { display: inline-flex; align-items: center; gap: 3px; color: #ffe9b8; } .mx-sell .cost .ic { width: 20px; height: 20px; }
+.mx-sell { flex-direction: column; gap: 0; padding: 0 12px; white-space: nowrap; line-height: 1.05; }
+.mx-sell .sl-t { font-size: 15px; }
+.mx-sell .cost { display: inline-flex; align-items: center; gap: 3px; color: #ffe9b8; font: 800 12px var(--body); } .mx-sell .cost .ic { width: 15px; height: 15px; }
 .mx-sell.armed { background-image: none; background: linear-gradient(180deg, #e8604a, var(--red) 55%, var(--red2)); border-radius: 12px; color: #fff3dc; }
 .mx-note { margin: 8px 0 0; text-align: center; font-size: 12px; color: var(--p-muted); }
 
