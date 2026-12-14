@@ -1,5 +1,5 @@
 /* Offline-Cache. Bei jeder Veröffentlichung CACHE-Version erhöhen. */
-const CACHE = 'aethelgard-v0.9.13';
+const CACHE = 'aethelgard-v0.9.14';
 const ASSETS = [
   'assets/units/aschegeist_attack.webp',
   'assets/units/aschegeist_big.webp',
@@ -14,6 +14,13 @@ const ASSETS = [
   'assets/units/bernsteinwaechter_ko.webp',
   'assets/units/bernsteinwaechter_run.webp',
   'assets/units/bernsteinwaechter_skill.webp',
+  'assets/units/borin_attack.webp',
+  'assets/units/borin_big.webp',
+  'assets/units/borin_hit.webp',
+  'assets/units/borin_idle.webp',
+  'assets/units/borin_ko.webp',
+  'assets/units/borin_run.webp',
+  'assets/units/borin_skill.webp',
   'assets/units/bram_attack.webp',
   'assets/units/bram_big.webp',
   'assets/units/bram_hit.webp',
@@ -26,6 +33,10 @@ const ASSETS = [
   'assets/units/eiskobold_hit.webp',
   'assets/units/eiskobold_idle.webp',
   'assets/units/eiskobold_ko.webp',
+  'assets/units/elowen_attack.webp',
+  'assets/units/elowen_big.webp',
+  'assets/units/elowen_idle.webp',
+  'assets/units/elowen_run.webp',
   'assets/units/feuerkobold_attack.webp',
   'assets/units/feuerkobold_big.webp',
   'assets/units/feuerkobold_hit.webp',
@@ -71,6 +82,13 @@ const ASSETS = [
   'assets/units/lavagolem_hit.webp',
   'assets/units/lavagolem_idle.webp',
   'assets/units/lavagolem_ko.webp',
+  'assets/units/lumi_attack.webp',
+  'assets/units/lumi_big.webp',
+  'assets/units/lumi_hit.webp',
+  'assets/units/lumi_idle.webp',
+  'assets/units/lumi_ko.webp',
+  'assets/units/lumi_run.webp',
+  'assets/units/lumi_skill.webp',
   'assets/units/lyra_attack.webp',
   'assets/units/lyra_big.webp',
   'assets/units/lyra_hit.webp',
@@ -158,7 +176,7 @@ const CORE = [
   'assets/fonts/cinzel-decorative-latin-700-normal.woff2', 'assets/fonts/cinzel-latin-400-normal.woff2',
   'assets/fonts/cinzel-latin-700-normal.woff2', 'assets/fonts/alegreya-sans-latin-400-normal.woff2',
   'assets/fonts/alegreya-sans-latin-700-normal.woff2', 'assets/ui/icon-192.png',
-  ...['bram', 'lyra', 'pippa', 'kael'].flatMap(h => [`assets/heroes/${h}_portrait.webp`, `assets/heroes/${h}_face.webp`]),
+  ...['bram', 'lyra', 'pippa', 'kael', 'borin', 'lumi'].flatMap(h => [`assets/heroes/${h}_portrait.webp`, `assets/heroes/${h}_face.webp`]),
   /* Kampf-Figuren und Effekte */
   ...ASSETS
 ];

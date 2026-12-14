@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.13';
+AG.VERSION = '0.9.14';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -32,7 +32,7 @@ AG.HEROES = {
   kael:   { name: 'Kael',   title: 'Klingentänzer',      role: 'assassin', traits: ['grenzlaeufer', 'klinge'], color: '#ffa24d', rune: 'ᚲ', cost: 3,
             stats: { hp: 540, atk: 58, def: 12, spd: 1.2 },
             desc: 'Zwei Säbel, ein grüner Schal und ein Grinsen, das schon so manchen Wachposten verwirrt hat.' },
-  borin:  { name: 'Borin',  title: 'Zwergen-Wächter',    role: 'tank',     traits: ['eisenklan', 'waechter'],  color: '#d98b5a', rune: 'ᛁ', cost: 2, unlock: 5, ph: 'bram',
+  borin:  { name: 'Borin',  title: 'Zwergen-Wächter',    role: 'tank',     traits: ['eisenklan', 'waechter'],  color: '#d98b5a', rune: 'ᛁ', cost: 2, unlock: 5,
             stats: { hp: 880, atk: 34, def: 34, spd: 0.65 },
             desc: 'Sein Turmschild hat mehr Kerben als sein Bart Zöpfe. Und das will etwas heißen.' },
   elowen: { name: 'Elowen', title: 'Elfen-Schützin',     role: 'ranger',   traits: ['sylvaner', 'schuetze'],   color: '#7fd08a', rune: 'ᛖ', cost: 2, unlock: 5, ph: 'lyra',
@@ -41,7 +41,7 @@ AG.HEROES = {
   tilda:  { name: 'Tilda',  title: 'Gnom-Tüftlerin',     role: 'ranger',   traits: ['eisenklan', 'schuetze'],  color: '#f2c14e', rune: 'ᛏ', cost: 3, unlock: 6, ph: 'pippa',
             stats: { hp: 480, atk: 40, def: 12, spd: 1.15 },
             desc: 'Ihre Armbrust hat sieben Zahnräder. Wofür das siebte ist, weiß nicht einmal sie.' },
-  lumi:   { name: 'Lumi',   title: 'Lichtfee',           role: 'support',  traits: ['lunari', 'alchemie'],     color: '#ffe48a', rune: 'ᛃ', cost: 3, unlock: 6, ph: 'pippa',
+  lumi:   { name: 'Lumi',   title: 'Lichtfee',           role: 'support',  traits: ['lunari', 'alchemie'],     color: '#ffe48a', rune: 'ᛃ', cost: 3, unlock: 6,
             stats: { hp: 470, atk: 32, def: 12, spd: 0.9 },
             desc: 'Klein wie ein Glühwürmchen, aber wo sie fliegt, schließen sich Wunden.' },
   selene: { name: 'Selene', title: 'Mondelfen-Zauberin', role: 'mage',     traits: ['lunari', 'arkan'],        color: '#9fb4ff', rune: 'ᛊ', cost: 4, unlock: 8, ph: 'lyra',

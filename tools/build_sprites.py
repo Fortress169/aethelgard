@@ -32,6 +32,8 @@ UNITS = {
     'pippa': (300, [('pippa_a', ['idle', 'run', 'attack']), ('pippa_b', ['skill', 'hit', 'ko'])]),
     'kael':  (300, [('kael_a', ['idle', 'run', 'attack']), ('kael_b', ['skill', 'hit', 'ko'])]),
     'elowen': (300, [('elowen_a', ['idle', 'run', 'attack'])]),
+    'borin': (290, [('borin_a', ['idle', 'run', 'attack']), ('borin_b', ['skill', 'hit', 'ko'])]),
+    'lumi':  (300, [('lumi_a', ['idle', 'run', 'attack']), ('lumi_b', ['skill', 'hit', 'ko'])]),
     'funkenkobold': (300, [('funkenkobold_a', ['idle', 'run', 'attack']), ('funkenkobold_b', ['skill', 'hit', 'ko'])]),
     'feuerkobold': (300, [('feuerkobold_a', ['idle', 'run', 'attack']), ('feuerkobold_b', ['hit', 'ko'])]),
     'aschegeist': (300, [('aschegeist_a', ['idle', 'run', 'attack']), ('aschegeist_b', ['hit', 'ko'])]),
@@ -39,7 +41,9 @@ UNITS = {
                                 ('bernsteinwaechter_b', ['skill', 'hit', 'ko'])]),
 }
 # Figuren, bei denen eingeschlossener Hintergrund (Bogen/Sehne, Laternen) entfernt wird
-ISLANDS = {'elowen', 'lyra', 'funkenkobold'}
+ISLANDS = {'elowen', 'lyra', 'funkenkobold', 'lumi'}
+# Posen, die über ihre Spalte hinausragen: Teile werden nach Zusammenhang statt nach Spalte zugeordnet
+OVERLAP = {'lumi'}
 # Alter Monsterbogen: eine Figur pro Zeile, 4 Posen
 SHEET_ROWS = ('monsterbogen_1', 92,
               ['eiskobold', 'frostwolf', 'yeti', 'frostgeist', 'feuerkobold',
@@ -108,6 +112,24 @@ def save_rgba(rgb, alpha, path, scale):
     return img.size
 
 
+def extract_by_parts(rgb, alpha, cuts):
+    """Jedes zusammenhängende Teil gehört zu der Pose, in deren Spalte sein Schwerpunkt liegt."""
+    lab, n = ndimage.label(ndimage.binary_dilation(alpha > 0.04, iterations=4))
+    cx = ndimage.center_of_mass(alpha, lab, range(1, n + 1))
+    owner = np.zeros(n + 1, int) - 1
+    for k, (_, x) in enumerate(cx, 1):
+        owner[k] = max(0, min(len(cuts) - 2, int(np.searchsorted(cuts, x, side='right')) - 1))
+    poses = []
+    for i in range(len(cuts) - 1):
+        a = np.where(owner[lab] == i, alpha, 0)
+        bx0, by0, bx1, by1 = bbox(a)
+        sub_a = a[by0:by1, bx0:bx1]
+        sub_rgb = rgb[by0:by1, bx0:bx1]
+        cxp = float((sub_a.sum(axis=0) * np.arange(sub_a.shape[1])).sum() / sub_a.sum())
+        poses.append(dict(rgb=sub_rgb, alpha=sub_a, ax=cxp, ay=float(sub_a.shape[0])))
+    return poses
+
+
 def extract_poses(rgb, alpha, cuts, rows=None):
     poses = []
     y0, y1 = rows or (0, alpha.shape[0])
@@ -159,7 +181,8 @@ def main():
         for sheet, pose_names in sheets:
             rgb, alpha = cut_background(load(sheet), islands=name in ISLANDS)
             cuts = column_splits(alpha, len(pose_names))
-            for pn, p in zip(pose_names, extract_poses(rgb, alpha, cuts)):
+            ex = extract_by_parts if name in OVERLAP else extract_poses
+            for pn, p in zip(pose_names, ex(rgb, alpha, cuts)):
                 by[pn] = p
         write_unit(name, by, target_h, manifest)
 
