@@ -365,8 +365,8 @@
     const S = AG.Save.state;
     if (AG.ITEMS[id].type === 'material') {
       const b = S.bag.find(x => x.id === id);
-      if (b) { b.qty = (b.qty || 1) + 1; return b; }
+      if (b) { b.qty = (b.qty || 1) + 1; b.isNew = 1; return b; }
     }
-    const b = { uid: S.nextUid++, id }; S.bag.push(b); return b;
+    const b = { uid: S.nextUid++, id, isNew: 1 }; S.bag.push(b); return b;
   };
 })();

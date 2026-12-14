@@ -10,6 +10,14 @@ AG.Screens.loot = {
   ],
   NAMES: { atk: 'Angriff', def: 'Rüstung', hp: 'Leben', spd: 'Tempo' },
 
+  /* Gesehenes verliert beim Verlassen der Beute sein „Neu“ */
+  seen: new Set(),
+  leave() {
+    if (!this.seen.size) return;
+    AG.Save.state.bag.forEach(b => { if (this.seen.has(b.uid)) delete b.isNew; });
+    this.seen.clear(); AG.Save.write();
+  },
+
   render(root) {
     const S = AG.Save.state;
     root.innerHTML = `
@@ -49,11 +57,16 @@ AG.Screens.loot = {
     grid.innerHTML = Array.from({ length: per }, (_, i) => {
       const b = items[this.page * per + i]; if (!b) return '<div class="mx-slot empty"></div>';
       const I = AG.ITEMS[b.id], owner = this.owner(b.uid);
+      if (b.isNew) this.seen.add(b.uid);
       return `<button class="mx-slot" data-u="${b.uid}" style="--r:${AG.RARITY[I.rarity].color}">
         ${AG.icon(I.icon, 'item')}${b.qty > 1 ? `<span class="mx-q">${b.qty}</span>` : ''}
-        ${owner ? `<span class="mx-who">${AG.face(owner)}</span>` : ''}</button>`;
+        ${owner ? `<span class="mx-who">${AG.face(owner)}</span>` : ''}${b.isNew ? '<span class="mx-newtag">Neu</span>' : ''}</button>`;
     }).join('');
     grid.querySelectorAll('[data-u]').forEach(el => el.onclick = () => this.pop(+el.dataset.u));
+    // Filter mit neuen Stücken bekommen einen Punkt
+    const S = AG.Save.state;
+    this.root.querySelectorAll('[data-f]').forEach(f => f.classList.toggle('has-new',
+      S.bag.some(b => b.isNew && (f.dataset.f === 'all' || AG.ITEMS[b.id].type === f.dataset.f))));
     const pg = this.root.querySelector('.loot-pager');
     pg.innerHTML = pages > 1 ? `
       <button class="mx-nav" data-p="-1" ${this.page ? '' : 'disabled'}>‹</button>
@@ -98,8 +111,9 @@ AG.Screens.loot = {
   pop(uid) {
     const S = AG.Save.state, b = S.bag.find(x => x.uid === uid); if (!b) return;
     const I = AG.ITEMS[b.id], gear = I.type !== 'material';
+    if (b.isNew) { delete b.isNew; this.seen.delete(uid); AG.Save.write(); }
     const heroes = Object.keys(S.heroes).filter(k => S.heroes[k].unlocked);
-    const s = AG.UI.sheet('<div class="mx-pop-in"></div>', { center: true, cls: 'mx-pop' });
+    const s = AG.UI.sheet('<div class="mx-pop-in"></div>', { center: true, cls: 'mx-pop', onClose: () => { if (this.root && this.root.isConnected) this.fill(); AG.UI.badges(); } });
     const box = s.el.querySelector('.mx-pop-in');
     const draw = () => {
       const owner = this.owner(uid);

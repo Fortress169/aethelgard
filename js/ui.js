@@ -56,6 +56,22 @@
   AG.teamPower = () => Object.keys(AG.Save.state.heroes).filter(k => AG.Save.state.heroes[k].unlocked)
     .reduce((a, k) => a + AG.heroPower(k), 0);
 
+  /* ---------- Hinweis-Punkte: wo gibt es gerade etwas zu tun? ---------- */
+  AG.hints = {
+    building(id) { const S = AG.Save.state, b = AG.BUILDINGS[id], lv = S.buildings[id]; return lv < b.maxLevel && AG.UI.canPay(b.cost(lv)); },
+    /* 'gear' = freies Teil für leeren Platz · 'unlock' = Anwerben möglich · 'train' = Training bezahlbar */
+    hero(id) {
+      const S = AG.Save.state, st = S.heroes[id], L = AG.Screens.loot;
+      if (!st.unlocked) return S.amber >= (AG.HEROES[id].unlock || 5) ? 'unlock' : null;
+      if (['weapon', 'armor', 'trinket'].some(sl => !st.gear[sl] && S.bag.some(x => AG.ITEMS[x.id].type === sl && !L.owner(x.uid)))) return 'gear';
+      return AG.UI.canPay(AG.trainCost(id)) ? 'train' : null;
+    },
+    village() { return Object.keys(AG.BUILDINGS).some(id => this.building(id)); },
+    heroes() { return Object.keys(AG.HEROES).some(id => this.hero(id)); },
+    loot() { return AG.Save.state.bag.some(b => b.isNew); }
+  };
+  AG.trainCost = id => ({ gold: 60 * AG.Save.state.heroes[id].level ** 2 });
+
   /* ---------- Shell ---------- */
   AG.UI = {
     tab: 'village',
@@ -103,6 +119,7 @@
 
     teardown() {
       if (this.screen && this.screen.destroy) this.screen.destroy();
+      if (this.screen && this.screen.leave) this.screen.leave();
       this.screen = null;
     },
 
@@ -127,6 +144,7 @@
       const scr = AG.Screens[name];
       this.screen = scr;
       scr.render(c, param);
+      this.badges();
       if (!quiet) c.classList.add('enter');
     },
 
@@ -138,6 +156,16 @@
       const S = AG.Save.state; if (!S) return;
       const set = (k, v) => { const el = $(`[data-val=${k}]`); if (el) el.textContent = v; };
       set('gold', fmt(S.gold)); set('amber', fmt(S.amber)); set('power', fmt(AG.teamPower()));
+      this.badges();
+    },
+    badges() {
+      if (!AG.Save.state) return;
+      document.querySelectorAll('.tab').forEach(b => {
+        const f = AG.hints[b.dataset.tab], on = !!(f && f.call(AG.hints));
+        let d = b.querySelector('.tab-dot');
+        if (on && !d) { d = document.createElement('i'); d.className = 'tab-dot'; b.querySelector('.tab-ic').appendChild(d); }
+        if (!on && d) d.remove();
+      });
     },
 
     bump(res) {

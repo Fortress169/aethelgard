@@ -14,7 +14,7 @@ AG.Screens.village = {
           ].map(([x, y, c], i) => `<i class="glow ${c}" style="left:${x}%;top:${y}%;animation-delay:${-i * 0.41}s"></i>`).join('')}
           ${ids.map(id => { const b = AG.BUILDINGS[id]; return `
             <button class="hotspot ${b.spot.x < 30 ? 'al-l' : b.spot.x > 70 ? 'al-r' : ''}" data-b="${id}" style="left:${b.spot.x}%;top:${b.spot.y}%">
-              <span class="hs-glow"></span><span class="hs-tag">${b.name}<i>${this.pips(id)}</i></span>
+              <span class="hs-glow"></span><span class="hs-tag">${b.name}<i>${this.pips(id)}</i>${AG.hints.building(id) ? '<em class="hs-up">▲</em>' : ''}</span>
             </button>`; }).join('')}
         </div>
         <div class="scene-top">

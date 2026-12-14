@@ -23,6 +23,7 @@ AG.Screens.heroes = {
       <button class="hcard ${st.unlocked ? '' : 'locked'}" data-h="${id}" style="--c:${h.color}">
         ${AG.portrait(id, 'hcard-art')}
         ${st.unlocked ? `<span class="hcard-lv">${st.level}</span>` : `<span class="hcard-lock">${AG.icon('i-lock')}</span>`}
+        ${{ gear: '<span class="hcard-hint">!</span>', unlock: '<span class="hcard-hint">!</span>', train: '<span class="hcard-hint up">▲</span>' }[AG.hints.hero(id)] || ''}
         <span class="hcard-info">
           <span class="hcard-name">${h.name}</span>
           <span class="hcard-title">${h.title}</span>
@@ -62,7 +63,7 @@ AG.Screens.hero = {
   render(root, id) {
     const S = AG.Save.state, h = AG.HEROES[id], st = S.heroes[id], s0 = AG.heroStats(id), bon = this.gearBonus(id);
     const sk = AG.SKILLS[AG.COMBAT[id].skill];
-    const lvCost = { gold: 60 * st.level * st.level }, unCost = { amber: h.unlock || 5 };
+    const lvCost = AG.trainCost(id), unCost = { amber: h.unlock || 5 };
     const ids = Object.keys(AG.HEROES), i = ids.indexOf(id), L = AG.Screens.loot;
     const slot = sl => {
       const b = S.bag.find(x => x.uid === st.gear[sl]), I = b && AG.ITEMS[b.id];
@@ -123,7 +124,9 @@ AG.Screens.hero = {
   gearPop(id, slot) {
     const S = AG.Save.state, L = AG.Screens.loot, H = AG.HEROES[id];
     let sel = S.heroes[id].gear[slot] || null, page = 0;
-    const s = AG.UI.sheet('<div class="mx-pop-in"></div>', { center: true, cls: 'mx-pop' });
+    // was hier gezeigt wurde, ist gesehen
+    const seen = () => { let ch = 0; S.bag.forEach(b => { if (b.isNew && AG.ITEMS[b.id].type === slot) { delete b.isNew; ch = 1; } }); if (ch) { AG.Save.write(); AG.UI.badges(); } };
+    const s = AG.UI.sheet('<div class="mx-pop-in"></div>', { center: true, cls: 'mx-pop', onClose: seen });
     const box = s.el.querySelector('.mx-pop-in');
     const done = msg => { AG.Save.write(); AG.UI.refreshTop(); s.close(); AG.UI.rerender(); if (msg) AG.UI.toast(msg, 'good'); };
     const draw = () => {
@@ -138,7 +141,7 @@ AG.Screens.hero = {
         const I = AG.ITEMS[b.id], mine = b.uid === cur;
         const d = mine ? null : L.delta(I, curB && AG.ITEMS[curB.id]);
         return `<button class="mx-slot ${b.uid === sel ? 'sel' : ''}" data-u="${b.uid}" style="--r:${AG.RARITY[I.rarity].color}">${AG.icon(I.icon, 'item')}
-          ${mine ? '<span class="mx-tag">Angelegt</span>' : ''}
+          ${mine ? '<span class="mx-tag">Angelegt</span>' : ''}${b.isNew ? '<span class="mx-newtag">Neu</span>' : ''}
           ${d ? `<span class="mx-delta ${d.up ? 'up' : 'dn'}">${d.txt}</span>` : !mine && curB ? '<span class="mx-delta eq">gleich</span>' : ''}</button>`;
       });
       // höchstens zwei Reihen, mehr gibt es seitenweise – nichts scrollt
