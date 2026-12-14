@@ -1,6 +1,11 @@
 /* Beute: Filter, Raster mit Seiten, Details als Popup – nichts scrollt */
 AG.Screens.loot = {
-  filter: 'all', page: 0,
+  filter: 'all', page: 0, sort: 'rar',
+  SORTS: { rar: 'Seltenheit', new: 'Neueste', type: 'Art' },
+  RK: { legendary: 0, epic: 1, rare: 2, common: 3 },
+  TK: { weapon: 0, armor: 1, trinket: 2, material: 3 },
+  PRICE: { common: 12, rare: 35, epic: 90, legendary: 220 },
+  price(b) { const I = AG.ITEMS[b.id]; return I.type === 'material' ? 5 : this.PRICE[I.rarity]; },
   FILTERS: [
     { id: 'all', label: 'Alle', icon: 'i-bag' },
     { id: 'weapon', label: 'Waffen', icon: 'it-sword' },
@@ -23,7 +28,7 @@ AG.Screens.loot = {
     root.innerHTML = `
       <section class="page mx-page">
         <div class="mx-sheet mx-loot">
-          <div class="mx-head"><h1>Beute</h1><span class="mx-cnt">${S.bag.length} Gegenstände</span></div>
+          <div class="mx-head"><button class="mx-sort" data-a="sort">⇅ <span>${this.SORTS[this.sort]}</span></button><h1>Beute</h1><span class="mx-cnt">${S.bag.length} Gegenstände</span></div>
           <div class="mx-filt">${this.FILTERS.map(f => `
             <button class="mx-f ${f.id === this.filter ? 'on' : ''}" data-f="${f.id}">${AG.icon(f.icon, 'item')}<span>${f.label}</span></button>`).join('')}</div>
           <div class="loot-grid mx-grid"></div>
@@ -38,11 +43,19 @@ AG.Screens.loot = {
       root.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b));
       this.fill();
     });
+    root.querySelector('[data-a=sort]').onclick = e => {
+      const k = Object.keys(this.SORTS); this.sort = k[(k.indexOf(this.sort) + 1) % k.length]; this.page = 0;
+      e.currentTarget.querySelector('span').textContent = this.SORTS[this.sort]; this.fill();
+    };
     requestAnimationFrame(() => this.fill());
   },
 
   items() {
-    return AG.Save.state.bag.filter(b => this.filter === 'all' || AG.ITEMS[b.id].type === this.filter);
+    const R = this.RK, T = this.TK, it = b => AG.ITEMS[b.id];
+    const cmp = { rar: (a, b) => R[it(a).rarity] - R[it(b).rarity] || T[it(a).type] - T[it(b).type] || b.uid - a.uid,
+      new: (a, b) => b.uid - a.uid,
+      type: (a, b) => T[it(a).type] - T[it(b).type] || R[it(a).rarity] - R[it(b).rarity] || b.uid - a.uid }[this.sort];
+    return AG.Save.state.bag.filter(b => this.filter === 'all' || it(b).type === this.filter).sort(cmp);
   },
 
   /* So viele Reihen wie auf den Bildschirm passen */
@@ -115,13 +128,28 @@ AG.Screens.loot = {
     const heroes = Object.keys(S.heroes).filter(k => S.heroes[k].unlocked);
     const s = AG.UI.sheet('<div class="mx-pop-in"></div>', { center: true, cls: 'mx-pop', onClose: () => { if (this.root && this.root.isConnected) this.fill(); AG.UI.badges(); } });
     const box = s.el.querySelector('.mx-pop-in');
+    let armed = false;
     const draw = () => {
       const owner = this.owner(uid);
       box.innerHTML = `${this.card(b)}
         ${gear && !owner ? `<div class="mx-alts-h">Ausrüsten <span>Held antippen</span></div>
           <div class="mx-heroes">${heroes.map(k => `<button class="mx-hface ${k === owner ? 'on' : ''}" data-h="${k}" style="--c:${AG.HEROES[k].color}" aria-label="${AG.HEROES[k].name}">${AG.face(k)}</button>`).join('')}</div>` : ''}
-        <div class="mx-row">${owner ? '<button class="mx-btn wood" data-a="off">Ablegen</button>' : '<span></span>'}<button class="mx-btn gold" data-a="x">Schließen</button></div>`;
+        <div class="mx-row">${owner ? '<button class="mx-btn wood" data-a="off">Ablegen</button>'
+          : `<button class="mx-btn wood mx-sell ${armed ? 'armed' : ''}" data-a="sell">${armed ? 'Sicher?' : b.qty > 1 ? '1 verkaufen' : 'Verkaufen'}<span class="sep"></span>${AG.UI.cost({ gold: this.price(b) })}</button>`}<button class="mx-btn gold" data-a="x">Schließen</button></div>
+        ${owner ? '<p class="mx-note">Zum Verkaufen erst ablegen.</p>' : ''}`;
       box.querySelector('[data-a=x]').onclick = s.close;
+      const sell = box.querySelector('[data-a=sell]');
+      if (sell) sell.onclick = () => {
+        // Wertvolles erst nach einer Rückfrage
+        if (!armed && (I.rarity === 'epic' || I.rarity === 'legendary')) { armed = true; return draw(); }
+        const v = this.price(b);
+        if (b.qty > 1) b.qty--; else S.bag.splice(S.bag.indexOf(b), 1);
+        S.gold += v; AG.Save.write(); AG.UI.refreshTop(); AG.UI.bump('gold');
+        AG.UI.toast(`${I.name} verkauft: +${v} Gold`, 'good');
+        armed = false;
+        if (S.bag.includes(b)) draw(); else s.close();
+        this.root.querySelector('.mx-cnt').textContent = `${S.bag.length} Gegenstände`;
+      };
       const off = box.querySelector('[data-a=off]');
       if (off) off.onclick = () => { const g = S.heroes[owner].gear; for (const k in g) if (g[k] === uid) delete g[k]; AG.Save.write(); AG.UI.refreshTop(); this.fill(); draw(); };
       box.querySelectorAll('[data-h]').forEach(el => el.onclick = () => {
