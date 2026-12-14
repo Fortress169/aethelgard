@@ -144,27 +144,28 @@ AG.Screens.loot = {
     const A = oldB && AG.ITEMS[oldB.id], B = AG.ITEMS[newB.id];
     const keys = this.ORDER.filter(k => (A && A.stats[k]) || B.stats[k]);
     const p0 = Math.round(AG.heroPower(o.hero)), p1 = Math.round(AG.heroPower(o.hero, Object.assign({}, hs.gear, { [o.slot]: o.uid }))), dp = p1 - p0;
-    const side = (I, b, lab) => I ? `<div class="cv-item" style="--r:${AG.RARITY[I.rarity].color}"><small>${lab}</small>
-        <div class="mx-slot">${AG.icon(I.icon, 'item')}</div><b>${I.name}</b><em>${AG.RARITY[I.rarity].name}</em></div>`
-      : `<div class="cv-item none"><small>${lab}</small><div class="mx-slot empty"></div><b>Nichts</b><em>Platz ist frei</em></div>`;
+    const side = (I, b, lab) => {
+      if (!I) return `<div class="cv-item none"><small>${lab}</small><div class="mx-slot empty"></div><b>Nichts</b><em>Platz ist frei</em><p></p></div>`;
+      const pk = this.perkText(I);
+      return `<div class="cv-item" style="--r:${AG.RARITY[I.rarity].color}"><small>${lab}</small>
+        <div class="mx-slot">${AG.icon(I.icon, 'item')}</div><b>${I.name}</b><em>${AG.RARITY[I.rarity].name}</em><p>${pk ? `✦ ${pk}` : ''}</p></div>`;
+    };
     const row = k => {
       const a = (A && A.stats[k]) || 0, c = B.stats[k] || 0, d = c - a;
-      const cell = (v, win) => `<span class="${win ? 'win' : ''} ${v === 0 ? 'nil' : ''}">${v ? this.fmt(k, v) : '–'}</span>`;
-      return `<div class="cv-row">${cell(a, d < 0)}<i>${AG.icon(AG.STATS[k].icon)}${AG.STATS[k].name}</i>${cell(c, d > 0)}
+      const cell = v => `<span class="${v === 0 ? 'nil' : ''}">${v ? this.fmt(k, v) : '–'}</span>`;
+      return `<div class="cv-row">${cell(a)}<i>${AG.icon(AG.STATS[k].icon)}${AG.STATS[k].name}</i>${cell(c)}
         ${d ? `<b class="mx-d ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${this.fmt(k, d, false).replace('−', '')}</b>` : '<b class="mx-d eq">=</b>'}</div>`;
     };
-    const pk = I => I && this.perkText(I) ? `✦ ${this.perkText(I)}` : '–';
     box.innerHTML = `
       <div class="cv-head">
         <button class="mx-nav" data-nav="-1" ${o.nav ? '' : 'disabled'} aria-label="Vorheriger">‹</button>
-        <div class="cv-who" style="--c:${H.color}"><span class="cv-face">${AG.face(o.hero)}</span><b>${H.name}</b><small>${o.navLabel || AG.Screens.hero.SLOTS[o.slot]}</small></div>
+        <div class="cv-who" style="--c:${H.color}"><span class="cv-face">${AG.face(o.hero)}</span><div><b>${H.name}</b><small>${o.navLabel || AG.Screens.hero.SLOTS[o.slot]}</small></div></div>
         <button class="mx-nav" data-nav="1" ${o.nav ? '' : 'disabled'} aria-label="Nächster">›</button>
       </div>
-      <div class="cv-items">${side(A, oldB, 'Trägt jetzt')}<span class="cv-vs">vs</span>${side(B, newB, 'Neu')}</div>
+      <div class="cv-items ${(A && this.perkText(A)) || this.perkText(B) ? '' : 'noperk'}">${side(A, oldB, 'Trägt jetzt')}<span class="cv-vs">vs</span>${side(B, newB, 'Neu')}</div>
       <div class="cv-table">${keys.map(row).join('')}</div>
-      <div class="cv-perks"><p class="${A && A.perk ? 'on' : ''}">${pk(A)}</p><p class="${B.perk ? 'on' : ''}">${pk(B)}</p></div>
       <div class="cv-power ${dp > 0 ? 'up' : dp < 0 ? 'dn' : ''}">${AG.icon('i-power')}<span>Kampfkraft</span><b>${p0}</b><i>→</i><b>${p1}</b>
-        <em>${dp > 0 ? '▲' : dp < 0 ? '▼' : ''} ${dp ? Math.abs(dp) : '±0'}</em></div>
+        <em>${dp > 0 ? `▲ ${dp}` : dp < 0 ? `▼ ${-dp}` : 'gleich'}</em></div>
       <div class="mx-row"><button class="mx-btn wood" data-a="keep">${A ? 'Behalten' : 'Zurück'}</button><button class="mx-btn gold" data-a="swap">${A ? 'Tauschen' : 'Anlegen'}</button></div>`;
     box.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => o.nav(+b.dataset.nav));
     box.querySelector('[data-a=keep]').onclick = o.onBack;
