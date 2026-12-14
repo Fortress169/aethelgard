@@ -499,8 +499,7 @@
               ${rw.gold ? `<span>${AG.icon('i-coin')}<b>+${rw.gold}</b></span>` : ''}${rw.coins ? `<span>${AG.icon('i-star')}<b>+${rw.coins}</b></span>` : ''}${rw.amber ? `<span>${AG.icon('i-amber')}<b>+${rw.amber}</b></span>` : ''}
             </div>
             ${I ? `<div class="bt-item"><span class="slot mini r-${I.rarity}">${AG.icon(I.icon, 'item')}</span><span><small>${AG.RARITY[I.rarity].name}</small><b>${I.name}</b></span></div>` : ''}
-            <div class="bt-mvp">${this.heroes.filter(h => !h.bench).map(h => `
-              <div class="medal-sm ${h.alive ? '' : 'down'}" style="--c:${AG.HEROES[h.kind].color}"><span class="rune">${AG.face(h.kind)}</span><i>${AG.HEROES[h.kind].name}</i></div>`).join('')}</div>
+            ${this.statsBox()}
             <button class="btn primary big" data-r="next">Weiter</button>
           </div>`;
       } else {
@@ -510,12 +509,41 @@
             <h2 class="bt-res-title">Niederlage</h2>
             <div class="bt-res-hearts">${hearts}</div>
             <p class="muted center">${run.hearts ? `Du verlierst ein Herz – noch ${run.hearts} übrig.<br>${f.boss ? 'Stärke dich und fordere den Boss erneut heraus.' : 'Die Expedition geht weiter.'}` : 'Keine Herzen mehr – deine Gruppe kehrt heim.<br>Die Beute behältst du.'}</p>
+            ${this.statsBox()}
             <button class="btn primary big" data-r="next">${run.hearts ? 'Weiter' : 'Zur Auswertung'}</button>
           </div>`;
       }
       box.hidden = false;
       requestAnimationFrame(() => box.classList.add('show'));
       box.querySelector('[data-r=next]').onclick = () => this.back();
+      this.bindStats(box);
+    },
+
+    /* Kampfstatistik wie im Auto-Battler: wer hat was geleistet (umschaltbar) */
+    STATS: [['sDmg', 'Schaden'], ['sTaken', 'Eingesteckt'], ['sHeal', 'Heilung & Schild']],
+    statsBox() {
+      const hs = this.heroes.filter(h => !h.bench);
+      if (!hs.length) return '';
+      const mvp = hs.reduce((a, b) => ((b.sDmg || 0) > (a.sDmg || 0) ? b : a));
+      this._mvp = (mvp.sDmg || 0) > 0 ? mvp : null;
+      return `<div class="bs"><div class="bs-tabs">${this.STATS.map(([k, l], i) => `<button class="${i ? '' : 'on'}" data-st="${k}">${l}</button>`).join('')}</div>
+        <div class="bs-list" data-b="stats">${this.statsRows('sDmg')}</div></div>`;
+    },
+    statsRows(k) {
+      const hs = this.heroes.filter(h => !h.bench).slice().sort((a, b) => (b[k] || 0) - (a[k] || 0));
+      const max = Math.max(1, ...hs.map(h => h[k] || 0));
+      const col = { sDmg: '#d5553f', sTaken: '#5b86c9', sHeal: '#4f9e45' }[k];
+      return hs.map(h => { const H = AG.HEROES[h.kind], v = Math.round(h[k] || 0);
+        return `<div class="bs-row ${h.alive ? '' : 'down'}" style="--c:${H.color}">
+          <span class="bs-face">${AG.face(h.kind)}</span>
+          <span class="bs-name">${H.name}${h.stars > 1 ? ` <i>${'★'.repeat(h.stars)}</i>` : ''}${h === this._mvp ? ' <em>MVP</em>' : ''}</span>
+          <span class="bs-bar"><i style="width:${v / max * 100}%;background:${col}"></i></span><b>${AG.fmt(v)}</b></div>`; }).join('');
+    },
+    bindStats(box) {
+      box.querySelectorAll('[data-st]').forEach(b => b.onclick = () => {
+        box.querySelectorAll('[data-st]').forEach(x => x.classList.toggle('on', x === b));
+        box.querySelector('[data-b=stats]').innerHTML = this.statsRows(b.dataset.st);
+      });
     },
 
     /* Zurück zur Pfadkarte */

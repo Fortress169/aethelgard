@@ -121,6 +121,9 @@ window.AG = window.AG || {};
     let d = base * 100 / (100 + tgt.def * 3 * (o.magic ? 0.5 : 1)) * rnd(0.92, 1.08) * (crit ? 1.6 : 1);
     d = Math.max(1, Math.round(d));
     let ab = 0;
+    // Statistik: nur was wirklich ankommt (kein Überschuss beim letzten Schlag)
+    const eff = Math.min(d, Math.max(0, tgt.hp) + tgt.shield);
+    src.sDmg = (src.sDmg || 0) + eff; tgt.sTaken = (tgt.sTaken || 0) + eff;
     if (tgt.shield > 0) { ab = Math.min(tgt.shield, d); tgt.shield -= ab; }
     tgt.hp -= d - ab;
     tgt.flash = 0.16;
@@ -138,8 +141,12 @@ window.AG = window.AG || {};
     amt = Math.round(amt * (this.on.alchemie && src.side === 'hero' ? 1.35 : 1));
     const real = Math.min(amt, tgt.maxHp - tgt.hp);
     tgt.hp += real;
+    src.sHeal = (src.sHeal || 0) + real;
     if (real >= 1) this.emit({ t: 'heal', u: tgt, v: Math.round(real) });
   };
+
+  /* Schild verleihen (zählt in der Statistik als Schutz) */
+  P.shieldUp = function (src, tgt, amt) { tgt.shield += amt; src.sHeal = (src.sHeal || 0) + amt; };
 
   P.kill = function (u) {
     u.alive = false; u.hp = 0; u.shield = 0; u.wind = null; u.stun = 0;
@@ -197,11 +204,11 @@ window.AG = window.AG || {};
     const S = {
       barkwall: () => {
         const k = this.on.alchemie ? 1.35 : 1;
-        u.shield += u.maxHp * 0.25 * k;
+        this.shieldUp(u, u, u.maxHp * 0.25 * k);
         this.fx('rune', u, { h: 0.02, s: 1.5, dur: 0.9, flat: true });
         this.fx('leaves', u, { h: 0.5, s: 1.2, dur: 0.7 });
         this.alliesOf(u).filter(a => a !== u && cheb(a, u) <= 1).forEach(a => {
-          a.shield += a.maxHp * 0.15 * k; this.fx('leaves', a, { h: 0.5, s: 0.8, dur: 0.6 });
+          this.shieldUp(u, a, a.maxHp * 0.15 * k); this.fx('leaves', a, { h: 0.5, s: 0.8, dur: 0.6 });
         });
         this.emit({ t: 'shout', u, text: 'Borkenwall' });
       },
@@ -230,7 +237,7 @@ window.AG = window.AG || {};
       },
       runebash: () => {
         const k = this.on.alchemie ? 1.35 : 1;
-        u.shield += u.maxHp * 0.2 * k;
+        this.shieldUp(u, u, u.maxHp * 0.2 * k);
         this.fx('rune', u, { h: 0.02, s: 1.6, dur: 0.9, flat: true });
         near(u, 1).forEach(e => { this.damage(u, e, u.atk * 0.8 * amp); e.stun = Math.max(e.stun, 1.2); this.fx('impact', e, { s: 0.9, dur: 0.35 }); });
         this.emit({ t: 'shake', v: 4 });

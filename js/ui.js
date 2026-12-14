@@ -194,11 +194,8 @@
     /* ---------- Einstellungen & Spielstand ---------- */
     settings() {
       const S = AG.Save.state;
-      const tog = (k, label) => `<label class="toggle"><span>${label}</span>
-        <input type="checkbox" data-set="${k}" ${S && S.settings[k] ? 'checked' : ''} ${S ? '' : 'disabled'}><i></i></label>`;
       const s = this.sheet(`
         <h2 class="sheet-title">Einstellungen</h2>
-        <div class="group">${tog('music', 'Musik')}${tog('sfx', 'Soundeffekte')}</div>
         <h3 class="sub">Spielstand</h3>
         <div class="group">
           <button class="btn ghost" data-a="export" ${S ? '' : 'disabled'}>Als Datei sichern</button>
@@ -212,7 +209,6 @@
       const el = s.el;
       const tt = el.querySelector('[data-a=title]');
       if (tt) tt.onclick = () => { s.close(); if (AG.Battle && AG.Battle.active()) AG.Battle.persist(); AG.Save.write(); this.showTitle(); };
-      el.querySelectorAll('[data-set]').forEach(i => i.onchange = () => { S.settings[i.dataset.set] = i.checked; AG.Save.write(); });
       el.querySelector('[data-a=export]').onclick = () => {
         const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
         const a = document.createElement('a');
