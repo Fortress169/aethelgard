@@ -207,7 +207,9 @@
       cancelAnimationFrame(this.raf);
       document.body.classList.remove('in-battle');
       this.ro && this.ro.disconnect();
-      if (this.el && this.el.isConnected) this.el.remove();
+      // sanft ausblenden statt hart wegschneiden
+      const el = this.el;
+      if (el && el.isConnected) { el.classList.add('leaving'); el.style.pointerEvents = 'none'; setTimeout(() => el.remove(), 260); }
       this.el = null;
     },
 
@@ -582,9 +584,9 @@
             <div class="kicker">${f.boss ? 'Gebiet befreit' : f.name}</div>
             <h2 class="bt-res-title">Sieg!</h2>
             <div class="bt-loot">
-              ${rw.gold ? `<span>${AG.icon('i-coin')}<b>+${rw.gold}</b></span>` : ''}${rw.coins ? `<span data-fly>${AG.icon('i-star')}<b>+${rw.coins}</b></span>` : ''}${run.lastInt ? `<span class="bt-int">${AG.icon('i-star')}<b>+${run.lastInt}</b><small>Zinsen</small></span>` : ''}${rw.amber ? `<span>${AG.icon('i-amber')}<b>+${rw.amber}</b></span>` : ''}
+              ${rw.gold ? `<span>${AG.icon('i-coin')}<b data-n="${rw.gold}">+${rw.gold}</b></span>` : ''}${rw.coins ? `<span data-fly>${AG.icon('i-star')}<b data-n="${rw.coins}">+${rw.coins}</b></span>` : ''}${run.lastInt ? `<span class="bt-int">${AG.icon('i-star')}<b>+${run.lastInt}</b><small>Zinsen</small></span>` : ''}${rw.amber ? `<span>${AG.icon('i-amber')}<b data-n="${rw.amber}">+${rw.amber}</b></span>` : ''}
             </div>
-            ${I ? `<div class="bt-item" style="--r:${AG.RARITY[I.rarity].color}"><span class="slot mini r-${I.rarity}">${AG.icon(I.icon, 'item')}</span><span><small>${AG.RARITY[I.rarity].name}</small><b>${I.name}</b></span></div>` : ''}
+            ${I ? `<div class="bt-item rar-${I.rarity}" style="--r:${AG.RARITY[I.rarity].color}"><span class="slot mini r-${I.rarity}">${AG.icon(I.icon, 'item')}</span><span><small>${AG.RARITY[I.rarity].name}</small><b>${I.name}</b></span></div>` : ''}
             ${this.statsBox()}
             <button class="btn primary big" data-r="next">Weiter</button>
           </div>`;
@@ -602,6 +604,13 @@
       }
       box.hidden = false;
       requestAnimationFrame(() => box.classList.add('show'));
+      // Belohnungen zählen kurz hoch (Breite bleibt fest, damit nichts springt)
+      box.querySelectorAll('[data-n]').forEach(b => {
+        const n = +b.dataset.n, t0 = performance.now() + 250, dur = 550;
+        b.style.minWidth = `${Math.ceil(b.getBoundingClientRect().width) + 1}px`; b.textContent = "+0";
+        const step = now => { const k = Math.max(0, Math.min(1, (now - t0) / dur)); b.textContent = '+' + Math.round(n * (1 - (1 - k) ** 3)); if (k < 1 && b.isConnected) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      });
       box.querySelector('[data-r=next]').onclick = () => this.back();
       this.bindStats(box);
     },

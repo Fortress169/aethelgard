@@ -313,11 +313,48 @@
       s.el.querySelector('[data-a=ok]').onclick = () => { s.close(); onOk(); };
     },
 
+    /* ---------- Kodex: die Regeln auf drei festen Seiten, ohne Scrollen ---------- */
+    codex(tab = 'run') {
+      const L = AG.Screens.loot;
+      const row = (ic, t, d) => `<div class="cx-row">${ic}<div><b>${t}</b><p>${d}</p></div></div>`;
+      const pages = {
+        run: () => [
+          row(icon('i-map'), 'Expedition', 'Wähle auf der Karte ein Gebiet und brich auf. Drei Abschnitte, am Ende wartet der Boss.'),
+          row(icon('i-star'), 'Sternfunken', 'Damit heuerst du Helden an. Was du sparst, bringt nach jedem Kampf Zinsen.'),
+          row('<span class="cx-stars">★★</span>', 'Verschmelzen', 'Drei gleiche Helden werden zu einem stärkeren ★★-Helden.'),
+          row(icon('i-swords'), 'Aufstellung', 'Zieh Helden aufs Feld. Verteidiger nach vorn, Fernkämpfer nach hinten.'),
+          row(icon('i-heart'), 'Herzen', 'Eine Niederlage kostet ein Herz. Ohne Herzen geht es heim – die Beute bleibt.'),
+          row(icon('i-village'), 'Dorf', 'Baue Gebäude aus, trainiere Helden und lege Ausrüstung an.')
+        ].join(''),
+        stats: () => [
+          ['hp', 'Wie viel Schaden ein Held aushält.'], ['atk', 'Schaden pro Treffer – stärkt auch die Fähigkeit.'],
+          ['def', 'Mindert erlittenen Schaden, bei Magie nur halb so stark.'], ['spd', 'Angriffe pro Sekunde (100 = einer pro Sekunde).'],
+          ['crit', 'Chance auf einen Treffer mit 160 % Schaden.'], ['ls', 'Heilt um einen Teil des verursachten Schadens.'],
+          ['mana', 'Mehr Mana zu Beginn – die Fähigkeit kommt früher.'], ['regen', 'Heilt jede Sekunde einen Teil des Lebens.']
+        ].map(([k, d]) => row(icon(AG.STATS[k].icon), k === 'regen' ? 'Regeneration' : AG.STATS[k].name, d)).join('')
+          + '<p class="cx-note">Tipp: Auf der Heldenseite jeden Wert antippen.</p>',
+        perks: () => Object.keys(AG.ITEMS).filter(k => AG.ITEMS[k].perk).map(k => { const I = AG.ITEMS[k];
+          return `<div class="cx-row sm" style="--r:${AG.RARITY[I.rarity].color}"><span class="cx-ic">${icon(I.icon, 'item')}</span><div><b>${I.name}</b><p>✦ ${L.perkText(I)}</p></div></div>`; }).join('')
+      };
+      const s = this.sheet('<div class="mx-pop-in fixed cx"></div>', { center: true, cls: 'mx-pop' });
+      const box = s.el.querySelector('.mx-pop-in');
+      const draw = () => {
+        box.innerHTML = `<h3>Kodex</h3>
+          <div class="cx-tabs">${[['run', 'Ablauf'], ['stats', 'Werte'], ['perks', 'Kniffe']].map(([k, n]) => `<button class="mx-f ${k === tab ? 'on' : ''}" data-t="${k}">${n}</button>`).join('')}</div>
+          <div class="cx-page">${pages[tab]()}</div>
+          <div class="mx-row"><button class="mx-btn gold" data-a="x">Schließen</button></div>`;
+        box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
+        box.querySelector('[data-a=x]').onclick = s.close;
+      };
+      draw();
+    },
+
     /* ---------- Einstellungen & Spielstand ---------- */
     settings() {
       const S = AG.Save.state;
       const s = this.sheet(`
         <h2 class="sheet-title">Einstellungen</h2>
+        <button class="btn ghost" data-a="codex">Kodex – so funktioniert’s</button>
         <h3 class="sub">Spielstand</h3>
         <div class="group">
           <button class="btn ghost" data-a="export" ${S ? '' : 'disabled'}>Als Datei sichern</button>
@@ -329,6 +366,7 @@
         <button class="btn danger small" data-a="reset" ${S ? '' : 'disabled'}>Spielstand löschen</button>
         <p class="tiny muted center">Aethelgard v${AG.VERSION} · Automatisch gespeichert</p>`, { cls: 'settings-sheet' });
       const el = s.el;
+      el.querySelector('[data-a=codex]').onclick = () => { s.close(); setTimeout(() => this.codex(), 200); };
       const tt = el.querySelector('[data-a=title]');
       if (tt) tt.onclick = () => { s.close(); if (AG.Battle && AG.Battle.active()) AG.Battle.persist(); AG.Save.write(); this.showTitle(); };
       el.querySelector('[data-a=export]').onclick = () => {
