@@ -155,7 +155,8 @@
     refreshTop() {
       const S = AG.Save.state; if (!S) return;
       const set = (k, v) => { const el = $(`[data-val=${k}]`); if (el) el.textContent = v; };
-      set('gold', fmt(S.gold)); set('amber', fmt(S.amber)); set('power', fmt(AG.teamPower()));
+      const H = this.held || {};
+      set('gold', fmt(H.gold ?? S.gold)); set('amber', fmt(H.amber ?? S.amber)); set('power', fmt(AG.teamPower()));
       this.badges();
     },
     badges() {
@@ -166,6 +167,35 @@
         if (on && !d) { d = document.createElement('i'); d.className = 'tab-dot'; b.querySelector('.tab-ic').appendChild(d); }
         if (!on && d) d.remove();
       });
+    },
+
+    /* Zahl hochzählen (für fliegende Belohnungen) */
+    countTo(el, from, to, dur = 500) {
+      if (!el) return;
+      const t0 = performance.now();
+      const step = now => { const k = Math.min(1, (now - t0) / dur); el.textContent = fmt(Math.round(from + (to - from) * k)); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    },
+    /* Gold/Bernstein nach einem Sieg: erst in die Leiste fliegen lassen, dann zählen */
+    payout(item) {
+      const H = this.held; if (!H) return;
+      const S = AG.Save.state, from = { x: innerWidth / 2, y: innerHeight * 0.45 };
+      const go = (res, ic, n) => {
+        const box = $(`[data-res=${res}]`), num = $(`[data-val=${res}]`), start = H[res], end = S[res];
+        if (start == null || start === end || !box) { delete H[res]; return; }
+        let got = 0;
+        AG.FX.fly(from, box, ic, n, () => {
+          got++; this.bump(res);
+          const v = Math.round(start + (end - start) * got / n); num.textContent = fmt(v);
+        }, () => { delete H[res]; num.textContent = fmt(S[res]); });
+      };
+      go('gold', 'i-coin', 7);
+      setTimeout(() => go('amber', 'i-amber', Math.min(5, Math.max(1, S.amber - (H.amber ?? S.amber)))), 180);
+      if (item) setTimeout(() => {
+        const tab = $('.tab[data-tab=loot] .tab-ic'); if (!tab) return;
+        AG.FX.fly(from, tab, AG.ITEMS[item].icon, 1, () => { tab.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 350 }); });
+      }, 380);
+      setTimeout(() => { this.held = null; this.refreshTop(); }, 2600);
     },
 
     bump(res) {

@@ -529,7 +529,9 @@
     finish(res) {
       const E = AG.Expedition, run = this.run, f = this.fight;
       this.resultShown = true;
+      const coins0 = run.coins;
       if (res === 'win') {
+        AG.UI.held = { gold: AG.Save.state.gold, amber: AG.Save.state.amber };
         run.rw = E.reward(f);
         E.complete(this.node.id);
         if (f.boss) E.finishRegion();
@@ -544,6 +546,7 @@
       this.persist();
       AG.UI.refreshTop();
       this.showResult(res);
+      this.flyStars(coins0);
     },
 
     showResult(res) {
@@ -559,7 +562,7 @@
             <div class="kicker">${f.boss ? 'Gebiet befreit' : f.name}</div>
             <h2 class="bt-res-title">Sieg!</h2>
             <div class="bt-loot">
-              ${rw.gold ? `<span>${AG.icon('i-coin')}<b>+${rw.gold}</b></span>` : ''}${rw.coins ? `<span>${AG.icon('i-star')}<b>+${rw.coins}</b></span>` : ''}${run.lastInt ? `<span class="bt-int">${AG.icon('i-star')}<b>+${run.lastInt}</b><small>Zinsen</small></span>` : ''}${rw.amber ? `<span>${AG.icon('i-amber')}<b>+${rw.amber}</b></span>` : ''}
+              ${rw.gold ? `<span>${AG.icon('i-coin')}<b>+${rw.gold}</b></span>` : ''}${rw.coins ? `<span data-fly>${AG.icon('i-star')}<b>+${rw.coins}</b></span>` : ''}${run.lastInt ? `<span class="bt-int">${AG.icon('i-star')}<b>+${run.lastInt}</b><small>Zinsen</small></span>` : ''}${rw.amber ? `<span>${AG.icon('i-amber')}<b>+${rw.amber}</b></span>` : ''}
             </div>
             ${I ? `<div class="bt-item"><span class="slot mini r-${I.rarity}">${AG.icon(I.icon, 'item')}</span><span><small>${AG.RARITY[I.rarity].name}</small><b>${I.name}</b></span></div>` : ''}
             ${this.statsBox()}
@@ -610,14 +613,31 @@
       });
     },
 
+    /* Sternfunken aus dem Ergebnis in den Zähler oben fliegen lassen */
+    flyStars(from) {
+      const el = this.q('coins'), to = AG.Expedition.run().coins;
+      if (!el || to <= from) return;
+      el.textContent = from;
+      setTimeout(() => {
+        const src = [...this.q('result').querySelectorAll('.bt-loot [data-fly], .bt-loot .bt-int')];
+        const r = (src[0] || this.q('result')).getBoundingClientRect(), n = Math.min(8, to - from);
+        let got = 0;
+        AG.FX.fly({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, el.parentNode, 'i-star', n, () => {
+          got++; el.textContent = Math.round(from + (to - from) * got / n);
+          el.parentNode.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 260 });
+        }, () => { el.textContent = to; });
+      }, 650);
+    },
+
     /* Zurück zur Pfadkarte */
     back() {
-      const run = this.run;
+      const run = this.run, item = run.rw && run.rw.item;
       delete run.node; delete run.snap; delete run.res; delete run.rw;
       run.phase = 'map'; AG.Save.write();
       this.destroy();
       AG.UI.refreshTop();
       AG.UI.view('expedition');
+      setTimeout(() => AG.UI.payout(item), 320);
     },
 
     /* ---------- Zeichnen ---------- */

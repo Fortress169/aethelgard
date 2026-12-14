@@ -946,3 +946,8 @@ body.is-paused .shell { filter: saturate(.6) brightness(.8); transition: filter 
 .hcard > .stars { right: auto; justify-content: flex-start; }
 .hcard-info { bottom: 12.5%; }
 .hcard > .stars { left: 15%; top: 14.5%; }
+
+/* Fliegende Belohnungen */
+.fly-layer { position: fixed; inset: 0; z-index: 400; pointer-events: none; overflow: hidden; }
+.fly { position: absolute; width: 26px; height: 26px; will-change: transform; filter: drop-shadow(0 2px 3px rgba(0,0,0,.55)); }
+.fly .ic { width: 26px; height: 26px; }

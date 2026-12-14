@@ -26,6 +26,31 @@
 
   AG.FX = {
     paused: false,
+
+    /* Belohnung fliegt als kleine Symbole von a nach b; onHit wird bei jeder Landung gerufen */
+    fly(from, to, iconId, n, onHit, onDone) {
+      let layer = document.querySelector('.fly-layer');
+      if (!layer) { layer = document.createElement('div'); layer.className = 'fly-layer'; document.body.appendChild(layer); }
+      const tr = to.getBoundingClientRect(), tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
+      let left = n;
+      if (!n) { onDone && onDone(); return; }
+      for (let i = 0; i < n; i++) {
+        const el = document.createElement('div');
+        el.className = 'fly';
+        el.innerHTML = AG.icon(iconId);
+        const sx = from.x + (Math.random() - 0.5) * 34, sy = from.y + (Math.random() - 0.5) * 24;
+        el.style.left = (sx - 13) + 'px'; el.style.top = (sy - 13) + 'px';
+        layer.appendChild(el);
+        const dx = tx - sx, dy = ty - sy, bx = (Math.random() - 0.5) * 90, by = -40 - Math.random() * 50;
+        const a = el.animate([
+          { transform: 'translate(0px, 0px) scale(.4)', opacity: 0 },
+          { transform: `translate(${bx}px, ${by}px) scale(1.15)`, opacity: 1, offset: 0.28 },
+          { transform: `translate(${dx}px, ${dy}px) scale(.75)`, opacity: 1 }
+        ], { duration: 720 + i * 45, delay: i * 70, easing: 'cubic-bezier(.45,.05,.55,1)', fill: 'both' });
+        a.onfinish = () => { el.remove(); onHit && onHit(i); if (--left === 0) onDone && onDone(); };
+      }
+    },
+
     start() { if (!running) { running = true; last = 0; requestAnimationFrame(loop); } },
     stop() { running = false; },
     clear() { layers.forEach(l => l.destroy()); layers.clear(); },
