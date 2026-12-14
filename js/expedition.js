@@ -208,10 +208,11 @@
       const v = this.sellValue(a); r.coins += v; AG.Save.write();
       return v;
     },
+    toggleFreeze() { const r = this.run(); r.frozen = !r.frozen; AG.Save.write(); return r.frozen; },
     reroll() {
       const r = this.run();
       if (r.coins < 1) return false;
-      r.coins -= 1; this.rollShop(r); AG.Save.write();
+      r.coins -= 1; r.frozen = false; this.rollShop(r); AG.Save.write();
       return true;
     },
 
@@ -290,9 +291,14 @@
     },
 
     /* Nach jedem Kampf: frischer Laden */
+    /* Zinsen: je 5 gesparte Sternfunken (Stand beim Kampfbeginn) +1, höchstens +2 */
+    INT_STEP: 5, INT_MAX: 2,
+    interest(coins) { return Math.min(this.INT_MAX, Math.floor((coins || 0) / this.INT_STEP)); },
     afterFight() {
       const r = this.run();
-      this.rollShop(r);
+      r.lastInt = this.interest(r.intBase); r.coins += r.lastInt; delete r.intBase;
+      if (r.frozen) r.frozen = false;   // eingefroren: diesmal bleibt der Laden, danach taut er auf
+      else this.rollShop(r);
       if (!r.over) r.recruit = true;
       AG.Save.write();
     },

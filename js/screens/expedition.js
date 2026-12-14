@@ -218,8 +218,9 @@ AG.Screens.expedition = {
       const a = r.army.find(x => x.u === sel);
       return `
       <div class="rc-head1"><h2 class="sheet-title">Anheuern</h2><span class="rc-coins">${AG.icon('i-star')}<b>${r.coins}</b></span></div>
-      <p class="rc-hint">${r.free ? 'Wähle einen Helden <b>gratis</b>.' : '3 gleiche Helden werden zu einem stärkeren <b>★★</b>.'}</p>
-      <div class="rc-shop">${r.shop.map(card).join('')}</div>
+      <p class="rc-hint">${r.frozen ? '<span class="rc-ice">Eingefroren – diese Auswahl bleibt nach dem Kampf.</span>' : r.free ? 'Wähle einen Helden <b>gratis</b>.' : '3 gleiche Helden werden zu einem stärkeren <b>★★</b>.'}</p>
+      <div class="rc-shop ${r.frozen ? 'frozen' : ''}">${r.shop.map(card).join('')}</div>
+      <div class="rc-int">${AG.icon('i-star')}<span>Zinsen nach dem Kampf: <b>+${E.interest(r.coins)}</b></span><small>je ${E.INT_STEP} gespart, max. +${E.INT_MAX}</small></div>
       <div class="rc-head"><b>Deine Gruppe</b><span>${r.army.length}/${max} · ${team} aufs Feld</span></div>
       <div class="rc-army">${r.army.slice().sort((x, y) => ORDER.indexOf(x.id) - ORDER.indexOf(y.id) || y.st - x.st).map(x => `
         <button class="rc-unit ${x.u === sel ? 'sel' : ''}" data-u="${x.u}" style="--c:${AG.HEROES[x.id].color}">
@@ -230,6 +231,7 @@ AG.Screens.expedition = {
         : '<span class="muted">Tippe einen Helden an, um ihn zu verkaufen.</span>'}</div>
       <div class="rc-btns">
         <button class="btn ghost rc-roll" data-a="roll" ${r.coins >= 1 ? '' : 'disabled'}>Neu <small>${AG.icon('i-star')}1</small></button>
+        <button class="btn ghost rc-lock ${r.frozen ? 'on' : ''}" data-a="lock" aria-label="${r.frozen ? 'Auftauen' : 'Einfrieren'}" aria-pressed="${!!r.frozen}">${AG.icon('i-lock')}</button>
         <button class="btn primary big" data-a="done">Aufstellen ›</button>
       </div>`;
     };
@@ -252,6 +254,7 @@ AG.Screens.expedition = {
       });
       s.el.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { sel = sel === +b.dataset.u ? null : +b.dataset.u; redraw(); });
       s.el.querySelector('[data-a=roll]').onclick = () => { if (E.reroll()) redraw(); };
+      s.el.querySelector('[data-a=lock]').onclick = () => { AG.UI.toast(E.toggleFreeze() ? 'Laden eingefroren' : 'Laden aufgetaut'); redraw(); };
       const sl = s.el.querySelector('[data-a=sell]');
       if (sl) sl.onclick = () => { const v = E.sell(sel); if (v) AG.UI.toast(`+${v} Sternfunken`); sel = null; redraw(); };
       s.el.querySelector('[data-a=done]').onclick = close;

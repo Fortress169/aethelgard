@@ -315,7 +315,7 @@
       if (!this.boardHeroes().length) return AG.UI.toast('Stelle mindestens einen Helden auf.');
       this.phase = 'fight';
       this.sim = new AG.Sim.Sim([...this.boardHeroes(), ...this.foes]);
-      this.run.phase = 'fight'; this.persist(); this.saveT = 0;
+      this.run.phase = 'fight'; this.run.intBase = this.run.coins; this.persist(); this.saveT = 0;
       this.renderPrep();
       this.banner('Kampf!', '', true);
     },
@@ -498,6 +498,7 @@
         if (!f.boss) E.complete(this.node.id, true);   // Boss bleibt stehen: mit Herzen übrig darf man es nochmal versuchen
       }
       E.afterFight();
+      this.setHeader();
       run.phase = 'result'; run.res = res;
       this.persist();
       AG.UI.refreshTop();
@@ -517,7 +518,7 @@
             <div class="kicker">${f.boss ? 'Gebiet befreit' : f.name}</div>
             <h2 class="bt-res-title">Sieg!</h2>
             <div class="bt-loot">
-              ${rw.gold ? `<span>${AG.icon('i-coin')}<b>+${rw.gold}</b></span>` : ''}${rw.coins ? `<span>${AG.icon('i-star')}<b>+${rw.coins}</b></span>` : ''}${rw.amber ? `<span>${AG.icon('i-amber')}<b>+${rw.amber}</b></span>` : ''}
+              ${rw.gold ? `<span>${AG.icon('i-coin')}<b>+${rw.gold}</b></span>` : ''}${rw.coins ? `<span>${AG.icon('i-star')}<b>+${rw.coins}</b></span>` : ''}${run.lastInt ? `<span class="bt-int">${AG.icon('i-star')}<b>+${run.lastInt}</b><small>Zinsen</small></span>` : ''}${rw.amber ? `<span>${AG.icon('i-amber')}<b>+${rw.amber}</b></span>` : ''}
             </div>
             ${I ? `<div class="bt-item"><span class="slot mini r-${I.rarity}">${AG.icon(I.icon, 'item')}</span><span><small>${AG.RARITY[I.rarity].name}</small><b>${I.name}</b></span></div>` : ''}
             ${this.statsBox()}
@@ -529,6 +530,7 @@
             <div class="kicker">${f.name}</div>
             <h2 class="bt-res-title">Niederlage</h2>
             <div class="bt-res-hearts">${hearts}</div>
+            ${run.lastInt ? `<div class="bt-loot"><span class="bt-int">${AG.icon('i-star')}<b>+${run.lastInt}</b><small>Zinsen</small></span></div>` : ''}
             <p class="muted center">${run.hearts ? `Du verlierst ein Herz – noch ${run.hearts} übrig.<br>${f.boss ? 'Stärke dich und fordere den Boss erneut heraus.' : 'Die Expedition geht weiter.'}` : 'Keine Herzen mehr – deine Gruppe kehrt heim.<br>Die Beute behältst du.'}</p>
             ${this.statsBox()}
             <button class="btn primary big" data-r="next">${run.hearts ? 'Weiter' : 'Zur Auswertung'}</button>

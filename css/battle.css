@@ -199,3 +199,21 @@ body.in-battle .exp-scene { visibility: hidden; }
 .bs-bar { height: 10px; border-radius: 5px; background: rgba(110,67,29,.15); overflow: hidden; }
 .bs-bar i { display: block; height: 100%; border-radius: 5px; transition: width .35s ease; }
 .bs-row b { font: 700 13px var(--head); text-align: right; color: var(--ink); }
+
+/* ===== Laden: Zinsen und Einfrieren ===== */
+.rc-btns { grid-template-columns: auto auto 1fr; }
+.sheet.recruit .rc-lock { width: 50px; padding: 0; display: grid; place-items: center; }
+.sheet.recruit .rc-lock .ic { width: 22px; height: 22px; opacity: .75; }
+:is(#app, #sheet-layer) .sheet.panel.recruit .rc-lock.on { background: linear-gradient(180deg, #d8f0ff, #8cc4ec); border-color: #2f6d9c; box-shadow: 0 3px 0 #1d4566, 0 0 12px rgba(120,190,255,.6); }
+.sheet.recruit .rc-lock.on .ic { opacity: 1; }
+.sheet.recruit .rc-shop.frozen .rc-card:not(.empty) { border-color: #6fb3e6; box-shadow: 0 0 0 2px #cfeaff, 0 0 12px rgba(120,190,255,.7), 0 3px 0 var(--wood2); }
+.sheet.recruit .rc-shop.frozen .rc-art::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(160deg, rgba(210,240,255,.55), rgba(140,200,240,.15) 45%, rgba(210,240,255,.4)); }
+.sheet.recruit .rc-int { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 26px; margin: 7px 0 0; font-size: 12px; color: #6e5232; }
+.sheet.recruit .rc-int .ic { width: 16px; height: 16px; }
+.sheet.recruit .rc-int b { color: var(--ink); font-family: var(--head); }
+.sheet.recruit .rc-int small { font-size: 11px; color: #8a6c48; }
+.sheet.recruit .rc-int small::before { content: '·'; margin-right: 5px; }
+.sheet.recruit .rc-ice { font-weight: 700; color: #2f6d9c; }
+.bt-loot .bt-int { position: relative; }
+.bt-loot .bt-int small { font: 700 11px var(--body); color: #7a5c3a; margin-left: 3px; align-self: flex-end; margin-bottom: 4px; }
