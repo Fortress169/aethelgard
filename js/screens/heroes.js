@@ -22,7 +22,7 @@ AG.Screens.heroes = {
           <b>${h.name}</b><small>${h.title}</small>
           ${st.unlocked ? `<span class="hx-row"><em class="hx-lv">Stufe ${st.level}</em><em class="hx-pw">${AG.icon('i-power')}${Math.round(AG.heroPower(id))}</em></span>` : `<em class="hx-lock">${AG.icon('i-lock')}${AG.icon('i-amber')}${h.unlock || 5}</em>`}
         </span>
-        ${hint ? `<span class="hx-hint ${hint === 'train' ? 'up' : ''}">${hint === 'train' ? '▲' : '!'}</span>` : ''}
+        ${hint ? '<span class="hx-hint">!</span>' : ''}
       </button>`;
   }
 };

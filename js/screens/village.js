@@ -12,6 +12,7 @@ AG.Screens.village = {
             [60.5, 76.3, 'lamp'], [88, 43, 'window'], [80, 43, 'window'], [87, 33.5, 'window'],
             [80.5, 80.5, 'green'], [56, 65, 'green small'], [74.5, 7.8, 'moon']
           ].map(([x, y, c], i) => `<i class="glow ${c}" style="left:${x}%;top:${y}%;animation-delay:${-i * 0.41}s"></i>`).join('')}
+          ${ids.map(id => { const a = AG.BUILDINGS[id].area; return a ? `<button class="b-area" data-b="${id}" aria-label="${AG.BUILDINGS[id].name}" style="left:${a[0]}%;top:${a[1]}%;width:${a[2] - a[0]}%;height:${a[3] - a[1]}%"></button>` : ''; }).join('')}
           ${ids.map(id => { const b = AG.BUILDINGS[id]; return `
             <button class="hotspot ${b.spot.x < 30 ? 'al-l' : b.spot.x > 70 ? 'al-r' : ''}" data-b="${id}" style="left:${b.spot.x}%;top:${b.spot.y}%">
               <span class="hs-glow"></span><span class="hs-tag">${b.name}<i>${this.pips(id)}</i>${AG.hints.building(id) ? '<em class="hs-up">▲</em>' : ''}</span>
@@ -111,6 +112,7 @@ AG.Screens.village = {
     const art = document.querySelector('.village-scene .cover-art'), b = AG.BUILDINGS[id];
     if (!art || this.entering) return AG.UI.view('building', id);
     this.entering = true;
+    const ar = art.querySelector(`.b-area[data-b=${id}]`); if (ar) ar.classList.add('lit');
     art.style.transformOrigin = `${b.spot.x}% ${b.spot.y}%`;
     art.classList.add('zoom-in');
     setTimeout(() => { this.entering = false; AG.UI.view('building', id); }, 420);

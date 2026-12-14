@@ -154,7 +154,7 @@ button.mx-slot.empty { cursor: pointer; }
   .mx-head h1 { font-size: 22px; } .mx-head .mx-nav { width: 30px; height: 30px; font-size: 18px; top: 0; }
   .mx-sub { font-size: 11px; }
   .mx-stage { min-height: 0; }
-  .mx-slot { width: 52px; height: 52px; border-width: 2.5px; } .mx-slot small { font-size: 9px; bottom: -8px; }
+  .mx-slot { width: 52px; height: 52px; border-width: 2.5px; } .mx-slot small { font-size: 10px; bottom: -8px; }
   .mx-slot.empty b { font-size: 22px; }
   .mx-col { gap: 12px; top: 8px; } .mx-col.l { left: 8px; } .mx-col.r { right: 8px; }
   .mx-seal { font-size: 9.5px; padding: 1px 6px 1px 2px; } .mx-seal i { width: 12px; height: 12px; }
@@ -191,7 +191,7 @@ button.mx-slot.empty { cursor: pointer; }
 .np-pic img { width: 92%; height: 92%; object-fit: contain; object-position: center bottom; }
 .np-pic em { position: absolute; right: 3px; top: 3px; font: 800 12px var(--head); font-style: normal; color: #fff; background: rgba(20,12,8,.8);
   border-radius: 7px; padding: 0 5px; line-height: 17px; }
-.np-pic i { position: absolute; left: 0; right: 0; bottom: 0; font: 800 8.5px var(--body); font-style: normal; letter-spacing: .06em; text-transform: uppercase;
+.np-pic i { position: absolute; left: 0; right: 0; bottom: 0; font: 800 10px var(--body); font-style: normal; letter-spacing: .06em; text-transform: uppercase;
   color: #3a2206; background: linear-gradient(180deg, #ffd46a, #d99b28); line-height: 14px; }
 .np-foe.elite .np-pic { border-color: #d99b28; box-shadow: 0 0 0 1px #ffd46a, 0 0 10px rgba(255,190,60,.55), inset 0 0 10px rgba(0,0,0,.7); }
 .np-foe.boss .np-pic { width: 86px; height: 92px; border-color: #8e1f16; box-shadow: 0 0 0 1px #d4452f, 0 0 12px rgba(210,60,40,.45), inset 0 0 12px rgba(0,0,0,.7); }
@@ -469,3 +469,9 @@ button.mx-slot.empty { cursor: pointer; }
 .hx-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .hx-pw { display: inline-flex; align-items: center; gap: 2px; font: 800 11.5px var(--body); font-style: normal; color: #6a4a24; }
 .hx-pw .ic { width: 14px; height: 14px; }
+/* Schwierigkeit im Gebiet: ruhige Farbe statt roter Zahl */
+#app .region-info .rp-rec.ok b { color: #2f7a20; }
+#app .region-info .rp-rec.mid b { color: #a86a10; }
+#app .region-info .rp-rec.low b { color: #a83a26; }
+.mx-loot .mx-hint { margin-bottom: 36px; }  /* über der Zierleiste des Pergaments */
+.mx-up-i { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 4px; border-radius: 50%; vertical-align: -3px; font: 900 9px var(--body); font-style: normal; color: #fff; background: #4c9a3a; }

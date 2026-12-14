@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.17';
+AG.VERSION = '0.9.18';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -71,17 +71,17 @@ AG.BUILDINGS = {
                  desc: 'Hier werben die Helden von Mooswinkel neue Gefährten an.',
                  bonus: l => `Trupp ${4 + l} Helden · ${3 + Math.ceil(l / 2)} aufs Feld`,
                  cost: l => ({ gold: 120 * l * l, amber: l > 1 ? 2 * (l - 1) : 0 }),
-                 spot: { x: 77, y: 41 } },
+                 spot: { x: 77, y: 41 }, area: [58, 28, 98, 53] },
   schmiede:    { name: 'Schmiede', icon: 'b-forge', maxLevel: 5,
                  desc: 'Der Amboss glüht die ganze Nacht. Bessere Klingen, festere Schilde.',
                  bonus: l => `+${l * 6}% Angriff für alle Helden`,
                  cost: l => ({ gold: 90 * l * l, amber: l > 1 ? l - 1 : 0 }),
-                 spot: { x: 24, y: 45 } },
+                 spot: { x: 24, y: 45 }, area: [3, 36, 42, 59] },
   alchemie:    { name: 'Alchemiehütte', icon: 'b-alch', maxLevel: 5,
                  desc: 'Blubbernde Kessel, leuchtende Sporen, gelegentliche Explosionen.',
                  bonus: l => `+${l * 8}% Leben & Heilung`,
                  cost: l => ({ gold: 90 * l * l, amber: l > 1 ? l - 1 : 0 }),
-                 spot: { x: 66, y: 70 } }
+                 spot: { x: 66, y: 70 }, area: [44, 57, 93, 85] }
 };
 
 /* Positionen in % der Weltkarte (assets/backgrounds/worldmap.webp) */

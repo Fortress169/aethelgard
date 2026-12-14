@@ -28,6 +28,9 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+/* Einheitliches Drück-Gefühl: jeder Knopf sinkt kurz ein und hellt auf (eigenes scale, damit vorhandene transforms bleiben) */
+button { transition: scale .09s ease-out, filter .09s ease-out; }
+button:active:not(:disabled):not([aria-disabled=true]):not(.b-area) { scale: .96; filter: brightness(1.08); }
 html, body { margin: 0; height: 100%; background: #0b0912; color: var(--cream); font-family: var(--body); font-size: 16px; overscroll-behavior: none; }
 body { font-variant-ligatures: no-common-ligatures no-discretionary-ligatures no-contextual; font-feature-settings: 'liga' 0, 'dlig' 0, 'clig' 0, 'calt' 0; -webkit-user-select: none; user-select: none; -webkit-font-smoothing: antialiased; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -230,6 +233,9 @@ img { -webkit-user-drag: none; }
 .village-top { position: absolute; left: 0; right: 0; top: 0; z-index: 5; padding: 16px 20px 40px; text-align: center; pointer-events: none;
   background: linear-gradient(180deg, rgba(14,11,30,.55), transparent); }
 .village-scene .scene-fade { height: 18%; }
+.b-area { position: absolute; z-index: 4; padding: 0; border: 0; border-radius: 40%; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background .2s; }
+.b-area:active, .b-area.lit { background: radial-gradient(ellipse at center, rgba(255,214,140,.3), transparent 70%); }
 .hotspot { position: absolute; transform: translate(-50%, -50%); z-index: 5; }
 .hs-glow { position: absolute; left: 50%; top: 50%; width: 70px; height: 70px; transform: translate(-50%, -50%); border-radius: 50%;
   background: radial-gradient(circle, rgba(255,200,110,.45), transparent 65%); animation: breathe 3s ease-in-out infinite; }
@@ -265,7 +271,7 @@ img { -webkit-user-drag: none; }
 
 /* ---------- Karte ---------- */
 .screen-map { padding-bottom: 0; overflow: hidden; }
-.map-scroll { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; }
+.map-scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
 .map-scroll::-webkit-scrollbar { display: none; }
 .map-canvas { position: relative; }
 .map-canvas > img { display: block; width: 100%; }

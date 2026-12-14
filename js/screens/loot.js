@@ -32,7 +32,7 @@ AG.Screens.loot = {
             <button class="mx-f ${f.id === this.filter ? 'on' : ''}" data-f="${f.id}">${AG.icon(f.icon, 'item')}<span>${f.label}</span></button>`).join('')}</div>
           <div class="loot-grid mx-grid"></div>
           <div class="loot-pager"></div>
-          <p class="mx-hint">▲ = bringt einem Helden mehr Kampfkraft · Angelegtes findest du beim Helden</p>
+          <p class="mx-hint"><i class="mx-up-i">▲</i> Beste Wahl für einen Helden</p>
         </div>
       </section>`;
     this.root = root;
@@ -57,6 +57,14 @@ AG.Screens.loot = {
       gain: (a, b) => this._best[b.uid] - this._best[a.uid] || R[it(a).rarity] - R[it(b).rarity] || b.uid - a.uid }[this.sort];
     const list = this.free().filter(b => this.filter === 'all' || it(b).type === this.filter);
     this._best = {}; list.forEach(b => { this._best[b.uid] = this.best(b); });
+    // ▲ nur für Stücke, die für mindestens einen Helden die beste freie Wahl auf ihrem Platz sind
+    this._top = new Set();
+    const pool = this.free().filter(b => AG.ITEMS[b.id].type !== 'material');
+    this.heroes().forEach(h => ['weapon', 'armor', 'trinket'].forEach(sl => {
+      let top = null, td = 0;
+      pool.forEach(b => { if (AG.ITEMS[b.id].type !== sl) return; const d = this.gain(h, b.uid); if (d > td) { td = d; top = b.uid; } });
+      if (top != null) this._top.add(top);
+    }));
     return list.sort(cmp);
   },
 
@@ -79,7 +87,7 @@ AG.Screens.loot = {
       if (b.isNew) this.seen.add(b.uid);
       return `<button class="mx-slot" data-u="${b.uid}" style="--r:${AG.RARITY[I.rarity].color}">
         ${AG.icon(I.icon, 'item')}${b.qty > 1 ? `<span class="mx-q">${b.qty}</span>` : ''}
-        ${b.isNew ? '<span class="mx-newtag">Neu</span>' : ''}${this._best[b.uid] > 0 ? '<span class="mx-up" title="Bringt einem Helden mehr Kampfkraft">▲</span>' : ''}</button>`;
+        ${b.isNew ? '<span class="mx-newtag">Neu</span>' : ''}${this._top.has(b.uid) ? '<span class="mx-up" title="Bringt einem Helden mehr Kampfkraft">▲</span>' : ''}</button>`;
     }).join('');
     grid.querySelectorAll('[data-u]').forEach(el => el.onclick = () => this.pop(+el.dataset.u));
     // Filter mit neuen Stücken bekommen einen Punkt

@@ -28,9 +28,9 @@
   const BLESSINGS = {
     eichenkraft:  { name: 'Eichenkraft',    desc: '+20 % Leben für alle Helden.',          icon: 'i-heart' },
     funkenklinge: { name: 'Funkenklinge',   desc: '+15 % Angriff für alle Helden.',        icon: 'i-swords' },
-    flinkepfoten: { name: 'Flinke Pfoten',  desc: '+15 % Angriffstempo für alle Helden.',  icon: 'i-star' },
-    sternenstaub: { name: 'Sternenstaub',   desc: 'Helden starten jeden Kampf mit +35 Mana.', icon: 'i-event' },
-    rindenhaut:   { name: 'Rindenhaut',     desc: '+12 Rüstung für alle Helden.',          icon: 'i-lock' },
+    flinkepfoten: { name: 'Flinke Pfoten',  desc: '+15 % Angriffstempo für alle Helden.',  icon: 'it-boots' },
+    sternenstaub: { name: 'Sternenstaub',   desc: 'Helden starten jeden Kampf mit +35 Mana.', icon: 'it-crystal' },
+    rindenhaut:   { name: 'Rindenhaut',     desc: '+12 Rüstung für alle Helden.',          icon: 'it-shield' },
     zweitesherz:  { name: 'Zweites Herz',   desc: '+1 Herz (auch über das Maximum).',      icon: 'i-heart' },
     gluecksfund:  { name: 'Glücksfund',     desc: 'Jeder Sieg bringt +2 Sternfunken extra.', icon: 'i-coin' }
   };

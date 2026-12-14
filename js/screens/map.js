@@ -21,8 +21,16 @@ AG.Screens.map = {
     const sc = root.querySelector('.map-scroll');
     AG.FX.motes(root, { count: 22, colors: ['255,214,120', '180,255,200'], rise: 0.015 });
     const img = sc.querySelector('img');
-    const toBottom = () => { sc.scrollTop = sc.scrollHeight; };
-    img.complete ? toBottom() : img.addEventListener('load', toBottom);
+    // Karte füllt immer die ganze Höhe: ist sie zu kurz, wird sie leicht vergrößert und mittig beschnitten
+    const cv = sc.querySelector('.map-canvas');
+    const fit = () => {
+      if (!img.naturalWidth || !sc.isConnected) return;
+      const k = Math.max(1, sc.clientHeight / (sc.clientWidth * img.naturalHeight / img.naturalWidth));
+      cv.style.width = `${k * 100}%`; cv.style.marginLeft = `${-(k - 1) * 50}%`;
+      sc.scrollTop = sc.scrollHeight;
+    };
+    img.complete ? fit() : img.addEventListener('load', fit);
+    window.addEventListener('resize', fit);
     sc.querySelectorAll('[data-r]').forEach(p => p.onclick = () => this.open(p.dataset.r));
   },
 

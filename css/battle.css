@@ -98,7 +98,7 @@
 .rc-up { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font: 800 10px var(--body); color: #3a2206; background: #ffd76a; padding: 2px 0; }
 .sheet.recruit .rc-card > b { text-align: center; font: 700 12.5px var(--head); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
 .sheet.recruit .rc-traits { display: flex; flex-direction: column; align-items: center; gap: 1px; }
-.sheet.recruit .rc-traits i { font-style: normal; font: 700 9px var(--body); color: color-mix(in srgb, var(--t) 55%, #2a1a08); white-space: nowrap; }
+.sheet.recruit .rc-traits i { font-style: normal; font: 700 10px var(--body); color: color-mix(in srgb, var(--t) 55%, #2a1a08); white-space: nowrap; }
 .sheet.recruit .rc-card em { display: flex; justify-content: center; align-items: center; gap: 2px; font: 800 14px var(--head); color: var(--ink); font-style: normal; }
 .sheet.recruit .rc-card em .ic { width: 15px; height: 15px; }
 .sheet.recruit .rc-head { display: flex; justify-content: space-between; align-items: baseline; margin: 12px 2px 6px; font: 700 13px var(--head); color: var(--ink); }
@@ -162,7 +162,7 @@
 .rc-btns .btn { white-space: nowrap; }
 @media (max-width: 380px) {
   .rc-btns .btn.big { font-size: 15px; padding: 0 10px; }
-  .bx-title small { font-size: 9px; letter-spacing: .08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bx-title small { font-size: 9.5px; letter-spacing: .08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
 /* Leistung: Was hinter dem Kampf liegt, steht still; Lichtpunkte nur in der Vorbereitung */

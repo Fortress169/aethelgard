@@ -39,7 +39,7 @@ AG.Screens.region = {
           <p class="flavor">${r.desc}</p>
           <div class="region-info">
             <div><b>${AG.Expedition.SECTIONS * AG.Expedition.PER}</b><span class="muted">Stationen</span></div>
-            <div class="rp-rec"><b data-v="rec">…</b><span class="muted">Empfohlen</span></div>
+            <div class="rp-rec"><b data-v="rec">…</b><span class="muted">Schwierigkeit</span></div>
             <div class="rp-own"><b data-v="own">…</b><span class="muted">Dein Trupp</span></div>
           </div>
           ${choose ? `<div class="trupp-head"><b>Dein Trupp</b><span class="muted" data-a="tcount">${trupp.length}/${tmax}</span></div>` : ''}
@@ -76,10 +76,12 @@ AG.Screens.region = {
       this._recT = setTimeout(() => {
         if (!root.isConnected) return;
         const t = run && run.region === id ? run.trupp : AG.Expedition.trupp();
-        const R = AG.Battle.recPower(id, t), ok = R.own >= R.rec;
-        root.querySelector('[data-v=rec]').textContent = AG.fmt(R.rec);
-        const o = root.querySelector('[data-v=own]'); o.textContent = AG.fmt(R.own);
-        o.parentNode.classList.toggle('ok', ok); o.parentNode.classList.toggle('low', !ok);
+        // Einschätzung statt nackter Zahl: Ein typischer Lauf macht den Trupp unterwegs deutlich stärker (★★, Segen, Training)
+        const R = AG.Battle.recPower(id, t), q = R.rec ? R.own / R.rec : 1;
+        const lv = q >= 0.75 ? ['Gut machbar', 'ok'] : q >= 0.55 ? ['Fordernd', 'mid'] : ['Sehr schwer', 'low'];
+        const e = root.querySelector('[data-v=rec]'); e.textContent = lv[0];
+        e.parentNode.classList.remove('ok', 'mid', 'low'); e.parentNode.classList.add(lv[1]);
+        root.querySelector('[data-v=own]').textContent = AG.fmt(R.own);
       }, 60);
     };
     rec();
