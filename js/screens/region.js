@@ -42,7 +42,7 @@ AG.Screens.region = {
             <div class="rp-rec"><b data-v="rec">…</b><span class="muted">Schwierigkeit</span></div>
             <div class="rp-own"><b data-v="own">…</b><span class="muted">Dein Trupp</span></div>
           </div>
-          ${choose ? `<div class="trupp-head"><b>Dein Trupp</b><span class="muted" data-a="tcount">${trupp.length}/${tmax}</span></div>` : ''}
+          ${choose ? `<div class="trupp-head"><b>Dein Trupp <button class="info-i" data-a="tinfo" aria-label="Was ist der Trupp?">i</button></b><span class="muted" data-a="tcount">${trupp.length}/${tmax}</span></div>` : ''}
           <div class="team-row trupp-row">${(choose ? col : run && run.region === id ? run.trupp : trupp).map(k => `
             <button class="medal-sm ${!choose || trupp.includes(k) ? '' : 'down'}" data-k="${k}" style="--c:${AG.HEROES[k].color}" ${choose ? '' : 'disabled'}>
               <span class="rune">${AG.face(k)}</span><i>${AG.HEROES[k].name}</i></button>`).join('')}</div>
@@ -54,6 +54,8 @@ AG.Screens.region = {
       </section>`;
     AG.FX.motes(root.querySelector('.region-scene'), { count: 20, colors: ['200,255,170', '255,220,140'] });
     root.querySelector('[data-a=back]').onclick = () => AG.UI.go('map', true);
+    const ti = root.querySelector('[data-a=tinfo]');
+    if (ti) ti.onclick = () => AG.UI.tip(ti, `<b>Dein Trupp</b><br>Nur diese Helden begegnen dir auf der Expedition im Laden. Tippe einen Helden an, um ihn mitzunehmen oder daheim zu lassen. Mehr Plätze bringt die Gildenhalle.`);
     const go = root.querySelector('[data-a=go]');
     if (go) go.onclick = () => AG.Expedition.start(id);
     if (choose) root.querySelectorAll('.trupp-row [data-k]').forEach(b => b.onclick = () => {

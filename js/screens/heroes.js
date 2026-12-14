@@ -57,7 +57,7 @@ AG.Screens.hero = {
     };
     const stat = (k, lab) => {
       const m = k === 'spd' ? 100 : 1, v = Math.round(s0[k] * m), b = Math.round(bon[k] * m);
-      return `<div class="mx-st">${AG.icon(AG.STATS[k].icon)}<b>${v}${b ? `<em class="${b < 0 ? 'dn' : ''}"> ${b < 0 ? '−' + -b : '+' + b}</em>` : ''}</b><span>${lab}</span></div>`;
+      return `<button class="mx-st" data-st="${k}">${AG.icon(AG.STATS[k].icon)}<b>${v}${b ? `<em class="${b < 0 ? 'dn' : ''}"> ${b < 0 ? '−' + -b : '+' + b}</em>` : ''}</b><span>${lab}</span></button>`;
     };
     root.innerHTML = `
       <section class="page mx-page">
@@ -66,12 +66,12 @@ AG.Screens.hero = {
             <button class="mx-nav mx-back" data-a="back" aria-label="Zurück zur Übersicht">${AG.icon('i-back')}</button>
             <span class="mx-navs"><button class="mx-nav" data-go="${ids[(i + ids.length - 1) % ids.length]}" aria-label="Vorheriger Held">‹</button><button class="mx-nav" data-go="${ids[(i + 1) % ids.length]}" aria-label="Nächster Held">›</button></span>
             <h1>${h.name}</h1>
-            <div class="mx-sub">${h.title} · ${AG.ROLES[h.role]} · <b>${st.unlocked ? `Stufe ${st.level}` : 'nicht in der Sammlung'}</b></div>
+            <div class="mx-sub">${h.title}${AG.ROLES[h.role] !== h.title ? ` · ${AG.ROLES[h.role]}` : ""} · <b>${st.unlocked ? `Stufe ${st.level}` : 'nicht in der Sammlung'}</b></div>
           </div>
           <div class="mx-stage">
             <div class="mx-ped"></div>${this.figure(id, st.unlocked ? '' : `<span class="mx-lock">${AG.icon('i-lock')}</span>`)}
-            <div class="mx-top"><span class="mx-power">${AG.icon('i-power')}<b>${Math.round(AG.heroPower(id))}</b><small>Kampfkraft</small></span>
-              ${['crit', 'ls', 'mana', 'regen'].filter(k => s0[k] > 0).map(k => `<span class="mx-x">${AG.STATS[k].short} ${L.fmt(k, s0[k])}</span>`).join('')}
+            <div class="mx-top"><button class="mx-power" data-st="power">${AG.icon('i-power')}<b>${Math.round(AG.heroPower(id))}</b><small>Kampfkraft</small></button>
+              ${['crit', 'ls', 'mana', 'regen'].filter(k => s0[k] > 0).map(k => `<button class="mx-x" data-st="${k}">${AG.STATS[k].short} ${L.fmt(k, s0[k])}</button>`).join('')}
               ${Object.keys(s0.perks).length ? `<button class="mx-x perk" data-a="perks">✦ ${Object.keys(s0.perks).length} ${Object.keys(s0.perks).length === 1 ? 'Kniff' : 'Kniffe'}</button>` : ''}</div>
             <div class="mx-col l">${slot('weapon')}${slot('armor')}</div>
             <div class="mx-col r">${slot('trinket')}
@@ -88,6 +88,8 @@ AG.Screens.hero = {
       </section>`;
     root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => AG.UI.view('hero', b.dataset.go));
     root.querySelector('[data-a=back]').onclick = () => AG.UI.go('heroes', true);
+    // Werte antippen → kurze Erklärung mit den echten Zahlen
+    root.querySelectorAll('[data-st]').forEach(el => el.onclick = () => AG.UI.tip(el, AG.statTip(el.dataset.st, s0, id)));
     root.querySelectorAll('[data-t]').forEach(el => el.onclick = () => {
       const T = AG.TRAITS[el.dataset.t];
       AG.UI.toast(AG.Sim.traitInfo(el.dataset.t, +el.dataset.n || 0));

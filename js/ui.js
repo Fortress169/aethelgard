@@ -96,6 +96,22 @@
     heroes() { return Object.keys(AG.HEROES).some(id => this.hero(id)); },
     loot() { return AG.Screens.loot.free().some(b => b.isNew); }
   };
+  /* Was ein Wert im Kampf bewirkt – mit den echten Zahlen des Helden */
+  AG.statTip = (k, s, id) => {
+    const pct = v => `${String(Math.round(v * 1000) / 10).replace('.', ',')} %`, n = AG.HEROES[id].name, P = s.perks || {};
+    const red = m => 1 - 100 / (100 + s.def * 3 * m);
+    return ({
+      power: `<b>Kampfkraft</b><br>Alle Werte, Ausrüstung und Kniffe in einer Zahl. Je höher, desto stärker ist ${n} im Kampf.`,
+      hp: `<b>Leben ${Math.round(s.hp)}</b><br>So viel Schaden hält ${n} aus, bevor die Figur fällt.`,
+      atk: `<b>Angriff ${Math.round(s.atk)}</b><br>Schaden pro Treffer, bevor die Rüstung des Gegners ihn mindert. Auch die Fähigkeit wird damit stärker.`,
+      def: `<b>Rüstung ${Math.round(s.def)}</b><br>Hält <span class="tip-v">${pct(red(1))}</span> des Schadens ab, bei Magie <span class="tip-v">${pct(red(0.5))}</span>.`,
+      spd: `<b>Tempo ${Math.round(s.spd * 100)}</b><br><span class="tip-v">${String(Math.round(s.spd * 100) / 100).replace('.', ',')}</span> Angriffe pro Sekunde.`,
+      crit: `<b>Krit ${pct(s.crit)}</b><br>Chance auf einen kritischen Treffer mit <span class="tip-v">${Math.round((1.6 + (P.critDmg || 0)) * 100)} %</span> Schaden.`,
+      ls: `<b>Lebensraub ${pct(s.ls)}</b><br>${n} heilt sich um diesen Anteil des verursachten Schadens.`,
+      mana: `<b>Startmana +${Math.round(s.mana)}</b><br>Jeder Kampf beginnt mit mehr Mana – die Fähigkeit kommt früher.`,
+      regen: `<b>Regeneration ${pct(s.regen)}</b><br>Heilt pro Sekunde diesen Anteil des Lebens.`
+    })[k] || '';
+  };
   AG.trainCost = id => ({ gold: 60 * AG.Save.state.heroes[id].level ** 2 });
 
   /* ---------- Shell ---------- */
@@ -237,6 +253,27 @@
       $('#toast-layer').appendChild(t);
       setTimeout(() => t.classList.add('out'), 2200);
       setTimeout(() => t.remove(), 2700);
+    },
+
+    /* ---------- Erklär-Blase: kurz antippen, erscheint direkt am Element, nächster Tipp schließt sie ---------- */
+    tip(el, html) {
+      this.untip();
+      const t = document.createElement('div'); t.className = 'tipbox'; t.innerHTML = html;
+      document.body.appendChild(t);
+      const r = el.getBoundingClientRect(), W = t.offsetWidth, H = t.offsetHeight, m = 10;
+      const x = Math.min(innerWidth - W - m, Math.max(m, r.left + r.width / 2 - W / 2));
+      const above = r.top - H - 12 > 60, y = above ? r.top - H - 10 : r.bottom + 10;
+      t.style.left = x + 'px'; t.style.top = y + 'px'; t.classList.add(above ? 'up' : 'down');
+      t.style.setProperty('--ax', `${Math.min(W - 18, Math.max(18, r.left + r.width / 2 - x))}px`);
+      requestAnimationFrame(() => t.classList.add('on'));
+      const off = () => this.untip();
+      setTimeout(() => document.addEventListener('pointerdown', off, { capture: true, once: true }), 0);
+      this._tip = { t, off, timer: setTimeout(() => this.untip(), 7000) };
+    },
+    untip() {
+      const T = this._tip; if (!T) return;
+      this._tip = null; clearTimeout(T.timer); document.removeEventListener('pointerdown', T.off, { capture: true });
+      T.t.classList.remove('on'); setTimeout(() => T.t.remove(), 160);
     },
 
     /* ---------- Bottom-Sheet ---------- */

@@ -470,7 +470,7 @@
         <div class="hc ${R[H.cost] || 'c2'}" style="--c:${H.color}">
           <div class="hc-art">${AG.portrait(u.kind, 'hc-pic')}<span class="hc-stars">${'★'.repeat(u.stars)}</span><span class="hc-cost">${AG.icon('i-star')}${H.cost}</span></div>
           <div class="hc-body">
-            <h3>${H.name}</h3><div class="hc-title">${H.title} · ${AG.ROLES[H.role] || ''}</div>
+            <h3>${H.name}</h3><div class="hc-title">${H.title}${AG.ROLES[H.role] && AG.ROLES[H.role] !== H.title ? ` · ${AG.ROLES[H.role]}` : ''}</div>
             <div class="hc-traits">${H.traits.map(t => `<button style="--t:${AG.TRAITS[t].color}" data-t="${t}" data-n="${(AG.Sim.traitCounts(this.boardHeroes().map(h => h.kind)).find(x => x.id === t) || {}).n || 0}">${AG.TRAITS[t].name}</button>`).join('')}</div>
             <div class="hc-stats"><span><b>${Math.round(st.hp)}</b>Leben</span><span><b>${Math.round(st.atk)}</b>Angriff</span><span><b>${Math.round(st.def)}</b>Rüstung</span><span><b>${C.range > 1 ? C.range : 'Nah'}</b>Reichweite</span></div>
             <div class="hc-skill"><b>${S.name}</b><span>${S.desc}</span></div>
@@ -506,7 +506,7 @@
         if (this.endT > 1.4 && !this.resultShown) { this.resultShown = true; this.finish(this.sim.over); }
       }
       this.fx = this.fx.filter(f => (f.t += dt) < f.dur);
-      this.nums = this.nums.filter(n => (n.t += dt) < 1.0);
+      this.nums = this.nums.filter(n => (n.t += dt) < (n.life || 1));
       this.shouts = this.shouts.filter(n => (n.t += dt) < 1.3);
       if (this.bossU) {
         const b = this.bossU;
@@ -521,16 +521,28 @@
       if (e.t === 'fx') this.fx.push(Object.assign({ t: 0 }, e));
       else if (e.t === 'dmg') {
         const u = e.u;
-        this.nums.push({ u, r: u.py, c: u.px, v: e.v, crit: e.crit, t: 0, kind: u.side === 'hero' ? 'hurt' : 'dmg',
-          jx: (Math.random() - 0.5) * 0.5, stack: this.stackFor(u) });
+        this.addNum(u, e.v, u.side === 'hero' ? 'hurt' : 'dmg', e.crit);
         if (e.src && e.src.boss) this.shake = Math.max(this.shake, 3);
-      } else if (e.t === 'heal') this.nums.push({ u: e.u, r: e.u.py, c: e.u.px, v: e.v, t: 0, kind: 'heal', jx: 0.25, stack: this.stackFor(e.u) });
+      } else if (e.t === 'heal') this.addNum(e.u, e.v, 'heal', false);
       else if (e.t === 'shake') this.shake = Math.max(this.shake, Math.min(4, e.v * 0.6));
       else if (e.t === 'shout') this.shouts.push({ u: e.u, text: e.text, t: 0 });
       else if (e.t === 'ko') this.fx.push({ name: 'impact', r: e.u.py, c: e.u.px, h: 0.1, s: 0.8, dur: 0.4, t: 0 });
     },
 
     stackFor(u) { return this.nums.filter(n => n.u === u && n.t < 0.35).length % 3; },
+    /* Zahlen ruhig halten: kurz aufeinanderfolgende normale Treffer (oder Heilungen) am selben Ziel
+       werden zu einer Zahl zusammengezählt; Krits stehen immer für sich und leben etwas länger */
+    addNum(u, v, kind, crit) {
+      if (!v) return;
+      // Winzige Heilungen sammeln, bis sie der Rede wert sind (sonst flackern +2, +3 …)
+      if (kind === 'heal') { u._healPend = (u._healPend || 0) + v; if (u._healPend < Math.max(6, u.maxHp * 0.03)) return; v = Math.round(u._healPend); u._healPend = 0; }
+      if (!crit) {
+        const n = this.nums.find(x => x.u === u && x.kind === kind && !x.crit && x.t < 0.3);
+        if (n) { n.v += v; return; }
+      }
+      this.nums.push({ u, r: u.py, c: u.px, v, crit, t: 0, life: crit ? 1.05 : 0.85, kind,
+        jx: kind === 'heal' ? 0.25 : (Math.random() - 0.5) * 0.4, stack: this.stackFor(u) });
+    },
 
     finish(res) {
       const E = AG.Expedition, run = this.run, f = this.fight;
@@ -963,16 +975,18 @@
     drawNums(c) {
       c.save(); c.textAlign = 'center';
       for (const n of this.nums) {
-        const u = n.u, p = this.tile(n.r, n.c + n.jx), pr = n.t / 1.0;
+        const u = n.u, p = this.tile(n.r, n.c + n.jx), pr = n.t / (n.life || 1);
         const H = this.unitH(u, p);
         const y = p.y - H * 0.78 - (n.stack || 0) * 14 - ease(Math.min(1, pr * 1.3)) * 22;
-        const pop = pr < 0.1 ? 0.8 + pr / 0.1 * 0.3 : 1.1 - Math.min(0.1, (pr - 0.1) * 0.8);
-        const size = (n.crit ? 17 : n.kind === 'heal' ? 12.5 : 13) * pop;
+        const pop = n.crit ? (pr < 0.12 ? 0.7 + pr / 0.12 * 0.55 : 1.25 - Math.min(0.15, (pr - 0.12) * 0.6))
+          : (pr < 0.1 ? 0.8 + pr / 0.1 * 0.3 : 1.1 - Math.min(0.1, (pr - 0.1) * 0.8));
+        // Krits groß, Schaden an Gegnern normal, eigener erlittener Schaden und Heilung etwas kleiner
+        const size = (n.crit ? 17 : n.kind === 'dmg' ? 13 : 11.5) * pop;
         c.globalAlpha = pr > 0.65 ? 1 - (pr - 0.65) / 0.35 : 1;
         c.font = `700 ${size}px Cinzel, serif`;
         c.lineWidth = 3.5; c.strokeStyle = 'rgba(16,10,20,.92)'; c.lineJoin = 'round';
         const txt = (n.kind === 'heal' ? '+' : '') + n.v + (n.crit ? '!' : '');
-        c.fillStyle = n.kind === 'heal' ? '#9cf07a' : n.crit ? '#ffb347' : n.kind === 'hurt' ? '#ff8f80' : '#fff4dc';
+        c.fillStyle = n.kind === 'heal' ? '#9cf07a' : n.crit ? '#ffb347' : n.kind === 'hurt' ? '#ff9a8c' : '#fff4dc';
         c.strokeText(txt, p.x, y); c.fillText(txt, p.x, y);
       }
       // Fähigkeitsnamen
