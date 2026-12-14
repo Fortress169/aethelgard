@@ -3,6 +3,7 @@
   const SECTIONS = 3, PER = 4;             // 3 Abschnitte × 4 Stationen
   const FLOORS = SECTIONS * PER;
   const HEARTS = 3;
+  const LOSS_COINS = 3;    // Trostgeld nach einer Niederlage: genug, um für den Neuversuch nachzurüsten
   const START_COINS = 10;   // leere Hand zu Beginn: Gratis-Wahl + Startkapital für etwa drei weitere Helden
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -315,6 +316,9 @@
       if (!r.over) r.recruit = true;
       AG.Save.write();
     },
+
+    /* Niederlage: der Kampf bleibt stehen, dafür etwas Trostgeld für den Neuversuch */
+    consolation() { const r = this.run(); if (r.over) return 0; r.coins += LOSS_COINS; AG.Save.write(); return LOSS_COINS; },
 
     loseHeart() {
       const r = this.run();

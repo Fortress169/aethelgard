@@ -560,7 +560,8 @@
         this.fx.push({ name: 'levelup', r: 4, c: 1.5, h: 0.4, s: 3.2, dur: 1.4, t: 0 });
       } else {
         E.loseHeart(); this.setHeader();
-        if (!f.boss) E.complete(this.node.id, true);   // Boss bleibt stehen: mit Herzen übrig darf man es nochmal versuchen
+        // Der Kampf bleibt stehen: mit Herzen übrig nochmal versuchen oder einen anderen Weg nehmen
+        run.rw = { coins: E.consolation() };
       }
       E.afterFight();
       this.setHeader();
@@ -596,8 +597,8 @@
             <div class="kicker">${f.name}</div>
             <h2 class="bt-res-title">Niederlage</h2>
             <div class="bt-res-hearts">${hearts}</div>
-            ${run.lastInt ? `<div class="bt-loot"><span class="bt-int">${AG.icon('i-star')}<b>+${run.lastInt}</b><small>Zinsen</small></span></div>` : ''}
-            <p class="muted center">${run.hearts ? `Du verlierst ein Herz – noch ${run.hearts} übrig.<br>${f.boss ? 'Stärke dich und fordere den Boss erneut heraus.' : 'Die Expedition geht weiter.'}` : 'Keine Herzen mehr – deine Gruppe kehrt heim.<br>Die Beute behältst du.'}</p>
+            ${rw.coins || run.lastInt ? `<div class="bt-loot">${rw.coins ? `<span data-fly>${AG.icon('i-star')}<b data-n="${rw.coins}">+${rw.coins}</b></span>` : ''}${run.lastInt ? `<span class="bt-int">${AG.icon('i-star')}<b>+${run.lastInt}</b><small>Zinsen</small></span>` : ''}</div>` : ''}
+            <p class="muted center">${run.hearts ? `Du verlierst ein Herz – noch ${run.hearts} übrig.<br>${f.boss ? 'Rüste nach und fordere den Boss erneut heraus.' : AG.Expedition.reachable().length > 1 ? 'Rüste nach und versuch es erneut – oder nimm einen anderen Weg.' : 'Rüste nach und versuch es erneut.'}` : 'Keine Herzen mehr – deine Gruppe kehrt heim.<br>Die Beute behältst du.'}</p>
             ${this.statsBox()}
             <button class="btn primary big" data-r="next">${run.hearts ? 'Weiter' : 'Zur Auswertung'}</button>
           </div>`;

@@ -326,7 +326,7 @@
           row(icon('i-star'), 'Sternfunken', 'Damit heuerst du Helden an. Was du sparst, bringt nach jedem Kampf Zinsen.'),
           row('<span class="cx-stars">★★</span>', 'Verschmelzen', 'Drei gleiche Helden werden zu einem stärkeren ★★-Helden.'),
           row(icon('i-swords'), 'Aufstellung', 'Zieh Helden aufs Feld. Verteidiger nach vorn, Fernkämpfer nach hinten.'),
-          row(icon('i-heart'), 'Herzen', 'Eine Niederlage kostet ein Herz. Ohne Herzen geht es heim – die Beute bleibt.'),
+          row(icon('i-heart'), 'Herzen', 'Eine Niederlage kostet ein Herz – rüste nach und versuch es erneut. Ohne Herzen geht es heim.'),
           row(icon('i-village'), 'Dorf', 'Baue Gebäude aus, trainiere Helden und lege Ausrüstung an.')
         ].join(''),
         stats: () => [
