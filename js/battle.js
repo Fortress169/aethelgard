@@ -222,17 +222,12 @@
     /* ---------- Kampf vorbereiten ---------- */
     teamSize() { return AG.Expedition.teamSize(); },
 
-    setupFight(quiet) {
-      const S = AG.Save.state, run = this.run, fight = this.fight;
-      this.phase = 'prep'; run.phase = 'prep'; delete run.snap; delete run.res;
-      this.fx = []; this.nums = []; this.shouts = []; this.sim = null; this.endT = 0; this.resultShown = false;
-      this.q('result').hidden = true;
-
+    /* Helden (mit gespeicherter Aufstellung) und Gegner eines Kampfes bauen – ohne Nebenwirkungen */
+    makeTeams(fight) {
       const army = AG.Expedition.run().army;
-      const ids = [...new Set(army.map(a => a.id))];
       const max = this.teamSize(), used = new Set();
       let onBoard = 0;
-      this.heroes = army.map(a => {
+      const heroes = army.map(a => {
         const st = AG.Expedition.applyStats(AG.heroStats(a.id, a.st));
         const u = AG.Sim.makeUnit({ kind: a.id, side: 'hero', r: ROWS - 1, c: 0, stats: st,
           traits: AG.HEROES[a.id].traits, stars: a.st, au: a.u });
@@ -245,19 +240,45 @@
         return u;
       });
       // neue Helden: Nahkämpfer nach vorne, Fernkämpfer nach hinten
-      this.heroes.filter(h => h.bench).sort((a, b) => a.range - b.range).forEach(h => {
+      heroes.filter(h => h.bench).sort((a, b) => a.range - b.range).forEach(h => {
         if (onBoard >= max) return;
         const rows = h.range > 1 ? [6, 5, 4] : [4, 5, 6], cols = [2, 1, 3, 0, 4];
         for (const r of rows) for (const c of cols)
           if (h.bench && !used.has(r * COLS + c)) { h.r = r; h.c = c; h.px = c; h.py = r; h.bench = false; used.add(r * COLS + c); onBoard++; }
       });
-      this.foes = fight.foes.map(([k, r, c, el]) => {
+      const foes = fight.foes.map(([k, r, c, el]) => {
         const st = AG.Sim.foeStats(k, fight.scale || 1), mul = fight.mul || 1;
         st.hp *= mul; st.atk *= mul;
         if (!el) return AG.Sim.makeUnit({ kind: k, side: 'foe', r, c, stats: st });
         st.hp *= 1.9; st.atk *= 1.35; st.def *= 1.25;
         return AG.Sim.makeUnit({ kind: k, side: 'foe', r, c, stats: st, elite: true, size: (AG.COMBAT[k].size || 1) * 1.22 });
       });
+      return { heroes, foes };
+    },
+
+    /* Gefahr einschätzen: den Kampf mit der jetzigen Aufstellung ein paar Mal unsichtbar durchspielen */
+    predict(fight, runs = 5) {
+      let wins = 0, left = 0;
+      for (let i = 0; i < runs; i++) {
+        const T = this.makeTeams(fight), hs = T.heroes.filter(h => !h.bench);
+        if (!hs.length) return { level: 3, wins: 0 };
+        const sim = new AG.Sim.Sim([...hs, ...T.foes]);
+        while (!sim.over) { sim.step(DT * 2); sim.events.length = 0; }
+        if (sim.over === 'win') { wins++; left += hs.reduce((a, h) => a + Math.max(0, h.hp), 0) / hs.reduce((a, h) => a + h.maxHp, 0); }
+      }
+      const w = wins / runs, l = wins ? left / wins : 0;
+      return { level: w >= 0.99 && l >= 0.5 ? 0 : w >= 0.7 ? 1 : w >= 0.3 ? 2 : 3, wins: w };
+    },
+
+    setupFight(quiet) {
+      const S = AG.Save.state, run = this.run, fight = this.fight;
+      this.phase = 'prep'; run.phase = 'prep'; delete run.snap; delete run.res;
+      this.fx = []; this.nums = []; this.shouts = []; this.sim = null; this.endT = 0; this.resultShown = false;
+      this.q('result').hidden = true;
+
+      const T = this.makeTeams(fight);
+      this.heroes = T.heroes; this.foes = T.foes;
+      const ids = [...new Set(this.heroes.map(h => h.kind))];
       preload([...ids, ...this.foes.map(f => f.kind)]);
       this.setHeader();
       this.saveFormation();

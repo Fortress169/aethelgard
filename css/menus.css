@@ -179,3 +179,38 @@ button.mx-slot.empty { cursor: pointer; }
   padding: 1px 6px; border-radius: 8px; white-space: nowrap; }
 .mx-delta.eq { background: #8a7a62; }
 @media (max-height: 620px) { .mx-lock { bottom: 22px; } }
+
+/* ===== Knoten-Vorschau auf der Expeditionskarte ===== */
+.np { text-align: center; }
+.np-kicker { font: 700 11px var(--body); letter-spacing: .14em; text-transform: uppercase; color: #7a5c3a; }
+.np h3 { font: 700 24px var(--display); margin: 2px 0 12px; }
+.np-foes { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+.np-foe { width: 76px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.np-pic { position: relative; width: 62px; height: 66px; border-radius: 12px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 85%, #4a2f3a, #1a1220 75%); border: 2px solid #3a2410; box-shadow: inset 0 0 10px rgba(0,0,0,.7), 0 2px 4px rgba(0,0,0,.3); }
+.np-pic img { width: 92%; height: 92%; object-fit: contain; object-position: center bottom; }
+.np-pic em { position: absolute; right: 3px; top: 3px; font: 800 12px var(--head); font-style: normal; color: #fff; background: rgba(20,12,8,.8);
+  border-radius: 7px; padding: 0 5px; line-height: 17px; }
+.np-pic i { position: absolute; left: 0; right: 0; bottom: 0; font: 800 8.5px var(--body); font-style: normal; letter-spacing: .06em; text-transform: uppercase;
+  color: #3a2206; background: linear-gradient(180deg, #ffd46a, #d99b28); line-height: 14px; }
+.np-foe.elite .np-pic { border-color: #d99b28; box-shadow: 0 0 0 1px #ffd46a, 0 0 10px rgba(255,190,60,.55), inset 0 0 10px rgba(0,0,0,.7); }
+.np-foe.boss .np-pic { width: 86px; height: 92px; border-color: #8e1f16; box-shadow: 0 0 0 1px #d4452f, 0 0 12px rgba(210,60,40,.45), inset 0 0 12px rgba(0,0,0,.7); }
+.np-foe.boss { width: 90px; }
+.np-foe small { font: 700 10.5px var(--body); letter-spacing: -.01em; color: var(--ink); line-height: 1.15; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.np-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 10px;
+  background: rgba(255,250,235,.6); border: 1.5px solid rgba(110,67,29,.25); margin-top: 6px; }
+.np-lab { font: 700 13px var(--head); color: #6e5232; }
+.np-danger { display: inline-flex; align-items: center; gap: 4px; }
+.np-danger i { width: 14px; height: 8px; border-radius: 3px; background: rgba(110,67,29,.2); }
+.np-danger i.on { background: var(--d); }
+.np-danger b { font: 700 14px var(--head); color: var(--d); margin-left: 6px; }
+.np-note { margin: 4px 2px 6px; font-size: 12px; color: #7a5c3a; }
+.np-loot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.np-loot span { display: inline-flex; align-items: center; gap: 3px; }
+.np-loot .ic { width: 22px; height: 22px; }
+.np-loot b { font: 700 14px var(--head); color: var(--ink); }
+.np-station { display: grid; place-items: center; margin: 2px 0 8px; }
+.np-station .ic { width: 64px; height: 64px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
+.np-text { margin: 0 6px 4px; font-size: 14px; line-height: 1.4; color: #4a3218; }
+.np-closed { margin: 10px 0 0; font-size: 12.5px; font-weight: 700; color: #8a3a22; }
+.np .mx-row.one { grid-template-columns: 1fr; }

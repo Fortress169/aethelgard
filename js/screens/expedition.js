@@ -68,8 +68,8 @@ AG.Screens.expedition = {
     track.innerHTML = `<svg class="exp-paths" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${paths}</svg>${marks}${nodes}`;
     track.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
       const id = +b.dataset.n, n = E.node(id);
-      if (reach.includes(id)) return E.enter(id);
-      AG.UI.toast(done.has(id) ? `${E.KINDS[n.t].name} – erledigt` : `${E.KINDS[n.t].name}${n.fight ? ` · ${n.fight.name}` : ''} – noch nicht erreichbar`);
+      if (done.has(id)) return AG.UI.toast(`${E.KINDS[n.t].name} – erledigt`);
+      this.preview(n, reach.includes(id));
     });
     // zur aktuellen Höhe scrollen
     const focus = reach.length ? E.node(reach[0]) : (r.at !== null ? E.node(r.at) : floors[0][0]);
@@ -79,6 +79,53 @@ AG.Screens.expedition = {
   refresh() { if (AG.UI.viewName === 'expedition') AG.UI.rerender(); },
 
   /* ---------- Stationen ---------- */
+  /* Vorschau einer Station: wer wartet, wie gefährlich, was es gibt – erst „Los“ betritt sie */
+  INFO: {
+    rest: 'Ruht euch aus (+1 Herz) oder trainiert (+8 % Angriff für den Rest der Expedition).',
+    event: 'Eine unbekannte Begegnung. Oft winkt ein Fund, manchmal ein Handel – du entscheidest vor Ort.',
+    shop: 'Ein wandernder Händler: Heiltee, Fundstücke und Segenstränke gegen Sternfunken.'
+  },
+  DANGER: [['Leicht', '#4f9e45'], ['Machbar', '#c8902a'], ['Gefährlich', '#d0702c'], ['Sehr gefährlich', '#c0392b']],
+  preview(n, open) {
+    const E = AG.Expedition, K = E.KINDS[n.t], f = n.fight;
+    const kicker = `Abschnitt ${n.sec + 1} · ${K.name}`;
+    let body;
+    if (f) {
+      // gleiche Gegner zusammenfassen, Champions extra
+      const grp = [];
+      f.foes.forEach(([k, , , el]) => { const g = grp.find(x => x.k === k && x.el === !!el); g ? g.n++ : grp.push({ k, el: !!el, n: 1 }); });
+      grp.sort((a, b) => (AG.COMBAT[b.k].boss ? 1 : 0) - (AG.COMBAT[a.k].boss ? 1 : 0) || b.el - a.el);
+      const d = AG.Battle.predict(f), D = this.DANGER[d.level], w = f.reward;
+      body = `
+        <div class="np-foes">${grp.map(g => `
+          <div class="np-foe ${g.el ? 'elite' : ''} ${AG.COMBAT[g.k].boss ? 'boss' : ''}">
+            <span class="np-pic"><img src="assets/units/${g.k}_big.webp" alt="">${g.n > 1 ? `<em>×${g.n}</em>` : ''}${g.el ? '<i>Champion</i>' : ''}</span>
+            <small>${AG.ENEMIES[g.k].name}</small></div>`).join('')}</div>
+        <div class="np-line"><span class="np-lab">Gefahr</span>
+          <span class="np-danger" style="--d:${D[1]}">${[0, 1, 2, 3].map(i => `<i class="${i <= d.level ? 'on' : ''}"></i>`).join('')}<b>${D[0]}</b></span></div>
+        <p class="np-note">${!open ? 'Mit deinem jetzigen Trupp – bis dahin wirst du stärker.' : d.level >= 2 ? 'Stell dich gut auf oder verstärke deinen Trupp vorher.' : 'Eingeschätzt mit deinem jetzigen Trupp.'}</p>
+        <div class="np-line"><span class="np-lab">Beute</span><span class="np-loot">
+          ${w.gold ? `<span>${AG.icon('i-coin')}<b>${w.gold}</b></span>` : ''}
+          ${w.coins ? `<span>${AG.icon('i-star')}<b>${w.coins + (E.has('gluecksfund') ? 2 : 0)}</b></span>` : ''}
+          ${w.amber ? `<span>${AG.icon('i-amber')}<b>${w.amber}</b></span>` : ''}
+          ${w.item ? `<span>${AG.icon('i-bag')}<b>${f.boss ? 'Episch+' : 'Selten+'}</b></span>` : ''}</span></div>`;
+    } else {
+      body = `<div class="np-station">${AG.icon(K.icon)}</div><p class="np-text">${this.INFO[n.t]}</p>`;
+    }
+    const s = AG.UI.sheet(`<div class="mx-pop-in np">
+        <div class="np-kicker">${kicker}</div>
+        <h3>${f ? f.name : K.name}</h3>
+        ${body}
+        ${open ? '' : '<p class="np-closed">Noch nicht erreichbar – folge dem Pfad.</p>'}
+        <div class="mx-row ${open ? '' : 'one'}">
+          <button class="mx-btn wood" data-a="x">Schließen</button>
+          ${open ? `<button class="mx-btn gold" data-a="go">${f ? 'Los!' : 'Betreten'}</button>` : ''}
+        </div></div>`, { center: true, cls: 'mx-pop np-pop' });
+    s.el.querySelector('[data-a=x]').onclick = s.close;
+    const go = s.el.querySelector('[data-a=go]');
+    if (go) go.onclick = () => { s.close(); E.enter(n.id); };
+  },
+
   station(n) {
     if (n.t === 'rest') return this.rest(n);
     if (n.t === 'event') return this.event(n);
