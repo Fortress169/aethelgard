@@ -20,7 +20,7 @@ AG.Screens.heroes = {
         <span class="hx-pic">${AG.portrait(id, 'hx-img')}</span>
         <span class="hx-tx">
           <b>${h.name}</b><small>${h.title}</small>
-          ${st.unlocked ? `<span class="hx-row"><em class="hx-lv">Stufe ${st.level}</em><em class="hx-pw">${AG.icon('i-power')}${Math.round(AG.heroPower(id))}</em></span>` : `<em class="hx-lock">${AG.icon('i-lock')}${AG.icon('i-amber')}${h.unlock || 5}</em>`}
+          ${st.unlocked ? `<span class="hx-row"><em class="hx-lv ${AG.UI.canPay(AG.trainCost(id)) ? 'up' : ''}">Stufe ${st.level}${AG.UI.canPay(AG.trainCost(id)) ? '<i>▲</i>' : ''}</em><em class="hx-pw">${AG.icon('i-power')}${Math.round(AG.heroPower(id))}</em></span>` : `<em class="hx-lock">${AG.icon('i-lock')}${AG.icon('i-amber')}${h.unlock || 5}</em>`}
         </span>
         ${hint ? '<span class="hx-hint">!</span>' : ''}
       </button>`;

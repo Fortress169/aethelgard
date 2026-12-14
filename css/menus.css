@@ -325,6 +325,7 @@ button.mx-slot.empty { cursor: pointer; }
 .hx-tx em { align-self: flex-start; margin-top: 4px; font: 800 11px var(--body); font-style: normal; display: inline-flex; align-items: center; gap: 2px;
   padding: 2px 8px; border-radius: 9px; color: #fff3dc; background: var(--wood); }
 .hx-tx em .ic { width: 15px; height: 15px; }
+.hx-tx em.hx-lv i { font-style: normal; font-size: 10px; color: #8ee06a; margin-left: 3px; }
 .hx-tx em.hx-lock { background: rgba(110,67,29,.15); color: var(--ink); padding-left: 5px; }
 .hx.locked { background: linear-gradient(180deg, #efe3c8, #e2cfa6); border-color: rgba(110,67,29,.45); }
 .hx.locked .hx-pic { filter: grayscale(.85) brightness(.85); }
