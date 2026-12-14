@@ -534,6 +534,7 @@
       if (res === 'win') {
         AG.UI.held = { gold: AG.Save.state.gold, amber: AG.Save.state.amber };
         run.rw = E.reward(f);
+        AG.Daily.track('win'); if (f.elite) AG.Daily.track('elite');
         E.complete(this.node.id);
         if (f.boss) E.finishRegion();
         this.fx.push({ name: 'levelup', r: 4, c: 1.5, h: 0.4, s: 3.2, dur: 1.4, t: 0 });

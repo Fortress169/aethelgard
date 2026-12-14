@@ -21,9 +21,84 @@ AG.Screens.village = {
           <h2 class="place">Mooswinkel</h2>
           <p class="place-sub">Tippe auf ein Gebäude, um es zu betreten.</p>
         </div>
+        <div class="vl-bar">
+          <button class="vl-pill vl-kasse" data-a="kasse"></button>
+          <button class="vl-pill vl-quests" data-a="quests"></button>
+        </div>
       </section>`;
     AG.FX.motes(root.querySelector('.village-scene'), { count: 18, colors: ['255,206,120', '255,236,170'], rise: 0.02 });
     root.querySelectorAll('[data-b]').forEach(el => el.onclick = () => this.enter(el.dataset.b, el));
+    this.root = root;
+    this.drawBar();
+    // Kasse füllt sich sichtbar weiter
+    clearInterval(this.tick); this.tick = setInterval(() => { if (root.isConnected) this.drawBar(); else clearInterval(this.tick); }, 5000);
+    root.querySelector('[data-a=kasse]').onclick = () => this.collect();
+    root.querySelector('[data-a=quests]').onclick = () => this.questPop();
+  },
+  destroy() { clearInterval(this.tick); },
+
+  drawBar() {
+    const D = AG.Daily, v = D.stash(), cap = D.cap(), Q = D.quests();
+    const k = this.root.querySelector('[data-a=kasse]'), q = this.root.querySelector('[data-a=quests]');
+    k.classList.toggle('full', v >= cap); k.classList.toggle('ready', v >= 1);
+    k.innerHTML = `${AG.icon('i-coin')}<span class="vl-txt"><b>${AG.fmt(v)}</b><small>${v >= cap ? 'Kasse voll' : `Dorfkasse · ${D.rate()}/Std.`}</small></span>
+      <i class="vl-fill"><i style="width:${Math.round(v / cap * 100)}%"></i></i>`;
+    const done = Q.list.filter(x => x.done).length;
+    q.classList.toggle('ready', D.claimable());
+    q.innerHTML = `<span class="vl-scroll">${AG.icon('i-event')}</span><span class="vl-txt"><b>${done}/3</b><small>Tagesaufgaben</small></span>${D.claimable() ? '<em class="vl-dot"></em>' : ''}`;
+  },
+
+  collect() {
+    const D = AG.Daily, before = AG.Save.state.gold;
+    if (D.stash() < 1) return AG.UI.toast(`Die Dorfkasse füllt sich mit ${D.rate()} Gold pro Stunde (höchstens ${D.CAP_H} Stunden).`);
+    const el = this.root.querySelector('[data-a=kasse]'), r = el.getBoundingClientRect();
+    const v = D.collect();
+    AG.UI.held = { gold: before }; AG.UI.refreshTop();
+    this.drawBar();
+    const num = document.querySelector('[data-val=gold]'), box = document.querySelector('[data-res=gold]'), n = Math.min(8, Math.max(3, Math.ceil(v / 40)));
+    let got = 0;
+    AG.FX.fly({ x: r.left + 24, y: r.top + r.height / 2 }, box, 'i-coin', n, () => {
+      got++; AG.UI.bump('gold'); num.textContent = AG.fmt(Math.round(before + v * got / n));
+    }, () => { AG.UI.held = null; AG.UI.refreshTop(); });
+  },
+
+  questPop() {
+    const D = AG.Daily;
+    const s = AG.UI.sheet('<div class="mx-pop-in qp"></div>', { center: true, cls: 'mx-pop', onClose: () => { if (this.root.isConnected) this.drawBar(); AG.UI.badges(); } });
+    const box = s.el.querySelector('.qp');
+    const rwTxt = rw => rw.gold ? `${AG.icon('i-coin')}<b>${rw.gold}</b>` : `${AG.icon('i-amber')}<b>${rw.amber}</b>`;
+    const draw = () => {
+      const Q = D.quests(), h = Math.floor(D.msToReset() / 3600000), m = Math.floor(D.msToReset() / 60000) % 60;
+      box.innerHTML = `
+        <div class="np-kicker">Anschlagbrett von Mooswinkel</div>
+        <h3>Tagesaufgaben</h3>
+        <div class="qp-list">${Q.list.map((q, i) => { const d = D.def(q.k), ok = D.ready(q);
+          return `<div class="qp-row ${q.done ? 'done' : ''} ${ok ? 'ok' : ''}">
+            <div class="qp-main"><span class="qp-t">${d.text}</span>
+              <span class="qp-bar"><i style="width:${q.p / d.n * 100}%"></i></span><small>${q.p}/${d.n}</small></div>
+            ${q.done ? '<span class="qp-claimed">✓</span>' : `<button class="qp-btn" data-i="${i}" ${ok ? '' : 'disabled'}>${rwTxt(d.rw)}</button>`}
+          </div>`; }).join('')}</div>
+        <div class="qp-bonus ${D.bonusReady() ? 'ok' : ''} ${Q.bonus ? 'done' : ''}">
+          <span class="qp-chest">${AG.icon('i-bag')}</span>
+          <span class="qp-main"><span class="qp-t">Alle drei geschafft</span><small>Truhe: seltener oder epischer Gegenstand + 1 Bernstein</small></span>
+          ${Q.bonus ? '<span class="qp-claimed">✓</span>' : `<button class="qp-btn" data-a="bonus" ${D.bonusReady() ? '' : 'disabled'}>Öffnen</button>`}
+        </div>
+        <p class="np-note">Neue Aufgaben in ${h} Std. ${m} Min.</p>
+        <div class="mx-row one"><button class="mx-btn gold" data-a="x">Schließen</button></div>`;
+      box.querySelector('[data-a=x]').onclick = s.close;
+      box.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+        const rw = D.claim(+b.dataset.i); if (!rw) return;
+        AG.UI.refreshTop(); AG.UI.bump(rw.gold ? 'gold' : 'amber');
+        AG.UI.toast(rw.gold ? `+${rw.gold} Gold` : `+${rw.amber} Bernstein`, 'good'); draw();
+      });
+      const bb = box.querySelector('[data-a=bonus]');
+      if (bb) bb.onclick = () => {
+        const r = D.claimBonus(); if (!r) return;
+        AG.UI.refreshTop(); AG.UI.bump('amber');
+        AG.UI.toast(`Truhe: <b>${AG.ITEMS[r.item].name}</b> und +1 Bernstein`, 'good'); draw();
+      };
+    };
+    draw();
   },
 
   pips(id) {

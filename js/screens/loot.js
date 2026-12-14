@@ -144,7 +144,7 @@ AG.Screens.loot = {
         if (!armed && (I.rarity === 'epic' || I.rarity === 'legendary')) { armed = true; return draw(); }
         const v = this.price(b);
         if (b.qty > 1) b.qty--; else S.bag.splice(S.bag.indexOf(b), 1);
-        S.gold += v; AG.Save.write(); AG.UI.refreshTop(); AG.UI.bump('gold');
+        S.gold += v; AG.Daily.track('sell'); AG.Save.write(); AG.UI.refreshTop(); AG.UI.bump('gold');
         AG.UI.toast(`${I.name} verkauft: +${v} Gold`, 'good');
         armed = false;
         if (S.bag.includes(b)) draw(); else s.close();

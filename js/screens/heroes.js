@@ -104,7 +104,7 @@ AG.Screens.hero = {
     const lv = root.querySelector('[data-a=lvl]');
     if (lv) lv.onclick = () => {
       if (!AG.UI.canPay(lvCost)) return;
-      AG.UI.pay(lvCost); st.level++; AG.Save.write(); AG.UI.refreshTop(); AG.UI.rerender();
+      AG.UI.pay(lvCost); st.level++; AG.Daily.track('train'); AG.Save.write(); AG.UI.refreshTop(); AG.UI.rerender();
       AG.UI.toast(`${h.name} ist jetzt Stufe ${st.level}!`, 'good');
     };
     root.querySelectorAll('[data-slot]').forEach(b => b.onclick = () =>

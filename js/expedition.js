@@ -179,6 +179,7 @@
       r.army.push({ u: r.nextU++, id, st: 1, at: null });
       r.shop[i] = null;
       const up = this.merge();
+      if (up) AG.Daily.track('merge');
       AG.Save.write();
       return up;
     },
@@ -251,7 +252,7 @@
     /* Station abschließen (auch Kämpfe) */
     complete(id, lost) {
       const r = this.run();
-      r.at = id; r.done.push(id); if (lost) r.lost.push(id);
+      r.at = id; r.done.push(id); if (lost) r.lost.push(id); else AG.Daily.track('node');
       const n = this.node(id);
       if (!lost && n.t === 'elite') r.bless = this.rollBlessings();
       AG.Save.write();

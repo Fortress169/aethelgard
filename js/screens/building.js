@@ -33,7 +33,7 @@ AG.Screens.building = {
     const up = root.querySelector('[data-a=upg]');
     if (up) up.onclick = () => {
       if (!AG.UI.canPay(c)) return;
-      AG.UI.pay(c); S.buildings[id]++; AG.Save.write(); AG.UI.refreshTop();
+      AG.UI.pay(c); S.buildings[id]++; AG.Daily.track('upgrade'); AG.Save.write(); AG.UI.refreshTop();
       AG.UI.rerender();
       AG.UI.toast(`${b.name} auf Stufe ${S.buildings[id]} ausgebaut!`, 'good');
     };

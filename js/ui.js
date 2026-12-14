@@ -66,7 +66,7 @@
       if (['weapon', 'armor', 'trinket'].some(sl => !st.gear[sl] && S.bag.some(x => AG.ITEMS[x.id].type === sl && !L.owner(x.uid)))) return 'gear';
       return AG.UI.canPay(AG.trainCost(id)) ? 'train' : null;
     },
-    village() { return Object.keys(AG.BUILDINGS).some(id => this.building(id)); },
+    village() { const D = AG.Daily; return Object.keys(AG.BUILDINGS).some(id => this.building(id)) || D.claimable() || D.stash() >= D.cap() / 2; },
     heroes() { return Object.keys(AG.HEROES).some(id => this.hero(id)); },
     loot() { return AG.Save.state.bag.some(b => b.isNew); }
   };
