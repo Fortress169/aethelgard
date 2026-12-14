@@ -342,11 +342,11 @@
       const traits = AG.Sim.traitCounts(this.boardHeroes().map(h => h.kind));
       this.q('bottom').innerHTML = traits.map(t => {
         const T = AG.TRAITS[t.id];
-        return `<button class="bx-trait ${t.on ? 'on' : ''}" style="--c:${T.color}" data-t="${t.id}">
-          <i>${t.on ? t.n : t.n + '/' + t.need}</i><span>${T.name}</span></button>`; }).join('');
+        return `<button class="bx-trait ${t.on ? 'on' : ''} ${t.tier > 1 ? 'tier2' : ''}" style="--c:${T.color}" data-t="${t.id}" data-n="${t.n}">
+          <i>${t.next ? t.n + '/' + t.next : t.n}</i><span>${T.name}</span></button>`; }).join('');
       this.q('bottom').querySelectorAll('.bx-trait').forEach(b => b.onclick = () => {
         const T = AG.TRAITS[b.dataset.t];
-        AG.UI.toast(`<b>${T.name}</b> (ab ${AG.Sim.TRAIT_NEED[b.dataset.t]}): ${AG.Sim.TRAIT_EFFECT[b.dataset.t]}`);
+        AG.UI.toast(AG.Sim.traitInfo(b.dataset.t, +b.dataset.n || 0));
       });
       this.q('count').textContent = `Feld ${n}/${max}`;
       this.q('coins').textContent = AG.Expedition.run().coins;
@@ -466,7 +466,7 @@
           <div class="hc-art">${AG.portrait(u.kind, 'hc-pic')}<span class="hc-stars">${'★'.repeat(u.stars)}</span><span class="hc-cost">${AG.icon('i-star')}${H.cost}</span></div>
           <div class="hc-body">
             <h3>${H.name}</h3><div class="hc-title">${H.title} · ${AG.ROLES[H.role] || ''}</div>
-            <div class="hc-traits">${H.traits.map(t => `<button style="--t:${AG.TRAITS[t].color}" data-t="${t}">${AG.TRAITS[t].name}</button>`).join('')}</div>
+            <div class="hc-traits">${H.traits.map(t => `<button style="--t:${AG.TRAITS[t].color}" data-t="${t}" data-n="${(AG.Sim.traitCounts(this.boardHeroes().map(h => h.kind)).find(x => x.id === t) || {}).n || 0}">${AG.TRAITS[t].name}</button>`).join('')}</div>
             <div class="hc-stats"><span><b>${Math.round(st.hp)}</b>Leben</span><span><b>${Math.round(st.atk)}</b>Angriff</span><span><b>${Math.round(st.def)}</b>Rüstung</span><span><b>${C.range > 1 ? C.range : 'Nah'}</b>Reichweite</span></div>
             <div class="hc-skill"><b>${S.name}</b><span>${S.desc}</span></div>
           </div>
@@ -474,7 +474,7 @@
         ${this.phase === 'prep' && a ? `<div class="hc-btns"><button class="btn ghost" data-a="sell">Verkaufen <small>+${E.sellValue(a)} ${AG.icon('i-star')}</small></button>
           <button class="btn primary" data-a="ok">Schließen</button></div>` : `<div class="hc-btns"><button class="btn primary" data-a="ok">Schließen</button></div>`}`,
         { center: true, cls: 'narrow hero-card' });
-      sh.el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => AG.UI.toast(`<b>${AG.TRAITS[b.dataset.t].name}</b> (ab ${AG.Sim.TRAIT_NEED[b.dataset.t]}): ${AG.Sim.TRAIT_EFFECT[b.dataset.t]}`));
+      sh.el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => AG.UI.toast(AG.Sim.traitInfo(b.dataset.t, +b.dataset.n || 0)));
       sh.el.querySelector('[data-a=ok]').onclick = sh.close;
       const sb = sh.el.querySelector('[data-a=sell]');
       if (sb) sb.onclick = () => { sh.close(); this.sell(u); };

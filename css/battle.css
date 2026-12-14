@@ -217,3 +217,10 @@ body.in-battle .exp-scene { visibility: hidden; }
 .sheet.recruit .rc-ice { font-weight: 700; color: #2f6d9c; }
 .bt-loot .bt-int { position: relative; }
 .bt-loot .bt-int small { font: 700 11px var(--body); color: #7a5c3a; margin-left: 3px; align-self: flex-end; margin-bottom: 4px; }
+
+/* Synergie-Tipps: erreichte Stufe hell, andere gedämpft */
+.toast .tt-on { font-weight: 700; }
+.toast .tt-off { opacity: .6; }
+.bx-trait.tier2 { box-shadow: 0 0 0 1.5px #ffd76a, 0 0 10px rgba(255,200,90,.6); }
+.sheet.recruit .rc-traits i.go { color: #2f7a1f; background: rgba(110,200,80,.22); border-radius: 5px; padding: 0 4px; }
+.sheet.recruit .rc-hint .rc-go { color: #2f7a1f; }

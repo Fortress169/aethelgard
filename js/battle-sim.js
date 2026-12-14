@@ -7,24 +7,37 @@ window.AG = window.AG || {};
   let UID = 1;
 
   /* Synergien: ab wie vielen verschiedenen Helden aktiv */
-  const TRAIT_NEED = { sylvaner: 2, eisenklan: 2, lunari: 2, grenzlaeufer: 2, waechter: 1, arkan: 1, alchemie: 1, klinge: 1, schuetze: 1 };
-  const TRAIT_EFFECT = {
-    sylvaner: 'Sylvaner regenerieren 1 % Leben pro Sekunde.',
-    eisenklan: 'Eisenklan-Helden haben 25 % mehr Leben.',
-    lunari: 'Lunari starten jeden Kampf mit 40 Mana.',
-    grenzlaeufer: 'Grenzläufer greifen 25 % schneller an.',
-    waechter: 'Helden in den hinteren zwei Reihen erhalten +20 Rüstung.',
-    arkan: 'Fähigkeiten verursachen 30 % mehr Schaden.',
-    alchemie: 'Alle Heilungen und Schilde wirken 35 % stärker.',
-    klinge: 'Klingen-Helden erhalten +20 % kritische Trefferchance.',
-    schuetze: 'Schützen erhalten +20 % Angriff.'
+  /* Synergien: jede braucht mindestens 2 verschiedene Helden; Sylvaner und Lunari haben eine zweite Stufe mit 3 */
+  const TRAIT_TIERS = { sylvaner: [2, 3], lunari: [2, 3], eisenklan: [2], grenzlaeufer: [2], waechter: [2], arkan: [2], alchemie: [2], klinge: [2], schuetze: [2] };
+  const TRAIT_VAL = { sylvaner: [0.01, 0.02], lunari: [40, 70], eisenklan: [0.25], grenzlaeufer: [0.25], waechter: [25], arkan: [0.35], alchemie: [0.4], klinge: [0.25], schuetze: [0.25] };
+  const pc = v => Math.round(v * 100) + ' %';
+  const TRAIT_TEXT = {
+    sylvaner: v => `Sylvaner heilen ${pc(v)} Leben pro Sekunde`,
+    eisenklan: v => `Eisenklan +${pc(v)} Leben`,
+    lunari: v => `Lunari starten mit ${v} Mana`,
+    grenzlaeufer: v => `Grenzläufer greifen ${pc(v)} schneller an`,
+    waechter: v => `+${v} Rüstung für die hinteren zwei Reihen`,
+    arkan: v => `Fähigkeiten aller Helden +${pc(v)} Schaden`,
+    alchemie: v => `Heilung und Schilde aller Helden +${pc(v)}`,
+    klinge: v => `Klingen +${pc(v)} kritische Trefferchance`,
+    schuetze: v => `Schützen +${pc(v)} Angriff`
   };
+  const TRAIT_NEED = {}; Object.keys(TRAIT_TIERS).forEach(t => { TRAIT_NEED[t] = TRAIT_TIERS[t][0]; });
+  /* Wert der erreichten Stufe (0 = aus) */
+  const tv = (on, t) => on[t] ? TRAIT_VAL[t][on[t] - 1] : 0;
+  /* Text für Tipps: alle Stufen, die erreichte hervorgehoben */
+  function traitInfo(t, n = 0) {
+    const T = AG.TRAITS[t];
+    return `<b>${T.name}</b><br>` + TRAIT_TIERS[t].map((need, i) => `<span class="${n >= need ? 'tt-on' : 'tt-off'}">(${need}) ${TRAIT_TEXT[t](TRAIT_VAL[t][i])}</span>`).join(' · ');
+  }
 
   function traitCounts(heroIds) {
     const n = {};
     new Set(heroIds).forEach(id => AG.HEROES[id].traits.forEach(t => { n[t] = (n[t] || 0) + 1; }));
-    return Object.keys(n).map(t => ({ id: t, n: n[t], need: TRAIT_NEED[t], on: n[t] >= TRAIT_NEED[t] }))
-      .sort((a, b) => (b.on - a.on) || (b.n - a.n));
+    return Object.keys(n).map(t => {
+      const tiers = TRAIT_TIERS[t], tier = tiers.filter(x => n[t] >= x).length, next = tiers.find(x => n[t] < x) || null;
+      return { id: t, n: n[t], need: tiers[0], tier, next, max: tiers[tiers.length - 1], on: tier > 0 };
+    }).sort((a, b) => (b.tier - a.tier) || (b.n - a.n));
   }
 
   function makeUnit(o) {
@@ -44,8 +57,9 @@ window.AG = window.AG || {};
     return u;
   }
 
+  const FOE_K = 0.9;
   function foeStats(kind, scale) {
-    const b = AG.COMBAT[kind], k = 1 + (scale - 1) * 0.45;
+    const b = AG.COMBAT[kind], k = FOE_K * (1 + (scale - 1) * 0.45);
     return { hp: b.hp * k * (b.boss ? 1.3 : 1.6), atk: b.atk * k * (b.boss ? 2.9 : 2.6), def: b.def * (1 + (scale - 1) * 0.25), spd: b.spd };
   }
 
@@ -53,17 +67,17 @@ window.AG = window.AG || {};
     this.units = units; this.time = 0; this.proj = []; this.timers = []; this.events = []; this.over = null;
     const heroes = units.filter(u => u.side === 'hero');
     this.traits = traitCounts(heroes.map(h => h.kind));
-    const on = {}; this.traits.forEach(t => { if (t.on) on[t.id] = true; });
+    const on = {}; this.traits.forEach(t => { if (t.tier) on[t.id] = t.tier; });
     this.on = on;
     if (snap) return;
     heroes.forEach(h => {
       const has = t => on[t] && h.traits.includes(t);
-      if (has('grenzlaeufer')) h.spd *= 1.25;
-      if (has('eisenklan')) { h.maxHp *= 1.25; h.hp = h.maxHp; }
-      if (has('lunari') && h.maxMana) h.mana = Math.min(h.maxMana - 1, h.mana + 40);
-      if (has('schuetze')) h.atk *= 1.2;
-      if (on.klinge && h.traits.includes('klinge')) h.crit += 0.2;
-      if (on.waechter && h.r >= ROWS - 2) h.def += 20;
+      if (has('grenzlaeufer')) h.spd *= 1 + tv(on, 'grenzlaeufer');
+      if (has('eisenklan')) { h.maxHp *= 1 + tv(on, 'eisenklan'); h.hp = h.maxHp; }
+      if (has('lunari') && h.maxMana) h.mana = Math.min(h.maxMana - 1, h.mana + tv(on, 'lunari'));
+      if (has('schuetze')) h.atk *= 1 + tv(on, 'schuetze');
+      if (has('klinge')) h.crit += tv(on, 'klinge');
+      if (on.waechter && h.r >= ROWS - 2) h.def += tv(on, 'waechter');
     });
   }
 
@@ -138,7 +152,7 @@ window.AG = window.AG || {};
 
   P.heal = function (src, tgt, amt) {
     if (!tgt.alive) return;
-    amt = Math.round(amt * (this.on.alchemie && src.side === 'hero' ? 1.35 : 1));
+    amt = Math.round(amt * (src.side === 'hero' ? 1 + tv(this.on, 'alchemie') : 1));
     const real = Math.min(amt, tgt.maxHp - tgt.hp);
     tgt.hp += real;
     src.sHeal = (src.sHeal || 0) + real;
@@ -175,7 +189,7 @@ window.AG = window.AG || {};
   P.hitProj = function (p) {
     const u = p.src, t = p.tgt;
     if (p.eff === 'star') {
-      const amp = this.on.arkan && u.side === 'hero' ? 1.3 : 1;
+      const amp = u.side === 'hero' ? 1 + tv(this.on, 'arkan') : 1;
       this.damage(u, t, u.atk * 2 * amp, { magic: true });
       this.fx('levelup', t, { s: 1.1, dur: 0.45 });
     } else if (p.mult) {
@@ -199,11 +213,11 @@ window.AG = window.AG || {};
   };
 
   P.skill = function (u) {
-    const amp = this.on.arkan && u.side === 'hero' ? 1.3 : 1;
+    const amp = u.side === 'hero' ? 1 + tv(this.on, 'arkan') : 1;
     const near = (c, r) => this.enemiesOf(u).filter(e => cheb(e, c) <= r);
     const S = {
       barkwall: () => {
-        const k = this.on.alchemie ? 1.35 : 1;
+        const k = 1 + tv(this.on, 'alchemie');
         this.shieldUp(u, u, u.maxHp * 0.25 * k);
         this.fx('rune', u, { h: 0.02, s: 1.5, dur: 0.9, flat: true });
         this.fx('leaves', u, { h: 0.5, s: 1.2, dur: 0.7 });
@@ -236,7 +250,7 @@ window.AG = window.AG || {};
         this.emit({ t: 'shout', u, text: 'Klingenwirbel' });
       },
       runebash: () => {
-        const k = this.on.alchemie ? 1.35 : 1;
+        const k = 1 + tv(this.on, 'alchemie');
         this.shieldUp(u, u, u.maxHp * 0.2 * k);
         this.fx('rune', u, { h: 0.02, s: 1.6, dur: 0.9, flat: true });
         near(u, 1).forEach(e => { this.damage(u, e, u.atk * 0.8 * amp); e.stun = Math.max(e.stun, 1.2); this.fx('impact', e, { s: 0.9, dur: 0.35 }); });
@@ -321,7 +335,7 @@ window.AG = window.AG || {};
       if (u.anim) { u.anim.t += dt; if (u.anim.t >= u.anim.dur) u.anim = null; }
       if (!u.alive) { u.koT += dt; continue; }
       if (this.on.sylvaner && u.side === 'hero' && u.traits.includes('sylvaner') && u.hp < u.maxHp) {
-        u.regenAcc = (u.regenAcc || 0) + u.maxHp * 0.01 * dt;
+        u.regenAcc = (u.regenAcc || 0) + u.maxHp * tv(this.on, 'sylvaner') * dt;
         if (u.regenAcc >= 12) { this.heal(u, u, u.regenAcc); u.regenAcc = 0; }
       }
       u.cd = Math.max(0, u.cd - dt);
@@ -395,5 +409,5 @@ window.AG = window.AG || {};
     return sim;
   }
 
-  AG.Sim = { ROWS, COLS, HERO_ROW, restore, TRAIT_NEED, TRAIT_EFFECT, traitCounts, makeUnit, foeStats, Sim, cheb };
+  AG.Sim = { ROWS, COLS, HERO_ROW, restore, TRAIT_NEED, TRAIT_TIERS, traitInfo, traitCounts, makeUnit, foeStats, Sim, cheb };
 })();

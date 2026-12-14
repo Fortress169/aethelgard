@@ -196,6 +196,14 @@ AG.Screens.expedition = {
   },
 
   /* ---------- Anheuern: Laden mit 3 Helden aus dem Trupp ---------- */
+  /* Würde dieser Kauf eine Synergie einschalten oder eine Stufe höher bringen? */
+  activates(id, t) {
+    const r = AG.Expedition.run(), have = [...new Set(r.army.map(a => a.id))];
+    if (have.includes(id)) return false;
+    const n = have.filter(k => AG.HEROES[k].traits.includes(t)).length + 1;
+    return AG.Sim.TRAIT_TIERS[t].includes(n);
+  },
+
   recruit(onClose) {
     const E = AG.Expedition, r = E.run();
     if (!r || document.querySelector('.sheet.recruit')) return;
@@ -210,7 +218,7 @@ AG.Screens.expedition = {
           ${n ? `<span class="rc-pips">${[0, 1].map(k => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>` : ''}
           ${up ? '<span class="rc-up">★★ Aufstieg</span>' : ''}</span>
         <b>${H.name}</b>
-        <span class="rc-traits">${H.traits.map(t => `<i style="--t:${AG.TRAITS[t].color}">${AG.TRAITS[t].name}</i>`).join('')}</span>
+        <span class="rc-traits">${H.traits.map(t => `<i class="${this.activates(id, t) ? 'go' : ''}" style="--t:${AG.TRAITS[t].color}">${this.activates(id, t) ? '▲ ' : ''}${AG.TRAITS[t].name}</i>`).join('')}</span>
         <em>${p ? `${AG.icon('i-star')}${p}` : 'Gratis'}</em></button>`;
     };
     const draw = () => {
@@ -218,7 +226,7 @@ AG.Screens.expedition = {
       const a = r.army.find(x => x.u === sel);
       return `
       <div class="rc-head1"><h2 class="sheet-title">Anheuern</h2><span class="rc-coins">${AG.icon('i-star')}<b>${r.coins}</b></span></div>
-      <p class="rc-hint">${r.frozen ? '<span class="rc-ice">Eingefroren – diese Auswahl bleibt nach dem Kampf.</span>' : r.free ? 'Wähle einen Helden <b>gratis</b>.' : '3 gleiche Helden werden zu einem stärkeren <b>★★</b>.'}</p>
+      <p class="rc-hint">${r.frozen ? '<span class="rc-ice">Eingefroren – diese Auswahl bleibt nach dem Kampf.</span>' : r.free ? 'Wähle einen Helden <b>gratis</b>.' : '3 gleiche → <b>★★</b> · <b class="rc-go">▲</b> schaltet eine Synergie ein'}</p>
       <div class="rc-shop ${r.frozen ? 'frozen' : ''}">${r.shop.map(card).join('')}</div>
       <div class="rc-int">${AG.icon('i-star')}<span>Zinsen nach dem Kampf: <b>+${E.interest(r.coins)}</b></span><small>je ${E.INT_STEP} gespart, max. +${E.INT_MAX}</small></div>
       <div class="rc-head"><b>Deine Gruppe</b><span>${r.army.length}/${max} · ${team} aufs Feld</span></div>

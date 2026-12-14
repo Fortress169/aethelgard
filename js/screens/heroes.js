@@ -13,7 +13,7 @@ AG.Screens.heroes = {
     root.querySelectorAll('[data-h]').forEach(el => el.onclick = () => AG.UI.view('hero', el.dataset.h));
     root.querySelectorAll('[data-t]').forEach(el => el.onclick = () => {
       const T = AG.TRAITS[el.dataset.t];
-      AG.UI.toast(`<b>${T.name}</b> (ab ${AG.Sim.TRAIT_NEED[el.dataset.t]}): ${AG.Sim.TRAIT_EFFECT[el.dataset.t]}`);
+      AG.UI.toast(AG.Sim.traitInfo(el.dataset.t, +el.dataset.n || 0));
     });
   },
 
@@ -30,15 +30,6 @@ AG.Screens.heroes = {
         </span>
         <span class="frame"></span>
       </button>`;
-  },
-
-  traits() {
-    const S = AG.Save.state, cnt = {};
-    Object.keys(AG.HEROES).filter(k => S.heroes[k].unlocked).forEach(k => AG.HEROES[k].traits.forEach(t => cnt[t] = (cnt[t] || 0) + 1));
-    return Object.keys(AG.TRAITS).map(t => {
-      const n = cnt[t] || 0, T = AG.TRAITS[t], need = AG.Sim.TRAIT_NEED[t];
-      return `<button class="tchip ${n >= need ? 'on' : ''}" data-t="${t}" style="--c:${T.color}"><b>${n}/${need}</b>${T.name}</button>`;
-    }).join('');
   }
 };
 
@@ -102,7 +93,7 @@ AG.Screens.hero = {
     root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => AG.UI.view('hero', b.dataset.go));
     root.querySelectorAll('[data-t]').forEach(el => el.onclick = () => {
       const T = AG.TRAITS[el.dataset.t];
-      AG.UI.toast(`<b>${T.name}</b> (ab ${AG.Sim.TRAIT_NEED[el.dataset.t]}): ${AG.Sim.TRAIT_EFFECT[el.dataset.t]}`);
+      AG.UI.toast(AG.Sim.traitInfo(el.dataset.t, +el.dataset.n || 0));
     });
     const un = root.querySelector('[data-a=unlock]');
     if (un) un.onclick = () => {
