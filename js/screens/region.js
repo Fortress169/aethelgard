@@ -39,8 +39,8 @@ AG.Screens.region = {
           <p class="flavor">${r.desc}</p>
           <div class="region-info">
             <div><b>${AG.Expedition.SECTIONS * AG.Expedition.PER}</b><span class="muted">Stationen</span></div>
-            <div><b>${foes.length + (boss ? 1 : 0)}</b><span class="muted">Gegnerarten</span></div>
-            <div><b>${AG.fmt(AG.teamPower())}</b><span class="muted">Deine Kampfkraft</span></div>
+            <div class="rp-rec"><b data-v="rec">…</b><span class="muted">Empfohlen</span></div>
+            <div class="rp-own"><b data-v="own">…</b><span class="muted">Dein Trupp</span></div>
           </div>
           ${choose ? `<div class="trupp-head"><b>Dein Trupp</b><span class="muted" data-a="tcount">${trupp.length}/${tmax}</span></div>` : ''}
           <div class="team-row trupp-row">${(choose ? col : run && run.region === id ? run.trupp : trupp).map(k => `
@@ -68,7 +68,21 @@ AG.Screens.region = {
       AG.Save.write();
       b.classList.toggle('down', !t.includes(k));
       root.querySelector('[data-a=tcount]').textContent = `${t.length}/${tmax}`;
+      rec();
     });
+    /* Empfehlung erst nach dem Aufbau rechnen, damit der Bildschirm sofort steht */
+    const rec = () => {
+      clearTimeout(this._recT);
+      this._recT = setTimeout(() => {
+        if (!root.isConnected) return;
+        const t = run && run.region === id ? run.trupp : AG.Expedition.trupp();
+        const R = AG.Battle.recPower(id, t), ok = R.own >= R.rec;
+        root.querySelector('[data-v=rec]').textContent = AG.fmt(R.rec);
+        const o = root.querySelector('[data-v=own]'); o.textContent = AG.fmt(R.own);
+        o.parentNode.classList.toggle('ok', ok); o.parentNode.classList.toggle('low', !ok);
+      }, 60);
+    };
+    rec();
     const cont = root.querySelector('[data-a=cont]');
     if (cont) cont.onclick = () => AG.UI.view('expedition');
   }

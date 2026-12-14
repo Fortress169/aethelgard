@@ -483,3 +483,7 @@ button.bless:active { transform: scale(.98); }
 .guild-row { flex-wrap: wrap; justify-content: center; gap: 6px 10px; }
 .guild-row .medal-sm .rune { width: 42px; height: 42px; font-size: 20px; }
 .guild-row .medal-sm i { font-size: 10px; }
+
+/* Gebiet: empfohlene Kampfkraft */
+.region-info .rp-own.ok b { color: #8fdc6e; }
+.region-info .rp-own.low b { color: #ff8f7a; }

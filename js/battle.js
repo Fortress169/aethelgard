@@ -7,6 +7,12 @@
   const CX = 562.5, boardW = y => 685 + (y - 620) * 0.27;
   const BENCH_N = 5, BENCH_Y = 1548, BENCH_DX = 161, BENCH_TW = 118;
   const DT = 1 / 60;
+  /* Probekämpfe mit festem Zufall: gleiche Lage → gleiches Ergebnis, nichts flackert */
+  function seeded(seed, fn) {
+    const real = Math.random; let x = seed >>> 0 || 1;
+    Math.random = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
+    try { return fn(); } finally { Math.random = real; }
+  }
 
   /* ---------- Bilder ---------- */
   const imgs = {};
@@ -257,7 +263,8 @@
     },
 
     /* Gefahr einschätzen: den Kampf mit der jetzigen Aufstellung ein paar Mal unsichtbar durchspielen */
-    predict(fight, runs = 5) {
+    predict(fight, runs = 6) { return seeded(11, () => this._predict(fight, runs)); },
+    _predict(fight, runs) {
       let wins = 0, left = 0;
       for (let i = 0; i < runs; i++) {
         const T = this.makeTeams(fight), hs = T.heroes.filter(h => !h.bench);
@@ -268,6 +275,40 @@
       }
       const w = wins / runs, l = wins ? left / wins : 0;
       return { level: w >= 0.99 && l >= 0.5 ? 0 : w >= 0.7 ? 1 : w >= 0.3 ? 2 : 3, wins: w };
+    },
+
+    /* Empfohlene Kampfkraft für ein Gebiet: Wie stark müsste dieser Trupp sein, um den Boss meist (≥ 60 %) zu schlagen?
+       Angenommen wird eine typische Gruppe am Ende: die stärksten Helden des Trupps, die Hälfte davon ★★. */
+    recPower(regionId, trupp) { return seeded(7, () => this._recPower(regionId, trupp)); },
+    _recPower(regionId, trupp) {
+      const E = AG.Expedition, ids = trupp.slice().sort((a, b) => AG.heroPower(b) - AG.heroPower(a)).slice(0, E.teamSize());
+      const fight = E._fight(regionId, E.SECTIONS - 1, E.PER - 1, 'boss');
+      const half = Math.floor(ids.length / 2);
+      const rate = k => {
+        let wins = 0;
+        for (let i = 0; i < 10; i++) {
+          const used = new Set();
+          const hs = ids.map((id, j) => {
+            const st = AG.heroStats(id, j < half ? 2 : 1); st.hp *= k; st.atk *= k;
+            const u = AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st, traits: AG.HEROES[id].traits, stars: j < half ? 2 : 1 });
+            const rows = u.range > 1 ? [6, 5, 4] : [4, 5, 6], cols = [2, 1, 3, 0, 4];
+            outer: for (const r of rows) for (const c of cols) if (!used.has(r * COLS + c)) { used.add(r * COLS + c); u.r = r; u.c = c; u.px = c; u.py = r; break outer; }
+            return u;
+          });
+          const foes = fight.foes.map(([k2, r, c, el]) => {
+            const st = AG.Sim.foeStats(k2, fight.scale || 1); st.hp *= fight.mul || 1; st.atk *= fight.mul || 1;
+            return AG.Sim.makeUnit({ kind: k2, side: 'foe', r, c, stats: st, elite: !!el });
+          });
+          const sim = new AG.Sim.Sim([...hs, ...foes]);
+          while (!sim.over) { sim.step(DT * 2); sim.events.length = 0; }
+          if (sim.over === 'win') wins++;
+        }
+        return wins / 10;
+      };
+      let lo = 0.2, hi = 6;
+      for (let i = 0; i < 8; i++) { const m = Math.sqrt(lo * hi); if (rate(m) >= 0.6) hi = m; else lo = m; }
+      const own = trupp.reduce((a, k) => a + AG.heroPower(k), 0);
+      return { rec: Math.round(own * hi / 50) * 50, own: Math.round(own) };
     },
 
     setupFight(quiet) {
