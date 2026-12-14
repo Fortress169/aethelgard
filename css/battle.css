@@ -226,3 +226,6 @@ body.in-battle .exp-scene { visibility: hidden; }
 .bx-trait.tier2 { box-shadow: 0 0 0 1.5px #ffd76a, 0 0 10px rgba(255,200,90,.6); }
 .sheet.recruit .rc-traits i.go { color: #2f7a1f; background: rgba(110,200,80,.22); border-radius: 5px; padding: 0 4px; }
 .sheet.recruit .rc-hint .rc-go { color: #2f7a1f; }
+
+/* Aufstellen erst möglich, wenn mindestens ein Held angeheuert ist */
+.sheet.recruit .btn[aria-disabled="true"] { opacity: .5; filter: saturate(.5); }

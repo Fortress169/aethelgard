@@ -95,15 +95,16 @@ AG.Screens.expedition = {
       const grp = [];
       f.foes.forEach(([k, , , el]) => { const g = grp.find(x => x.k === k && x.el === !!el); g ? g.n++ : grp.push({ k, el: !!el, n: 1 }); });
       grp.sort((a, b) => (AG.COMBAT[b.k].boss ? 1 : 0) - (AG.COMBAT[a.k].boss ? 1 : 0) || b.el - a.el);
-      const d = AG.Battle.predict(f), D = this.DANGER[d.level], w = f.reward;
+      const none = !E.run().army.length, w = f.reward;
+      const d = none ? null : AG.Battle.predict(f), D = d && this.DANGER[d.level];
       body = `
         <div class="np-foes">${grp.map(g => `
           <div class="np-foe ${g.el ? 'elite' : ''} ${AG.COMBAT[g.k].boss ? 'boss' : ''}">
             <span class="np-pic"><img src="assets/units/${g.k}_big.webp" alt="">${g.n > 1 ? `<em>×${g.n}</em>` : ''}${g.el ? '<i>Champion</i>' : ''}</span>
             <small>${AG.ENEMIES[g.k].name}</small></div>`).join('')}</div>
         <div class="np-line"><span class="np-lab">Gefahr</span>
-          <span class="np-danger" style="--d:${D[1]}">${[0, 1, 2, 3].map(i => `<i class="${i <= d.level ? 'on' : ''}"></i>`).join('')}<b>${D[0]}</b></span></div>
-        <p class="np-note">${!open ? 'Mit deinem jetzigen Trupp – bis dahin wirst du stärker.' : d.level >= 2 ? 'Stell dich gut auf oder verstärke deinen Trupp vorher.' : 'Eingeschätzt mit deinem jetzigen Trupp.'}</p>
+          ${none ? '<span class="np-danger none"><b>–</b></span>' : `<span class="np-danger" style="--d:${D[1]}">${[0, 1, 2, 3].map(i => `<i class="${i <= d.level ? 'on' : ''}"></i>`).join('')}<b>${D[0]}</b></span>`}</div>
+        <p class="np-note">${none ? 'Vor dem Kampf heuerst du deine ersten Helden an.' : !open ? 'Mit deinem jetzigen Trupp – bis dahin wirst du stärker.' : d.level >= 2 ? 'Stell dich gut auf oder verstärke deinen Trupp vorher.' : 'Eingeschätzt mit deinem jetzigen Trupp.'}</p>
         <div class="np-line"><span class="np-lab">Beute</span><span class="np-loot">
           ${w.gold ? `<span>${AG.icon('i-coin')}<b>${w.gold}</b></span>` : ''}
           ${w.coins ? `<span>${AG.icon('i-star')}<b>${w.coins + (E.has('gluecksfund') ? 2 : 0)}</b></span>` : ''}
@@ -240,13 +241,15 @@ AG.Screens.expedition = {
       <div class="rc-btns">
         <button class="btn ghost rc-roll" data-a="roll" ${r.coins >= 1 ? '' : 'disabled'}>Neu <small>${AG.icon('i-star')}1</small></button>
         <button class="btn ghost rc-lock ${r.frozen ? 'on' : ''}" data-a="lock" aria-label="${r.frozen ? 'Auftauen' : 'Einfrieren'}" aria-pressed="${!!r.frozen}">${AG.icon('i-lock')}</button>
-        <button class="btn primary big" data-a="done">Aufstellen ›</button>
+        <button class="btn primary big" data-a="done" ${r.army.length ? '' : 'aria-disabled="true"'}>Aufstellen ›</button>
       </div>`;
     };
     const s = AG.UI.sheet(draw(), { center: true, cls: 'narrow station recruit' });
     let closed = false;
     const close = () => {
-      if (closed) return; closed = true;
+      if (closed) return;
+      if (!r.army.length) return AG.UI.toast('Heuere zuerst mindestens einen Helden an.');
+      closed = true;
       delete r.recruit; AG.Save.write(); s.close();
       if (onClose) onClose(); else this.refresh();
     };
@@ -267,7 +270,11 @@ AG.Screens.expedition = {
       if (sl) sl.onclick = () => { const v = E.sell(sel); if (v) AG.UI.toast(`+${v} Sternfunken`); sel = null; redraw(); };
       s.el.querySelector('[data-a=done]').onclick = close;
     };
-    const redraw = () => { s.el.innerHTML = draw(); bind(); };
+    const redraw = () => {
+      s.el.innerHTML = draw(); bind();
+      // Sternfunken oben im Kampf gleich mitzählen
+      const bc = AG.Battle && AG.Battle.active() && AG.Battle.q('coins'); if (bc) bc.textContent = r.coins;
+    };
     bind();
     // Schließen über den Hintergrund zählt wie „Weiter“
     const bd = s.el.parentNode && s.el.parentNode.querySelector('.sheet-backdrop');

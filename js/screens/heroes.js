@@ -64,8 +64,8 @@ AG.Screens.hero = {
       <section class="page mx-page">
         <div class="mx-sheet mx-hero ${st.unlocked ? '' : 'locked'}" style="--c:${h.color}">
           <div class="mx-head">
-            <button class="mx-nav l" data-go="${ids[(i + ids.length - 1) % ids.length]}" aria-label="Vorheriger Held">‹</button>
-            <button class="mx-nav r" data-go="${ids[(i + 1) % ids.length]}" aria-label="Nächster Held">›</button>
+            <button class="mx-nav mx-back" data-a="back" aria-label="Zurück zur Übersicht">${AG.icon('i-back')}</button>
+            <span class="mx-navs"><button class="mx-nav" data-go="${ids[(i + ids.length - 1) % ids.length]}" aria-label="Vorheriger Held">‹</button><button class="mx-nav" data-go="${ids[(i + 1) % ids.length]}" aria-label="Nächster Held">›</button></span>
             <h1>${h.name}</h1>
             <div class="mx-sub">${h.title} · ${AG.ROLES[h.role]} · <b>${st.unlocked ? `Stufe ${st.level}` : 'nicht in der Sammlung'}</b></div>
           </div>
@@ -85,6 +85,7 @@ AG.Screens.hero = {
         </div>
       </section>`;
     root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => AG.UI.view('hero', b.dataset.go));
+    root.querySelector('[data-a=back]').onclick = () => AG.UI.go('heroes', true);
     root.querySelectorAll('[data-t]').forEach(el => el.onclick = () => {
       const T = AG.TRAITS[el.dataset.t];
       AG.UI.toast(AG.Sim.traitInfo(el.dataset.t, +el.dataset.n || 0));
@@ -129,21 +130,21 @@ AG.Screens.hero = {
           ${mine ? '<span class="mx-tag">Angelegt</span>' : ''}${b.isNew ? '<span class="mx-newtag">Neu</span>' : ''}
           ${d ? `<span class="mx-delta ${d.up ? 'up' : 'dn'}">${d.txt}</span>` : !mine && curB ? '<span class="mx-delta eq">gleich</span>' : ''}</button>`;
       });
-      // höchstens zwei Reihen, mehr gibt es seitenweise – nichts scrollt
+      // immer zwei Reihen und ein Platz fürs Blättern – das Popup behält seine Größe
       const per = 8, pages = Math.max(1, Math.ceil(tiles.length / per)); page = Math.min(page, pages - 1);
-      const shown = tiles.slice(page * per, page * per + per), n = shown.length <= 4 ? 4 : 8;
-      while (shown.length < n) shown.push('<div class="mx-slot empty"></div>');
+      const shown = tiles.slice(page * per, page * per + per);
+      while (shown.length < per) shown.push('<div class="mx-slot empty"></div>');
+      const act = selB && sel !== cur ? '<button class="mx-btn gold" data-a="on">Anlegen</button>'
+        : cur && sel === cur ? '<button class="mx-btn gold" data-a="off">Ablegen</button>'
+        : '<button class="mx-btn gold" disabled>Anlegen</button>';
       box.innerHTML = `
         <h3>${this.SLOTS[slot]} · ${H.name}</h3>
         ${selB ? L.card(selB, sel === cur ? null : curB) : `<div class="mx-icard none"><p>Noch nichts angelegt.<br>${items.length ? 'Tippe unten etwas aus der Tasche an.' : 'Passende Beute findest du auf Expeditionen.'}</p></div>`}
-        <div class="mx-alts-h">Aus der Tasche <span>${items.length ? 'Tippen zum Vergleichen' : 'nichts Passendes'}</span></div>
+        <div class="mx-alts-h">Aus der Tasche ${pages > 1
+          ? `<span class="mx-pg"><button class="mx-nav" data-p="-1" ${page ? '' : 'disabled'} aria-label="Zurückblättern">‹</button>${page + 1} / ${pages}<button class="mx-nav" data-p="1" ${page < pages - 1 ? '' : 'disabled'} aria-label="Weiterblättern">›</button></span>`
+          : `<span>${items.length ? 'Tippen zum Vergleichen' : 'nichts Passendes'}</span>`}</div>
         <div class="mx-alts">${shown.join('')}</div>
-        ${pages > 1 ? `<div class="mx-pager"><button class="mx-nav" data-p="-1" ${page ? '' : 'disabled'}>‹</button><span>${page + 1} / ${pages}</span><button class="mx-nav" data-p="1" ${page < pages - 1 ? '' : 'disabled'}>›</button></div>` : ''}
-        <div class="mx-row">
-          ${selB && sel !== cur
-            ? `<button class="mx-btn wood" data-a="x">Schließen</button><button class="mx-btn gold" data-a="on">Anlegen</button>`
-            : `${cur ? '<button class="mx-btn wood" data-a="off">Ablegen</button>' : '<span></span>'}<button class="mx-btn gold" data-a="x">Schließen</button>`}
-        </div>`;
+        <div class="mx-row"><button class="mx-btn wood" data-a="x">Schließen</button>${act}</div>`;
       box.querySelectorAll('[data-u]').forEach(el => el.onclick = () => { sel = +el.dataset.u; draw(); });
       box.querySelectorAll('[data-p]').forEach(el => el.onclick = () => { page += +el.dataset.p; draw(); });
       box.querySelector('[data-a=x]').onclick = s.close;

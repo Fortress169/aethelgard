@@ -360,3 +360,31 @@ button.mx-slot.empty { cursor: pointer; }
 .hx-tx b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hx-tx small { font-size: 10.5px; overflow-wrap: normal; hyphens: manual; }
 .hx-hint { top: 4px; right: auto; left: 4px; }
+
+/* Heldendetail: links zurück, rechts blättern */
+.mx-hero .mx-head h1 { margin-left: 82px; margin-right: 82px; }
+.mx-head .mx-back { position: absolute; top: 2px; left: 0; padding: 0; }
+.mx-back .ic { width: 20px; height: 20px; }
+.mx-head .mx-navs { position: absolute; top: 2px; right: 0; display: flex; gap: 6px; }
+.mx-hero .mx-head h1 { white-space: nowrap; }
+.mx-head .mx-navs .mx-nav { position: static; }
+
+/* Ruhige Item-Popups: Karte mit fester Höhe, Vergleich direkt an den Werten */
+.mx-pop .mx-icard { height: 234px; display: flex; flex-direction: column; overflow: hidden; }
+.mx-pop .mx-icard.none { display: grid; place-items: center; padding: 12px; }
+.mx-vs { min-height: 15px; margin-top: 2px; font: 700 11px var(--body); color: #8a6a44; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-lines { height: 80px; margin: 8px 0 6px; align-content: start; }
+.mx-ln { height: 24px; }
+.mx-ln.gone { color: #9c8466; } .mx-ln.gone .ic { opacity: .45; }
+.mx-ln.mat { font-weight: 600; color: #7a5c3a; font-size: 13.5px; }
+.mx-d { margin-left: auto; font: 800 13px var(--body); padding: 1px 8px; border-radius: 999px; }
+.mx-d.up { color: #2f7a20; background: rgba(90,170,60,.16); }
+.mx-d.dn { color: #a83a26; background: rgba(200,80,50,.14); }
+.mx-pop .mx-flav { margin-top: auto; height: 42px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.35; }
+.mx-alts-h { height: 28px; align-items: center; margin: 10px 2px 4px; }
+.mx-pg { display: inline-flex; align-items: center; gap: 8px; font: 700 12px var(--head); color: #7a5c3a; }
+.mx-pg .mx-nav { width: 26px; height: 26px; font-size: 16px; position: static; box-shadow: 0 2px 0 #2a170a; }
+.mx-alts .mx-slot.sel { transform: none; }
+.mx-row .mx-btn:disabled { opacity: .45; filter: saturate(.4); }
+/* Kachel verschwindet nach dem Ausrüsten/Verkaufen sanft */
+.mx-grid .mx-slot.vanish { transition: transform .24s ease-in, opacity .24s ease-in; transform: scale(.4); opacity: 0; }

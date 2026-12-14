@@ -68,7 +68,7 @@
     },
     village() { const D = AG.Daily; return Object.keys(AG.BUILDINGS).some(id => this.building(id)) || D.claimable() || D.stash() >= D.cap() / 2; },
     heroes() { return Object.keys(AG.HEROES).some(id => this.hero(id)); },
-    loot() { return AG.Save.state.bag.some(b => b.isNew); }
+    loot() { return AG.Screens.loot.free().some(b => b.isNew); }
   };
   AG.trainCost = id => ({ gold: 60 * AG.Save.state.heroes[id].level ** 2 });
 

@@ -3,6 +3,7 @@
   const SECTIONS = 3, PER = 4;             // 3 Abschnitte × 4 Stationen
   const FLOORS = SECTIONS * PER;
   const HEARTS = 3;
+  const START_COINS = 10;   // leere Hand zu Beginn: Gratis-Wahl + Startkapital für etwa drei weitere Helden
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -133,16 +134,15 @@
     start(regionId) {
       const S = AG.Save.state, trupp = this.trupp();
       S.run = { v: 2, region: regionId, floors: generate(regionId), at: null, done: [], lost: [],
-        hearts: HEARTS, maxHearts: HEARTS, coins: 3, blessings: [], gold: 0, amber: 0, items: [], phase: 'map' };
+        hearts: HEARTS, maxHearts: HEARTS, coins: START_COINS, blessings: [], gold: 0, amber: 0, items: [], phase: 'map' };
       this.initArmy(S.run, trupp);
       AG.Save.write();
       AG.UI.view('expedition');
     },
 
-    /* Start: drei Helden aus dem Trupp, dazu eine Gratis-Wahl im Laden */
+    /* Start mit leerer Hand: eine Gratis-Wahl im Laden plus Startkapital */
     initArmy(r, trupp) {
       r.trupp = trupp.slice(); r.army = []; r.nextU = 1; r.free = 1; r.recruit = true;
-      shuffle(trupp.slice()).slice(0, 3).forEach(id => r.army.push({ u: r.nextU++, id, st: 1, at: null }));
       this.rollShop(r);
     },
 
