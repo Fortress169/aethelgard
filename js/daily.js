@@ -70,9 +70,9 @@
       const S = AG.Save.state, Q = this.quests();
       const ids = AG.lootPool(Math.random() < 0.3 ? 'epic' : 'rare');
       const id = ids[Math.floor(Math.random() * ids.length)];
-      AG.addItem(id); S.amber += 1; Q.bonus = true;
+      const b = AG.addItem(id); S.amber += 1; Q.bonus = true;
       AG.Save.write();
-      return { item: id, amber: 1 };
+      return { item: id, uid: b.uid, amber: 1 };
     },
     /* Gibt es etwas abzuholen? */
     claimable() { const Q = this.quests(); return Q.list.some(q => this.ready(q)) || this.bonusReady(); },

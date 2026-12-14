@@ -3,7 +3,7 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   /* Gemalte Symbole ersetzen die alten Linien-Icons, wo es eins gibt */
   const PAINTED = { 'i-coin': 'ic_gold', 'i-amber': 'ic_amber', 'i-power': 'ic_power', 'i-gear': 'ic_gear', 'i-star': 'ic_star',
-    'i-lock': 'ic_lock', 'i-village': 'ic_village', 'i-map': 'ic_map', 'i-heroes': 'ic_heroes', 'i-bag': 'ic_loot',
+    'i-lock': 'ic_lock', 'i-village': 'ic_village', 'i-map': 'ic_map', 'i-heroes': 'ic_heroes', 'i-bag': 'ic_loot', 'i-chest': 'ic_chest_closed',
     'i-swords': 'ic_power', 'i-skull': 'ic_elite', 'i-boss': 'ic_boss', 'i-rest': 'ic_rest', 'i-event': 'ic_event',
     'i-shop': 'ic_shop', 'i-heart': 'ic_heart',
     'it-sword': 'it_sword', 'it-shield': 'it_shield', 'it-staff': 'it_staff', 'it-ring': 'it_ring',

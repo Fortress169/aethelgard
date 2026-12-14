@@ -94,12 +94,57 @@ AG.Screens.village = {
       });
       const bb = box.querySelector('[data-a=bonus]');
       if (bb) bb.onclick = () => {
-        const r = D.claimBonus(); if (!r) return;
-        AG.UI.refreshTop(); AG.UI.bump('amber');
-        AG.UI.toast(`Truhe: <b>${AG.ITEMS[r.item].name}</b> und +1 Bernstein`, 'good'); draw();
+        const before = AG.Save.state.amber, r = D.claimBonus(); if (!r) return;
+        AG.UI.held = { amber: before }; AG.UI.refreshTop();
+        this.chest(box, r, s, draw);
       };
     };
     draw();
+  },
+
+  /* Truhe öffnen: wackeln, aufspringen, Gegenstand steigt heraus – ein Tipp überspringt */
+  chest(box, r, s, back) {
+    const L = AG.Screens.loot, I = AG.ITEMS[r.item], R = AG.RARITY[I.rarity], perk = L.perkText(I);
+    const lines = L.stats(I).map(k => `<span>${AG.icon(AG.STATS[k].icon)}<b>${L.fmt(k, I.stats[k])}</b> ${AG.STATS[k].name}</span>`).join('');
+    const h0 = box.offsetHeight;
+    box.classList.add('ch');
+    box.innerHTML = `
+      <div class="np-kicker">Alle drei Aufgaben geschafft</div>
+      <h3>Deine Belohnung</h3>
+      <div class="ch-stage" style="--r:${R.color}">
+        <i class="ch-rays"></i><i class="ch-glow"></i><i class="ch-flash"></i>
+        <img class="ch-box" src="assets/ui/ic_chest_closed.webp" alt="" draggable="false">
+        <div class="ch-item"><div class="mx-slot" style="--r:${R.color}">${AG.icon(I.icon, 'item')}</div></div>
+      </div>
+      <div class="ch-info" style="--r:${R.color}">
+        <b>${I.name}</b><em>${R.name} · ${AG.Screens.hero.SLOTS[I.type] || AG.ITEM_TYPES[I.type]}</em>
+        <div class="ch-lines">${lines}</div>
+        <p>${perk ? `✦ ${perk}` : ''}</p>
+        <div class="ch-amber">+1 ${AG.icon('i-amber')} Bernstein</div>
+      </div>
+      <div class="mx-row"><button class="mx-btn wood" data-a="back">Weiter</button><button class="mx-btn gold" data-a="see">Ansehen</button></div>`;
+    this.grow(box, h0);
+    const stage = box.querySelector('.ch-stage'), img = stage.querySelector('.ch-box');
+    let done = false;
+    const open = () => {
+      if (done || !box.isConnected) return; done = true;
+      img.src = 'assets/ui/ic_loot.webp'; box.classList.add('open');
+      setTimeout(() => { if (box.isConnected) AG.UI.payout(); }, 450);
+    };
+    box.classList.add('shake');
+    const t = setTimeout(open, 1100);
+    stage.onclick = () => { clearTimeout(t); open(); };
+    box.querySelector('[data-a=back]').onclick = () => { open(); const h1 = box.offsetHeight; box.classList.remove('ch', 'shake', 'open'); back(); this.grow(box, h1); };
+    box.querySelector('[data-a=see]').onclick = () => { open(); s.close(); setTimeout(() => L.pop(r.uid), 280); };
+  },
+
+  /* Fensterhöhe weich vom alten auf den neuen Inhalt ziehen */
+  grow(box, from) {
+    box.style.transition = 'none'; box.style.height = ''; const to = box.offsetHeight;
+    if (Math.abs(to - from) < 2) return;
+    box.style.height = from + 'px'; box.style.overflow = 'hidden'; void box.offsetHeight;
+    box.style.transition = 'height .3s ease'; box.style.height = to + 'px';
+    setTimeout(() => { box.style.transition = box.style.height = box.style.overflow = ''; }, 320);
   },
 
   pips(id) {
