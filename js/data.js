@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.41';
+AG.VERSION = '0.9.42';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -91,25 +91,49 @@ AG.BUILDINGS = {
 AG.REGIONS = [
   { id: 'mooswinkel', name: 'Mooswinkel', kind: 'home', x: 45, y: 89,
     desc: 'Dein Dorf am Bach. Hier kehren alle Wege heim.' },
-  { id: 'fluesterwald', name: 'Flüsterwald', act: 1, x: 75, y: 62, danger: 1, tier: 1,
+  { id: 'fluesterwald', name: 'Flüsterwald', act: 1, x: 75, y: 62, danger: 1, tiers: [1, 3],
     desc: 'Leuchtpilze säumen die Pfade. Wer genau hinhört, hört die Bäume tuscheln.',
     enemies: ['feuerkobold', 'aschegeist', 'frostgeist'] },
-  { id: 'kristallgrotte', name: 'Kristallgrotte', act: 2, x: 80, y: 44, danger: 2, tier: 2,
+  { id: 'kristallgrotte', name: 'Kristallgrotte', act: 2, x: 80, y: 44, danger: 2, tiers: [3.5, 5.8],
     desc: 'Edelsteine glimmen in den Wänden. Die Kobolde hier teilen nicht gern.',
     enemies: ['eiskobold', 'feuerkobold', 'lavagolem'], boss: 'kristallkoloss' },
-  { id: 'aschewacht', name: 'Aschewacht', act: 3, x: 20, y: 36, danger: 3, tier: 4.4,
+  { id: 'aschewacht', name: 'Aschewacht', act: 3, x: 20, y: 36, danger: 3, tiers: [6.4, 9.2],
     desc: 'Ein verlassener Wachturm. Nachts flackert oben noch immer ein Licht.',
     enemies: ['aschegeist', 'lavagolem', 'feuerkobold'], boss: 'turmwaechter' },
-  { id: 'mondruinen', name: 'Mondruinen', act: 4, x: 80, y: 24, danger: 4, tier: 5.8,
+  { id: 'mondruinen', name: 'Mondruinen', act: 4, x: 80, y: 24, danger: 4, tiers: [8, 9.2],
     desc: 'Die Bögen werfen bei Vollmond Schatten, die nicht zu ihnen passen.',
     enemies: ['frostgeist', 'aschegeist', 'eiskobold', 'frostwolf'], boss: 'mondheuler' },
-  { id: 'frostpass', name: 'Frostpass', act: 5, x: 20, y: 15, danger: 4, tier: 5.5,
+  { id: 'frostpass', name: 'Frostpass', act: 5, x: 20, y: 15, danger: 4, tiers: [9.4, 10.2],
     desc: 'Hinter dem Runentor beginnt der ewige Winter.',
     enemies: ['eiskobold', 'frostwolf', 'yeti'], boss: 'glitzerkralle' },
-  { id: 'bernsteinfeste', name: 'Bernsteinfeste', act: 6, x: 74, y: 9, danger: 5, tier: 5.8,
+  { id: 'bernsteinfeste', name: 'Bernsteinfeste', act: 6, x: 74, y: 9, danger: 5, tiers: [9.8, 10.4], bossTier: 9.6,
     desc: 'Die alte Festung über den Wolken. Etwas Großes schläft auf ihrem Gold.',
     enemies: ['lavagolem', 'feuerkobold'], boss: 'hortdrache' }
 ];
+
+/* Pfad-Karte: je Gebiet 10 Stufen, jede eine volle Expedition.
+   Stufe 5 ist eine harte Stelle (Wächter am Ende), Stufe 10 der Boss. tiers = Gegnerstärke bei Stufe 1 und Stufe 10 */
+AG.PATH_PER = 10;
+AG.STAGE_NAMES = {
+  fluesterwald:   ['Moosweg', 'Farnsenke', 'Pilzkreis', 'Glühwurmlichtung', 'Brückenwacht', 'Runensteine', 'Funkenlichtung', 'Alte Bögen', 'Schreintreppe'],
+  kristallgrotte: ['Glitzerspalt', 'Tropfsteinhalle', 'Koboldstollen', 'Funkelsee', 'Kristallwacht', 'Echogang', 'Lavakluft', 'Edelsteinader', 'Tiefe Kammer'],
+  aschewacht:     ['Rußfeld', 'Verkohlte Mühle', 'Glutgraben', 'Aschesturm', 'Torwacht', 'Brandmauer', 'Funkenhof', 'Wendeltreppe', 'Zinnenweg'],
+  mondruinen:     ['Silbersteg', 'Stille Säulen', 'Mondbrunnen', 'Schattenhof', 'Bogenwacht', 'Sternenkreis', 'Zerfallene Halle', 'Heulender Pfad', 'Mondaltar'],
+  frostpass:      ['Schneefeld', 'Eiszapfenschlucht', 'Wolfsspur', 'Frostbrücke', 'Runentor', 'Gletscherspalte', 'Yetihöhle', 'Sturmgrat', 'Kristallgipfel'],
+  bernsteinfeste: ['Wolkentreppe', 'Äußerer Wall', 'Goldene Halle', 'Harzgang', 'Festungstor', 'Schatzkammer', 'Glutbalkon', 'Drachenstiege', 'Thronsaal']
+};
+AG.pathRegions = () => AG.REGIONS.filter(r => r.kind !== 'home');
+AG.stageCount = () => AG.pathRegions().length * AG.PATH_PER;
+AG.stage = n => {
+  const rs = AG.pathRegions(), i = Math.floor((n - 1) / AG.PATH_PER), region = rs[i], k = (n - 1) % AG.PATH_PER + 1;
+  const kind = k === AG.PATH_PER ? 'boss' : k === 5 ? 'guard' : 'normal';
+  const [a, b] = region.tiers;
+  // bossTier: eigene Stärke für den Boss, wenn er schon für sich deutlich stärker ist als die anderen
+  const tier = kind === 'boss' && region.bossTier ? region.bossTier : a + (b - a) * (k - 1) / (AG.PATH_PER - 1) + (kind === 'guard' ? 0.4 : 0);
+  const boss = AG.Expedition ? AG.Expedition.pool(region.id).boss : region.boss;
+  const name = kind === 'boss' ? (boss ? AG.ENEMIES[boss].name : 'Der Anführer') : AG.STAGE_NAMES[region.id][k - 1];
+  return { n, k, idx: i, region, kind, tier, name };
+};
 
 AG.RARITY = {
   common:    { name: 'Gewöhnlich', color: '#b9b2a4' },

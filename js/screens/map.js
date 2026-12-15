@@ -1,43 +1,183 @@
+/* Pfad-Karte: von unten (Flüsterwald) nach oben, je Gebiet 10 Stufen. Unten ein fester Kasten mit der gewählten Stufe */
 AG.Screens.map = {
+  sel: null,
+  /* gemalte Gebietsbilder (Seitenverhältnis 1125 × 2000) mit Wegpunkten in % */
+  BG: { fluesterwald: 'assets/backgrounds/expedition_fluesterwald.webp' },
+  ROUTE: { fluesterwald: [[44, 90], [56, 81.5], [41, 73], [57, 64.5], [48, 54], [34, 46], [55, 39], [36, 32.5], [58, 26], [55, 14.5]] },
+  /* ohne eigenes Bild: Schlangenlinie und Grundfarbe des Gebiets */
+  ROUTE0: [[42, 90], [60, 81.5], [40, 73], [58, 64.5], [46, 55], [62, 46.5], [40, 39], [60, 32.5], [40, 26], [52, 14.5]],
+  TINT: { kristallgrotte: '#4f5fc4', aschewacht: '#b0482c', mondruinen: '#5d5fb8', frostpass: '#6fb4dc', bernsteinfeste: '#d0902a' },
+
+  route(id) { return this.ROUTE[id] || this.ROUTE0; },
+  /* Wo die Gruppe gerade steht: laufende Expedition oder die nächste offene Stufe */
+  current() { const r = AG.Expedition.run(), P = AG.Save.state.path; return r ? r.stage : Math.min(P.reached, AG.stageCount()); },
+
   render(root) {
-    const S = AG.Save.state;
-    root.innerHTML = `
-      <div class="map-scroll">
-        <div class="map-canvas">
-          <img src="assets/backgrounds/worldmap.webp" alt="Weltkarte">
-          <div class="grade grade-dusk map-grade"></div>
-          ${AG.REGIONS.map(r => {
-            const st = S.regions[r.id] || {};
-            const home = r.kind === 'home';
-            const locked = !home && !st.unlocked;
-            return `<button class="pin ${home ? 'home' : ''} ${locked ? 'locked' : ''} ${st.cleared ? 'cleared' : ''}"
-                      data-r="${r.id}" style="left:${r.x}%;top:${r.y}%">
-                      <span class="pin-medal">${home ? AG.icon('i-village') : locked ? AG.icon('i-lock') : `<b>${r.act}</b>`}</span>
-                      <span class="pin-name">${r.name}</span>
-                    </button>`;
-          }).join('')}
-        </div>
-      </div>`;
-    const sc = root.querySelector('.map-scroll');
-    AG.FX.motes(root, { count: 22, colors: ['255,214,120', '180,255,200'], rise: 0.015 });
-    const img = sc.querySelector('img');
-    // Karte füllt immer die ganze Höhe: ist sie zu kurz, wird sie leicht vergrößert und mittig beschnitten
-    const cv = sc.querySelector('.map-canvas');
-    const fit = () => {
-      if (!img.naturalWidth || !sc.isConnected) return;
-      const k = Math.max(1, sc.clientHeight / (sc.clientWidth * img.naturalHeight / img.naturalWidth));
-      cv.style.width = `${k * 100}%`; cv.style.marginLeft = `${-(k - 1) * 50}%`;
-      sc.scrollTop = sc.scrollHeight;
+    const S = AG.Save.state, P = S.path, run = AG.Expedition.run();
+    // Auswahl bleibt nur beim Neuzeichnen nach den Truhen stehen, sonst steht die aktuelle Stufe im Kasten
+    if (run || !this.keep || !this.sel || this.sel > Math.min(P.reached, AG.stageCount())) this.sel = this.current();
+    this.keep = false;
+    const segs = AG.pathRegions().map((r, i) => this.segment(r, i)).reverse().join('');
+    root.innerHTML = `<div class="pm"><div class="pm-scroll"><div class="pm-world">${segs}<div class="pm-foot"></div></div></div><div class="pm-panel"></div></div>`;
+    this.root = root;
+    AG.FX.motes(root, { count: 18, colors: ['255,214,120', '180,255,200'], rise: 0.015 });
+    root.querySelectorAll('[data-n]').forEach(b => b.onclick = () => this.pick(+b.dataset.n));
+    root.querySelectorAll('[data-chest]').forEach(b => b.onclick = () => this.chestPop(b.dataset.chest));
+    this.panel();
+    // die aktuelle Stufe mittig über dem Kasten zeigen
+    const sc = root.querySelector('.pm-scroll'), nd = root.querySelector(`[data-n="${this.sel}"]`), top0 = this.keepTop;
+    const place = () => {
+      if (!sc.isConnected) return;
+      const vis = sc.clientHeight - root.querySelector('.pm-panel').offsetHeight - 10;
+      const y = nd.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
+      sc.scrollTop = top0 != null ? top0 : Math.max(0, y - vis / 2);
     };
-    img.complete ? fit() : img.addEventListener('load', fit);
-    window.addEventListener('resize', fit);
-    sc.querySelectorAll('[data-r]').forEach(p => p.onclick = () => this.open(p.dataset.r));
+    this.keepTop = null;
+    sc.addEventListener('scroll', () => { this.lastTop = sc.scrollTop; }, { passive: true });
+    place(); requestAnimationFrame(place);
   },
 
-  open(id) {
-    const r = AG.REGIONS.find(x => x.id === id);
-    if (r.kind === 'home') return AG.UI.go('village');
-    if (!(AG.Save.state.regions[id] || {}).unlocked) return AG.UI.toast(`<b>${r.name}</b> – besiege zuerst das vorherige Gebiet.`);
-    AG.UI.view('region', id);
+  segment(r, i) {
+    const S = AG.Save.state, P = S.path, E = AG.Expedition, per = AG.PATH_PER, run = E.run();
+    const first = i * per + 1, open = P.reached >= first, pts = this.route(r.id), cur = this.current();
+    const done = n => n < P.reached, poly = a => a.map(([x, y]) => `${x},${y}`).join(' ');
+    const reachedK = Math.max(0, Math.min(per, P.reached - first + 1));   // bis hierhin leuchtet der Weg
+    const leader = (run ? run.trupp : E.trupp())[0];
+    const nodes = pts.map(([x, y], j) => {
+      const n = first + j, st = AG.stage(n), d = done(n), now = n === cur, sel = n === this.sel;
+      const cls = [d ? 'done' : now ? 'now' : 'next', st.kind, sel && !now ? 'sel' : ''].join(' ');
+      const pool = E.pool(r.id), boss = st.kind === 'boss' && pool.boss;
+      const inner = boss ? `<img src="assets/units/${boss}_idle.webp" alt="">` : st.kind === 'guard' ? AG.icon('i-skull', 'sk') : `<b>${n}</b>`;
+      const stars = d ? `<span class="pm-st">${[0, 1, 2].map(k => `<i class="${k < (P.stars[n] || 0) ? 'on' : ''}">★</i>`).join('')}</span>` : '';
+      const lab = st.kind === 'boss' ? `<span class="pm-lab top">${st.name}</span>` : st.kind === 'guard' ? '<span class="pm-lab">Harte Stelle</span>' : '';
+      return `<button class="pm-n ${cls}" data-n="${n}" style="left:${x}%;top:${y}%" aria-label="Stufe ${n}">
+        ${now && leader ? `<span class="pm-party ${(pts[j + 1] || pts[j - 1] || [0])[0] > x ? 'l' : ''}" style="--c:${AG.HEROES[leader].color}">${AG.face(leader)}</span>` : ''}<span class="pm-md">${inner}</span>${stars}${lab}</button>`;
+    }).join('');
+    const got = E.starsIn(r.id), ch = E.chests(r.id), ready = E.CHEST_AT.some((need, k) => got >= need && !ch[k]);
+    const bg = this.BG[r.id] ? `<img class="pm-img" src="${this.BG[r.id]}" alt="">`
+      : `<div class="pm-fill" style="--t:${this.TINT[r.id] || '#5a6a4a'};--x:${r.x}%;--y:${r.y}%"></div>`;
+    return `<section class="pm-seg ${open ? '' : 'locked'}" data-reg="${r.id}">
+      ${bg}
+      <svg class="pm-road" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <polyline class="bed" points="${poly(pts)}"/>
+        ${reachedK > 1 ? `<polyline class="lit" points="${poly(pts.slice(0, reachedK))}"/>` : ''}
+        ${reachedK < per ? `<polyline class="dim" points="${poly(pts.slice(Math.max(0, reachedK - 1)))}"/>` : ''}
+      </svg>
+      ${nodes}
+      <div class="pm-banner ${open ? '' : 'locked'}">
+        <span class="pm-bside">${open ? `<b>${r.act}</b>` : AG.icon('i-lock')}</span>
+        <span class="pm-btx"><small>Akt ${r.act} · Stufe ${first}–${first + per - 1}</small><b>${r.name}</b></span>
+        <button class="pm-bside pm-chest ${ready ? 'ready' : ''}" data-chest="${r.id}" aria-label="Sternentruhen">${AG.icon('i-chest')}<small>${got}/30</small></button>
+      </div>
+    </section>`;
+  },
+
+  pick(n) {
+    const S = AG.Save.state, run = AG.Expedition.run();
+    if (run && n !== run.stage) return AG.UI.toast(`Erst die laufende Expedition auf Stufe ${run.stage} beenden.`);
+    if (n > S.path.reached) return AG.UI.toast(`Schaffe zuerst Stufe ${n - 1}.`);
+    this.sel = n;
+    this.root.querySelectorAll('.pm-n.sel').forEach(b => b.classList.remove('sel'));
+    const b = this.root.querySelector(`[data-n="${n}"]`); if (!b.classList.contains('now')) b.classList.add('sel');
+    this.panel();
+  },
+
+  /* Gegner der Stufe: beim Boss zuerst der Boss, bei der harten Stelle der Wächter */
+  foes(st) {
+    const pool = AG.Expedition.pool(st.region.id), list = [...pool.foes];
+    if (st.kind === 'boss' && pool.boss) list.unshift(pool.boss);
+    if (st.kind === 'guard') list.sort((a, b) => AG.COMBAT[b].hp - AG.COMBAT[a].hp);
+    return list.slice(0, 3);
+  },
+
+  panel() {
+    const S = AG.Save.state, P = S.path, E = AG.Expedition, run = E.run(), n = this.sel, st = AG.stage(n);
+    const box = this.root.querySelector('.pm-panel'), trupp = E.trupp(), stars = P.stars[n] || 0;
+    const kind = st.kind === 'boss' ? ' · Boss' : st.kind === 'guard' ? ' · Harte Stelle' : '';
+    box.innerHTML = `
+      <div class="pp-top">
+        <span class="pp-md ${st.kind}">${n}</span>
+        <span class="pp-tx"><b>${st.name}</b><small>${st.region.name}${kind}</small>
+          <small class="pp-rec"><span class="pp-stars">${[0, 1, 2].map(k => `<i class="${k < stars ? 'on' : ''}">★</i>`).join('')}</span><em data-v="rec">…</em></small></span>
+        <span class="pp-foes">${this.foes(st).map(e => `<span class="${AG.COMBAT[e].boss ? 'boss' : ''}"><img src="assets/units/${e}_idle.webp" alt=""></span>`).join('')}</span>
+      </div>
+      <div class="pp-row">${run
+        ? `<button class="mx-btn gold pp-wide" data-a="cont">${AG.icon('i-map')} Expedition fortsetzen</button>`
+        : `<button class="mx-btn wood pp-trupp" data-a="trupp">${trupp.slice(0, 3).map(k => `<span class="pp-face" style="--c:${AG.HEROES[k].color}">${AG.face(k)}</span>`).join('')}<small>${trupp.length}/${E.truppSize()}</small></button>
+           <button class="mx-btn gold" data-a="go">${AG.icon('i-swords')} Aufbrechen</button>`}</div>`;
+    const go = box.querySelector('[data-a=go]'), cont = box.querySelector('[data-a=cont]'), tb = box.querySelector('[data-a=trupp]');
+    if (go) go.onclick = () => E.start(n);
+    if (cont) cont.onclick = () => AG.UI.view('expedition');
+    if (tb) tb.onclick = () => this.truppPop();
+    this.rec();
+  },
+
+  /* Einschätzung erst nach dem Aufbau rechnen, damit der Bildschirm sofort steht */
+  rec() {
+    clearTimeout(this._recT);
+    const n = this.sel;
+    this._recT = setTimeout(() => {
+      const e = this.root && this.root.isConnected && this.root.querySelector('[data-v=rec]');
+      if (!e || n !== this.sel) return;
+      const run = AG.Expedition.run(), t = run ? run.trupp : AG.Expedition.trupp();
+      // Einschätzung statt nackter Zahl: Ein typischer Lauf macht den Trupp unterwegs deutlich stärker (★★, Segen, Training)
+      const R = AG.Battle.recPower(n, t), q = R.rec ? R.own / R.rec : 1;
+      const lv = q >= 0.75 ? ['Gut machbar', 'ok'] : q >= 0.55 ? ['Fordernd', 'mid'] : ['Sehr schwer', 'low'];
+      e.textContent = lv[0]; e.className = lv[1];
+    }, 60);
+  },
+
+  /* Trupp: wer auf die Expedition mitkommt (begegnet einem im Laden) */
+  truppPop() {
+    const S = AG.Save.state, E = AG.Expedition, col = E.collection(), max = E.truppSize();
+    const s = AG.UI.sheet('<div class="mx-pop-in tp"></div>', { center: true, cls: 'mx-pop', onClose: () => this.panel() });
+    const box = s.el.querySelector('.mx-pop-in');
+    const draw = () => {
+      const t = E.trupp();
+      box.innerHTML = `<h3>Dein Trupp · ${t.length}/${max}</h3>
+        <p class="sy-hint">Nur diese Helden begegnen dir auf der Expedition im Laden. Mehr Plätze bringt die Gildenhalle.</p>
+        <div class="tp-grid">${col.map(k => `<button class="tp-h ${t.includes(k) ? 'on' : ''}" data-k="${k}" style="--c:${AG.HEROES[k].color}">
+          <span class="tp-face">${AG.face(k)}</span><b>${AG.HEROES[k].name}</b></button>`).join('')}</div>
+        <div class="mx-row one"><button class="mx-btn gold" data-a="ok">Fertig</button></div>`;
+      box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+        const k = b.dataset.k, tt = S.trupp;
+        if (tt.includes(k)) { if (tt.length <= 3) return AG.UI.toast('Mindestens 3 Helden müssen mit.'); tt.splice(tt.indexOf(k), 1); }
+        else { if (tt.length >= max) return AG.UI.toast(`Höchstens ${max} Helden – baue die Gildenhalle aus für mehr.`); tt.push(k); }
+        AG.Save.write(); draw();
+      });
+      box.querySelector('[data-a=ok]').onclick = s.close;
+    };
+    draw();
+  },
+
+  /* Sternentruhen eines Gebiets */
+  chestPop(id) {
+    const E = AG.Expedition, r = AG.REGIONS.find(x => x.id === id);
+    const s = AG.UI.sheet('<div class="mx-pop-in cp"></div>', { center: true, cls: 'mx-pop', onClose: () => { this.keep = true; this.keepTop = this.lastTop; AG.UI.rerender(); } });
+    const box = s.el.querySelector('.mx-pop-in');
+    const desc = w => [w.gold ? `${AG.icon('i-coin')}${w.gold}` : '', w.amber ? `${AG.icon('i-amber')}${w.amber}` : '',
+      w.item ? `${w.item === 'epic' ? 'Epischer' : 'Seltener'} Gegenstand` : ''].filter(Boolean).join(' · ') + (w.master ? '<br><em>Titel „Meister“ · +10 % Gold hier</em>' : '');
+    const draw = (msg) => {
+      const got = E.starsIn(id), ch = E.chests(id);
+      box.innerHTML = `<h3>Sternentruhen · ${r.name}</h3>
+        <p class="sy-hint">Sterne gibt es für jede geschaffte Stufe: 3 ohne verlorenes Herz, 2 bei einem, sonst 1.</p>
+        <div class="cp-bar"><i style="width:${Math.min(100, got / 30 * 100)}%"></i><b>★ ${got} / 30</b></div>
+        <div class="cp-list">${E.CHEST_AT.map((need, k) => {
+          const w = E.chestReward(id, k), can = got >= need && !ch[k];
+          return `<div class="cp-row ${ch[k] ? 'open' : can ? 'ready' : ''}"><span class="cp-ic">${AG.icon('i-chest')}</span>
+            <span class="cp-tx"><b>${need} Sterne</b><small>${desc(w)}</small></span>
+            <button class="cp-btn" data-k="${k}" ${can ? '' : 'disabled'}>${ch[k] ? '✓ Offen' : can ? 'Öffnen' : `★ ${got}/${need}`}</button></div>`;
+        }).join('')}</div>
+        ${msg ? `<p class="cp-msg">${msg}</p>` : '<p class="cp-msg"></p>'}
+        <div class="mx-row one"><button class="mx-btn wood" data-a="x">Schließen</button></div>`;
+      box.querySelectorAll('.cp-btn:not([disabled])').forEach(b => b.onclick = () => {
+        const out = E.openChest(id, +b.dataset.k); if (!out) return;
+        AG.UI.refreshTop(); AG.UI.badges && AG.UI.badges();
+        draw('Erhalten: ' + [out.gold ? `${AG.icon('i-coin')}${out.gold}` : '', out.amber ? `${AG.icon('i-amber')}${out.amber}` : '', out.item ? AG.ITEMS[out.item].name : ''].filter(Boolean).join(' · ')
+          + (out.master ? ` · Titel „Meister von ${r.name}“` : ''));
+      });
+      box.querySelector('[data-a=x]').onclick = s.close;
+    };
+    draw();
   }
 };

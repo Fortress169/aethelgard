@@ -3,7 +3,7 @@
   const SECTIONS = 3, PER = 4;             // 3 Abschnitte × 4 Stationen
   const FLOORS = SECTIONS * PER;
   const HEARTS = 3;
-  const hurt = r => { if (r.hearts > 1) { r.hearts--; return '−1 Herz.'; } return 'Zum Glück nur ein Kratzer.'; };   // nie das letzte Herz
+  const hurt = r => { if (r.hearts > 1) { r.hearts--; r.lostHearts = (r.lostHearts || 0) + 1; return '−1 Herz.'; } return 'Zum Glück nur ein Kratzer.'; };   // nie das letzte Herz
   const LOSS_COINS = 3;    // Trostgeld nach einer Niederlage: genug, um für den Neuversuch nachzurüsten
   const START_COINS = 10;   // leere Hand zu Beginn: Gratis-Wahl + Startkapital für etwa drei weitere Helden
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -46,11 +46,15 @@
     });
   }
 
-  function fightFor(regionId, sec, step, kind) {
-    const P = poolFor(regionId), r = AG.REGIONS.find(x => x.id === regionId), danger = r.danger || 1;
+  function fightFor(regionId, sec, step, kind, stage) {
+    const P0 = poolFor(regionId), r = AG.REGIONS.find(x => x.id === regionId), danger = r.danger || 1;
+    // Stärke der Gegner kommt von der Stufe auf dem Pfad (tier), unabhängig von den Totenköpfen der Anzeige
+    const st = AG.stage(stage || (AG.pathRegions().indexOf(r) + 1) * AG.PATH_PER);
+    // Harte Stelle: statt des Bosses führt der zäheste Bewohner als Wächter die Gruppe an
+    const guard = kind === 'boss' && st.kind === 'guard';
+    const P = guard ? { foes: P0.foes, boss: null } : P0;
     // Eigener Boss ist schon für sich stark (−0.2); ohne eigenen Boss führt ein Anführer die Gruppe an
-    // Stärke der Gegner: eigene Stufe je Gebiet (tier), unabhängig von den Totenköpfen der Anzeige
-    const scale = (r.tier || danger) + sec * 0.14 + step * 0.03 + (kind === 'elite' ? 0.2 : kind === 'boss' && P.boss ? -0.2 : 0);
+    const scale = st.tier + sec * 0.14 + step * 0.03 + (kind === 'elite' ? 0.2 : kind === 'boss' && P.boss ? -0.2 : 0);
     let n = Math.min(6, 3 + (sec >= 1 ? 1 : 0) + (step >= 2 ? 1 : 0) - (kind === 'elite' && sec >= 1 ? 1 : 0));
     const foes = [], used = new Set();
     const put = (k, rows) => {
@@ -77,23 +81,24 @@
       fight: ['Kobold-Späher', 'Das Glutnest', 'Funkenflug', 'Hinterhalt im Farn', 'Aschewolke', 'Unruhige Lichtung', 'Pilzkreis'],
       elite: ['Die Glutwache', 'Der Ascheschwarm', 'Funkenrudel']
     };
-    const name = kind === 'boss' ? (P.boss ? AG.ENEMIES[P.boss].name : (r.leader || 'Der Anführer')) : pick(NAMES[kind]);
+    const name = guard ? `Die ${st.name}` : kind === 'boss' ? (P.boss ? AG.ENEMIES[P.boss].name : (r.leader || 'Der Anführer')) : pick(NAMES[kind]);
     const gold = Math.round((kind === 'boss' ? 160 : kind === 'elite' ? 90 : 45) * (1 + (danger - 1) * 0.5) + sec * 15);
-    const reward = { gold, coins: kind === 'boss' ? 0 : kind === 'elite' ? 7 : 4, amber: kind === 'boss' ? 2 + danger : kind === 'elite' ? 1 : 0,
+    const reward = { gold, coins: kind === 'boss' ? 0 : kind === 'elite' ? 7 : 4, amber: guard ? 1 + Math.ceil(danger / 2) : kind === 'boss' ? 2 + danger : kind === 'elite' ? 1 : 0,
       item: kind === 'elite' || kind === 'boss', chance: kind === 'fight' };
     // Gegner wachsen mit: später hat man meist schon verschmolzene ★★-Helden
     const mul = 1 + sec * 0.1;
-    return { name, boss: kind === 'boss', elite: kind === 'elite', scale, mul, foes, reward };
+    return { name, boss: kind === 'boss', guard, elite: kind === 'elite', scale, mul, foes, reward };
   }
 
-  function generate(regionId) {
+  function generate(regionId, stage) {
+    const fin = AG.stage(stage).kind === 'normal' ? 'elite' : 'boss';   // Ende der Stufe: Elite, Wächter oder Boss
     const floors = [];
     let id = 0;
     for (let f = 0; f < FLOORS; f++) {
       const sec = Math.floor(f / PER), step = f % PER;
       const last = step === PER - 1;
       let kinds;
-      if (last) kinds = [sec === SECTIONS - 1 ? 'boss' : 'elite'];
+      if (last) kinds = [sec === SECTIONS - 1 ? fin : 'elite'];
       else if (f === 0) kinds = ['fight', 'fight', 'fight'];
       else {
         const n = Math.random() < 0.5 ? 3 : 2;
@@ -108,7 +113,7 @@
       }
       floors.push(kinds.map((t, i) => {
         const node = { id: id++, f, sec, step, t, x: kinds.length === 1 ? 0.5 : 0.18 + 0.64 * i / (kinds.length - 1) + rnd(-0.05, 0.05), next: [] };
-        if (t === 'fight' || t === 'elite' || t === 'boss') node.fight = fightFor(regionId, sec, step, t);
+        if (t === 'fight' || t === 'elite' || t === 'boss') node.fight = fightFor(regionId, sec, step, t, stage);
         return node;
       }));
     }
@@ -117,7 +122,7 @@
   }
 
   AG.Expedition = {
-    KINDS, BLESSINGS, SECTIONS, PER, _fight: fightFor,
+    KINDS, BLESSINGS, SECTIONS, PER, FLOORS, HEARTS, _fight: fightFor, pool: poolFor,
 
     /* Trupp = die Helden aus der Sammlung, die auf diese Expedition mitkommen */
     collection() { const S = AG.Save.state; return Object.keys(AG.HEROES).filter(k => S.heroes[k] && S.heroes[k].unlocked); },
@@ -138,9 +143,10 @@
       if (!S.trupp.includes(id) && S.trupp.length < this.truppSize()) S.trupp.push(id);
     },
 
-    start(regionId) {
-      const S = AG.Save.state, trupp = this.trupp();
-      S.run = { v: 2, region: regionId, floors: generate(regionId), at: null, done: [], lost: [],
+    /* Eine Stufe des Pfads als Expedition beginnen */
+    start(stage) {
+      const S = AG.Save.state, trupp = this.trupp(), regionId = AG.stage(stage).region.id;
+      S.run = { v: 2, region: regionId, stage, floors: generate(regionId, stage), at: null, done: [], lost: [], lostHearts: 0,
         hearts: HEARTS, maxHearts: HEARTS, coins: START_COINS, blessings: [], gold: 0, amber: 0, items: [], phase: 'map' };
       this.initArmy(S.run, trupp);
       AG.Save.write();
@@ -261,7 +267,7 @@
       const r = this.run();
       r.at = id; r.done.push(id); if (lost) r.lost.push(id); else AG.Daily.track('node');
       const n = this.node(id);
-      if (!lost && n.t === 'elite') r.bless = this.rollBlessings();
+      if (!lost && n.t === 'elite' && n.f < FLOORS - 1) r.bless = this.rollBlessings();
       AG.Save.write();
     },
 
@@ -282,17 +288,19 @@
     reward(fight) {
       const S = AG.Save.state, r = this.run(), w = fight.reward;
       const coins = w.coins + (this.has('gluecksfund') ? 2 : 0);
-      S.gold += w.gold; S.amber += w.amber || 0;
-      r.gold += w.gold; r.amber += w.amber || 0; r.coins += coins;
+      const gold = Math.round(w.gold * (this.master(r.region) ? 1.1 : 1));
+      S.gold += gold; S.amber += w.amber || 0;
+      r.gold += gold; r.amber += w.amber || 0; r.coins += coins;
       let item = null;
-      if (fight.boss) {
+      if (fight.guard) item = this.giveItem(Math.random() < 0.4 ? 'epic' : 'rare');
+      else if (fight.boss) {
         // Bosse haben eigene Stücke, die es nur bei ihnen gibt
         const boss = fight.foes.map(f => f[0]).find(k => AG.COMBAT[k] && AG.COMBAT[k].boss);
         const own = Object.keys(AG.ITEMS).filter(k => AG.ITEMS[k].boss && AG.ITEMS[k].boss === boss);
         item = own.length && Math.random() < 0.5 ? this.giveItem(null, pick(own)) : this.giveItem(Math.random() < 0.25 ? 'legendary' : 'epic');
       } else if (w.item) item = this.giveItem(Math.random() < 0.3 ? 'epic' : 'rare');
       else if (w.chance && Math.random() < 0.25) item = this.giveItem('common');
-      return { gold: w.gold, amber: w.amber || 0, coins, item };
+      return { gold, amber: w.amber || 0, coins, item };
     },
 
     /* Ein Gegenstand der Seltenheit; Boss-Stücke gibt es nur beim jeweiligen Boss */
@@ -328,31 +336,61 @@
 
     loseHeart() {
       const r = this.run();
-      r.hearts = Math.max(0, r.hearts - 1);
+      r.hearts = Math.max(0, r.hearts - 1); r.lostHearts = (r.lostHearts || 0) + 1;
       if (!r.hearts) r.over = 'lose';
       AG.Save.write();
     },
 
-    finishRegion() {
-      const S = AG.Save.state, r = this.run();
-      const reg = AG.REGIONS.find(x => x.id === r.region);
-      const st = S.regions[reg.id] = S.regions[reg.id] || {};
-      if (!st.cleared) {   // erster Sieg über den Boss: ein neuer Held schließt sich an
-        const locked = Object.keys(AG.HEROES).filter(k => !S.heroes[k].unlocked);
-        if (locked.length) { const h = pick(locked); S.heroes[h].unlocked = true; r.newHero = h; this.addToTrupp(h); }
+    /* Stufe geschafft: Sterne nach verlorenen Herzen, nächste Stufe frei; beim Boss ist das Gebiet befreit */
+    finishStage() {
+      const S = AG.Save.state, r = this.run(), P = S.path, st = AG.stage(r.stage);
+      r.stars = Math.max(1, 3 - (r.lostHearts || 0));
+      r.best = r.stars > (P.stars[r.stage] || 0);
+      P.stars[r.stage] = Math.max(P.stars[r.stage] || 0, r.stars);
+      if (r.stage >= P.reached) { r.opened = r.stage < AG.stageCount(); P.reached = Math.min(AG.stageCount() + 1, r.stage + 1); }
+      if (st.kind === 'boss') {
+        const reg = st.region, rs = S.regions[reg.id] = S.regions[reg.id] || {};
+        if (!rs.cleared) {   // erster Sieg über den Boss: ein neuer Held schließt sich an
+          const locked = Object.keys(AG.HEROES).filter(k => !S.heroes[k].unlocked);
+          if (locked.length) { const h = pick(locked); S.heroes[h].unlocked = true; r.newHero = h; this.addToTrupp(h); }
+        }
+        rs.cleared = true;
+        const nx = AG.pathRegions()[st.idx + 1];
+        if (nx) (S.regions[nx.id] = S.regions[nx.id] || {}).unlocked = true;
       }
-      st.cleared = true;
-      const nx = AG.REGIONS[AG.REGIONS.indexOf(reg) + 1];
-      if (nx) (S.regions[nx.id] = S.regions[nx.id] || {}).unlocked = true;
       r.over = 'win';
       AG.Save.write();
     },
 
+    /* ---------- Sternentruhen: je Gebiet bei 10, 20 und 30 Sternen ---------- */
+    CHEST_AT: [10, 20, 30],
+    starsIn(regionId) {
+      const P = AG.Save.state.path, i = AG.pathRegions().findIndex(r => r.id === regionId);
+      let n = 0; for (let k = 1; k <= AG.PATH_PER; k++) n += P.stars[i * AG.PATH_PER + k] || 0;
+      return n;
+    },
+    chests(regionId) { return AG.Save.state.path.chests[regionId] || [0, 0, 0]; },
+    master(regionId) { return !!this.chests(regionId)[2]; },
+    chestReward(regionId, i) {
+      const a = AG.pathRegions().findIndex(r => r.id === regionId) + 1;
+      return [{ gold: 150 * a, item: 'rare' }, { amber: 2 + a }, { item: 'epic', master: true }][i];
+    },
+    openChest(regionId, i) {
+      const S = AG.Save.state, c = this.chests(regionId).slice();
+      if (c[i] || this.starsIn(regionId) < this.CHEST_AT[i]) return null;
+      const w = this.chestReward(regionId, i), out = { gold: w.gold || 0, amber: w.amber || 0, item: null, master: !!w.master };
+      S.gold += out.gold; S.amber += out.amber;
+      if (w.item) { const ids = AG.lootPool(w.item); out.item = pick(ids); AG.addItem(out.item); }
+      c[i] = 1; S.path.chests[regionId] = c;
+      AG.Save.write();
+      return out;
+    },
+
     end() {
-      const S = AG.Save.state, reg = S.run && S.run.region;
+      const S = AG.Save.state;
       delete S.run; AG.Save.write();
       AG.UI.refreshTop();
-      if (reg) AG.UI.view('region', reg); else AG.UI.go('map', true);
+      AG.UI.go('map', true);
     },
 
     /* ---------- Stationen ohne Kampf ---------- */

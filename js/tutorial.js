@@ -49,8 +49,7 @@ AG.Tut = {
     const c = $('.content'), scr = c && (c.className.match(/screen-(\w+)/) || [])[1];
     if (scr === 'expedition') { const n = $('.exp-node.open'); return n && { el: n, text: 'Wähle deinen ersten Kampf.' }; }
     if (run) return null;
-    if (scr === 'region') { const g = $('[data-a=go]'); return vis(g) && { el: g }; }
-    if (scr === 'map') { const p = $('[data-r=fluesterwald]'); return p && { el: p.querySelector('.pin-medal') || p, text: 'Dein erstes Gebiet.' }; }
+    if (scr === 'map') { const g = $('.pm-panel [data-a=go]'); return vis(g) && { el: g, text: 'Dein erstes Abenteuer.' }; }
     return { el: $('[data-tab=map]'), text: 'Hier beginnt dein Abenteuer.' };
   },
 

@@ -25,6 +25,7 @@
       ],
       nextUid: 8,
       regions: { fluesterwald: { unlocked: true, cleared: false } },
+      path: { reached: 1, stars: {}, chests: {} },
       settings: { music: true, sfx: true, speed: 1 },
       tut: { seen: {} }
     };
@@ -34,6 +35,17 @@
     // spätere Versionen: hier Felder ergänzen
     // Wer schon gespielt hat, braucht keine Einführung mehr
     if (!s.tut) s.tut = { done: 1, seen: { heroes: 1, loot: 1 } };
+    // v4: Pfad-Karte – befreite Gebiete zählen als geschafft (je 1 Stern), weiter geht es im ersten offenen Gebiet
+    if (!s.path) {
+      const P = s.path = { reached: 1, stars: {}, chests: {} };
+      AG.pathRegions().forEach((r, i) => {
+        if (!(s.regions && s.regions[r.id] && s.regions[r.id].cleared) || P.reached !== i * AG.PATH_PER + 1) return;
+        for (let k = 1; k <= AG.PATH_PER; k++) P.stars[i * AG.PATH_PER + k] = 1;
+        P.reached = Math.min(AG.stageCount() + 1, (i + 1) * AG.PATH_PER + 1);
+      });
+      // laufende Expedition von früher: endet wie damals mit dem Boss des Gebiets
+      if (s.run && !s.run.stage) s.run.stage = (AG.pathRegions().findIndex(r => r.id === s.run.region) + 1) * AG.PATH_PER;
+    }
     const base = fresh();
     for (const k in base) if (!(k in s)) s[k] = base[k];
     // v2: Sammlung mit allen Helden, Sterne gibt es nur noch in der Expedition

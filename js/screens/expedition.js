@@ -14,8 +14,8 @@ AG.Screens.expedition = {
       <section class="full-scene exp-scene">
         <div class="exp-bg">${this.BG[r.region] ? `<img src="${this.BG[r.region]}" alt="">` : '<img class="fallback" src="assets/backgrounds/arena_fluesterwald.webp" alt="">'}</div>
         <header class="view-head exp-head">
-          <button class="back-btn" data-a="back" aria-label="Zurück">${AG.icon('i-map')}<span>Gebiet</span></button>
-          <div class="vh-title"><span class="kicker">Abschnitt ${sec} von ${E.SECTIONS}</span><h2>${reg.name}</h2></div>
+          <button class="back-btn" data-a="back" aria-label="Zurück">${AG.icon('i-map')}<span>Karte</span></button>
+          <div class="vh-title"><span class="kicker">Stufe ${r.stage} · Abschnitt ${sec} von ${E.SECTIONS}</span><h2>${AG.stage(r.stage).name}</h2></div>
         </header>
         <div class="exp-status">
           <span class="exp-hearts">${hearts}</span>
@@ -26,7 +26,7 @@ AG.Screens.expedition = {
         <div class="exp-scroll"><div class="exp-track"></div></div>
       </section>`;
     this.root = root;
-    root.querySelector('[data-a=back]').onclick = () => AG.UI.view('region', r.region);
+    root.querySelector('[data-a=back]').onclick = () => AG.UI.go('map', true);
     root.querySelector('[data-a=bless]').onclick = () => this.showBlessings();
     root.querySelector('[data-a=army]').onclick = () => this.recruit();
     this.drawTrack(reach);
@@ -312,11 +312,16 @@ AG.Screens.expedition = {
   summary() {
     const E = AG.Expedition, r = E.run();
     if (!r || !r.over) return;
-    const win = r.over === 'win', reg = AG.REGIONS.find(x => x.id === r.region);
+    const win = r.over === 'win', st = AG.stage(r.stage), freed = win && st.kind === 'boss';
+    const stars = win ? `<div class="sum-stars">${[0, 1, 2].map(k => `<i class="${k < r.stars ? 'on' : ''}">★</i>`).join('')}</div>` : '';
+    const line = !win ? 'Deine Gruppe ist erschöpft und kehrt heim. Die Beute behältst du.'
+      : freed ? `Der Boss ist besiegt – ${st.region.name} ist befreit!`
+      : r.opened ? `Stufe ${r.stage + 1} ist jetzt offen.` : r.best ? 'Neues Bestergebnis für diese Stufe!' : 'Gut gemacht!';
     const s = AG.UI.sheet(`
-      <div class="kicker center">${reg.name}</div>
-      <h2 class="sheet-title">${win ? 'Gebiet befreit!' : 'Expedition beendet'}</h2>
-      <p class="muted center">${win ? 'Der Wächter ist besiegt – der Weg ins nächste Gebiet ist frei.' : 'Deine Gruppe ist erschöpft und kehrt heim. Die Beute behältst du.'}</p>
+      <div class="kicker center">${st.region.name} · Stufe ${r.stage}</div>
+      <h2 class="sheet-title">${freed ? 'Gebiet befreit!' : win ? 'Stufe geschafft!' : 'Expedition beendet'}</h2>
+      ${stars}
+      <p class="muted center">${line}</p>
       <div class="bt-loot center-row">
         <span>${AG.icon('i-coin')}<b>+${r.gold}</b></span>${r.amber ? `<span>${AG.icon('i-amber')}<b>+${r.amber}</b></span>` : ''}
       </div>

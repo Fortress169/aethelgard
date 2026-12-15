@@ -105,8 +105,8 @@
 
     setHeader() {
       const run = this.run, fight = this.fight, region = AG.REGIONS.find(r => r.id === run.region);
-      const tag = fight.boss ? 'Boss' : fight.elite ? 'Elite' : `Abschnitt ${this.node.sec + 1}/${AG.Expedition.SECTIONS}`;
-      this.q('region').textContent = `${region.name} · ${tag}`;
+      const tag = fight.guard ? 'Harte Stelle' : fight.boss ? 'Boss' : fight.elite ? 'Elite' : `Abschnitt ${this.node.sec + 1}/${AG.Expedition.SECTIONS}`;
+      this.q('region').textContent = `${run.stage ? `Stufe ${run.stage}` : region.name} · ${tag}`;
       this.q('name').textContent = fight.name;
       this.q('dots').innerHTML = Array.from({ length: run.maxHearts }, (_, i) => AG.icon('i-heart', i < run.hearts ? 'on' : 'off')).join('');
       this.q('dots').classList.add('bt-hearts');
@@ -291,12 +291,12 @@
       return { level: w >= 0.99 && l >= 0.5 ? 0 : w >= 0.7 ? 1 : w >= 0.3 ? 2 : 3, wins: w };
     },
 
-    /* Empfohlene Kampfkraft für ein Gebiet: Wie stark müsste dieser Trupp sein, um den Boss meist (≥ 60 %) zu schlagen?
+    /* Empfohlene Kampfkraft für eine Stufe: Wie stark müsste dieser Trupp sein, um den Schlusskampf meist (≥ 60 %) zu schlagen?
        Angenommen wird eine typische Gruppe am Ende: die stärksten Helden des Trupps, die Hälfte davon ★★. */
-    recPower(regionId, trupp) { return seeded(7, () => this._recPower(regionId, trupp)); },
-    _recPower(regionId, trupp) {
+    recPower(stage, trupp) { return seeded(7, () => this._recPower(stage, trupp)); },
+    _recPower(stage, trupp) {
       const E = AG.Expedition, ids = trupp.slice().sort((a, b) => AG.heroPower(b) - AG.heroPower(a)).slice(0, E.teamSize());
-      const fight = E._fight(regionId, E.SECTIONS - 1, E.PER - 1, 'boss');
+      const st = AG.stage(stage), fight = E._fight(st.region.id, E.SECTIONS - 1, E.PER - 1, st.kind === 'normal' ? 'elite' : 'boss', stage);
       const half = Math.floor(ids.length / 2);
       const rate = k => {
         let wins = 0;
@@ -574,7 +574,7 @@
         run.rw = E.reward(f);
         AG.Daily.track('win'); if (f.elite) AG.Daily.track('elite');
         E.complete(this.node.id);
-        if (f.boss) E.finishRegion();
+        if (this.node.f === E.FLOORS - 1) E.finishStage();
         this.fx.push({ name: 'levelup', r: 4, c: 1.5, h: 0.4, s: 3.2, dur: 1.4, t: 0 });
       } else {
         E.loseHeart(); this.setHeader();

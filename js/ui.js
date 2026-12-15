@@ -319,11 +319,11 @@
       const row = (ic, t, d) => `<div class="cx-row">${ic}<div><b>${t}</b><p>${d}</p></div></div>`;
       const pages = {
         run: () => [
-          row(icon('i-map'), 'Expedition', 'Wähle auf der Karte ein Gebiet und brich auf. Drei Abschnitte, am Ende wartet der Boss.'),
+          row(icon('i-map'), 'Expedition', 'Jede Stufe der Karte ist eine Expedition. In jedem Gebiet ist Stufe 5 eine harte Stelle, Stufe 10 der Boss.'),
           row(icon('i-star'), 'Sternfunken', 'Damit heuerst du Helden an. Was du sparst, bringt nach jedem Kampf Zinsen.'),
           row('<span class="cx-stars">★★</span>', 'Verschmelzen', 'Drei gleiche Helden werden zu einem stärkeren ★★-Helden.'),
           row(icon('i-swords'), 'Aufstellung', 'Zieh Helden aufs Feld. Verteidiger nach vorn, Fernkämpfer nach hinten.'),
-          row(icon('i-heart'), 'Herzen', 'Eine Niederlage kostet ein Herz – rüste nach und versuch es erneut. Ohne Herzen geht es heim.'),
+          row(icon('i-heart'), 'Herzen und Sterne', 'Eine Niederlage kostet ein Herz. Ohne verlorenes Herz gibt es 3 Sterne – sie öffnen die Sternentruhen.'),
           row(icon('i-village'), 'Dorf', 'Baue Gebäude aus, trainiere Helden und lege Ausrüstung an.')
         ].join(''),
         stats: () => [
