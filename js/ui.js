@@ -89,7 +89,7 @@
       if (!st.unlocked) return S.amber >= (AG.HEROES[id].unlock || 5) ? 'unlock' : null;
       // Training ist immer möglich und kein Grund für einen Punkt – nur ein leerer Platz mit passendem Teil
       // und nur, wenn dieser Held für das Teil die beste Wahl ist – sonst leuchtet bei jedem Helden alles
-      return ['weapon', 'armor', 'trinket'].some(sl => !st.gear[sl] && S.bag.some(x => AG.ITEMS[x.id].type === sl && !L.owner(x.uid)
+      return AG.GEAR_SLOTS.some(sl => !st.gear[sl] && S.bag.some(x => AG.ITEMS[x.id].type === sl && !L.owner(x.uid)
         && (r => r[0].h === id && r[0].d > 0)(L.ranking(x.uid)))) ? 'gear' : null;
     },
     village() { const D = AG.Daily; return Object.keys(AG.BUILDINGS).some(id => this.building(id)) || D.claimable() || D.stash() >= D.cap(); },

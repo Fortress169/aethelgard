@@ -39,6 +39,11 @@
     // v2: Sammlung mit allen Helden, Sterne gibt es nur noch in der Expedition
     Object.keys(AG.HEROES).forEach(id => { if (!s.heroes[id]) s.heroes[id] = { unlocked: START.includes(id), level: 1, gear: {} }; });
     Object.values(s.heroes).forEach(h => { delete h.stars; });
+    // v3: fünf Ausrüstungsplätze – Helme und Stiefel lagen früher im Rüstungsplatz
+    Object.values(s.heroes).forEach(h => {
+      const g = h.gear || (h.gear = {}), b = g.armor != null && (s.bag || []).find(x => x.uid === g.armor), I = b && AG.ITEMS[b.id];
+      if (I && I.type !== 'armor') { delete g.armor; if (!g[I.type]) g[I.type] = b.uid; }
+    });
     s.v = SAVE_VERSION;
     return s;
   }

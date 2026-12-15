@@ -29,7 +29,7 @@ AG.Screens.heroes = {
 
 /* Einzelner Held: Figur auf dem Sockel, Ausrüstung drumherum – alles auf einem Pergamentblatt */
 AG.Screens.hero = {
-  SLOTS: { weapon: 'Waffe', armor: 'Rüstung', trinket: 'Talisman' },
+  SLOTS: { weapon: 'Waffe', helm: 'Helm', armor: 'Rüstung', boots: 'Schuhe', trinket: 'Talisman' },
 
   /* Was die Ausrüstung insgesamt dazugibt */
   gearBonus(id) {
@@ -73,8 +73,8 @@ AG.Screens.hero = {
             <div class="mx-top"><button class="mx-power" data-st="power">${AG.icon('i-power')}<b>${Math.round(AG.heroPower(id))}</b><small>Kampfkraft</small></button>
               ${['crit', 'ls', 'mana', 'regen'].filter(k => s0[k] > 0).map(k => `<button class="mx-x" data-st="${k}">${AG.STATS[k].short} ${L.fmt(k, s0[k])}</button>`).join('')}
               ${Object.keys(s0.perks).length ? `<button class="mx-x perk" data-a="perks">✦ ${Object.keys(s0.perks).length} ${Object.keys(s0.perks).length === 1 ? 'Kniff' : 'Kniffe'}</button>` : ''}</div>
-            <div class="mx-col l">${slot('weapon')}${slot('armor')}</div>
-            <div class="mx-col r">${slot('trinket')}
+            <div class="mx-col l">${slot('helm')}${slot('armor')}${slot('boots')}</div>
+            <div class="mx-col r">${slot('weapon')}${slot('trinket')}
               <div class="mx-seals">${h.traits.map(t => `<button class="mx-seal" data-t="${t}" style="--t:${AG.TRAITS[t].color}">${AG.TRAITS[t].name}</button>`).join('')}</div>
             </div>
           </div>
@@ -106,7 +106,7 @@ AG.Screens.hero = {
       AG.UI.toast(`${h.name} ist jetzt Stufe ${st.level}!`, 'good');
     };
     const pk = root.querySelector('[data-a=perks]');
-    if (pk) pk.onclick = () => AG.UI.toast(['weapon', 'armor', 'trinket'].map(sl => { const b = S.bag.find(x => x.uid === st.gear[sl]), I = b && AG.ITEMS[b.id];
+    if (pk) pk.onclick = () => AG.UI.toast(AG.GEAR_SLOTS.map(sl => { const b = S.bag.find(x => x.uid === st.gear[sl]), I = b && AG.ITEMS[b.id];
       return I && I.perk ? `<b>${I.name}:</b> ${L.perkText(I)}` : ''; }).filter(Boolean).join('<br>'));
     root.querySelectorAll('[data-slot]').forEach(b => b.onclick = () =>
       st.unlocked ? this.gearPop(id, b.dataset.slot) : AG.UI.toast('Wirb den Helden zuerst an.'));

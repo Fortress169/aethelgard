@@ -24,6 +24,9 @@ SHEETS = {
                 'wurzelpanzer', 'windlaeufer', 'drachenschuppen'],
     'items_c': ['gluecksmuenze', 'wolfszahn', 'kraeuterbeutel', 'mondtropfen', 'blutstein', 'foliant',
                 'dornenkranz', 'glutherz', None],
+    # Helme und Schuhe (seit den fünf Ausrüstungsplätzen) – wird eingelesen, sobald das Bild da ist
+    'items_d': ['lederkappe', 'federhut', 'eulenmaske', 'mondkrone', 'wanderschuhe', 'eisenstiefel',
+                'schattensohlen', 'siebenmeilen', 'rindenschild'],
 }
 
 

@@ -3,7 +3,7 @@ AG.Screens.loot = {
   filter: 'all', page: 0, sort: 'rar',
   SORTS: { rar: 'Seltenheit', gain: 'Nutzen', new: 'Neueste', type: 'Art' },
   RK: { legendary: 0, epic: 1, rare: 2, common: 3 },
-  TK: { weapon: 0, armor: 1, trinket: 2, material: 3 },
+  TK: { weapon: 0, helm: 1, armor: 2, boots: 3, trinket: 4, material: 5 },
   PRICE: { common: 12, rare: 35, epic: 90, legendary: 220 },
   price(b) { const I = AG.ITEMS[b.id]; return I.type === 'material' ? 5 : this.PRICE[I.rarity]; },
   FILTERS: [
@@ -13,6 +13,9 @@ AG.Screens.loot = {
     { id: 'trinket', label: 'Talism.', icon: 'it-ring' },
     { id: 'material', label: 'Material', icon: 'it-herb' }
   ],
+
+  /* Filter „Rüstung“ umfasst Helm, Rüstung und Schuhe */
+  group(t) { return t === 'helm' || t === 'boots' ? 'armor' : t; },
 
   /* Gesehenes verliert beim Verlassen der Beute sein „Neu“ */
   seen: new Set(),
@@ -55,12 +58,12 @@ AG.Screens.loot = {
       new: (a, b) => b.uid - a.uid,
       type: (a, b) => T[it(a).type] - T[it(b).type] || R[it(a).rarity] - R[it(b).rarity] || b.uid - a.uid,
       gain: (a, b) => this._best[b.uid] - this._best[a.uid] || R[it(a).rarity] - R[it(b).rarity] || b.uid - a.uid }[this.sort];
-    const list = this.free().filter(b => this.filter === 'all' || it(b).type === this.filter);
+    const list = this.free().filter(b => this.filter === 'all' || this.group(it(b).type) === this.filter);
     this._best = {}; list.forEach(b => { this._best[b.uid] = this.best(b); });
     // ▲ nur für Stücke, die für mindestens einen Helden die beste freie Wahl auf ihrem Platz sind
     this._top = new Set();
     const pool = this.free().filter(b => AG.ITEMS[b.id].type !== 'material');
-    this.heroes().forEach(h => ['weapon', 'armor', 'trinket'].forEach(sl => {
+    this.heroes().forEach(h => AG.GEAR_SLOTS.forEach(sl => {
       let top = null, td = 0;
       pool.forEach(b => { if (AG.ITEMS[b.id].type !== sl) return; const d = this.gain(h, b.uid); if (d > td) { td = d; top = b.uid; } });
       if (top != null) this._top.add(top);
