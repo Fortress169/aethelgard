@@ -295,6 +295,10 @@ button.mx-slot.empty { cursor: pointer; }
 #app #sheet-layer .sheet:not(.recruit):not(.hero-card) .btn.danger { color: #ffb8a8; }
 #app #sheet-layer .sheet:not(.recruit):not(.hero-card) .btn:disabled { filter: grayscale(.85) brightness(.85); opacity: .7; }
 #sheet-layer .st-result { color: var(--ink); background: rgba(255,250,235,.7); border: 1.5px solid var(--p-line); }
+#sheet-layer .st-result.bad { color: #7a2a1a; background: rgba(200,80,50,.1); border-color: rgba(180,70,40,.35); }
+.st-choices .btn { height: 52px; min-height: 0; padding-top: 0; padding-bottom: 0; }
+.st-choices .btn.risky { flex-direction: column; gap: 0; line-height: 1.05; }
+.st-choices .btn small.st-risk { margin: 1px 0 0; font-size: 11px; font-weight: 700; opacity: .9; }
 #sheet-layer .st-coins { color: #6e5232; } #sheet-layer .st-coins b { color: var(--ink); font-family: var(--head); font-size: 18px; }
 #app #sheet-layer .st-offer { background: rgba(255,250,235,.7); border: 1.5px solid var(--p-line); border-radius: 12px; box-shadow: 0 2px 0 rgba(110,67,29,.25); }
 #sheet-layer .st-offer b { color: var(--ink); } #sheet-layer .st-offer span { color: var(--p-muted); } #sheet-layer .st-offer em { color: var(--ink); }

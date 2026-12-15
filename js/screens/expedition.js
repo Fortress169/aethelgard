@@ -159,12 +159,12 @@ AG.Screens.expedition = {
       <h2 class="sheet-title">${ev.title}</h2>
       <p class="flavor center">${ev.text}</p>
       <div class="st-choices">${ev.a.map((c, i) => `
-        <button class="btn ${i ? 'ghost' : 'primary'}" data-c="${i}" ${c.need && r.coins < c.need ? 'disabled' : ''}>${c.label}</button>`).join('')}</div>`,
+        <button class="btn ${i ? 'ghost' : 'primary'} ${c.risk ? 'risky' : ''}" data-c="${i}" ${c.need && r.coins < c.need ? 'disabled' : ''}>${c.label}${c.risk ? '<small class="st-risk">⚠ riskant</small>' : ''}</button>`).join('')}</div>`,
       { center: true, cls: 'narrow station' });
     s.el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
-      const msg = ev.a[+b.dataset.c].run(r);
+      const res = ev.a[+b.dataset.c].run(r), bad = Array.isArray(res), msg = bad ? res[0] : res;
       E.complete(n.id);
-      s.el.querySelector('.st-choices').innerHTML = `<p class="st-result">${msg}</p><button class="btn primary" data-a="ok">Weiter</button>`;
+      s.el.querySelector('.st-choices').innerHTML = `<p class="st-result ${bad ? 'bad' : ''}">${msg}</p><button class="btn primary" data-a="ok">Weiter</button>`;
       s.el.querySelector('[data-a=ok]').onclick = () => { s.close(); this.refresh(); };
     });
   },

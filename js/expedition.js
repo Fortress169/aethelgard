@@ -3,6 +3,7 @@
   const SECTIONS = 3, PER = 4;             // 3 Abschnitte × 4 Stationen
   const FLOORS = SECTIONS * PER;
   const HEARTS = 3;
+  const hurt = r => { if (r.hearts > 1) { r.hearts--; return '−1 Herz.'; } return 'Zum Glück nur ein Kratzer.'; };   // nie das letzte Herz
   const LOSS_COINS = 3;    // Trostgeld nach einer Niederlage: genug, um für den Neuversuch nachzurüsten
   const START_COINS = 10;   // leere Hand zu Beginn: Gratis-Wahl + Startkapital für etwa drei weitere Helden
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -350,10 +351,13 @@
     },
 
     /* ---------- Stationen ohne Kampf ---------- */
+    /* Ereignisse: eine sichere und eine riskante Wahl (risk). Ein Ereignis nimmt nie das letzte Herz.
+       run gibt den Text zurück, bei einem Fehlschlag [Text, true] */
     EVENTS: [
       { id: 'gluehwuermchen', title: 'Der Glühwürmchen-Reigen',
         text: 'Ein Schwarm Glühwürmchen tanzt über einer Lichtung und lockt dich vom Weg.',
-        a: [{ label: 'Dem Schwarm folgen', run: r => { r.coins += 5; return '+5 Sternfunken – sie führen dich zu einem Funkennest.'; } },
+        a: [{ label: 'Dem Schwarm folgen', risk: 1, run: r => { if (Math.random() < 0.7) { r.coins += 7; return '+7 Sternfunken – sie führen dich zu einem Funkennest.'; }
+              const v = Math.min(2, r.coins); r.coins -= v; return [`Irrlichter führen dich im Kreis${v ? ` … −${v} Sternfunken` : ' – zum Glück hattest du nichts zu verlieren'}.`, true]; } },
             { label: 'Ausruhen und zusehen', run: r => { if (r.hearts < r.maxHearts) { r.hearts++; return 'Das Leuchten beruhigt dich. +1 Herz.'; } r.coins += 2; return 'Du fühlst dich ausgeruht. +2 Sternfunken.'; } }] },
       { id: 'wanderer', title: 'Der müde Wanderer',
         text: 'Ein alter Igel mit Wanderstab sitzt am Wegrand und seufzt.',
@@ -361,12 +365,25 @@
             { label: 'Freundlich grüßen', run: r => { r.coins += 1; return 'Er lächelt und schenkt dir einen Sternfunken.'; } }] },
       { id: 'pilzkreis', title: 'Der Pilzkreis',
         text: 'Ein Ring aus leuchtenden Pilzen summt leise. Man sagt, wer hineintritt, wird stärker – oder müder.',
-        a: [{ label: 'Hineintreten', run: r => { if (Math.random() < 0.65) { r.training = (r.training || 0) + 1; return 'Kraft durchströmt deine Helden. +8 % Angriff für diese Expedition.'; } r.hearts = Math.max(1, r.hearts - 1); return 'Dir wird schwindelig … −1 Herz.'; } },
+        a: [{ label: 'Hineintreten', risk: 1, run: r => { if (Math.random() < 0.65) { r.training = (r.training || 0) + 1; return 'Kraft durchströmt deine Helden. +8 % Angriff für diese Expedition.'; } return [`Dir wird schwindelig … ${hurt(r)}`, true]; } },
             { label: 'Vorsichtig umgehen', run: () => 'Du lässt den Kreis in Ruhe. Sicher ist sicher.' }] },
       { id: 'truhe', title: 'Die moosige Truhe',
         text: 'Halb im Moos versunken steht eine alte Truhe. Das Schloss ist verrostet.',
-        a: [{ label: 'Aufbrechen', run: r => { if (Math.random() < 0.6) { AG.Expedition.giveItem(); return 'Darin liegt ein Gegenstand!'; } r.coins += 2; return 'Nur ein paar Funken … +2 Sternfunken.'; } },
-            { label: 'Liegen lassen', run: r => { r.coins += 1; return 'Neben der Truhe findest du einen Sternfunken.'; } }] }
+        a: [{ label: 'Aufbrechen', risk: 1, run: r => { const x = Math.random();
+              if (x < 0.55) { AG.Expedition.giveItem(['rare', 'rare', 'rare', 'epic']); return 'Darin liegt ein Gegenstand!'; }
+              if (x < 0.75) { r.coins += 2; return 'Nur ein paar Funken … +2 Sternfunken.'; }
+              return [`Eine Dornenfalle schnappt zu! ${hurt(r)}`, true]; } },
+            { label: 'Liegen lassen', run: r => { r.coins += 1; return 'Neben der Truhe findest du einen Sternfunken.'; } }] },
+      { id: 'honigbaum', title: 'Der Honigbaum',
+        text: 'In einem hohlen Baum glänzt goldener Honig. Es summt verdächtig laut.',
+        a: [{ label: 'Honig naschen', risk: 1, run: r => { if (Math.random() < 0.6) { r.coins += 3; if (r.hearts < r.maxHearts) { r.hearts++; return 'Süß und stärkend! +1 Herz und +3 Sternfunken.'; } r.coins += 2; return 'Süß und stärkend! +5 Sternfunken.'; }
+              return [`Die Bienen sind wach! ${hurt(r)}`, true]; } },
+            { label: 'Weiterziehen', run: r => { r.coins += 1; return 'Ein Tropfen klebt am Weg – er glitzert wie ein Sternfunke. +1 Sternfunken.'; } }] },
+      { id: 'brunnen', title: 'Der Wunschbrunnen',
+        text: 'Ein alter Brunnen, tief und still. Am Grund glitzern unzählige Sternfunken.',
+        a: [{ label: '4 Funken hineinwerfen', need: 4, risk: 1, run: r => { r.coins -= 4; if (Math.random() < 0.5) { r.bless = AG.Expedition.rollBlessings(); return 'Das Wasser beginnt zu leuchten – ein Wunsch wird wahr. Wähle einen Segen!'; }
+              return ['Das Wasser bleibt still. Die Funken sind fort.', true]; } },
+            { label: 'Einen Wunsch flüstern', run: r => { r.coins += 1; return 'Ein einzelner Funke steigt aus der Tiefe. +1 Sternfunken.'; } }] }
     ],
 
     SHOP: [
