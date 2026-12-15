@@ -2,7 +2,7 @@
    Programmcode (HTML/JS/CSS): Netz zuerst, damit Updates sofort da sind; bei langsamem Netz nach kurzer Zeit aus dem Speicher.
    Bilder & Schriften: immer sofort aus dem Speicher. Jede Datei hat einen Fingerabdruck – nur Geändertes wird neu geladen.
    Bei jeder Veröffentlichung CACHE-Version erhöhen; nach Änderungen an assets/ zusätzlich: python3 tools/build_sw.py */
-const CACHE = 'aethelgard-v0.9.36';
+const CACHE = 'aethelgard-v0.9.37';
 const ASSET_CACHE = 'aethelgard-assets';
 const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "js/data.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/region.js", "js/screens/heroes.js", "js/screens/loot.js", "js/combat-data.js", "js/battle-sim.js", "js/expedition.js", "js/battle.js", "js/tutorial.js", "js/screens/expedition.js"];
 /* ASSETS-BEGIN */
@@ -50,6 +50,9 @@ const ASSETS = {
   "assets/items/blutstein.webp": "72d05f4f2d",
   "assets/items/dornenkranz.webp": "b43a35f9a8",
   "assets/items/drachenschuppen.webp": "e791c33932",
+  "assets/items/eisenstiefel.webp": "3508620e79",
+  "assets/items/eulenmaske.webp": "fa5f6554fb",
+  "assets/items/federhut.webp": "3e86e7866e",
   "assets/items/foliant.webp": "6a695dd76c",
   "assets/items/funkenschleuder.webp": "52f3b1f697",
   "assets/items/gluecksmuenze.webp": "48fae4b5e5",
@@ -59,14 +62,20 @@ const ASSETS = {
   "assets/items/klanhammer.webp": "edb3f7d0c0",
   "assets/items/klanhelm.webp": "89fddfe0f9",
   "assets/items/kraeuterbeutel.webp": "ee38f87e10",
+  "assets/items/lederkappe.webp": "da45709b5c",
   "assets/items/lederwams.webp": "f6a1748173",
+  "assets/items/mondkrone.webp": "1fccaf2c0b",
   "assets/items/mondsichel.webp": "a4dff7ae36",
   "assets/items/mondtropfen.webp": "c347386e33",
   "assets/items/mooskapuze.webp": "4f583ee1f6",
   "assets/items/reisestiefel.webp": "30d0f10bcf",
+  "assets/items/rindenschild.webp": "5f7eb4ce43",
   "assets/items/rostzahn.webp": "35c586f6e8",
   "assets/items/schattenbiss.webp": "6dd491fb51",
+  "assets/items/schattensohlen.webp": "53097147c1",
+  "assets/items/siebenmeilen.webp": "5450ebb543",
   "assets/items/sternenrobe.webp": "8854ab7e9d",
+  "assets/items/wanderschuhe.webp": "fc03b47f48",
   "assets/items/weidenbogen.webp": "81f34c2574",
   "assets/items/weltenast.webp": "c28b2a0204",
   "assets/items/windlaeufer.webp": "0e91064fe8",

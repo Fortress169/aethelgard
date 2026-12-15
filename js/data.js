@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.36';
+AG.VERSION = '0.9.37';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -141,7 +141,7 @@ AG.ITEMS = {
   lederwams:       mkItem('Lederwams', 'armor', 'common', 'itm-lederwams', { hp: 60 }, 'Riecht nach Regen und Abenteuer.'),
   reisestiefel:    mkItem('Reisestiefel', 'boots', 'common', 'itm-reisestiefel', { hp: 20, spd: 0.08 }, 'Schon tausend Meilen gelaufen.'),
   kettenhemd:      mkItem('Kettenhemd', 'armor', 'common', 'itm-kettenhemd', { def: 8, spd: -0.04 }, 'Klirrt bei jedem Schritt.'),
-  rindenschild:    mkItem('Rindenschild', 'armor', 'rare', 'it-shield', { def: 10, hp: 60 }, 'Wächst langsam nach, wenn man es gießt.'),
+  rindenschild:    mkItem('Rindenschild', 'armor', 'rare', 'itm-rindenschild', { def: 10, hp: 60 }, 'Wächst langsam nach, wenn man es gießt.'),
   mooskapuze:      mkItem('Mooskapuze', 'helm', 'rare', 'itm-mooskapuze', { hp: 50, regen: 0.01 }, 'Das Moos wächst über jede Wunde.'),
   klanhelm:        mkItem('Eisenhelm des Klans', 'helm', 'rare', 'itm-klanhelm', { hp: 40, def: 12 }, 'Die Rune vorn hat schon viele Hiebe gesehen.'),
   sternenrobe:     mkItem('Sternenrobe', 'armor', 'rare', 'itm-sternenrobe', { hp: 40, mana: 20 }, 'Die Sterne darauf wandern nachts.'),
@@ -149,15 +149,15 @@ AG.ITEMS = {
   windlaeufer:     mkItem('Windläufer-Stiefel', 'boots', 'epic', 'itm-windlaeufer', { spd: 0.15, crit: 0.05 }, 'Die Flügel flattern, bevor du losläufst.', { startShield: 0.1 }),
   drachenschuppen: mkItem('Drachen\u00ADschuppen\u00ADpanzer', 'armor', 'legendary', 'itm-drachenschuppen', { hp: 200, def: 18 }, 'Jede Schuppe hat einen Helden überlebt.', { lowShield: 0.25 }, 'hortdrache'),
   // Helme
-  lederkappe:      mkItem('Lederkappe', 'helm', 'common', 'it-helmet', { hp: 35, def: 3 }, 'Hält Regen ab. Und manchmal einen Ast.'),
-  federhut:        mkItem('Federhut', 'helm', 'common', 'it-helmet', { mana: 12, spd: 0.03 }, 'Die Feder zeigt immer zum Abenteuer.'),
-  eulenmaske:      mkItem('Eulenmaske', 'helm', 'epic', 'it-helmet', { mana: 25, crit: 0.06 }, 'Sieht im Dunkeln, was andere übersehen.', { amp: 0.1 }),
-  mondkrone:       mkItem('Mondsilber\u00ADkrone', 'helm', 'legendary', 'it-helmet', { hp: 90, mana: 30 }, 'Sie leuchtet nur für den, der sie verdient.', { manaOnCast: 12 }),
+  lederkappe:      mkItem('Lederkappe', 'helm', 'common', 'itm-lederkappe', { hp: 35, def: 3 }, 'Hält Regen ab. Und manchmal einen Ast.'),
+  federhut:        mkItem('Federhut', 'helm', 'common', 'itm-federhut', { mana: 12, spd: 0.03 }, 'Die Feder zeigt immer zum Abenteuer.'),
+  eulenmaske:      mkItem('Eulenmaske', 'helm', 'epic', 'itm-eulenmaske', { mana: 25, crit: 0.06 }, 'Sieht im Dunkeln, was andere übersehen.', { amp: 0.1 }),
+  mondkrone:       mkItem('Mondsilber\u00ADkrone', 'helm', 'legendary', 'itm-mondkrone', { hp: 90, mana: 30 }, 'Sie leuchtet nur für den, der sie verdient.', { manaOnCast: 12 }),
   // Schuhe
-  wanderschuhe:    mkItem('Wanderschuhe', 'boots', 'common', 'it-boots', { hp: 30, def: 3 }, 'Ausgetreten, aber treu.'),
-  eisenstiefel:    mkItem('Eisenbeschlagene Stiefel', 'boots', 'rare', 'it-boots', { hp: 30, def: 9, spd: -0.03 }, 'Man hört dich kommen. Man hält dich nicht auf.'),
-  schattensohlen:  mkItem('Schattensohlen', 'boots', 'rare', 'it-boots', { spd: 0.08, crit: 0.05 }, 'Kein Laut, kein Abdruck.'),
-  siebenmeilen:    mkItem('Siebenmeilen\u00ADstiefel', 'boots', 'legendary', 'it-boots', { hp: 80, def: 6, spd: 0.18 }, 'Ein Schritt, und der Wald liegt hinter dir.', { startShield: 0.2 }),
+  wanderschuhe:    mkItem('Wanderschuhe', 'boots', 'common', 'itm-wanderschuhe', { hp: 30, def: 3 }, 'Ausgetreten, aber treu.'),
+  eisenstiefel:    mkItem('Eisenbeschlagene Stiefel', 'boots', 'rare', 'itm-eisenstiefel', { hp: 30, def: 9, spd: -0.03 }, 'Man hört dich kommen. Man hält dich nicht auf.'),
+  schattensohlen:  mkItem('Schattensohlen', 'boots', 'rare', 'itm-schattensohlen', { spd: 0.08, crit: 0.05 }, 'Kein Laut, kein Abdruck.'),
+  siebenmeilen:    mkItem('Siebenmeilen\u00ADstiefel', 'boots', 'legendary', 'itm-siebenmeilen', { hp: 80, def: 6, spd: 0.18 }, 'Ein Schritt, und der Wald liegt hinter dir.', { startShield: 0.2 }),
   // Talismane
   gluecksmuenze:   mkItem('Glücksmünze', 'trinket', 'common', 'itm-gluecksmuenze', { crit: 0.05 }, 'Kopf: Glück. Zahl: auch Glück.'),
   wolfszahn:       mkItem('Wolfszahn-Kette', 'trinket', 'common', 'itm-wolfszahn', { atk: 6, hp: 30 }, 'Der Wolf wollte ihn nicht hergeben.'),
