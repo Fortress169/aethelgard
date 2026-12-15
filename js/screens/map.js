@@ -2,8 +2,15 @@
 AG.Screens.map = {
   sel: null,
   /* gemalte Gebietsbilder (Seitenverhältnis 1125 × 2000) mit Wegpunkten in % */
-  BG: { fluesterwald: 'assets/backgrounds/expedition_fluesterwald.webp' },
-  ROUTE: { fluesterwald: [[44, 90], [56, 81.5], [41, 73], [57, 64.5], [48, 54], [34, 46], [55, 39], [36, 32.5], [58, 26], [55, 14.5]] },
+  BG: Object.fromEntries(['fluesterwald', 'kristallgrotte', 'aschewacht', 'mondruinen', 'frostpass', 'bernsteinfeste'].map(id => [id, `assets/backgrounds/path_${id}.webp`])),
+  ROUTE: {
+    fluesterwald: [[58, 88.5], [52, 80], [33, 72], [30, 62], [47, 50], [66, 42], [48, 35], [34, 28], [52, 23], [63, 14]],
+    kristallgrotte: [[55, 89.5], [66, 81], [47, 73], [30, 64], [50, 53], [66, 44], [47, 38], [32, 33], [45, 25.5], [62, 16]],
+    aschewacht: [[62, 89], [56, 80.5], [38, 73], [33, 62], [47, 51], [70, 41], [55, 34], [38, 30], [50, 23.5], [65, 15]],
+    mondruinen: [[57, 89], [54, 80.5], [36, 72], [30, 62], [49, 50], [67, 41], [48, 36], [30, 31], [43, 25], [66, 17]],
+    frostpass: [[61, 89], [60, 80.5], [42, 72], [28, 62], [52, 50], [70, 40], [52, 34], [38, 29], [53, 24], [64, 15]],
+    bernsteinfeste: [[59, 89.5], [45, 83], [28, 74], [40, 63], [51, 52], [66, 43], [52, 38], [30, 33], [43, 26], [58, 17]]
+  },
   /* ohne eigenes Bild: Schlangenlinie und Grundfarbe des Gebiets */
   ROUTE0: [[42, 90], [60, 81.5], [40, 73], [58, 64.5], [46, 55], [62, 46.5], [40, 39], [60, 32.5], [40, 26], [52, 14.5]],
   TINT: { kristallgrotte: '#4f5fc4', aschewacht: '#b0482c', mondruinen: '#5d5fb8', frostpass: '#6fb4dc', bernsteinfeste: '#d0902a' },
