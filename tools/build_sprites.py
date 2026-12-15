@@ -31,7 +31,10 @@ UNITS = {
     'lyra':  (300, [('lyra_a', ['idle', 'run', 'attack']), ('lyra_b', ['skill', 'hit', 'ko'])]),
     'pippa': (300, [('pippa_a', ['idle', 'run', 'attack']), ('pippa_b', ['skill', 'hit', 'ko'])]),
     'kael':  (300, [('kael_a', ['idle', 'run', 'attack']), ('kael_b', ['skill', 'hit', 'ko'])]),
-    'elowen': (300, [('elowen_a', ['idle', 'run', 'attack'])]),
+    'elowen': (300, [('elowen_a', ['idle', 'run', 'attack']), ('elowen_b', ['skill', 'hit', 'ko'])]),
+    'tilda':  (290, [('tilda_a', ['idle', 'run', 'attack']), ('tilda_b', ['skill', 'hit', 'ko'])]),
+    'selene': (300, [('selene_a', ['idle', 'run', 'attack']), ('selene_b', ['skill', 'hit', 'ko'])]),
+    'rhen':   (290, [('rhen_a', ['idle', 'run', 'attack']), ('rhen_b', ['skill', 'hit', 'ko'])]),
     'borin': (290, [('borin_a', ['idle', 'run', 'attack']), ('borin_b', ['skill', 'hit', 'ko'])]),
     'lumi':  (300, [('lumi_a', ['idle', 'run', 'attack']), ('lumi_b', ['skill', 'hit', 'ko'])]),
     'funkenkobold': (300, [('funkenkobold_a', ['idle', 'run', 'attack']), ('funkenkobold_b', ['skill', 'hit', 'ko'])]),
@@ -41,7 +44,11 @@ UNITS = {
                                 ('bernsteinwaechter_b', ['skill', 'hit', 'ko'])]),
 }
 # Figuren, bei denen eingeschlossener Hintergrund (Bogen/Sehne, Laternen) entfernt wird
-ISLANDS = {'elowen', 'lyra', 'funkenkobold', 'lumi'}
+ISLANDS = {'elowen', 'lyra', 'funkenkobold', 'lumi', 'tilda', 'selene', 'rhen'}
+# Figuren, bei denen kleine abgelöste Teile außerhalb des Körpers (z. B. Bolzen der Nachbarpose) entfernt werden
+TIDY = {'tilda'}
+# lockerere Erkennung eingeschlossener Hintergrundreste (Toleranz, Mindestgröße)
+ISLAND_TOL = {'tilda': (13.0, 150)}
 # Posen, die über ihre Spalte hinausragen: Teile werden nach Zusammenhang statt nach Spalte zugeordnet
 OVERLAP = {'lumi'}
 # Alter Monsterbogen: eine Figur pro Zeile, 4 Posen
@@ -56,7 +63,7 @@ def load(name):
     return np.asarray(Image.open(os.path.join(RAW, name + '.webp')).convert('RGB')).astype(np.float32)
 
 
-def cut_background(px, lo=16.0, hi=48.0, islands=False):
+def cut_background(px, lo=16.0, hi=48.0, islands=False, itol=6.5, isize=600):
     """Weiche Freistellung: Hintergrund, der mit dem Bildrand verbunden ist, wird transparent.
     Halbtransparente Kanten (Glühen) werden farblich vom Hintergrund 'entmischt'."""
     h, w, _ = px.shape
@@ -68,16 +75,24 @@ def cut_background(px, lo=16.0, hi=48.0, islands=False):
     edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
     region = np.isin(lab, edge[edge > 0])
     # eingeschlossene Hintergrund-Inseln (z. B. zwischen Bogen und Sehne): groß und fast genau Hintergrundfarbe
-    tight, nt = ndimage.label(dist < 6.5) if islands else (None, 0)
+    tight, nt = ndimage.label(dist < itol) if islands else (None, 0)
     if nt:
         sizes = ndimage.sum(np.ones_like(dist), tight, index=np.arange(1, nt + 1))
-        big = np.where(sizes > 600)[0] + 1
+        big = np.where(sizes > isize)[0] + 1
         if len(big):
             isl = np.isin(tight, big) & ~region
             isl = ndimage.binary_dilation(isl, iterations=5) & cand
             region |= isl
     alpha = np.ones((h, w), np.float32)
     alpha[region] = np.clip((dist[region] - lo) / (hi - lo), 0, 1)
+    if bg[1] < 80 and bg[0] > 180 and bg[2] > 180:
+        # Magenta-Hintergrund: Glühen/Schimmer, das mit dem Hintergrund verbunden ist, nach Farbabstand freistellen
+        ex = np.minimum(px[..., 0], px[..., 2]) - px[..., 1]
+        spill, _ = ndimage.label(ex > 18)
+        edge2 = np.unique(np.concatenate([spill[0], spill[-1], spill[:, 0], spill[:, -1]]))
+        glow = np.isin(spill, edge2[edge2 > 0])
+        ka = np.clip(1 - (ex - 18) / (bg[0] - bg[1] - 18), 0, 1)
+        alpha[glow] = np.minimum(alpha[glow], ka[glow])
     a = np.maximum(alpha, 1e-3)[..., None]
     rgb = np.clip((px - (1 - a) * bg) / a, 0, 255)
     return rgb, alpha
@@ -95,6 +110,28 @@ def column_splits(alpha, n, x0=0):
         cuts.append(x0 + c - r + int(np.argmin(seg)))
     cuts.append(alpha.shape[1])
     return cuts
+
+
+def tidy(alpha, cuts):
+    """Kleine abgelöste Teile entfernen, die in ihrer Spalte außerhalb des Hauptkörpers liegen."""
+    alpha = alpha.copy()
+    for i in range(len(cuts) - 1):
+        a = alpha[:, cuts[i]:cuts[i + 1]]
+        lab, n = ndimage.label(ndimage.binary_dilation(a > 0.08, iterations=3))
+        if n < 2:
+            continue
+        sizes = ndimage.sum(a > 0.08, lab, range(1, n + 1))
+        main = lab == (int(np.argmax(sizes)) + 1)
+        xs = np.where(main.any(axis=0))[0]
+        far = ndimage.distance_transform_edt(~main)
+        for k in range(1, n + 1):
+            m = lab == k
+            if sizes[k - 1] < 0.03 * sizes.max():
+                mx = np.where(m.any(axis=0))[0]
+                outside = mx[-1] < xs[0] + 0.12 * (xs[-1] - xs[0]) or mx[0] > xs[-1] - 0.12 * (xs[-1] - xs[0])
+                if outside or far[m].min() > 30:
+                    a[m] = 0
+    return alpha
 
 
 def bbox(alpha, thr=0.08):
@@ -179,9 +216,12 @@ def main():
     for name, (target_h, sheets) in UNITS.items():
         by = {}
         for sheet, pose_names in sheets:
-            rgb, alpha = cut_background(load(sheet), islands=name in ISLANDS)
+            tol, size = ISLAND_TOL.get(name, (6.5, 600))
+            rgb, alpha = cut_background(load(sheet), islands=name in ISLANDS, itol=tol, isize=size)
             cuts = column_splits(alpha, len(pose_names))
             ex = extract_by_parts if name in OVERLAP else extract_poses
+            if name in TIDY:
+                alpha = tidy(alpha, cuts)
             for pn, p in zip(pose_names, ex(rgb, alpha, cuts)):
                 by[pn] = p
         write_unit(name, by, target_h, manifest)
