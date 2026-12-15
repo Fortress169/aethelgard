@@ -7,11 +7,11 @@
   // Heldengesichter & Symbole vorab dekodieren – sonst erscheinen sie in Fenstern (z. B. Sieg) verzögert
   AG._keep = [];
   const warm = src => { const i = new Image(); i.src = src; AG._keep.push(i); if (i.decode) i.decode().catch(() => {}); };
-  Object.keys(AG.HEROES).filter(h => !AG.HEROES[h].ph).forEach(h => warm(`assets/heroes/${h}_face.webp`));
+  Object.keys(AG.HEROES).forEach(h => warm(`assets/heroes/${h}_face.webp`));
   // alle gemalten Symbole und Gegenstände – klein, aber überall zu sehen
   (AG.iconSources ? AG.iconSources() : []).forEach(warm);
   // Porträts etwas später, damit der Start nicht wartet
-  setTimeout(() => Object.keys(AG.HEROES).filter(h => !AG.HEROES[h].ph).forEach(h => warm(`assets/heroes/${h}_portrait.webp`)), 1500);
+  setTimeout(() => Object.keys(AG.HEROES).forEach(h => warm(`assets/heroes/${h}_portrait.webp`)), 1500);
 
   // Offline-Fähigkeit (nur über http/https, nicht bei file://)
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

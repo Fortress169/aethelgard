@@ -113,7 +113,7 @@
       this.q('coins').textContent = run.coins;
       const boss = this.foes.find(f => f.boss);
       this.q('boss').hidden = !boss;
-      if (boss) { this.q('bossname').textContent = AG.ENEMIES[boss.kind].name; this.bossU = boss; } else this.bossU = null;
+      if (boss) { this.q('bossname').textContent = boss.leader ? fight.name : AG.ENEMIES[boss.kind].name; this.bossU = boss; } else this.bossU = null;
     },
 
     restoreFight() {
@@ -258,14 +258,22 @@
         for (const r of rows) for (const c of cols)
           if (h.bench && !used.has(r * COLS + c)) { h.r = r; h.c = c; h.px = c; h.py = r; h.bench = false; used.add(r * COLS + c); onBoard++; }
       });
-      const foes = fight.foes.map(([k, r, c, el]) => {
-        const st = AG.Sim.foeStats(k, fight.scale || 1), mul = fight.mul || 1;
-        st.hp *= mul; st.atk *= mul;
-        if (!el) return AG.Sim.makeUnit({ kind: k, side: 'foe', r, c, stats: st });
-        st.hp *= 1.9; st.atk *= 1.35; st.def *= 1.25;
-        return AG.Sim.makeUnit({ kind: k, side: 'foe', r, c, stats: st, elite: true, size: (AG.COMBAT[k].size || 1) * 1.22 });
-      });
+      const foes = fight.foes.map(f => this.foeUnit(fight, f));
       return { heroes, foes };
+    },
+
+    /* Ein Gegner: el = 1 Champion (Elite), el = 2 Anführer (Boss eines Gebiets ohne eigenen Boss) */
+    foeUnit(fight, [k, r, c, el]) {
+      const st = AG.Sim.foeStats(k, fight.scale || 1), mul = fight.mul || 1, size = AG.COMBAT[k].size || 1;
+      st.hp *= mul; st.atk *= mul;
+      if (!el) return AG.Sim.makeUnit({ kind: k, side: 'foe', r, c, stats: st });
+      if (el === 2) {
+        st.hp *= 2.2; st.atk *= 1.25; st.def *= 1.2;
+        const u = AG.Sim.makeUnit({ kind: k, side: 'foe', r, c, stats: st, elite: true, size: Math.min(1.65, size * 1.45) });
+        u.boss = true; u.leader = true; return u;
+      }
+      st.hp *= 1.9; st.atk *= 1.35; st.def *= 1.25;
+      return AG.Sim.makeUnit({ kind: k, side: 'foe', r, c, stats: st, elite: true, size: size * 1.22 });
     },
 
     /* Gefahr einschätzen: den Kampf mit der jetzigen Aufstellung ein paar Mal unsichtbar durchspielen */
@@ -301,10 +309,7 @@
             outer: for (const r of rows) for (const c of cols) if (!used.has(r * COLS + c)) { used.add(r * COLS + c); u.r = r; u.c = c; u.px = c; u.py = r; break outer; }
             return u;
           });
-          const foes = fight.foes.map(([k2, r, c, el]) => {
-            const st = AG.Sim.foeStats(k2, fight.scale || 1); st.hp *= fight.mul || 1; st.atk *= fight.mul || 1;
-            return AG.Sim.makeUnit({ kind: k2, side: 'foe', r, c, stats: st, elite: !!el });
-          });
+          const foes = fight.foes.map(f => this.foeUnit(fight, f));
           const sim = new AG.Sim.Sim([...hs, ...foes]);
           while (!sim.over) { sim.step(DT * 2); sim.events.length = 0; }
           if (sim.over === 'win') wins++;

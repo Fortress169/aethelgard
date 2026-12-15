@@ -2,7 +2,7 @@
    Programmcode (HTML/JS/CSS): Netz zuerst, damit Updates sofort da sind; bei langsamem Netz nach kurzer Zeit aus dem Speicher.
    Bilder & Schriften: immer sofort aus dem Speicher. Jede Datei hat einen Fingerabdruck – nur Geändertes wird neu geladen.
    Bei jeder Veröffentlichung CACHE-Version erhöhen; nach Änderungen an assets/ zusätzlich: python3 tools/build_sw.py */
-const CACHE = 'aethelgard-v0.9.27';
+const CACHE = 'aethelgard-v0.9.28';
 const ASSET_CACHE = 'aethelgard-assets';
 const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "js/data.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/region.js", "js/screens/heroes.js", "js/screens/loot.js", "js/combat-data.js", "js/battle-sim.js", "js/expedition.js", "js/battle.js", "js/tutorial.js", "js/screens/expedition.js"];
 /* ASSETS-BEGIN */
@@ -31,6 +31,8 @@ const ASSETS = {
   "assets/heroes/borin_portrait.webp": "db82d430b9",
   "assets/heroes/bram_face.webp": "c3246705bf",
   "assets/heroes/bram_portrait.webp": "6b406b0f49",
+  "assets/heroes/elowen_face.webp": "272e7a6641",
+  "assets/heroes/elowen_portrait.webp": "c1ca1bfa31",
   "assets/heroes/kael_face.webp": "5899103f85",
   "assets/heroes/kael_portrait.webp": "b088f75ca8",
   "assets/heroes/lumi_face.webp": "f509691a86",
@@ -39,6 +41,12 @@ const ASSETS = {
   "assets/heroes/lyra_portrait.webp": "0c2608e2f9",
   "assets/heroes/pippa_face.webp": "89d1d994b9",
   "assets/heroes/pippa_portrait.webp": "0fc910c2d8",
+  "assets/heroes/rhen_face.webp": "09e378e25e",
+  "assets/heroes/rhen_portrait.webp": "d0b126d67c",
+  "assets/heroes/selene_face.webp": "aa1e5c0c31",
+  "assets/heroes/selene_portrait.webp": "82cae98fe3",
+  "assets/heroes/tilda_face.webp": "5d42d9526d",
+  "assets/heroes/tilda_portrait.webp": "b9175981c3",
   "assets/items/blutstein.webp": "72d05f4f2d",
   "assets/items/dornenkranz.webp": "b43a35f9a8",
   "assets/items/drachenschuppen.webp": "e791c33932",

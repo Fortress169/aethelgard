@@ -41,7 +41,7 @@ AG.Screens.hero = {
   figure(id, extra = '') {
     const h = AG.HEROES[id];
     return `<div class="mx-figbox">${AG.SPRITES.units[id] ? `<img class="mx-fig" src="assets/units/${id}_idle.webp" alt="">`
-      : `<span class="mx-rune" style="--c:${h.color}">${h.rune}</span>`}${extra}</div>`;
+      : `<span class="mx-rune" style="--c:${h.color}">${AG.portrait(id)}</span>`}${extra}</div>`;
   },
 
   render(root, id) {

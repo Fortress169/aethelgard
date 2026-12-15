@@ -48,7 +48,8 @@
 
   function fightFor(regionId, sec, step, kind) {
     const P = poolFor(regionId), r = AG.REGIONS.find(x => x.id === regionId), danger = r.danger || 1;
-    const scale = danger + sec * 0.14 + step * 0.03 + (kind === 'elite' ? 0.2 : kind === 'boss' ? -0.2 : 0);
+    // Eigener Boss ist schon für sich stark (−0.2); ohne eigenen Boss führt ein Anführer die Gruppe an
+    const scale = danger + sec * 0.14 + step * 0.03 + (kind === 'elite' ? 0.2 : kind === 'boss' && P.boss ? -0.2 : 0);
     let n = Math.min(6, 3 + (sec >= 1 ? 1 : 0) + (step >= 2 ? 1 : 0) - (kind === 'elite' && sec >= 1 ? 1 : 0));
     const foes = [], used = new Set();
     const put = (k, rows) => {
@@ -58,12 +59,15 @@
       }
     };
     if (kind === 'boss') {
-      const b = P.boss || pick(P.foes);
-      foes.push([b, 1, 2]); [1, 2, 3, 6, 7, 8].forEach(i => used.add(i));   // Boss braucht Platz
+      // ohne eigenen Boss: der zäheste Bewohner des Gebiets als großer Anführer, dazu mehr Gefolge
+      const lead = P.boss || [...P.foes].sort((a, b) => AG.COMBAT[b].hp - AG.COMBAT[a].hp)[0];
+      foes.push(P.boss ? [lead, 1, 2] : [lead, 1, 2, 2]); [1, 2, 3, 6, 7, 8].forEach(i => used.add(i));   // Boss braucht Platz
       n = 4;
     }
+    // Gefolge eines Anführers: keine zweite Kopie von ihm, damit er herausragt
+    const escort = kind === 'boss' && !P.boss ? P.foes.filter(k => k !== foes[0][0]) : P.foes;
     for (let i = foes.length; i < n; i++) {
-      const k = pick(P.foes), ranged = (AG.COMBAT[k].range || 1) > 1;
+      const k = pick(escort), ranged = (AG.COMBAT[k].range || 1) > 1;
       put(k, ranged ? [0, 1, 2] : [2, 1, 0]);
     }
     // Elite: ein bzw. zwei Champions – größer, stärker, mit Aura
@@ -72,7 +76,7 @@
       fight: ['Kobold-Späher', 'Das Glutnest', 'Funkenflug', 'Hinterhalt im Farn', 'Aschewolke', 'Unruhige Lichtung', 'Pilzkreis'],
       elite: ['Die Glutwache', 'Der Ascheschwarm', 'Funkenrudel']
     };
-    const name = kind === 'boss' ? (P.boss ? AG.ENEMIES[P.boss].name : 'Die Wächter') : pick(NAMES[kind]);
+    const name = kind === 'boss' ? (P.boss ? AG.ENEMIES[P.boss].name : (r.leader || 'Der Anführer')) : pick(NAMES[kind]);
     const gold = Math.round((kind === 'boss' ? 160 : kind === 'elite' ? 90 : 45) * (1 + (danger - 1) * 0.5) + sec * 15);
     const reward = { gold, coins: kind === 'boss' ? 0 : kind === 'elite' ? 7 : 4, amber: kind === 'boss' ? 2 + danger : kind === 'elite' ? 1 : 0,
       item: kind === 'elite' || kind === 'boss', chance: kind === 'fight' };

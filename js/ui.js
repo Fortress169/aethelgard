@@ -18,13 +18,10 @@
   const fmt = n => n >= 10000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1) + 'k' : String(Math.round(n));
 
   AG.Screens = {};
-  /* Rundes Heldengesicht; fällt auf die Rune zurück, solange es kein Bild gibt */
-  AG.face = id => AG.HEROES[id].ph ? `<b>${AG.HEROES[id].rune}</b>`
-    : `<img class="face" src="assets/heroes/${id}_face.webp" alt="" onerror="this.outerHTML='<b>${AG.HEROES[id].rune}</b>'">`;
-  /* Großes Porträt oder – solange es noch fehlt – eine farbige Rune */
-  AG.portrait = (id, cls = '') => AG.HEROES[id].ph
-    ? `<span class="${cls} ph-art" style="--c:${AG.HEROES[id].color}"><b>${AG.HEROES[id].rune}</b></span>`
-    : `<img class="${cls}" src="assets/heroes/${id}_portrait.webp" alt="">`;
+  /* Rundes Heldengesicht; fällt auf die Rune zurück, falls das Bild fehlt */
+  AG.face = id => `<img class="face" src="assets/heroes/${id}_face.webp" alt="" onerror="this.outerHTML='<b>${AG.HEROES[id].rune}</b>'">`;
+  /* Großes Porträt */
+  AG.portrait = (id, cls = '') => `<img class="${cls}" src="assets/heroes/${id}_portrait.webp" alt="">`;
   AG.$ = $; AG.icon = icon; AG.fmt = fmt;
   /* Alle Bildquellen der Symbole (zum Vorladen) */
   AG.iconSources = () => [...new Set([...Object.values(PAINTED).map(n => `assets/ui/${n}.webp`),

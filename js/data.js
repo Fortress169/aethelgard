@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.27';
+AG.VERSION = '0.9.28';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -93,13 +93,13 @@ AG.REGIONS = [
     enemies: ['feuerkobold', 'aschegeist', 'frostgeist'] },
   { id: 'kristallgrotte', name: 'Kristallgrotte', act: 2, x: 80, y: 44, danger: 2,
     desc: 'Edelsteine glimmen in den Wänden. Die Kobolde hier teilen nicht gern.',
-    enemies: ['eiskobold', 'feuerkobold', 'lavagolem'] },
+    enemies: ['eiskobold', 'feuerkobold', 'lavagolem'], leader: 'Der Kristallkoloss' },
   { id: 'aschewacht', name: 'Aschewacht', act: 3, x: 20, y: 36, danger: 3,
     desc: 'Ein verlassener Wachturm. Nachts flackert oben noch immer ein Licht.',
-    enemies: ['aschegeist', 'lavagolem', 'feuerkobold'] },
+    enemies: ['aschegeist', 'lavagolem', 'feuerkobold'], leader: 'Der Turmwächter' },
   { id: 'mondruinen', name: 'Mondruinen', act: 4, x: 80, y: 24, danger: 3,
     desc: 'Die Bögen werfen bei Vollmond Schatten, die nicht zu ihnen passen.',
-    enemies: ['frostgeist', 'aschegeist', 'eiskobold'] },
+    enemies: ['frostgeist', 'aschegeist', 'eiskobold', 'frostwolf'], leader: 'Der Mondheuler' },
   { id: 'frostpass', name: 'Frostpass', act: 5, x: 20, y: 15, danger: 4,
     desc: 'Hinter dem Runentor beginnt der ewige Winter.',
     enemies: ['eiskobold', 'frostwolf', 'yeti'], boss: 'glitzerkralle' },
