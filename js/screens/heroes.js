@@ -1,22 +1,55 @@
 /* Helden: 2×2 Karten + Synergien, alles auf einer Seite */
 AG.Screens.heroes = {
+  syn: null,   // gewählte Synergie: deren Helden leuchten, der Rest tritt zurück
+
   render(root) {
     const S = AG.Save.state;
-    const ids = Object.keys(AG.HEROES);
+    const ids = Object.keys(AG.HEROES), f = this.syn, T = f && AG.TRAITS[f];
+    const own = i => S.heroes[i] && S.heroes[i].unlocked;
+    const cnt = f ? `${ids.filter(i => own(i) && AG.HEROES[i].traits.includes(f)).length} / ${ids.filter(i => AG.HEROES[i].traits.includes(f)).length}`
+      : `${ids.filter(own).length} / ${ids.length}`;
     root.innerHTML = `
       <section class="page mx-page">
-        <div class="mx-sheet mx-heroes-ov">
-          <div class="mx-head"><h1>Helden</h1><span class="mx-cnt">${ids.filter(i => S.heroes[i] && S.heroes[i].unlocked).length} / ${ids.length}</span></div>
+        <div class="mx-sheet mx-heroes-ov${f ? ' filtered' : ''}"${f ? ` style="--t:${T.color}"` : ''}>
+          <div class="mx-head"><button class="mx-nav mx-syn${f ? ' on' : ''}" data-a="syn" aria-label="Synergien">${this.SYN_IC}</button>
+            <h1>Helden</h1><span class="mx-cnt">${f ? `<b>${T.name}</b>${cnt}` : cnt}</span></div>
           <div class="hx-grid">${ids.map(id => this.card(id)).join('')}</div>
         </div>
       </section>`;
     root.querySelectorAll('[data-h]').forEach(el => el.onclick = () => AG.UI.view('hero', el.dataset.h));
+    root.querySelector('[data-a=syn]').onclick = () => this.synPop(root);
+  },
+
+  /* Zwei verschlungene Ringe */
+  SYN_IC: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="9" cy="12" r="5.6"/><circle cx="15" cy="12" r="5.6"/></svg>',
+
+  /* Alle Synergien mit Wirkung und den Helden, die sie tragen */
+  synPop(root) {
+    const S = AG.Save.state, ids = Object.keys(AG.HEROES);
+    const s = AG.UI.sheet('<div class="mx-pop-in syn"></div>', { center: true, cls: 'mx-pop' });
+    const box = s.el.querySelector('.mx-pop-in');
+    const rows = Object.keys(AG.TRAITS).map(t => {
+      const T = AG.TRAITS[t], hs = ids.filter(i => AG.HEROES[i].traits.includes(t));
+      const faces = [0, 1, 2].map(j => {
+        const i = hs[j];
+        return i ? `<span class="sy-face${S.heroes[i].unlocked ? '' : ' off'}" style="--c:${AG.HEROES[i].color}">${AG.face(i)}</span>` : '<span class="sy-face none"></span>';
+      }).join('');
+      return `<button class="sy-row${this.syn === t ? ' on' : ''}" data-t="${t}" style="--t:${T.color}">
+        <span class="sy-tx"><b>${T.name}</b><small>${AG.Sim.traitLine(t)}</small></span><span class="sy-faces">${faces}</span></button>`;
+    }).join('');
+    box.innerHTML = `<h3>Synergien</h3><p class="sy-hint">Wirken ab 2 verschiedenen Helden im Team. Tippe eine an, um ihre Helden zu sehen.</p>
+      <div class="sy-list">${rows}</div>
+      <div class="mx-row"><button class="mx-btn wood" data-a="x">Schließen</button><button class="mx-btn gold" data-a="all" ${this.syn ? '' : 'disabled'}>Alle zeigen</button></div>`;
+    const set = t => { this.syn = t; s.close(); this.render(root); };
+    box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => set(b.dataset.t === this.syn ? null : b.dataset.t));
+    box.querySelector('[data-a=x]').onclick = s.close;
+    box.querySelector('[data-a=all]').onclick = () => set(null);
   },
 
   card(id) {
     const h = AG.HEROES[id], st = AG.Save.state.heroes[id], hint = AG.hints.hero(id);
     return `
-      <button class="hx ${st.unlocked ? '' : 'locked'}" data-h="${id}" style="--c:${h.color}">
+      <button class="hx ${st.unlocked ? '' : 'locked'}${this.syn ? (h.traits.includes(this.syn) ? ' syn' : ' dim') : ''}" data-h="${id}" style="--c:${h.color}">
         <span class="hx-pic">${AG.portrait(id, 'hx-img')}</span>
         <span class="hx-tx">
           <b>${h.name}</b><small>${h.title}</small>

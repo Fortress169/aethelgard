@@ -22,6 +22,10 @@ window.AG = window.AG || {};
     klinge: v => `Klingen +${pc(v)} kritische Trefferchance`,
     schuetze: v => `Schützen +${pc(v)} Angriff`
   };
+  /* Kurzform der zweiten Stufe für Übersichten */
+  const TRAIT_MORE = { sylvaner: v => pc(v), lunari: v => v + ' Mana' };
+  const traitLine = t => `Ab ${TRAIT_TIERS[t][0]}: ${TRAIT_TEXT[t](TRAIT_VAL[t][0])}` +
+    TRAIT_TIERS[t].slice(1).map((need, i) => `, ab ${need}: ${TRAIT_MORE[t](TRAIT_VAL[t][i + 1])}`).join('');
   const TRAIT_NEED = {}; Object.keys(TRAIT_TIERS).forEach(t => { TRAIT_NEED[t] = TRAIT_TIERS[t][0]; });
   /* Wert der erreichten Stufe (0 = aus) */
   const tv = (on, t) => on[t] ? TRAIT_VAL[t][on[t] - 1] : 0;
@@ -521,5 +525,5 @@ window.AG = window.AG || {};
     return sim;
   }
 
-  AG.Sim = { ROWS, COLS, HERO_ROW, restore, TRAIT_NEED, TRAIT_TIERS, traitInfo, traitCounts, posInfo, makeUnit, foeStats, Sim, cheb };
+  AG.Sim = { ROWS, COLS, HERO_ROW, restore, TRAIT_NEED, TRAIT_TIERS, traitInfo, traitLine, traitCounts, posInfo, makeUnit, foeStats, Sim, cheb };
 })();
