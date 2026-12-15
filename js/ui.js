@@ -333,14 +333,26 @@
           ['mana', 'Mehr Mana zu Beginn – die Fähigkeit kommt früher.'], ['regen', 'Heilt jede Sekunde einen Teil des Lebens.']
         ].map(([k, d]) => row(icon(AG.STATS[k].icon), k === 'regen' ? 'Regeneration' : AG.STATS[k].name, d)).join('')
           + '<p class="cx-note">Tipp: Auf der Heldenseite jeden Wert antippen.</p>',
-        perks: () => Object.keys(AG.ITEMS).filter(k => AG.ITEMS[k].perk).map(k => { const I = AG.ITEMS[k];
-          return `<div class="cx-row sm" style="--r:${AG.RARITY[I.rarity].color}"><span class="cx-ic">${icon(I.icon, 'item')}</span><div><b>${I.name}</b><p>✦ ${L.perkText(I)}</p></div></div>`; }).join('')
+        // Kniffe nach Wirkung gebündelt (sonst passen sie nicht auf eine Seite)
+        perks: () => { const pc = v => `${Math.round(v * 100)}\u00a0%`, G = {
+            amp: ['Fähigkeiten wirken stärker', v => '+' + pc(v)], manaOnCast: ['Mana nach jeder Fähigkeit', v => '+' + v],
+            fullMana: ['Startet mit voller Mana', () => ''], critDmg: ['Krits treffen härter', v => '+' + pc(v)],
+            critHeal: ['Krits heilen', v => pc(v) + ' des Schadens'], thorns: ['Dornen: Schaden zurück', v => pc(v)],
+            startShield: ['Schild zu Kampfbeginn', v => pc(v) + ' Leben'], lowShield: ['Notschild unter 30 % Leben', v => pc(v) + ' Leben'],
+            revive: ['Steht einmal wieder auf', v => 'mit ' + pc(v) + ' Leben'] }, by = {};
+          Object.keys(AG.ITEMS).filter(k => AG.ITEMS[k].perk).forEach(k => { const t = Object.keys(AG.ITEMS[k].perk)[0]; (by[t] = by[t] || []).push(k); });
+          return Object.keys(G).filter(t => by[t]).map(t => { const ks = by[t].sort((a, b) => AG.ITEMS[a].perk[t] - AG.ITEMS[b].perk[t]);
+            return `<div class="cx-row sm cx-pk"><span class="cx-ics n${ks.length}">${ks.map(k => `<span class="cx-ic" style="--r:${AG.RARITY[AG.ITEMS[k].rarity].color}">${icon(AG.ITEMS[k].icon, 'item')}</span>`).join('')}</span>`
+              + `<div><b>${G[t][0]}</b><p>${ks.map(k => `${AG.ITEMS[k].name.replace(/\u00ad/g, '')}${G[t][1](AG.ITEMS[k].perk[t]) ? ' ' + G[t][1](AG.ITEMS[k].perk[t]) : ''}`).join(' · ')}</p></div></div>`; }).join(''); },
+        foes: () => Object.keys(AG.AFFIX).map(k => { const A = AG.AFFIX[k];
+          return `<div class="cx-row sm cx-afx">${AG.affixIcon(k)}<div><b style="color:${A.color}">${A.name}</b><p>${A.text}</p></div></div>`; }).join('')
+          + '<p class="cx-note">Ab der Kristallgrotte. Einen Gegner antippen zeigt seine Eigenschaften.</p>'
       };
       const s = this.sheet('<div class="mx-pop-in fixed cx"></div>', { center: true, cls: 'mx-pop' });
       const box = s.el.querySelector('.mx-pop-in');
       const draw = () => {
         box.innerHTML = `<h3>Kodex</h3>
-          <div class="cx-tabs">${[['run', 'Ablauf'], ['stats', 'Werte'], ['perks', 'Kniffe']].map(([k, n]) => `<button class="mx-f ${k === tab ? 'on' : ''}" data-t="${k}">${n}</button>`).join('')}</div>
+          <div class="cx-tabs">${[['run', 'Ablauf'], ['stats', 'Werte'], ['perks', 'Kniffe'], ['foes', 'Gegner']].map(([k, n]) => `<button class="mx-f ${k === tab ? 'on' : ''}" data-t="${k}">${n}</button>`).join('')}</div>
           <div class="cx-page">${pages[tab]()}</div>
           <div class="mx-row"><button class="mx-btn gold" data-a="x">Schließen</button></div>`;
         box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });

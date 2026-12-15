@@ -42,6 +42,16 @@
     }
     return c;
   }
+  /* Runen der Gegner-Eigenschaften als fertige Bilder (Kreis in Eigenschaftsfarbe, helles Zeichen) */
+  const runeCache = {};
+  function rune(id) {
+    if (!runeCache[id]) {
+      const A = AG.AFFIX[id], svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21.5" fill="${A.color}" stroke="#1a1020" stroke-width="4"/>`
+        + `<circle cx="24" cy="24" r="18" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/><g transform="translate(11.5 11.5) scale(1.04)"><path d="${A.d}" fill="#fff" stroke="rgba(26,16,32,.55)" stroke-width="1"/></g></svg>`;
+      runeCache[id] = img('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+    }
+    return runeCache[id];
+  }
   const FALLBACK = { run: 'idle', skill: 'attack', hit: 'idle', ko: 'hit', attack: 'idle' };
   /* Helden ohne eigene Bilder leihen sich vorerst die eines anderen (wird eingefärbt) */
   const sk = kind => AG.SPRITES.units[kind] ? kind : (AG.HEROES[kind] && AG.HEROES[kind].ph) || kind;
@@ -114,6 +124,8 @@
       const boss = this.foes.find(f => f.boss);
       this.q('boss').hidden = !boss;
       if (boss) { this.q('bossname').textContent = boss.leader ? fight.name : AG.ENEMIES[boss.kind].name; this.bossU = boss; } else this.bossU = null;
+      const ba = this.q('bossaff'); ba.innerHTML = boss && boss.aff ? boss.aff.map(a => AG.affixIcon(a)).join('') : '';
+      ba.onclick = () => boss && this.foeInfo(boss);
     },
 
     restoreFight() {
@@ -143,7 +155,7 @@
           <div class="bx-title">
             <small data-b="region"></small><b data-b="name"></b>
             <div class="bx-hearts" data-b="dots"></div>
-            <div class="bt-boss" data-b="boss" hidden><span data-b="bossname"></span><div class="bt-bossbar"><i data-b="bosshp"></i><em data-b="bosssh"></em></div></div>
+            <div class="bt-boss" data-b="boss" hidden><span data-b="bossname"></span><div class="bt-bossbar"><i data-b="bosshp"></i><em data-b="bosssh"></em></div><div class="bt-baff" data-b="bossaff"></div></div>
           </div>
           <div class="bx-coins">${AG.icon('i-star')}<b data-b="coins"></b></div>
         </div>
@@ -263,7 +275,21 @@
     },
 
     /* Ein Gegner: el = 1 Champion (Elite), el = 2 Anführer (Boss eines Gebiets ohne eigenen Boss) */
-    foeUnit(fight, [k, r, c, el]) {
+    foeUnit(fight, [k, r, c, el, aff]) {
+      const u = this._foeUnit(fight, k, r, c, el);
+      if (aff && aff.length) {
+        u.aff = aff.slice();
+        // Ausgleich: Eigenschaften sollen Umdenken verlangen, nicht bloß mehr Härte – pro Eigenschaft etwas weniger Leben und Angriff
+        const k = Math.pow(0.92, aff.length); u.maxHp *= k; u.hp = u.maxHp; u.atk *= k;
+        // Rufer: die Schergen sind die schwächsten Bewohner des Gebiets
+        if (aff.includes('rufer')) {
+          const ck = fight.call || k, cs = AG.Sim.foeStats(ck, fight.scale || 1), mul = fight.mul || 1;
+          cs.hp *= mul; cs.atk *= mul; u.call = { kind: ck, stats: cs };
+        }
+      }
+      return u;
+    },
+    _foeUnit(fight, k, r, c, el) {
       const st = AG.Sim.foeStats(k, fight.scale || 1), mul = fight.mul || 1, size = AG.COMBAT[k].size || 1;
       st.hp *= mul; st.atk *= mul;
       if (!el) return AG.Sim.makeUnit({ kind: k, side: 'foe', r, c, stats: st });
@@ -403,7 +429,12 @@
         const hit = this.heroes.slice().reverse().find(h => {
           const b = h._box; return b && p.x >= b.x0 && p.x <= b.x1 && p.y >= b.y0 && p.y <= b.y1;
         });
-        if (!hit) return;
+        if (!hit) {
+          // Gegner antippen: Karte mit Werten und Eigenschaften
+          const f = this.foes.slice().reverse().find(h => { const b = h._box; return h.alive && b && p.x >= b.x0 && p.x <= b.x1 && p.y >= b.y0 && p.y <= b.y1; });
+          if (f) this.foeTap = { u: f, x: p.x, y: p.y };
+          return;
+        }
         cv.setPointerCapture(e.pointerId);
         this.drag = { u: hit, x: p.x, y: p.y, dx: hit._foot.x - p.x, dy: hit._foot.y - p.y, moved: false, sx: p.x, sy: p.y };
         const a = this.armyOf(hit);
@@ -422,6 +453,8 @@
         this.drag.drop = this.drag.sell ? null : this.dropAt(p.x + this.drag.dx, p.y + this.drag.dy);
       });
       const end = e => {
+        const ft = this.foeTap; this.foeTap = null;
+        if (ft) { const p = pos(e); if (Math.hypot(p.x - ft.x, p.y - ft.y) < 10) this.foeInfo(ft.u); return; }
         const d = this.drag; this.drag = null;
         this.el.classList.remove('dragging'); this.q('sell').classList.remove('hot');
         if (!d) return;
@@ -505,6 +538,22 @@
       if (sb) sb.onclick = () => { sh.close(); this.sell(u); };
     },
 
+    /* Antippen eines Gegners: Werte und Eigenschaften */
+    foeInfo(u) {
+      const C = AG.COMBAT[u.kind], name = u.leader ? this.fight.name : AG.ENEMIES[u.kind].name;
+      const tag = u.boss ? (u.leader ? 'Anführer' : 'Boss') : u.elite ? 'Elite' : u.summoned ? 'Scherge' : 'Gegner';
+      const sh = AG.UI.sheet(`
+        <div class="fi">
+          <div class="fi-top"><span class="fi-pic${u.boss || u.elite ? ' el' : ''}"><img src="assets/units/${u.kind}_idle.webp" alt=""></span>
+            <span class="fi-tx"><small>${tag}</small><b>${name}</b></span></div>
+          <div class="hc-stats"><span><b>${Math.round(u.maxHp)}</b>Leben</span><span><b>${Math.round(u.atk)}</b>Angriff</span><span><b>${Math.round(u.def)}</b>Rüstung</span><span><b>${C.range > 1 ? C.range : 'Nah'}</b>Reichweite</span></div>
+          ${u.aff && u.aff.length ? `<div class="fi-aff">${u.aff.map(a => `<div class="fi-a">${AG.affixIcon(a)}<span><b style="color:${AG.AFFIX[a].color}">${AG.AFFIX[a].name}</b>${AG.AFFIX[a].text}<em>${AG.AFFIX[a].tip}</em></span></div>`).join('')}</div>`
+            : `<p class="fi-none">Keine besonderen Eigenschaften.</p>`}
+        </div>
+        <div class="hc-btns"><button class="btn primary" data-a="ok">Schließen</button></div>`, { center: true, cls: 'narrow' });
+      sh.el.querySelector('[data-a=ok]').onclick = sh.close;
+    },
+
     /* ---------- Ablauf ---------- */
     update(dt) {
       dt *= this.phase === 'fight' ? this.speed : 1;
@@ -545,7 +594,8 @@
         if (e.src && e.src.boss) this.shake = Math.max(this.shake, 3);
       } else if (e.t === 'heal') this.addNum(e.u, e.v, 'heal', false);
       else if (e.t === 'shake') this.shake = Math.max(this.shake, Math.min(4, e.v * 0.6));
-      else if (e.t === 'shout') this.shouts.push({ u: e.u, text: e.text, t: 0 });
+      else if (e.t === 'shout') this.shouts.push({ u: e.u, text: e.text, t: 0, col: e.col });
+      else if (e.t === 'spawn') { this.foes.push(e.u); preload([e.u.kind]); }
       else if (e.t === 'ko') this.fx.push({ name: 'impact', r: e.u.py, c: e.u.px, h: 0.1, s: 0.8, dur: 0.4, t: 0 });
     },
 
@@ -887,16 +937,19 @@
         const ti = tint(P.im, AG.HEROES[u.kind].color);
         if (ti) { c.globalAlpha = alpha * 0.5; c.drawImage(ti, -ax, -ay, w, h); c.globalAlpha = alpha; }
       }
+      // Frost: verlangsamte Einheiten schimmern eisblau
+      if (u.alive && this.sim && u.slowT > this.sim.time) {
+        const fr = tint(P.im, '#7fd4ff');
+        if (fr) { c.globalAlpha = alpha * 0.45; c.drawImage(fr, -ax, -ay, w, h); c.globalAlpha = alpha; }
+      }
       if (u.flash > 0) {
         const wh = white(P.im);
         if (wh) { c.globalAlpha = alpha * (u.flash / 0.16) * 0.4; c.drawImage(wh, -ax, -ay, w, h); }
       }
       c.restore();
       // Treffbox für Ziehen
-      if (u.side === 'hero') {
-        u._box = { x0: x - w * 0.4, x1: x + w * 0.4, y0: y - h, y1: y + it.tw * 0.2 };
-        u._foot = { x: it.x, y: it.y };
-      }
+      u._box = { x0: x - w * 0.4, x1: x + w * 0.4, y0: y - h, y1: y + it.tw * 0.2 };
+      u._foot = { x: it.x, y: it.y };
       it.top = y - H * (P.pose === 'ko' ? 0.55 : 0.98);
       // Sterne (durch Verschmelzen) an den Füßen
       if (u.side === 'hero' && u.stars > 1 && u.alive) {
@@ -942,6 +995,8 @@
         c.fillStyle = full ? '#d2f4ff' : '#6ab8ff'; c.fillRect(x, y + h + 1, w * clamp(u.mana / u.maxMana, 0, 1), 3);
       }
       if (u.elite) { const sk = img('assets/ui/ic_elite.webp'); if (sk.complete) c.drawImage(sk, x - 21, y - 8, 22, 22); }
+      // Eigenschaften: Runen rechts neben dem Balken
+      if (u.aff) u.aff.forEach((a, i) => { const ri = rune(a); if (ri.complete) c.drawImage(ri, x + w + 1 + i * 19, y - 7, 20, 20); });
       c.restore();
     },
 
@@ -1028,7 +1083,7 @@
         c.globalAlpha = pr < 0.1 ? pr / 0.1 : pr > 0.7 ? 1 - (pr - 0.7) / 0.3 : 1;
         c.font = 'italic 700 12px Cinzel, serif';
         c.lineWidth = 3; c.strokeStyle = 'rgba(16,10,20,.9)';
-        c.fillStyle = u.side === 'hero' ? '#ffe2a0' : '#ffb39a';
+        c.fillStyle = s.col || (u.side === 'hero' ? '#ffe2a0' : '#ffb39a');
         c.strokeText(s.text, p.x, y); c.fillText(s.text, p.x, y);
       }
       c.restore();

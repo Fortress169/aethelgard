@@ -91,22 +91,24 @@ AG.Screens.map = {
 
   /* Gegner der Stufe: beim Boss zuerst der Boss, bei der harten Stelle der Wächter */
   foes(st) {
-    const pool = AG.Expedition.pool(st.region.id), list = [...pool.foes];
+    const pool = AG.Expedition.pool(st.region.id), fa = AG.Expedition.finalAffix(st.n);
+    let list = [...pool.foes];
     if (st.kind === 'boss' && pool.boss) list.unshift(pool.boss);
     if (st.kind === 'guard') list.sort((a, b) => AG.COMBAT[b].hp - AG.COMBAT[a].hp);
+    if (fa.champ) list = [fa.champ, ...list.filter(k => k !== fa.champ)];   // der Champion des Schlusskampfs vorn
     return list.slice(0, 3);
   },
 
   panel() {
     const S = AG.Save.state, P = S.path, E = AG.Expedition, run = E.run(), n = this.sel, st = AG.stage(n);
     const box = this.root.querySelector('.pm-panel'), trupp = E.trupp(), stars = P.stars[n] || 0;
-    const kind = st.kind === 'boss' ? ' · Boss' : st.kind === 'guard' ? ' · Harte Stelle' : '';
+    const kind = st.kind === 'boss' ? ' · Boss' : st.kind === 'guard' ? ' · Harte Stelle' : '', aff = E.finalAffix(n).aff;
     box.innerHTML = `
       <div class="pp-top">
         <span class="pp-md ${st.kind}">${n}</span>
         <span class="pp-tx"><b>${st.name}</b><small>${st.region.name}${kind}</small>
           <small class="pp-rec"><span class="pp-stars">${[0, 1, 2].map(k => `<i class="${k < stars ? 'on' : ''}">★</i>`).join('')}</span><em data-v="rec">…</em></small></span>
-        <span class="pp-foes">${this.foes(st).map(e => `<span class="${AG.COMBAT[e].boss ? 'boss' : ''}"><img src="assets/units/${e}_idle.webp" alt=""></span>`).join('')}</span>
+        <span class="pp-foes">${this.foes(st).map(e => `<span class="${AG.COMBAT[e].boss ? 'boss' : ''}"><img src="assets/units/${e}_idle.webp" alt=""></span>`).join('')}${aff.length ? `<i class="pp-aff">${aff.map(a => AG.affixIcon(a)).join('')}</i>` : ''}</span>
       </div>
       <div class="pp-row">${run
         ? `<button class="mx-btn gold pp-wide" data-a="cont">${AG.icon('i-map')} Expedition fortsetzen</button>`
@@ -116,6 +118,8 @@ AG.Screens.map = {
     if (go) go.onclick = () => E.start(n);
     if (cont) cont.onclick = () => AG.UI.view('expedition');
     if (tb) tb.onclick = () => this.truppPop();
+    const pf = box.querySelector('.pp-foes');
+    if (aff.length) pf.onclick = () => AG.UI.toast(`Schlusskampf: ${aff.map(a => `${AG.AFFIX[a].name} – ${AG.AFFIX[a].text}`).join(' ')}`);
     this.rec();
   },
 

@@ -114,7 +114,16 @@ window.AG = window.AG || {};
       if (K.fullMana && h.maxMana) h.mana = h.maxMana;
       if (K.startShield) h.shield += h.maxHp * K.startShield;
     });
+    // Gegner-Eigenschaften, die von Anfang an wirken
+    units.forEach(u => {
+      if (!u.aff || u.affOn) return;
+      u.affOn = 1;
+      if (u.aff.includes('eisenhaut')) u.shield += u.maxHp * 0.3;
+      if (u.aff.includes('flink')) { u.spd *= 1.3; u.fast = 1.3; }
+      if (u.aff.includes('lebensraub')) u.ls = (u.ls || 0) + 0.25;
+    });
   }
+  const has = (u, a) => !!(u.aff && u.aff.includes(a));
 
   const P = Sim.prototype;
   P.emit = function (e) { this.events.push(e); };
@@ -174,6 +183,8 @@ window.AG = window.AG || {};
     if (!tgt.alive) return 0;
     const SP = src.perks || NOP, TP = tgt.perks || NOP;
     const crit = !o.noCrit && Math.random() < src.crit;
+    // Anführer: Gegner direkt neben ihm schlagen härter zu
+    if (!o.raw && src.side === 'foe' && this.units.some(x => x.alive && x !== src && x.side === src.side && has(x, 'anfuehrer') && cheb(x, src) === 1)) base *= 1.2;
     let d = o.raw ? base : base * 100 / (100 + tgt.def * 3 * (o.magic ? 0.5 : 1)) * rnd(0.92, 1.08) * (crit ? 1.6 + (SP.critDmg || 0) : 1);
     d = Math.max(1, Math.round(d));
     // Beschützer daneben fängt einen Teil ab (nach seiner eigenen Rüstung)
@@ -210,6 +221,10 @@ window.AG = window.AG || {};
       } else this.kill(tgt);
     }
     if (o.raw) return d;
+    // Frost: das Ziel wird kurz langsamer
+    if (has(src, 'frost') && tgt.alive) tgt.slowT = this.time + 2.5;
+    // Rufer: bei halbem Leben kommen zwei Schergen
+    if (has(tgt, 'rufer') && !tgt.called && tgt.alive && tgt.hp < tgt.maxHp * 0.5) { tgt.called = 1; this.summon(tgt); }
     // Lebensraub und Krit-Heilung sammeln sich, damit nicht jede Kleinigkeit eine Zahl zeigt
     const steal = eff * ((src.ls || 0) + (crit ? SP.critHeal || 0 : 0));
     if (steal > 0 && src.alive) {
@@ -218,7 +233,26 @@ window.AG = window.AG || {};
     }
     // Dornen: ein Teil kommt ungebremst zurück
     if (TP.thorns && src.alive && src !== tgt && eff > 0) this.damage(tgt, src, Math.max(1, Math.round(eff * TP.thorns)), { raw: true, noCrit: true });
+    if (has(tgt, 'dornen') && src.alive && src !== tgt && eff > 0 && cheb(src, tgt) <= 1) this.damage(tgt, src, Math.max(1, Math.round(eff * 0.2)), { raw: true, noCrit: true });
     return d;
+  };
+
+  /* Rufer: zwei Schergen auf freie Felder nahe dem Rufer */
+  P.summon = function (u) {
+    const c0 = u.call; if (!c0) return;
+    const occ = new Set(this.units.filter(x => x.alive).map(x => x.r * COLS + x.c)), spots = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const d = Math.max(Math.abs(r - u.r), Math.abs(c - u.c));
+      if (!occ.has(r * COLS + c) && d >= 1 && d <= 2) spots.push({ r, c, d: d + (r > u.r ? 0.5 : 0) + Math.random() * 0.3 });
+    }
+    spots.sort((a, b) => a.d - b.d).slice(0, 2).forEach(p => {
+      const m = makeUnit({ kind: c0.kind, side: 'foe', r: p.r, c: p.c, stats: Object.assign({}, c0.stats) });
+      m.summoned = true; m.cd = 0.6;
+      this.units.push(m);
+      this.fx('levelup', m, { s: 1.1, dur: 0.6 });
+      this.emit({ t: 'spawn', u: m });
+    });
+    this.emit({ t: 'shout', u, text: 'Rufer!', col: AG.AFFIX.rufer.color });
   };
 
   P.heal = function (src, tgt, amt, plain) {
@@ -243,10 +277,13 @@ window.AG = window.AG || {};
   };
 
   P.attack = function (u) {
-    const t = u.target, rate = Math.min(1.7, Math.max(0.8, u.spd));
+    const t = u.target;
+    // Raserei ab halbem Leben, Frost bremst
+    if (has(u, 'raserei') && !u.raged && u.hp < u.maxHp * 0.5) { u.raged = 1; this.emit({ t: 'shout', u, text: 'Raserei!', col: AG.AFFIX.raserei.color }); }
+    const spd = u.spd * (u.raged ? 1.5 : 1) / (u.slowT > this.time ? 1.35 : 1), rate = Math.min(1.7, Math.max(0.8, spd));
     this.anim(u, 'attack', 0.42 / rate);
     u.wind = { t: 0.17 / rate, act: 'attack', tgt: t };
-    u.cd = 1 / u.spd;
+    u.cd = 1 / spd;
   };
 
   P.resolve = function (u, w) {
@@ -460,7 +497,7 @@ window.AG = window.AG || {};
       const dx = u.c - u.px, dy = u.r - u.py, dist = Math.hypot(dx, dy);
       u.moving = dist > 0.001;
       if (u.moving) {
-        const s = Math.min(dist, 2.6 * dt);
+        const s = Math.min(dist, 2.6 * (u.fast || 1) / (u.slowT > this.time ? 1.3 : 1) * dt);
         u.px += dx / dist * s; u.py += dy / dist * s;
         u.movedAt = this.time;
         if (Math.abs(dx) > 0.05) u.face = Math.sign(dx);

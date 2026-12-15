@@ -77,6 +77,17 @@
     }
     // Elite: ein bzw. zwei Champions – größer, stärker, mit Aura
     if (kind === 'elite') shuffle(foes.map((f, i) => i)).slice(0, sec === 0 ? 1 : 2).forEach(i => { foes[i][3] = 1; });
+    // Eigenschaften: fest je Stufe und Station, damit man sich beim Neuversuch darauf einstellen kann
+    const aff = affixesFor(st, sec, step, kind);
+    if (aff.length) {
+      const fin = sec === SECTIONS - 1 && step === PER - 1;
+      if (kind === 'elite' && fin) {
+        // Schlusskampf einer Stufe: der erste Champion ist immer dieselbe Art (so zeigt ihn die Karte)
+        const ck = champOf(st), ci = foes.findIndex(f => f[3]);
+        if (ci >= 0 && foes[ci][0] !== ck) foes[ci][0] = ck;
+      }
+      foes.forEach(f => { if (f[3] || (kind === 'boss' && f === foes[0])) { f[3] = f[3] || 0; f[4] = aff; } });
+    }
     const NAMES = {
       fight: ['Kobold-Späher', 'Das Glutnest', 'Funkenflug', 'Hinterhalt im Farn', 'Aschewolke', 'Unruhige Lichtung', 'Pilzkreis'],
       elite: ['Die Glutwache', 'Der Ascheschwarm', 'Funkenrudel']
@@ -87,7 +98,26 @@
       item: kind === 'elite' || kind === 'boss', chance: kind === 'fight' };
     // Gegner wachsen mit: später hat man meist schon verschmolzene ★★-Helden
     const mul = 1 + sec * 0.1;
-    return { name, boss: kind === 'boss', guard, elite: kind === 'elite', scale, mul, foes, reward };
+    return { name, boss: kind === 'boss', guard, elite: kind === 'elite', scale, mul, foes, reward, aff, call: [...P0.foes].sort((a, b) => AG.COMBAT[a].hp - AG.COMBAT[b].hp)[0] };
+  }
+
+  /* fester Zufall aus einer Zahl */
+  const srng = seed => { let x = (seed * 2654435761) >>> 0 || 1; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; };
+  const AFX = ['dornen', 'eisenhaut', 'raserei', 'lebensraub', 'flink', 'rufer', 'frost', 'anfuehrer'];
+  /* Eigenschaften eines Kampfes: im Flüsterwald keine, danach Elite 1, harte Stelle und Boss 1 (ab dem 3. Gebiet 2) */
+  function affixesFor(st, sec, step, kind) {
+    const n = st.idx < 1 ? 0 : kind === 'elite' ? 1 : kind === 'boss' ? (st.idx >= 2 ? 2 : 1) : 0;
+    if (!n) return [];
+    const fin = sec === SECTIONS - 1 && step === PER - 1, R = srng(st.n * 97 + (fin ? 0 : 1 + sec * 7 + step)), pool = AFX.slice(), out = [];
+    while (out.length < n) out.push(pool.splice(Math.floor(R() * pool.length), 1)[0]);
+    return out;
+  }
+  /* Champion im Schlusskampf einer normalen Stufe */
+  function champOf(st) { const f = poolFor(st.region.id).foes, R = srng(st.n * 131 + 5); return f[Math.floor(R() * f.length)]; }
+  /* Für die Karte: wer führt den Schlusskampf an und welche Eigenschaften hat er */
+  function finalAffix(n) {
+    const st = AG.stage(n), kind = st.kind === 'normal' ? 'elite' : 'boss';
+    return { aff: affixesFor(st, SECTIONS - 1, PER - 1, kind), champ: st.kind === 'normal' ? champOf(st) : null };
   }
 
   function generate(regionId, stage) {
@@ -122,7 +152,7 @@
   }
 
   AG.Expedition = {
-    KINDS, BLESSINGS, SECTIONS, PER, FLOORS, HEARTS, _fight: fightFor, pool: poolFor,
+    KINDS, BLESSINGS, SECTIONS, PER, FLOORS, HEARTS, _fight: fightFor, pool: poolFor, finalAffix,
 
     /* Trupp = die Helden aus der Sammlung, die auf diese Expedition mitkommen */
     collection() { const S = AG.Save.state; return Object.keys(AG.HEROES).filter(k => S.heroes[k] && S.heroes[k].unlocked); },

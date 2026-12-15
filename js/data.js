@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.43';
+AG.VERSION = '0.9.44';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -134,6 +134,27 @@ AG.stage = n => {
   const name = kind === 'boss' ? (boss ? AG.ENEMIES[boss].name : 'Der Anführer') : AG.STAGE_NAMES[region.id][k - 1];
   return { n, k, idx: i, region, kind, tier, name };
 };
+
+/* Gegner-Eigenschaften: Elite-Gegner, harte Stellen und Bosse ab dem 2. Gebiet. Jede hat Farbe und Zeichen (24er-Raster) */
+AG.AFFIX = {
+  dornen:     { name: 'Dornen',     color: '#4fae3a', text: 'Wer ihn im Nahkampf trifft, bekommt 20 % des Schadens zurück.', tip: 'Fernkämpfer meiden die Dornen.',
+    d: 'M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z' },
+  eisenhaut:  { name: 'Eisenhaut',  color: '#8d9bb0', text: 'Startet mit einem Schild von 30 % seines Lebens.', tip: 'Viel Schaden bricht den Schild schnell.',
+    d: 'M12 2l8.5 3.2v6.3c0 5.2-3.6 9.2-8.5 10.9-4.9-1.7-8.5-5.7-8.5-10.9V5.2z' },
+  raserei:    { name: 'Raserei',    color: '#f07a1a', text: 'Unter halbem Leben greift er 50 % schneller an.', tip: 'Schnell zu Ende bringen.',
+    d: 'M12.5 1.5c.8 4.4 6.5 6.6 6.5 13a7 7 0 0 1-14 0c0-3.4 2-5.6 3.3-6.8.1 2.3 1 3.6 2.3 3.8-.4-3.6-.4-6.9 1.9-10z' },
+  lebensraub: { name: 'Lebensraub', color: '#c4213f', text: 'Heilt sich um 25 % des Schadens, den er austeilt.', tip: 'Gut schützen, damit er wenig trifft.',
+    d: 'M12 1.8c4.4 6.3 7.4 9.8 7.4 13.6a7.4 7.4 0 0 1-14.8 0c0-3.8 3-7.3 7.4-13.6z' },
+  flink:      { name: 'Flink',      color: '#d9489f', text: 'Läuft und greift 30 % schneller an.', tip: 'Er erreicht die hintere Reihe schnell.',
+    d: 'M14 1.5L4 13.6h6.6L9 22.5l11-13h-6.8z' },
+  rufer:      { name: 'Rufer',      color: '#8a52d6', text: 'Ruft bei halbem Leben zwei Schergen herbei.', tip: 'Flächenschaden hilft gegen die Schergen.',
+    d: 'M2.5 9.2h3.6L18.5 3v18L6.1 14.8H2.5zM7 15.5h3.2l1.4 5.5H8.4z' },
+  frost:      { name: 'Frost',      color: '#3fa9ec', text: 'Seine Treffer verlangsamen das Ziel kurz.', tip: 'Ein Beschützer vorne fängt das ab.',
+    d: 'M10.6 1.5h2.8v6.1l4.4-3.4 1.7 2.2-5 3.9 6.2.9-.4 2.8-6.3-.9 3.8 5-2.2 1.7-3.6-4.7-3.6 4.7-2.2-1.7 3.8-5-6.3.9-.4-2.8 6.2-.9-5-3.9 1.7-2.2 4.4 3.4z' },
+  anfuehrer:  { name: 'Anführer',   color: '#e9b320', text: 'Gegner direkt neben ihm machen 20 % mehr Schaden.', tip: 'Ihn zuerst ausschalten.',
+    d: 'M2.5 18.5L1.5 6.5l6 4.8L12 3l4.5 8.3 6-4.8-1 12zM3 20h18v2.2H3z' }
+};
+AG.affixIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.AFFIX[id].color}" title="${AG.AFFIX[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.AFFIX[id].d}"/></svg></span>`;
 
 AG.RARITY = {
   common:    { name: 'Gewöhnlich', color: '#b9b2a4' },
