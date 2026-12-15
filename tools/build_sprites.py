@@ -44,13 +44,15 @@ UNITS = {
                                 ('bernsteinwaechter_b', ['skill', 'hit', 'ko'])]),
 }
 # Figuren, bei denen eingeschlossener Hintergrund (Bogen/Sehne, Laternen) entfernt wird
-ISLANDS = {'elowen', 'lyra', 'funkenkobold', 'lumi', 'tilda', 'selene', 'rhen'}
+ISLANDS = {'elowen', 'lyra', 'funkenkobold', 'lumi', 'tilda', 'selene', 'rhen', 'kael', 'bram'}
 # Figuren, bei denen kleine abgelöste Teile außerhalb des Körpers (z. B. Bolzen der Nachbarpose) entfernt werden
 TIDY = {'tilda'}
 # lockerere Erkennung eingeschlossener Hintergrundreste (Toleranz, Mindestgröße)
-ISLAND_TOL = {'tilda': (13.0, 150)}
+ISLAND_TOL = {'tilda': (13.0, 150), 'kael': (6.5, 150), 'bram': (13.0, 150)}
+# Magenta-Bögen mit kräftigem farbigem Leuchten (z. B. goldene Laterne)
+STRONG_KEY = {'lumi'}
 # Posen, die über ihre Spalte hinausragen: Teile werden nach Zusammenhang statt nach Spalte zugeordnet
-OVERLAP = {'lumi'}
+OVERLAP = set()
 # Alter Monsterbogen: eine Figur pro Zeile, 4 Posen
 SHEET_ROWS = ('monsterbogen_1', 92,
               ['eiskobold', 'frostwolf', 'yeti', 'frostgeist', 'feuerkobold',
@@ -63,9 +65,10 @@ def load(name):
     return np.asarray(Image.open(os.path.join(RAW, name + '.webp')).convert('RGB')).astype(np.float32)
 
 
-def cut_background(px, lo=16.0, hi=48.0, islands=False, itol=6.5, isize=600):
+def cut_background(px, lo=16.0, hi=48.0, islands=False, itol=6.5, isize=600, strong=False):
     """Weiche Freistellung: Hintergrund, der mit dem Bildrand verbunden ist, wird transparent.
     Halbtransparente Kanten (Glühen) werden farblich vom Hintergrund 'entmischt'."""
+    glow = None
     h, w, _ = px.shape
     border = np.concatenate([px[0], px[-1], px[:, 0], px[:, -1]])
     bg = np.median(border, axis=0)
@@ -87,14 +90,26 @@ def cut_background(px, lo=16.0, hi=48.0, islands=False, itol=6.5, isize=600):
     alpha[region] = np.clip((dist[region] - lo) / (hi - lo), 0, 1)
     if bg[1] < 80 and bg[0] > 180 and bg[2] > 180:
         # Magenta-Hintergrund: Glühen/Schimmer, das mit dem Hintergrund verbunden ist, nach Farbabstand freistellen
+        # Leuchten ist hell: sein Grünanteil stammt nur aus dem Leuchten, daraus folgt die Deckkraft.
+        # Betroffen sind alle Magenta-Flächen, die echten Hintergrund enthalten (auch eingeschlossene Löcher).
         ex = np.minimum(px[..., 0], px[..., 2]) - px[..., 1]
-        spill, _ = ndimage.label(ex > 18)
-        edge2 = np.unique(np.concatenate([spill[0], spill[-1], spill[:, 0], spill[:, -1]]))
-        glow = np.isin(spill, edge2[edge2 > 0])
-        ka = np.clip(1 - (ex - 18) / (bg[0] - bg[1] - 18), 0, 1)
+        if strong:
+            spill, ns = ndimage.label(ex > 18)
+            pure = np.unique(spill[ex > 200])
+            glow = np.isin(spill, pure[pure > 0]) | (ex > 90)   # auch eingeschlossene, stark magentafarbene Flächen
+            ka = np.clip(px[..., 1] / 250.0, 0, 1)
+        else:
+            spill, _ = ndimage.label(ex > 18)
+            edge2 = np.unique(np.concatenate([spill[0], spill[-1], spill[:, 0], spill[:, -1]]))
+            glow = np.isin(spill, edge2[edge2 > 0])
+            ka = np.clip(1 - (ex - 18) / (bg[0] - bg[1] - 18), 0, 1)
         alpha[glow] = np.minimum(alpha[glow], ka[glow])
     a = np.maximum(alpha, 1e-3)[..., None]
     rgb = np.clip((px - (1 - a) * bg) / a, 0, 255)
+    if strong and glow is not None:
+        # dunkle Magenta-Schatten würden beim Entmischen grün: Grün nicht über Rot/Blau steigen lassen
+        g = np.minimum(rgb[..., 1], (rgb[..., 0] + rgb[..., 2]) / 2 + 20)
+        rgb[..., 1] = np.where(glow, g, rgb[..., 1])
     return rgb, alpha
 
 
@@ -217,7 +232,7 @@ def main():
         by = {}
         for sheet, pose_names in sheets:
             tol, size = ISLAND_TOL.get(name, (6.5, 600))
-            rgb, alpha = cut_background(load(sheet), islands=name in ISLANDS, itol=tol, isize=size)
+            rgb, alpha = cut_background(load(sheet), islands=name in ISLANDS, itol=tol, isize=size, strong=name in STRONG_KEY)
             cuts = column_splits(alpha, len(pose_names))
             ex = extract_by_parts if name in OVERLAP else extract_poses
             if name in TIDY:
