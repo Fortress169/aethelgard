@@ -20,7 +20,7 @@
       buildings: { gildenhalle: 1, schmiede: 1, alchemie: 1 },
       bag: [
         { uid: 1, id: 'eichenklinge' }, { uid: 2, id: 'rindenschild' }, { uid: 3, id: 'sternenstab' },
-        { uid: 4, id: 'runenring' }, { uid: 5, id: 'bernsteinamulett' },
+        { uid: 4, id: 'runenring' },
         { uid: 6, id: 'sporentrank', qty: 3 }, { uid: 7, id: 'mondkraut', qty: 5 }
       ],
       nextUid: 8,

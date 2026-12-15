@@ -75,7 +75,7 @@ AG.Screens.hero = {
               ${Object.keys(s0.perks).length ? `<button class="mx-x perk" data-a="perks">✦ ${Object.keys(s0.perks).length} ${Object.keys(s0.perks).length === 1 ? 'Kniff' : 'Kniffe'}</button>` : ''}</div>
             <div class="mx-col l">${slot('weapon')}${slot('armor')}</div>
             <div class="mx-col r">${slot('trinket')}
-              <div class="mx-seals">${h.traits.map(t => `<button class="mx-seal" data-t="${t}" style="--t:${AG.TRAITS[t].color}"><i></i>${AG.TRAITS[t].name}</button>`).join('')}</div>
+              <div class="mx-seals">${h.traits.map(t => `<button class="mx-seal" data-t="${t}" style="--t:${AG.TRAITS[t].color}">${AG.TRAITS[t].name}</button>`).join('')}</div>
             </div>
           </div>
           <div class="mx-stats">${stat('hp', 'Leben')}${stat('atk', 'Angriff')}${stat('def', 'Rüstung')}${stat('spd', 'Tempo')}</div>
@@ -91,8 +91,7 @@ AG.Screens.hero = {
     // Werte antippen → kurze Erklärung mit den echten Zahlen
     root.querySelectorAll('[data-st]').forEach(el => el.onclick = () => AG.UI.tip(el, AG.statTip(el.dataset.st, s0, id)));
     root.querySelectorAll('[data-t]').forEach(el => el.onclick = () => {
-      const T = AG.TRAITS[el.dataset.t];
-      AG.UI.toast(AG.Sim.traitInfo(el.dataset.t, +el.dataset.n || 0));
+      AG.UI.tip(el, AG.Sim.traitInfo(el.dataset.t, +el.dataset.n || 0));
     });
     const un = root.querySelector('[data-a=unlock]');
     if (un) un.onclick = () => {

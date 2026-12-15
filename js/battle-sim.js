@@ -28,7 +28,7 @@ window.AG = window.AG || {};
   /* Text für Tipps: alle Stufen, die erreichte hervorgehoben */
   function traitInfo(t, n = 0) {
     const T = AG.TRAITS[t];
-    return `<b>${T.name}</b><br>` + TRAIT_TIERS[t].map((need, i) => `<span class="${n >= need ? 'tt-on' : 'tt-off'}">(${need}) ${TRAIT_TEXT[t](TRAIT_VAL[t][i])}</span>`).join(' · ');
+    return `<b>${T.name}</b><br>` + TRAIT_TIERS[t].map((need, i) => `<span class="${n >= need ? 'tt-on' : 'tt-off'}">Ab ${need} im Team: ${TRAIT_TEXT[t](TRAIT_VAL[t][i])}</span>`).join('<br>');
   }
 
   function traitCounts(heroIds) {
