@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.38';
+AG.VERSION = '0.9.39';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -91,22 +91,22 @@ AG.BUILDINGS = {
 AG.REGIONS = [
   { id: 'mooswinkel', name: 'Mooswinkel', kind: 'home', x: 45, y: 89,
     desc: 'Dein Dorf am Bach. Hier kehren alle Wege heim.' },
-  { id: 'fluesterwald', name: 'Flüsterwald', act: 1, x: 75, y: 62, danger: 1,
+  { id: 'fluesterwald', name: 'Flüsterwald', act: 1, x: 75, y: 62, danger: 1, tier: 1,
     desc: 'Leuchtpilze säumen die Pfade. Wer genau hinhört, hört die Bäume tuscheln.',
     enemies: ['feuerkobold', 'aschegeist', 'frostgeist'] },
-  { id: 'kristallgrotte', name: 'Kristallgrotte', act: 2, x: 80, y: 44, danger: 2,
+  { id: 'kristallgrotte', name: 'Kristallgrotte', act: 2, x: 80, y: 44, danger: 2, tier: 2,
     desc: 'Edelsteine glimmen in den Wänden. Die Kobolde hier teilen nicht gern.',
     enemies: ['eiskobold', 'feuerkobold', 'lavagolem'], boss: 'kristallkoloss' },
-  { id: 'aschewacht', name: 'Aschewacht', act: 3, x: 20, y: 36, danger: 3,
+  { id: 'aschewacht', name: 'Aschewacht', act: 3, x: 20, y: 36, danger: 3, tier: 4.4,
     desc: 'Ein verlassener Wachturm. Nachts flackert oben noch immer ein Licht.',
     enemies: ['aschegeist', 'lavagolem', 'feuerkobold'], boss: 'turmwaechter' },
-  { id: 'mondruinen', name: 'Mondruinen', act: 4, x: 80, y: 24, danger: 3,
+  { id: 'mondruinen', name: 'Mondruinen', act: 4, x: 80, y: 24, danger: 4, tier: 5.8,
     desc: 'Die Bögen werfen bei Vollmond Schatten, die nicht zu ihnen passen.',
     enemies: ['frostgeist', 'aschegeist', 'eiskobold', 'frostwolf'], boss: 'mondheuler' },
-  { id: 'frostpass', name: 'Frostpass', act: 5, x: 20, y: 15, danger: 4,
+  { id: 'frostpass', name: 'Frostpass', act: 5, x: 20, y: 15, danger: 4, tier: 5.5,
     desc: 'Hinter dem Runentor beginnt der ewige Winter.',
     enemies: ['eiskobold', 'frostwolf', 'yeti'], boss: 'glitzerkralle' },
-  { id: 'bernsteinfeste', name: 'Bernsteinfeste', act: 6, x: 74, y: 9, danger: 5,
+  { id: 'bernsteinfeste', name: 'Bernsteinfeste', act: 6, x: 74, y: 9, danger: 5, tier: 5.8,
     desc: 'Die alte Festung über den Wolken. Etwas Großes schläft auf ihrem Gold.',
     enemies: ['lavagolem', 'feuerkobold'], boss: 'hortdrache' }
 ];

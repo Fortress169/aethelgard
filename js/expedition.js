@@ -49,7 +49,8 @@
   function fightFor(regionId, sec, step, kind) {
     const P = poolFor(regionId), r = AG.REGIONS.find(x => x.id === regionId), danger = r.danger || 1;
     // Eigener Boss ist schon für sich stark (−0.2); ohne eigenen Boss führt ein Anführer die Gruppe an
-    const scale = danger + sec * 0.14 + step * 0.03 + (kind === 'elite' ? 0.2 : kind === 'boss' && P.boss ? -0.2 : 0);
+    // Stärke der Gegner: eigene Stufe je Gebiet (tier), unabhängig von den Totenköpfen der Anzeige
+    const scale = (r.tier || danger) + sec * 0.14 + step * 0.03 + (kind === 'elite' ? 0.2 : kind === 'boss' && P.boss ? -0.2 : 0);
     let n = Math.min(6, 3 + (sec >= 1 ? 1 : 0) + (step >= 2 ? 1 : 0) - (kind === 'elite' && sec >= 1 ? 1 : 0));
     const foes = [], used = new Set();
     const put = (k, rows) => {
