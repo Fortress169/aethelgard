@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.44';
+AG.VERSION = '0.9.45';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -75,10 +75,11 @@ AG.BUILDINGS = {
                  bonus: l => `Trupp ${4 + l} Helden · ${3 + Math.ceil(l / 2)} aufs Feld`,
                  cost: l => ({ gold: 120 * l * l, amber: l > 1 ? 2 * (l - 1) : 0 }),
                  spot: { x: 77, y: 41 }, area: [58, 28, 98, 53] },
-  schmiede:    { name: 'Schmiede', icon: 'b-forge', maxLevel: 5,
+  schmiede:    { name: 'Schmiede', icon: 'b-forge', maxLevel: 10,
                  desc: 'Der Amboss glüht die ganze Nacht. Bessere Klingen, festere Schilde.',
-                 bonus: l => `+${l * 6}% Angriff für alle Helden`,
-                 cost: l => ({ gold: 90 * l * l, amber: l > 1 ? l - 1 : 0 }),
+                 // Angriff wächst bis Stufe 5, danach bringt jede Stufe vor allem bessere Schmiedekunst
+                 bonus: l => `+${Math.min(5, l) * 6}% Angriff · Schmieden bis +${AG.SMITH.cap(l)}`,
+                 cost: l => ({ gold: 90 * l * l, amber: l > 5 ? 2 * (l - 1) : l > 1 ? l - 1 : 0 }),
                  spot: { x: 24, y: 45 }, area: [3, 36, 42, 59] },
   alchemie:    { name: 'Alchemiehütte', icon: 'b-alch', maxLevel: 5,
                  desc: 'Blubbernde Kessel, leuchtende Sporen, gelegentliche Explosionen.',
@@ -155,6 +156,20 @@ AG.AFFIX = {
     d: 'M2.5 18.5L1.5 6.5l6 4.8L12 3l4.5 8.3 6-4.8-1 12zM3 20h18v2.2H3z' }
 };
 AG.affixIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.AFFIX[id].color}" title="${AG.AFFIX[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.AFFIX[id].d}"/></svg></span>`;
+
+/* Schmieden: jedes Ausrüstungsteil bis +5, jede Stufe +12 % auf seine guten Werte (Nachteile bleiben, Kniffe auch) */
+AG.SMITH = {
+  K: 0.12, MAX: 5,
+  cap: l => Math.min(5, Math.ceil(l / 2)),                 // wie weit die Schmiede auf ihrer Stufe kommt
+  RK: { common: 1, rare: 1.6, epic: 2.6, legendary: 4 },
+  cost(b) { const r = this.RK[AG.ITEMS[b.id].rarity], n = (b.plus || 0) + 1;
+    return { gold: Math.round(30 * r * n * n / 5) * 5, amber: n >= 3 ? Math.ceil((n - 2) * r) : 0 }; }
+};
+AG.itemStats = b => { const I = AG.ITEMS[b.id], m = 1 + (b.plus || 0) * AG.SMITH.K, o = {};
+  for (const k in I.stats) o[k] = I.stats[k] > 0 ? I.stats[k] * m : I.stats[k];
+  return o; };
+AG.itemName = b => AG.ITEMS[b.id].name + (b.plus ? ` +${b.plus}` : '');
+AG.plusTag = b => b && b.plus ? `<span class="mx-plus">+${b.plus}</span>` : '';
 
 AG.RARITY = {
   common:    { name: 'Gewöhnlich', color: '#b9b2a4' },

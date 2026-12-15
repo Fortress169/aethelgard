@@ -5,7 +5,7 @@ AG.Screens.loot = {
   RK: { legendary: 0, epic: 1, rare: 2, common: 3 },
   TK: { weapon: 0, helm: 1, armor: 2, boots: 3, trinket: 4, material: 5 },
   PRICE: { common: 12, rare: 35, epic: 90, legendary: 220 },
-  price(b) { const I = AG.ITEMS[b.id]; return I.type === 'material' ? 5 : this.PRICE[I.rarity]; },
+  price(b) { const I = AG.ITEMS[b.id]; return I.type === 'material' ? 5 : Math.round(this.PRICE[I.rarity] * (1 + (b.plus || 0) * 0.5)); },
   FILTERS: [
     { id: 'all', label: 'Alle', icon: 'i-bag' },
     { id: 'weapon', label: 'Waffen', icon: 'it-sword' },
@@ -89,7 +89,7 @@ AG.Screens.loot = {
       const I = AG.ITEMS[b.id];
       if (b.isNew) this.seen.add(b.uid);
       return `<button class="mx-slot" data-u="${b.uid}" style="--r:${AG.RARITY[I.rarity].color}">
-        ${AG.icon(I.icon, 'item')}${b.qty > 1 ? `<span class="mx-q">${b.qty}</span>` : ''}
+        ${AG.icon(I.icon, 'item')}${AG.plusTag(b)}${b.qty > 1 ? `<span class="mx-q">${b.qty}</span>` : ''}
         ${b.isNew ? '<span class="mx-newtag">Neu</span>' : ''}${this._top.has(b.uid) ? '<span class="mx-up" title="Bringt einem Helden mehr Kampfkraft">▲</span>' : ''}</button>`;
     }).join('');
     grid.querySelectorAll('[data-u]').forEach(el => el.onclick = () => this.pop(+el.dataset.u));
@@ -126,11 +126,11 @@ AG.Screens.loot = {
 
   /* Gegenstand als Karte mit fester Höhe */
   card(b) {
-    const I = AG.ITEMS[b.id], R = AG.RARITY[I.rarity], perk = this.perkText(I);
-    const lines = this.stats(I).map(k => `<div class="mx-ln ${I.stats[k] < 0 ? 'neg' : ''}">${AG.icon(AG.STATS[k].icon)}<span class="g">${this.fmt(k, I.stats[k])}</span> ${AG.STATS[k].name}</div>`).join('');
+    const I = AG.ITEMS[b.id], R = AG.RARITY[I.rarity], perk = this.perkText(I), IS = AG.itemStats(b);
+    const lines = this.stats(I).map(k => `<div class="mx-ln ${IS[k] < 0 ? 'neg' : ''}">${AG.icon(AG.STATS[k].icon)}<span class="g">${this.fmt(k, IS[k])}</span> ${AG.STATS[k].name}</div>`).join('');
     return `<div class="mx-icard" style="--r:${R.color}">
-      <div class="mx-ic-top"><div class="mx-slot" style="--r:${R.color}">${AG.icon(I.icon, 'item')}</div>
-        <div><h4>${I.name}${b.qty > 1 ? ` <small>×${b.qty}</small>` : ''}</h4><div class="mx-k">${R.name} · ${AG.ITEM_TYPES[I.type]}</div>
+      <div class="mx-ic-top"><div class="mx-slot" style="--r:${R.color}">${AG.icon(I.icon, 'item')}${AG.plusTag(b)}</div>
+        <div><h4>${AG.itemName(b)}${b.qty > 1 ? ` <small>×${b.qty}</small>` : ''}</h4><div class="mx-k">${R.name} · ${AG.ITEM_TYPES[I.type]}</div>
         <div class="mx-vs">${I.boss ? `Beute vom ${AG.ENEMIES[I.boss].name}` : ''}</div></div></div>
       <div class="mx-lines">${lines || '<div class="mx-ln mat">Zum Handwerken im Dorf</div>'}</div>
       <div class="mx-perk">${perk ? `✦ ${perk}` : ''}</div>
@@ -144,17 +144,17 @@ AG.Screens.loot = {
   compare(box, o) {
     const S = AG.Save.state, H = AG.HEROES[o.hero], hs = S.heroes[o.hero];
     const oldB = S.bag.find(x => x.uid === hs.gear[o.slot]), newB = S.bag.find(x => x.uid === o.uid);
-    const A = oldB && AG.ITEMS[oldB.id], B = AG.ITEMS[newB.id];
-    const keys = this.ORDER.filter(k => (A && A.stats[k]) || B.stats[k]);
+    const A = oldB && AG.ITEMS[oldB.id], B = AG.ITEMS[newB.id], AS = oldB ? AG.itemStats(oldB) : {}, BS = AG.itemStats(newB);
+    const keys = this.ORDER.filter(k => AS[k] || BS[k]);
     const p0 = Math.round(AG.heroPower(o.hero)), p1 = Math.round(AG.heroPower(o.hero, Object.assign({}, hs.gear, { [o.slot]: o.uid }))), dp = p1 - p0;
     const side = (I, b, lab) => {
       if (!I) return `<div class="cv-item none"><small>${lab}</small><div class="mx-slot empty"></div><b>Nichts</b><em>Platz ist frei</em><p></p></div>`;
       const pk = this.perkText(I);
       return `<div class="cv-item" style="--r:${AG.RARITY[I.rarity].color}"><small>${lab}</small>
-        <div class="mx-slot">${AG.icon(I.icon, 'item')}</div><b>${I.name}</b><em>${AG.RARITY[I.rarity].name}</em><p>${pk ? `✦ ${pk}` : ''}</p></div>`;
+        <div class="mx-slot">${AG.icon(I.icon, 'item')}${AG.plusTag(b)}</div><b>${AG.itemName(b)}</b><em>${AG.RARITY[I.rarity].name}</em><p>${pk ? `✦ ${pk}` : ''}</p></div>`;
     };
     const row = k => {
-      const a = (A && A.stats[k]) || 0, c = B.stats[k] || 0, d = c - a;
+      const a = AS[k] || 0, c = BS[k] || 0, d = c - a;
       const cell = v => `<span class="${v === 0 ? 'nil' : ''}">${v ? this.fmt(k, v) : '–'}</span>`;
       return `<div class="cv-row">${cell(a)}<i>${AG.icon(AG.STATS[k].icon)}${AG.STATS[k].name}</i>${cell(c)}
         ${d ? `<b class="mx-d ${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${this.fmt(k, d, false).replace('−', '')}</b>` : '<b class="mx-d eq">=</b>'}</div>`;
@@ -173,9 +173,9 @@ AG.Screens.loot = {
     box.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => o.nav(+b.dataset.nav));
     box.querySelector('[data-a=keep]').onclick = o.onBack;
     box.querySelector('[data-a=swap]').onclick = () => {
-      const old = A && A.name;
+      const old = oldB && AG.itemName(oldB);
       this.equip(o.hero, o.uid); AG.Save.write(); AG.UI.refreshTop();
-      AG.UI.toast(`${H.name} trägt jetzt ${B.name}${old && old !== B.name ? ` statt ${old}` : ''} · Kampfkraft ${dp >= 0 ? '+' : '−'}${Math.abs(dp)}`, 'good');
+      AG.UI.toast(`${H.name} trägt jetzt ${AG.itemName(newB)}${old && old !== AG.itemName(newB) ? ` statt ${old}` : ''} · Kampfkraft ${dp >= 0 ? '+' : '−'}${Math.abs(dp)}`, 'good');
       o.onSwap();
     };
   },
@@ -211,7 +211,7 @@ AG.Screens.loot = {
         const v = this.price(b);
         if (b.qty > 1) b.qty--; else S.bag.splice(S.bag.indexOf(b), 1);
         S.gold += v; AG.Daily.track('sell'); AG.Save.write(); AG.UI.refreshTop(); AG.UI.bump('gold');
-        AG.UI.toast(`${I.name} verkauft: +${v} Gold`, 'good');
+        AG.UI.toast(`${AG.itemName(b)} verkauft: +${v} Gold`, 'good');
         armed = false;
         if (S.bag.includes(b)) draw(); else this.vanish(uid, s.close);
       };
@@ -220,7 +220,7 @@ AG.Screens.loot = {
         if (S.heroes[x.h].gear[I.type]) return cmp(i);
         // freier Platz: gleich anlegen
         this.equip(x.h, uid); AG.Save.write(); AG.UI.refreshTop();
-        AG.UI.toast(`${AG.HEROES[x.h].name} trägt jetzt ${I.name} · Kampfkraft +${x.d}`, 'good');
+        AG.UI.toast(`${AG.HEROES[x.h].name} trägt jetzt ${AG.itemName(b)} · Kampfkraft +${x.d}`, 'good');
         this.vanish(uid, s.close);
       });
     };

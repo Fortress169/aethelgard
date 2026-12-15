@@ -49,10 +49,10 @@
     for (const slot in g) {
       const it = g[slot] != null && S.bag.find(b => b.uid === g[slot]), I = it && AG.ITEMS[it.id];
       if (!I) continue;
-      for (const k in I.stats) st[k] += I.stats[k];
+      const IS = AG.itemStats(it); for (const k in IS) st[k] += IS[k];
       for (const k in I.perk || {}) st.perks[k] = (st.perks[k] || 0) + I.perk[k];
     }
-    st.atk *= 1 + S.buildings.schmiede * 0.06;
+    st.atk *= 1 + Math.min(5, S.buildings.schmiede) * 0.06;
     st.hp *= 1 + S.buildings.alchemie * 0.08;
     st.hp = Math.max(1, st.hp); st.atk = Math.max(1, st.atk); st.spd = Math.max(0.2, st.spd);
     return st;

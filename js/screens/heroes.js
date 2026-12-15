@@ -67,7 +67,7 @@ AG.Screens.hero = {
   /* Was die Ausrüstung insgesamt dazugibt */
   gearBonus(id) {
     const S = AG.Save.state, g = S.heroes[id].gear, out = { hp: 0, atk: 0, def: 0, spd: 0 };
-    for (const sl in g) { const b = S.bag.find(x => x.uid === g[sl]); if (b) for (const k in AG.ITEMS[b.id].stats) out[k] += AG.ITEMS[b.id].stats[k]; }
+    for (const sl in g) { const b = S.bag.find(x => x.uid === g[sl]); if (b) { const IS = AG.itemStats(b); for (const k in IS) out[k] += IS[k]; } }
     return out;
   },
 
@@ -87,7 +87,7 @@ AG.Screens.hero = {
     const slot = sl => {
       const b = S.bag.find(x => x.uid === st.gear[sl]), I = b && AG.ITEMS[b.id];
       const hint = !I && st.unlocked && S.bag.some(x => AG.ITEMS[x.id].type === sl && !L.owner(x.uid));
-      return I ? `<button class="mx-slot" data-slot="${sl}" style="--r:${AG.RARITY[I.rarity].color}">${AG.icon(I.icon, 'item')}<small>${this.SLOTS[sl]}</small></button>`
+      return I ? `<button class="mx-slot" data-slot="${sl}" style="--r:${AG.RARITY[I.rarity].color}">${AG.icon(I.icon, 'item')}${AG.plusTag(b)}<small>${this.SLOTS[sl]}</small></button>`
         : `<button class="mx-slot empty" data-slot="${sl}"><b>+</b><small>${this.SLOTS[sl]}</small>${hint ? '<span class="mx-new">!</span>' : ''}</button>`;
     };
     // Vorschau: was die nächste Trainingsstufe bringt (nur wenn man sie sich leisten kann)
@@ -149,7 +149,7 @@ AG.Screens.hero = {
     };
     const pk = root.querySelector('[data-a=perks]');
     if (pk) pk.onclick = () => AG.UI.toast(AG.GEAR_SLOTS.map(sl => { const b = S.bag.find(x => x.uid === st.gear[sl]), I = b && AG.ITEMS[b.id];
-      return I && I.perk ? `<b>${I.name}:</b> ${L.perkText(I)}` : ''; }).filter(Boolean).join('<br>'));
+      return I && I.perk ? `<b>${AG.itemName(b)}:</b> ${L.perkText(I)}` : ''; }).filter(Boolean).join('<br>'));
     root.querySelectorAll('[data-slot]').forEach(b => b.onclick = () =>
       st.unlocked ? this.gearPop(id, b.dataset.slot) : AG.UI.toast('Wirb den Helden zuerst an.'));
   },
@@ -197,7 +197,7 @@ AG.Screens.hero = {
       const per = 8, pages = Math.max(1, Math.ceil(items.length / per)); page = Math.min(page, pages - 1);
       const shown = items.slice(page * per, page * per + per).map((x, j) => {
         const I = AG.ITEMS[x.b.id];
-        return `<button class="mx-slot" data-i="${page * per + j}" style="--r:${AG.RARITY[I.rarity].color}">${AG.icon(I.icon, 'item')}
+        return `<button class="mx-slot" data-i="${page * per + j}" style="--r:${AG.RARITY[I.rarity].color}">${AG.icon(I.icon, 'item')}${AG.plusTag(x.b)}
           ${x.b.isNew ? '<span class="mx-newtag">Neu</span>' : ''}
           <span class="mx-delta ${x.d > 0 ? 'up' : x.d < 0 ? 'dn' : 'eq'}">${x.d > 0 ? '▲ ' + x.d : x.d < 0 ? '▼ ' + -x.d : 'gleich'}</span></button>`;
       });

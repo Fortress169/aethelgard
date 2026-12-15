@@ -96,16 +96,18 @@ AG.Tut = {
     T.seen = T.seen || {};
     const c = document.querySelector('.content'), scr = c && (c.className.match(/screen-(\w+)/) || [])[1];
     if (!c || document.querySelector('.sheet-wrap, .mx-pop, .tipbox') || (AG.Battle && AG.Battle.active())) { this.since = 0; return; }
+    const key = scr === 'building' && document.querySelector('.ws-grid') ? 'forge' : scr;
     const map = {
       heroes: ['.hx[data-h]:not(.locked), [data-h]', 'Tippe einen Helden an: Ausrüstung, Werte und Training.'],
-      loot: ['.mx-grid [data-u]', 'Tippe einen Gegenstand an – du siehst sofort, wem er am meisten bringt.']
-    }[scr];
-    if (!map || T.seen[scr]) { this.since = 0; return; }
+      loot: ['.mx-grid [data-u]', 'Tippe einen Gegenstand an – du siehst sofort, wem er am meisten bringt.'],
+      forge: ['.ws-grid [data-u]', 'Neu: Die Schmiede verbessert Ausrüstung. Tippe ein Teil an – jede Stufe gibt +12 % auf seine Werte.']
+    }[key];
+    if (!map || T.seen[key]) { this.since = 0; return; }
     // kurz warten, bis der Bildschirm ruhig steht
     if ((this.since = (this.since || 0) + 1) < 3) return;
     const el = document.querySelector(map[0]);
     if (!el) return;
-    T.seen[scr] = 1; AG.Save.write(); this.since = 0;
+    T.seen[key] = 1; AG.Save.write(); this.since = 0;
     AG.UI.tip(el, map[1]);
   }
 };
