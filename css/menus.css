@@ -23,25 +23,27 @@
 /* Bühne mit Sockel */
 .mx-stage { position: relative; flex: 1; min-height: 170px; border-radius: 12px; overflow: hidden; border: 2px solid rgba(110,67,29,.45);
   background: radial-gradient(50% 55% at 50% 60%, color-mix(in srgb, var(--c) 38%, #fff6dc), transparent 75%), linear-gradient(180deg, #e9d6ac, #d6bb85); }
-.mx-ped { position: absolute; left: 50%; bottom: 18px; width: 150px; height: 46px; transform: translateX(-50%); border-radius: 50%;
+.mx-ped { position: relative; flex: none; width: 150px; height: 46px; margin-top: -20px; border-radius: 50%;
   background: radial-gradient(60% 60% at 50% 40%, #c9c2b2, #8e8676 70%, #6d6556);
   box-shadow: 0 6px 0 #4f4839, 0 12px 14px rgba(40,20,5,.45), inset 0 2px 0 rgba(255,255,255,.4); }
 .mx-ped::after { content: ''; position: absolute; inset: 6px 14px; border-radius: 50%; border: 2.5px solid var(--c); box-shadow: 0 0 12px var(--c); }
 /* Figur in einem festen Kasten zwischen den Fächern: zentriert ohne Verschiebung, unten auf dem Sockel */
-.mx-figbox { position: absolute; left: 88px; right: 88px; bottom: 36px; height: min(calc(100% - 92px), 290px);
-  display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
-.mx-fig { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%;
+/* Figur + Sockel: gleicher Abstand oben und unten, Mitte = Mitte der Bühne */
+.mx-figbox { position: absolute; left: 94px; right: 94px; top: 50px; bottom: 50px; container-type: size;
+  display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.mx-fgrp { position: relative; display: flex; flex-direction: column; align-items: center; }
+.mx-fig { position: relative; z-index: 1; display: block; height: auto; width: min(100cqw, calc((100cqh - 26px) * var(--ar)), calc(270px * var(--ar)));
   filter: drop-shadow(0 4px 3px rgba(40,20,5,.35)); transform-origin: 50% 100%; animation: mxBreath 3.2s ease-in-out infinite; }
 @keyframes mxBreath { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, .99); } }
-.mx-rune { flex: none; margin-bottom: 22px; width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center;
+.mx-rune { position: relative; z-index: 1; flex: none; margin-bottom: 0; width: 150px; height: 150px; border-radius: 50%; display: grid; place-items: center;
   font: 700 54px var(--head); color: var(--p-paper); background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--c) 55%, #fff), var(--c));
   border: 3px solid var(--wood2); box-shadow: 0 6px 14px rgba(40,20,5,.4), 0 0 0 4px var(--c); overflow: hidden; }
 .mx-rune img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .mx-hero.locked .mx-fig { filter: brightness(0) opacity(.55); animation: none; }
 .mx-hero.locked .mx-rune { filter: grayscale(1) brightness(.6); }
-.mx-lock { position: absolute; left: 50%; bottom: 42px; margin-left: -27px; width: 54px; height: 54px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
+.mx-lock { position: absolute; z-index: 2; left: 50%; bottom: 40px; margin-left: -27px; width: 54px; height: 54px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
 .mx-lock .ic { width: 100%; height: 100%; }
-.mx-col { position: absolute; top: 14px; bottom: 22px; display: flex; flex-direction: column; justify-content: space-between; }
+.mx-col { position: absolute; top: 16px; bottom: 16px; display: flex; flex-direction: column; justify-content: space-between; }
 .mx-col.l { left: 10px; } .mx-col.r { right: 10px; align-items: center; }
 
 /* Fach (Ausrüstung / Beute) */
@@ -75,7 +77,21 @@ button.mx-slot.empty { cursor: pointer; }
 .mx-st { display: flex; flex-direction: column; align-items: center; padding: 6px 2px 5px; border-radius: 10px; background: rgba(255,250,235,.6); border: 1.5px solid var(--p-line); }
 .mx-st .ic { width: 24px; height: 24px; }
 .mx-st b { font: 700 17px var(--head); line-height: 1.1; white-space: nowrap; } .mx-st b em { font-style: normal; font-size: 11px; color: #3f8f2e; } .mx-st b em.dn { color: var(--p-bad); }
-.mx-st span { font: 700 10.5px var(--body); color: var(--p-muted); }
+.mx-st span { display: block; height: 14px; font: 700 10.5px/14px var(--body); color: var(--p-muted); white-space: nowrap; }
+.mx-st b i.mx-v { font-style: normal; }
+/* Trainings-Vorschau und Rückmeldung: immer in der Beschriftungszeile, nie über den Symbolen */
+.mx-next { font-style: normal; font-weight: 800; color: #3f8f2e; }
+.mx-gain { font-style: normal; font: 800 11.5px/14px var(--body); color: #2f7d22; }
+.mx-st { transition: box-shadow .3s, border-color .3s; }
+.mx-st.lvup { border-color: #5cae4a; box-shadow: 0 0 0 1.5px #5cae4a, 0 0 10px rgba(92,174,74,.55); }
+.mx-fgrp.lvup { animation: mxLvGlow 1.4s ease-out; }
+.mx-fgrp::before { content: ''; position: absolute; left: -30%; right: -30%; top: -8%; bottom: 0; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255,222,120,.95), rgba(255,200,80,.45) 55%, rgba(255,200,80,0)); }
+.mx-fgrp.lvup::before { animation: mxLvLight 1.4s ease-out; }
+@keyframes mxLvLight { 0% { opacity: 0; transform: scale(.8); } 25% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.05); } }
+@keyframes mxLvGlow { 0% { filter: drop-shadow(0 0 0 rgba(255,205,80,0)); } 25% { filter: drop-shadow(0 0 14px rgba(255,205,80,1)) drop-shadow(0 0 26px rgba(255,180,60,.8)); } 100% { filter: drop-shadow(0 0 0 rgba(255,205,80,0)); } }
+.mx-power.lvup, .mx-sub b.lvup { animation: mxLvPulse 1.2s ease-out; }
+@keyframes mxLvPulse { 0% { box-shadow: 0 0 0 0 rgba(255,210,100,0); } 25% { box-shadow: 0 0 0 2px #ffd76a, 0 0 14px rgba(255,200,80,.9); } 100% { box-shadow: 0 0 0 0 rgba(255,210,100,0); } }
 .mx-skill { flex: none; display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px;
   background: rgba(255,250,235,.6); border: 1.5px solid var(--p-line); border-left: 5px solid var(--c); }
 .mx-orb { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 20px;
@@ -160,8 +176,8 @@ button.mx-slot.empty { cursor: pointer; }
   .mx-slot.empty b { font-size: 22px; }
   .mx-col { top: 8px; bottom: 16px; } .mx-col.l { left: 8px; } .mx-col.r { right: 8px; }
   .mx-seals { --sz: 52px; } .mx-seal { font-size: 8.5px; padding: 0 2px; }
-  .mx-ped { width: 120px; height: 36px; bottom: 12px; } .mx-figbox { left: 66px; right: 66px; bottom: 26px; height: calc(100% - 34px); } .mx-rune { width: 110px; height: 110px; font-size: 40px; margin-bottom: 14px; }
-  .mx-st { padding: 4px 2px 3px; } .mx-st .ic { width: 18px; height: 18px; } .mx-st b { font-size: 14px; } .mx-st span { font-size: 9.5px; }
+  .mx-ped { width: 120px; height: 36px; margin-top: -16px; } .mx-figbox { left: 66px; right: 66px; top: 40px; bottom: 40px; } .mx-rune { width: 110px; height: 110px; font-size: 40px; }
+  .mx-st { padding: 4px 2px 3px; } .mx-st .ic { width: 18px; height: 18px; } .mx-st b { font-size: 14px; } .mx-st span { font-size: 9.5px; height: 13px; line-height: 13px; }
   .mx-skill { padding: 5px 8px; } .mx-orb { width: 30px; height: 30px; font-size: 16px; }
   .mx-skill b { font-size: 12px; } .mx-skill p { font-size: 10.5px; }
   .mx-btn { height: 42px; font-size: 14px; }
@@ -180,7 +196,7 @@ button.mx-slot.empty { cursor: pointer; }
 .mx-tag { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); font: 800 9.5px var(--body); color: #fff4dc; background: var(--wood2);
   padding: 1px 6px; border-radius: 8px; white-space: nowrap; }
 .mx-delta.eq { background: #8a7a62; }
-@media (max-height: 620px) { .mx-lock { bottom: 22px; } }
+@media (max-height: 620px) { .mx-lock { bottom: 30px; } }
 
 /* ===== Knoten-Vorschau auf der Expeditionskarte ===== */
 .np { text-align: center; }

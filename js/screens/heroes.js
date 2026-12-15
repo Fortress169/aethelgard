@@ -40,8 +40,10 @@ AG.Screens.hero = {
 
   figure(id, extra = '') {
     const h = AG.HEROES[id];
-    return `<div class="mx-figbox">${AG.SPRITES.units[id] ? `<img class="mx-fig" src="assets/units/${id}_idle.webp" alt="">`
-      : `<span class="mx-rune" style="--c:${h.color}">${AG.portrait(id)}</span>`}${extra}</div>`;
+    // Figur und Sockel als Einheit, mittig auf der Bühne (auf Höhe der mittleren Fächer)
+    const m = AG.SPRITES.units[id], ip = m && m.poses.idle;
+    return `<div class="mx-figbox"><div class="mx-fgrp">${m ? `<img class="mx-fig" src="assets/units/${id}_idle.webp" alt="" style="--ar:${(ip.w / ip.h).toFixed(3)}">`
+      : `<span class="mx-rune" style="--c:${h.color}">${AG.portrait(id)}</span>`}<div class="mx-ped"></div>${extra}</div></div>`;
   },
 
   render(root, id) {
@@ -55,9 +57,13 @@ AG.Screens.hero = {
       return I ? `<button class="mx-slot" data-slot="${sl}" style="--r:${AG.RARITY[I.rarity].color}">${AG.icon(I.icon, 'item')}<small>${this.SLOTS[sl]}</small></button>`
         : `<button class="mx-slot empty" data-slot="${sl}"><b>+</b><small>${this.SLOTS[sl]}</small>${hint ? '<span class="mx-new">!</span>' : ''}</button>`;
     };
+    // Vorschau: was die nächste Trainingsstufe bringt (nur wenn man sie sich leisten kann)
+    let s1 = null;
+    if (st.unlocked && AG.UI.canPay(lvCost)) { st.level++; s1 = AG.heroStats(id); st.level--; }
     const stat = (k, lab) => {
       const m = k === 'spd' ? 100 : 1, v = Math.round(s0[k] * m), b = Math.round(bon[k] * m);
-      return `<button class="mx-st" data-st="${k}">${AG.icon(AG.STATS[k].icon)}<b>${v}${b ? `<em class="${b < 0 ? 'dn' : ''}"> ${b < 0 ? '−' + -b : '+' + b}</em>` : ''}</b><span>${lab}</span></button>`;
+      const up = s1 ? Math.round(s1[k] * m) - v : 0;
+      return `<button class="mx-st" data-st="${k}">${AG.icon(AG.STATS[k].icon)}<b><i class="mx-v">${v}</i>${b ? `<em class="${b < 0 ? 'dn' : ''}"> ${b < 0 ? '−' + -b : '+' + b}</em>` : ''}</b><span data-lab="${lab}">${lab}${up > 0 ? ` <i class="mx-next">▲ ${up}</i>` : ''}</span></button>`;
     };
     root.innerHTML = `
       <section class="page mx-page">
@@ -69,7 +75,7 @@ AG.Screens.hero = {
             <div class="mx-sub">${h.title}${AG.ROLES[h.role] !== h.title ? ` · ${AG.ROLES[h.role]}` : ""} · <b>${st.unlocked ? `Stufe ${st.level}` : 'nicht in der Sammlung'}</b></div>
           </div>
           <div class="mx-stage">
-            <div class="mx-ped"></div>${this.figure(id, st.unlocked ? '' : `<span class="mx-lock">${AG.icon('i-lock')}</span>`)}
+            ${this.figure(id, st.unlocked ? '' : `<span class="mx-lock">${AG.icon('i-lock')}</span>`)}
             <div class="mx-top"><button class="mx-power" data-st="power">${AG.icon('i-power')}<b>${Math.round(AG.heroPower(id))}</b><small>Kampfkraft</small></button>
               ${['crit', 'ls', 'mana', 'regen'].filter(k => s0[k] > 0).map(k => `<button class="mx-x" data-st="${k}">${AG.STATS[k].short} ${L.fmt(k, s0[k])}</button>`).join('')}
               ${Object.keys(s0.perks).length ? `<button class="mx-x perk" data-a="perks">✦ ${Object.keys(s0.perks).length} ${Object.keys(s0.perks).length === 1 ? 'Kniff' : 'Kniffe'}</button>` : ''}</div>
@@ -83,7 +89,7 @@ AG.Screens.hero = {
           ${st.unlocked
             ? `<button class="mx-btn gold" data-a="lvl" ${AG.UI.canPay(lvCost) ? '' : 'disabled'}>Training → Stufe ${st.level + 1}<span class="sep"></span>${AG.UI.cost(lvCost)}</button>`
             : `<button class="mx-btn gold" data-a="unlock" ${AG.UI.canPay(unCost) ? '' : 'disabled'}>Anwerben<span class="sep"></span>${AG.UI.cost(unCost)}</button>
-               <p class="mx-note">Oder: Besiege einen Boss zum ersten Mal – dann schließt sich ein Held von selbst an.</p>`}
+               <p class="mx-note">Oder: Jeder erste Sieg über einen Boss bringt einen neuen Helden.</p>`}
         </div>
       </section>`;
     root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => AG.UI.view('hero', b.dataset.go));
@@ -102,14 +108,40 @@ AG.Screens.hero = {
     const lv = root.querySelector('[data-a=lvl]');
     if (lv) lv.onclick = () => {
       if (!AG.UI.canPay(lvCost)) return;
+      const before = { hp: s0.hp, atk: s0.atk, def: s0.def, power: AG.heroPower(id) };
       AG.UI.pay(lvCost); st.level++; AG.Daily.track('train'); AG.Save.write(); AG.UI.refreshTop(); AG.UI.rerender();
-      AG.UI.toast(`${h.name} ist jetzt Stufe ${st.level}!`, 'good');
+      const gain = Math.round(AG.heroPower(id)) - Math.round(before.power);
+      AG.UI.toast(`<b>${h.name}</b> ist jetzt Stufe ${st.level} · Kampfkraft +${gain}`, 'good');
+      this.levelFx(root, id, before);
     };
     const pk = root.querySelector('[data-a=perks]');
     if (pk) pk.onclick = () => AG.UI.toast(AG.GEAR_SLOTS.map(sl => { const b = S.bag.find(x => x.uid === st.gear[sl]), I = b && AG.ITEMS[b.id];
       return I && I.perk ? `<b>${I.name}:</b> ${L.perkText(I)}` : ''; }).filter(Boolean).join('<br>'));
     root.querySelectorAll('[data-slot]').forEach(b => b.onclick = () =>
       st.unlocked ? this.gearPop(id, b.dataset.slot) : AG.UI.toast('Wirb den Helden zuerst an.'));
+  },
+
+  /* Rückmeldung nach dem Training: Werte zählen hoch, Zuwachs steht kurz in der Beschriftung, Held schimmert golden */
+  levelFx(root, id, before) {
+    const now = AG.heroStats(id), dur = 700, t0 = performance.now();
+    const items = ['hp', 'atk', 'def'].map(k => {
+      const el = root.querySelector(`.mx-st[data-st=${k}]`), from = Math.round(before[k]), to = Math.round(now[k]);
+      if (!el || to <= from) return null;
+      const lab = el.querySelector('span'), keep = lab.innerHTML;
+      lab.innerHTML = `<i class="mx-gain">+${to - from}</i>`;
+      el.classList.add('lvup');
+      setTimeout(() => { if (el.isConnected) { lab.innerHTML = keep; el.classList.remove('lvup'); } }, 1500);
+      return { v: el.querySelector('.mx-v'), from, to };
+    }).filter(Boolean);
+    const pw = root.querySelector('.mx-power b'), p0 = Math.round(before.power), p1 = Math.round(AG.heroPower(id));
+    items.push({ v: pw, from: p0, to: p1 });
+    ['.mx-fgrp', '.mx-power', '.mx-sub b'].forEach(sel => { const e = root.querySelector(sel); if (e) { e.classList.remove('lvup'); void e.offsetWidth; e.classList.add('lvup'); } });
+    const tick = now2 => {
+      const f = Math.min(1, (now2 - t0) / dur), e = 1 - (1 - f) ** 3;
+      items.forEach(x => { if (x.v && x.v.isConnected) x.v.textContent = Math.round(x.from + (x.to - x.from) * e); });
+      if (f < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   },
 
   /* Popup am Helden: oben das Angelegte, darunter Passendes aus der Tasche nach Nutzen sortiert.
