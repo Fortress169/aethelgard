@@ -2,7 +2,7 @@
    Programmcode (HTML/JS/CSS): Netz zuerst, damit Updates sofort da sind; bei langsamem Netz nach kurzer Zeit aus dem Speicher.
    Bilder & Schriften: immer sofort aus dem Speicher. Jede Datei hat einen Fingerabdruck – nur Geändertes wird neu geladen.
    Bei jeder Veröffentlichung CACHE-Version erhöhen; nach Änderungen an assets/ zusätzlich: python3 tools/build_sw.py */
-const CACHE = 'aethelgard-v0.9.31';
+const CACHE = 'aethelgard-v0.9.32';
 const ASSET_CACHE = 'aethelgard-assets';
 const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "js/data.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/region.js", "js/screens/heroes.js", "js/screens/loot.js", "js/combat-data.js", "js/battle-sim.js", "js/expedition.js", "js/battle.js", "js/tutorial.js", "js/screens/expedition.js"];
 /* ASSETS-BEGIN */
@@ -202,6 +202,13 @@ const ASSETS = {
   "assets/units/kael_ko.webp": "521b4fada7",
   "assets/units/kael_run.webp": "4171303158",
   "assets/units/kael_skill.webp": "360c46169b",
+  "assets/units/kristallkoloss_attack.webp": "7183d96324",
+  "assets/units/kristallkoloss_big.webp": "f306814b34",
+  "assets/units/kristallkoloss_hit.webp": "60641acf0f",
+  "assets/units/kristallkoloss_idle.webp": "05a7811f9c",
+  "assets/units/kristallkoloss_ko.webp": "f35ece9329",
+  "assets/units/kristallkoloss_run.webp": "65fa405ae1",
+  "assets/units/kristallkoloss_skill.webp": "b029eea63f",
   "assets/units/lavagolem_attack.webp": "7efe57d3a6",
   "assets/units/lavagolem_big.webp": "d7d1a746eb",
   "assets/units/lavagolem_hit.webp": "4ec1c68047",
@@ -221,6 +228,13 @@ const ASSETS = {
   "assets/units/lyra_ko.webp": "cdb52d42ed",
   "assets/units/lyra_run.webp": "a6b4b63448",
   "assets/units/lyra_skill.webp": "52e2682906",
+  "assets/units/mondheuler_attack.webp": "9c8168b8c1",
+  "assets/units/mondheuler_big.webp": "2ba9813009",
+  "assets/units/mondheuler_hit.webp": "f317d1bdf0",
+  "assets/units/mondheuler_idle.webp": "b307ff2b66",
+  "assets/units/mondheuler_ko.webp": "475351bc2c",
+  "assets/units/mondheuler_run.webp": "04ec98b140",
+  "assets/units/mondheuler_skill.webp": "151cd7bd43",
   "assets/units/pippa_attack.webp": "ff11210036",
   "assets/units/pippa_big.webp": "d83bce79bd",
   "assets/units/pippa_hit.webp": "6b936f90e3",
@@ -249,6 +263,13 @@ const ASSETS = {
   "assets/units/tilda_ko.webp": "14b9d7cb90",
   "assets/units/tilda_run.webp": "263ffe8567",
   "assets/units/tilda_skill.webp": "34918f7b04",
+  "assets/units/turmwaechter_attack.webp": "c264a21652",
+  "assets/units/turmwaechter_big.webp": "fe05227741",
+  "assets/units/turmwaechter_hit.webp": "80d150cd79",
+  "assets/units/turmwaechter_idle.webp": "86189b8e3e",
+  "assets/units/turmwaechter_ko.webp": "b905911c06",
+  "assets/units/turmwaechter_run.webp": "9f7ec437d6",
+  "assets/units/turmwaechter_skill.webp": "2d4089aec4",
   "assets/units/yeti_attack.webp": "1dbf5790d0",
   "assets/units/yeti_big.webp": "d5059a4c1e",
   "assets/units/yeti_hit.webp": "4dca163723",

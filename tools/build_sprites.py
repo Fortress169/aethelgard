@@ -42,9 +42,14 @@ UNITS = {
     'aschegeist': (300, [('aschegeist_a', ['idle', 'run', 'attack']), ('aschegeist_b', ['hit', 'ko'])]),
     'bernsteinwaechter': (380, [('bernsteinwaechter_a', ['idle', 'run', 'attack']),
                                 ('bernsteinwaechter_b', ['skill', 'hit', 'ko'])]),
+    'kristallkoloss': (380, [('kristallkoloss_a', ['idle', 'run', 'attack']), ('kristallkoloss_b', ['skill', 'hit', 'ko'])]),
+    'turmwaechter':   (380, [('turmwaechter_a', ['idle', 'run', 'attack']), ('turmwaechter_b', ['skill', 'hit', 'ko'])]),
+    'mondheuler':     (380, [('mondheuler_a', ['idle', 'run', 'attack']), ('mondheuler_b', ['skill', 'hit', 'ko'])]),
 }
+# Gegnerbögen, die nach rechts schauen: werden gespiegelt (Gegner schauen im Spiel nativ nach links)
+MIRROR = {'kristallkoloss', 'turmwaechter', 'mondheuler'}
 # Figuren, bei denen eingeschlossener Hintergrund (Bogen/Sehne, Laternen) entfernt wird
-ISLANDS = {'elowen', 'lyra', 'funkenkobold', 'lumi', 'tilda', 'selene', 'rhen', 'kael', 'bram'}
+ISLANDS = {'elowen', 'lyra', 'funkenkobold', 'lumi', 'tilda', 'selene', 'rhen', 'kael', 'bram', 'kristallkoloss', 'turmwaechter'}
 # Figuren, bei denen kleine abgelöste Teile außerhalb des Körpers (z. B. Bolzen der Nachbarpose) entfernt werden
 TIDY = {'tilda'}
 # lockerere Erkennung eingeschlossener Hintergrundreste (Toleranz, Mindestgröße)
@@ -238,6 +243,9 @@ def main():
             if name in TIDY:
                 alpha = tidy(alpha, cuts)
             for pn, p in zip(pose_names, ex(rgb, alpha, cuts)):
+                if name in MIRROR:
+                    p = dict(rgb=p['rgb'][:, ::-1], alpha=p['alpha'][:, ::-1],
+                             ax=p['alpha'].shape[1] - p['ax'], ay=p['ay'])
                 by[pn] = p
         write_unit(name, by, target_h, manifest)
 

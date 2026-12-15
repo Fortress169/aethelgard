@@ -346,6 +346,37 @@ window.AG = window.AG || {};
         });
         this.emit({ t: 'shake', v: 10 });
         this.emit({ t: 'shout', u, text: 'Bernsteinbruch' });
+      },
+      crystalquake: () => {
+        const t = u.target && u.target.alive ? u.target : this.pickTarget(u);
+        if (!t) return;
+        [t, ...near(t, 1).filter(e => e !== t)].forEach((e, i) => {
+          this.damage(u, e, u.atk * 1.4, { noCrit: true });
+          e.stun = Math.max(e.stun, 1.1);
+          this.fx('shard', e, { h: 0.15, s: 1.3, dur: 0.7, rot: -Math.PI / 2 });
+          this.fx('impact', e, { h: 0.1, s: 1.1, dur: 0.4 });
+        });
+        this.emit({ t: 'shake', v: 10 });
+        this.emit({ t: 'shout', u, text: 'Kristallbeben' });
+      },
+      lanternsweep: () => {
+        this.fx('slash', u, { s: 2.4, dur: 0.5, spin: true });
+        let es = near(u, 2);
+        if (!es.length && u.target && u.target.alive) es = [u.target];
+        es.forEach(e => { this.damage(u, e, u.atk * 1.2, { noCrit: true }); this.fx('impact', e, { s: 0.8, dur: 0.35 }); });
+        this.emit({ t: 'shake', v: 6 });
+        this.emit({ t: 'shout', u, text: 'Laternenschwung' });
+      },
+      moonhowl: () => {
+        this.enemiesOf(u).forEach(e => {
+          this.damage(u, e, u.atk * 0.4, { noCrit: true, magic: true });
+          e.stun = Math.max(e.stun, 0.6);
+          this.fx('rune', e, { h: 0.02, s: 0.9, dur: 0.7, flat: true });
+        });
+        this.heal(u, u, u.maxHp * 0.05);
+        this.fx('levelup', u, { s: 1.8, dur: 0.8 });
+        this.emit({ t: 'shake', v: 5 });
+        this.emit({ t: 'shout', u, text: 'Mondgeheul' });
       }
     };
     S[u.skill] && S[u.skill]();

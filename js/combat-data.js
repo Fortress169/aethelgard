@@ -24,6 +24,12 @@ AG.COMBAT = {
   lavagolem:         { hp: 950,  atk: 44, def: 24, spd: 0.55, range: 1, size: 1.2 },
   bernsteinwaechter: { hp: 2300, atk: 58, def: 24, spd: 0.55, range: 1, size: 1.65, boss: true,
                        mana: 100, startMana: 30, skill: 'eruption', hitFx: 'shard' },
+ kristallkoloss:    { hp: 2000, atk: 50, def: 26, spd: 0.5,  range: 1, size: 1.65, boss: true,
+                       mana: 100, startMana: 30, skill: 'crystalquake', hitFx: 'shard' },
+  turmwaechter:      { hp: 1200, atk: 40, def: 15, spd: 0.6,  range: 2, size: 1.6, boss: true,
+                       mana: 100, startMana: 20, skill: 'lanternsweep', hitFx: 'slash' },
+  mondheuler:        { hp: 1220, atk: 40, def: 12, spd: 0.8,  range: 1, size: 1.6, boss: true,
+                       mana: 100, startMana: 0, skill: 'moonhowl', hitFx: 'slash' },
   glitzerkralle:     { hp: 2800, atk: 70, def: 22, spd: 0.6,  range: 2, size: 1.5, boss: true, proj: 'frost',
                        mana: 100, startMana: 20, skill: 'eruption' },
   hortdrache:        { hp: 3600, atk: 85, def: 28, spd: 0.6,  range: 2, size: 1.6, boss: true, proj: 'ember',
@@ -41,7 +47,10 @@ AG.SKILLS = {
   radiance: { name: 'Lichtregen',     desc: 'Heilt alle Verbündeten ein wenig.' },
   moonbeam: { name: 'Mondstrahl',     desc: 'Starker Zauber auf ein Ziel (240 % Angriff), betäubt es kurz.' },
   shadowstrike: { name: 'Schattenstoß', desc: 'Springt zum schwächsten Gegner und trifft ihn hart (230 % Angriff).' },
-  eruption: { name: 'Bernsteinbruch', desc: 'Kristalle brechen aus dem Boden, Schaden und Betäubung in der Nähe.' }
+  eruption: { name: 'Bernsteinbruch', desc: 'Kristalle brechen aus dem Boden, Schaden und Betäubung in der Nähe.' },
+  crystalquake: { name: 'Kristallbeben', desc: 'Kristallsäulen brechen um das Ziel hervor, Schaden und Betäubung in der Nähe.' },
+  lanternsweep: { name: 'Laternenschwung', desc: 'Ein weiter Hieb mit der Hellebarde trifft alle Gegner in zwei Feldern Umkreis.' },
+  moonhowl: { name: 'Mondgeheul', desc: 'Ein Heulen lähmt alle Gegner kurz, der Heuler leckt dabei seine Wunden.' }
 };
 
 /* Gegner-Aufstellung: [Einheit, Reihe 0–2 (2 = vorne), Spalte 0–3] */
