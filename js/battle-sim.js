@@ -45,7 +45,8 @@ window.AG = window.AG || {};
     const u = Object.assign({
       uid: UID++, side: 'foe', size: 1, stars: 1, traits: [],
       range: cb.range || 1, proj: cb.proj || null, hitFx: cb.hitFx || null, skill: cb.skill || null,
-      maxMana: cb.skill ? (cb.mana || 100) : 0, mana: cb.startMana || 0, crit: cb.crit || 0, boss: !!cb.boss
+      maxMana: cb.skill ? (cb.mana || 100) : 0, mana: cb.startMana || 0, crit: cb.crit || 0, boss: !!cb.boss,
+      dive: !!cb.dive, cleave: cb.cleave || 0
     }, o);
     if (!o.size) u.size = cb.size || 1;
     Object.assign(u, {
@@ -59,6 +60,22 @@ window.AG = window.AG || {};
     u.crit += st.crit || 0; u.ls = st.ls || 0; u.regen = st.regen || 0; u.perks = st.perks || {};
     if (st.mana && u.maxMana) u.mana = Math.min(u.maxMana - 1, u.mana + st.mana);
     return u;
+  }
+
+  /* Positions-Stärken der Helden: hängen von der Rolle und dem Startfeld ab */
+  const POS = {
+    tank:     { name: 'Beschützer', where: 'vordersten Reihe', text: '+20 % Leben und fängt 25 % des Schadens ab, den Verbündete direkt neben ihm erleiden.', ok: (r, c) => r === HERO_ROW },
+    ranger:   { name: 'Ruhige Hand', where: 'hintersten Reihe', text: '+15 % Angriff.', ok: (r, c) => r === ROWS - 1 },
+    mage:     { name: 'Ruhige Hand', where: 'hintersten Reihe', text: '+15 % Angriff.', ok: (r, c) => r === ROWS - 1 },
+    assassin: { name: 'Flanke', where: 'äußeren Spalte', text: '+15 % kritische Trefferchance.', ok: (r, c) => c === 0 || c === COLS - 1 },
+    support:  { name: 'Nahe Hand', where: 'neben Verbündeten', text: 'Heilt und schützt direkte Nachbarn 30 % stärker.', ok: null }
+  };
+  /* Für die Anzeige: Stärke eines Helden auf einem Feld (allies: Felder der anderen Helden auf dem Brett) */
+  function posInfo(kind, r, c, allies) {
+    const P = POS[AG.HEROES[kind] && AG.HEROES[kind].role];
+    if (!P) return null;
+    const on = P.ok ? P.ok(r, c) : (allies || []).some(a => Math.max(Math.abs(a.r - r), Math.abs(a.c - c)) === 1);
+    return { name: P.name, where: P.where, text: P.text, on, adj: !P.ok };
   }
 
   const FOE_K = 0.9;
@@ -82,6 +99,13 @@ window.AG = window.AG || {};
       if (has('schuetze')) h.atk *= 1 + tv(on, 'schuetze');
       if (has('klinge')) h.crit += tv(on, 'klinge');
       if (on.waechter && h.r >= ROWS - 2) h.def += tv(on, 'waechter');
+      const role = (AG.HEROES[h.kind] || {}).role, ps = POS[role];
+      if (ps && ps.ok && ps.ok(h.r, h.c)) {
+        if (role === 'tank') { h.guard = true; h.maxHp *= 1.2; h.hp = h.maxHp; }
+        else if (role === 'assassin') h.crit += 0.15;
+        else h.atk *= 1.15;
+      }
+      if (role === 'support') h.nearHand = true;
       const K = h.perks || {};
       if (K.fullMana && h.maxMana) h.mana = h.maxMana;
       if (K.startShield) h.shield += h.maxHp * K.startShield;
@@ -100,8 +124,10 @@ window.AG = window.AG || {};
 
   P.pickTarget = function (u) {
     let best = null, bd = 1e9;
+    // Springer (z. B. Wölfe) wollen an die hinteren Helden, solange der Weg frei ist
+    const dive = u.dive && !(u.blockedT > this.time);
     for (const e of this.enemiesOf(u)) {
-      const d = cheb(u, e) + Math.hypot(e.r - u.r, e.c - u.c) * 0.01 + (e === u.target ? -0.3 : 0);
+      const d = (dive ? cheb(u, e) * 0.15 - (u.side === 'foe' ? e.r : -e.r) * 2 : cheb(u, e)) + Math.hypot(e.r - u.r, e.c - u.c) * 0.01 + (e === u.target ? -0.3 : 0);
       if (d < bd) { bd = d; best = e; }
     }
     return best;
@@ -146,6 +172,15 @@ window.AG = window.AG || {};
     const crit = !o.noCrit && Math.random() < src.crit;
     let d = o.raw ? base : base * 100 / (100 + tgt.def * 3 * (o.magic ? 0.5 : 1)) * rnd(0.92, 1.08) * (crit ? 1.6 + (SP.critDmg || 0) : 1);
     d = Math.max(1, Math.round(d));
+    // Beschützer daneben fängt einen Teil ab (nach seiner eigenen Rüstung)
+    if (!o.guarded && tgt.side === 'hero' && !tgt.guard && d >= 4) {
+      const g = this.units.find(x => x.guard && x.alive && x.side === tgt.side && cheb(x, tgt) === 1);
+      if (g) {
+        const part = Math.round(d * 0.25), m = o.raw ? 0 : 3 * (o.magic ? 0.5 : 1);
+        d -= part;
+        this.damage(src, g, Math.max(1, part * (100 + tgt.def * m) / (100 + g.def * m)), { raw: true, noCrit: true, guarded: true });
+      }
+    }
     let ab = 0;
     // Statistik: nur was wirklich ankommt (kein Überschuss beim letzten Schlag)
     const eff = Math.min(d, Math.max(0, tgt.hp) + tgt.shield);
@@ -184,7 +219,7 @@ window.AG = window.AG || {};
 
   P.heal = function (src, tgt, amt, plain) {
     if (!tgt.alive) return;
-    amt = Math.round(amt * (src.side === 'hero' && !plain ? 1 + tv(this.on, 'alchemie') : 1));
+    amt = Math.round(amt * (src.side === 'hero' && !plain ? 1 + tv(this.on, 'alchemie') : 1) * (src.nearHand && !plain && src !== tgt && cheb(src, tgt) === 1 ? 1.3 : 1));
     const real = Math.min(amt, tgt.maxHp - tgt.hp);
     tgt.hp += real;
     src.sHeal = (src.sHeal || 0) + real;
@@ -192,7 +227,10 @@ window.AG = window.AG || {};
   };
 
   /* Schild verleihen (zählt in der Statistik als Schutz) */
-  P.shieldUp = function (src, tgt, amt) { tgt.shield += amt; src.sHeal = (src.sHeal || 0) + amt; };
+  P.shieldUp = function (src, tgt, amt) {
+    if (src.nearHand && src !== tgt && cheb(src, tgt) === 1) amt *= 1.3;
+    tgt.shield += amt; src.sHeal = (src.sHeal || 0) + amt;
+  };
 
   P.kill = function (u) {
     u.alive = false; u.hp = 0; u.shield = 0; u.wind = null; u.stun = 0;
@@ -213,6 +251,7 @@ window.AG = window.AG || {};
     if (u.proj) this.shoot(u, t, u.proj, 'basic');
     else if (t.alive) {
       this.damage(u, t, u.atk);
+      this.splash(u, t);
       this.fx(u.hitFx || 'impact', t, { s: u.hitFx === 'slash' ? 1.1 : 0.7, dur: 0.32, rot: u.hitFx === 'slash' ? (u.face > 0 ? 0 : Math.PI) : Math.random() * 6 });
     }
     if (u.maxMana) u.mana = Math.min(u.maxMana, u.mana + 10);
@@ -228,7 +267,16 @@ window.AG = window.AG || {};
       this.damage(u, t, u.atk * p.mult, { magic: !!p.magic });
       if (p.stun) t.stun = Math.max(t.stun, p.stun);
       this.fx('impact', t, { s: 0.8, dur: 0.32 });
-    } else this.damage(u, t, u.atk);
+    } else { this.damage(u, t, u.atk); this.splash(u, t); }
+  };
+
+  /* Wucht: normale Treffer streifen alle direkt neben dem Ziel */
+  P.splash = function (u, t) {
+    if (!u.cleave || !u.alive) return;
+    this.enemiesOf(u).filter(e => e !== t && cheb(e, t) === 1).forEach(e => {
+      this.damage(u, e, u.atk * u.cleave, { noCrit: true });
+      this.fx('impact', e, { s: 0.5, dur: 0.25 });
+    });
   };
 
   P.shoot = function (u, t, kind, eff, from, extra) {
@@ -426,7 +474,7 @@ window.AG = window.AG || {};
       } else {
         const s = this.nextStep(u, t);
         if (s) { u.r = s.r; u.c = s.c; }
-        else u.retarget = 0;
+        else { u.retarget = 0; if (u.dive) u.blockedT = this.time + 2; }
       }
     }
     // Geschosse
@@ -473,5 +521,5 @@ window.AG = window.AG || {};
     return sim;
   }
 
-  AG.Sim = { ROWS, COLS, HERO_ROW, restore, TRAIT_NEED, TRAIT_TIERS, traitInfo, traitCounts, makeUnit, foeStats, Sim, cheb };
+  AG.Sim = { ROWS, COLS, HERO_ROW, restore, TRAIT_NEED, TRAIT_TIERS, traitInfo, traitCounts, posInfo, makeUnit, foeStats, Sim, cheb };
 })();

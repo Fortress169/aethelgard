@@ -269,11 +269,11 @@
       if (!el) return AG.Sim.makeUnit({ kind: k, side: 'foe', r, c, stats: st });
       if (el === 2) {
         st.hp *= 2.2; st.atk *= 1.25; st.def *= 1.2;
-        const u = AG.Sim.makeUnit({ kind: k, side: 'foe', r, c, stats: st, elite: true, size: Math.min(1.65, size * 1.45) });
+        const u = AG.Sim.makeUnit({ kind: k, side: 'foe', r, c, stats: st, elite: true, size: Math.min(1.65, size * 1.45), cleave: 0.5 });
         u.boss = true; u.leader = true; return u;
       }
       st.hp *= 1.9; st.atk *= 1.35; st.def *= 1.25;
-      return AG.Sim.makeUnit({ kind: k, side: 'foe', r, c, stats: st, elite: true, size: size * 1.22 });
+      return AG.Sim.makeUnit({ kind: k, side: 'foe', r, c, stats: st, elite: true, size: size * 1.22, cleave: Math.max(0.3, AG.COMBAT[k].cleave || 0) });
     },
 
     /* Gefahr einschätzen: den Kampf mit der jetzigen Aufstellung ein paar Mal unsichtbar durchspielen */
@@ -336,9 +336,21 @@
       this.saveFormation();
       this.renderPrep();
       if (!quiet) this.banner(fight.boss ? 'Bosskampf' : fight.elite ? 'Elitekampf' : 'Kampf', run.done.length === 0 ? 'Ziehe deine Helden auf ihre Felder' : fight.name);
+      // einmalig erklären, was der goldene Ring bedeutet (nach dem Erststart)
+      const tut = S.tut;
+      if (!quiet && tut && tut.done && !(tut.seen || {}).pos) setTimeout(() => {
+        if (this.phase !== 'prep' || !this.active() || document.querySelector('.sheet-wrap, .tipbox')) return;
+        AG.UI.tip(this.q('go'), '<b>Starke Plätze</b><br>Ein goldener Ring zeigt: Der Held steht auf seinem starken Platz. Beim Ziehen leuchten die passenden Felder, Antippen erklärt den Platz.');
+        (tut.seen = tut.seen || {}).pos = 1; AG.Save.write();
+      }, 2300);
     },
 
     boardHeroes() { return this.heroes.filter(h => !h.bench); },
+    /* Positions-Stärke eines Helden (optional auf einem anderen Feld) */
+    posOf(u, r = u.r, c = u.c) {
+      if (u.bench && r === u.r && c === u.c) return Object.assign(AG.Sim.posInfo(u.kind, -1, -1, []) || {}, { on: false });
+      return AG.Sim.posInfo(u.kind, r, c, this.boardHeroes().filter(h => h !== u));
+    },
 
     saveFormation() {
       const army = AG.Expedition.run().army;
@@ -472,7 +484,7 @@
     info(u) {
       if (u.side !== 'hero') return;
       const H = AG.HEROES[u.kind], C = AG.COMBAT[u.kind], S = AG.SKILLS[C.skill], a = this.armyOf(u), E = AG.Expedition;
-      const st = AG.heroStats(u.kind, u.stars), R = { 2: 'c2', 3: 'c3', 4: 'c4', 5: 'c5' };
+      const st = AG.heroStats(u.kind, u.stars), R = { 2: 'c2', 3: 'c3', 4: 'c4', 5: 'c5' }, pos = this.posOf(u);
       const sh = AG.UI.sheet(`
         <div class="hc ${R[H.cost] || 'c2'}" style="--c:${H.color}">
           <div class="hc-art">${AG.portrait(u.kind, 'hc-pic')}<span class="hc-stars">${'★'.repeat(u.stars)}</span><span class="hc-cost">${AG.icon('i-star')}${H.cost}</span></div>
@@ -481,6 +493,7 @@
             <div class="hc-traits">${H.traits.map(t => `<button style="--t:${AG.TRAITS[t].color}" data-t="${t}" data-n="${(AG.Sim.traitCounts(this.boardHeroes().map(h => h.kind)).find(x => x.id === t) || {}).n || 0}">${AG.TRAITS[t].name}</button>`).join('')}</div>
             <div class="hc-stats"><span><b>${Math.round(st.hp)}</b>Leben</span><span><b>${Math.round(st.atk)}</b>Angriff</span><span><b>${Math.round(st.def)}</b>Rüstung</span><span><b>${C.range > 1 ? C.range : 'Nah'}</b>Reichweite</span></div>
             <div class="hc-skill"><b>${S.name}</b><span>${S.desc}</span></div>
+            ${pos ? `<div class="hc-pos${pos.on ? ' on' : ''}"><b>${pos.name} <em>· ${pos.on ? 'aktiv' : 'nicht aktiv'}</em></b><span>${pos.adj ? 'Steht ' : 'In der '}${pos.where}: ${pos.text}</span></div>` : ''}
           </div>
         </div>
         ${this.phase === 'prep' && a ? `<div class="hc-btns"><button class="btn ghost" data-a="sell">Verkaufen <small>+${E.sellValue(a)} ${AG.icon('i-star')}</small></button>
@@ -766,10 +779,11 @@
           this.tileQuad(c, r, col);
           const dropHere = this.drag && this.drag.drop && !this.drag.drop.bench && this.drag.drop.r === r && this.drag.drop.c === col;
           if (mine) {
-            c.fillStyle = dropHere ? 'rgba(255,214,120,.45)' : `rgba(255,236,190,${(this.drag ? 0.22 : 0.1) * fade})`;
+            const good = prep && this.drag && this.drag.moved && (this.posOf(this.drag.u, r, col) || {}).on;
+            c.fillStyle = dropHere ? 'rgba(255,214,120,.45)' : good ? 'rgba(255,200,80,.34)' : `rgba(255,236,190,${(this.drag ? 0.22 : 0.1) * fade})`;
             c.fill();
-            c.lineWidth = dropHere ? 2.5 : 1.5;
-            c.strokeStyle = dropHere ? 'rgba(190,130,30,1)' : `rgba(190,140,50,${(this.drag ? 0.75 : 0.45) * fade})`;
+            c.lineWidth = dropHere || good ? 2.5 : 1.5;
+            c.strokeStyle = dropHere ? 'rgba(190,130,30,1)' : good ? 'rgba(214,150,30,.95)' : `rgba(190,140,50,${(this.drag ? 0.75 : 0.45) * fade})`;
             c.stroke();
           } else {
             c.fillStyle = `rgba(160,40,40,${0.07 * fade})`; c.fill();
@@ -801,10 +815,12 @@
       c.fillStyle = `rgba(6,4,12,${a})`; c.fill();
       if (u.alive === false || u.bench || this.drag && this.drag.u === u) return;
       const hero = u.side === 'hero', rw = it.tw * 0.34 * Math.max(1, u.size * 0.85);
+      // Gold: der Held steht auf seinem starken Platz (nur beim Aufstellen)
+      const gold = hero && this.phase === 'prep' && (this.posOf(u) || {}).on;
       c.save();
       c.beginPath(); c.ellipse(it.x, it.y, rw, rw * 0.34, 0, 0, 6.283);
-      c.fillStyle = hero ? 'rgba(120,230,210,.14)' : u.elite ? 'rgba(255,170,60,.2)' : 'rgba(240,90,80,.14)'; c.fill();
-      c.lineWidth = u.elite ? 3 : 2; c.strokeStyle = hero ? 'rgba(130,235,215,.85)' : u.elite ? 'rgba(255,196,90,.95)' : 'rgba(240,100,85,.85)'; c.stroke();
+      c.fillStyle = gold ? 'rgba(255,200,80,.22)' : hero ? 'rgba(120,230,210,.14)' : u.elite ? 'rgba(255,170,60,.2)' : 'rgba(240,90,80,.14)'; c.fill();
+      c.lineWidth = u.elite || gold ? 3 : 2; c.strokeStyle = gold ? 'rgba(255,206,92,.98)' : hero ? 'rgba(130,235,215,.85)' : u.elite ? 'rgba(255,196,90,.95)' : 'rgba(240,100,85,.85)'; c.stroke();
       if (u.elite) { c.beginPath(); c.ellipse(it.x, it.y, rw * 1.18, rw * 0.4, 0, 0, 6.283); c.lineWidth = 1.5; c.strokeStyle = 'rgba(255,150,60,.6)'; c.stroke(); }
       c.restore();
     },

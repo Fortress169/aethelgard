@@ -142,6 +142,11 @@
 .hc-stats b { font: 800 16px var(--head); color: var(--ink); }
 .hc-skill { padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--p-line); font: 500 13px/1.35 var(--body); }
 .hc-skill b { display: block; font: 700 14px var(--head); color: var(--red2); margin-bottom: 1px; }
+.hc-pos { padding: 8px 10px; border-radius: 10px; text-align: center; border: 1.5px dashed var(--p-line); font: 500 12.5px/1.35 var(--body); color: var(--p-muted); }
+.hc-pos b { display: block; font: 700 14px var(--head); color: var(--ink); margin-bottom: 1px; }
+.hc-pos em { font: 700 11.5px var(--body); font-style: normal; color: var(--p-muted); }
+.hc-pos.on { border-style: solid; border-color: #d89a2a; background: rgba(255,200,80,.16); color: var(--ink); }
+.hc-pos.on em { color: #a8660a; }
 .hc-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .hc-btns .btn { margin: 0; }
 .hc-btns .btn:only-child { grid-column: 1 / -1; }
