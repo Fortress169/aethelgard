@@ -15,7 +15,18 @@
 
   // Offline-Fähigkeit (nur über http/https, nicht bei file://)
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      // beim Zurückholen der App nach einer neuen Fassung schauen
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    }).catch(() => {});
+    // neue Fassung aktiv: einmal neu laden, aber nie mitten im Kampf (Spielstand wird vorher gesichert)
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!had || AG._reload) return; AG._reload = 1;
+      const go = () => { if (AG.Battle && AG.Battle.active && AG.Battle.active() && AG.Battle.phase === 'fight') return setTimeout(go, 3000);
+        if (AG.Battle && AG.Battle.active && AG.Battle.active()) AG.Battle.persist(); AG.Save.write(); location.reload(); };
+      go();
+    });
   }
   // Doppeltipp-Zoom & Kontextmenü auf Mobilgeräten unterdrücken
   document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });

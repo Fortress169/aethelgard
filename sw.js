@@ -2,7 +2,7 @@
    Programmcode (HTML/JS/CSS): Netz zuerst, damit Updates sofort da sind; bei langsamem Netz nach kurzer Zeit aus dem Speicher.
    Bilder & Schriften: immer sofort aus dem Speicher. Jede Datei hat einen Fingerabdruck – nur Geändertes wird neu geladen.
    Bei jeder Veröffentlichung CACHE-Version erhöhen; nach Änderungen an assets/ zusätzlich: python3 tools/build_sw.py */
-const CACHE = 'aethelgard-v0.9.57';
+const CACHE = 'aethelgard-v0.9.58';
 const ASSET_CACHE = 'aethelgard-assets';
 const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "js/data.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/heroes.js", "js/screens/loot.js", "js/combat-data.js", "js/battle-sim.js", "js/expedition.js", "js/challenges.js", "js/challenge.js", "js/battle.js", "js/tutorial.js", "js/screens/expedition.js"];
 /* ASSETS-BEGIN */
@@ -379,7 +379,8 @@ self.addEventListener('fetch', e => {
   // Programmcode: Netz zuerst; nach 2,5 s ohne Antwort oder offline aus dem Speicher
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
-    const net = fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; });
+    // am HTTP-Zwischenspeicher vorbei, damit eine neue Fassung sofort ankommt
+    const net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(r => { if (r.ok) c.put(req, r.clone()); return r; });
     net.catch(() => {});
     const timeout = new Promise(res => setTimeout(res, 2500));
     const first = await Promise.race([net.then(r => ({ r }), () => ({ fail: 1 })), timeout.then(() => ({ slow: 1 }))]);
