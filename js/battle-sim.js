@@ -204,6 +204,7 @@ window.AG = window.AG || {};
   /* Wie stark Fähigkeiten wirken: Arkan-Synergie und Ausrüstung */
   const ampOf = (sim, u) => (u.side === 'hero' ? 1 + tv(sim.on, 'arkan') : 1) * (1 + ((u.perks || NOP).amp || 0)) * (u.master ? 1.4 : 1);
 
+  const RAGE_T = 60;
   P.damage = function (src, tgt, base, o = {}) {
     if (!tgt.alive) return 0;
     const SP = src.perks || NOP, TP = tgt.perks || NOP;
@@ -212,6 +213,8 @@ window.AG = window.AG || {};
     // Anführer: Gegner direkt neben ihm schlagen härter zu
     if (!o.raw && src.side === 'foe' && this.units.some(x => x.alive && x !== src && x.side === src.side && has(x, 'anfuehrer') && cheb(x, src) === 1)) base *= 1.2;
     let d = o.raw ? base : base * 100 / (100 + tgt.def * 3 * (o.magic ? 0.5 : 1)) * rnd(0.92, 1.08) * (crit ? 1.6 + (SP.critDmg || 0) : 1);
+    // Raserei: zieht sich ein Kampf, schlagen alle immer härter zu – so endet jeder Kampf mit einem echten Sieger
+    if (this.time > RAGE_T) d *= 1 + (this.time - RAGE_T) * 0.12;
     d = Math.max(1, Math.round(d));
     // Beschützer daneben fängt einen Teil ab (nach seiner eigenen Rüstung)
     if (!o.guarded && tgt.side === 'hero' && !tgt.guard && d >= 4) {
@@ -572,7 +575,14 @@ window.AG = window.AG || {};
     });
     if (!this.units.some(u => u.alive && u.side === 'foe')) this.over = 'win';
     else if (!this.units.some(u => u.alive && u.side === 'hero')) this.over = 'lose';
-    else if (this.time > 90) this.over = 'lose';
+    else {
+      if (!this.rage && this.time > RAGE_T) { this.rage = 1; this.emit({ t: 'rage' }); }
+      // Notbremse (praktisch unerreichbar): wer anteilig mehr Leben übrig hat, gewinnt
+      if (this.time > 150) {
+        const pct = side => { const a = this.units.filter(u => u.side === side && !u.summoned), l = a.filter(u => u.alive); return l.reduce((s, u) => s + u.hp, 0) / Math.max(1, a.reduce((s, u) => s + u.maxHp, 0)); };
+        this.over = pct('hero') >= pct('foe') ? 'win' : 'lose';
+      }
+    }
   };
 
   /* Speichern/Laden: Verweise auf Einheiten werden zu IDs */

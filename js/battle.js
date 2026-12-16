@@ -601,6 +601,7 @@
       } else if (e.t === 'heal') this.addNum(e.u, e.v, 'heal', false);
       else if (e.t === 'shake') this.shake = Math.max(this.shake, Math.min(4, e.v * 0.6));
       else if (e.t === 'shout') this.shouts.push({ u: e.u, text: e.text, t: 0, col: e.col });
+      else if (e.t === 'rage') this.banner('Raserei', 'Alle schlagen härter zu', true);
       else if (e.t === 'spawn') { this.foes.push(e.u); preload([e.u.kind]); }
       else if (e.t === 'ko') this.fx.push({ name: 'impact', r: e.u.py, c: e.u.px, h: 0.1, s: 0.8, dur: 0.4, t: 0 });
     },
