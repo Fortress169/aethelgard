@@ -400,6 +400,7 @@
         if (!rs.cleared) {   // erster Sieg über den Boss: ein neuer Held schließt sich an
           const locked = Object.keys(AG.HEROES).filter(k => !S.heroes[k].unlocked);
           if (locked.length) { const h = pick(locked); S.heroes[h].unlocked = true; r.newHero = h; this.addToTrupp(h); }
+          S.shards = (S.shards || 0) + this.BOSS_SHARDS; r.shards = this.BOSS_SHARDS;   // und Sternsplitter für den Aufstieg
         }
         rs.cleared = true;
         const nx = AG.pathRegions()[st.idx + 1];
@@ -411,6 +412,7 @@
 
     /* ---------- Sternentruhen: je Gebiet bei 10, 20 und 30 Sternen ---------- */
     CHEST_AT: [10, 20, 30],
+    BOSS_SHARDS: 3,
     starsIn(regionId) {
       const P = AG.Save.state.path, i = AG.pathRegions().findIndex(r => r.id === regionId);
       let n = 0; for (let k = 1; k <= AG.PATH_PER; k++) n += P.stars[i * AG.PATH_PER + k] || 0;
@@ -420,13 +422,13 @@
     master(regionId) { return !!this.chests(regionId)[2]; },
     chestReward(regionId, i) {
       const a = AG.pathRegions().findIndex(r => r.id === regionId) + 1;
-      return [{ gold: 150 * a, item: 'rare' }, { amber: 2 + a }, { item: 'epic', master: true }][i];
+      return [{ gold: 150 * a, item: 'rare', shards: 2 }, { amber: 2 + a, shards: 3 }, { item: 'epic', master: true, shards: 5 }][i];
     },
     openChest(regionId, i) {
       const S = AG.Save.state, c = this.chests(regionId).slice();
       if (c[i] || this.starsIn(regionId) < this.CHEST_AT[i]) return null;
-      const w = this.chestReward(regionId, i), out = { gold: w.gold || 0, amber: w.amber || 0, item: null, master: !!w.master };
-      S.gold += out.gold; S.amber += out.amber;
+      const w = this.chestReward(regionId, i), out = { gold: w.gold || 0, amber: w.amber || 0, shards: w.shards || 0, item: null, master: !!w.master };
+      S.gold += out.gold; S.amber += out.amber; S.shards = (S.shards || 0) + out.shards;
       if (w.item) { const ids = AG.lootPool(w.item, true); out.item = pick(ids); out.uid = AG.addItem(out.item).uid; }
       c[i] = 1; S.path.chests[regionId] = c;
       AG.Save.write();

@@ -375,7 +375,7 @@ AG.Screens.expedition = {
       ${stars}
       <p class="muted center">${line}</p>
       <div class="bt-loot center-row">
-        <span>${AG.icon('i-coin')}<b>+${r.gold}</b></span>${r.amber ? `<span>${AG.icon('i-amber')}<b>+${r.amber}</b></span>` : ''}
+        <span>${AG.icon('i-coin')}<b>+${r.gold}</b></span>${r.amber ? `<span>${AG.icon('i-amber')}<b>+${r.amber}</b></span>` : ''}${r.shards ? `<span>${AG.icon('i-shard')}<b>+${r.shards}</b></span>` : ''}
       </div>
       ${r.newHero ? `<div class="sum-hero" style="--c:${AG.HEROES[r.newHero].color}"><span class="medal-sm"><span class="rune">${AG.face(r.newHero)}</span></span>
         <span><small>Neuer Held in deiner Sammlung</small><b>${AG.HEROES[r.newHero].name}</b></span></div>` : ''}

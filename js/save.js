@@ -30,11 +30,12 @@
       tut: { seen: {} },
       alch: { brew: null, shelf: [] },
       chal: { day: '', won: {}, loss: {} },
-      shards: 0
+      shards: 0, shardBack: 1
     };
   }
 
   function migrate(s) {
+    const shardBack = !('shardBack' in s);   // alter Spielstand vor dem Aufstieg
     // spätere Versionen: hier Felder ergänzen
     // Wer schon gespielt hat, braucht keine Einführung mehr
     if (!s.tut) s.tut = { done: 1, seen: { heroes: 1, loot: 1 } };
@@ -73,6 +74,15 @@
       const w = it(g.weapon);
       if (w && AG.twoHand(w.id) && g.offhand != null) delete g.offhand;
     });
+    // v5: Aufstieg – Sternsplitter für schon befreite Gebiete und geöffnete Sternentruhen nachreichen (einmal)
+    if (shardBack) {
+      let n = 0;
+      AG.pathRegions().forEach(r => {
+        if (s.regions && s.regions[r.id] && s.regions[r.id].cleared) n += 3;
+        ((s.path && s.path.chests[r.id]) || []).forEach((o, k) => { if (o) n += [2, 3, 5][k]; });
+      });
+      s.shards = (s.shards || 0) + n; s.shardBack = 1;
+    }
     s.v = SAVE_VERSION;
     return s;
   }

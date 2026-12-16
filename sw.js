@@ -2,9 +2,9 @@
    Programmcode (HTML/JS/CSS): Netz zuerst, damit Updates sofort da sind; bei langsamem Netz nach kurzer Zeit aus dem Speicher.
    Bilder & Schriften: immer sofort aus dem Speicher. Jede Datei hat einen Fingerabdruck – nur Geändertes wird neu geladen.
    Bei jeder Veröffentlichung CACHE-Version erhöhen; nach Änderungen an assets/ zusätzlich: python3 tools/build_sw.py */
-const CACHE = 'aethelgard-v0.9.59';
+const CACHE = 'aethelgard-v0.9.60';
 const ASSET_CACHE = 'aethelgard-assets';
-const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "js/data.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/heroes.js", "js/screens/loot.js", "js/combat-data.js", "js/battle-sim.js", "js/expedition.js", "js/challenges.js", "js/challenge.js", "js/battle.js", "js/tutorial.js", "js/screens/expedition.js"];
+const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "js/data.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/heroes.js", "js/screens/sternwarte.js", "js/screens/loot.js", "js/combat-data.js", "js/battle-sim.js", "js/expedition.js", "js/challenges.js", "js/challenge.js", "js/battle.js", "js/tutorial.js", "js/screens/expedition.js"];
 /* ASSETS-BEGIN */
 const ASSETS = {
   "assets/backgrounds/arena_brett.webp": "f1d287fff5",
@@ -13,6 +13,7 @@ const ASSETS = {
   "assets/backgrounds/int_alchemie.webp": "c931b000b7",
   "assets/backgrounds/int_gildenhalle.webp": "78c6ffa9b4",
   "assets/backgrounds/int_schmiede.webp": "ea133b1432",
+  "assets/backgrounds/int_sternwarte.webp": "beb0530383",
   "assets/backgrounds/path_aschewacht.webp": "5be9603cd7",
   "assets/backgrounds/path_bernsteinfeste.webp": "68ba2a158e",
   "assets/backgrounds/path_fluesterwald.webp": "973e2703ce",
@@ -21,7 +22,7 @@ const ASSETS = {
   "assets/backgrounds/path_mondruinen.webp": "27131ad96a",
   "assets/backgrounds/title.webp": "bd284cea95",
   "assets/backgrounds/trial.webp": "4839bdedee",
-  "assets/backgrounds/village.webp": "521a0a423c",
+  "assets/backgrounds/village.webp": "361edffe90",
   "assets/backgrounds/worldmap.webp": "e3caea099a",
   "assets/fonts/alegreya-sans-latin-400-normal.woff2": "123cd4a1e1",
   "assets/fonts/alegreya-sans-latin-700-normal.woff2": "403b09118b",
@@ -149,7 +150,9 @@ const ASSETS = {
   "assets/ui/ic_loot.webp": "8165ac5cc9",
   "assets/ui/ic_map.webp": "9ac675f92b",
   "assets/ui/ic_power.webp": "e5e77d7853",
+  "assets/ui/ic_rank.webp": "808b534b48",
   "assets/ui/ic_rest.webp": "bd4fc81125",
+  "assets/ui/ic_shard.webp": "ce5fca2371",
   "assets/ui/ic_shop.webp": "0199e35d4b",
   "assets/ui/ic_star.webp": "57b273f709",
   "assets/ui/ic_village.webp": "162241dbad",
@@ -177,6 +180,16 @@ const ASSETS = {
   "assets/ui/plaque.webp": "fb0184e457",
   "assets/ui/tab_off.webp": "10e336bb0f",
   "assets/ui/tab_on.webp": "3bf94cd724",
+  "assets/ui/tal_borin.webp": "7093bca41c",
+  "assets/ui/tal_bram.webp": "97e3ca5f1d",
+  "assets/ui/tal_elowen.webp": "ea9e277753",
+  "assets/ui/tal_kael.webp": "688e048843",
+  "assets/ui/tal_lumi.webp": "5e7c0236d2",
+  "assets/ui/tal_lyra.webp": "acf72f4c54",
+  "assets/ui/tal_pippa.webp": "5083a6bb46",
+  "assets/ui/tal_rhen.webp": "8a916e4637",
+  "assets/ui/tal_selene.webp": "a38d52e13e",
+  "assets/ui/tal_tilda.webp": "25d7e57f3a",
   "assets/units/aschegeist_attack.webp": "7718ebbba6",
   "assets/units/aschegeist_big.webp": "839de1a23d",
   "assets/units/aschegeist_hit.webp": "fc8ee3f5a9",

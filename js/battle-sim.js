@@ -63,6 +63,10 @@ window.AG = window.AG || {};
     const st = u.stats;
     u.crit += st.crit || 0; u.ls = st.ls || 0; u.regen = st.regen || 0; u.perks = st.perks || {};
     if (st.mana && u.maxMana) u.mana = Math.min(u.maxMana - 1, u.mana + st.mana);
+    // Aufstieg: ab Rang III das Talent des Helden, auf Rang V das Meisterstück
+    u.rank = st.rank || 1; u.tal = u.side === 'hero' && u.rank >= 3 ? u.kind : null; u.master = u.side === 'hero' && u.rank >= 5;
+    if (u.tal === 'elowen') { u.range += 1; u.firstCrit = 1; }
+    if (u.tal === 'lyra' && u.maxMana) u.mana = Math.min(u.maxMana - 1, u.mana + u.maxMana * 0.4);
     return u;
   }
 
@@ -122,10 +126,31 @@ window.AG = window.AG || {};
       if (u.aff.includes('flink')) { u.spd *= 1.3; u.fast = 1.3; }
       if (u.aff.includes('lebensraub')) u.ls = (u.ls || 0) + 0.25;
     });
+    this.talentsStart(heroes);
   }
   const has = (u, a) => !!(u.aff && u.aff.includes(a));
 
   const P = Sim.prototype;
+  /* Talente, die zu Kampfbeginn wirken */
+  P.talentsStart = function (heroes) {
+    const foes = this.units.filter(x => x.side === 'foe' && x.alive);
+    heroes.filter(h => h.tal && !h.bench).forEach(h => {
+      if (h.tal === 'bram') {
+        foes.slice().sort((a, b) => cheb(a, h) - cheb(b, h)).slice(0, 2).forEach(e => { e.stun = Math.max(e.stun, 1.5); });
+        this.emit({ t: 'shout', u: h, text: 'Wurzelgriff' });
+      }
+      if (h.tal === 'lumi') { this.emit({ t: 'shout', u: h, text: 'Lichtschild' }); }
+      if (h.tal === 'lumi') heroes.filter(a => a !== h && !a.bench && cheb(a, h) === 1).forEach(a => this.shieldUp(h, a, a.maxHp * 0.15));
+      if (h.tal === 'rhen' && foes.length) {
+        // hinter die gegnerische Reihe: freies Feld neben dem hintersten Gegner
+        const back = foes.slice().sort((a, b) => a.r - b.r)[0];
+        const occ = new Set(this.units.filter(x => x.alive && !x.bench).map(x => x.r * COLS + x.c)), spots = [];
+        for (let r = 0; r < HERO_ROW; r++) for (let c = 0; c < COLS; c++) if (!occ.has(r * COLS + c) && cheb({ r, c }, back) === 1) spots.push({ r, c, d: r + Math.abs(c - back.c) * 0.1 });
+        const sp = spots.sort((a, b) => a.d - b.d)[0];
+        if (sp) { h.r = sp.r; h.c = sp.c; h.px = sp.c; h.py = sp.r; h.target = back; this.fx('rune', h, { h: 0.02, s: 1.2, dur: 0.7, flat: true }); this.emit({ t: 'shout', u: h, text: 'Schattenschritt' }); }
+      }
+    });
+  };
   P.emit = function (e) { this.events.push(e); };
   P.fx = function (name, at, o = {}) {
     this.emit(Object.assign({ t: 'fx', name, r: at.py != null ? at.py : at.r, c: at.px != null ? at.px : at.c,
@@ -177,12 +202,13 @@ window.AG = window.AG || {};
 
   const NOP = {};
   /* Wie stark Fähigkeiten wirken: Arkan-Synergie und Ausrüstung */
-  const ampOf = (sim, u) => (u.side === 'hero' ? 1 + tv(sim.on, 'arkan') : 1) * (1 + ((u.perks || NOP).amp || 0));
+  const ampOf = (sim, u) => (u.side === 'hero' ? 1 + tv(sim.on, 'arkan') : 1) * (1 + ((u.perks || NOP).amp || 0)) * (u.master ? 1.4 : 1);
 
   P.damage = function (src, tgt, base, o = {}) {
     if (!tgt.alive) return 0;
     const SP = src.perks || NOP, TP = tgt.perks || NOP;
-    const crit = !o.noCrit && Math.random() < src.crit;
+    let crit = !o.noCrit && Math.random() < src.crit;
+    if (src.firstCrit && !o.noCrit) { crit = true; src.firstCrit = 0; }
     // Anführer: Gegner direkt neben ihm schlagen härter zu
     if (!o.raw && src.side === 'foe' && this.units.some(x => x.alive && x !== src && x.side === src.side && has(x, 'anfuehrer') && cheb(x, src) === 1)) base *= 1.2;
     let d = o.raw ? base : base * 100 / (100 + tgt.def * 3 * (o.magic ? 0.5 : 1)) * rnd(0.92, 1.08) * (crit ? 1.6 + (SP.critDmg || 0) : 1);
@@ -213,7 +239,16 @@ window.AG = window.AG || {};
       tgt.lowUsed = 1; this.shieldUp(tgt, tgt, tgt.maxHp * TP.lowShield);
       this.fx('rune', tgt, { h: 0.02, s: 1.3, dur: 0.8, flat: true });
     }
+    if (tgt.tal === 'borin' && !tgt.standUsed && tgt.hp > 0 && tgt.hp < tgt.maxHp * 0.3) {
+      tgt.standUsed = 1; this.shieldUp(tgt, tgt, tgt.maxHp * 0.35);
+      this.fx('rune', tgt, { h: 0.02, s: 1.4, dur: 0.8, flat: true }); this.emit({ t: 'shout', u: tgt, text: 'Standhaft' });
+    }
+    if (tgt.side === 'hero' && tgt.hp > 0 && tgt.hp < tgt.maxHp * 0.3 && !tgt.potUsed) {
+      const pip = this.units.find(x => x.tal === 'pippa' && x.alive && x !== tgt && cheb(x, tgt) === 1);
+      if (pip) { tgt.potUsed = 1; this.heal(pip, tgt, tgt.maxHp * 0.35); this.fx('heal', tgt, { s: 1.2, dur: 0.9, rise: true }); this.emit({ t: 'shout', u: pip, text: 'Notfalltrank' }); }
+    }
     if (tgt.hp <= 0) {
+      if (src.tal === 'kael' && src.alive && !(TP.revive && !tgt.revived)) { src.hasteT = this.time + 3; this.emit({ t: 'shout', u: src, text: 'Blutrausch' }); }
       if (TP.revive && !tgt.revived) {
         tgt.revived = 1; tgt.hp = tgt.maxHp * TP.revive; tgt.stun = 0;
         this.fx('levelup', tgt, { s: 1.4, dur: 0.7 });
@@ -280,7 +315,7 @@ window.AG = window.AG || {};
     const t = u.target;
     // Raserei ab halbem Leben, Frost bremst
     if (has(u, 'raserei') && !u.raged && u.hp < u.maxHp * 0.5) { u.raged = 1; this.emit({ t: 'shout', u, text: 'Raserei!', col: AG.AFFIX.raserei.color }); }
-    const spd = u.spd * (u.raged ? 1.5 : 1) / (u.slowT > this.time ? 1.35 : 1), rate = Math.min(1.7, Math.max(0.8, spd));
+    const spd = u.spd * (u.raged ? 1.5 : 1) * (u.hasteT > this.time ? 1.4 : 1) / (u.slowT > this.time ? 1.35 : 1), rate = Math.min(1.7, Math.max(0.8, spd));
     this.anim(u, 'attack', 0.42 / rate);
     u.wind = { t: 0.17 / rate, act: 'attack', tgt: t };
     u.cd = 1 / spd;
@@ -289,7 +324,11 @@ window.AG = window.AG || {};
   P.resolve = function (u, w) {
     if (w.act === 'skill') return this.skill(u);
     const t = w.tgt;
-    if (u.proj) this.shoot(u, t, u.proj, 'basic');
+    if (u.proj) {
+      this.shoot(u, t, u.proj, 'basic');
+      if (u.tal === 'tilda' && (u.atkN = (u.atkN || 0) + 1) % 4 === 0)
+        this.enemiesOf(u).filter(e => e !== t && cheb(e, t) === 1).forEach((e, i) => this.timers.push({ t: 0.08 + i * 0.06, src: u, tgt: e, kind: u.proj, mult: 0.6 }));
+    }
     else if (t.alive) {
       this.damage(u, t, u.atk);
       this.splash(u, t);
@@ -338,7 +377,7 @@ window.AG = window.AG || {};
     const near = (c, r) => this.enemiesOf(u).filter(e => cheb(e, c) <= r);
     const S = {
       barkwall: () => {
-        const k = (1 + tv(this.on, 'alchemie')) * (1 + ((u.perks || NOP).amp || 0));
+        const k = (1 + tv(this.on, 'alchemie')) * (1 + ((u.perks || NOP).amp || 0)) * (u.master ? 1.4 : 1);
         this.shieldUp(u, u, u.maxHp * 0.25 * k);
         this.fx('rune', u, { h: 0.02, s: 1.5, dur: 0.9, flat: true });
         this.fx('leaves', u, { h: 0.5, s: 1.2, dur: 0.7 });
@@ -371,7 +410,7 @@ window.AG = window.AG || {};
         this.emit({ t: 'shout', u, text: 'Klingenwirbel' });
       },
       runebash: () => {
-        const k = (1 + tv(this.on, 'alchemie')) * (1 + ((u.perks || NOP).amp || 0));
+        const k = (1 + tv(this.on, 'alchemie')) * (1 + ((u.perks || NOP).amp || 0)) * (u.master ? 1.4 : 1);
         this.shieldUp(u, u, u.maxHp * 0.2 * k);
         this.fx('rune', u, { h: 0.02, s: 1.6, dur: 0.9, flat: true });
         near(u, 1).forEach(e => { this.damage(u, e, u.atk * 0.8 * amp); e.stun = Math.max(e.stun, 1.2); this.fx('impact', e, { s: 0.9, dur: 0.35 }); });
@@ -395,8 +434,12 @@ window.AG = window.AG || {};
       moonbeam: () => {
         const t = u.target && u.target.alive ? u.target : this.pickTarget(u);
         if (!t) return;
-        this.damage(u, t, u.atk * 2.4 * amp, { magic: true });
+        const dealt = this.damage(u, t, u.atk * 2.4 * amp, { magic: true });
         t.stun = Math.max(t.stun, 1.5);
+        if (u.tal === 'selene') {   // Mondsegen: der schwächste Verbündete wird geheilt
+          const a = this.units.filter(x => x.alive && x.side === u.side && x.hp < x.maxHp).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0];
+          if (a) { this.heal(u, a, dealt * 0.5); this.fx('heal', a, { s: 1.1, dur: 0.8, rise: true }); }
+        }
         this.fx('levelup', t, { s: 1.4, dur: 0.6 });
         this.fx('rune', t, { h: 0.02, s: 1.1, dur: 0.7, flat: true });
         this.emit({ t: 'shout', u, text: 'Mondstrahl' });

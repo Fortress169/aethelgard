@@ -37,7 +37,7 @@
       for (let i = 0; i < n; i++) {
         const el = document.createElement('div');
         el.className = 'fly';
-        el.innerHTML = AG.icon(iconId);
+        el.innerHTML = iconId[0] === '<' ? iconId : AG.icon(iconId);
         const sx = from.x + (Math.random() - 0.5) * 34, sy = from.y + (Math.random() - 0.5) * 24;
         el.style.left = (sx - 13) + 'px'; el.style.top = (sy - 13) + 'px';
         layer.appendChild(el);

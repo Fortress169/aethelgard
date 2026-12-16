@@ -10,13 +10,18 @@ AG.Screens.village = {
           ${[
             [16, 52.5, 'torch'], [41, 53.2, 'lamp'], [51.5, 38.6, 'lamp'], [84, 55, 'lamp'], [34.2, 75, 'lamp'],
             [60.5, 76.3, 'lamp'], [88, 43, 'window'], [80, 43, 'window'], [87, 33.5, 'window'],
-            [80.5, 80.5, 'green'], [56, 65, 'green small'], [74.5, 7.8, 'moon']
+            [80.5, 80.5, 'green'], [56, 65, 'green small'], [74.5, 7.8, 'moon'],
+            [33.8, 32, 'window'], [40.4, 32, 'window'], [40.6, 38.4, 'window'], [41, 27, 'skyglow']
           ].map(([x, y, c], i) => `<i class="glow ${c}" style="left:${x}%;top:${y}%;animation-delay:${-i * 0.41}s"></i>`).join('')}
           ${ids.map(id => { const a = AG.BUILDINGS[id].area; return a ? `<button class="b-area" data-b="${id}" aria-label="${AG.BUILDINGS[id].name}" style="left:${a[0]}%;top:${a[1]}%;width:${a[2] - a[0]}%;height:${a[3] - a[1]}%"></button>` : ''; }).join('')}
           ${ids.map(id => { const b = AG.BUILDINGS[id]; return `
             <button class="hotspot ${b.spot.x < 30 ? 'al-l' : b.spot.x > 70 ? 'al-r' : ''}" data-b="${id}" style="left:${b.spot.x}%;top:${b.spot.y}%">
               <span class="hs-glow"></span><span class="hs-tag">${b.name}<i>${this.pips(id)}</i>${(id === 'alchemie' && AG.ALCH.ready()) || (id === 'gildenhalle' && AG.GUILD.ready()) ? '<em class="hs-up ready">✓</em>' : AG.hints.building(id) ? '<em class="hs-up">▲</em>' : ''}</span>
             </button>`; }).join('')}
+          <button class="b-area" data-b="sternwarte" aria-label="Sternwarte" style="left:${this.SW.area[0]}%;top:${this.SW.area[1]}%;width:${this.SW.area[2] - this.SW.area[0]}%;height:${this.SW.area[3] - this.SW.area[1]}%"></button>
+          <button class="hotspot" data-b="sternwarte" style="left:${this.SW.spot.x}%;top:${this.SW.spot.y}%">
+            <span class="hs-glow sky"></span><span class="hs-tag">Sternwarte<i class="hs-sub">${AG.icon('i-shard')}${AG.Save.state.shards || 0}</i>${AG.hints.ascend() ? '<em class="hs-up">▲</em>' : ''}</span>
+          </button>
         </div>
         <div class="scene-top">
           <h2 class="place">Mooswinkel</h2>
@@ -155,8 +160,21 @@ AG.Screens.village = {
   },
 
   /* Hineinzoomen und Innenansicht öffnen */
+  /* Sternwarte: kein Ausbau, führt direkt zum Heldenaufstieg */
+  SW: { spot: { x: 37.6, y: 31 }, area: [31, 24, 44.5, 39.5] },
   enter(id, el) {
-    const art = document.querySelector('.village-scene .cover-art'), b = AG.BUILDINGS[id];
+    const art = document.querySelector('.village-scene .cover-art'), b = AG.BUILDINGS[id] || this.SW;
+    if (id === 'sternwarte') {
+      const S = AG.Save.state, up = Object.keys(AG.HEROES).find(k => AG.hints.ascendHero(k));
+      AG.Screens.sternwarte.from = 'village';
+      const go = () => AG.UI.view('sternwarte', up);
+      if (!art || this.entering) return go();
+      this.entering = true;
+      art.querySelector('.b-area[data-b=sternwarte]').classList.add('lit');
+      art.style.transformOrigin = `${b.spot.x}% ${b.spot.y}%`;
+      art.classList.add('zoom-in');
+      return setTimeout(() => { this.entering = false; go(); }, 420);
+    }
     if (!art || this.entering) return AG.UI.view('building', id);
     this.entering = true;
     const ar = art.querySelector(`.b-area[data-b=${id}]`); if (ar) ar.classList.add('lit');

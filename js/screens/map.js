@@ -195,7 +195,7 @@ AG.Screens.map = {
     const E = AG.Expedition, r = AG.REGIONS.find(x => x.id === id);
     const s = AG.UI.sheet('<div class="mx-pop-in cp"></div>', { center: true, cls: 'mx-pop', onClose: () => { this.keep = true; this.keepTop = this.lastTop; AG.UI.rerender(); } });
     const box = s.el.querySelector('.mx-pop-in');
-    const desc = w => [w.gold ? `${AG.icon('i-coin')}${w.gold}` : '', w.amber ? `${AG.icon('i-amber')}${w.amber}` : '',
+    const desc = w => [w.gold ? `${AG.icon('i-coin')}${w.gold}` : '', w.amber ? `${AG.icon('i-amber')}${w.amber}` : '', w.shards ? `${AG.icon('i-shard')}${w.shards}` : '',
       w.item ? `${w.item === 'epic' ? 'Epischer' : 'Seltener'} Gegenstand` : ''].filter(Boolean).join(' · ') + (w.master ? '<br><em>Titel „Meister“ · +10 % Gold hier</em>' : '');
     const draw = (msg) => {
       const got = E.starsIn(id), ch = E.chests(id);
@@ -214,10 +214,10 @@ AG.Screens.map = {
         const S = AG.Save.state, held = { gold: S.gold, amber: S.amber }, k = +b.dataset.k;
         const out = E.openChest(id, k); if (!out) return;
         AG.UI.held = held; AG.UI.refreshTop(); AG.UI.badges && AG.UI.badges();
-        const msg = 'Erhalten: ' + [out.gold ? `${AG.icon('i-coin')}${out.gold}` : '', out.amber ? `${AG.icon('i-amber')}${out.amber}` : '', out.item ? AG.ITEMS[out.item].name : ''].filter(Boolean).join(' · ')
+        const msg = 'Erhalten: ' + [out.gold ? `${AG.icon('i-coin')}${out.gold}` : '', out.amber ? `${AG.icon('i-amber')}${out.amber}` : '', out.shards ? `${AG.icon('i-shard')}${out.shards}` : '', out.item ? AG.ITEMS[out.item].name : ''].filter(Boolean).join(' · ')
           + (out.master ? ` · Titel „Meister von ${r.name}“` : '');
         // Truhe springt auf wie bei den Tagesaufgaben
-        const extra = [out.gold && out.item ? `<span>+${out.gold} ${AG.icon('i-coin')} Gold</span>` : '', out.master ? `<span>Titel „Meister von ${r.name}“</span>` : ''].filter(Boolean);
+        const extra = [out.gold && out.item ? `<span>+${out.gold} ${AG.icon('i-coin')} Gold</span>` : '', out.shards ? `<span>+${out.shards} ${AG.icon('i-shard')} Sternsplitter</span>` : '', out.master ? `<span>Titel „Meister von ${r.name}“</span>` : ''].filter(Boolean);
         AG.Screens.village.chest(box, { item: out.item, uid: out.uid }, s, () => draw(msg), {
           kicker: `Sternentruhe · ${E.CHEST_AT[k]} Sterne`, title: r.name,
           icon: AG.icon(out.amber ? 'i-amber' : 'i-coin'), name: out.amber ? `+${out.amber} Bernstein` : `+${out.gold} Gold`,

@@ -5,13 +5,14 @@
   const PAINTED = { 'i-coin': 'ic_gold', 'i-amber': 'ic_amber', 'i-power': 'ic_power', 'i-gear': 'ic_gear', 'i-star': 'ic_star',
     'i-lock': 'ic_lock', 'i-village': 'ic_village', 'i-map': 'ic_map', 'i-heroes': 'ic_heroes', 'i-bag': 'ic_loot', 'i-chest': 'ic_chest_closed',
     'i-swords': 'ic_power', 'i-skull': 'ic_elite', 'i-boss': 'ic_boss', 'i-rest': 'ic_rest', 'i-event': 'ic_event',
-    'i-shop': 'ic_shop', 'i-heart': 'ic_heart',
+    'i-shop': 'ic_shop', 'i-heart': 'ic_heart', 'i-shard': 'ic_shard', 'i-rank': 'ic_rank',
     'it-sword': 'it_sword', 'it-shield': 'it_shield', 'it-staff': 'it_staff', 'it-ring': 'it_ring',
     'it-potion': 'it_potion', 'it-amulet': 'it_amulet', 'it-herb': 'it_herb', 'it-bow': 'it_bow', 'it-dagger': 'it_dagger',
     'it-axe': 'it_axe', 'it-helmet': 'it_helmet', 'it-armor': 'it_armor', 'it-boots': 'it_boots', 'it-book': 'it_book',
     'it-mushroom': 'it_mushroom', 'it-crystal': 'it_crystal' };
   const icon = (id, cls = '') => id.startsWith('itm-')
     ? `<img class="ic pic ${cls}" src="assets/items/${id.slice(4)}.webp" alt="" draggable="false">`
+    : id.startsWith('tal-') ? `<img class="ic pic ${cls}" src="assets/ui/tal_${id.slice(4)}.webp" alt="" draggable="false">`
     : PAINTED[id]
     ? `<img class="ic pic ${cls}" src="assets/ui/${PAINTED[id]}.webp" alt="" draggable="false">`
     : `<svg class="ic ${cls}"><use href="#${id}"/></svg>`;
@@ -34,7 +35,7 @@
     { id: 'loot', label: 'Beute', icon: 'i-bag' }
   ];
   /* Unteransichten gehören zu einem Tab (für die Markierung unten) */
-  const VIEW_TAB = { building: 'village', region: 'map', hero: 'heroes', expedition: 'map' };
+  const VIEW_TAB = { building: 'village', region: 'map', hero: 'heroes', expedition: 'map', sternwarte: 'heroes' };
 
   /* ---------- Werte ---------- */
   /* Stufe und Ausrüstung bleiben dauerhaft, Sterne gibt es nur in der Expedition (durch Verschmelzen) */
@@ -59,6 +60,9 @@
     const st = AG.calcStats(id, h.level, stars, items);
     st.atk *= 1 + Math.min(5, S.buildings.schmiede) * 0.06;
     st.hp *= 1 + Math.min(5, S.buildings.alchemie) * 0.08;
+    // Aufstieg: +8 % Leben und Angriff je Rang über I
+    st.rank = h.rank || 1;
+    const rk = 1 + (st.rank - 1) * AG.RANK_K; st.hp *= rk; st.atk *= rk;
     st.hp = Math.max(1, st.hp); st.atk = Math.max(1, st.atk); st.spd = Math.max(0.2, st.spd);
     return st;
   };
@@ -80,7 +84,8 @@
     p += (P.critHeal || 0) * dps * crit * 1.5 + (P.amp || 0) * dps * 0.6 + (P.manaOnCast || 0) * W.m * 1.5;
     p += ((P.thorns || 0) * 0.6 + (P.lowShield || 0) * 0.5 + (P.revive || 0) * 0.8 + (P.startShield || 0) * 0.5) * s.hp * 0.35 * W.d * 3;
     p += (P.fullMana ? 60 : 0) * W.m;
-    return p;
+    // Talent (Rang III) und Meisterstück (Rang V) machen den Helden spürbar stärker
+    return p * (1 + (s.rank >= 3 ? 0.06 : 0) + (s.rank >= 5 ? 0.08 : 0));
   };
   AG.teamPower = () => Object.keys(AG.Save.state.heroes).filter(k => AG.Save.state.heroes[k].unlocked)
     .reduce((a, k) => a + AG.heroPower(k), 0);
@@ -98,7 +103,10 @@
       return AG.GEAR_SLOTS.some(sl => !st.gear[sl] && !(sl === 'offhand' && two) && S.bag.some(x => AG.slotsFor(id, x.id).includes(sl) && !L.owner(x.uid)
         && (r => r[0] && r[0].h === id && r[0].slot === sl && r[0].d > 0)(L.ranking(x.uid)))) ? 'gear' : null;
     },
-    village() { const D = AG.Daily; return AG.ALCH.ready() || AG.GUILD.ready() || Object.keys(AG.BUILDINGS).some(id => this.building(id)) || D.claimable() || D.stash() >= D.cap(); },
+    village() { const D = AG.Daily; return AG.ALCH.ready() || AG.GUILD.ready() || Object.keys(AG.BUILDINGS).some(id => this.building(id)) || this.ascend() || D.claimable() || D.stash() >= D.cap(); },
+    /* Ein Held kann in der Sternwarte aufsteigen */
+    ascendHero(id) { const S = AG.Save.state, st = S.heroes[id], n = AG.RANKS[AG.rankOf(id)]; return !!(st && st.unlocked && n && (S.shards || 0) >= n.cost); },
+    ascend() { return Object.keys(AG.HEROES).some(id => this.ascendHero(id)); },
     heroes() { return Object.keys(AG.HEROES).some(id => this.hero(id)); },
     map() { return !!AG.Challenge && AG.Challenge.ready(); },
     loot() { return AG.Screens.loot.free().some(b => b.isNew); }

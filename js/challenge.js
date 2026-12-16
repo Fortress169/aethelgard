@@ -102,7 +102,7 @@
 
     /* Sternsplitter (bis es ein gemaltes Symbol gibt) */
     shardIcon() {
-      return '<svg class="ic shard" viewBox="0 0 24 24"><path d="M12 1.5l2.6 6.3 6.9.6-5.2 4.6 1.6 6.8L12 16.2 6.1 19.8l1.6-6.8L2.5 8.4l6.9-.6z" fill="#8fb8ff" stroke="#2f4f9e" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 1.5l-1.2 9.2L12 16.2l5.8-3.6z" fill="#d8e6ff" opacity=".8"/></svg>';
+      return AG.icon('i-shard', 'shard');
     },
     /* bis Mitternacht */
     left() { const d = new Date(), m = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d, h = Math.floor(m / 3600000);

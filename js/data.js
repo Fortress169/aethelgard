@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.59';
+AG.VERSION = '0.9.60';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -475,3 +475,32 @@ AG.PERKS = {
   revive:      v => `Steht nach dem ersten K.o. mit ${Math.round(v * 100)} % Leben wieder auf`,
   fullMana:    () => 'Die erste Fähigkeit ist sofort bereit'
 };
+
+/* ---------- Aufstieg: Ränge I–V mit Sternsplittern ---------- */
+/* cost: Splitter für diesen Rang · cap: höchste Trainingsstufe · Werte +8 % je Rang über I */
+AG.RANKS = [
+  { cost: 0,  cap: 10 },
+  { cost: 8,  cap: 15 },
+  { cost: 15, cap: 20 },
+  { cost: 25, cap: 25 },
+  { cost: 40, cap: 30 }
+];
+AG.RANK_K = 0.08;
+AG.RANK_NAMES = ['I', 'II', 'III', 'IV', 'V'];
+AG.rankOf = id => (AG.Save.state.heroes[id] && AG.Save.state.heroes[id].rank) || 1;
+AG.levelCap = id => AG.RANKS[AG.rankOf(id) - 1].cap;
+/* Talente ab Rang III, Meisterstück auf Rang V */
+AG.TALENTS = {
+  bram:   { name: 'Wurzelgriff',     icon: 'tal-bram',   desc: 'Zu Kampfbeginn hält er die zwei nächsten Gegner 1,5 s fest.' },
+  borin:  { name: 'Standhaft',       icon: 'tal-borin',  desc: 'Fällt er unter 30 % Leben, bekommt er einmal einen Schild (35 % Leben).' },
+  kael:   { name: 'Blutrausch',      icon: 'tal-kael',   desc: 'Besiegt er einen Gegner, greift er 3 s lang 40 % schneller an.' },
+  rhen:   { name: 'Schattenschritt', icon: 'tal-rhen',   desc: 'Springt zu Kampfbeginn hinter die gegnerische Reihe.' },
+  elowen: { name: 'Adlerauge',       icon: 'tal-elowen', desc: '+1 Reichweite. Ihr erster Treffer ist immer kritisch.' },
+  tilda:  { name: 'Streufeuer',      icon: 'tal-tilda',  desc: 'Jeder 4. Schuss trifft auch die Nachbarn des Ziels (60 %).' },
+  lyra:   { name: 'Sternenstaub',    icon: 'tal-lyra',   desc: 'Startet mit 40 % mehr Mana – ihr Sternenregen kommt früher.' },
+  selene: { name: 'Mondsegen',       icon: 'tal-selene', desc: 'Ihr Mondstrahl heilt den schwächsten Verbündeten um die Hälfte des Schadens.' },
+  pippa:  { name: 'Notfalltrank',    icon: 'tal-pippa',  desc: 'Fällt ein Nachbar unter 30 % Leben, heilt sie ihn einmal um 35 %.' },
+  lumi:   { name: 'Lichtschild',     icon: 'tal-lumi',   desc: 'Zu Kampfbeginn bekommen ihre Nachbarn einen Schild (15 % Leben).' }
+};
+AG.MASTER = { name: 'Meisterstück', desc: 'Die Hauptfähigkeit wirkt 40 % stärker.' };
+AG.SW_BG = 'int_sternwarte.webp';   // Innenbild der Sternwarte

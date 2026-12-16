@@ -53,7 +53,7 @@ AG.Screens.heroes = {
         <span class="hx-pic">${AG.portrait(id, 'hx-img')}</span>
         <span class="hx-tx">
           <b>${h.name}</b><small>${h.title}</small>
-          ${st.unlocked ? `<span class="hx-row"><em class="hx-lv ${AG.UI.canPay(AG.trainCost(id)) ? 'up' : ''}">Stufe ${st.level}${AG.UI.canPay(AG.trainCost(id)) ? '<i>▲</i>' : ''}</em><em class="hx-pw">${AG.icon('i-power')}${Math.round(AG.heroPower(id))}</em></span>` : `<em class="hx-lock">${AG.icon('i-lock')}${AG.icon('i-amber')}${h.unlock || 5}</em>`}
+          ${st.unlocked ? `<span class="hx-row"><em class="hx-lv ${(st.level < AG.levelCap(id) && AG.UI.canPay(AG.trainCost(id))) ? 'up' : ''}">Stufe ${st.level}${(st.level < AG.levelCap(id) && AG.UI.canPay(AG.trainCost(id))) ? '<i>▲</i>' : ''}</em><em class="hx-pw">${AG.icon('i-power')}${Math.round(AG.heroPower(id))}</em></span>` : `<em class="hx-lock">${AG.icon('i-lock')}${AG.icon('i-amber')}${h.unlock || 5}</em>`}
         </span>
         ${hint ? '<span class="hx-hint">!</span>' : ''}
       </button>`;
@@ -83,6 +83,8 @@ AG.Screens.hero = {
     const S = AG.Save.state, h = AG.HEROES[id], st = S.heroes[id], s0 = AG.heroStats(id), bon = this.gearBonus(id);
     const sk = AG.SKILLS[AG.COMBAT[id].skill];
     const lvCost = AG.trainCost(id), unCost = { amber: h.unlock || 5 };
+    const rank = AG.rankOf(id), cap = AG.levelCap(id), atCap = st.level >= cap, canLv = !atCap && AG.UI.canPay(lvCost);
+    const nextR = AG.RANKS[rank], canRk = st.unlocked && nextR && (S.shards || 0) >= nextR.cost, T = AG.TALENTS[id];
     const ids = Object.keys(AG.HEROES), i = ids.indexOf(id), L = AG.Screens.loot;
     const wB = S.bag.find(x => x.uid === st.gear.weapon), two = wB && AG.twoHand(wB.id);
     const slot = sl => {
@@ -96,7 +98,7 @@ AG.Screens.hero = {
     };
     // Vorschau: was die nächste Trainingsstufe bringt (nur wenn man sie sich leisten kann)
     let s1 = null;
-    if (st.unlocked && AG.UI.canPay(lvCost)) { st.level++; s1 = AG.heroStats(id); st.level--; }
+    if (st.unlocked && canLv) { st.level++; s1 = AG.heroStats(id); st.level--; }
     const stat = (k, lab) => {
       const m = k === 'spd' ? 100 : 1, v = Math.round(s0[k] * m), b = Math.round(bon[k] * m);
       const up = s1 ? Math.round(s1[k] * m) - v : 0;
@@ -109,10 +111,10 @@ AG.Screens.hero = {
             <button class="mx-nav mx-back" data-a="back" aria-label="Zurück zur Übersicht">${AG.icon('i-back')}</button>
             <span class="mx-navs"><button class="mx-nav" data-go="${ids[(i + ids.length - 1) % ids.length]}" aria-label="Vorheriger Held">‹</button><button class="mx-nav" data-go="${ids[(i + 1) % ids.length]}" aria-label="Nächster Held">›</button></span>
             <h1>${h.name}</h1>
-            <div class="mx-sub">${h.title}${AG.ROLES[h.role] !== h.title ? ` · ${AG.ROLES[h.role]}` : ""} · <b>${st.unlocked ? `Stufe ${st.level}` : 'nicht in der Sammlung'}</b></div>
+            <div class="mx-sub">${h.title}${AG.ROLES[h.role] !== h.title ? ` · ${AG.ROLES[h.role]}` : ""} · <b>${st.unlocked ? `Stufe ${st.level}` : 'nicht in der Sammlung'}</b>${st.unlocked ? ` · <button class="mx-rk" data-a="rank">${AG.Screens.sternwarte.pips(rank)}</button>` : ''}</div>
           </div>
           <div class="mx-stage">
-            ${this.figure(id, st.unlocked ? '' : `<span class="mx-lock">${AG.icon('i-lock')}</span>`)}
+            <div class="mx-rkwrap rk-${st.unlocked ? rank : 1}">${this.figure(id, st.unlocked ? '' : `<span class="mx-lock">${AG.icon('i-lock')}</span>`)}</div>
             <div class="mx-top"><button class="mx-power" data-st="power">${AG.icon('i-power')}<b>${Math.round(AG.heroPower(id))}</b><small>Kampfkraft</small></button>
               ${['crit', 'ls', 'mana', 'regen'].filter(k => s0[k] > 0).map(k => `<button class="mx-x" data-st="${k}">${AG.STATS[k].short} ${L.fmt(k, s0[k])}</button>`).join('')}
               ${Object.keys(s0.perks).length ? `<button class="mx-x perk" data-a="perks">✦ ${Object.keys(s0.perks).length} ${Object.keys(s0.perks).length === 1 ? 'Kniff' : 'Kniffe'}</button>` : ''}</div>
@@ -121,9 +123,14 @@ AG.Screens.hero = {
             <div class="mx-seals">${h.traits.map(t => `<button class="mx-seal" data-t="${t}" style="--t:${AG.TRAITS[t].color}">${AG.TRAITS[t].name}</button>`).join('')}</div>
           </div>
           <div class="mx-stats">${stat('hp', 'Leben')}${stat('atk', 'Angriff')}${stat('def', 'Rüstung')}${stat('spd', 'Tempo')}</div>
-          <div class="mx-skill"><span class="mx-orb">✦</span><div><b>${sk.name}</b><p>${sk.desc}</p></div></div>
+          <div class="mx-skills">
+            <button class="mx-skill" data-a="skill"><span class="mx-orb">✦</span><span><b>${sk.name}</b><small>${rank >= 5 ? 'Meisterstück · +40 %' : 'Fähigkeit'}</small></span></button>
+            <button class="mx-skill tal ${rank >= 3 && st.unlocked ? '' : 'off'}" data-a="talent"><span class="mx-orb">${AG.icon(T.icon)}${rank >= 3 && st.unlocked ? '' : `<i class="mx-orb-lock">${AG.icon('i-lock')}</i>`}</span><span><b>${T.name}</b><small>${rank >= 3 && st.unlocked ? 'Talent' : 'Talent ab Rang III'}</small></span></button>
+          </div>
           ${st.unlocked
-            ? `<button class="mx-btn gold" data-a="lvl" ${AG.UI.canPay(lvCost) ? '' : 'disabled'}>Training → Stufe ${st.level + 1}<span class="sep"></span>${AG.UI.cost(lvCost)}</button>`
+            ? `<div class="mx-row mx-acts">${atCap ? `<button class="mx-btn gold" data-a="cap">Stufengrenze ${cap}</button>`
+                : `<button class="mx-btn gold" data-a="lvl" ${canLv ? '' : 'disabled'}>Stufe ${st.level + 1}<span class="sep"></span>${AG.UI.cost(lvCost)}</button>`}
+               <button class="mx-btn sky ${canRk ? 'ready' : ''}" data-a="ascend">Aufstieg${nextR ? `<span class="sep"></span><span class="cost-row">${AG.Screens.sternwarte.shard()}${nextR.cost}</span>` : ''}</button></div>`
             : `<button class="mx-btn gold" data-a="unlock" ${AG.UI.canPay(unCost) ? '' : 'disabled'}>Anwerben<span class="sep"></span>${AG.UI.cost(unCost)}</button>
                <p class="mx-note">Oder: Jeder erste Sieg über einen Boss bringt einen neuen Helden.</p>`}
         </div>
@@ -141,9 +148,16 @@ AG.Screens.hero = {
       AG.UI.pay(unCost); st.unlocked = true; AG.Expedition.addToTrupp(id); AG.Save.write(); AG.UI.refreshTop(); AG.UI.rerender();
       AG.UI.toast(`${h.name} gehört jetzt zu deiner Sammlung!`, 'good');
     };
+    const goSw = () => { AG.Screens.sternwarte.from = 'heroes'; AG.Screens.sternwarte.id = id; AG.UI.view('sternwarte', id); };
+    const asc = root.querySelector('[data-a=ascend]'); if (asc) asc.onclick = goSw;
+    const rkb = root.querySelector('[data-a=rank]'); if (rkb) rkb.onclick = goSw;
+    const capb = root.querySelector('[data-a=cap]');
+    if (capb) capb.onclick = () => AG.UI.toast(AG.RANKS[rank] ? `Stufe ${cap} ist die Grenze für Rang ${AG.RANK_NAMES[rank - 1]}. Mit dem Aufstieg in der Sternwarte geht es bis Stufe ${AG.RANKS[rank].cap}.` : `Stufe ${cap} ist das Höchste.`);
+    root.querySelector('[data-a=skill]').onclick = e => AG.UI.tip(e.currentTarget, `<b>${sk.name}</b><br>${sk.desc}${rank >= 5 ? `<br><em>${AG.MASTER.name}: ${AG.MASTER.desc}</em>` : ''}`);
+    root.querySelector('[data-a=talent]').onclick = e => AG.UI.tip(e.currentTarget, `<b>Talent: ${T.name}</b><br>${T.desc}${rank >= 3 && st.unlocked ? '' : '<br><em>Wird mit Rang III in der Sternwarte freigeschaltet.</em>'}`);
     const lv = root.querySelector('[data-a=lvl]');
     if (lv) lv.onclick = () => {
-      if (!AG.UI.canPay(lvCost)) return;
+      if (!canLv) return;
       const before = { hp: s0.hp, atk: s0.atk, def: s0.def, power: AG.heroPower(id) };
       AG.UI.pay(lvCost); st.level++; AG.Daily.track('train'); AG.Save.write(); AG.UI.refreshTop(); AG.UI.rerender();
       const gain = Math.round(AG.heroPower(id)) - Math.round(before.power);
