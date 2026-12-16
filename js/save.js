@@ -57,6 +57,20 @@
       const g = h.gear || (h.gear = {}), b = g.armor != null && (s.bag || []).find(x => x.uid === g.armor), I = b && AG.ITEMS[b.id];
       if (I && I.type !== 'armor') { delete g.armor; if (!g[I.type]) g[I.type] = b.uid; }
     });
+    // v4: Klassen und zwei Hände – Schild und Foliant wandern in die Nebenhand, Unpassendes kommt zurück in die Tasche
+    Object.keys(s.heroes).forEach(id => {
+      const g = s.heroes[id].gear || (s.heroes[id].gear = {}), it = u => u != null && (s.bag || []).find(x => x.uid === u);
+      if (!AG.HEROES[id]) return;
+      for (const sl of Object.keys(g)) {
+        const b = it(g[sl]); if (!b || !AG.ITEMS[b.id]) { delete g[sl]; continue; }
+        const ok = AG.slotsFor(id, b.id);
+        if (ok.includes(sl)) continue;
+        delete g[sl];
+        if (sl !== 'weapon' && ok.includes('offhand') && g.offhand == null) g.offhand = b.uid;
+      }
+      const w = it(g.weapon);
+      if (w && AG.twoHand(w.id) && g.offhand != null) delete g.offhand;
+    });
     s.v = SAVE_VERSION;
     return s;
   }

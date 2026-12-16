@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.48';
+AG.VERSION = '0.9.49';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -282,7 +282,7 @@ AG.GUILD = {
     if (!m || !this.done(m) || m.got) return null;
     const w = this.reward(m, m.bonus), out = { gold: w.gold || 0, amber: w.amber || 0, item: null };
     S.gold += out.gold; S.amber += out.amber;
-    if (w.item) { const ids = AG.lootPool(w.item); out.item = ids[Math.floor(Math.random() * ids.length)]; AG.addItem(out.item); }
+    if (w.item) { const ids = AG.lootPool(w.item, true); out.item = ids[Math.floor(Math.random() * ids.length)]; AG.addItem(out.item); }
     m.got = 1; const back = m.heroes;
     back.forEach(id => AG.Expedition.addToTrupp(id));   // wer zurück ist, darf wieder mit
     AG.Save.write(); return out;
@@ -306,9 +306,56 @@ AG.RARITY = {
   legendary: { name: 'Legendär',   color: '#ffb340' }
 };
 
-AG.ITEM_TYPES = { weapon: 'Waffe', helm: 'Helm', armor: 'Rüstung', boots: 'Schuhe', trinket: 'Talisman', material: 'Material' };
+AG.ITEM_TYPES = { weapon: 'Waffe', offhand: 'Nebenhand', helm: 'Helm', armor: 'Rüstung', boots: 'Schuhe', trinket: 'Talisman', material: 'Material' };
 /* Ausrüstungsplätze eines Helden (Reihenfolge = Anzeige) */
-AG.GEAR_SLOTS = ['weapon', 'helm', 'armor', 'boots', 'trinket'];
+AG.GEAR_SLOTS = ['weapon', 'offhand', 'helm', 'armor', 'boots', 'trinket'];
+
+/* Waffenarten (h: 1 = Einhand, 2 = Zweihand, 0 = Nebenhand) und Rüstungsarten */
+AG.KINDS = {
+  schwert: { name: 'Schwert', h: 1 }, dolch: { name: 'Dolch', h: 1 }, axt: { name: 'Axt', h: 1 }, hammer: { name: 'Hammer', h: 1 },
+  zauberstab: { name: 'Zauberstab', h: 1 },
+  bogen: { name: 'Bogen', h: 2 }, schleuder: { name: 'Schleuder', h: 2 }, stab: { name: 'Kampfstab', h: 2 },
+  zweihammer: { name: 'Kriegshammer', h: 2 }, zweiaxt: { name: 'Streitaxt', h: 2 },
+  schild: { name: 'Schild', h: 0 }, buch: { name: 'Foliant', h: 0 }, leuchte: { name: 'Leuchte', h: 0 },
+  stoff: { name: 'Stoff' }, leder: { name: 'Leder' }, platte: { name: 'Platte' }
+};
+/* Was jede Klasse tragen kann: Haupthand, Nebenhand (auch Einhandwaffen = zwei Waffen), Rüstungsarten für Helm und Brust.
+   Schuhe und Talismane passen allen. */
+AG.CLASS = {
+  tank:     { main: ['schwert', 'axt', 'hammer', 'zweihammer', 'zweiaxt'], off: ['schild'], mat: ['platte', 'leder'] },
+  assassin: { main: ['dolch', 'schwert', 'axt'], off: ['dolch', 'schwert', 'axt'], mat: ['leder'] },
+  ranger:   { main: ['bogen', 'schleuder'], off: [], mat: ['leder'] },
+  mage:     { main: ['zauberstab', 'stab'], off: ['buch', 'leuchte'], mat: ['stoff'] },
+  support:  { main: ['zauberstab', 'stab'], off: ['buch', 'leuchte'], mat: ['stoff', 'leder'] }
+};
+/* Plätze, auf die Held h das Stück legen darf (leer = passt nicht) */
+AG.slotsFor = (h, itemId) => {
+  const I = AG.ITEMS[itemId], C = AG.CLASS[AG.HEROES[h].role], k = I.kind;
+  if (I.type === 'boots' || I.type === 'trinket') return [I.type];
+  if (I.type === 'helm' || I.type === 'armor') return C.mat.includes(k) ? [I.type] : [];
+  if (I.type === 'offhand') return C.off.includes(k) ? ['offhand'] : [];
+  if (I.type === 'weapon') return [...(C.main.includes(k) ? ['weapon'] : []), ...(AG.KINDS[k].h === 1 && C.off.includes(k) ? ['offhand'] : [])];
+  return [];
+};
+AG.canWear = (h, itemId) => AG.slotsFor(h, itemId).length > 0;
+AG.twoHand = itemId => { const I = itemId && AG.ITEMS[itemId]; return !!(I && I.kind && AG.KINDS[I.kind].h === 2); };
+/* Art in einem Wort für die Karte: „Bogen (Zweihand)“, „Helm (Platte)“ */
+AG.kindLine = I => {
+  const K = I.kind && AG.KINDS[I.kind];
+  if (!K) return AG.ITEM_TYPES[I.type];
+  if (I.type === 'weapon') return `${K.name} (${K.h === 2 ? 'Zweihand' : 'Einhand'})`;
+  if (I.type === 'offhand') return `${K.name} (Nebenhand)`;
+  return `${AG.ITEM_TYPES[I.type]} (${K.name})`;
+};
+/* Belegung, wenn Held h das Stück uid auf slot legt: Zweihänder räumen die Nebenhand, Nebenhand räumt einen Zweihänder */
+AG.gearWith = (h, uid, slot) => {
+  const S = AG.Save.state, g = Object.assign({}, S.heroes[h].gear), b = S.bag.find(x => x.uid === uid);
+  for (const k in g) if (g[k] === uid) delete g[k];
+  g[slot] = uid;
+  if (slot === 'weapon' && AG.twoHand(b.id)) delete g.offhand;
+  if (slot === 'offhand') { const w = g.weapon != null && S.bag.find(x => x.uid === g.weapon); if (w && AG.twoHand(w.id)) delete g.weapon; }
+  return g;
+};
 
 /* Ausrüstung: feste, benannte Stücke. Werte: hp, atk, def, spd (Anteil), crit (Anteil), ls = Lebensraub (Anteil),
    mana = Startmana, regen = Leben pro Sekunde (Anteil). perk = besonderer Kniff, boss = nur von diesem Boss. */
@@ -317,19 +364,19 @@ AG.ITEMS = {
   // Waffen
   eichenklinge:    mkItem('Eichenklinge', 'weapon', 'common', 'it-sword', { atk: 8 }, 'Holzgriff, Stahlherz.'),
   rostzahn:        mkItem('Rostzahn', 'weapon', 'common', 'itm-rostzahn', { atk: 13, def: -4 }, 'Stumpf ist er nicht. Nur etwas rostig.'),
-  weidenbogen:     mkItem('Weidenbogen', 'weapon', 'common', 'itm-weidenbogen', { atk: 6, spd: 0.05 }, 'Biegt sich, bricht aber nie.'),
+  weidenbogen:     mkItem('Weidenbogen', 'weapon', 'common', 'itm-weidenbogen', { atk: 10, spd: 0.05 }, 'Biegt sich, bricht aber nie.'),
   mondsichel:      mkItem('Mondsichel-Dolch', 'weapon', 'rare', 'itm-mondsichel', { atk: 10, crit: 0.08 }, 'Schneidet am besten bei Neumond.'),
   klanhammer:      mkItem('Klanhammer', 'weapon', 'rare', 'itm-klanhammer', { atk: 14, def: 6, spd: -0.08 }, 'Jeder Schlag klingt wie ein Schwur.'),
-  funkenschleuder: mkItem('Funken\u00ADschleuder', 'weapon', 'rare', 'itm-funkenschleuder', { atk: 9, mana: 15 }, 'Der Stein im Beutel wird nie kalt.'),
-  sternenstab:     mkItem('Sternenstab', 'weapon', 'epic', 'it-staff', { atk: 22 }, 'Summt leise, wenn Sternschnuppen fallen.', { manaOnCast: 15 }),
+  funkenschleuder: mkItem('Funken\u00ADschleuder', 'weapon', 'rare', 'itm-funkenschleuder', { atk: 14, mana: 15 }, 'Der Stein im Beutel wird nie kalt.'),
+  sternenstab:     mkItem('Sternenstab', 'weapon', 'epic', 'it-staff', { atk: 30 }, 'Summt leise, wenn Sternschnuppen fallen.', { manaOnCast: 15 }),
   glutklinge:      mkItem('Glutklinge', 'weapon', 'epic', 'itm-glutklinge', { atk: 18, crit: 0.06 }, 'Die Glut im Stahl erlischt nie ganz.', { critHeal: 0.3 }),
   schattenbiss:    mkItem('Schattenbiss', 'weapon', 'epic', 'itm-schattenbiss', { atk: 14, crit: 0.15, hp: -60 }, 'Er findet die Lücke in jeder Rüstung.', { critDmg: 0.4 }),
-  weltenast:       mkItem('Weltenast', 'weapon', 'legendary', 'itm-weltenast', { atk: 26, hp: 80 }, 'Ein Zweig vom ältesten Baum des Waldes.', { amp: 0.25 }),
+  weltenast:       mkItem('Weltenast', 'weapon', 'legendary', 'itm-weltenast', { atk: 34, hp: 120 }, 'Ein Zweig vom ältesten Baum des Waldes.', { amp: 0.25 }),
   // Rüstung
   lederwams:       mkItem('Lederwams', 'armor', 'common', 'itm-lederwams', { hp: 60 }, 'Riecht nach Regen und Abenteuer.'),
   reisestiefel:    mkItem('Reisestiefel', 'boots', 'common', 'itm-reisestiefel', { hp: 20, spd: 0.08 }, 'Schon tausend Meilen gelaufen.'),
   kettenhemd:      mkItem('Kettenhemd', 'armor', 'common', 'itm-kettenhemd', { def: 8, spd: -0.04 }, 'Klirrt bei jedem Schritt.'),
-  rindenschild:    mkItem('Rindenschild', 'armor', 'rare', 'itm-rindenschild', { def: 10, hp: 60 }, 'Wächst langsam nach, wenn man es gießt.'),
+  rindenschild:    mkItem('Rindenschild', 'offhand', 'rare', 'itm-rindenschild', { def: 10, hp: 60 }, 'Wächst langsam nach, wenn man es gießt.'),
   mooskapuze:      mkItem('Mooskapuze', 'helm', 'rare', 'itm-mooskapuze', { hp: 50, regen: 0.01 }, 'Das Moos wächst über jede Wunde.'),
   klanhelm:        mkItem('Eisenhelm des Klans', 'helm', 'rare', 'itm-klanhelm', { hp: 40, def: 12 }, 'Die Rune vorn hat schon viele Hiebe gesehen.'),
   sternenrobe:     mkItem('Sternenrobe', 'armor', 'rare', 'itm-sternenrobe', { hp: 40, mana: 20 }, 'Die Sterne darauf wandern nachts.'),
@@ -353,14 +400,58 @@ AG.ITEMS = {
   runenring:       mkItem('Runenring', 'trinket', 'rare', 'it-ring', { spd: 0.1 }, 'Die Rune pulsiert im Takt deines Herzens.'),
   mondtropfen:     mkItem('Mondtropfen', 'trinket', 'rare', 'itm-mondtropfen', { mana: 30 }, 'Ein Schluck Mondlicht, gut verkorkt.'),
   blutstein:       mkItem('Blutstein-Ring', 'trinket', 'rare', 'itm-blutstein', { atk: 6, ls: 0.1 }, 'Er wird wärmer, je länger du kämpfst.'),
-  foliant:         mkItem('Foliant des Lehrlings', 'trinket', 'epic', 'itm-foliant', { atk: 12, mana: 25 }, 'Die Hälfte der Seiten schreibt sich selbst.', { amp: 0.15 }),
+  foliant:         mkItem('Foliant des Lehrlings', 'offhand', 'epic', 'itm-foliant', { atk: 12, mana: 25 }, 'Die Hälfte der Seiten schreibt sich selbst.', { amp: 0.15 }),
   dornenkranz:     mkItem('Dornenkranz', 'trinket', 'epic', 'itm-dornenkranz', { hp: 60, def: 8 }, 'Schön anzusehen. Schmerzhaft anzufassen.', { thorns: 0.2 }),
   bernsteinamulett:mkItem('Bernstein\u00ADamulett', 'trinket', 'legendary', 'it-amulet', { hp: 120, atk: 10 }, 'Darin eingeschlossen: ein Glühwürmchen, das nie erlischt.', { revive: 0.3 }),
   glutherz:        mkItem('Glutherz des Hortdrachen', 'trinket', 'legendary', 'itm-glutherz', { hp: 80, atk: 15 }, 'Es schlägt noch.', { fullMana: 1 }, 'hortdrache'),
   // Material
+  /* Neu: Nebenhand, Stäbe, Bögen, Rüstungsarten */
+  eisenschild:     mkItem('Eisenschild', 'offhand', 'common', 'itm-eisenschild', { def: 6, hp: 40 }, 'Verbeult, aber noch nie durchschlagen.'),
+  turmschild:      mkItem('Turmschild', 'offhand', 'epic', 'itm-turmschild', { def: 16, hp: 100, spd: -0.05 }, 'Dahinter passt ein ganzer Zwerg. Fast.', { startShield: 0.15 }),
+  drachenwall:     mkItem('Drachenwall', 'offhand', 'legendary', 'itm-drachenwall', { def: 22, hp: 160 }, 'Feuer prallt daran ab wie Regen.', { startShield: 0.2 }),
+  kraeuterfibel:   mkItem('Kräuterfibel', 'offhand', 'common', 'itm-kraeuterfibel', { mana: 12, hp: 20 }, 'Jede Seite riecht nach einer anderen Wiese.'),
+  laterne:         mkItem('Feenlaterne', 'offhand', 'rare', 'itm-laterne', { hp: 40, mana: 15 }, 'Ihr Licht vertreibt Schatten und schlechte Laune.'),
+  sternenbuch:     mkItem('Buch der Sterne', 'offhand', 'legendary', 'itm-sternenbuch', { atk: 14, mana: 30 }, 'Wer darin liest, hört die Sterne flüstern.', { amp: 0.25 }),
+  birkenstab:      mkItem('Birkenstab', 'weapon', 'common', 'itm-birkenstab', { atk: 6, mana: 10 }, 'Weiß wie Schnee, leicht wie eine Feder.'),
+  kristallstab:    mkItem('Kristallstab', 'weapon', 'rare', 'itm-kristallstab', { atk: 9, mana: 18 }, 'Im Kristall tanzt ein gefangener Funke.'),
+  glutzweig:       mkItem('Glutzweig', 'weapon', 'epic', 'itm-glutzweig', { atk: 15, mana: 22 }, 'Ein Zweig, der brennt, ohne zu verbrennen.', { manaOnCast: 10 }),
+  eichenstab:      mkItem('Eichenstab', 'weapon', 'common', 'itm-eichenstab', { atk: 11, mana: 12 }, 'Schwer genug zum Zaubern und zum Zuhauen.'),
+  pilzstab:        mkItem('Pilzstab', 'weapon', 'rare', 'itm-pilzstab', { atk: 14, hp: 60 }, 'Wo er den Boden berührt, sprießen Pilze.', { amp: 0.1 }),
+  eschenbogen:     mkItem('Eschenbogen', 'weapon', 'rare', 'itm-eschenbogen', { atk: 15, spd: 0.06 }, 'Leise Sehne, sicherer Schuss.'),
+  sturmbogen:      mkItem('Sturmbogen', 'weapon', 'epic', 'itm-sturmbogen', { atk: 24, spd: 0.08, crit: 0.05 }, 'Jeder Pfeil reitet auf einem Windstoß.', { critDmg: 0.3 }),
+  sonnenbogen:     mkItem('Sonnenbogen', 'weapon', 'legendary', 'itm-sonnenbogen', { atk: 32, spd: 0.1, crit: 0.08 }, 'Seine Pfeile treffen wie der erste Sonnenstrahl.', { critDmg: 0.4 }),
+  handaxt:         mkItem('Handaxt', 'weapon', 'common', 'itm-handaxt', { atk: 9, crit: 0.03 }, 'Hackt Holz und Ärger klein.'),
+  zwergenaxt:      mkItem('Zwergen\u00ADstreitaxt', 'weapon', 'rare', 'itm-zwergenaxt', { atk: 20, crit: 0.05, spd: -0.06 }, 'Mit Runen, die nur Zwerge lesen können.'),
+  kriegshammer:    mkItem('Kriegshammer', 'weapon', 'epic', 'itm-kriegshammer', { atk: 28, def: 8, spd: -0.1 }, 'Zwei Hände, ein Schlag, kein Widerspruch.'),
+  morgenrot:       mkItem('Morgenrot', 'weapon', 'legendary', 'itm-morgenrot', { atk: 24, crit: 0.08, hp: 40 }, 'Die Klinge glüht, bevor der Tag beginnt.', { critDmg: 0.3 }),
+  leinenrobe:      mkItem('Leinenrobe', 'armor', 'common', 'itm-leinenrobe', { hp: 40, mana: 10 }, 'Schlicht, bequem und voller Taschen.'),
+  mondrobe:        mkItem('Mondrobe', 'armor', 'epic', 'itm-mondrobe', { hp: 80, mana: 25 }, 'Schimmert silbern, sobald es dunkel wird.', { amp: 0.1 }),
+  himmelsrobe:     mkItem('Himmelsrobe', 'armor', 'legendary', 'itm-himmelsrobe', { hp: 140, mana: 35 }, 'Genäht aus einem Stück Nachthimmel.', { manaOnCast: 12 }),
+  wildlederjacke:  mkItem('Wildleder\u00ADjacke', 'armor', 'rare', 'itm-wildlederjacke', { hp: 70, spd: 0.04 }, 'Weich, leise und zäh wie ihr Vorbesitzer.'),
+  waldlaeufer:     mkItem('Waldläufer\u00ADmantel', 'armor', 'epic', 'itm-waldlaeufer', { hp: 110, spd: 0.06, crit: 0.04 }, 'Im Unterholz unsichtbar.'),
+  nachtschatten:   mkItem('Nachtschatten\u00ADwams', 'armor', 'legendary', 'itm-nachtschatten', { hp: 150, spd: 0.08, crit: 0.08 }, 'Der Schatten trägt dich, nicht umgekehrt.', { critDmg: 0.3 }),
+  stahlbrust:      mkItem('Stahlbrust\u00ADpanzer', 'armor', 'rare', 'itm-stahlbrust', { hp: 60, def: 10 }, 'Glänzt so sehr, dass Gegner blinzeln.'),
+  spitzhut:        mkItem('Spitzhut', 'helm', 'common', 'itm-spitzhut', { mana: 12, hp: 20 }, 'Je spitzer der Hut, desto klüger der Kopf.'),
+  silberreif:      mkItem('Silberreif', 'helm', 'rare', 'itm-silberreif', { mana: 20, hp: 30 }, 'Kühlt die Stirn und klärt die Gedanken.'),
+  eisenhaube:      mkItem('Eisenhaube', 'helm', 'common', 'itm-eisenhaube', { hp: 30, def: 6 }, 'Einfach, schwer, zuverlässig.'),
+  hornhelm:        mkItem('Hornhelm', 'helm', 'epic', 'itm-hornhelm', { hp: 90, def: 14 }, 'Die Hörner sind echt. Frag nicht, von wem.'),
+  wolfskopf:       mkItem('Wolfskopf\u00ADhaube', 'helm', 'epic', 'itm-wolfskopf', { hp: 70, atk: 6, crit: 0.05 }, 'Der Wolf hat noch immer schlechte Laune.'),
+
   sporentrank:     mkItem('Sporentrank', 'material', 'common', 'it-potion', {}, 'Zutat für die Alchemiehütte.'),
   mondkraut:       mkItem('Mondkraut', 'material', 'common', 'it-herb', {}, 'Blüht nur im Zwielicht.')
 };
+
+/* Art jedes Stücks (Waffenart bzw. Rüstungsart) */
+{
+  const K = { schwert: 'eichenklinge glutklinge morgenrot', axt: 'rostzahn handaxt', dolch: 'mondsichel schattenbiss', hammer: 'klanhammer',
+    zauberstab: 'birkenstab kristallstab glutzweig', bogen: 'weidenbogen eschenbogen sturmbogen sonnenbogen', schleuder: 'funkenschleuder',
+    stab: 'sternenstab weltenast eichenstab pilzstab', zweihammer: 'kriegshammer', zweiaxt: 'zwergenaxt',
+    schild: 'rindenschild eisenschild turmschild drachenwall', buch: 'foliant kraeuterfibel sternenbuch', leuchte: 'laterne',
+    stoff: 'sternenrobe leinenrobe mondrobe himmelsrobe eulenmaske mondkrone spitzhut silberreif',
+    leder: 'lederwams wildlederjacke waldlaeufer nachtschatten lederkappe federhut mooskapuze wolfskopf',
+    platte: 'kettenhemd stahlbrust wurzelpanzer drachenschuppen klanhelm eisenhaube hornhelm' };
+  for (const k in K) K[k].split(' ').forEach(id => { AG.ITEMS[id].kind = k; });
+}
 
 /* Werte und Kniffe: Anzeige */
 AG.STATS = {

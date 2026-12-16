@@ -351,7 +351,8 @@
         // ohne Angabe: meist Gewöhnliches, selten Legendäres; eine Liste heißt „eine davon“
         if (!rarity) { const x = Math.random(); rarity = x < 0.5 ? 'common' : x < 0.85 ? 'rare' : x < 0.98 ? 'epic' : 'legendary'; }
         if (Array.isArray(rarity)) rarity = pick(rarity);
-        const ids = AG.lootPool(rarity);
+        // meist etwas, das die eigenen Helden tragen können
+        const fit = Math.random() < 0.75 && AG.lootPool(rarity, true), ids = fit && fit.length ? fit : AG.lootPool(rarity);
         id = pick(ids.length ? ids : AG.lootPool());
       }
       AG.addItem(id);
@@ -479,7 +480,12 @@
   const r2 = () => AG.Expedition.run() || {};
 
   /* Gegenstand in den Beutel legen (Material stapelt) */
-  AG.lootPool = rarity => Object.keys(AG.ITEMS).filter(k => { const I = AG.ITEMS[k]; return I.type !== 'material' && !I.boss && (!rarity || I.rarity === rarity); });
+  /* fit: nur Stücke, die mindestens ein Held der Sammlung tragen kann */
+  AG.lootPool = (rarity, fit) => {
+    const own = fit ? Object.keys(AG.HEROES).filter(h => AG.Save.state.heroes[h] && AG.Save.state.heroes[h].unlocked) : null;
+    return Object.keys(AG.ITEMS).filter(k => { const I = AG.ITEMS[k]; return I.type !== 'material' && !I.boss && (!rarity || I.rarity === rarity)
+      && (!own || own.some(h => AG.canWear(h, k))); });
+  };
 
   AG.addItem = function (id) {
     const S = AG.Save.state;

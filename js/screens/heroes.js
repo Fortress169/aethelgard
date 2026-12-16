@@ -62,7 +62,7 @@ AG.Screens.heroes = {
 
 /* Einzelner Held: Figur auf dem Sockel, Ausrüstung drumherum – alles auf einem Pergamentblatt */
 AG.Screens.hero = {
-  SLOTS: { weapon: 'Waffe', helm: 'Helm', armor: 'Rüstung', boots: 'Schuhe', trinket: 'Talisman' },
+  SLOTS: { weapon: 'Waffe', offhand: 'Nebenhand', helm: 'Helm', armor: 'Rüstung', boots: 'Schuhe', trinket: 'Talisman' },
 
   /* Was die Ausrüstung insgesamt dazugibt */
   gearBonus(id) {
@@ -84,9 +84,13 @@ AG.Screens.hero = {
     const sk = AG.SKILLS[AG.COMBAT[id].skill];
     const lvCost = AG.trainCost(id), unCost = { amber: h.unlock || 5 };
     const ids = Object.keys(AG.HEROES), i = ids.indexOf(id), L = AG.Screens.loot;
+    const wB = S.bag.find(x => x.uid === st.gear.weapon), two = wB && AG.twoHand(wB.id);
     const slot = sl => {
       const b = S.bag.find(x => x.uid === st.gear[sl]), I = b && AG.ITEMS[b.id];
-      const hint = !I && st.unlocked && S.bag.some(x => AG.ITEMS[x.id].type === sl && !L.owner(x.uid));
+      // Zweihänder: die Nebenhand zeigt blass dieselbe Waffe
+      if (sl === 'offhand' && !I && two) { const W = AG.ITEMS[wB.id];
+        return `<button class="mx-slot both" data-slot="${sl}" style="--r:${AG.RARITY[W.rarity].color}">${AG.icon(W.icon, 'item')}<small>${this.SLOTS[sl]}</small></button>`; }
+      const hint = !I && st.unlocked && S.bag.some(x => AG.slotsFor(id, x.id).includes(sl) && !L.owner(x.uid));
       return I ? `<button class="mx-slot" data-slot="${sl}" style="--r:${AG.RARITY[I.rarity].color}">${AG.icon(I.icon, 'item')}${AG.plusTag(b)}<small>${this.SLOTS[sl]}</small></button>`
         : `<button class="mx-slot empty" data-slot="${sl}"><b>+</b><small>${this.SLOTS[sl]}</small>${hint ? '<span class="mx-new">!</span>' : ''}</button>`;
     };
@@ -113,9 +117,8 @@ AG.Screens.hero = {
               ${['crit', 'ls', 'mana', 'regen'].filter(k => s0[k] > 0).map(k => `<button class="mx-x" data-st="${k}">${AG.STATS[k].short} ${L.fmt(k, s0[k])}</button>`).join('')}
               ${Object.keys(s0.perks).length ? `<button class="mx-x perk" data-a="perks">✦ ${Object.keys(s0.perks).length} ${Object.keys(s0.perks).length === 1 ? 'Kniff' : 'Kniffe'}</button>` : ''}</div>
             <div class="mx-col l">${slot('helm')}${slot('armor')}${slot('boots')}</div>
-            <div class="mx-col r">${slot('weapon')}${slot('trinket')}
-              <div class="mx-seals">${h.traits.map(t => `<button class="mx-seal" data-t="${t}" style="--t:${AG.TRAITS[t].color}">${AG.TRAITS[t].name}</button>`).join('')}</div>
-            </div>
+            <div class="mx-col r">${slot('weapon')}${slot('offhand')}${slot('trinket')}</div>
+            <div class="mx-seals">${h.traits.map(t => `<button class="mx-seal" data-t="${t}" style="--t:${AG.TRAITS[t].color}">${AG.TRAITS[t].name}</button>`).join('')}</div>
           </div>
           <div class="mx-stats">${stat('hp', 'Leben')}${stat('atk', 'Angriff')}${stat('def', 'Rüstung')}${stat('spd', 'Tempo')}</div>
           <div class="mx-skill"><span class="mx-orb">✦</span><div><b>${sk.name}</b><p>${sk.desc}</p></div></div>
@@ -183,17 +186,20 @@ AG.Screens.hero = {
     const S = AG.Save.state, L = AG.Screens.loot, H = AG.HEROES[id];
     let page = 0;
     // was hier gezeigt wurde, ist gesehen
-    const seen = () => { let ch = 0; S.bag.forEach(b => { if (b.isNew && AG.ITEMS[b.id].type === slot) { delete b.isNew; ch = 1; } }); if (ch) { AG.Save.write(); AG.UI.badges(); } };
+    const fits = b => AG.slotsFor(id, b.id).includes(slot);
+    const seen = () => { let ch = 0; S.bag.forEach(b => { if (b.isNew && fits(b)) { delete b.isNew; ch = 1; } }); if (ch) { AG.Save.write(); AG.UI.badges(); } };
     const s = AG.UI.sheet('<div class="mx-pop-in fixed"></div>', { center: true, cls: 'mx-pop', onClose: seen });
     const box = s.el.querySelector('.mx-pop-in');
     const done = () => { s.close(); AG.UI.rerender(); };
-    const list = () => S.bag.filter(b => AG.ITEMS[b.id].type === slot && !L.owner(b.uid))
-      .map(b => ({ b, d: L.gain(id, b.uid) })).sort((x, y) => y.d - x.d || x.b.uid - y.b.uid);
+    const list = () => S.bag.filter(b => fits(b) && !L.owner(b.uid))
+      .map(b => ({ b, d: L.gain(id, b.uid, slot) })).sort((x, y) => y.d - x.d || x.b.uid - y.b.uid);
     const cmp = (items, i) => L.compare(box, { hero: id, slot, uid: items[i].b.uid,
       nav: items.length > 1 ? dir => cmp(items, (i + dir + items.length) % items.length) : null,
       navLabel: `${this.SLOTS[slot]} · ${i + 1} von ${items.length}`, onBack: draw, onSwap: done });
     const draw = () => {
       const cur = S.heroes[id].gear[slot], curB = S.bag.find(x => x.uid === cur), items = list();
+      const wB = S.bag.find(x => x.uid === S.heroes[id].gear.weapon), two = slot === 'offhand' && !curB && wB && AG.twoHand(wB.id);
+      const noOff = slot === 'offhand' && !AG.CLASS[H.role].off.length;
       const per = 8, pages = Math.max(1, Math.ceil(items.length / per)); page = Math.min(page, pages - 1);
       const shown = items.slice(page * per, page * per + per).map((x, j) => {
         const I = AG.ITEMS[x.b.id];
@@ -204,7 +210,9 @@ AG.Screens.hero = {
       while (shown.length < per) shown.push('<div class="mx-slot empty"></div>');
       box.innerHTML = `
         <h3>${this.SLOTS[slot]} · ${H.name}</h3>
-        ${curB ? L.card(curB) : `<div class="mx-icard none"><p>Noch nichts angelegt.<br>${items.length ? 'Tippe unten etwas aus der Tasche an.' : 'Passende Beute findest du auf Expeditionen.'}</p></div>`}
+        ${curB ? L.card(curB) : `<div class="mx-icard none"><p>${noOff ? `${AG.ROLES[H.role]} kämpfen mit beiden Händen.<br>Bögen und Schleudern sind Zweihandwaffen.`
+          : two ? `Beide Hände führen ${AG.itemName(wB)}.<br>${items.length ? 'Etwas für die Nebenhand legt die Zweihandwaffe ab.' : 'Passende Beute findest du auf Expeditionen.'}`
+          : `Noch nichts angelegt.<br>${items.length ? 'Tippe unten etwas aus der Tasche an.' : 'Passende Beute findest du auf Expeditionen.'}`}</p></div>`}
         <div class="mx-alts-h">Aus der Tasche ${pages > 1
           ? `<span class="mx-pg"><button class="mx-nav" data-p="-1" ${page ? '' : 'disabled'} aria-label="Zurückblättern">‹</button>${page + 1} / ${pages}<button class="mx-nav" data-p="1" ${page < pages - 1 ? '' : 'disabled'} aria-label="Weiterblättern">›</button></span>`
           : `<span>${items.length ? 'Kampfkraft · Tippen zum Vergleichen' : 'nichts Passendes'}</span>`}</div>
