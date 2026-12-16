@@ -843,7 +843,6 @@ button.mx-slot.empty { cursor: pointer; }
 .al-pop { display: flex; flex-direction: column; align-items: center; }
 .al-big { width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; margin: 6px 0 4px;
   background: radial-gradient(circle, color-mix(in srgb, var(--pc) 35%, transparent) 0, transparent 70%); }
-.al-big .pot { width: 90px; height: 90px; }
 .al-eff { margin: 2px 0 0; font: 800 17px var(--body); color: var(--ink); }
 .al-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin: 14px 0 4px; }
 .al-facts > span { height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 10px; background: rgba(110,67,29,.08); font: 700 14px var(--body); color: var(--ink); }
@@ -862,4 +861,12 @@ button.mx-slot.empty { cursor: pointer; }
 .al-pk.on .al-ck { background: #5cae4a; border-color: #fff6dc; box-shadow: 0 0 0 1.5px #5cae4a; }
 .pot-ic .pot { width: 34px; height: 34px; }
 .hs-up.ready { background: #3fa7a0; font-size: 11px; }
-.al-big .pot img { width: 90px; height: 90px; max-width: none; }
+
+/* Trank im Kästchen: fester Innenabstand, damit nichts über den Rand ragt */
+.mx-slot > .pot { position: absolute; top: 12%; right: 14%; bottom: 14%; left: 14%; width: auto; height: auto; }
+.mx-slot > .pot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.al-big .pot { width: 96px; height: 96px; }
+.al-big .pot img { width: 96px; height: 96px; object-fit: contain; }
+.pot-ic .pot { width: 32px; height: 32px; } .pot-ic .pot img { width: 32px; height: 32px; object-fit: contain; }
+.al-rec .mx-slot small { bottom: 4px; }
+.al-rec.lock .al-lk { align-items: start; padding-top: 18%; }

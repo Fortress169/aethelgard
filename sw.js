@@ -2,7 +2,7 @@
    Programmcode (HTML/JS/CSS): Netz zuerst, damit Updates sofort da sind; bei langsamem Netz nach kurzer Zeit aus dem Speicher.
    Bilder & Schriften: immer sofort aus dem Speicher. Jede Datei hat einen Fingerabdruck – nur Geändertes wird neu geladen.
    Bei jeder Veröffentlichung CACHE-Version erhöhen; nach Änderungen an assets/ zusätzlich: python3 tools/build_sw.py */
-const CACHE = 'aethelgard-v0.9.46';
+const CACHE = 'aethelgard-v0.9.47';
 const ASSET_CACHE = 'aethelgard-assets';
 const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "js/data.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/heroes.js", "js/screens/loot.js", "js/combat-data.js", "js/battle-sim.js", "js/expedition.js", "js/battle.js", "js/tutorial.js", "js/screens/expedition.js"];
 /* ASSETS-BEGIN */
@@ -10,6 +10,9 @@ const ASSETS = {
   "assets/backgrounds/arena_brett.webp": "f1d287fff5",
   "assets/backgrounds/arena_fluesterwald.webp": "9c007ea0e8",
   "assets/backgrounds/expedition_fluesterwald.webp": "c5f6a4e831",
+  "assets/backgrounds/int_alchemie.webp": "c931b000b7",
+  "assets/backgrounds/int_gildenhalle.webp": "78c6ffa9b4",
+  "assets/backgrounds/int_schmiede.webp": "ea133b1432",
   "assets/backgrounds/path_aschewacht.webp": "5be9603cd7",
   "assets/backgrounds/path_bernsteinfeste.webp": "68ba2a158e",
   "assets/backgrounds/path_fluesterwald.webp": "973e2703ce",
@@ -81,6 +84,11 @@ const ASSETS = {
   "assets/items/schattensohlen.webp": "53097147c1",
   "assets/items/siebenmeilen.webp": "5450ebb543",
   "assets/items/sternenrobe.webp": "8854ab7e9d",
+  "assets/items/tr_funkenelixier.webp": "999a3cf136",
+  "assets/items/tr_glueckstropfen.webp": "434ce9fd82",
+  "assets/items/tr_kraftbruehe.webp": "5b08dd5c68",
+  "assets/items/tr_lebenstrank.webp": "95a90274a8",
+  "assets/items/tr_rindensud.webp": "7d693ad7fd",
   "assets/items/wanderschuhe.webp": "fc03b47f48",
   "assets/items/weidenbogen.webp": "81f34c2574",
   "assets/items/weltenast.webp": "c28b2a0204",

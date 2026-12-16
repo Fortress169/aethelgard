@@ -1006,3 +1006,7 @@ body.is-paused .shell { filter: saturate(.6) brightness(.8); transition: filter 
 /* alle Gebäudeschilder gleich breit, egal wie viele Stufen */
 .hs-tag { width: 136px; box-sizing: border-box; text-align: center; }
 .hs-tag .mini-pips b { flex: 1; max-width: 10px; }
+/* Innenbilder: etwas näher heran und so verschoben, dass das Wichtigste über der Tafel liegt (--fy = Bildhöhe des Blickpunkts) */
+.int-art { --w: calc(max(100cqw, 56.25cqh) * 1.35);
+  top: clamp(calc(100cqh - var(--w) * 1.7778), calc(24cqh - var(--w) * 1.7778 * var(--fy, .35)), 0px); }
+.int-art.fallback { --w: max(100cqw, 56.25cqh); top: calc(50% - var(--w) * 0.8889); }

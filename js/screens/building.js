@@ -16,7 +16,7 @@ AG.Screens.building = {
     this.root = root; this.id = id;
     root.innerHTML = `
       <section class="full-scene interior">
-        <div class="cover-art int-art">
+        <div class="cover-art int-art" style="--fy:${({ schmiede: .45, alchemie: .37, gildenhalle: .3 })[id] || .35}">
           <img src="assets/backgrounds/int_${id}.webp" alt=""
             onerror="this.onerror=null;this.src='assets/backgrounds/village.webp';this.parentNode.classList.add('fallback');this.parentNode.style.transformOrigin='${b.spot.x}% ${b.spot.y}%'">
         </div>
