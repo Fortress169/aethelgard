@@ -35,23 +35,36 @@ AG.Screens.expedition = {
     else if (r.bless) setTimeout(() => this.chooseBlessing(), 350);
   },
 
-  /* Tagesprüfung: gleicher Pfad, eigene Kopfzeile; Verlassen beendet den Versuch */
+  /* Tagesprüfung: eigene Ansicht – die Kämpfe als Leiter von oben nach unten, alles auf einen Blick */
   renderDaily(root, r, reach, hearts) {
-    const E = AG.Expedition, C = AG.Challenge, M = C.MODES[r.daily];
+    const E = AG.Expedition, C = AG.Challenge, M = C.MODES[r.daily], n = r.floors.length;
+    const done = new Set(r.done), cur = reach[0];
+    const rows = r.floors.map(([nd], i) => {
+      const f = nd.fight, st = done.has(nd.id) ? 'done' : nd.id === cur ? 'cur' : 'wait';
+      const grp = [];
+      f.foes.forEach(([k, , , el]) => { const g = grp.find(x => x.k === k); g ? g.n++ : grp.push({ k, n: 1 }); });
+      grp.sort((a, b) => (AG.COMBAT[b.k].boss ? 1 : 0) - (AG.COMBAT[a.k].boss ? 1 : 0) || b.n - a.n);
+      const champ = f.foes.some(x => x[3]);
+      return `<button class="dl-row ${st}${f.boss ? ' boss' : ''}" data-n="${nd.id}">
+        <span class="dl-num">${st === 'done' ? '<i class="dl-ok"></i>' : f.boss ? AG.icon('i-boss') : i + 1}</span>
+        <span class="dl-txt"><b>${f.name}</b><small>${st === 'cur' ? '<em>Jetzt dran</em> · ' : ''}${f.foes.length} Gegner${champ ? ' · Champion' : ''}</small></span>
+        <span class="dl-foes">${grp.slice(0, 3).map(g => `<span class="dl-foe"><img src="assets/units/${g.k}_big.webp" alt="">${g.n > 1 ? `<em>×${g.n}</em>` : ''}</span>`).join('')}</span>
+      </button>`;
+    }).join('');
     root.innerHTML = `
-      <section class="full-scene exp-scene daily">
-        <div class="exp-bg"><img class="fallback" src="assets/backgrounds/arena_fluesterwald.webp" alt=""></div>
+      <section class="full-scene exp-scene daily d-${r.daily}">
+        <div class="exp-bg"><img src="assets/backgrounds/${C.BG}" alt=""></div>
         <header class="view-head exp-head">
           <button class="back-btn" data-a="back" aria-label="Prüfung verlassen">${AG.icon('i-map')}<span>Karte</span></button>
-          <div class="vh-title"><span class="kicker">Tagesprüfung · ${M.name}</span><h2>Kampf ${Math.min(r.floors.length, r.done.length + 1)} von ${r.floors.length}</h2></div>
+          <div class="vh-title"><span class="kicker">Tagesprüfung · ${M.name}</span><h2>Kampf ${Math.min(n, r.done.length + 1)} von ${n}</h2></div>
         </header>
         <div class="exp-status">
           ${r.daily === 'h' ? `<span class="exp-hearts">${hearts}</span>
           <span class="exp-coins">${AG.icon('i-star')}<b>${r.coins}</b><small>Sternfunken</small></span>
           <button class="exp-army-btn" data-a="army">${AG.icon('i-heroes')}<b>${r.army.length}</b></button>`
-          : `<span class="exp-fixed">${r.army.map(a => `<span class="pp-face" style="--c:${AG.HEROES[a.id].color}">${AG.face(a.id)}</span>`).join('')}</span>`}
+          : `<span class="exp-fixed">${r.army.map(a => `<span class="pp-face" style="--c:${AG.HEROES[a.id].color}">${AG.face(a.id)}</span>`).join('')}</span><small class="exp-fixed-lab">${r.team} aufs Feld</small>`}
         </div>
-        <div class="exp-scroll"><div class="exp-track"></div></div>
+        <div class="dl-list">${rows}</div>
       </section>`;
     this.root = root;
     root.querySelector('[data-a=back]').onclick = () => {
@@ -63,7 +76,11 @@ AG.Screens.expedition = {
       s.el.querySelector('[data-a=go]').onclick = () => { s.close(); E.end(); };
     };
     const ab = root.querySelector('[data-a=army]'); if (ab) ab.onclick = () => this.recruit();
-    this.drawTrack(reach);
+    root.querySelectorAll('.dl-row').forEach(b => b.onclick = () => {
+      const id = +b.dataset.n, nd = E.node(id);
+      if (done.has(id)) return AG.UI.toast(`${nd.fight.name} – geschafft`);
+      this.preview(nd, id === cur);
+    });
     if (r.over) setTimeout(() => this.summary(), 350);
   },
 
@@ -377,7 +394,7 @@ AG.Screens.expedition = {
         : p ? 'Die Belohnung des Tages gehört dir.' : 'Gut gemacht! Die Belohnung hattest du heute schon.'}</p>
       ${win && p ? `<div class="bt-loot center-row">${p.gold ? `<span>${AG.icon('i-coin')}<b>+${p.gold}</b></span>` : ''}${p.amber ? `<span>${AG.icon('i-amber')}<b>+${p.amber}</b></span>` : ''}
         <span class="dc-shard">${C.shardIcon()}<b>+${p.shards}</b></span></div>
-        ${p.item ? `<div class="sum-items"><span class="slot mini r-${AG.ITEMS[p.item].rarity}">${AG.icon(AG.ITEMS[p.item].icon, 'item')}</span></div>` : ''}` : ''}
+        ${p.item ? `<div class="dc-sum-item"><span class="slot mini r-${AG.ITEMS[p.item].rarity}">${AG.icon(AG.ITEMS[p.item].icon, 'item')}</span><span><b>${AG.ITEMS[p.item].name}</b><small><em style="${AG.ITEMS[p.item].rarity === 'common' ? '' : `color:${AG.RARITY[AG.ITEMS[p.item].rarity].color}`}">${AG.RARITY[AG.ITEMS[p.item].rarity].name}</em> · ${AG.kindLine(AG.ITEMS[p.item])}</small></span></div>` : ''}` : ''}
       <div class="st-choices">${win ? '' : `<button class="btn primary" data-a="again">Neu versuchen</button>`}
         <button class="btn ${win ? 'primary big' : 'ghost'}" data-a="home">Zur Karte</button></div>`, { center: true, noClose: true, cls: 'narrow station' });
     s.el.querySelector('[data-a=home]').onclick = () => { s.close(); E.end(); };

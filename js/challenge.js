@@ -14,6 +14,7 @@
   const dayNo = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 
   AG.Challenge = {
+    BG: 'path_mondruinen.webp',
     MODES, OPEN_AT: 11,   // nach dem ersten Gebietsboss (Stufe 10)
 
     open() { return AG.Save.state.path.reached >= this.OPEN_AT; },
@@ -125,14 +126,14 @@
         const sp = this.spec(m), M = MODES[m], done = this.won(m), ids = sp.h.map(x => x[0]);
         return `<div class="dc-card ${m}${done ? ' done' : ''}">
           <div class="dc-top"><b>${M.name}</b><small>${m === 'n' ? `${ids.length} Helden · ${sp.team} aufs Feld · ${sp.f.length} Kämpfe` : `${ids.length} Helden im Laden · ${sp.f.length} Kämpfe · 3 Herzen`}</small></div>
-          <p class="dc-tx">${m === 'n' ? 'Wähle aus einer festen Truppe die richtigen Helden und stell sie klug auf.' : 'Heuere aus festen Helden an, verschmelze und besiege am Ende den Boss.'}</p>
+          <p class="dc-tx">${m === 'n' ? 'Wähle die richtigen fünf und stell sie klug auf.' : 'Heuere klug an, verschmelze und schlag den Boss.'}</p>
           <div class="dc-faces">${ids.map(id => `<span class="pp-face" style="--c:${AG.HEROES[id].color}">${AG.face(id)}</span>`).join('')}</div>
           <div class="dc-foot"><span class="dc-rw">${done ? '<em>✓ Heute geschafft</em>' : rw(m)}</span><button class="mx-btn gold" data-m="${m}">${done ? 'Nochmal' : 'Starten'}</button></div>
         </div>`;
       };
       box.innerHTML = `<h3>Tagesprüfung</h3>
-        <p class="sy-hint">Feste Helden, feste Gegner – jede Aufgabe ist lösbar. Versuche, so oft du willst. Neue Aufgaben in ${this.left()}.</p>
-        ${card('n')}${card('h')}
+        <p class="sy-hint">Feste Helden, feste Gegner – jede Aufgabe ist lösbar. Versuche, so oft du willst. Neue Aufgaben in ${this.left()}</p>
+        <div class="dc-cards">${card('n')}${card('h')}</div>
         <div class="dc-shards">${this.shardIcon()}<span>Sternsplitter: <b>${S.shards || 0}</b></span><small>Bald in der Sternwarte einsetzbar</small></div>
         <div class="mx-row one"><button class="mx-btn wood" data-a="x">Schließen</button></div>`;
       box.querySelector('[data-a=x]').onclick = s.close;

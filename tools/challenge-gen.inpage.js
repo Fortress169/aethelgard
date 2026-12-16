@@ -102,20 +102,24 @@ window.GEN = (function () {
       for (const c of combos(H, team)) for (let p = 0; p < PLANS.length; p++) cand.push({ c, at: place(c.map(h => h[0]), p) });
       // Skala so wählen, dass grob etwa ein Drittel der Möglichkeiten noch gewinnt
       let lo = 0.3, hi = 8;
-      for (let i = 0; i < 7; i++) { const m = Math.sqrt(lo * hi); f.s = m; const ok = cand.filter(x => (x.q = rate(x.c, f, x.at, 1)) > 0).length / cand.length; if (ok >= 0.35) lo = m; else hi = m; }
+      for (let i = 0; i < 7; i++) { const m = Math.sqrt(lo * hi); f.s = m; const ok = cand.filter(x => (x.q = rate(x.c, f, x.at, 1)) > 0).length / cand.length; if (ok >= 0.22) lo = m; else hi = m; }
       f.s = lo;
       cand.forEach(x => { x.w = rate(x.c, f, x.at, 3); });
       const top = cand.sort((a, b) => b.w - a.w).slice(0, 5);
       // 2) fein: beste Lösung ≈ 90 % Sieg
       let best = top[0];
       tune(f, () => { let bw = 0; top.forEach(x => { x.v = rate(x.c, f, x.at, 8); if (x.v > bw) { bw = x.v; best = x; } }); return bw; }, 0.95, f.s * 0.6, f.s * 2);
-      f.s = Math.round(f.s * 0.88 * 100) / 100;   // etwas Luft: Anspruchsvoll, nicht teuflisch
+      f.s = Math.round(f.s * 0.93 * 100) / 100;   // etwas Luft: Anspruchsvoll, nicht teuflisch
       const final = rate(best.c, f, best.at, 30);
       // planlos: zufällige Auswahl, gleiche Rollen-Aufstellung
       const naive = cand.reduce((a, x) => a + rate(x.c, f, x.at, 1), 0) / cand.length;
-      if (final < 0.9 || naive > 0.6) return null;
+      // gierig: einfach die stärksten fünf in Standard-Aufstellung – darf nicht sicher klappen
+      const pw = h => { const x = AG.calcStats(h[0], h[1], h[2], h[3].map(i => ({ id: i }))); return x.hp + x.atk * 8; };
+      const greedyC = H.slice().sort((a, b) => pw(b) - pw(a)).slice(0, team);
+      const greedy = rate(greedyC, f, place(greedyC.map(h => h[0]), 0), 8);
+      if (final < 0.9 || naive > 0.3 || greedy > 0.5) return null;
       sol.push(best.c.map(h => [h[0], best.at[h[0]][0], best.at[h[0]][1]]));
-      stats.push({ final, naive: Math.round(naive * 100) / 100 });
+      stats.push({ final, naive: Math.round(naive * 100) / 100, greedy });
     }
     return { team, h: H, f: F.map(f => ({ n: f.n, s: f.s, foes: f.foes, call: f.call })), sol, _q: stats };
   }
