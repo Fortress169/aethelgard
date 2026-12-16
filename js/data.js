@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.60';
+AG.VERSION = '0.9.61';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -503,4 +503,10 @@ AG.TALENTS = {
   lumi:   { name: 'Lichtschild',     icon: 'tal-lumi',   desc: 'Zu Kampfbeginn bekommen ihre Nachbarn einen Schild (15 % Leben).' }
 };
 AG.MASTER = { name: 'Meisterstück', desc: 'Die Hauptfähigkeit wirkt 40 % stärker.' };
+/* Erwachte Gestalt ab Rang V: eigene Bilder (Kampf, Porträt, Gesicht) mit der Endung 5 */
+AG.AWAKE = {
+  bram: { name: 'Hirschgott des Hains', desc: 'Bram ist mit dem uralten Geisterhirsch des Waldes verschmolzen.' }
+};
+AG.titleOf = id => AG.skin(id) !== id ? AG.AWAKE[id].name : AG.HEROES[id].title;
+AG.skin = id => AG.AWAKE[id] && AG.rankOf(id) >= 5 ? id + '5' : id;
 AG.SW_BG = 'int_sternwarte.webp';   // Innenbild der Sternwarte

@@ -2,7 +2,7 @@
    Programmcode (HTML/JS/CSS): Netz zuerst, damit Updates sofort da sind; bei langsamem Netz nach kurzer Zeit aus dem Speicher.
    Bilder & Schriften: immer sofort aus dem Speicher. Jede Datei hat einen Fingerabdruck – nur Geändertes wird neu geladen.
    Bei jeder Veröffentlichung CACHE-Version erhöhen; nach Änderungen an assets/ zusätzlich: python3 tools/build_sw.py */
-const CACHE = 'aethelgard-v0.9.60';
+const CACHE = 'aethelgard-v0.9.61';
 const ASSET_CACHE = 'aethelgard-assets';
 const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "js/data.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/heroes.js", "js/screens/sternwarte.js", "js/screens/loot.js", "js/combat-data.js", "js/battle-sim.js", "js/expedition.js", "js/challenges.js", "js/challenge.js", "js/battle.js", "js/tutorial.js", "js/screens/expedition.js"];
 /* ASSETS-BEGIN */
@@ -40,6 +40,8 @@ const ASSETS = {
   "assets/fx/slash.webp": "1ff62561e1",
   "assets/heroes/borin_face.webp": "82afba7e9c",
   "assets/heroes/borin_portrait.webp": "db82d430b9",
+  "assets/heroes/bram5_face.webp": "49b455a791",
+  "assets/heroes/bram5_portrait.webp": "8dea8a5fc7",
   "assets/heroes/bram_face.webp": "2f823bb02f",
   "assets/heroes/bram_portrait.webp": "f37d7ce16c",
   "assets/heroes/elowen_face.webp": "1f9594b479",
@@ -210,6 +212,13 @@ const ASSETS = {
   "assets/units/borin_ko.webp": "3afe7b85ab",
   "assets/units/borin_run.webp": "b86c2c5525",
   "assets/units/borin_skill.webp": "c4df690245",
+  "assets/units/bram5_attack.webp": "986d43ca10",
+  "assets/units/bram5_big.webp": "6bb0aeb9d2",
+  "assets/units/bram5_hit.webp": "592a0174b7",
+  "assets/units/bram5_idle.webp": "28e30cb4a0",
+  "assets/units/bram5_ko.webp": "7d76117c93",
+  "assets/units/bram5_run.webp": "4ba63cce85",
+  "assets/units/bram5_skill.webp": "1a53512ec2",
   "assets/units/bram_attack.webp": "44669e4ff7",
   "assets/units/bram_big.webp": "d4fe333534",
   "assets/units/bram_hit.webp": "74ee5de0c1",

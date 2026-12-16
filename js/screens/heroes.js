@@ -52,7 +52,7 @@ AG.Screens.heroes = {
       <button class="hx ${st.unlocked ? '' : 'locked'}${this.syn ? (h.traits.includes(this.syn) ? ' syn' : ' dim') : ''}" data-h="${id}" style="--c:${h.color}">
         <span class="hx-pic">${AG.portrait(id, 'hx-img')}</span>
         <span class="hx-tx">
-          <b>${h.name}</b><small>${h.title}</small>
+          <b>${h.name}</b><small>${AG.titleOf(id)}</small>
           ${st.unlocked ? `<span class="hx-row"><em class="hx-lv ${(st.level < AG.levelCap(id) && AG.UI.canPay(AG.trainCost(id))) ? 'up' : ''}">Stufe ${st.level}${(st.level < AG.levelCap(id) && AG.UI.canPay(AG.trainCost(id))) ? '<i>▲</i>' : ''}</em><em class="hx-pw">${AG.icon('i-power')}${Math.round(AG.heroPower(id))}</em></span>` : `<em class="hx-lock">${AG.icon('i-lock')}${AG.icon('i-amber')}${h.unlock || 5}</em>`}
         </span>
         ${hint ? '<span class="hx-hint">!</span>' : ''}
@@ -74,8 +74,8 @@ AG.Screens.hero = {
   figure(id, extra = '') {
     const h = AG.HEROES[id];
     // Figur und Sockel als Einheit, mittig auf der Bühne (auf Höhe der mittleren Fächer)
-    const m = AG.SPRITES.units[id], ip = m && m.poses.idle;
-    return `<div class="mx-figbox"><div class="mx-fgrp">${m ? `<img class="mx-fig" src="assets/units/${id}_idle.webp" alt="" style="--ar:${(ip.w / ip.h).toFixed(3)}">`
+    const sid = AG.skin(id), m = AG.SPRITES.units[sid] || AG.SPRITES.units[id], ip = m && m.poses.idle;
+    return `<div class="mx-figbox${sid !== id ? ' awake' : ''}"><div class="mx-fgrp">${m ? `<img class="mx-fig" src="assets/units/${AG.SPRITES.units[sid] ? sid : id}_idle.webp" alt="" style="--ar:${(ip.w / ip.h).toFixed(3)}">`
       : `<span class="mx-rune" style="--c:${h.color}">${AG.portrait(id)}</span>`}<div class="mx-ped"></div>${extra}</div></div>`;
   },
 
@@ -111,7 +111,7 @@ AG.Screens.hero = {
             <button class="mx-nav mx-back" data-a="back" aria-label="Zurück zur Übersicht">${AG.icon('i-back')}</button>
             <span class="mx-navs"><button class="mx-nav" data-go="${ids[(i + ids.length - 1) % ids.length]}" aria-label="Vorheriger Held">‹</button><button class="mx-nav" data-go="${ids[(i + 1) % ids.length]}" aria-label="Nächster Held">›</button></span>
             <h1>${h.name}</h1>
-            <div class="mx-sub">${h.title}${AG.ROLES[h.role] !== h.title ? ` · ${AG.ROLES[h.role]}` : ""} · <b>${st.unlocked ? `Stufe ${st.level}` : 'nicht in der Sammlung'}</b>${st.unlocked ? ` · <button class="mx-rk" data-a="rank">${AG.Screens.sternwarte.pips(rank)}</button>` : ''}</div>
+            <div class="mx-sub">${AG.titleOf(id)}${AG.ROLES[h.role] !== h.title ? ` · ${AG.ROLES[h.role]}` : ""} · <b>${st.unlocked ? `Stufe ${st.level}` : 'nicht in der Sammlung'}</b>${st.unlocked ? ` · <button class="mx-rk" data-a="rank">${AG.Screens.sternwarte.pips(rank)}</button>` : ''}</div>
           </div>
           <div class="mx-stage">
             <div class="mx-rkwrap rk-${st.unlocked ? rank : 1}">${this.figure(id, st.unlocked ? '' : `<span class="mx-lock">${AG.icon('i-lock')}</span>`)}</div>

@@ -55,6 +55,8 @@
   const FALLBACK = { run: 'idle', skill: 'attack', hit: 'idle', ko: 'hit', attack: 'idle' };
   /* Helden ohne eigene Bilder leihen sich vorerst die eines anderen (wird eingefärbt) */
   const sk = kind => AG.SPRITES.units[kind] ? kind : (AG.HEROES[kind] && AG.HEROES[kind].ph) || kind;
+  /* Bildsatz einer Einheit: erwachte Helden (Rang V) haben eine eigene Gestalt */
+  const skinOf = u => u.side === 'hero' && u.rank >= 5 && AG.AWAKE[u.kind] && AG.SPRITES.units[u.kind + '5'] ? u.kind + '5' : sk(u.kind);
   function poseOf(kind, pose) {
     kind = sk(kind);
     const m = AG.SPRITES.units[kind];
@@ -137,7 +139,7 @@
       this.sim = AG.Sim.restore(run.snap);
       this.heroes = this.sim.units.filter(u => u.side === 'hero');
       this.foes = this.sim.units.filter(u => u.side === 'foe');
-      preload([...this.heroes, ...this.foes].map(u => u.kind));
+      preload([...this.heroes, ...this.foes].map(skinOf));
       this.setHeader();
       this.q('result').hidden = true;
       if (run.phase === 'result') { this.phase = 'done'; this.q('bottom').innerHTML = ''; this.showResult(run.res); return; }
@@ -359,8 +361,7 @@
 
       const T = this.makeTeams(fight);
       this.heroes = T.heroes; this.foes = T.foes;
-      const ids = [...new Set(this.heroes.map(h => h.kind))];
-      preload([...ids, ...this.foes.map(f => f.kind)]);
+      preload([...new Set(this.heroes.map(skinOf)), ...this.foes.map(f => f.kind)]);
       this.setHeader();
       this.saveFormation();
       this.renderPrep();
@@ -549,7 +550,7 @@
       const tag = u.boss ? (u.leader ? 'Anführer' : 'Boss') : u.elite ? 'Elite' : u.summoned ? 'Scherge' : 'Gegner';
       const sh = AG.UI.sheet(`
         <div class="fi">
-          <div class="fi-top"><span class="fi-pic${u.boss || u.elite ? ' el' : ''}"><img src="assets/units/${u.kind}_idle.webp" alt=""></span>
+          <div class="fi-top"><span class="fi-pic${u.boss || u.elite ? ' el' : ''}"><img src="assets/units/${skinOf(u)}_idle.webp" alt=""></span>
             <span class="fi-tx"><small>${tag}</small><b>${name}</b></span></div>
           <div class="hc-stats"><span><b>${Math.round(u.maxHp)}</b>Leben</span><span><b>${Math.round(u.atk)}</b>Angriff</span><span><b>${Math.round(u.def)}</b>Rüstung</span><span><b>${C.range > 1 ? C.range : 'Nah'}</b>Reichweite</span></div>
           ${u.aff && u.aff.length ? `<div class="fi-aff">${u.aff.map(a => `<div class="fi-a">${AG.affixIcon(a)}<span><b style="color:${AG.AFFIX[a].color}">${AG.AFFIX[a].name}</b>${AG.AFFIX[a].text}<em>${AG.AFFIX[a].tip}</em></span></div>`).join('')}</div>`
@@ -889,7 +890,7 @@
       }
     },
 
-    unitH(u, p) { return p.tw * 1.04 * u.size; },
+    unitH(u, p) { return p.tw * 1.04 * u.size * (AG.SPRITES.units[skinOf(u)].grow || 1); },
 
     drawShadow(c, it) {
       const { u } = it, w = it.tw * 0.36 * u.size;
@@ -913,9 +914,9 @@
       let pose = u.anim ? u.anim.pose : (u.moving || (this.sim && this.sim.time - (u.movedAt || -9) < 0.18) ? 'run' : 'idle');
       if (!u.alive) pose = 'ko';
       if (this.drag && this.drag.u === u) pose = 'run';
-      const P = poseOf(u.kind, pose);
+      const P = poseOf(skinOf(u), pose);
       if (!P.im.complete || !P.im.naturalWidth) return;
-      const m = AG.SPRITES.units[sk(u.kind)];
+      const m = AG.SPRITES.units[skinOf(u)];
       const H = this.unitH(u, it), sc = H / m.h;
       let x = it.x, y = it.y, sx = 1, sy = 1, rot = 0, alpha = 1;
       const ph = u.phase, prog = u.anim ? u.anim.t / u.anim.dur : 0;

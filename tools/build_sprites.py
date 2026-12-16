@@ -45,19 +45,25 @@ UNITS = {
     'kristallkoloss': (380, [('kristallkoloss_a', ['idle', 'run', 'attack']), ('kristallkoloss_b', ['skill', 'hit', 'ko'])]),
     'turmwaechter':   (380, [('turmwaechter_a', ['idle', 'run', 'attack']), ('turmwaechter_b', ['skill', 'hit', 'ko'])]),
     'mondheuler':     (380, [('mondheuler_a', ['idle', 'run', 'attack']), ('mondheuler_b', ['skill', 'hit', 'ko'])]),
+    # Rang-V-Formen (erwachte Helden)
+    'bram5':  (360, [('bram5_a', ['idle', 'run', 'attack']), ('bram5_b', ['skill', 'hit', 'ko'])]),
 }
+# Figuren, die im Spiel größer gezeichnet werden als normale Helden (Rang-V-Formen)
+GROW = {'bram5': 1.38}
+# Bögen mit gemaltem Bodenschatten: der Schatten wird entfernt (das Spiel zeichnet einen eigenen)
+SHADOW = {'bram5'}
 # Gegnerbögen, die nach rechts schauen: werden gespiegelt (Gegner schauen im Spiel nativ nach links)
 MIRROR = {'kristallkoloss', 'turmwaechter', 'mondheuler'}
 # Figuren, bei denen eingeschlossener Hintergrund (Bogen/Sehne, Laternen) entfernt wird
-ISLANDS = {'elowen', 'lyra', 'funkenkobold', 'lumi', 'tilda', 'selene', 'rhen', 'kael', 'bram', 'kristallkoloss', 'turmwaechter'}
+ISLANDS = {'bram5', 'elowen', 'lyra', 'funkenkobold', 'lumi', 'tilda', 'selene', 'rhen', 'kael', 'bram', 'kristallkoloss', 'turmwaechter'}
 # Figuren, bei denen kleine abgelöste Teile außerhalb des Körpers (z. B. Bolzen der Nachbarpose) entfernt werden
 TIDY = {'tilda'}
 # lockerere Erkennung eingeschlossener Hintergrundreste (Toleranz, Mindestgröße)
-ISLAND_TOL = {'tilda': (13.0, 150), 'kael': (6.5, 150), 'bram': (13.0, 150)}
+ISLAND_TOL = {'bram5': (13.0, 150), 'tilda': (13.0, 150), 'kael': (6.5, 150), 'bram': (13.0, 150)}
 # Magenta-Bögen mit kräftigem farbigem Leuchten (z. B. goldene Laterne)
 STRONG_KEY = {'lumi'}
 # Posen, die über ihre Spalte hinausragen: Teile werden nach Zusammenhang statt nach Spalte zugeordnet
-OVERLAP = set()
+OVERLAP = {'bram5'}
 # Alter Monsterbogen: eine Figur pro Zeile, 4 Posen
 SHEET_ROWS = ('monsterbogen_1', 92,
               ['eiskobold', 'frostwolf', 'yeti', 'frostgeist', 'feuerkobold',
@@ -116,6 +122,30 @@ def cut_background(px, lo=16.0, hi=48.0, islands=False, itol=6.5, isize=600, str
         g = np.minimum(rgb[..., 1], (rgb[..., 0] + rgb[..., 2]) / 2 + 20)
         rgb[..., 1] = np.where(glow, g, rgb[..., 1])
     return rgb, alpha
+
+
+def strip_shadow(px, rgb, alpha):
+    """Gemalten Bodenschatten entfernen: abgedunkelter Hintergrund (gleicher Farbton, wenig Sättigung)
+    im unteren Bereich jeder Figur, der mit dem Hintergrund verbunden ist."""
+    border = np.concatenate([px[0], px[-1], px[:, 0], px[:, -1]])
+    bg = np.median(border, axis=0)
+    lum = px.mean(axis=2)
+    chroma = px.max(axis=2) - px.min(axis=2)
+    # Farbton wie der Hintergrund: Verhältnis der Kanäle passt
+    rel = px / np.maximum(bg, 1)
+    flat = (rel.max(axis=2) - rel.min(axis=2)) < 0.12
+    cand = flat & (chroma < 45) & (lum > 120) & (alpha > 0)
+    soft = alpha < 0.999
+    lab, _ = ndimage.label(cand | (alpha < 0.05))
+    edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+    conn = np.isin(lab, edge[edge > 0]) & cand
+    h = px.shape[0]
+    rows = np.where((alpha > 0.5).any(axis=1))[0]
+    y0 = rows.max() - int(0.16 * (rows.max() - rows.min())) if len(rows) else h
+    band = np.zeros_like(alpha, bool); band[y0:] = True
+    kill = conn & band
+    out = alpha.copy(); out[kill] = 0
+    return rgb, out
 
 
 def column_splits(alpha, n, x0=0):
@@ -224,6 +254,8 @@ def write_unit(name, poses_by_name, target_h, manifest):
     kb = min(1, 640 / idle['alpha'].shape[0])
     bw, bh = save_rgba(idle['rgb'], idle['alpha'], os.path.join(OUT_UNITS, f'{name}_big.webp'), kb)
     info['big'] = [bw, bh]
+    if name in GROW:
+        info['grow'] = GROW[name]
     manifest['units'][name] = info
     print(f'  {name}: {", ".join(info["poses"])} · groß {bw}×{bh}')
 
@@ -237,7 +269,10 @@ def main():
         by = {}
         for sheet, pose_names in sheets:
             tol, size = ISLAND_TOL.get(name, (6.5, 600))
-            rgb, alpha = cut_background(load(sheet), islands=name in ISLANDS, itol=tol, isize=size, strong=name in STRONG_KEY)
+            px = load(sheet)
+            rgb, alpha = cut_background(px, islands=name in ISLANDS, itol=tol, isize=size, strong=name in STRONG_KEY)
+            if name in SHADOW:
+                rgb, alpha = strip_shadow(px, rgb, alpha)
             cuts = column_splits(alpha, len(pose_names))
             ex = extract_by_parts if name in OVERLAP else extract_poses
             if name in TIDY:
