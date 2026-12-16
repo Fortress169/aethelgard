@@ -227,7 +227,7 @@ AG.Screens.expedition = {
       const a = r.army.find(x => x.u === sel);
       return `
       <div class="rc-head1"><h2 class="sheet-title">Anheuern</h2><span class="rc-coins">${AG.icon('i-star')}<b>${r.coins}</b></span></div>
-      <p class="rc-hint">${r.frozen ? '<span class="rc-ice">Eingefroren – diese Auswahl bleibt nach dem Kampf.</span>' : r.free ? 'Wähle einen Helden <b>gratis</b>.' : '3 gleiche → <b>★★</b> · <b class="rc-go">▲</b> schaltet eine Synergie ein'}</p>
+      <p class="rc-hint">${r.frozen ? '<span class="rc-ice">Eingefroren – diese Helden bleiben, freie Plätze füllen sich neu.</span>' : r.free ? 'Wähle einen Helden <b>gratis</b>.' : '3 gleiche → <b>★★</b> · <b class="rc-go">▲</b> schaltet eine Synergie ein'}</p>
       <div class="rc-shop ${r.frozen ? 'frozen' : ''}">${r.shop.map(card).join('')}</div>
       <div class="rc-int">${AG.icon('i-star')}<span>Zinsen nach dem Kampf: <b>+${E.interest(r.coins)}</b></span><small>je ${E.INT_STEP} gespart, max. +${E.INT_MAX}</small></div>
       <div class="rc-head"><b>Deine Gruppe</b><span>${r.army.length}/${max} · ${team} aufs Feld</span></div>

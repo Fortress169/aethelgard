@@ -367,7 +367,8 @@
     afterFight() {
       const r = this.run();
       r.lastInt = this.interest(r.intBase); r.coins += r.lastInt; delete r.intBase;
-      if (r.frozen) r.frozen = false;   // eingefroren: diesmal bleibt der Laden, danach taut er auf
+      // eingefroren: die übrigen Helden bleiben auf ihrem Platz, gekaufte Plätze füllen sich neu; danach taut der Laden auf
+      if (r.frozen) { r.frozen = false; r.shop = r.shop.map(id => id || pick(r.trupp)); }
       else this.rollShop(r);
       if (!r.over) r.recruit = true;
       AG.Save.write();
