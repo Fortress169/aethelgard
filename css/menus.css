@@ -929,7 +929,7 @@ button.mx-slot.empty { cursor: pointer; }
 .gd-pick .tp-h:not(.on) { background: rgba(255,250,235,.55); }
 
 /* ---------- Tagesprüfung ---------- */
-.pm-daily { position: absolute; z-index: 6; top: 64px; left: 10px; width: 68px; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.pm-daily { position: absolute; z-index: 6; top: calc(var(--tbh) + 8px); left: 10px; width: 68px; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; border: 0; background: none; cursor: pointer; }
 .pm-dm { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
   background: radial-gradient(circle at 40% 35%, #fff1c4, #e3b44f 60%, #9a6a1f); border: 3px solid #5a3a12;
   box-shadow: 0 4px 0 #3a250a, 0 6px 12px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.5); }
