@@ -2,6 +2,8 @@
    Die Aufgaben liegen fertig in AG.CHALLENGES (vorab erzeugt und vom Löser geprüft: jede ist sicher lösbar).
    Eine laufende Prüfung ist eine kurze Expedition (S.run mit daily = 'n' | 'h'); eine echte Expedition wartet solange in S.runHold. */
 (function () {
+  const ROW = { 4: 'vorne', 5: 'in der Mitte', 6: 'hinten' };
+  const HINT_AT = 5;   // nach so vielen Niederlagen am Tag gibt es einen Tipp – nie die ganze Lösung
   const MODES = {
     n: { name: 'Anspruchsvoll', short: 'Anspruchsvoll', icon: 'i-swords' },
     h: { name: 'Schwer', short: 'Schwer', icon: 'i-skull' }
@@ -67,6 +69,20 @@
 
     /* Werte eines Helden in der Prüfung: feste Stufe und Ausrüstung, keine Dorf-Boni */
     stats(a) { const r = this.running(), F = r.fix[a.id]; return AG.calcStats(a.id, F.lv, a.st, F.items); },
+
+    lost(mode) { const c = this.st(); c.loss[mode] = (c.loss[mode] || 0) + 1; AG.Save.write(); },
+    hint(mode, fightIdx) {
+      if ((this.st().loss[mode] || 0) < HINT_AT) return '';
+      const c = this.spec(mode, this.dayOf(this.running() || { day: this.today() }));
+      const name = id => AG.HEROES[id].name;
+      if (mode === 'n') {
+        const sol = c.sol[Math.min(fightIdx, c.sol.length - 1)];
+        const lead = sol.slice().sort((a, b) => a[1] - b[1])[0];
+        return `<b>Tipp:</b> Nimm ${name(sol[0][0])} und ${name(sol[1][0])} mit. ${name(lead[0])} gehört ${ROW[lead[1]]} hin.`;
+      }
+      const ids = c.sol.ids;
+      return `<b>Tipp:</b> Setz auf ${name(ids[0])} und ${name(ids[1])} – und verschmelze sie zu ★★.`;
+    },
 
     /* Laden der schweren Prüfung: die Helden der Lösung kommen sicher vor (mindestens zwei Angebote je Wurf) */
     rollShop(r) {

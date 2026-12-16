@@ -631,6 +631,7 @@
           if (this.node.f === E.lastFloor()) AG.Challenge.finish();
           this.fx.push({ name: 'levelup', r: 4, c: 1.5, h: 0.4, s: 3.2, dur: 1.4, t: 0 });
         } else {
+          AG.Challenge.lost(run.daily);
           if (run.daily === 'h') { E.loseHeart(); run.rw = { coins: E.consolation() }; } else run.rw = {};
         }
       } else if (res === 'win') {
@@ -682,7 +683,8 @@
             <div class="bt-res-hearts">${hearts}</div>
             ${rw.coins || run.lastInt ? `<div class="bt-loot">${rw.coins ? `<span data-fly>${AG.icon('i-star')}<b data-n="${rw.coins}">+${rw.coins}</b></span>` : ''}${run.lastInt ? `<span class="bt-int">${AG.icon('i-star')}<b>+${run.lastInt}</b><small>Zinsen</small></span>` : ''}</div>` : ''}
             ${run.daily ? `<p class="muted center">${run.daily === 'n' ? 'Stell anders auf oder nimm andere Helden mit – und versuch es gleich noch einmal.'
-              : run.hearts ? `Du verlierst ein Herz – noch ${run.hearts} übrig.<br>Rüste im Laden nach und versuch es erneut.` : 'Keine Herzen mehr – die Prüfung ist vorbei.<br>Du kannst sie sofort neu beginnen.'}</p>`
+              : run.hearts ? `Du verlierst ein Herz – noch ${run.hearts} übrig.<br>Rüste im Laden nach und versuch es erneut.` : 'Keine Herzen mehr – die Prüfung ist vorbei.<br>Du kannst sie sofort neu beginnen.'}</p>
+              ${AG.Challenge.hint(run.daily, this.node.f) ? `<p class="bt-hint">${AG.Challenge.hint(run.daily, this.node.f)}</p>` : ''}`
             : `<p class="muted center">${run.hearts ? `Du verlierst ein Herz – noch ${run.hearts} übrig.<br>${f.boss ? 'Rüste nach und fordere den Boss erneut heraus.' : AG.Expedition.reachable().length > 1 ? 'Rüste nach und versuch es erneut – oder nimm einen anderen Weg.' : 'Rüste nach und versuch es erneut.'}` : 'Keine Herzen mehr – deine Gruppe kehrt heim.<br>Die Beute behältst du.'}</p>`}
             ${this.statsBox()}
             <button class="btn primary big" data-r="next">${run.hearts || run.daily === 'n' ? (run.daily === 'n' ? 'Nochmal' : 'Weiter') : 'Zur Auswertung'}</button>
