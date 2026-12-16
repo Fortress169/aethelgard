@@ -626,6 +626,7 @@
       if (run.daily) {
         if (res === 'win') {
           run.rw = { coins: run.daily === 'h' ? f.reward.coins : 0 };
+          run.coins += run.rw.coins;   // Sternfunken für den Sieg wirklich gutschreiben
           E.complete(this.node.id);
           if (this.node.f === E.lastFloor()) AG.Challenge.finish();
           this.fx.push({ name: 'levelup', r: 4, c: 1.5, h: 0.4, s: 3.2, dur: 1.4, t: 0 });
