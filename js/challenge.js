@@ -14,7 +14,7 @@
   const dayNo = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
 
   AG.Challenge = {
-    BG: 'path_mondruinen.webp',
+    BG: 'trial.webp',
     MODES, OPEN_AT: 11,   // nach dem ersten Gebietsboss (Stufe 10)
 
     open() { return AG.Save.state.path.reached >= this.OPEN_AT; },

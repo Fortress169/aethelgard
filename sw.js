@@ -2,7 +2,7 @@
    Programmcode (HTML/JS/CSS): Netz zuerst, damit Updates sofort da sind; bei langsamem Netz nach kurzer Zeit aus dem Speicher.
    Bilder & Schriften: immer sofort aus dem Speicher. Jede Datei hat einen Fingerabdruck – nur Geändertes wird neu geladen.
    Bei jeder Veröffentlichung CACHE-Version erhöhen; nach Änderungen an assets/ zusätzlich: python3 tools/build_sw.py */
-const CACHE = 'aethelgard-v0.9.54';
+const CACHE = 'aethelgard-v0.9.55';
 const ASSET_CACHE = 'aethelgard-assets';
 const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "js/data.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/heroes.js", "js/screens/loot.js", "js/combat-data.js", "js/battle-sim.js", "js/expedition.js", "js/challenges.js", "js/challenge.js", "js/battle.js", "js/tutorial.js", "js/screens/expedition.js"];
 /* ASSETS-BEGIN */
@@ -20,6 +20,7 @@ const ASSETS = {
   "assets/backgrounds/path_kristallgrotte.webp": "c3011e9cc6",
   "assets/backgrounds/path_mondruinen.webp": "27131ad96a",
   "assets/backgrounds/title.webp": "bd284cea95",
+  "assets/backgrounds/trial.webp": "4839bdedee",
   "assets/backgrounds/village.webp": "521a0a423c",
   "assets/backgrounds/worldmap.webp": "e3caea099a",
   "assets/fonts/alegreya-sans-latin-400-normal.woff2": "123cd4a1e1",

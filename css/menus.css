@@ -970,8 +970,8 @@ button.mx-slot.empty { cursor: pointer; }
 .bt-hint b { text-shadow: none; font: 800 12.5px var(--body); color: #7a4a0c; letter-spacing: 0; text-transform: none; }
 
 /* ============ Tagesprüfung: Kampfleiter ============ */
-.exp-scene.daily .exp-bg img { filter: brightness(.5) saturate(.85); }
-.exp-scene.daily .exp-bg::after { background: linear-gradient(180deg, rgba(10,8,18,.82) 0%, rgba(10,8,18,.35) 30%, rgba(10,8,18,.35) 70%, rgba(10,8,18,.7) 100%); }
+.exp-scene.daily .exp-bg img { filter: brightness(.78) saturate(.95); }
+.exp-scene.daily .exp-bg::after { background: linear-gradient(180deg, rgba(10,8,18,.55) 0%, rgba(10,8,18,.1) 26%, rgba(10,8,18,.15) 70%, rgba(10,8,18,.55) 100%); }
 .exp-fixed-lab { margin-left: auto; font: 700 12px var(--body); color: var(--muted); white-space: nowrap; }
 .dl-list { position: relative; z-index: 1; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 6px 12px 14px; }
 .dl-row { position: relative; flex: none; height: 74px; display: grid; grid-template-columns: 44px 1fr 124px; align-items: center; gap: 8px;
