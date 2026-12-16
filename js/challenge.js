@@ -6,8 +6,6 @@
     n: { name: 'Anspruchsvoll', short: 'Anspruchsvoll', icon: 'i-swords' },
     h: { name: 'Schwer', short: 'Schwer', icon: 'i-skull' }
   };
-  const ROW = { 4: 'vorne', 5: 'in der Mitte', 6: 'hinten' };
-  const HINT_AT = [3, 6];   // nach so vielen Niederlagen: Tipp, dann die ganze Lösung
 
   const pad = n => String(n).padStart(2, '0');
   const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -85,27 +83,6 @@
     },
 
     /* Niederlage zählen; liefert den Tipp, sobald es einen gibt */
-    lost(mode) { const c = this.st(); c.loss[mode] = (c.loss[mode] || 0) + 1; AG.Save.write(); },
-    hint(mode, fightIdx) {
-      const n = this.st().loss[mode] || 0;
-      if (n < HINT_AT[0]) return '';
-      const c = this.spec(mode, this.dayOf(this.running() || { day: this.today() }));
-      const name = id => AG.HEROES[id].name, full = n >= HINT_AT[1];
-      if (mode === 'n') {
-        const sol = c.sol[Math.min(fightIdx, c.sol.length - 1)];
-        if (!full) {
-          const lead = sol.slice().sort((a, b) => a[1] - b[1])[0];
-          return `<b>Tipp:</b> Nimm ${name(sol[0][0])} und ${name(sol[1][0])} mit. ${name(lead[0])} steht ${ROW[lead[1]]}.`;
-        }
-        const side = c => c === 0 ? ' (ganz links)' : c === 4 ? ' (ganz rechts)' : '';
-        const g = [4, 5, 6].map(rw => { const hs = sol.filter(x => x[1] === rw).sort((a, b) => a[2] - b[2]).map(x => name(x[0]) + side(x[2]));
-          return hs.length ? `${ROW[rw][0].toUpperCase() + ROW[rw].slice(1)}: ${hs.join(', ')}` : ''; }).filter(Boolean);
-        return `<b>Lösungsweg:</b> ${g.join(' · ')}.`;
-      }
-      const ids = c.sol.ids;
-      if (!full) return `<b>Tipp:</b> Setz auf ${name(ids[0])} und ${name(ids[1])} – und verschmelze sie zu ★★.`;
-      return `<b>Lösungsweg:</b> Kaufe ${ids.map(name).join(', ')} und bring die ersten zwei auf ★★. Verteidiger nach vorne, Fernkampf nach hinten.`;
-    },
 
     /* Sternsplitter (bis es ein gemaltes Symbol gibt) */
     shardIcon() {
