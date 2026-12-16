@@ -169,14 +169,15 @@ AG.Screens.map = {
     const s = AG.UI.sheet('<div class="mx-pop-in tp"></div>', { center: true, cls: 'mx-pop', onClose: () => this.panel() });
     const box = s.el.querySelector('.mx-pop-in');
     const draw = () => {
-      const t = E.trupp();
+      const t = E.trupp(), away = AG.GUILD.open() ? AG.GUILD.away() : [];
       box.innerHTML = `<h3>Dein Trupp · ${t.length}/${max}</h3>
         <p class="sy-hint">Nur diese Helden begegnen dir auf der Expedition im Laden. Mehr Plätze bringt die Gildenhalle.</p>
-        <div class="tp-grid">${col.map(k => `<button class="tp-h ${t.includes(k) ? 'on' : ''}" data-k="${k}" style="--c:${AG.HEROES[k].color}">
-          <span class="tp-face">${AG.face(k)}</span><b>${AG.HEROES[k].name}</b></button>`).join('')}</div>
+        <div class="tp-grid">${col.map(k => { const aw = away.includes(k); return `<button class="tp-h ${t.includes(k) ? 'on' : ''} ${aw ? 'away' : ''}" data-k="${k}" style="--c:${AG.HEROES[k].color}">
+          <span class="tp-face">${AG.face(k)}</span><b>${aw ? 'Auftrag' : AG.HEROES[k].name}</b></button>`; }).join('')}</div>
         <div class="mx-row one"><button class="mx-btn gold" data-a="ok">Fertig</button></div>`;
       box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
         const k = b.dataset.k, tt = S.trupp;
+        if (away.includes(k)) return AG.UI.toast(`${AG.HEROES[k].name} ist auf einem Gildenauftrag.`);
         if (tt.includes(k)) { if (tt.length <= 3) return AG.UI.toast('Mindestens 3 Helden müssen mit.'); tt.splice(tt.indexOf(k), 1); }
         else { if (tt.length >= max) return AG.UI.toast(`Höchstens ${max} Helden – baue die Gildenhalle aus für mehr.`); tt.push(k); }
         AG.Save.write(); draw();

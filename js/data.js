@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.47';
+AG.VERSION = '0.9.48';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -70,10 +70,12 @@ AG.ENEMIES = {
 };
 
 AG.BUILDINGS = {
-  gildenhalle: { name: 'Gildenhalle', icon: 'b-guild', maxLevel: 5,
+  gildenhalle: { name: 'Gildenhalle', icon: 'b-guild', maxLevel: 10,
                  desc: 'Hier werben die Helden von Mooswinkel neue Gefährten an.',
-                 bonus: l => `Trupp ${4 + l} Helden · ${3 + Math.ceil(l / 2)} aufs Feld`,
-                 cost: l => ({ gold: 120 * l * l, amber: l > 1 ? 2 * (l - 1) : 0 }),
+                 // Trupp und Feld wachsen nur bis Stufe 5, danach: mehr und bessere Aufträge
+                 bonus: l => { const m = Math.min(5, l);
+                   return `Trupp ${4 + m} Helden · ${3 + Math.ceil(m / 2)} aufs Feld · ${AG.GUILD.count(l)} Aufträge täglich` + (l > 1 ? ` · Belohnung +${Math.round((AG.GUILD.mult(l) - 1) * 100)} %` : ''); },
+                 cost: l => ({ gold: 120 * l * l, amber: l > 5 ? 3 * (l - 1) : l > 1 ? 2 * (l - 1) : 0 }),
                  spot: { x: 77, y: 41 }, area: [58, 28, 98, 53] },
   schmiede:    { name: 'Schmiede', icon: 'b-forge', maxLevel: 10,
                  desc: 'Der Amboss glüht die ganze Nacht. Bessere Klingen, festere Schilde.',
@@ -204,6 +206,88 @@ AG.ALCH = {
   },
   /* fertig, aber noch nicht gesehen -> Hinweis-Punkt im Dorf */
   ready() { return this.open() && this.st().shelf.length > 0 && !AG.Save.state.alch.seen; }
+};
+/* Gildenhalle: tägliche Aufträge für Helden, die gerade im Dorf sind */
+AG.GUILD = {
+  T: [
+    ['Wolfsspuren am Moorrand', 'Etwas schleicht nachts um die Weiden der Bauern.'],
+    ['Der verlorene Wagen', 'Ein Händler vermisst seinen Wagen samt Ladung.'],
+    ['Pilzernte im Nebel', 'Seltene Leuchtpilze – bevor die Kobolde sie finden.'],
+    ['Wache an der alten Brücke', 'Die Brücke braucht ein paar wachsame Augen.'],
+    ['Eilige Botschaft', 'Ein Brief muss vor Morgengrauen ins Nachbardorf.'],
+    ['Spuk im Kornspeicher', 'Nachts klappert es dort. Vermutlich nur Mäuse …'],
+    ['Die Bernsteinader', 'Ein Bergmann hat Bernstein im Hang entdeckt.', 'amber'],
+    ['Geleit für die Kräuterfrau', 'Sie will tief in den Wald und fürchtet sich.'],
+    ['Fallen im Dickicht', 'Jemand hat Fallen gelegt. Wer – und wofür?'],
+    ['Turnier im Nachbardorf', 'Zeigt, was die Helden von Mooswinkel können!'],
+    ['Die vergessene Gruft', 'Unter der Kapelle soll ein alter Schatz liegen.', 'item'],
+    ['Kobold-Zoll', 'Kobolde verlangen Wegzoll von den Reisenden.']
+  ],
+  H: [1, 2, 4, 8],
+  count: l => l >= 6 ? 4 : 3,
+  mult: l => 1 + (l - 1) * 0.08,
+  open() { const r = AG.Save.state.regions.aschewacht; return !!(r && r.cleared); },
+  day() { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; },
+  /* fester Zufall pro Tag, damit ein Neuladen nichts neu würfelt */
+  rng(seed) { let x = 0; for (const c of seed) x = (x * 31 + c.charCodeAt(0)) >>> 0; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); },
+  make(r) {
+    const t = Math.floor(r() * this.T.length), T = this.T[t], hi = Math.floor(r() * 4), h = this.H[hi];
+    const n = h === 1 ? 1 : h === 8 ? 2 + Math.floor(r() * 2) : 1 + Math.floor(r() * 2);
+    const roles = Object.keys(AG.ROLES), traits = Object.keys(AG.TRAITS);
+    const wish = r() < 0.55 ? { k: 'role', v: roles[Math.floor(r() * roles.length)] } : { k: 'trait', v: traits[Math.floor(r() * traits.length)] };
+    const q = r(), rw = T[2] || (q < 0.5 ? 'gold' : q < 0.75 ? 'amber' : 'item');
+    return { t, h, n, wish, rw, heroes: [], end: 0 };
+  },
+  st() {
+    const S = AG.Save.state, G = S.guild || (S.guild = { day: '', list: [] }), d = this.day();
+    if (G.day !== d) {
+      // Laufende und noch nicht abgeholte Aufträge bleiben, der Rest wird neu ausgewürfelt
+      const keep = G.list.filter(m => m.heroes.length && !m.got), r = this.rng(d), used = new Set(keep.map(m => m.t));
+      G.list = keep;
+      for (let i = 0; G.list.length < this.count(S.buildings.gildenhalle) && i < 50; i++) { const m = this.make(r); if (!used.has(m.t)) { used.add(m.t); G.list.push(m); } }
+      G.day = d; AG.Save.write();
+    }
+    // nach dem Ausbau auf Stufe 6 gleich einen Auftrag mehr
+    if (G.list.length < this.count(S.buildings.gildenhalle)) { const r = this.rng(d + G.list.length), used = new Set(G.list.map(m => m.t));
+      for (let i = 0; G.list.length < this.count(S.buildings.gildenhalle) && i < 50; i++) { const m = this.make(r); if (!used.has(m.t)) { used.add(m.t); G.list.push(m); } } AG.Save.write(); }
+    return G;
+  },
+  away() { return [].concat(...this.st().list.filter(m => m.heroes.length && !m.got).map(m => m.heroes)); },
+  busy(id) { return this.away().includes(id); },
+  done(m) { return m.heroes.length && Date.now() >= m.end; },
+  match(m, id) { const H = AG.HEROES[id]; return m.wish.k === 'role' ? H.role === m.wish.v : H.traits.includes(m.wish.v); },
+  wishName(m) { return m.wish.k === 'role' ? AG.ROLES[m.wish.v] : AG.TRAITS[m.wish.v].name; },
+  /* Belohnung; mit erfülltem Wunsch +50 % (bei Gegenständen +1 Bernstein dazu) */
+  reward(m, bonus) {
+    const k = this.mult(AG.Save.state.buildings.gildenhalle) * (bonus ? 1.5 : 1);
+    if (m.rw === 'gold') return { gold: Math.round(45 * m.h * (0.6 + 0.4 * m.n) * k / 5) * 5 };
+    if (m.rw === 'amber') return { amber: Math.max(1, Math.round(m.h * m.n / 5 * k)) };
+    return { item: m.h >= 8 ? 'epic' : m.h >= 4 ? 'rare' : 'common', amber: bonus ? 1 : 0 };
+  },
+  /* Helden, die losziehen können: freigeschaltet, nicht unterwegs, nicht auf einer laufenden Expedition */
+  free() {
+    const S = AG.Save.state, run = S.run && S.run.trupp || [], away = this.away();
+    return AG.Expedition.collection().filter(k => !away.includes(k) && !run.includes(k));
+  },
+  send(i, ids) {
+    const S = AG.Save.state, m = this.st().list[i], E = AG.Expedition;
+    if (!m || m.heroes.length || ids.length !== m.n) return false;
+    if (E.home().filter(k => !ids.includes(k)).length < 3) return false;
+    m.heroes = ids.slice(); m.bonus = ids.some(id => this.match(m, id)); m.end = Date.now() + m.h * 3600000;
+    if (S.trupp) S.trupp = S.trupp.filter(k => !ids.includes(k));
+    AG.Save.write(); return true;
+  },
+  claim(i) {
+    const S = AG.Save.state, m = this.st().list[i];
+    if (!m || !this.done(m) || m.got) return null;
+    const w = this.reward(m, m.bonus), out = { gold: w.gold || 0, amber: w.amber || 0, item: null };
+    S.gold += out.gold; S.amber += out.amber;
+    if (w.item) { const ids = AG.lootPool(w.item); out.item = ids[Math.floor(Math.random() * ids.length)]; AG.addItem(out.item); }
+    m.got = 1; const back = m.heroes;
+    back.forEach(id => AG.Expedition.addToTrupp(id));   // wer zurück ist, darf wieder mit
+    AG.Save.write(); return out;
+  },
+  ready() { return this.open() && this.st().list.some(m => this.done(m) && !m.got); }
 };
 AG.fmtTime = ms => { const s = Math.ceil(ms / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60);
   return h ? `${h} h ${String(m % 60).padStart(2, '0')} min` : m ? `${m}:${String(s % 60).padStart(2, '0')} min` : `${s} s`; };

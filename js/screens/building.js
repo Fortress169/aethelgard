@@ -5,7 +5,8 @@ AG.Screens.building = {
   /* Werkstätten öffnen sich nacheinander, damit Einsteiger nicht alles auf einmal lernen müssen */
   WS: {
     schmiede: { name: 'Werkstatt', open: () => AG.Screens.building.cleared('fluesterwald'), lock: 'Die Werkstatt öffnet, sobald der Bernsteinwächter im Flüsterwald besiegt ist.' },
-    alchemie: { name: 'Braukessel', open: () => AG.ALCH.open(), lock: 'Der Braukessel wird angeheizt, sobald die Kristallgrotte befreit ist.' }
+    alchemie: { name: 'Braukessel', open: () => AG.ALCH.open(), lock: 'Der Braukessel wird angeheizt, sobald die Kristallgrotte befreit ist.' },
+    gildenhalle: { name: 'Aufträge', open: () => AG.GUILD.open(), lock: 'Die Gilde vergibt Aufträge, sobald die Aschewacht befreit ist.' }
   },
   cleared(id) { const r = AG.Save.state.regions[id]; return !!(r && r.cleared); },
 
@@ -27,7 +28,7 @@ AG.Screens.building = {
         </header>
         <div class="int-panel panel ${ws ? 'tabbed' : ''}">
           ${ws ? `<div class="int-tabs">
-            <button class="mx-f ${tab === 'ws' ? 'on' : ''}" data-tab="ws">${ws.open() ? '' : AG.icon('i-lock')}${ws.name}</button>
+            <button class="mx-f ${tab === 'ws' ? 'on' : ''}" data-tab="ws">${ws.open() ? '' : AG.icon('i-lock')}${ws.name}${tab !== 'ws' && id === 'gildenhalle' && AG.GUILD.ready() ? '<em class="int-dot"></em>' : ''}</button>
             <button class="mx-f ${tab === 'up' ? 'on' : ''}" data-tab="up">Ausbau${AG.hints.building(id) ? '<em class="int-dot"></em>' : ''}</button></div>` : ''}
           <div class="int-body">${tab === 'ws' ? this.workshop(id) : this.upgrade(id)}</div>
         </div>
@@ -35,7 +36,6 @@ AG.Screens.building = {
     AG.FX.motes(root.querySelector('.interior'), { count: 14, colors: ['255,206,120', '255,236,170'], rise: 0.015 });
     root.querySelector('[data-a=back]').onclick = () => AG.UI.go('village', true);
     root.querySelectorAll('[data-tab]').forEach(t => t.onclick = () => { if (this.tab[id] !== t.dataset.tab) { this.tab[id] = t.dataset.tab; this.page = 0; AG.UI.rerender(); } });
-    root.querySelectorAll('[data-h]').forEach(el => el.onclick = () => AG.UI.view('hero', el.dataset.h));
     if (tab === 'up') this.bindUpgrade(id); else this.bindWorkshop(id);
   },
 
@@ -43,12 +43,8 @@ AG.Screens.building = {
   upgrade(id) {
     const S = AG.Save.state, b = AG.BUILDINGS[id], lv = S.buildings[id], max = lv >= b.maxLevel, c = max ? null : b.cost(lv);
     return `<p class="flavor">${b.desc}</p>
-      ${this.extra(id)}
       <div class="lvl-track" style="--n:${b.maxLevel}">${Array.from({ length: b.maxLevel }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div>
-      <div class="bonus-line">
-        <div><span class="muted">Jetzt</span><b>${b.bonus(lv)}</b></div>
-        ${max ? '' : `<div class="next"><span class="muted">Stufe ${lv + 1}</span><b>${b.bonus(lv + 1)}</b></div>`}
-      </div>
+      ${this.bonusLines(b, lv, max)}
       ${max ? `<div class="maxed">Höchste Stufe erreicht</div>` : `
         <button class="btn primary big" data-a="upg" ${AG.UI.canPay(c) ? '' : 'disabled'}>
           Ausbauen <span class="cost-row">${AG.UI.cost(c)}</span></button>`}`;
@@ -64,17 +60,13 @@ AG.Screens.building = {
     };
   },
 
-  /* Was es im jeweiligen Gebäude zusätzlich zu sehen gibt */
-  extra(id) {
-    const S = AG.Save.state;
-    if (id === 'gildenhalle') {
-      const ids = Object.keys(AG.HEROES);
-      return `<div class="guild-row">${ids.map(h => {
-        const H = AG.HEROES[h], own = S.heroes[h] && S.heroes[h].unlocked;
-        return `<button class="medal-sm ${own ? '' : 'down'}" data-h="${h}" style="--c:${H.color}"><span class="rune">${AG.face(h)}</span><i>${H.name}</i></button>`;
-      }).join('')}</div>`;
-    }
-    return '';
+  /* Jetzt / nächste Stufe Zeile für Zeile – was sich ändert, ist grün */
+  bonusLines(b, lv, max) {
+    const A = b.bonus(lv).split(' · '), B = max ? [] : b.bonus(lv + 1).split(' · '), n = Math.max(A.length, B.length);
+    const col = (L, other, nx) => Array.from({ length: n }, (_, i) => L[i] ? `<b class="${nx && L[i] !== other[i] ? 'chg' : ''}">${L[i]}</b>` : '<b class="blank">&nbsp;</b>').join('');
+    return `<div class="bonus-line lines">
+      <div><span class="muted">Jetzt</span>${col(A, B, false)}</div>
+      ${max ? '' : `<div class="next"><span class="muted">Stufe ${lv + 1}</span>${col(B, A, true)}</div>`}</div>`;
   },
 
   /* ---------- Werkstatt ---------- */
@@ -83,12 +75,100 @@ AG.Screens.building = {
     if (!ws.open()) return `<div class="ws-lock">${AG.icon('i-lock')}<p>${ws.lock}</p></div>`;
     if (id === 'schmiede') return this.forge();
     if (id === 'alchemie') return this.brewery();
+    if (id === 'gildenhalle') return this.guild();
     return '';
   },
   bindWorkshop(id) {
     if (!this.WS[id].open()) return;
     if (id === 'schmiede') this.bindForge();
     if (id === 'alchemie') this.bindBrewery();
+    if (id === 'gildenhalle') this.bindGuild();
+  },
+
+  /* ---------- Gildenhalle: Aufträge ---------- */
+  rwHtml(w) {
+    const R = { common: 'Gewöhnlicher', rare: 'Seltener', epic: 'Epischer' };
+    return [w.gold ? `<span class="gd-rw">${AG.icon('i-coin')}${w.gold}</span>` : '', w.item ? `<span class="gd-rw">${AG.icon('i-chest')}${R[w.item]} Gegenstand</span>` : '',
+      w.amber ? `<span class="gd-rw">${AG.icon('i-amber')}${w.amber}</span>` : ''].filter(Boolean).join('');
+  },
+  guild() {
+    const G = AG.GUILD, st = G.st(), l = AG.Save.state.buildings.gildenhalle;
+    const rows = st.list.map((m, i) => {
+      const T = G.T[m.t], run = m.heroes.length && !m.got, done = run && G.done(m), w = G.reward(m, run ? m.bonus : false);
+      const ic = m.rw === 'gold' ? 'i-coin' : m.rw === 'amber' ? 'i-amber' : 'i-chest';
+      const right = m.got ? '<span class="gd-st ok">✓ Erledigt</span>'
+        : done ? '<button class="mx-btn gold gd-btn" data-c="' + i + '">Abholen</button>'
+        : run ? `<span class="gd-st"><em class="gd-time" data-e="${m.end}">${AG.fmtTime(m.end - Date.now())}</em></span>`
+        : '<button class="mx-btn wood gd-btn" data-i="' + i + '">Senden</button>';
+      const sub = run || m.got
+        ? `<span class="gd-faces">${m.heroes.map(k => `<span class="gd-f" style="--c:${AG.HEROES[k].color}">${AG.face(k)}</span>`).join('')}</span>${m.bonus ? '<i class="gd-wish ok">Wunsch ✓</i>' : ''}`
+        : `<span>${m.n} ${m.n > 1 ? 'Helden' : 'Held'} · ${m.h} h</span><i class="gd-wish">${G.wishName(m)}</i>`;
+      return `<div class="gd-row ${m.got ? 'got' : done ? 'done' : run ? 'run' : ''}" data-row="${i}">
+        <span class="gd-ic">${AG.icon(ic)}</span>
+        <span class="gd-tx"><b>${T[0]}</b><small>${sub}</small></span>
+        <span class="gd-r">${right}</span></div>`;
+    }).join('');
+    return `<div class="ws-head"><b>Aufträge der Gilde</b><span>Neue Aufträge jeden Tag</span></div>
+      <div class="gd-list">${rows}</div>
+      <p class="gd-foot">Helden auf Auftrag fehlen so lange im Trupp. Passt ein Held zum Wunsch, gibt es mehr.</p>`;
+  },
+  bindGuild() {
+    const R = this.root, G = AG.GUILD;
+    R.querySelectorAll('.gd-row').forEach(el => el.onclick = e => {
+      const i = +el.dataset.row, m = G.st().list[i];
+      if (e.target.closest('[data-c]')) {
+        const out = G.claim(i); if (!out) return;
+        AG.UI.refreshTop(); AG.UI.bump && (out.gold && AG.UI.bump('gold'), out.amber && AG.UI.bump('amber'));
+        AG.UI.toast('Auftrag erledigt: ' + [out.gold ? `${AG.icon('i-coin')}${out.gold}` : '', out.amber ? `${AG.icon('i-amber')}${out.amber}` : '', out.item ? AG.ITEMS[out.item].name : ''].filter(Boolean).join(' · '), 'good');
+        AG.UI.badges && AG.UI.badges(); this.redrawBody(); return;
+      }
+      if (!m.heroes.length) this.guildPop(i);
+      else if (!m.got) AG.UI.toast(G.done(m) ? 'Die Helden sind zurück – hol die Belohnung ab.' : `Unterwegs: ${m.heroes.map(k => AG.HEROES[k].name).join(', ')}.`);
+    });
+    const tick = () => {
+      if (!R.isConnected || !R.querySelector('.gd-list')) return clearInterval(this.guildT);
+      let back = false;
+      R.querySelectorAll('.gd-time').forEach(t => { const left = +t.dataset.e - Date.now(); if (left <= 0) back = true; else t.textContent = AG.fmtTime(left); });
+      if (back) { this.redrawBody(); AG.UI.toast('Deine Helden sind von einem Auftrag zurück!', 'good'); }
+    };
+    clearInterval(this.guildT); this.guildT = setInterval(tick, 1000);
+  },
+  guildPop(i) {
+    const G = AG.GUILD, m = G.st().list[i], T = G.T[m.t], E = AG.Expedition;
+    const s = AG.UI.sheet('<div class="mx-pop-in gd-pop"></div>', { center: true, cls: 'mx-pop', onClose: () => this.redrawBody() });
+    const box = s.el.querySelector('.gd-pop');
+    const free = G.free().sort((a, b) => G.match(m, b) - G.match(m, a));
+    let sel = [];
+    const draw = () => {
+      const bonus = sel.some(k => G.match(m, k)), left = E.home().filter(k => !sel.includes(k)).length;
+      const ok = sel.length === m.n && left >= 3;
+      const trupp = E.trupp();
+      box.innerHTML = `<h3>${T[0]}</h3>
+        <p class="sm-note">${T[1]}</p>
+        <div class="gd-facts">
+          <span><small>Dauer</small><b>${m.h} ${m.h > 1 ? 'Stunden' : 'Stunde'}</b></span>
+          <span><small>Wunsch</small><b class="gd-wv">${G.wishName(m)}</b></span>
+        </div>
+        <div class="gd-slots">${Array.from({ length: m.n }, (_, k) => sel[k]
+          ? `<button class="gd-slot on" data-k="${sel[k]}" style="--c:${AG.HEROES[sel[k]].color}">${AG.face(sel[k])}</button>`
+          : '<span class="gd-slot"></span>').join('')}</div>
+        <div class="gd-pick">${free.map(k => { const on = sel.includes(k), w = G.match(m, k);
+          return `<button class="tp-h ${on ? 'on' : ''}" data-k="${k}" style="--c:${AG.HEROES[k].color}">${w ? '<i class="gd-star">★</i>' : ''}${trupp.includes(k) ? '<i class="gd-tr">Trupp</i>' : ''}
+            <span class="tp-face">${AG.face(k)}</span><b>${AG.HEROES[k].name}</b></button>`; }).join('')}</div>
+        <div class="gd-prev ${bonus ? 'bonus' : ''}"><small>${bonus ? 'Belohnung · Wunsch erfüllt' : 'Belohnung'}</small><span>${this.rwHtml(G.reward(m, bonus))}</span></div>
+        <p class="gd-why">${left < 3 && sel.length ? 'Mindestens 3 Helden müssen im Dorf bleiben.' : sel.length < m.n ? `Wähle ${sel.length ? 'noch ' : ''}${m.n - sel.length > 1 ? `${m.n - sel.length} Helden` : 'einen Helden'}. ★ passt zum Wunsch.` : 'Bereit zum Aufbruch!'}</p>
+        <div class="mx-row"><button class="mx-btn wood" data-a="x">Zurück</button><button class="mx-btn gold" data-a="go" ${ok ? '' : 'disabled'}>Losschicken</button></div>`;
+      box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+        const k = b.dataset.k;
+        if (sel.includes(k)) sel = sel.filter(x => x !== k);
+        else if (sel.length < m.n) sel.push(k);
+        else { sel.shift(); sel.push(k); }
+        draw();
+      });
+      box.querySelector('[data-a=x]').onclick = s.close;
+      box.querySelector('[data-a=go]').onclick = () => { if (G.send(i, sel)) { s.close(); AG.UI.toast(`${sel.map(k => AG.HEROES[k].name).join(', ')} ${sel.length > 1 ? 'brechen' : 'bricht'} auf.`, 'good'); } };
+    };
+    draw();
   },
 
   /* ---------- Alchemie: Rezepte · Kessel · Regal ---------- */

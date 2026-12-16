@@ -92,7 +92,7 @@
       return AG.GEAR_SLOTS.some(sl => !st.gear[sl] && S.bag.some(x => AG.ITEMS[x.id].type === sl && !L.owner(x.uid)
         && (r => r[0].h === id && r[0].d > 0)(L.ranking(x.uid)))) ? 'gear' : null;
     },
-    village() { const D = AG.Daily; return AG.ALCH.ready() || Object.keys(AG.BUILDINGS).some(id => this.building(id)) || D.claimable() || D.stash() >= D.cap(); },
+    village() { const D = AG.Daily; return AG.ALCH.ready() || AG.GUILD.ready() || Object.keys(AG.BUILDINGS).some(id => this.building(id)) || D.claimable() || D.stash() >= D.cap(); },
     heroes() { return Object.keys(AG.HEROES).some(id => this.hero(id)); },
     loot() { return AG.Screens.loot.free().some(b => b.isNew); }
   };

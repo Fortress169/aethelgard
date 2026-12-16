@@ -156,11 +156,13 @@
 
     /* Trupp = die Helden aus der Sammlung, die auf diese Expedition mitkommen */
     collection() { const S = AG.Save.state; return Object.keys(AG.HEROES).filter(k => S.heroes[k] && S.heroes[k].unlocked); },
-    truppSize() { return 4 + AG.Save.state.buildings.gildenhalle; },
-    teamSize() { return 3 + Math.ceil(AG.Save.state.buildings.gildenhalle / 2); },
+    truppSize() { return 4 + Math.min(5, AG.Save.state.buildings.gildenhalle); },
+    teamSize() { return 3 + Math.ceil(Math.min(5, AG.Save.state.buildings.gildenhalle) / 2); },
+    /* wer auf einem Gildenauftrag ist, kann nicht mit */
+    home() { const away = AG.GUILD.open() ? AG.GUILD.away() : []; return this.collection().filter(k => !away.includes(k)); },
     armyMax() { return this.teamSize() + 5; },   // 5 Bank-Mulden
     trupp() {
-      const S = AG.Save.state, col = this.collection(), max = this.truppSize();
+      const S = AG.Save.state, col = this.home(), max = this.truppSize();
       let t = (S.trupp || []).filter(k => col.includes(k));
       if (t.length < 3) t = col.slice(0, max);
       return S.trupp = t.slice(0, max);
