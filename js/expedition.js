@@ -174,10 +174,16 @@
     },
 
     /* Eine Stufe des Pfads als Expedition beginnen */
-    start(stage) {
+    start(stage, pots = []) {
       const S = AG.Save.state, trupp = this.trupp(), regionId = AG.stage(stage).region.id;
       S.run = { v: 2, region: regionId, stage, floors: generate(regionId, stage), at: null, done: [], lost: [], lostHearts: 0,
         hearts: HEARTS, maxHearts: HEARTS, coins: START_COINS, blessings: [], gold: 0, amber: 0, items: [], phase: 'map' };
+      // Tränke aus dem Regal: werden beim Aufbruch verbraucht und wirken die ganze Expedition
+      const A = AG.ALCH.st(); S.run.pots = [];
+      pots.forEach(i => { const id = A.shelf[i]; if (id) S.run.pots.push(id); });
+      A.shelf = A.shelf.filter((_, i) => !pots.includes(i));
+      if (this.pot('lebenstrank')) { S.run.hearts++; S.run.maxHearts++; }
+      if (this.pot('funkenelixier')) S.run.coins += 5;
       this.initArmy(S.run, trupp);
       AG.Save.write();
       AG.UI.view('expedition');
@@ -269,11 +275,14 @@
     },
 
     has(b) { const r = this.run(); return !!(r && r.blessings.includes(b)); },
+    pot(p) { const r = AG.Save.state.run; return r && r.pots ? r.pots.filter(x => x === p).length : 0; },
 
     /* Segen wirken auf die Werte der Helden während der Expedition */
     applyStats(st) {
       if (this.has('eichenkraft')) st.hp *= 1.2;
       if (this.has('funkenklinge')) st.atk *= 1.15;
+      if (this.pot('kraftbruehe')) st.atk *= 1 + 0.15 * this.pot('kraftbruehe');
+      if (this.pot('rindensud')) st.hp *= 1 + 0.2 * this.pot('rindensud');
       if (this.has('flinkepfoten')) st.spd *= 1.15;
       if (this.has('rindenhaut')) st.def += 12;
       if (r2().training) st.atk *= 1 + r2().training * 0.08;
@@ -318,7 +327,7 @@
     reward(fight) {
       const S = AG.Save.state, r = this.run(), w = fight.reward;
       const coins = w.coins + (this.has('gluecksfund') ? 2 : 0);
-      const gold = Math.round(w.gold * (this.master(r.region) ? 1.1 : 1));
+      const gold = Math.round(w.gold * (this.master(r.region) ? 1.1 : 1) * (1 + 0.4 * this.pot('glueckstropfen')));
       S.gold += gold; S.amber += w.amber || 0;
       r.gold += gold; r.amber += w.amber || 0; r.coins += coins;
       let item = null;

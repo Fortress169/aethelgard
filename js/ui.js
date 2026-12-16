@@ -53,7 +53,7 @@
       for (const k in I.perk || {}) st.perks[k] = (st.perks[k] || 0) + I.perk[k];
     }
     st.atk *= 1 + Math.min(5, S.buildings.schmiede) * 0.06;
-    st.hp *= 1 + S.buildings.alchemie * 0.08;
+    st.hp *= 1 + Math.min(5, S.buildings.alchemie) * 0.08;
     st.hp = Math.max(1, st.hp); st.atk = Math.max(1, st.atk); st.spd = Math.max(0.2, st.spd);
     return st;
   };
@@ -92,7 +92,7 @@
       return AG.GEAR_SLOTS.some(sl => !st.gear[sl] && S.bag.some(x => AG.ITEMS[x.id].type === sl && !L.owner(x.uid)
         && (r => r[0].h === id && r[0].d > 0)(L.ranking(x.uid)))) ? 'gear' : null;
     },
-    village() { const D = AG.Daily; return Object.keys(AG.BUILDINGS).some(id => this.building(id)) || D.claimable() || D.stash() >= D.cap(); },
+    village() { const D = AG.Daily; return AG.ALCH.ready() || Object.keys(AG.BUILDINGS).some(id => this.building(id)) || D.claimable() || D.stash() >= D.cap(); },
     heroes() { return Object.keys(AG.HEROES).some(id => this.hero(id)); },
     loot() { return AG.Screens.loot.free().some(b => b.isNew); }
   };

@@ -807,3 +807,59 @@ button.mx-slot.empty { cursor: pointer; }
 .int-tabs .mx-f { flex-direction: row; }
 .sm-cost { margin-top: auto; height: 30px; display: flex; align-items: center; justify-content: center; gap: 8px; font: 700 12px var(--body); color: var(--p-muted); text-transform: uppercase; letter-spacing: .06em; }
 .sm-cost .cost-row, .sm-cost > span + * { text-transform: none; letter-spacing: 0; }
+/* ===== Alchemiehütte ===== */
+.pot { position: relative; display: grid; place-items: center; width: 70%; height: 70%; }
+.pot img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+.pot.tint img { filter: hue-rotate(var(--h)) saturate(1.6) drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+.al-recs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; }
+.al-rec { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0; background: none; border: 0; cursor: pointer; min-width: 0; }
+.al-rec .mx-slot { --r: var(--pc); width: 100%; height: auto; aspect-ratio: 1; }
+.al-rec > b { height: 26px; width: 100%; text-align: center; font: 700 10.5px/13px var(--body); color: var(--ink); hyphens: manual; overflow-wrap: break-word; }
+.al-rec.lock .mx-slot { --r: rgba(110,67,29,.42); }
+.al-rec.lock .pot { opacity: .35; filter: grayscale(1); }
+.al-rec.lock > b { color: var(--p-muted); }
+.al-lk { position: absolute; inset: 0; display: grid; place-items: center; }
+.al-lk .ic { width: 22px; height: 22px; opacity: .8; }
+.al-rec .mx-slot small { background: var(--wood2); border-radius: 6px; padding: 0 5px; line-height: 15px; }
+.al-kettle { margin-top: auto; height: 62px; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 8px; border-radius: 12px; border: 1.5px dashed var(--p-line-2); background: rgba(255,250,235,.45); }
+.al-kettle.on { border-style: solid; background: rgba(255,250,235,.75); }
+.al-kettle .mx-slot { flex: none; width: 46px; height: 46px; }
+.al-kettle .mx-slot.empty .ic { width: 60%; height: 60%; opacity: .5; }
+.al-k-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.al-k-tx b { font: 700 13.5px var(--body); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.al-k-tx small { font: 500 11.5px var(--body); color: var(--p-muted); }
+.al-bar { height: 8px; border-radius: 4px; background: rgba(110,67,29,.18); overflow: hidden; }
+.al-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--c); box-shadow: inset 0 -2px 0 rgba(0,0,0,.18); transition: width .9s linear; }
+.al-time { flex: none; min-width: 64px; text-align: right; font: 800 13px var(--body); font-style: normal; color: var(--ink); font-variant-numeric: tabular-nums; }
+.al-shelf-h { margin-top: auto; display: flex; align-items: baseline; justify-content: space-between; }
+.al-shelf-h b { font: 700 13.5px var(--head); color: var(--ink); }
+.al-shelf-h span { font: 600 11.5px var(--body); color: var(--p-muted); }
+.al-shelf { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; padding-bottom: 8px; }
+.al-shelf .mx-slot { width: auto; height: auto; aspect-ratio: 1; }
+.al-sh.off { --r: rgba(110,67,29,.3); border-style: dashed; box-shadow: none; background: rgba(110,67,29,.06); cursor: default; }
+.al-sh.off .ic { width: 20px; height: 20px; opacity: .45; }
+.al-sh.off small { color: #7a5a38; background: none; bottom: 4px; }
+/* Brau-Popup */
+.al-pop { display: flex; flex-direction: column; align-items: center; }
+.al-big { width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; margin: 6px 0 4px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--pc) 35%, transparent) 0, transparent 70%); }
+.al-big .pot { width: 90px; height: 90px; }
+.al-eff { margin: 2px 0 0; font: 800 17px var(--body); color: var(--ink); }
+.al-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin: 14px 0 4px; }
+.al-facts > span { height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 10px; background: rgba(110,67,29,.08); font: 700 14px var(--body); color: var(--ink); }
+.al-facts small { font: 700 10.5px var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--p-muted); }
+.al-pop .mx-row { width: 100%; margin-top: 12px; }
+/* Tränke beim Aufbruch */
+.al-pick-l { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 14px; }
+.al-pk { display: flex; align-items: center; gap: 12px; height: 58px; padding: 0 12px 0 6px; border-radius: 12px; cursor: pointer; text-align: left;
+  border: 2px solid var(--p-line-2); background: rgba(255,250,235,.55); }
+.al-pk.on { border-color: var(--pc); background: color-mix(in srgb, var(--pc) 16%, #fff8e6); }
+.al-pk .mx-slot { --r: var(--pc); flex: none; width: 46px; height: 46px; }
+.al-pk-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.al-pk-tx b { font: 700 14px var(--body); color: var(--ink); } .al-pk-tx small { font: 500 12px var(--body); color: var(--p-muted); }
+.al-ck { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 900 14px var(--body); font-style: normal; color: #fff;
+  border: 2px solid var(--p-line-2); }
+.al-pk.on .al-ck { background: #5cae4a; border-color: #fff6dc; box-shadow: 0 0 0 1.5px #5cae4a; }
+.pot-ic .pot { width: 34px; height: 34px; }
+.hs-up.ready { background: #3fa7a0; font-size: 11px; }
+.al-big .pot img { width: 90px; height: 90px; max-width: none; }

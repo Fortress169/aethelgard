@@ -21,7 +21,7 @@ AG.Screens.expedition = {
           <span class="exp-hearts">${hearts}</span>
           <span class="exp-coins">${AG.icon('i-star')}<b>${r.coins}</b><small>Sternfunken</small></span>
           <button class="exp-army-btn" data-a="army">${AG.icon('i-heroes')}<b>${r.army.length}</b></button>
-          <button class="exp-bless-btn" data-a="bless" ${r.blessings.length ? '' : 'hidden'}>${AG.icon('i-event')}<b>${r.blessings.length}</b></button>
+          <button class="exp-bless-btn" data-a="bless" ${r.blessings.length + (r.pots || []).length ? '' : 'hidden'}>${AG.icon('i-event')}<b>${r.blessings.length + (r.pots || []).length}</b></button>
         </div>
         <div class="exp-scroll"><div class="exp-track"></div></div>
       </section>`;
@@ -301,8 +301,9 @@ AG.Screens.expedition = {
 
   showBlessings() {
     const E = AG.Expedition, r = E.run();
-    AG.UI.sheet(`<h2 class="sheet-title">Deine Segen</h2>
-      <div class="bless-list">${r.blessings.map(b => { const B = E.BLESSINGS[b]; return `
+    AG.UI.sheet(`<h2 class="sheet-title">${r.pots && r.pots.length ? 'Segen und Tränke' : 'Deine Segen'}</h2>
+      <div class="bless-list">${(r.pots || []).map(id => { const P = AG.POTIONS[id]; return `
+        <div class="bless"><span class="bless-ic pot-ic">${AG.potionIcon(id)}</span><span class="bless-tx"><b>${P.name}</b><small>${P.text}</small></span></div>`; }).join('')}${r.blessings.map(b => { const B = E.BLESSINGS[b]; return `
         <div class="bless"><span class="bless-ic">${AG.icon(B.icon)}</span><span class="bless-tx"><b>${B.name}</b><small>${B.desc}</small></span></div>`; }).join('')}
       ${r.training ? `<div class="bless"><span class="bless-ic">${AG.icon('i-swords')}</span><span class="bless-tx"><b>Training ×${r.training}</b><small>+${r.training * 8} % Angriff</small></span></div>` : ''}</div>`,
       { center: true, cls: 'narrow station' });

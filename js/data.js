@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.45';
+AG.VERSION = '0.9.46';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -81,10 +81,11 @@ AG.BUILDINGS = {
                  bonus: l => `+${Math.min(5, l) * 6}% Angriff · Schmieden bis +${AG.SMITH.cap(l)}`,
                  cost: l => ({ gold: 90 * l * l, amber: l > 5 ? 2 * (l - 1) : l > 1 ? l - 1 : 0 }),
                  spot: { x: 24, y: 45 }, area: [3, 36, 42, 59] },
-  alchemie:    { name: 'Alchemiehütte', icon: 'b-alch', maxLevel: 5,
+  alchemie:    { name: 'Alchemiehütte', icon: 'b-alch', maxLevel: 10,
                  desc: 'Blubbernde Kessel, leuchtende Sporen, gelegentliche Explosionen.',
-                 bonus: l => `+${l * 8}% Leben & Heilung`,
-                 cost: l => ({ gold: 90 * l * l, amber: l > 1 ? l - 1 : 0 }),
+                 // Leben wächst bis Stufe 5, danach: größeres Regal, mehr Tränke pro Expedition, schnelleres Brauen
+                 bonus: l => `+${Math.min(5, l) * 8}% Leben` + (l < 6 ? ` · Rezepte ${Math.min(5, l)} von 5` : ` · Regal 5 · 2 Tränke mitnehmen${l > 6 ? ` · Brauzeit −${(l - 6) * 10} %` : ''}`),
+                 cost: l => ({ gold: 90 * l * l, amber: l > 5 ? 2 * (l - 1) : l > 1 ? l - 1 : 0 }),
                  spot: { x: 66, y: 70 }, area: [44, 57, 93, 85] }
 };
 
@@ -165,6 +166,49 @@ AG.SMITH = {
   cost(b) { const r = this.RK[AG.ITEMS[b.id].rarity], n = (b.plus || 0) + 1;
     return { gold: Math.round(30 * r * n * n / 5) * 5, amber: n >= 3 ? Math.ceil((n - 2) * r) : 0 }; }
 };
+/* Alchemiehütte: Tränke für die nächste Expedition. hue färbt das Fläschchen, bis es eigene Bilder gibt */
+AG.POTIONS = {
+  lebenstrank:    { name: 'Lebenstrank',    text: '+1 Herz',                   lv: 1, min: 15, gold: 80,  color: '#ff6b6b', hue: 225 },
+  kraftbruehe:    { name: 'Kraftbrühe',     text: '+15 % Angriff',             lv: 2, min: 20, gold: 120, color: '#ff9a3c', hue: 250 },
+  rindensud:      { name: 'Rindensud',      text: '+20 % Leben',               lv: 3, min: 30, gold: 120, color: '#7fd36b', hue: 0 },
+  funkenelixier:  { name: 'Funkenelixier',  text: '+5 Sternfunken zum Start',  lv: 4, min: 45, gold: 150, color: '#7aa8ff', hue: 95 },
+  glueckstropfen: { name: 'Glückstropfen',  text: '+40 % Gold aus Kämpfen',    lv: 5, min: 60, gold: 100, color: '#c98cff', hue: 150 }
+};
+AG.ALCH = {
+  shelf: l => l >= 6 ? 5 : 3,
+  take: l => l >= 6 ? 2 : 1,
+  ms(id, l) { return AG.POTIONS[id].min * 60000 * (1 - Math.max(0, l - 6) * 0.1); },
+  open() { const r = AG.Save.state.regions.kristallgrotte; return !!(r && r.cleared); },
+  /* Zustand holen; ein fertiger Trank wandert von selbst ins Regal (Platz ist beim Ansetzen reserviert) */
+  st() {
+    const S = AG.Save.state, A = S.alch || (S.alch = { brew: null, shelf: [] });
+    if (A.brew && Date.now() >= A.brew.end) { A.shelf.push(A.brew.id); A.brew = null; A.seen = 0; AG.Save.write(); }
+    return A;
+  },
+  left() { const A = this.st(); return A.brew ? Math.max(0, A.brew.end - Date.now()) : 0; },
+  room() { const A = this.st(); return this.shelf(AG.Save.state.buildings.alchemie) - A.shelf.length - (A.brew ? 1 : 0); },
+  /* warum gerade nicht gebraut werden kann (oder '' wenn es geht) */
+  why(id) {
+    const l = AG.Save.state.buildings.alchemie, P = AG.POTIONS[id], A = this.st();
+    if (l < P.lv) return `Ab Stufe ${P.lv}`;
+    if (A.brew) return 'Kessel belegt';
+    if (this.room() <= 0) return 'Regal voll';
+    if (!AG.UI.canPay({ gold: P.gold })) return 'Zu wenig Gold';
+    return '';
+  },
+  brew(id) {
+    if (this.why(id)) return false;
+    const S = AG.Save.state, P = AG.POTIONS[id];
+    AG.UI.pay({ gold: P.gold }); this.st().brew = { id, end: Date.now() + this.ms(id, S.buildings.alchemie) };
+    AG.Save.write(); AG.UI.refreshTop(); return true;
+  },
+  /* fertig, aber noch nicht gesehen -> Hinweis-Punkt im Dorf */
+  ready() { return this.open() && this.st().shelf.length > 0 && !AG.Save.state.alch.seen; }
+};
+AG.fmtTime = ms => { const s = Math.ceil(ms / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60);
+  return h ? `${h} h ${String(m % 60).padStart(2, '0')} min` : m ? `${m}:${String(s % 60).padStart(2, '0')} min` : `${s} s`; };
+AG.potionIcon = (id, cls = '') => { const P = AG.POTIONS[id];
+  return `<span class="pot ${cls}" style="--h:${P.hue}deg;--pc:${P.color}"><img src="assets/items/tr_${id}.webp" alt="" onerror="this.onerror=null;this.src='assets/ui/it_potion.webp';this.parentNode.classList.add('tint')"></span>`; };
 AG.itemStats = b => { const I = AG.ITEMS[b.id], m = 1 + (b.plus || 0) * AG.SMITH.K, o = {};
   for (const k in I.stats) o[k] = I.stats[k] > 0 ? I.stats[k] * m : I.stats[k];
   return o; };

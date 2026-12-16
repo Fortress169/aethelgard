@@ -96,11 +96,12 @@ AG.Tut = {
     T.seen = T.seen || {};
     const c = document.querySelector('.content'), scr = c && (c.className.match(/screen-(\w+)/) || [])[1];
     if (!c || document.querySelector('.sheet-wrap, .mx-pop, .tipbox') || (AG.Battle && AG.Battle.active())) { this.since = 0; return; }
-    const key = scr === 'building' && document.querySelector('.ws-grid') ? 'forge' : scr;
+    const key = scr === 'building' ? (document.querySelector('.ws-grid') ? 'forge' : document.querySelector('.al-recs') ? 'brew' : scr) : scr;
     const map = {
       heroes: ['.hx[data-h]:not(.locked), [data-h]', 'Tippe einen Helden an: Ausrüstung, Werte und Training.'],
       loot: ['.mx-grid [data-u]', 'Tippe einen Gegenstand an – du siehst sofort, wem er am meisten bringt.'],
-      forge: ['.ws-grid [data-u]', 'Neu: Die Schmiede verbessert Ausrüstung. Tippe ein Teil an – jede Stufe gibt +12 % auf seine Werte.']
+      forge: ['.ws-grid [data-u]', 'Neu: Die Schmiede verbessert Ausrüstung. Tippe ein Teil an – jede Stufe gibt +12 % auf seine Werte.'],
+      brew: ['.al-rec', 'Neu: Braue hier Tränke. Sie warten im Regal, und beim Aufbruch nimmst du einen mit – er wirkt die ganze Expedition.']
     }[key];
     if (!map || T.seen[key]) { this.since = 0; return; }
     // kurz warten, bis der Bildschirm ruhig steht

@@ -27,7 +27,8 @@
       regions: { fluesterwald: { unlocked: true, cleared: false } },
       path: { reached: 1, stars: {}, chests: {} },
       settings: { music: true, sfx: true, speed: 1 },
-      tut: { seen: {} }
+      tut: { seen: {} },
+      alch: { brew: null, shelf: [] }
     };
   }
 

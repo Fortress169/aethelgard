@@ -15,7 +15,7 @@ AG.Screens.village = {
           ${ids.map(id => { const a = AG.BUILDINGS[id].area; return a ? `<button class="b-area" data-b="${id}" aria-label="${AG.BUILDINGS[id].name}" style="left:${a[0]}%;top:${a[1]}%;width:${a[2] - a[0]}%;height:${a[3] - a[1]}%"></button>` : ''; }).join('')}
           ${ids.map(id => { const b = AG.BUILDINGS[id]; return `
             <button class="hotspot ${b.spot.x < 30 ? 'al-l' : b.spot.x > 70 ? 'al-r' : ''}" data-b="${id}" style="left:${b.spot.x}%;top:${b.spot.y}%">
-              <span class="hs-glow"></span><span class="hs-tag">${b.name}<i>${this.pips(id)}</i>${AG.hints.building(id) ? '<em class="hs-up">▲</em>' : ''}</span>
+              <span class="hs-glow"></span><span class="hs-tag">${b.name}<i>${this.pips(id)}</i>${id === 'alchemie' && AG.ALCH.ready() ? '<em class="hs-up ready">✓</em>' : AG.hints.building(id) ? '<em class="hs-up">▲</em>' : ''}</span>
             </button>`; }).join('')}
         </div>
         <div class="scene-top">

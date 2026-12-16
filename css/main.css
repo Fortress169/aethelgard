@@ -1003,3 +1003,6 @@ body.is-paused .shell { filter: saturate(.6) brightness(.8); transition: filter 
 .battle.leaving { animation: btOut .26s ease-in both; }
 @keyframes btIn { from { opacity: 0; } }
 @keyframes btOut { to { opacity: 0; } }
+/* alle Gebäudeschilder gleich breit, egal wie viele Stufen */
+.hs-tag { width: 136px; box-sizing: border-box; text-align: center; }
+.hs-tag .mini-pips b { flex: 1; max-width: 10px; }

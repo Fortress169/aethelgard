@@ -4,7 +4,8 @@ AG.Screens.building = {
   tab: {}, page: 0,
   /* Werkstätten öffnen sich nacheinander, damit Einsteiger nicht alles auf einmal lernen müssen */
   WS: {
-    schmiede: { name: 'Werkstatt', open: () => AG.Screens.building.cleared('fluesterwald'), lock: 'Die Werkstatt öffnet, sobald der Bernsteinwächter im Flüsterwald besiegt ist.' }
+    schmiede: { name: 'Werkstatt', open: () => AG.Screens.building.cleared('fluesterwald'), lock: 'Die Werkstatt öffnet, sobald der Bernsteinwächter im Flüsterwald besiegt ist.' },
+    alchemie: { name: 'Braukessel', open: () => AG.ALCH.open(), lock: 'Der Braukessel wird angeheizt, sobald die Kristallgrotte befreit ist.' }
   },
   cleared(id) { const r = AG.Save.state.regions[id]; return !!(r && r.cleared); },
 
@@ -81,9 +82,72 @@ AG.Screens.building = {
     const ws = this.WS[id];
     if (!ws.open()) return `<div class="ws-lock">${AG.icon('i-lock')}<p>${ws.lock}</p></div>`;
     if (id === 'schmiede') return this.forge();
+    if (id === 'alchemie') return this.brewery();
     return '';
   },
-  bindWorkshop(id) { if (id === 'schmiede' && this.WS.schmiede.open()) this.bindForge(); },
+  bindWorkshop(id) {
+    if (!this.WS[id].open()) return;
+    if (id === 'schmiede') this.bindForge();
+    if (id === 'alchemie') this.bindBrewery();
+  },
+
+  /* ---------- Alchemie: Rezepte · Kessel · Regal ---------- */
+  brewery() {
+    const S = AG.Save.state, l = S.buildings.alchemie, A = AG.ALCH.st(), cap = AG.ALCH.shelf(l);
+    A.seen = 1;
+    const rec = Object.keys(AG.POTIONS).map(id => { const P = AG.POTIONS[id], lock = l < P.lv;
+      return `<button class="al-rec ${lock ? 'lock' : ''}" data-p="${id}" style="--pc:${P.color}">
+        <span class="mx-slot">${AG.potionIcon(id)}${lock ? `<i class="al-lk">${AG.icon('i-lock')}</i><small>Stufe ${P.lv}</small>` : ''}</span>
+        <b>${P.name.replace(/(Lebens|Kraft|Rinden|Funken|Glücks)/, '$1&shy;')}</b></button>`; }).join('');
+    const shelf = Array.from({ length: 5 }, (_, i) => i >= cap ? `<div class="mx-slot al-sh off">${AG.icon('i-lock')}<small>Stufe 6</small></div>`
+      : A.shelf[i] ? `<button class="mx-slot al-sh" data-s="${i}" style="--r:${AG.POTIONS[A.shelf[i]].color}">${AG.potionIcon(A.shelf[i])}</button>`
+      : `<div class="mx-slot al-sh empty"></div>`).join('');
+    const B = A.brew && AG.POTIONS[A.brew.id];
+    return `<div class="ws-head"><b>Tränke brauen</b><span>${AG.ALCH.take(l)} ${AG.ALCH.take(l) > 1 ? 'Tränke' : 'Trank'} pro Expedition</span></div>
+      <div class="al-recs">${rec}</div>
+      <div class="al-kettle ${B ? 'on' : ''}">
+        ${B ? `<span class="mx-slot">${AG.potionIcon(A.brew.id)}</span>
+          <div class="al-k-tx"><b>${B.name} braut …</b><div class="al-bar"><i style="--c:${B.color}"></i></div></div><em class="al-time"></em>`
+        : `<span class="mx-slot empty">${AG.icon('i-rest')}</span><div class="al-k-tx"><b>Der Kessel ist frei</b><small>Tippe ein Rezept an, um zu brauen.</small></div>`}
+      </div>
+      <div class="al-shelf-h"><b>Regal</b><span>${A.shelf.length} von ${cap}</span></div>
+      <div class="al-shelf">${shelf}</div>`;
+  },
+  bindBrewery() {
+    const R = this.root;
+    R.querySelectorAll('.al-rec').forEach(el => el.onclick = () => this.brewPop(el.dataset.p));
+    R.querySelectorAll('.al-sh[data-s]').forEach(el => el.onclick = () => {
+      const P = AG.POTIONS[AG.ALCH.st().shelf[+el.dataset.s]];
+      AG.UI.toast(`<b>${P.name}</b>: ${P.text}. Du nimmst ihn beim Aufbruch mit.`);
+    });
+    const tick = () => {
+      if (!R.isConnected || !R.querySelector('.al-kettle')) return clearInterval(this.brewT);
+      const A = AG.Save.state.alch;
+      if (!A.brew) return;
+      const tot = AG.ALCH.ms(A.brew.id, AG.Save.state.buildings.alchemie), left = AG.ALCH.left();   // left() räumt Fertiges ins Regal
+      if (!left) { clearInterval(this.brewT); AG.ALCH.st(); this.redrawBody();
+        AG.UI.toast(`${AG.POTIONS[AG.Save.state.alch.shelf.slice(-1)[0]].name} ist fertig und steht im Regal!`, 'good'); return; }
+      const t = R.querySelector('.al-time'), bar = R.querySelector('.al-bar i');
+      if (t) t.textContent = AG.fmtTime(left);
+      if (bar) bar.style.width = (100 * (1 - left / tot)).toFixed(1) + '%';
+    };
+    clearInterval(this.brewT); tick(); this.brewT = setInterval(tick, 1000);
+  },
+  brewPop(id) {
+    const S = AG.Save.state, P = AG.POTIONS[id], l = S.buildings.alchemie, why = AG.ALCH.why(id);
+    const s = AG.UI.sheet(`<div class="mx-pop-in al-pop">
+      <h3>${P.name}</h3>
+      <div class="al-big" style="--pc:${P.color}">${AG.potionIcon(id)}</div>
+      <p class="al-eff">${P.text}</p>
+      <p class="sm-note">Wirkt eine ganze Expedition lang. Du wählst ihn beim Aufbruch aus dem Regal.</p>
+      <div class="al-facts"><span><small>Brauzeit</small><b>${AG.fmtTime(AG.ALCH.ms(id, l))}</b></span><span><small>Kosten</small>${AG.UI.cost({ gold: P.gold })}</span></div>
+      <div class="mx-row"><button class="mx-btn wood" data-a="x">Zurück</button>
+        <button class="mx-btn gold" data-a="brew" ${why ? 'disabled' : ''}>${why || 'Brauen'}</button></div></div>`,
+      { center: true, cls: 'mx-pop', onClose: () => this.redrawBody() });
+    s.el.querySelector('[data-a=x]').onclick = s.close;
+    const b = s.el.querySelector('[data-a=brew]');
+    if (b) b.onclick = () => { if (AG.ALCH.brew(id)) { s.close(); AG.UI.toast(`${P.name} braut im Kessel.`, 'good'); } };
+  },
 
   /* Schmiede: alle Ausrüstung, Getragenes zuerst */
   PER: 20,

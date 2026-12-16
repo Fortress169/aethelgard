@@ -99,6 +99,31 @@ AG.Screens.map = {
     return list.slice(0, 3);
   },
 
+  /* Vor dem Aufbruch: Tränke aus dem Regal mitnehmen */
+  potPop(n) {
+    const A = AG.ALCH.st(), max = AG.ALCH.take(AG.Save.state.buildings.alchemie);
+    let sel = A.shelf.map((_, i) => i).slice(0, max);
+    const s = AG.UI.sheet('<div class="mx-pop-in al-pick"></div>', { center: true, cls: 'mx-pop' }), box = s.el.querySelector('.al-pick');
+    const draw = () => {
+      box.innerHTML = `<h3>Tränke mitnehmen</h3>
+        <p class="sm-note">${max > 1 ? `Wähle bis zu ${max} Tränke aus dem Regal. Sie wirken` : 'Wähle einen Trank aus dem Regal. Er wirkt'} die ganze Expedition.</p>
+        <div class="al-pick-l">${A.shelf.map((id, i) => { const P = AG.POTIONS[id], on = sel.includes(i);
+          return `<button class="al-pk ${on ? 'on' : ''}" data-i="${i}" style="--pc:${P.color}"><span class="mx-slot">${AG.potionIcon(id)}</span>
+            <span class="al-pk-tx"><b>${P.name}</b><small>${P.text}</small></span><i class="al-ck">${on ? '✓' : ''}</i></button>`; }).join('')}</div>
+        <div class="mx-row"><button class="mx-btn wood" data-a="x">Zurück</button>
+          <button class="mx-btn gold" data-a="go">${sel.length ? 'Aufbrechen' : 'Ohne Trank'}</button></div>`;
+      box.querySelectorAll('[data-i]').forEach(el => el.onclick = () => {
+        const i = +el.dataset.i;
+        if (sel.includes(i)) sel = sel.filter(x => x !== i);
+        else { sel.push(i); if (sel.length > max) sel.shift(); }
+        draw();
+      });
+      box.querySelector('[data-a=x]').onclick = s.close;
+      box.querySelector('[data-a=go]').onclick = () => { s.close(); AG.Expedition.start(n, sel); };
+    };
+    draw();
+  },
+
   panel() {
     const S = AG.Save.state, P = S.path, E = AG.Expedition, run = E.run(), n = this.sel, st = AG.stage(n);
     const box = this.root.querySelector('.pm-panel'), trupp = E.trupp(), stars = P.stars[n] || 0;
@@ -115,7 +140,7 @@ AG.Screens.map = {
         : `<button class="mx-btn wood pp-trupp" data-a="trupp">${trupp.slice(0, 3).map(k => `<span class="pp-face" style="--c:${AG.HEROES[k].color}">${AG.face(k)}</span>`).join('')}<small>${trupp.length}/${E.truppSize()}</small></button>
            <button class="mx-btn gold" data-a="go">${AG.icon('i-swords')} Aufbrechen</button>`}</div>`;
     const go = box.querySelector('[data-a=go]'), cont = box.querySelector('[data-a=cont]'), tb = box.querySelector('[data-a=trupp]');
-    if (go) go.onclick = () => E.start(n);
+    if (go) go.onclick = () => AG.ALCH.open() && AG.ALCH.st().shelf.length ? this.potPop(n) : E.start(n);
     if (cont) cont.onclick = () => AG.UI.view('expedition');
     if (tb) tb.onclick = () => this.truppPop();
     const pf = box.querySelector('.pp-foes');
