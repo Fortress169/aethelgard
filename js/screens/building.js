@@ -229,13 +229,22 @@ AG.Screens.building = {
     if (b) b.onclick = () => { if (AG.ALCH.brew(id)) { s.close(); AG.UI.toast(`${P.name} braut im Kessel.`, 'good'); } };
   },
 
-  /* Schmiede: alle Ausrüstung, Getragenes zuerst */
+  /* Schmiede: alle Ausrüstung nach Seltenheit, darin das Stärkste zuerst */
   PER: 20,
+  /* Stärke eines Stücks: so viel Kampfkraft bringt es dem Helden, dem es am meisten nützt (auf leerem Platz) */
+  itemPower(b, base) {
+    const ids = Object.keys(AG.HEROES).filter(h => AG.canWear(h, b.id));
+    return Math.max(0, ...ids.map(h => {
+      const sl = AG.slotsFor(h, b.id)[0];
+      if (base[h] == null) base[h] = AG.heroPower(h, {});
+      return AG.heroPower(h, { [sl]: b.uid }) - base[h];
+    }));
+  },
   forgeList() {
-    const S = AG.Save.state, L = AG.Screens.loot, ids = Object.keys(AG.HEROES);
-    const wear = uid => { const o = L.owner(uid); return o ? ids.indexOf(o) : 99; };
-    return S.bag.filter(b => AG.ITEMS[b.id].type !== 'material')
-      .sort((a, b) => wear(a.uid) - wear(b.uid) || L.TK[AG.ITEMS[a.id].type] - L.TK[AG.ITEMS[b.id].type] || L.RK[AG.ITEMS[a.id].rarity] - L.RK[AG.ITEMS[b.id].rarity] || (b.plus || 0) - (a.plus || 0) || a.uid - b.uid);
+    const S = AG.Save.state, L = AG.Screens.loot, base = {}, pw = {};
+    const list = S.bag.filter(b => AG.ITEMS[b.id].type !== 'material');
+    list.forEach(b => { pw[b.uid] = this.itemPower(b, base); });
+    return list.sort((a, b) => L.RK[AG.ITEMS[a.id].rarity] - L.RK[AG.ITEMS[b.id].rarity] || pw[b.uid] - pw[a.uid] || a.uid - b.uid);
   },
   forge() {
     const S = AG.Save.state, cap = AG.SMITH.cap(S.buildings.schmiede), list = this.forgeList(), L = AG.Screens.loot;

@@ -10,6 +10,7 @@ AG.Screens.expedition = {
     const reach = E.reachable(), cur = r.at === null ? null : E.node(r.at);
     const sec = cur ? Math.min(E.SECTIONS, cur.sec + (cur.step === E.PER - 1 ? 2 : 1)) : 1;
     const hearts = Array.from({ length: r.maxHearts }, (_, i) => AG.icon('i-heart', i < r.hearts ? 'on' : 'off')).join('');
+    if (r.daily) return this.renderDaily(root, r, reach, hearts);
     root.innerHTML = `
       <section class="full-scene exp-scene">
         <div class="exp-bg">${this.BG[r.region] ? `<img src="${this.BG[r.region]}" alt="">` : '<img class="fallback" src="assets/backgrounds/arena_fluesterwald.webp" alt="">'}</div>
@@ -32,6 +33,38 @@ AG.Screens.expedition = {
     this.drawTrack(reach);
     if (r.over) setTimeout(() => this.summary(), 350);
     else if (r.bless) setTimeout(() => this.chooseBlessing(), 350);
+  },
+
+  /* Tagesprüfung: gleicher Pfad, eigene Kopfzeile; Verlassen beendet den Versuch */
+  renderDaily(root, r, reach, hearts) {
+    const E = AG.Expedition, C = AG.Challenge, M = C.MODES[r.daily];
+    root.innerHTML = `
+      <section class="full-scene exp-scene daily">
+        <div class="exp-bg"><img class="fallback" src="assets/backgrounds/arena_fluesterwald.webp" alt=""></div>
+        <header class="view-head exp-head">
+          <button class="back-btn" data-a="back" aria-label="Prüfung verlassen">${AG.icon('i-map')}<span>Karte</span></button>
+          <div class="vh-title"><span class="kicker">Tagesprüfung · ${M.name}</span><h2>Kampf ${Math.min(r.floors.length, r.done.length + 1)} von ${r.floors.length}</h2></div>
+        </header>
+        <div class="exp-status">
+          ${r.daily === 'h' ? `<span class="exp-hearts">${hearts}</span>
+          <span class="exp-coins">${AG.icon('i-star')}<b>${r.coins}</b><small>Sternfunken</small></span>
+          <button class="exp-army-btn" data-a="army">${AG.icon('i-heroes')}<b>${r.army.length}</b></button>`
+          : `<span class="exp-fixed">${r.army.map(a => `<span class="pp-face" style="--c:${AG.HEROES[a.id].color}">${AG.face(a.id)}</span>`).join('')}</span>`}
+        </div>
+        <div class="exp-scroll"><div class="exp-track"></div></div>
+      </section>`;
+    this.root = root;
+    root.querySelector('[data-a=back]').onclick = () => {
+      if (r.over) return E.end();
+      const s = AG.UI.sheet(`<div class="mx-pop-in np"><h3>Prüfung verlassen?</h3>
+        <p class="np-text">Dieser Versuch endet. Du kannst die Prüfung jederzeit neu beginnen – so oft du willst.</p>
+        <div class="mx-row"><button class="mx-btn wood" data-a="x">Bleiben</button><button class="mx-btn gold" data-a="go">Verlassen</button></div></div>`, { center: true, cls: 'mx-pop np-pop' });
+      s.el.querySelector('[data-a=x]').onclick = s.close;
+      s.el.querySelector('[data-a=go]').onclick = () => { s.close(); E.end(); };
+    };
+    const ab = root.querySelector('[data-a=army]'); if (ab) ab.onclick = () => this.recruit();
+    this.drawTrack(reach);
+    if (r.over) setTimeout(() => this.summary(), 350);
   },
 
   drawTrack(reach) {
@@ -61,7 +94,7 @@ AG.Screens.expedition = {
                 aria-label="${K.name}">${AG.icon(K.icon)}${st === 'done' ? '<i class="ok"></i>' : ''}</button>`;
     }).join('');
     // Abschnitts-Marken
-    const marks = Array.from({ length: E.SECTIONS }, (_, s) => {
+    const marks = r.daily ? '' : Array.from({ length: E.SECTIONS }, (_, s) => {
       const y = H - padB - (s * E.PER - 0.5) * G;
       return s ? `<div class="exp-sec" style="top:${y}px"><span>Abschnitt ${s + 1}</span></div>` : '';
     }).join('');
@@ -87,8 +120,8 @@ AG.Screens.expedition = {
   },
   DANGER: [['Leicht', '#4f9e45'], ['Machbar', '#c8902a'], ['Gefährlich', '#d0702c'], ['Sehr gefährlich', '#c0392b']],
   preview(n, open) {
-    const E = AG.Expedition, K = E.KINDS[n.t], f = n.fight;
-    const kicker = `Abschnitt ${n.sec + 1} · ${K.name}`;
+    const E = AG.Expedition, K = E.KINDS[n.t], f = n.fight, dr = E.run().daily;
+    const kicker = dr ? `Tagesprüfung · Kampf ${n.f + 1} von ${E.run().floors.length}` : `Abschnitt ${n.sec + 1} · ${K.name}`;
     let body;
     if (f) {
       // gleiche Gegner zusammenfassen, Champions extra
@@ -105,11 +138,11 @@ AG.Screens.expedition = {
         <div class="np-line"><span class="np-lab">Gefahr</span>
           ${none ? '<span class="np-danger none"><b>–</b></span>' : `<span class="np-danger" style="--d:${D[1]}">${[0, 1, 2, 3].map(i => `<i class="${i <= d.level ? 'on' : ''}"></i>`).join('')}<b>${D[0]}</b></span>`}</div>
         <p class="np-note">${none ? 'Vor dem Kampf heuerst du deine ersten Helden an.' : !open ? 'Mit deinem jetzigen Trupp – bis dahin wirst du stärker.' : d.level >= 2 ? 'Stell dich gut auf oder verstärke deinen Trupp vorher.' : 'Eingeschätzt mit deinem jetzigen Trupp.'}</p>
-        <div class="np-line"><span class="np-lab">Beute</span><span class="np-loot">
+        ${dr ? `<div class="np-line"><span class="np-lab">Belohnung</span><span class="np-loot"><span><b>${n.f === E.run().floors.length - 1 ? 'Am Ziel' : dr === 'h' ? `${AG.icon('i-star')} ${w.coins}` : 'Am Ziel'}</b></span></span></div>` : `<div class="np-line"><span class="np-lab">Beute</span><span class="np-loot">
           ${w.gold ? `<span>${AG.icon('i-coin')}<b>${w.gold}</b></span>` : ''}
           ${w.coins ? `<span>${AG.icon('i-star')}<b>${w.coins + (E.has('gluecksfund') ? 2 : 0)}</b></span>` : ''}
           ${w.amber ? `<span>${AG.icon('i-amber')}<b>${w.amber}</b></span>` : ''}
-          ${w.item ? `<span>${AG.icon('i-bag')}<b>${f.boss ? 'Episch+' : 'Selten+'}</b></span>` : w.chance ? `<span class="maybe">${AG.icon('i-bag')}<b>Chance</b></span>` : ''}</span></div>`;
+          ${w.item ? `<span>${AG.icon('i-bag')}<b>${f.boss ? 'Episch+' : 'Selten+'}</b></span>` : w.chance ? `<span class="maybe">${AG.icon('i-bag')}<b>Chance</b></span>` : ''}</span></div>`}`;
     } else {
       body = `<div class="np-station">${AG.icon(K.icon)}</div><p class="np-text">${this.INFO[n.t]}</p>`;
     }
@@ -313,6 +346,7 @@ AG.Screens.expedition = {
   summary() {
     const E = AG.Expedition, r = E.run();
     if (!r || !r.over) return;
+    if (r.daily) return this.dailySummary(r);
     const win = r.over === 'win', st = AG.stage(r.stage), freed = win && st.kind === 'boss';
     const stars = win ? `<div class="sum-stars">${[0, 1, 2].map(k => `<i class="${k < r.stars ? 'on' : ''}">★</i>`).join('')}</div>` : '';
     const line = !win ? 'Deine Gruppe ist erschöpft und kehrt heim. Die Beute behältst du.'
@@ -331,5 +365,23 @@ AG.Screens.expedition = {
       ${r.items.length ? `<div class="sum-items">${r.items.map(id => { const I = AG.ITEMS[id]; return `<span class="slot mini r-${I.rarity}">${AG.icon(I.icon, 'item')}</span>`; }).join('')}</div>` : ''}
       <button class="btn primary big" data-a="home">Heimkehren</button>`, { center: true, noClose: true, cls: 'narrow station' });
     s.el.querySelector('[data-a=home]').onclick = () => { s.close(); E.end(); };
+  },
+
+  /* Ende einer Tagesprüfung: bestanden (mit Belohnung beim ersten Mal) oder gescheitert */
+  dailySummary(r) {
+    const E = AG.Expedition, C = AG.Challenge, win = r.over === 'win', p = r.paid, mode = r.daily;
+    const s = AG.UI.sheet(`
+      <div class="kicker center">Tagesprüfung · ${C.MODES[mode].name}</div>
+      <h2 class="sheet-title">${win ? 'Prüfung bestanden!' : 'Prüfung gescheitert'}</h2>
+      <p class="muted center">${!win ? 'Keine Herzen mehr. Versuch es gleich noch einmal – die Aufgabe bleibt bis Mitternacht dieselbe.'
+        : p ? 'Die Belohnung des Tages gehört dir.' : 'Gut gemacht! Die Belohnung hattest du heute schon.'}</p>
+      ${win && p ? `<div class="bt-loot center-row">${p.gold ? `<span>${AG.icon('i-coin')}<b>+${p.gold}</b></span>` : ''}${p.amber ? `<span>${AG.icon('i-amber')}<b>+${p.amber}</b></span>` : ''}
+        <span class="dc-shard">${C.shardIcon()}<b>+${p.shards}</b></span></div>
+        ${p.item ? `<div class="sum-items"><span class="slot mini r-${AG.ITEMS[p.item].rarity}">${AG.icon(AG.ITEMS[p.item].icon, 'item')}</span></div>` : ''}` : ''}
+      <div class="st-choices">${win ? '' : `<button class="btn primary" data-a="again">Neu versuchen</button>`}
+        <button class="btn ${win ? 'primary big' : 'ghost'}" data-a="home">Zur Karte</button></div>`, { center: true, noClose: true, cls: 'narrow station' });
+    s.el.querySelector('[data-a=home]').onclick = () => { s.close(); E.end(); };
+    const ag = s.el.querySelector('[data-a=again]');
+    if (ag) ag.onclick = () => { s.close(); C.leave(); C.start(mode); };
   }
 };

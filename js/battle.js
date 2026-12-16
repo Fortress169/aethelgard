@@ -116,7 +116,10 @@
     setHeader() {
       const run = this.run, fight = this.fight, region = AG.REGIONS.find(r => r.id === run.region);
       const tag = fight.guard ? 'Harte Stelle' : fight.boss ? 'Boss' : fight.elite ? 'Elite' : `Abschnitt ${this.node.sec + 1}/${AG.Expedition.SECTIONS}`;
-      this.q('region').textContent = `${run.stage ? `Stufe ${run.stage}` : region.name} · ${tag}`;
+      this.q('region').textContent = run.daily ? `Tagesprüfung · Kampf ${this.node.f + 1}/${run.floors.length}`
+        : `${run.stage ? `Stufe ${run.stage}` : region.name} · ${tag}`;
+      this.q('dots').hidden = run.daily === 'n';
+      this.q('coins').parentNode.style.visibility = run.daily === 'n' ? 'hidden' : '';
       this.q('name').textContent = fight.name;
       this.q('dots').innerHTML = Array.from({ length: run.maxHearts }, (_, i) => AG.icon('i-heart', i < run.hearts ? 'on' : 'off')).join('');
       this.q('dots').classList.add('bt-hearts');
@@ -249,7 +252,7 @@
       const max = this.teamSize(), used = new Set();
       let onBoard = 0;
       const heroes = army.map(a => {
-        const st = AG.Expedition.applyStats(AG.heroStats(a.id, a.st));
+        const st = AG.Expedition.unitStats(a);
         const u = AG.Sim.makeUnit({ kind: a.id, side: 'hero', r: ROWS - 1, c: 0, stats: st,
           traits: AG.HEROES[a.id].traits, stars: a.st, au: a.u });
         if (u.maxMana) u.mana = Math.min(u.maxMana - 1, u.mana + AG.Expedition.startMana());
@@ -493,7 +496,7 @@
           if (u.bench) { other.bench = true; }
           else { other.r = u.r; other.c = u.c; other.px = other.c; other.py = other.r; }
         } else if (u.bench && this.boardHeroes().length >= this.teamSize()) {
-          return AG.UI.toast(`Höchstens ${this.teamSize()} Helden – baue die Gildenhalle aus für mehr.`);
+          return AG.UI.toast(this.run.daily ? `Höchstens ${this.teamSize()} Helden aufs Feld.` : `Höchstens ${this.teamSize()} Helden – baue die Gildenhalle aus für mehr.`);
         }
         u.bench = false; u.r = drop.r; u.c = drop.c; u.px = u.c; u.py = u.r;
         this.fx.push({ name: 'impact', r: u.r, c: u.c, h: 0.05, s: 0.5, dur: 0.28, t: 0 });
@@ -506,6 +509,7 @@
 
     sell(u) {
       const E = AG.Expedition;
+      if (E.run().daily === 'n') return AG.UI.toast('In dieser Prüfung bleibt die Truppe zusammen.');
       if (E.run().army.length <= 1) return AG.UI.toast('Mindestens ein Held muss bleiben.');
       const v = E.sell(u.au);
       if (!v) return;
@@ -517,7 +521,8 @@
     info(u) {
       if (u.side !== 'hero') return;
       const H = AG.HEROES[u.kind], C = AG.COMBAT[u.kind], S = AG.SKILLS[C.skill], a = this.armyOf(u), E = AG.Expedition;
-      const st = AG.heroStats(u.kind, u.stars), R = { 2: 'c2', 3: 'c3', 4: 'c4', 5: 'c5' }, pos = this.posOf(u);
+      const st = AG.Expedition.unitStats({ id: u.kind, st: u.stars }), R = { 2: 'c2', 3: 'c3', 4: 'c4', 5: 'c5' }, pos = this.posOf(u);
+      const fixed = this.run.daily === 'n';
       const sh = AG.UI.sheet(`
         <div class="hc ${R[H.cost] || 'c2'}" style="--c:${H.color}">
           <div class="hc-art">${AG.portrait(u.kind, 'hc-pic')}<span class="hc-stars">${'★'.repeat(u.stars)}</span><span class="hc-cost">${AG.icon('i-star')}${H.cost}</span></div>
@@ -529,7 +534,7 @@
             ${pos ? `<div class="hc-pos${pos.on ? ' on' : ''}"><b>${pos.name} <em>· ${pos.on ? 'aktiv' : 'nicht aktiv'}</em></b><span>${pos.adj ? 'Steht ' : 'In der '}${pos.where}: ${pos.text}</span></div>` : ''}
           </div>
         </div>
-        ${this.phase === 'prep' && a ? `<div class="hc-btns"><button class="btn ghost" data-a="sell">Verkaufen <small>+${E.sellValue(a)} ${AG.icon('i-star')}</small></button>
+        ${this.phase === 'prep' && a && !fixed ? `<div class="hc-btns"><button class="btn ghost" data-a="sell">Verkaufen <small>+${E.sellValue(a)} ${AG.icon('i-star')}</small></button>
           <button class="btn primary" data-a="ok">Schließen</button></div>` : `<div class="hc-btns"><button class="btn primary" data-a="ok">Schließen</button></div>`}`,
         { center: true, cls: 'narrow hero-card' });
       sh.el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => AG.UI.toast(AG.Sim.traitInfo(b.dataset.t, +b.dataset.n || 0)));
@@ -618,7 +623,17 @@
       const E = AG.Expedition, run = this.run, f = this.fight;
       this.resultShown = true;
       const coins0 = run.coins;
-      if (res === 'win') {
+      if (run.daily) {
+        if (res === 'win') {
+          run.rw = { coins: run.daily === 'h' ? f.reward.coins : 0 };
+          E.complete(this.node.id);
+          if (this.node.f === E.lastFloor()) AG.Challenge.finish();
+          this.fx.push({ name: 'levelup', r: 4, c: 1.5, h: 0.4, s: 3.2, dur: 1.4, t: 0 });
+        } else {
+          AG.Challenge.lost(run.daily);
+          if (run.daily === 'h') { E.loseHeart(); run.rw = { coins: E.consolation() }; } else run.rw = {};
+        }
+      } else if (res === 'win') {
         if (AG.Tut) AG.Tut.done();
         AG.UI.held = { gold: AG.Save.state.gold, amber: AG.Save.state.amber };
         run.rw = E.reward(f);
@@ -650,7 +665,7 @@
         const I = rw.item && AG.ITEMS[rw.item];
         box.innerHTML = `
           <div class="bt-res panel win">
-            <div class="kicker">${f.boss ? 'Gebiet befreit' : f.name}</div>
+            <div class="kicker">${run.daily ? (run.over ? 'Prüfung bestanden' : f.name) : f.boss ? 'Gebiet befreit' : f.name}</div>
             <h2 class="bt-res-title">Sieg!</h2>
             <div class="bt-loot">
               ${rw.gold ? `<span>${AG.icon('i-coin')}<b data-n="${rw.gold}">+${rw.gold}</b></span>` : ''}${rw.coins ? `<span data-fly>${AG.icon('i-star')}<b data-n="${rw.coins}">+${rw.coins}</b></span>` : ''}${run.lastInt ? `<span class="bt-int">${AG.icon('i-star')}<b>+${run.lastInt}</b><small>Zinsen</small></span>` : ''}${rw.amber ? `<span>${AG.icon('i-amber')}<b data-n="${rw.amber}">+${rw.amber}</b></span>` : ''}
@@ -666,9 +681,12 @@
             <h2 class="bt-res-title">Niederlage</h2>
             <div class="bt-res-hearts">${hearts}</div>
             ${rw.coins || run.lastInt ? `<div class="bt-loot">${rw.coins ? `<span data-fly>${AG.icon('i-star')}<b data-n="${rw.coins}">+${rw.coins}</b></span>` : ''}${run.lastInt ? `<span class="bt-int">${AG.icon('i-star')}<b>+${run.lastInt}</b><small>Zinsen</small></span>` : ''}</div>` : ''}
-            <p class="muted center">${run.hearts ? `Du verlierst ein Herz – noch ${run.hearts} übrig.<br>${f.boss ? 'Rüste nach und fordere den Boss erneut heraus.' : AG.Expedition.reachable().length > 1 ? 'Rüste nach und versuch es erneut – oder nimm einen anderen Weg.' : 'Rüste nach und versuch es erneut.'}` : 'Keine Herzen mehr – deine Gruppe kehrt heim.<br>Die Beute behältst du.'}</p>
+            ${run.daily ? `<p class="muted center">${run.daily === 'n' ? 'Stell anders auf oder nimm andere Helden mit – und versuch es gleich noch einmal.'
+              : run.hearts ? `Du verlierst ein Herz – noch ${run.hearts} übrig.<br>Rüste im Laden nach und versuch es erneut.` : 'Keine Herzen mehr – die Prüfung ist vorbei.<br>Du kannst sie sofort neu beginnen.'}</p>
+              ${AG.Challenge.hint(run.daily, this.node.f) ? `<p class="bt-hint">${AG.Challenge.hint(run.daily, this.node.f)}</p>` : ''}`
+            : `<p class="muted center">${run.hearts ? `Du verlierst ein Herz – noch ${run.hearts} übrig.<br>${f.boss ? 'Rüste nach und fordere den Boss erneut heraus.' : AG.Expedition.reachable().length > 1 ? 'Rüste nach und versuch es erneut – oder nimm einen anderen Weg.' : 'Rüste nach und versuch es erneut.'}` : 'Keine Herzen mehr – deine Gruppe kehrt heim.<br>Die Beute behältst du.'}</p>`}
             ${this.statsBox()}
-            <button class="btn primary big" data-r="next">${run.hearts ? 'Weiter' : 'Zur Auswertung'}</button>
+            <button class="btn primary big" data-r="next">${run.hearts || run.daily === 'n' ? (run.daily === 'n' ? 'Nochmal' : 'Weiter') : 'Zur Auswertung'}</button>
           </div>`;
       }
       box.hidden = false;
@@ -680,7 +698,7 @@
         const step = now => { const k = Math.max(0, Math.min(1, (now - t0) / dur)); b.textContent = '+' + Math.round(n * (1 - (1 - k) ** 3)); if (k < 1 && b.isConnected) requestAnimationFrame(step); };
         requestAnimationFrame(step);
       });
-      box.querySelector('[data-r=next]').onclick = () => this.back();
+      box.querySelector('[data-r=next]').onclick = () => this.run.daily ? this.dailyNext(res) : this.back();
       this.bindStats(box);
     },
 
@@ -725,6 +743,20 @@
           el.parentNode.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 260 });
         }, () => { el.textContent = to; });
       }, 650);
+    },
+
+    /* Tagesprüfung: gleich weiter zum nächsten Kampf bzw. derselbe Kampf noch einmal */
+    dailyNext(res) {
+      const run = this.run;
+      if (run.over) return this.back();
+      delete run.snap; delete run.res; delete run.rw;
+      if (res === 'win') {
+        const n = AG.Expedition.node(this.node.next[0]);
+        this.destroy(); run.node = n.id; run.phase = 'prep'; AG.Save.write();
+        return this.openNode(n);
+      }
+      this.q('result').classList.remove('show');
+      this.setupFight(true); this.maybeShop();
     },
 
     /* Zurück zur Pfadkarte */

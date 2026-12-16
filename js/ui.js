@@ -39,19 +39,24 @@
   /* ---------- Werte ---------- */
   /* Stufe und Ausrüstung bleiben dauerhaft, Sterne gibt es nur in der Expedition (durch Verschmelzen) */
   const STAR_K = 0.4;
-  /* gear: wahlweise eine andere Belegung { weapon: uid, … } – für Vergleiche „was wäre, wenn“ */
-  AG.heroStats = function (id, stars = 1, gear) {
-    const S = AG.Save.state, base = AG.HEROES[id].stats, h = S.heroes[id];
-    const lv = 1 + (h.level - 1) * 0.08, sm = 1 + (stars - 1) * STAR_K;   // Sterne: mehr Leben und Angriff, Rüstung bleibt
+  /* Werte aus Stufe, Sternen und Ausrüstung (Gegenstände wie in der Tasche: { id, plus }) – ohne Dorf-Boni */
+  AG.calcStats = function (id, level, stars, items) {
+    const base = AG.HEROES[id].stats, lv = 1 + (level - 1) * 0.08, sm = 1 + (stars - 1) * STAR_K;   // Sterne: mehr Leben und Angriff, Rüstung bleibt
     const st = { hp: base.hp * lv * sm, atk: base.atk * lv * sm, def: base.def * lv, spd: base.spd,
       crit: 0, ls: 0, mana: 0, regen: 0, perks: {} };
-    const g = gear || h.gear;
-    for (const slot in g) {
-      const it = g[slot] != null && S.bag.find(b => b.uid === g[slot]), I = it && AG.ITEMS[it.id];
-      if (!I) continue;
+    items.forEach(it => {
+      const I = AG.ITEMS[it.id]; if (!I) return;
       const IS = AG.itemStats(it); for (const k in IS) st[k] += IS[k];
       for (const k in I.perk || {}) st.perks[k] = (st.perks[k] || 0) + I.perk[k];
-    }
+    });
+    st.hp = Math.max(1, st.hp); st.atk = Math.max(1, st.atk); st.spd = Math.max(0.2, st.spd);
+    return st;
+  };
+  /* gear: wahlweise eine andere Belegung { weapon: uid, … } – für Vergleiche „was wäre, wenn“ */
+  AG.heroStats = function (id, stars = 1, gear) {
+    const S = AG.Save.state, h = S.heroes[id], g = gear || h.gear;
+    const items = Object.values(g).map(u => u != null && S.bag.find(b => b.uid === u)).filter(Boolean);
+    const st = AG.calcStats(id, h.level, stars, items);
     st.atk *= 1 + Math.min(5, S.buildings.schmiede) * 0.06;
     st.hp *= 1 + Math.min(5, S.buildings.alchemie) * 0.08;
     st.hp = Math.max(1, st.hp); st.atk = Math.max(1, st.atk); st.spd = Math.max(0.2, st.spd);
@@ -95,6 +100,7 @@
     },
     village() { const D = AG.Daily; return AG.ALCH.ready() || AG.GUILD.ready() || Object.keys(AG.BUILDINGS).some(id => this.building(id)) || D.claimable() || D.stash() >= D.cap(); },
     heroes() { return Object.keys(AG.HEROES).some(id => this.hero(id)); },
+    map() { return !!AG.Challenge && AG.Challenge.ready(); },
     loot() { return AG.Screens.loot.free().some(b => b.isNew); }
   };
   /* Was ein Wert im Kampf bewirkt – mit den echten Zahlen des Helden */
@@ -176,6 +182,9 @@
     view(name, param) { this.show(name, param, VIEW_TAB[name]); },
 
     show(name, param, tab, quiet) {
+      // eine Tagesprüfung endet, sobald man sie verlässt (beliebig oft neu startbar)
+      const R = AG.Save.state && AG.Save.state.run;
+      if (R && R.daily && name !== 'expedition') AG.Challenge.leave();
       this.teardown();
       AG.FX.clear();
       this.tab = tab; this.viewName = name === tab ? null : name; this.param = param;

@@ -25,11 +25,14 @@ AG.Screens.map = {
     if (run || !this.keep || !this.sel || this.sel > Math.min(P.reached, AG.stageCount())) this.sel = this.current();
     this.keep = false;
     const segs = AG.pathRegions().map((r, i) => this.segment(r, i)).reverse().join('');
-    root.innerHTML = `<div class="pm"><div class="pm-scroll"><div class="pm-world">${segs}<div class="pm-foot"></div></div></div><div class="pm-panel"></div></div>`;
+    const C = AG.Challenge;
+    root.innerHTML = `<div class="pm"><div class="pm-scroll"><div class="pm-world">${segs}<div class="pm-foot"></div></div></div><div class="pm-panel"></div>
+      ${C.open() ? `<button class="pm-daily" data-a="daily" aria-label="Tagesprüfung"><span class="pm-dm">${AG.icon('i-swords')}</span><b>Prüfung</b>${C.ready() ? '<i class="pm-dot"></i>' : ''}</button>` : ''}</div>`;
     this.root = root;
     AG.FX.motes(root, { count: 18, colors: ['255,214,120', '180,255,200'], rise: 0.015 });
     root.querySelectorAll('[data-n]').forEach(b => b.onclick = () => this.pick(+b.dataset.n));
     root.querySelectorAll('[data-chest]').forEach(b => b.onclick = () => this.chestPop(b.dataset.chest));
+    const db = root.querySelector('[data-a=daily]'); if (db) db.onclick = () => C.pop();
     this.panel();
     // die aktuelle Stufe mittig über dem Kasten zeigen
     const sc = root.querySelector('.pm-scroll'), nd = root.querySelector(`[data-n="${this.sel}"]`), top0 = this.keepTop;
@@ -208,10 +211,17 @@ AG.Screens.map = {
         ${msg ? `<p class="cp-msg">${msg}</p>` : '<p class="cp-msg"></p>'}
         <div class="mx-row one"><button class="mx-btn wood" data-a="x">Schließen</button></div>`;
       box.querySelectorAll('.cp-btn:not([disabled])').forEach(b => b.onclick = () => {
-        const out = E.openChest(id, +b.dataset.k); if (!out) return;
-        AG.UI.refreshTop(); AG.UI.badges && AG.UI.badges();
-        draw('Erhalten: ' + [out.gold ? `${AG.icon('i-coin')}${out.gold}` : '', out.amber ? `${AG.icon('i-amber')}${out.amber}` : '', out.item ? AG.ITEMS[out.item].name : ''].filter(Boolean).join(' · ')
-          + (out.master ? ` · Titel „Meister von ${r.name}“` : ''));
+        const S = AG.Save.state, held = { gold: S.gold, amber: S.amber }, k = +b.dataset.k;
+        const out = E.openChest(id, k); if (!out) return;
+        AG.UI.held = held; AG.UI.refreshTop(); AG.UI.badges && AG.UI.badges();
+        const msg = 'Erhalten: ' + [out.gold ? `${AG.icon('i-coin')}${out.gold}` : '', out.amber ? `${AG.icon('i-amber')}${out.amber}` : '', out.item ? AG.ITEMS[out.item].name : ''].filter(Boolean).join(' · ')
+          + (out.master ? ` · Titel „Meister von ${r.name}“` : '');
+        // Truhe springt auf wie bei den Tagesaufgaben
+        const extra = [out.gold && out.item ? `<span>+${out.gold} ${AG.icon('i-coin')} Gold</span>` : '', out.master ? `<span>Titel „Meister von ${r.name}“</span>` : ''].filter(Boolean);
+        AG.Screens.village.chest(box, { item: out.item, uid: out.uid }, s, () => draw(msg), {
+          kicker: `Sternentruhe · ${E.CHEST_AT[k]} Sterne`, title: r.name,
+          icon: AG.icon(out.amber ? 'i-amber' : 'i-coin'), name: out.amber ? `+${out.amber} Bernstein` : `+${out.gold} Gold`,
+          extra: extra.length ? `<div class="ch-amber">${extra.join(' · ')}</div>` : '' });
       });
       box.querySelector('[data-a=x]').onclick = s.close;
     };

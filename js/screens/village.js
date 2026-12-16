@@ -103,39 +103,41 @@ AG.Screens.village = {
   },
 
   /* Truhe öffnen: wackeln, aufspringen, Gegenstand steigt heraus – ein Tipp überspringt */
-  chest(box, r, s, back) {
-    const L = AG.Screens.loot, I = AG.ITEMS[r.item], R = AG.RARITY[I.rarity], perk = L.perkText(I);
-    const lines = L.stats(I).map(k => `<span>${AG.icon(AG.STATS[k].icon)}<b>${L.fmt(k, I.stats[k])}</b> ${AG.STATS[k].name}</span>`).join('');
+  /* o: kicker, title, extra (Zeile unter dem Fund), ohne Gegenstand: icon und name für das, was herauskommt */
+  chest(box, r, s, back, o = {}) {
+    const L = AG.Screens.loot, I = r.item && AG.ITEMS[r.item], R = I ? AG.RARITY[I.rarity] : { color: '#f2a93b', name: '' }, perk = I ? L.perkText(I) : '';
+    const lines = I ? L.stats(I).map(k => `<span>${AG.icon(AG.STATS[k].icon)}<b>${L.fmt(k, I.stats[k])}</b> ${AG.STATS[k].name}</span>`).join('') : '';
     const h0 = box.offsetHeight;
     box.classList.add('ch');
     box.innerHTML = `
-      <div class="np-kicker">Alle drei Aufgaben geschafft</div>
-      <h3>Deine Belohnung</h3>
+      <div class="np-kicker">${o.kicker || 'Alle drei Aufgaben geschafft'}</div>
+      <h3>${o.title || 'Deine Belohnung'}</h3>
       <div class="ch-stage" style="--r:${R.color}">
         <i class="ch-rays"></i><i class="ch-glow"></i><i class="ch-flash"></i>
         <img class="ch-box" src="assets/ui/ic_chest_closed.webp" alt="" draggable="false">
-        <div class="ch-item"><div class="mx-slot" style="--r:${R.color}">${AG.icon(I.icon, 'item')}</div></div>
+        <div class="ch-item"><div class="mx-slot" style="--r:${R.color}">${I ? AG.icon(I.icon, 'item') : o.icon}</div></div>
       </div>
       <div class="ch-info" style="--r:${R.color}">
-        <b>${I.name}</b><em>${R.name} · ${AG.Screens.hero.SLOTS[I.type] || AG.ITEM_TYPES[I.type]}</em>
+        <b>${I ? I.name : o.name}</b><em>${I ? `${R.name} · ${AG.kindLine(I)}` : ''}</em>
         <div class="ch-lines">${lines}</div>
         <p>${perk ? `✦ ${perk}` : ''}</p>
-        <div class="ch-amber">+1 ${AG.icon('i-amber')} Bernstein</div>
+        ${o.extra != null ? o.extra : `<div class="ch-amber">+1 ${AG.icon('i-amber')} Bernstein</div>`}
       </div>
-      <div class="mx-row"><button class="mx-btn wood" data-a="back">Weiter</button><button class="mx-btn gold" data-a="see">Ansehen</button></div>`;
+      <div class="mx-row one"><button class="mx-btn gold" data-a="go">Öffnen</button></div>`;
     this.grow(box, h0);
     const stage = box.querySelector('.ch-stage'), img = stage.querySelector('.ch-box');
+    // Öffnen tut der Spieler selbst (Knopf oder Truhe antippen), danach geht es mit „Weiter“ zurück
     let done = false;
+    const btn = box.querySelector('[data-a=go]');
     const open = () => {
       if (done || !box.isConnected) return; done = true;
       img.src = 'assets/ui/ic_loot.webp'; box.classList.add('open');
+      btn.textContent = 'Weiter';
       setTimeout(() => { if (box.isConnected) AG.UI.payout(); }, 450);
     };
     box.classList.add('shake');
-    const t = setTimeout(open, 1100);
-    stage.onclick = () => { clearTimeout(t); open(); };
-    box.querySelector('[data-a=back]').onclick = () => { open(); const h1 = box.offsetHeight; box.classList.remove('ch', 'shake', 'open'); back(); this.grow(box, h1); };
-    box.querySelector('[data-a=see]').onclick = () => { open(); s.close(); setTimeout(() => L.pop(r.uid), 280); };
+    stage.onclick = open;
+    btn.onclick = () => { if (!done) return open(); const h1 = box.offsetHeight; box.classList.remove('ch', 'shake', 'open'); back(); this.grow(box, h1); };
   },
 
   /* Fensterhöhe weich vom alten auf den neuen Inhalt ziehen */

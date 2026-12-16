@@ -157,7 +157,7 @@
     /* Trupp = die Helden aus der Sammlung, die auf diese Expedition mitkommen */
     collection() { const S = AG.Save.state; return Object.keys(AG.HEROES).filter(k => S.heroes[k] && S.heroes[k].unlocked); },
     truppSize() { return 4 + Math.min(5, AG.Save.state.buildings.gildenhalle); },
-    teamSize() { return 3 + Math.ceil(Math.min(5, AG.Save.state.buildings.gildenhalle) / 2); },
+    teamSize() { const r = AG.Save.state.run; return r && r.daily ? r.team : 3 + Math.ceil(Math.min(5, AG.Save.state.buildings.gildenhalle) / 2); },
     /* wer auf einem Gildenauftrag ist, kann nicht mit */
     home() { const away = AG.GUILD.open() ? AG.GUILD.away() : []; return this.collection().filter(k => !away.includes(k)); },
     armyMax() { return this.teamSize() + 5; },   // 5 Bank-Mulden
@@ -212,7 +212,7 @@
     node(id) { const r = this.run(); for (const fl of r.floors) for (const n of fl) if (n.id === id) return n; return null; },
 
     /* ---------- Anheuern (wie im Autobattler-Laden) ---------- */
-    rollShop(r) { r.shop = Array.from({ length: 4 }, () => pick(r.trupp)); },
+    rollShop(r) { if (r.daily) return AG.Challenge.fillShop(r); r.shop = Array.from({ length: 4 }, () => pick(r.trupp)); },
     price(id) { const r = this.run(); return r && r.free ? 0 : AG.HEROES[id].cost; },
     copies(id, st = 1) { return this.run().army.filter(a => a.id === id && a.st === st).length; },
     /* Würde ein Kauf drei Gleiche ergeben? Dann geht er auch mit voller Bank */
@@ -291,6 +291,9 @@
       return st;
     },
     startMana() { return this.has('sternenstaub') ? 35 : 0; },
+    /* Kampfwerte eines Helden der Gruppe (in der Tagesprüfung: feste Werte) */
+    unitStats(a) { return AG.Save.state.run && AG.Save.state.run.daily ? AG.Challenge.stats(a) : this.applyStats(AG.heroStats(a.id, a.st)); },
+    lastFloor() { return this.run().floors.length - 1; },
 
     enter(id) {
       const r = this.run(), n = this.node(id);
@@ -367,8 +370,9 @@
     afterFight() {
       const r = this.run();
       r.lastInt = this.interest(r.intBase); r.coins += r.lastInt; delete r.intBase;
+      if (r.daily === 'n') { AG.Save.write(); return; }   // Anspruchsvoll: feste Truppe, kein Laden
       // eingefroren: die übrigen Helden bleiben auf ihrem Platz, gekaufte Plätze füllen sich neu; danach taut der Laden auf
-      if (r.frozen) { r.frozen = false; r.shop = r.shop.map(id => id || pick(r.trupp)); }
+      if (r.frozen) { r.frozen = false; if (r.daily) AG.Challenge.fillShop(r, true); else r.shop = r.shop.map(id => id || pick(r.trupp)); }
       else this.rollShop(r);
       if (!r.over) r.recruit = true;
       AG.Save.write();
@@ -423,7 +427,7 @@
       if (c[i] || this.starsIn(regionId) < this.CHEST_AT[i]) return null;
       const w = this.chestReward(regionId, i), out = { gold: w.gold || 0, amber: w.amber || 0, item: null, master: !!w.master };
       S.gold += out.gold; S.amber += out.amber;
-      if (w.item) { const ids = AG.lootPool(w.item); out.item = pick(ids); AG.addItem(out.item); }
+      if (w.item) { const ids = AG.lootPool(w.item, true); out.item = pick(ids); out.uid = AG.addItem(out.item).uid; }
       c[i] = 1; S.path.chests[regionId] = c;
       AG.Save.write();
       return out;
@@ -431,7 +435,8 @@
 
     end() {
       const S = AG.Save.state;
-      delete S.run; AG.Save.write();
+      if (S.run && S.run.daily) AG.Challenge.leave(); else delete S.run;
+      AG.Save.write();
       AG.UI.refreshTop();
       AG.UI.go('map', true);
     },

@@ -28,7 +28,9 @@
       path: { reached: 1, stars: {}, chests: {} },
       settings: { music: true, sfx: true, speed: 1 },
       tut: { seen: {} },
-      alch: { brew: null, shelf: [] }
+      alch: { brew: null, shelf: [] },
+      chal: { day: '', won: {}, loss: {} },
+      shards: 0
     };
   }
 
