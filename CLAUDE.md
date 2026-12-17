@@ -6,7 +6,7 @@ Mobiles Hochformat-Spiel (Roguelike + Basisbau + Auto-Battler). Mit dem Nutzer a
 - **Übersicht geht vor.** Der Spieler muss jederzeit auf einen Blick sehen, wer wo steht.
 - **Helden und Gegner müssen klar herausstechen**, sowohl vor dem Hintergrund als auch untereinander.
 - **Jeder Held hat eine eigene Signaturfarbe**, die man auch an einer kleinen Figur erkennt.
-- **Feinde haben eine eigene Bildsprache**: dunkel, mit leuchtenden Augen, damit sie sofort von den Helden unterscheidbar sind.
+- **Feinde passen zum Setting ihres Gebiets** (z. B. Frostwesen hell und eisig) – sie müssen nicht dunkel sein, aber auf dem Brett ihres Gebiets gut erkennbar bleiben.
 - Es soll **schön und besonders** aussehen, kein 08/15-Look.
 - **Gern Tiefe und Brettspiel-Gefühl**; hochwertig wirken ist ein Plus, aber nicht das Wichtigste.
 - Die Arena darf atmosphärisch sein, aber ihre **Mitte bleibt ruhig**. Details gehören an den Rand.
