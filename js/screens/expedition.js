@@ -1,7 +1,8 @@
 /* Expedition: gemalte Pfadkarte von unten (Waldrand) nach oben (Boss) */
 AG.Screens.expedition = {
   GAP: 92,
-  BG: { fluesterwald: 'assets/backgrounds/expedition_fluesterwald.webp' },   // gemalte Expeditionskarten je Gebiet, z. B. fluesterwald: 'assets/backgrounds/expedition_fluesterwald.webp'
+  BG: Object.fromEntries(['fluesterwald', 'kristallgrotte', 'aschewacht', 'mondruinen', 'frostpass', 'bernsteinfeste'].map(id => [id, `assets/backgrounds/expedition_${id}.webp`])),   // gemalte Expeditionskarten je Gebiet
+  DIM: { mondruinen: 0.3, frostpass: 0.5, bernsteinfeste: 0.42 },   // helle Karten stärker abdunkeln, damit Wege und Punkte lesbar bleiben
 
   render(root) {
     const E = AG.Expedition, r = E.run();
@@ -90,7 +91,10 @@ AG.Screens.expedition = {
     const H = padT + padB + (floors.length - 1) * G;
     track.style.height = H + 'px';
     const bg = this.BG[r.region];
-    if (bg) { track.style.backgroundImage = `url(${bg})`; track.style.backgroundSize = `auto ${H + 140}px`; track.classList.add('painted'); }
+    if (bg) {
+      track.style.backgroundImage = `url(${bg})`; track.style.backgroundSize = `auto ${H + 140}px`; track.classList.add('painted');
+      track.style.setProperty('--dim', this.DIM[r.region] || 0.12);
+    }
     const W = sc.clientWidth || 360;
     const pos = n => ({ x: n.x * W, y: H - padB - n.f * G });
     const done = new Set(r.done), lost = new Set(r.lost);

@@ -255,7 +255,7 @@ button.bless:active { transform: scale(.98); }
 /* gemalte Expeditionskarte: läuft mit dem Weg mit, Rand dunkel */
 .exp-track.painted { background-repeat: no-repeat; background-position: center bottom; }
 .exp-track.painted::after { content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgba(10,8,18,.55), rgba(10,8,18,0) 18%, rgba(10,8,18,0) 82%, rgba(10,8,18,.55)), rgba(14,10,24,.12); }
+  background: linear-gradient(90deg, rgba(10,8,18,.55), rgba(10,8,18,0) 18%, rgba(10,8,18,0) 82%, rgba(10,8,18,.55)), rgba(14,10,24,var(--dim, .12)); }
 .exp-track.painted .exp-node, .exp-track.painted .exp-sec, .exp-track.painted .exp-paths { z-index: 1; }
 .exp-track.painted .exp-node.open { z-index: 2; }
 .exp-bg img:not(.fallback) { filter: brightness(.35) saturate(.8); }
