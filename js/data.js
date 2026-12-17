@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.66';
+AG.VERSION = '0.9.67';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -532,7 +532,10 @@ AG.AWAKE = {
   bram:   { name: 'Hirschgott des Hains', desc: 'Bram ist mit dem uralten Geisterhirsch des Waldes verschmolzen.' },
   elowen: { name: 'Herbstphönix', pic: false, desc: 'Elowen ist mit dem Feuervogel des Herbstwaldes verschmolzen – ihre Flügel sind ihr Bogen.' },
   lyra:   { name: 'Sternenwal-Reiterin', pic: false, desc: 'Lyra reitet den uralten Wal, der zwischen den Sternbildern schwimmt.' },
-  kael:   { name: 'Neunschweif', pic: false, desc: 'Kaels Maske hat den Fuchsgeist geweckt – neun Flammenschweife tanzen mit ihm.' }
+  kael:   { name: 'Neunschweif', pic: false, desc: 'Kaels Maske hat den Fuchsgeist geweckt – neun Flammenschweife tanzen mit ihm.' },
+  borin:  { name: 'Bergkönig', pic: false, desc: 'Borin ist mit dem Herz des Berges verschmolzen – Fels, Kristall und Schmiedefeuer.' },
+  tilda:  { name: 'Messingdrache', pic: false, desc: 'Tildas größte Erfindung lebt: ein Drache aus Messing, Zahnrädern und Dampf.' },
+  selene: { name: 'Mondmotte', pic: false, desc: 'Selene ist zur Mondmotte geworden – auf ihren Flügeln wandern die Mondphasen.' }
 };
 AG.titleOf = id => AG.skin(id) !== id ? AG.AWAKE[id].name : AG.HEROES[id].title;
 AG.skin = id => AG.AWAKE[id] && AG.rankOf(id) >= 5 ? id + '5' : id;

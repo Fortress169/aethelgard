@@ -51,19 +51,23 @@ UNITS = {
     'elowen5': (360, [('awake1_a#0', ['idle', 'run', 'attack']), ('awake1_b#0', ['skill', 'hit', 'ko'])]),
     'lyra5':   (360, [('awake1_a#1', ['idle', 'run', 'attack']), ('awake1_b#1', ['skill', 'hit', 'ko'])]),
     'kael5':   (360, [('awake1_a#2', ['idle', 'run', 'attack']), ('awake1_b#2', ['skill', 'hit', 'ko'])]),
+    'borin5':  (360, [('awake2_a#0', ['idle', 'run', 'attack']), ('awake2_b#0', ['skill', 'hit', 'ko'])]),
+    'tilda5':  (360, [('awake2_a#1', ['idle', 'run', 'attack']), ('awake2_b#1', ['skill', 'hit', 'ko'])]),
+    'selene5': (360, [('awake2_a#2', ['idle', 'run', 'attack']), ('awake2_b#2', ['skill', 'hit', 'ko'])]),
 }
 # Figuren, die im Spiel größer gezeichnet werden als normale Helden (Rang-V-Formen)
-GROW = {'bram5': 1.38, 'elowen5': 1.38, 'lyra5': 1.38, 'kael5': 1.38}
+NODUST = {'borin5': {'run'}, 'tilda5': {'run'}}
+GROW = {'bram5': 1.38, 'elowen5': 1.38, 'lyra5': 1.38, 'kael5': 1.38, 'borin5': 1.38, 'tilda5': 1.38, 'selene5': 1.38}
 # Bögen mit gemaltem Bodenschatten: der Schatten wird entfernt (das Spiel zeichnet einen eigenen)
-SHADOW = {'bram5', 'elowen5', 'lyra5', 'kael5'}
+SHADOW = {'bram5', 'elowen5', 'lyra5', 'kael5', 'borin5', 'tilda5', 'selene5'}
 # Gegnerbögen, die nach rechts schauen: werden gespiegelt (Gegner schauen im Spiel nativ nach links)
 MIRROR = {'kristallkoloss', 'turmwaechter', 'mondheuler'}
 # Figuren, bei denen eingeschlossener Hintergrund (Bogen/Sehne, Laternen) entfernt wird
-ISLANDS = {'bram5', 'elowen5', 'lyra5', 'kael5', 'elowen', 'lyra', 'funkenkobold', 'lumi', 'tilda', 'selene', 'rhen', 'kael', 'bram', 'kristallkoloss', 'turmwaechter'}
+ISLANDS = {'borin5', 'tilda5', 'selene5', 'bram5', 'elowen5', 'lyra5', 'kael5', 'elowen', 'lyra', 'funkenkobold', 'lumi', 'tilda', 'selene', 'rhen', 'kael', 'bram', 'kristallkoloss', 'turmwaechter'}
 # Figuren, bei denen kleine abgelöste Teile außerhalb des Körpers (z. B. Bolzen der Nachbarpose) entfernt werden
 TIDY = {'tilda'}
 # lockerere Erkennung eingeschlossener Hintergrundreste (Toleranz, Mindestgröße)
-ISLAND_TOL = {'bram5': (13.0, 150), 'elowen5': (13.0, 150), 'lyra5': (13.0, 150), 'kael5': (13.0, 150), 'tilda': (13.0, 150), 'kael': (6.5, 150), 'bram': (13.0, 150)}
+ISLAND_TOL = {'borin5': (13.0, 150), 'tilda5': (13.0, 150), 'selene5': (13.0, 150), 'bram5': (13.0, 150), 'elowen5': (13.0, 150), 'lyra5': (13.0, 150), 'kael5': (13.0, 150), 'tilda': (13.0, 150), 'kael': (6.5, 150), 'bram': (13.0, 150)}
 # Magenta-Bögen mit kräftigem farbigem Leuchten (z. B. goldene Laterne)
 STRONG_KEY = {'lumi'}
 # Posen, die über ihre Spalte hinausragen: Teile werden nach Zusammenhang statt nach Spalte zugeordnet
@@ -288,6 +292,26 @@ def save_rgba(rgb, alpha, path, scale):
     return img.size
 
 
+def dedust(p, sat_max=0.16):
+    """Graue Staubwolken neben dem Körper entfernen (getrennte, farblose Teile)."""
+    a, rgb = p['alpha'], p['rgb']
+    lab, n = ndimage.label(ndimage.binary_dilation(a > 0.04, iterations=2))
+    if n < 2:
+        return p
+    mass = ndimage.sum(a, lab, range(1, n + 1))
+    big = int(np.argmax(mass)) + 1
+    f = rgb.astype(float) / (255.0 if rgb.max() > 1.5 else 1.0)
+    sat = f.max(axis=2) - f.min(axis=2)
+    a = a.copy()
+    for k in range(1, n + 1):
+        m = lab == k
+        if k != big and (sat[m] * a[m]).sum() / max(a[m].sum(), 1e-6) < sat_max:
+            a[m] = 0
+    bx0, by0, bx1, by1 = bbox(a)
+    return dict(rgb=rgb[by0:by1, bx0:bx1], alpha=a[by0:by1, bx0:bx1],
+                ax=float((a[by0:by1, bx0:bx1].sum(axis=0) * np.arange(bx1 - bx0)).sum() / a.sum()), ay=float(by1 - by0))
+
+
 def extract_by_parts(rgb, alpha, cuts, despeck=False):
     """Jedes zusammenhängende Teil gehört zu der Pose, in deren Spalte sein Schwerpunkt liegt.
     despeck: winzige Splitter weit weg vom Körper (z. B. Striche der Nachbarpose) fallen weg."""
@@ -386,6 +410,8 @@ def main():
                 if name in MIRROR:
                     p = dict(rgb=p['rgb'][:, ::-1], alpha=p['alpha'][:, ::-1],
                              ax=p['alpha'].shape[1] - p['ax'], ay=p['ay'])
+                if pn in NODUST.get(name, ()):
+                    p = dedust(p)
                 by[pn] = p
         write_unit(name, by, target_h, manifest)
 

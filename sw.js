@@ -2,7 +2,7 @@
    Programmcode (HTML/JS/CSS): Netz zuerst, damit Updates sofort da sind; bei langsamem Netz nach kurzer Zeit aus dem Speicher.
    Bilder & Schriften: immer sofort aus dem Speicher. Jede Datei hat einen Fingerabdruck – nur Geändertes wird neu geladen.
    Bei jeder Veröffentlichung CACHE-Version erhöhen; nach Änderungen an assets/ zusätzlich: python3 tools/build_sw.py */
-const CACHE = 'aethelgard-v0.9.66';
+const CACHE = 'aethelgard-v0.9.67';
 const ASSET_CACHE = 'aethelgard-assets';
 const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "js/data.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/heroes.js", "js/screens/sternwarte.js", "js/screens/loot.js", "js/combat-data.js", "js/battle-sim.js", "js/expedition.js", "js/challenges.js", "js/challenge.js", "js/battle.js", "js/tutorial.js", "js/unlock.js", "js/screens/expedition.js"];
 /* ASSETS-BEGIN */
@@ -205,6 +205,13 @@ const ASSETS = {
   "assets/units/bernsteinwaechter_ko.webp": "50e4f686b1",
   "assets/units/bernsteinwaechter_run.webp": "82bf60d8a4",
   "assets/units/bernsteinwaechter_skill.webp": "efdfbd8065",
+  "assets/units/borin5_attack.webp": "c2812ec862",
+  "assets/units/borin5_big.webp": "3e9440d9c4",
+  "assets/units/borin5_hit.webp": "bf21e0218a",
+  "assets/units/borin5_idle.webp": "538624c0fe",
+  "assets/units/borin5_ko.webp": "c7705d9832",
+  "assets/units/borin5_run.webp": "4756cec2c7",
+  "assets/units/borin5_skill.webp": "c6397dad2c",
   "assets/units/borin_attack.webp": "9d073c1df8",
   "assets/units/borin_big.webp": "31cd7affd4",
   "assets/units/borin_hit.webp": "7cd1a358e7",
@@ -346,6 +353,13 @@ const ASSETS = {
   "assets/units/rhen_ko.webp": "a5cb4cac84",
   "assets/units/rhen_run.webp": "f78a7c4849",
   "assets/units/rhen_skill.webp": "583161fc5f",
+  "assets/units/selene5_attack.webp": "03cb0dccc0",
+  "assets/units/selene5_big.webp": "6d3d332cbd",
+  "assets/units/selene5_hit.webp": "ecdafb2ccd",
+  "assets/units/selene5_idle.webp": "44cbc756d8",
+  "assets/units/selene5_ko.webp": "3f644c872b",
+  "assets/units/selene5_run.webp": "f3ceaf1c5c",
+  "assets/units/selene5_skill.webp": "cf910b60dc",
   "assets/units/selene_attack.webp": "c6fa4a543b",
   "assets/units/selene_big.webp": "c0e6624146",
   "assets/units/selene_hit.webp": "002d7249b0",
@@ -353,6 +367,13 @@ const ASSETS = {
   "assets/units/selene_ko.webp": "bd55304f8e",
   "assets/units/selene_run.webp": "da5172530d",
   "assets/units/selene_skill.webp": "356f88f04e",
+  "assets/units/tilda5_attack.webp": "2c67ba21f2",
+  "assets/units/tilda5_big.webp": "024284c76f",
+  "assets/units/tilda5_hit.webp": "3d9891491b",
+  "assets/units/tilda5_idle.webp": "cbeb6d7a72",
+  "assets/units/tilda5_ko.webp": "eceea3d996",
+  "assets/units/tilda5_run.webp": "c7590c8237",
+  "assets/units/tilda5_skill.webp": "cdb6de48c0",
   "assets/units/tilda_attack.webp": "19738c7f3e",
   "assets/units/tilda_big.webp": "085283ffab",
   "assets/units/tilda_hit.webp": "86c569a913",
