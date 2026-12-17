@@ -4,7 +4,8 @@
   let running = false, last = 0;
 
   function loop(t) {
-    if (!running) return;
+    // nichts mehr zu zeichnen: Schleife ruht, bis wieder Pünktchen gebraucht werden
+    if (!running || !layers.size) { running = false; return; }
     if (t - last >= 30 || !last) {
       const dt = Math.min(60, t - (last || t)); last = t;
       layers.forEach(l => l.step(dt, t));
@@ -23,6 +24,8 @@
     }
     return dots[c];
   }
+
+  const inBattle = () => document.body.classList.contains('in-battle');
 
   AG.FX = {
     paused: false,
@@ -77,7 +80,8 @@
       }));
       const layer = {
         step(dt, t) {
-          if (AG.FX.paused || !W) return;
+          // hinter dem Kampf (Expedition ruht) oder im Hintergrund: nicht zeichnen
+          if (AG.FX.paused || !W || document.hidden || (inBattle() && cv.closest('.exp-scene'))) return;
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, W, H);
           ctx.globalCompositeOperation = 'lighter';

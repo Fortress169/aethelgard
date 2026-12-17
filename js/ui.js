@@ -230,13 +230,6 @@
       });
     },
 
-    /* Zahl hochzählen (für fliegende Belohnungen) */
-    countTo(el, from, to, dur = 500) {
-      if (!el) return;
-      const t0 = performance.now();
-      const step = now => { const k = Math.min(1, (now - t0) / dur); el.textContent = fmt(Math.round(from + (to - from) * k)); if (k < 1) requestAnimationFrame(step); };
-      requestAnimationFrame(step);
-    },
     /* Gold/Bernstein nach einem Sieg: erst in die Leiste fliegen lassen, dann zählen */
     payout(item) {
       const H = this.held; if (!H) return;

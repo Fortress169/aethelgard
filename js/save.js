@@ -13,7 +13,6 @@
   function fresh() {
     return {
       v: SAVE_VERSION,
-      created: Date.now(),
       gold: 450,
       amber: 3,
       heroes: heroesFresh(),
@@ -26,7 +25,7 @@
       nextUid: 8,
       regions: { fluesterwald: { unlocked: true, cleared: false } },
       path: { reached: 1, stars: {}, chests: {} },
-      settings: { music: true, sfx: true, speed: 1 },
+      settings: { speed: 1 },
       tut: { seen: {} },
       alch: { brew: null, shelf: [] },
       chal: { day: '', won: {}, loss: {} },
@@ -53,6 +52,9 @@
     }
     // v0.9.63: schrittweise Freischaltung – was nach dem Fortschritt schon offen ist, gilt als gesehen (keine Karten nachträglich)
     if (!s.unl) { s.unl = {}; const at = (s.path && s.path.reached) || 1; AG.UNLOCKS.forEach(u => { if (at >= u.at) s.unl[u.id] = 1; }); }
+    // Altlasten: Ton-Schalter gibt es nicht mehr, Anlegedatum wurde nie gelesen
+    if (s.settings) { delete s.settings.music; delete s.settings.sfx; }
+    delete s.created;
     const base = fresh();
     for (const k in base) if (!(k in s)) s[k] = base[k];
     // v2: Sammlung mit allen Helden, Sterne gibt es nur noch in der Expedition

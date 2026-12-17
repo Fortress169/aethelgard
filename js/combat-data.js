@@ -53,32 +53,3 @@ AG.SKILLS = {
   moonhowl: { name: 'Mondgeheul', desc: 'Ein Heulen lähmt alle Gegner kurz, der Heuler leckt dabei seine Wunden.' }
 };
 
-/* Gegner-Aufstellung: [Einheit, Reihe 0–2 (2 = vorne), Spalte 0–3] */
-AG.FIGHTS = {
-  fluesterwald: [
-    { name: 'Kobold-Späher', reward: { gold: 60 },
-      foes: [['funkenkobold', 2, 1], ['funkenkobold', 2, 2], ['feuerkobold', 0, 1]] },
-    { name: 'Das Glutnest', reward: { gold: 80 },
-      foes: [['funkenkobold', 2, 0], ['funkenkobold', 2, 3], ['funkenkobold', 2, 1], ['aschegeist', 1, 2], ['feuerkobold', 0, 1]] },
-    { name: 'Der Bernsteinwächter', boss: true, reward: { gold: 160, amber: 2 },
-      foes: [['bernsteinwaechter', 1, 1], ['funkenkobold', 2, 0], ['funkenkobold', 2, 3], ['feuerkobold', 0, 2]] }
-  ]
-};
-
-/* Für Gebiete ohne eigene Liste: Kämpfe aus den Bewohnern erzeugen */
-AG.fightsFor = function (regionId) {
-  if (AG.FIGHTS[regionId]) return AG.FIGHTS[regionId];
-  const r = AG.REGIONS.find(x => x.id === regionId);
-  const e = r.enemies;
-  const pick = i => e[i % e.length];
-  return [
-    { name: 'Vorposten', reward: { gold: 70 + r.danger * 20 }, scale: r.danger,
-      foes: [[pick(0), 2, 1], [pick(1), 2, 2], [pick(2), 0, 1], [pick(0), 2, 0]] },
-    { name: 'Hinterhalt', reward: { gold: 90 + r.danger * 25 }, scale: r.danger,
-      foes: [[pick(1), 2, 0], [pick(0), 2, 1], [pick(0), 2, 2], [pick(2), 1, 3], [pick(2), 0, 1]] },
-    { name: r.boss ? AG.ENEMIES[r.boss].name : 'Die Wächter', boss: true, scale: r.danger,
-      reward: { gold: 180 + r.danger * 40, amber: 2 + r.danger },
-      foes: r.boss ? [[r.boss, 1, 1], [pick(0), 2, 0], [pick(1), 2, 3]]
-                   : [[pick(2), 2, 1], [pick(2), 2, 2], [pick(1), 2, 0], [pick(1), 2, 3], [pick(0), 0, 1], [pick(0), 0, 2]] }
-  ];
-};

@@ -3,7 +3,6 @@
   --pp: #f1e2bd; --pp2: #dfc48c; --ink: #3d2410; --ink2: #6e431d; --wood: #8a5a2b; --wood2: #4a2c12;
   --red: #c8432f; --red2: #8e2418;
 }
-.battle .bt-vignette { display: none; }
 
 /* Kopfzeile */
 .bx-top { position: absolute; left: 0; right: 0; top: 0; z-index: 10; display: flex; align-items: flex-start; gap: 8px;
@@ -91,7 +90,7 @@
 .sheet.recruit .rc-card.empty { justify-content: center; align-items: center; min-height: 150px; border-style: dashed; background: rgba(110,67,29,.06); box-shadow: none; }
 .rc-art { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c) 45%, #fff), var(--c)); }
 .rc-art .rc-pic, .rc-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.rc-art .ph-art { width: 100%; height: 100%; }
+
 .sheet.recruit .rc-pips { position: absolute; left: 4px; top: 4px; display: flex; gap: 3px; }
 .sheet.recruit .rc-pips i { width: 8px; height: 8px; border-radius: 50%; background: rgba(0,0,0,.35); border: 1px solid #ffd76a; }
 .sheet.recruit .rc-pips i.on { background: #ffd76a; }
@@ -127,7 +126,7 @@
   background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c) 45%, #fff), var(--c)); }
 .hc.c3 { --rc: #3d7fd0; } .hc.c4 { --rc: #9a5ed8; } .hc.c5 { --rc: #d8a032; }
 .hc-art .hc-pic, .hc-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: block; }
-.hc-art .ph-art { width: 100%; height: 100%; font-size: 70px; }
+
 .hc-stars { position: absolute; left: 8px; top: 6px; color: #ffcc3a; font-size: 20px; text-shadow: 0 0 3px #3a2206, 0 0 3px #3a2206; }
 .hc-cost { position: absolute; right: 6px; top: 6px; display: flex; align-items: center; gap: 2px; padding: 2px 8px 2px 5px; border-radius: 12px;
   background: var(--pp); border: 2px solid var(--ink2); font: 800 14px var(--head); color: var(--ink); }

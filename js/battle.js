@@ -189,7 +189,7 @@
         this.cv.width = Math.round(this.W * this.dpr); this.cv.height = Math.round(this.H * this.dpr);
         this.k = Math.max(this.W / IMG_W, this.H / IMG_H);
         this.ox = (this.W - IMG_W * this.k) / 2; this.oy = (this.H - IMG_H * this.k) / 2;
-        this.bgc = null;
+        this.bgc = null; this.tilesC = null;
       };
       this.fit();
       this.ro = new ResizeObserver(this.fit); this.ro.observe(root);
@@ -856,9 +856,35 @@
     drawTiles(c, t) {
       const prep = this.phase === 'prep';
       const fade = prep ? 1 : Math.max(0, 1 - (this.sim ? this.sim.time : 0) * 1.5);
-      if (fade > 0) {
+      // Ohne Ziehen sehen die Felder immer gleich aus: einmal malen, dann nur noch als Bild aufsetzen
+      if (fade > 0 && !this.drag) {
+        if (!this.tilesC) {
+          const cv = document.createElement('canvas'); cv.width = this.cv.width; cv.height = this.cv.height;
+          const g = cv.getContext('2d'); g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+          const d = this.drag; this.drag = null; this.paintTiles(g, prep, 1); this.drag = d;
+          this.tilesC = cv;
+        }
+        c.save(); c.globalAlpha = fade;
+        c.drawImage(this.tilesC, 0, 0, this.W, this.H);
+        c.restore();
+      } else if (fade > 0) this.paintTiles(c, prep, fade);
+      // Bank-Mulden leuchten beim Ziehen auf
+      if (prep && this.drag) {
+        const hot = this.drag.drop && this.drag.drop.bench;
         c.save();
-        for (let r = 0; r < ROWS; r++) for (let col = 0; col < COLS; col++) {
+        for (let i = 0; i < BENCH_N; i++) {
+          const s = this.benchSlot(i);
+          c.beginPath(); c.ellipse(s.x, s.y - s.tw * 0.08, s.tw * 0.5, s.tw * 0.42, 0, 0, 6.283);
+          c.fillStyle = hot ? 'rgba(255,214,120,.28)' : 'rgba(255,236,190,.12)'; c.fill();
+          c.lineWidth = 2; c.strokeStyle = hot ? 'rgba(190,130,30,.95)' : 'rgba(190,140,50,.6)'; c.stroke();
+        }
+        c.restore();
+      }
+    },
+
+    paintTiles(c, prep, fade) {
+      c.save();
+      for (let r = 0; r < ROWS; r++) for (let col = 0; col < COLS; col++) {
           if (r >= HERO_ROW - 1 && r < HERO_ROW) continue;   // Niemandsland bleibt frei
           const mine = r >= HERO_ROW;
           this.tileQuad(c, r, col);
@@ -875,20 +901,7 @@
             c.lineWidth = 1.2; c.strokeStyle = `rgba(170,60,50,${0.35 * fade})`; c.stroke();
           }
         }
-        c.restore();
-      }
-      // Bank-Mulden leuchten beim Ziehen auf
-      if (prep && this.drag) {
-        const hot = this.drag.drop && this.drag.drop.bench;
-        c.save();
-        for (let i = 0; i < BENCH_N; i++) {
-          const s = this.benchSlot(i);
-          c.beginPath(); c.ellipse(s.x, s.y - s.tw * 0.08, s.tw * 0.5, s.tw * 0.42, 0, 0, 6.283);
-          c.fillStyle = hot ? 'rgba(255,214,120,.28)' : 'rgba(255,236,190,.12)'; c.fill();
-          c.lineWidth = 2; c.strokeStyle = hot ? 'rgba(190,130,30,.95)' : 'rgba(190,140,50,.6)'; c.stroke();
-        }
-        c.restore();
-      }
+      c.restore();
     },
 
     unitH(u, p) { return p.tw * 1.04 * u.size * (AG.SPRITES.units[skinOf(u)].grow || 1); },

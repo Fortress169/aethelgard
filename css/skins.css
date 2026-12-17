@@ -16,10 +16,7 @@
 #app:is(.skin-a, .skin-b) .tab.active .tab-ic { transform: translateY(-2px); }
 #app:is(.skin-a, .skin-b) .tab.active .tab-ic .ic.pic { filter: drop-shadow(0 0 8px rgba(255,200,110,.75)); opacity: 1; }
 
-#app:is(.skin-a, .skin-b) .page-title { background: none; filter: none; min-width: 0; padding: 0; font-size: 24px;
-  color: var(--gold-hi); text-shadow: 0 2px 0 #2b1806, 0 0 14px rgba(255,190,90,.35); }
 #app:is(.skin-a, .skin-b) .sheet-title { background: none; padding: 0; color: var(--gold-hi); font-size: 22px; text-shadow: 0 0 14px rgba(255,190,90,.35); }
-#app:is(.skin-a, .skin-b) .page .page-head { min-height: 34px; }
 
 #app:is(.skin-a, .skin-b) .btn.ghost, #app:is(.skin-a, .skin-b) .btn.danger {
   border: 1px solid rgba(226,181,92,.5); border-image: none; border-radius: 12px; padding: 10px 16px; filter: none;
@@ -27,39 +24,18 @@
 #app:is(.skin-a, .skin-b) .btn.danger { border-color: rgba(226,103,90,.6); color: #ffb8a8; }
 #app:is(.skin-a, .skin-b) .back-btn { border: 1px solid rgba(226,181,92,.45); border-image: none; border-radius: 18px; height: 36px; padding: 0 14px 0 8px;
   background: rgba(16,12,24,.7); filter: none; }
-#app:is(.skin-a, .skin-b) .bonus-line > div, #app:is(.skin-a, .skin-b) .hv-stats > div, #app:is(.skin-a, .skin-b) .toggle, #app:is(.skin-a, .skin-b) .maxed {
+#app:is(.skin-a, .skin-b) .bonus-line > div, #app:is(.skin-a, .skin-b) .toggle, #app:is(.skin-a, .skin-b) .maxed {
   background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06); box-shadow: none; }
-#app:is(.skin-a, .skin-b) .gear-slot { background: rgba(255,255,255,.03); border: 1px dashed rgba(226,181,92,.35); border-radius: 12px; filter: none; }
-#app:is(.skin-a, .skin-b) .gear-slot.filled { background: rgba(226,181,92,.08); border-style: solid; }
-#app:is(.skin-a, .skin-b) .gear-slot.filled .gs-lb { color: var(--cream); }
-#app:is(.skin-a, .skin-b) .lf { background: rgba(255,255,255,.03); border: 1px solid rgba(226,181,92,.15); border-radius: 12px; filter: none; color: var(--muted); }
-#app:is(.skin-a, .skin-b) .lf.on { background: rgba(226,181,92,.12); border-color: var(--gold); color: var(--gold-hi); text-shadow: none; }
-#app:is(.skin-a, .skin-b) .hs-tag, #app:is(.skin-a, .skin-b) .pin-name { border: 1px solid rgba(226,181,92,.45); border-image: none; border-radius: 10px;
+
+#app:is(.skin-a, .skin-b) .hs-tag{ border: 1px solid rgba(226,181,92,.45); border-image: none; border-radius: 10px;
   background: rgba(16,12,24,.8); padding: 3px 10px 4px; filter: none; box-shadow: 0 3px 10px rgba(0,0,0,.5); }
 #app:is(.skin-a, .skin-b) .toast { border: 1px solid rgba(226,181,92,.6); border-image: none; border-radius: 14px; padding: 10px 16px;
   background: rgba(24,18,34,.96); color: var(--cream); filter: none; box-shadow: 0 8px 22px rgba(0,0,0,.6); }
 #app:is(.skin-a, .skin-b) .toast b { color: var(--gold-hi); }
-#app:is(.skin-a, .skin-b) .picker { background: rgba(18,14,26,.98); box-shadow: none; }
 
 /* Heldenkarten: schlanker Rand statt Zierrahmen */
-#app:is(.skin-a, .skin-b) .hcard .frame { display: none; }
-#app:is(.skin-a, .skin-b) .hcard { border-radius: 14px; overflow: hidden; filter: none; background: #1b1628;
-  border: 1.5px solid rgba(226,181,92,.6); box-shadow: 0 6px 16px rgba(0,0,0,.5), 0 0 18px -8px var(--c); }
-#app:is(.skin-a, .skin-b) .hcard-art, #app:is(.skin-a, .skin-b) .hcard::before { inset: 0; width: 100%; height: 100%; border-radius: 0; }
-#app:is(.skin-a, .skin-b) .hcard-info { left: 0; right: 0; bottom: 0; padding: 26px 10px 9px; border-radius: 0; }
-#app:is(.skin-a, .skin-b) .hcard .hcard-lv { top: 8px; right: 8px; }
-#app:is(.skin-a, .skin-b) .hcard > .stars { left: 8px; top: 10px; }
 
 /* ===== A: ganz ruhig ===== */
-#app.skin-a .res { background: rgba(10,8,16,.55); border: 1px solid rgba(226,181,92,.25); border-radius: 16px; height: 32px; min-width: 76px; padding: 0 12px 0 32px; }
-#app.skin-a .res .ic { left: 2px; width: 28px; height: 28px; }
-#app.skin-a .icon-btn { background: rgba(16,12,24,.75); border: 1px solid rgba(226,181,92,.45); filter: none; }
-#app.skin-a .icon-btn .ic.pic { width: 58%; height: 58%; }
-#app.skin-a .btn.primary { border: 0; border-image: none; border-radius: 12px; padding: 10px 18px; filter: none;
-  background: linear-gradient(180deg, #ffe3a0, #e5ae52 55%, #c4882e); color: #2b1806; text-shadow: none;
-  box-shadow: 0 0 0 1px #6a4416, 0 4px 14px rgba(255,170,60,.25), inset 0 1px 0 rgba(255,255,255,.55); }
-#app.skin-a .slot:is(.r-common, .r-rare, .r-epic, .r-legendary)::after { border-image: none; border: 1.5px solid var(--r); border-radius: 10px; }
-#app.skin-a .slot { border-radius: 10px; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--r, #000) 20%, #241c30), #15111c 85%); }
 
 /* ===== B: Mittelweg ===== */
 #app.skin-b .panel { background: linear-gradient(180deg, rgba(42,28,20,.88), rgba(24,16,12,.93)); border-color: rgba(226,181,92,.5);
@@ -75,7 +51,7 @@
 #app.skin-b .tab { color: #d9c29a; text-shadow: 0 1px 2px #000; }
 #app.skin-b .tab.active { color: #ffe9a8; }
 #app.skin-b .tab-ic .ic.pic { filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)) saturate(.8) brightness(.9); opacity: 1; }
-.region-info b { white-space: normal; overflow: visible; font-size: 13px; line-height: 1.15; align-self: center; }
+
 @container (max-width: 360px) { .region-info b { font-size: 12px; } }
 
 /* ============ v0.5.2: Feinschliff nach Durchsicht ============ */
@@ -100,33 +76,15 @@
 
 /* Lesbarkeit von Text auf Bildern */
 .kicker { color: #a8f0e2; text-shadow: 0 1px 2px #000, 0 0 8px rgba(0,0,0,.9); }
-.vh-title h2, .place, .bt-stage b { text-shadow: 0 2px 0 #2b1806, 0 0 10px rgba(0,0,0,.9), 0 0 18px rgba(255,190,90,.3); }
+.vh-title h2, .place{ text-shadow: 0 2px 0 #2b1806, 0 0 10px rgba(0,0,0,.9), 0 0 18px rgba(255,190,90,.3); }
 .place-sub { color: #f1e6cf; text-shadow: 0 1px 3px #000, 0 0 10px rgba(0,0,0,.9); }
 
 /* Heldenansicht: Name auf dunklem Grund, Fähigkeit mit Beschreibung */
-.hv-name { margin: 0 0 8px; padding: 26px 18px 10px;
-  background: linear-gradient(180deg, transparent, rgba(10,8,16,.72) 40%, rgba(10,8,16,.85)); }
-.hv-name h2 { font-size: 30px; }
-.hv-sub { font-size: 14.5px; color: #f4e8d0; }
-.hv-traits i { background: rgba(10,8,16,.85); }
-.hv-art { height: 60%; }
-.hv-skill { gap: 3px; padding: 9px 12px; font-size: 13px; color: #e9dcc2; background: rgba(255,255,255,.05); }
-.hv-skill b { font-size: 14.5px; }
-.hv-stats span, .gs-lb { color: #c4b498; }
-.hv-stats b { font-size: 18px; }
 
 /* Auswahl in der Heldenansicht: deckend, Gegenstände mit Seltenheitsrahmen */
-#app.skin-b .picker { background: linear-gradient(180deg, #2c1e14, #1c130c); border-radius: 12px; }
-.pk-item { padding: 8px 10px; gap: 12px; }
-.pk-item .slot.mini { width: 46px; height: 46px; aspect-ratio: 1; }
 
 /* Beute */
 .loot-grid { align-content: center; }
-.loot-detail { min-height: 120px; }
-.item-big.slot { width: 64px; height: 64px; aspect-ratio: 1; border-radius: 8px; box-shadow: inset 0 0 12px rgba(0,0,0,.7); }
-.item-big.slot .item { width: 40px; height: 40px; }
-.ld-head .item-big { border: 0; }
-.ld-equip .muted { color: #c4b498; }
 
 /* Fenster */
 .settings-sheet .group { gap: 8px; }
@@ -136,20 +94,10 @@
 .sheet-wrap.center .sheet-title { padding: 0 6px; }
 
 /* Kampf: Synergien umbrechen statt abschneiden */
-.bt-traits { flex-wrap: wrap; justify-content: center; overflow: visible; -webkit-mask-image: none; mask-image: none; gap: 5px; margin: 0; padding: 0; }
-.bt-stage .kicker { font-size: 10.5px; }
-.region-foes { top: 19%; height: 33%; }
-.rf.boss img { width: 29cqw; }
-.rf img { width: 19cqw; }
-.loot-detail { min-height: 112px; }
+
 @container (max-height: 540px) { .region-foes { top: 21%; height: 33%; } }
 /* Kampf: Synergien als ruhiges 3er-Raster */
-.bt-traits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-.bt-trait { min-width: 0; height: 24px; font-size: 10px; padding: 0 6px 0 2px; white-space: nowrap; overflow: hidden; }
-.bt-trait b { min-width: 24px; font-size: 9.5px; }
-.bt-actions { grid-template-columns: auto minmax(0, 1fr); }
-.bt-actions .btn { min-width: 0; white-space: nowrap; }
-.bt-go { font-size: 16px; }
+
 @container (max-width: 360px) {
   .bt-trait { font-size: 9px; gap: 3px; }
   .bt-go { font-size: 14px; padding-left: 4px; padding-right: 4px; }
@@ -172,33 +120,7 @@
 }
 
 /* ============ Gebiet: aufgeräumte Bühne ============ */
-.region-scene { display: flex; flex-direction: column; padding: calc(var(--tbh) + 92px) 10px 10px; }
-.region-shade { position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: linear-gradient(180deg, rgba(8,6,14,.35) 0%, transparent 22%, transparent 48%, rgba(8,6,14,.55) 72%, rgba(8,6,14,.92) 100%); }
-.region-scene .view-head { background: none; }
-.region-stage { position: relative; z-index: 3; flex: 1; min-height: 0; container-type: size; pointer-events: none; }
-.rs-unit { position: absolute; bottom: 4%; margin: 0; display: flex; flex-direction: column; align-items: center; }
-.rs-unit img { display: block; height: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: 50% 100%;
-  filter: drop-shadow(0 6px 6px rgba(0,0,0,.55)); transform-origin: 50% 100%; animation: idle 2.6s ease-in-out infinite; position: relative; z-index: 1; }
-.rs-ground { position: absolute; left: 50%; bottom: 20px; width: 80%; height: 16px; transform: translateX(-50%); border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(0,0,0,.6), transparent); z-index: 0; }
-.rs-unit figcaption { margin-top: 4px; display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 3px; border-radius: 9px; white-space: nowrap;
-  font-family: var(--head); font-weight: 700; font-size: 11px; color: var(--cream); background: rgba(12,9,18,.82); border: 1px solid rgba(226,181,92,.35); }
-.rs-boss { left: 50%; transform: translateX(-50%); height: 96%; width: 52%; z-index: 2; }
-.rs-boss img { height: calc(100% - 26px); animation-duration: 3.2s; }
-.rs-boss figcaption { font-size: 12.5px; color: #ffd3b8; border-color: rgba(255,120,80,.6); box-shadow: 0 0 12px rgba(255,90,50,.3); }
-.rs-boss figcaption .ic { width: 16px; height: 16px; }
-.rs-boss::before { content: ''; position: absolute; left: 50%; top: 40%; width: 130%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255,150,60,.22), transparent); z-index: 0; }
-.rs-left, .rs-right { height: 62%; width: 30%; z-index: 3; }
-.rs-left img, .rs-right img { height: calc(100% - 24px); }
-.rs-left { left: 1%; } .rs-right { right: 1%; }
-.rs-right img { animation-delay: -1.3s; }
-.region-panel { position: relative; z-index: 6; flex: none; display: grid; gap: 10px; }
-.region-panel .flavor { margin: 0; font-size: 14px; }
-.region-panel .team-row { margin: 0; justify-content: center; gap: 14px; }
-.region-panel .team-row .rune { width: 44px; height: 44px; }
-.region-panel .btn { margin: 0; }
+
 @container (max-height: 540px) {
   .region-scene { padding-top: calc(var(--tbh) + 84px); }
   .region-panel { gap: 8px; padding: 10px; }
@@ -211,19 +133,13 @@ html, body { height: 100%; }
 #app.skin-b .tabbar { padding-bottom: max(10px, calc(var(--sab) - 6px)); }
 /* Oben: heller Verlauf, damit man vom Bild mehr sieht */
 #app.skin-b .topbar::before { background: linear-gradient(180deg, rgba(8,6,14,.7) 0%, rgba(8,6,14,.35) 60%, rgba(8,6,14,0) 100%); }
-.rs-left, .rs-right { bottom: 15%; height: 56%; }
-.rs-boss { bottom: 2%; }
-.rs-unit figcaption { font-size: 10.5px; padding: 2px 8px 3px; }
+
 @container (max-width: 360px) { .rs-left, .rs-right { width: 33%; } .rs-boss { width: 46%; } }
 
 /* v0.5.4 Kampf: hellerer Boden, keine schwarze Fläche unten */
-.bt-vignette { background: linear-gradient(180deg, rgba(10,8,18,.75) 0%, rgba(10,8,18,0) 12%, rgba(10,8,18,0) 80%, rgba(10,8,18,.45) 92%, rgba(10,8,18,.7) 100%),
-  radial-gradient(130% 75% at 50% 50%, transparent 65%, rgba(8,6,14,.4) 100%); }
 
 /* v0.5.5 Boss-Leben in der Kopfzeile statt über dem Spielfeld */
-.bt-stage { flex: 1; }
-.bt-row { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
-.bt-row .bt-dots { margin-top: 0; flex: none; }
+
 .bt-boss { position: static; transform: none; width: auto; flex: 1; min-width: 0; max-width: 220px; }
 .bt-boss[hidden] { display: none; }
 .bt-boss > span { display: none; }
@@ -234,19 +150,10 @@ html.pwa, html.pwa body { height: max(100lvh, var(--apph, 100%)); min-height: ca
 html.pwa #app { position: absolute; top: 0; bottom: auto; height: max(100lvh, var(--apph, 100%), calc(100% + 0px)); }
 
 /* v0.5.7 Kampf-Kopfzeile: dunkles Band statt weicher Schatten → scharfe Schrift */
-.bt-top::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 34px); z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, rgba(10,8,18,.88) 0%, rgba(10,8,18,.72) 55%, rgba(10,8,18,0) 100%); }
-.bt-top { padding-bottom: 4px; }
-.bt-stage { text-shadow: none; }
-.bt-stage .kicker { font-size: 11.5px; font-weight: 700; letter-spacing: .14em; color: #b8f5e8; text-shadow: 0 1px 0 rgba(0,0,0,.9); }
-.bt-stage b { font-size: 20px; font-weight: 700; color: #fff3dc; text-shadow: 0 1px 0 #2a1a08, 0 2px 0 rgba(0,0,0,.6); }
 
 /* v0.5.8 Beute: nichts springt mehr beim Umschalten */
 .loot-grid { align-content: start; }
-.loot-detail { height: 144px; min-height: 0; align-content: start; overflow: hidden; }
-.loot-detail:has(.ld-empty) { align-content: center; }
-.loot-detail .flavor.small { margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.ld-equip { min-height: 40px; }
+
 @container (max-height: 540px) { .loot-detail { height: 140px; padding: 8px 12px; gap: 6px; } }
 
 /* ===== v0.6 Expedition: Pfadkarte ===== */
@@ -296,8 +203,6 @@ html.pwa #app { position: absolute; top: 0; bottom: auto; height: max(100lvh, va
   animation: nodering 1.6s ease-out infinite; pointer-events: none; }
 @keyframes nodering { from { transform: scale(1); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
 .exp-node.open:active { transform: scale(.94); }
-@keyframes nodepulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,214,130,.55), 0 4px 10px rgba(0,0,0,.6); }
-  50% { box-shadow: 0 0 0 9px rgba(255,214,130,0), 0 0 18px rgba(255,200,110,.6), 0 4px 10px rgba(0,0,0,.6); } }
 .exp-node.done, .exp-node.lost { filter: grayscale(.6) brightness(.6); }
 .exp-node.here { filter: none; border-color: var(--gold-hi); }
 .exp-node.lost { border-color: rgba(226,103,90,.6); }
@@ -339,18 +244,13 @@ button.bless:active { transform: scale(.98); }
 .bt-item small { display: block; font-size: 11px; color: var(--muted); } .bt-item b { font-family: var(--head); color: var(--gold-hi); }
 .bt-res-hearts { display: flex; justify-content: center; gap: 4px; }
 .bt-res-hearts .ic { width: 30px; height: 30px; }
-.bt-dots.bt-hearts { gap: 2px; }
-.bt-dots.bt-hearts .ic { width: 20px; height: 20px; }
+
 .exp-scene .vh-title .kicker { white-space: nowrap; }
 
 /* v0.6.1 Leistung: nur noch transform/opacity animieren */
 .sheet-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(8,6,14,.72); }
 .slot.r-legendary { animation: none; filter: drop-shadow(0 0 6px rgba(255,179,64,.55)); }
-.pin-medal { animation: none; }
-.pin:not(.locked):not(.home)::before { content: ''; position: absolute; left: 50%; top: -8px; width: 66px; height: 66px; margin-left: -33px;
-  border-radius: 50%; pointer-events: none; z-index: -1;
-  background: radial-gradient(circle, rgba(255,200,110,.55), rgba(255,200,110,0) 70%); animation: pinhalo 2.6s ease-in-out infinite; }
-@keyframes pinhalo { 50% { opacity: .35; transform: scale(1.2); } }
+
 .tab-center.active .tab-ic { animation: none; }
 /* gemalte Expeditionskarte: läuft mit dem Weg mit, Rand dunkel */
 .exp-track.painted { background-repeat: no-repeat; background-position: center bottom; }
@@ -364,34 +264,6 @@ button.bless:active { transform: scale(.98); }
 .exp-track.painted .exp-sec span { color: #fff1d0; background: linear-gradient(90deg, rgba(10,8,18,.75), rgba(10,8,18,0)); }
 
 /* ===== v0.7 Anheuern, Trupp, Sammlung ===== */
-.ph-art { display: grid; place-items: center; overflow: hidden;
-  background: radial-gradient(70% 60% at 50% 38%, color-mix(in srgb, var(--c) 55%, #2a2038), #17121f 80%); }
-.ph-art b { font-family: var(--head); font-size: 44px; color: rgba(255,248,230,.9); text-shadow: 0 0 18px var(--c); }
-.hcard .ph-art { position: absolute; inset: 0; }
-.hv-art .ph-art { position: absolute; inset: 0; }
-.hv-art .ph-art b { font-size: 120px; }
-
-.hero-grid { grid-template-rows: repeat(5, 1fr); gap: 8px; }
-.hcard .hcard-info { padding: 18px 10px 6px; }
-.hcard .hcard-name { font-size: 15px; }
-.hcard .hcard-title { font-size: 11px; }
-.hcard .hcard-lv { top: 6px; right: 6px; }
-.hcard-art { object-position: 50% 22%; }
-.hcard.locked .hcard-art { filter: grayscale(.9) brightness(.5); }
-.hcard.locked { border-color: rgba(181,166,139,.35); box-shadow: 0 0 0 2px rgba(20,15,30,.9), 0 6px 16px rgba(0,0,0,.5); }
-.hcard-lock { position: absolute; top: 6px; right: 6px; z-index: 2; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
-  background: rgba(16,12,26,.85); border: 1px solid rgba(181,166,139,.4); }
-.hcard-lock .ic { width: 15px; height: 15px; }
-.hv-note { margin: -4px 0 0; }
-
-.trupp-head { display: flex; justify-content: space-between; align-items: baseline; margin: 2px 2px 6px; font-family: var(--head); font-size: 13px; }
-.trupp-head b { color: var(--gold-hi); }
-.region-panel .trupp-row { flex-wrap: wrap; gap: 6px 10px; }
-.region-panel .trupp-row .rune { width: 42px; height: 42px; font-size: 20px; }
-.region-panel .trupp-row .medal-sm i { font-size: 10px; }
-.trupp-row .medal-sm { transition: transform .15s, filter .2s; }
-.trupp-row .medal-sm:active { transform: scale(.92); }
-.trupp-row .medal-sm:disabled { opacity: 1; }
 
 .exp-army-btn { display: inline-flex; align-items: center; gap: 3px; height: 32px; padding: 0 8px; border-radius: 16px; margin-left: auto;
   border: 1px solid rgba(130,235,215,.45); background: rgba(130,235,215,.1); color: #bff3e8; font-family: var(--head); font-weight: 700; }
@@ -416,14 +288,13 @@ button.bless:active { transform: scale(.98); }
 .rc-card > b { font-family: var(--head); font-size: 14px; color: var(--gold-hi); }
 .rc-traits { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .rc-traits i { font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--t); white-space: nowrap; }
-.rc-own { height: 8px; }
+
 .rc-pips { display: flex; gap: 3px; }
 .rc-pips i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.15); }
 .rc-pips i.on { background: #ffd76a; box-shadow: 0 0 5px #ffb340; }
 .rc-card em { font-style: normal; display: inline-flex; align-items: center; gap: 2px; font-family: var(--head); font-weight: 700; color: var(--gold-hi); font-size: 14px; }
 .rc-card em .ic { width: 16px; height: 16px; }
-.rc-bar { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 6px; }
-.rc-bar .st-coins { margin: 0; }
+
 .rc-roll { margin: 0; height: 38px; padding: 0 14px; font-size: 13px; }
 .rc-roll small { display: inline-flex; align-items: center; margin-left: 4px; }
 .rc-roll .ic { width: 15px; height: 15px; }
@@ -441,13 +312,6 @@ button.bless:active { transform: scale(.98); }
 .rc-sell .btn small { display: inline-flex; align-items: center; margin-left: 4px; } .rc-sell .ic { width: 14px; height: 14px; }
 .sheet.recruit .btn.big { margin: 0; }
 
-.bt-actions { grid-template-columns: auto auto minmax(0, 1fr); }
-.bt-retreat { padding: 0 12px; }
-.bt-retreat .ic { width: 22px; height: 22px; }
-.bt-shop { padding: 0 12px; font-size: 14px; }
-.bt-shop > .ic { width: 20px; height: 20px; }
-.bt-shop small { display: inline-flex; align-items: center; margin-left: 2px; color: var(--gold-hi); }
-.bt-shop small .ic { width: 14px; height: 14px; }
 @container (max-width: 360px) { .bt-shop { padding: 0 9px; font-size: 12.5px; } .bt-go { font-size: 14px; } }
 
 .sum-hero { display: flex; align-items: center; gap: 12px; justify-content: center; margin: 4px 0 12px; }
@@ -459,19 +323,9 @@ button.bless:active { transform: scale(.98); }
 .rc-unit, .rc-unit.free { width: 100%; height: auto; aspect-ratio: 1; }
 .rc-unit .medal-sm, .rc-unit .medal-sm .rune { width: 100%; height: 100%; }
 .rc-unit .medal-sm .rune { font-size: 18px; }
-.bt-actions { grid-template-columns: auto minmax(0, .95fr) minmax(0, 1.05fr); gap: 8px; }
-.bt-go .ic { display: none; }
-.hv-art .ph-art { background: radial-gradient(45% 40% at 50% 45%, color-mix(in srgb, var(--c) 45%, #2a2038), transparent 75%); }
-.hv-art .ph-art b { font-size: 96px; opacity: .8; }
+
 /* Heldenkarten quer: Bild links, Name rechts */
-#app:is(.skin-a, .skin-b) .hcard .hcard-art { left: 0; right: auto; top: 0; bottom: 0; width: 64%; height: 100%; object-position: 50% 30%;
-  -webkit-mask-image: linear-gradient(90deg, #000 50%, transparent 98%); mask-image: linear-gradient(90deg, #000 50%, transparent 98%); }
-#app:is(.skin-a, .skin-b) .hcard .ph-art.hcard-art { width: 50%; }
-#app:is(.skin-a, .skin-b) .hcard .hcard-info { left: 38%; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center;
-  align-items: flex-end; gap: 1px; padding: 0 12px 0 0; background: none; text-align: right; }
-#app:is(.skin-a, .skin-b) .hcard .hcard-lv, #app:is(.skin-a, .skin-b) .hcard .hcard-lock { top: auto; right: auto; bottom: 6px; left: 6px; }
-#app:is(.skin-a, .skin-b) .hcard .hcard-lv { min-width: 24px; width: auto; height: 24px; font-size: 12px; }
-#app:is(.skin-a, .skin-b) .hcard .hcard-title { line-height: 1.2; white-space: nowrap; }
+
 @container (max-width: 360px) {
   .bt-shop .bt-shop-tx { display: none; }
   .bt-shop { padding: 0 10px; }
@@ -479,14 +333,9 @@ button.bless:active { transform: scale(.98); }
   .bt-go { font-size: 14px; padding: 0 8px; }
   .bt-go small { margin-left: 3px; }
 }
-.bt-go small { margin-left: 6px; }
-.guild-row { flex-wrap: wrap; justify-content: center; gap: 6px 10px; }
-.guild-row .medal-sm .rune { width: 42px; height: 42px; font-size: 20px; }
-.guild-row .medal-sm i { font-size: 10px; }
 
 /* Gebiet: empfohlene Kampfkraft */
-.region-info .rp-own.ok b { color: #8fdc6e; }
-.region-info .rp-own.low b { color: #ff8f7a; }
+
 /* Beute im Ergebnis: Name in dunkler Seltenheitsfarbe, gut lesbar auf Pergament */
 .bt-res .bt-item b { color: color-mix(in srgb, var(--r, #8a6a44) 62%, var(--p-ink-deep)); }
 .bt-res .bt-item small { color: color-mix(in srgb, var(--r, #8a6a44) 70%, var(--p-ink)); font-weight: 700; }
