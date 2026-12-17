@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.72';
+AG.VERSION = '0.9.73';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -66,7 +66,19 @@ AG.ENEMIES = {
   turmwaechter:  { name: 'Turmwächter', boss: true },
   mondheuler:    { name: 'Mondheuler', boss: true },
   glitzerkralle: { name: 'Glitzerkralle', boss: true },
-  hortdrache:    { name: 'Hortdrache', boss: true }
+  hortdrache:    { name: 'Hortdrache', boss: true },
+  dornenschleicher: { name: 'Dornenschleicher' },
+  pilzschamane:  { name: 'Pilzschamane' },
+  kristallspinne: { name: 'Kristallspinne' },
+  spiegelkristall: { name: 'Spiegelkristall' },
+  glutschlange:  { name: 'Glutschlange' },
+  aschenritter:  { name: 'Aschenritter' },
+  geisterritter: { name: 'Geisterritter' },
+  irrlicht:      { name: 'Irrlicht' },
+  eisgolem:      { name: 'Eisgolem' },
+  schneeharpyie: { name: 'Schneeharpyie' },
+  harzwaechter:  { name: 'Harzwächter' },
+  goldmimik:     { name: 'Goldmimik' }
 };
 
 AG.BUILDINGS = {
@@ -169,6 +181,34 @@ AG.AFFIX = {
   anfuehrer:  { name: 'Anführer',   color: '#e9b320', text: 'Gegner direkt neben ihm machen 20 % mehr Schaden.', tip: 'Ihn zuerst ausschalten.',
     d: 'M2.5 18.5L1.5 6.5l6 4.8L12 3l4.5 8.3 6-4.8-1 12zM3 20h18v2.2H3z' }
 };
+/* Angeborene Fähigkeiten der Gebietsbewohner: gleiche Form wie die Eigenschaften, damit Anzeige und Symbole gleich funktionieren */
+AG.FOE_ABIL = {
+  root:    { name: 'Dornengriff',  color: '#5f9e3a', text: 'Jeder dritte Treffer hält das Ziel kurz fest.', tip: 'Ein zäher Beschützer vorne hält das gut aus.',
+    d: 'M12 1.5l2 6.5 6.5-2-4.5 5 6.5 3.5h-7l-1 8-2.5-7.5-2.5 7.5-1-8h-7L8 11 3.5 6l6.5 2z' },
+  mend:    { name: 'Heilsporen',   color: '#4fbf6a', text: 'Heilt alle paar Sekunden den schwächsten Verbündeten in seiner Nähe.', tip: 'Ihn zuerst ausschalten.',
+    d: 'M9.5 2.5h5v7h7v5h-7v7h-5v-7h-7v-5h7z' },
+  leap:    { name: 'Sprung',       color: '#c46be0', text: 'Springt gezielt die hinteren Helden an.', tip: 'Hinten nicht nur zerbrechliche Helden aufstellen.',
+    d: 'M3 20c3-9 8-14 15-15l-1.5-2.5L22 4l-2 5.5-2-2.4C12 8.5 8 12.5 6 20z' },
+  mirror:  { name: 'Spiegelglanz', color: '#9fd3f0', text: 'Wirft 30 % des erlittenen Schadens zum Angreifer zurück.', tip: 'Mit Fähigkeiten statt vieler kleiner Treffer angreifen.',
+    d: 'M12 1.5l7.5 10.5L12 22.5 4.5 12zM12 5.5 7.5 12 12 18.5z' },
+  burn:    { name: 'Glutbiss',     color: '#f0662a', text: 'Treffer setzen das Ziel in Brand: Schaden über drei Sekunden.', tip: 'Heiler halten den Brand gut aus.',
+    d: 'M12.5 1.5c.8 4.4 6.5 6.6 6.5 13a7 7 0 0 1-14 0c0-3.4 2-5.6 3.3-6.8.1 2.3 1 3.6 2.3 3.8-.4-3.6-.4-6.9 1.9-10z' },
+  bulwark: { name: 'Aschenwall',   color: '#b0845a', text: 'Gibt seinen Nachbarn alle paar Sekunden einen Schild.', tip: 'Ihn zuerst ausschalten oder die Gruppe von hinten angreifen.',
+    d: 'M12 2l8.5 3.2v6.3c0 5.2-3.6 9.2-8.5 10.9-4.9-1.7-8.5-5.7-8.5-10.9V5.2zM12 6v12' },
+  phase:   { name: 'Geistgestalt', color: '#a99cf0', text: 'Bei halbem Leben ist er drei Sekunden lang unverwundbar.', tip: 'Abwarten und den Schaden danach bündeln.',
+    d: 'M12 2a7.5 7.5 0 0 0-7.5 7.5V22l2.5-2 2.5 2 2.5-2 2.5 2 2.5-2 2.5 2V9.5A7.5 7.5 0 0 0 12 2zM9 8.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z' },
+  blink:   { name: 'Irrweg',       color: '#6fc6ff', text: 'Taucht zu Kampfbeginn hinter den Helden auf.', tip: 'Hinten jemanden aufstellen, der sich wehren kann.',
+    d: 'M12 2c5.5 0 10 4.5 10 10h-3a7 7 0 1 0-7 7v3C6.5 22 2 17.5 2 12S6.5 2 12 2zm0 6a4 4 0 1 1 0 8 4 4 0 0 1 0-8z' },
+  chill:   { name: 'Eiskörper',    color: '#7fd4ff', text: 'Wer ihn im Nahkampf trifft, wird verlangsamt.', tip: 'Fernkämpfer haben es leichter.',
+    d: 'M10.6 1.5h2.8v6.1l4.4-3.4 1.7 2.2-5 3.9 6.2.9-.4 2.8-6.3-.9 3.8 5-2.2 1.7-3.6-4.7-3.6 4.7-2.2-1.7 3.8-5-6.3.9-.4-2.8 6.2-.9-5-3.9 1.7-2.2 4.4 3.4z' },
+  swoop:   { name: 'Sturzflug',    color: '#cfe8ff', text: 'Fliegt über die vordere Reihe hinweg zu den hinteren Helden.', tip: 'Hinten jemanden aufstellen, der sich wehren kann.',
+    d: 'M2 14c4-1 7-4 9-9 1 4 0 7-2 9 4-1 8-4 13-5-2 5-7 9-13 10l1 3-4-2-3 2 1-4z' },
+  sticky:  { name: 'Harzklumpen',  color: '#e8a030', text: 'Seine Treffer verkleben das Ziel: es greift kurz langsamer an.', tip: 'Ein Beschützer vorne fängt das ab.',
+    d: 'M12 1.8c4.4 6.3 7.4 9.8 7.4 13.6a7.4 7.4 0 0 1-14.8 0c0-3.8 3-7.3 7.4-13.6z' },
+  mimic:   { name: 'Getarnt',      color: '#f2c14e', text: 'Schläft als Truhe, bis ihn jemand trifft oder ihm zu nahe kommt. Sein erster Biss trifft doppelt.', tip: 'Erst die anderen besiegen und ihn zuletzt wecken.',
+    d: 'M3 10h18v10H3zM4 4h16l1 5H3zm7 8h2v4h-2z' }
+};
+AG.abilIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.FOE_ABIL[id].color}" title="${AG.FOE_ABIL[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.FOE_ABIL[id].d}"/></svg></span>`;
 AG.affixIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.AFFIX[id].color}" title="${AG.AFFIX[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.AFFIX[id].d}"/></svg></span>`;
 
 /* Schmieden: jedes Ausrüstungsteil bis +5, jede Stufe +12 % auf seine guten Werte (Nachteile bleiben, Kniffe auch) */

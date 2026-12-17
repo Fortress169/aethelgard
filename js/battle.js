@@ -554,7 +554,7 @@
           <div class="fi-top"><span class="fi-pic${u.boss || u.elite ? ' el' : ''}"><img src="assets/units/${skinOf(u)}_idle.webp" alt=""></span>
             <span class="fi-tx"><small>${tag}</small><b>${name}</b></span></div>
           <div class="hc-stats"><span><b>${Math.round(u.maxHp)}</b>Leben</span><span><b>${Math.round(u.atk)}</b>Angriff</span><span><b>${Math.round(u.def)}</b>Rüstung</span><span><b>${C.range > 1 ? C.range : 'Nah'}</b>Reichweite</span></div>
-          ${u.aff && u.aff.length ? `<div class="fi-aff">${u.aff.map(a => `<div class="fi-a">${AG.affixIcon(a)}<span><b style="color:${AG.AFFIX[a].color}">${AG.AFFIX[a].name}</b>${AG.AFFIX[a].text}<em>${AG.AFFIX[a].tip}</em></span></div>`).join('')}</div>`
+          ${C.ab || (u.aff && u.aff.length) ? `<div class="fi-aff">${C.ab ? `<div class="fi-a">${AG.abilIcon(C.ab)}<span><b style="color:${AG.FOE_ABIL[C.ab].color}">${AG.FOE_ABIL[C.ab].name}</b>${AG.FOE_ABIL[C.ab].text}<em>${AG.FOE_ABIL[C.ab].tip}</em></span></div>` : ''}${(u.aff || []).map(a => `<div class="fi-a">${AG.affixIcon(a)}<span><b style="color:${AG.AFFIX[a].color}">${AG.AFFIX[a].name}</b>${AG.AFFIX[a].text}<em>${AG.AFFIX[a].tip}</em></span></div>`).join('')}</div>`
             : `<p class="fi-none">Keine besonderen Eigenschaften.</p>`}
         </div>
         <div class="hc-btns"><button class="btn primary" data-a="ok">Schließen</button></div>`, { center: true, cls: 'narrow' });
@@ -969,6 +969,7 @@
       }
       const native = u.side === 'hero' ? 1 : -1, flip = u.face !== native ? -1 : 1;
       const w = P.meta.w * sc, h = P.meta.h * sc, ax = P.meta.ax * sc, ay = P.meta.ay * sc;
+      if (u.alive && this.sim && u.phaseT > this.sim.time) alpha *= 0.45 + 0.1 * Math.sin(t * 8);
       c.save();
       c.globalAlpha = alpha;
       c.translate(x, y); c.rotate(rot); c.scale(sx * flip, sy);
@@ -985,6 +986,11 @@
       if (sk(u.kind) !== u.kind) {
         const ti = tint(P.im, AG.HEROES[u.kind].color);
         if (ti) { c.globalAlpha = alpha * 0.5; c.drawImage(ti, -ax, -ay, w, h); c.globalAlpha = alpha; }
+      }
+      // Brand: glimmt orange
+      if (u.alive && this.sim && u.burnT > this.sim.time) {
+        const bu = tint(P.im, '#ff7a2a');
+        if (bu) { c.globalAlpha = alpha * (0.3 + 0.12 * Math.sin(t * 9)); c.drawImage(bu, -ax, -ay, w, h); c.globalAlpha = alpha; }
       }
       // Frost: verlangsamte Einheiten schimmern eisblau
       if (u.alive && this.sim && u.slowT > this.sim.time) {

@@ -50,7 +50,7 @@ window.AG = window.AG || {};
       uid: UID++, side: 'foe', size: 1, stars: 1, traits: [],
       range: cb.range || 1, proj: cb.proj || null, hitFx: cb.hitFx || null, skill: cb.skill || null,
       maxMana: cb.skill ? (cb.mana || 100) : 0, mana: cb.startMana || 0, crit: cb.crit || 0, boss: !!cb.boss,
-      dive: !!cb.dive, cleave: cb.cleave || 0
+      dive: !!cb.dive, cleave: cb.cleave || 0, ab: cb.ab || null, fly: !!cb.fly
     }, o);
     if (!o.size) u.size = cb.size || 1;
     Object.assign(u, {
@@ -126,9 +126,11 @@ window.AG = window.AG || {};
       if (u.aff.includes('flink')) { u.spd *= 1.3; u.fast = 1.3; }
       if (u.aff.includes('lebensraub')) u.ls = (u.ls || 0) + 0.25;
     });
+    this.abilStart();
     this.talentsStart(heroes);
   }
   const has = (u, a) => !!(u.aff && u.aff.includes(a));
+  const ABIL_T = { mend: 4, bulwark: 6 };   // Takt der wiederkehrenden Fähigkeiten (Sekunden)
 
   const P = Sim.prototype;
   /* Talente, die zu Kampfbeginn wirken */
@@ -150,6 +152,45 @@ window.AG = window.AG || {};
         if (sp) { h.r = sp.r; h.c = sp.c; h.px = sp.c; h.py = sp.r; h.target = back; this.fx('rune', h, { h: 0.02, s: 1.2, dur: 0.7, flat: true }); this.emit({ t: 'shout', u: h, text: 'Schattenschritt' }); }
       }
     });
+  };
+  /* Angeborene Fähigkeiten der Gegner zu Kampfbeginn */
+  P.abilStart = function () {
+    this.units.filter(u => u.ab && u.alive && !u.bench).forEach(u => {
+      if (ABIL_T[u.ab]) u.abT = ABIL_T[u.ab] * 0.6;
+      if (u.fly) u.fast = (u.fast || 1) * 1.4;
+      if (u.ab === 'mimic') u.sleep = true;
+      if (u.ab === 'blink') {
+        // hinter die Helden: freies Feld neben dem hintersten Helden
+        const hs = this.units.filter(x => x.alive && x.side !== u.side && !x.bench);
+        if (!hs.length) return;
+        const back = hs.slice().sort((a, b) => b.r - a.r || Math.abs(a.c - u.c) - Math.abs(b.c - u.c))[0];
+        const occ = new Set(this.units.filter(x => x.alive && !x.bench).map(x => x.r * COLS + x.c)), spots = [];
+        for (let r = HERO_ROW; r < ROWS; r++) for (let c = 0; c < COLS; c++)
+          if (!occ.has(r * COLS + c) && cheb({ r, c }, back) <= 2) spots.push({ r, c, d: cheb({ r, c }, back) - r * 0.3 + Math.abs(c - u.c) * 0.1 });
+        const sp = spots.sort((a, b) => a.d - b.d)[0];
+        if (sp) { u.r = sp.r; u.c = sp.c; u.px = sp.c; u.py = sp.r; u.target = back; this.fx('rune', u, { h: 0.02, s: 1.1, dur: 0.7, flat: true }); }
+      }
+    });
+    if (this.units.some(u => u.ab === 'blink' && u.alive && u.r >= HERO_ROW)) this.emit({ t: 'shout', u: this.units.find(u => u.ab === 'blink' && u.r >= HERO_ROW), text: 'Irrweg', col: AG.FOE_ABIL.blink.color });
+  };
+  /* Wiederkehrende Fähigkeiten: Heilsporen und Aschenwall */
+  P.abilTick = function (u, dt) {
+    if ((u.abT -= dt) > 0) return;
+    u.abT = ABIL_T[u.ab];
+    const al = this.alliesOf(u);
+    if (u.ab === 'mend') {
+      const a = al.filter(x => x.hp < x.maxHp * 0.95 && cheb(x, u) <= 3).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0];
+      if (!a) { u.abT = 1; return; }
+      this.heal(u, a, a.maxHp * 0.12);
+      this.fx('heal', a, { s: 1.1, dur: 0.8, rise: true });
+      this.anim(u, 'attack', 0.5);
+      if (!u.abSaid) { u.abSaid = 1; this.emit({ t: 'shout', u, text: AG.FOE_ABIL.mend.name, col: AG.FOE_ABIL.mend.color }); }
+    } else if (u.ab === 'bulwark') {
+      const ns = al.filter(x => x !== u && cheb(x, u) === 1);
+      if (!ns.length) { u.abT = 1; return; }
+      ns.forEach(x => { x.shield = Math.min(x.maxHp * 0.3, x.shield + x.maxHp * 0.12); this.fx('rune', x, { h: 0.02, s: 0.9, dur: 0.6, flat: true }); });
+      if (!u.abSaid) { u.abSaid = 1; this.emit({ t: 'shout', u, text: AG.FOE_ABIL.bulwark.name, col: AG.FOE_ABIL.bulwark.color }); }
+    }
   };
   P.emit = function (e) { this.events.push(e); };
   P.fx = function (name, at, o = {}) {
@@ -181,7 +222,7 @@ window.AG = window.AG || {};
     while (q.length) {
       const cur = q.shift(), r = (cur / COLS) | 0, c = cur % COLS, d = depth.get(cur);
       if (d > bestD) break;
-      if (cur !== start && Math.max(Math.abs(r - t.r), Math.abs(c - t.c)) <= u.range) {
+      if (cur !== start && !occ.has(cur) && Math.max(Math.abs(r - t.r), Math.abs(c - t.c)) <= u.range) {
         // Ziel-Feld wählen, auf dem man nicht direkt hinter einem Verbündeten steht (übersichtlicher)
         const hide = alive.filter(x => x.side === u.side && x.c === c && Math.abs(x.r - r) === 1).length;
         const score = hide * 2 + Math.abs(c - u.c) * 0.3 + Math.hypot(r - t.r, c - t.c) * 0.1;
@@ -190,12 +231,13 @@ window.AG = window.AG || {};
       }
       for (const [dr, dc] of dirs) {
         const nr = r + dr, nc = c + dc, k = nr * COLS + nc;
-        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !occ.has(k) && !prev.has(k)) {
+        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && (!occ.has(k) || u.fly) && !prev.has(k)) {
           prev.set(k, cur); depth.set(k, d + 1); q.push(k);
         }
       }
     }
     if (best === null) return null;
+    if (u.fly) return { r: (best / COLS) | 0, c: best % COLS };
     let s = best; while (prev.get(s) !== start) s = prev.get(s);
     return { r: (s / COLS) | 0, c: s % COLS };
   };
@@ -207,6 +249,13 @@ window.AG = window.AG || {};
   const RAGE_T = 60;
   P.damage = function (src, tgt, base, o = {}) {
     if (!tgt.alive) return 0;
+    if (tgt.sleep) this.wake(tgt);
+    // Geistgestalt: unverwundbar
+    if (tgt.phaseT > this.time) {
+      if (!o.raw && !(tgt.immSaid > this.time)) { tgt.immSaid = this.time + 1; this.emit({ t: 'shout', u: tgt, text: 'Immun', col: AG.FOE_ABIL.phase.color }); }
+      return 0;
+    }
+    if (src.bite && !o.raw) { base *= 2; src.bite = 0; }
     const SP = src.perks || NOP, TP = tgt.perks || NOP;
     let crit = !o.noCrit && Math.random() < src.crit;
     if (src.firstCrit && !o.noCrit) { crit = true; src.firstCrit = 0; }
@@ -258,7 +307,16 @@ window.AG = window.AG || {};
         this.emit({ t: 'shout', u: tgt, text: 'Bernsteinglanz' });
       } else this.kill(tgt);
     }
+    if (tgt.ab === 'phase' && !tgt.phased && tgt.alive && tgt.hp < tgt.maxHp * 0.5) {
+      tgt.phased = 1; tgt.phaseT = this.time + 3;
+      this.fx('rune', tgt, { h: 0.02, s: 1.3, dur: 0.9, flat: true });
+      this.emit({ t: 'shout', u: tgt, text: AG.FOE_ABIL.phase.name, col: AG.FOE_ABIL.phase.color });
+    }
     if (o.raw) return d;
+    // Spiegelglanz: ein Teil kommt zum Angreifer zurück, egal aus welcher Entfernung
+    if (tgt.ab === 'mirror' && src.alive && src !== tgt && eff > 0) this.damage(tgt, src, Math.max(1, Math.round(eff * 0.3)), { raw: true, noCrit: true });
+    // Eiskörper: Nahkämpfer, die ihn treffen, werden langsamer
+    if (tgt.ab === 'chill' && src.alive && cheb(src, tgt) <= 1) src.slowT = this.time + 2;
     // Frost: das Ziel wird kurz langsamer
     if (has(src, 'frost') && tgt.alive) tgt.slowT = this.time + 2.5;
     // Rufer: bei halbem Leben kommen zwei Schergen
@@ -273,6 +331,24 @@ window.AG = window.AG || {};
     if (TP.thorns && src.alive && src !== tgt && eff > 0) this.damage(tgt, src, Math.max(1, Math.round(eff * TP.thorns)), { raw: true, noCrit: true });
     if (has(tgt, 'dornen') && src.alive && src !== tgt && eff > 0 && cheb(src, tgt) <= 1) this.damage(tgt, src, Math.max(1, Math.round(eff * 0.2)), { raw: true, noCrit: true });
     return d;
+  };
+
+  /* Goldmimik erwacht: der erste Biss trifft doppelt */
+  P.wake = function (u) {
+    u.sleep = false; u.bite = 1; u.cd = Math.min(u.cd, 0.3);
+    this.fx('levelup', u, { s: 1.1, dur: 0.6 });
+    this.emit({ t: 'shout', u, text: 'Erwacht!', col: AG.FOE_ABIL.mimic.color });
+  };
+
+  /* Treffer-Fähigkeiten: Dornengriff, Glutbiss, Harzklumpen */
+  P.onHit = function (u, t) {
+    if (!u.ab || !t.alive) return;
+    if (u.ab === 'root' && (u.hitN = (u.hitN || 0) + 1) % 3 === 0) {
+      t.stun = Math.max(t.stun, 1); this.fx('leaves', t, { h: 0.2, s: 0.9, dur: 0.6 });
+      if (!u.abSaid) { u.abSaid = 1; this.emit({ t: 'shout', u, text: AG.FOE_ABIL.root.name, col: AG.FOE_ABIL.root.color }); }
+    }
+    if (u.ab === 'burn') { t.burnT = this.time + 3; t.burnDps = u.atk * 0.22; t.burnSrc = u; }
+    if (u.ab === 'sticky') t.slowT = this.time + 3;
   };
 
   /* Rufer: zwei Schergen auf freie Felder nahe dem Rufer */
@@ -334,6 +410,7 @@ window.AG = window.AG || {};
     }
     else if (t.alive) {
       this.damage(u, t, u.atk);
+      this.onHit(u, t);
       this.splash(u, t);
       this.fx(u.hitFx || 'impact', t, { s: u.hitFx === 'slash' ? 1.1 : 0.7, dur: 0.32, rot: u.hitFx === 'slash' ? (u.face > 0 ? 0 : Math.PI) : Math.random() * 6 });
     }
@@ -350,7 +427,7 @@ window.AG = window.AG || {};
       this.damage(u, t, u.atk * p.mult, { magic: !!p.magic });
       if (p.stun) t.stun = Math.max(t.stun, p.stun);
       this.fx('impact', t, { s: 0.8, dur: 0.32 });
-    } else { this.damage(u, t, u.atk); this.splash(u, t); }
+    } else { this.damage(u, t, u.atk); this.onHit(u, t); this.splash(u, t); }
   };
 
   /* Wucht: normale Treffer streifen alle direkt neben dem Ziel */
@@ -537,7 +614,20 @@ window.AG = window.AG || {};
         u.regenAcc = (u.regenAcc || 0) + u.maxHp * rg * dt;
         if (u.regenAcc >= 12) { this.heal(u, u, u.regenAcc, true); u.regenAcc = 0; }
       }
+      // Brand: Schaden über Zeit in kleinen Schüben
+      if (u.burnT > this.time) {
+        u.burnAcc = (u.burnAcc || 0) + u.burnDps * dt;
+        if (u.burnAcc >= 6 || u.burnT - this.time < dt) {
+          const src = u.burnSrc && u.burnSrc.alive ? u.burnSrc : u;
+          this.damage(src, u, Math.round(u.burnAcc), { raw: true, noCrit: true, guarded: true }); u.burnAcc = 0;
+          if (!u.alive) continue;
+        }
+      }
       u.cd = Math.max(0, u.cd - dt);
+      if (u.sleep) {
+        if (this.enemiesOf(u).some(e => !e.bench && cheb(e, u) <= 1)) this.wake(u); else continue;
+      }
+      if (u.ab && ABIL_T[u.ab]) this.abilTick(u, dt);
       if (u.stun > 0) { u.stun -= dt; continue; }
       // laufen
       const dx = u.c - u.px, dy = u.r - u.py, dist = Math.hypot(dx, dy);
@@ -586,7 +676,7 @@ window.AG = window.AG || {};
   };
 
   /* Speichern/Laden: Verweise auf Einheiten werden zu IDs */
-  const REF = ['target', 'tgt', 'src'];
+  const REF = ['target', 'tgt', 'src', 'burnSrc'];
   function strip(o) {
     const r = {};
     for (const k in o) {
