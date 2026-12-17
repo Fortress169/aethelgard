@@ -73,7 +73,31 @@ EFFECTS = ('effekte_1', 3, 3, ['bolt', 'flask', 'slash', 'impact', 'heal', 'shar
 
 
 def load(name):
-    return np.asarray(Image.open(os.path.join(RAW, name + '.webp')).convert('RGB')).astype(np.float32)
+    """Rohbild laden. 'bogen#1' = nur Zeile 1 eines Sammelbogens (mehrere Figuren untereinander)."""
+    base, _, row = name.partition('#')
+    px = np.asarray(Image.open(os.path.join(RAW, base + '.webp')).convert('RGB')).astype(np.float32)
+    return grid_row(px, int(row)) if row else px
+
+
+def grid_row(px, idx, n=3):
+    """Zeile idx von n eines Sammelbogens: Inhaltsbänder über den Abstand zur Hintergrundfarbe finden,
+    geschnitten wird in der Mitte der Lücken (so bleibt weiches Leuchten am Rand erhalten)."""
+    border = np.concatenate([px[0], px[-1], px[:, 0], px[:, -1]])
+    bg = np.median(border, axis=0)
+    filled = (np.sqrt(((px - bg) ** 2).sum(axis=2)) > 40).sum(axis=1) > 3
+    runs, start = [], None
+    for y, v in enumerate(list(filled) + [False]):
+        if v and start is None:
+            start = y
+        elif not v and start is not None:
+            runs.append([start, y]); start = None
+    while len(runs) > n:   # kleinste Lücke schließen, bis n Bänder übrig sind
+        g = int(np.argmin([runs[i + 1][0] - runs[i][1] for i in range(len(runs) - 1)]))
+        runs[g][1] = runs[g + 1][1]; del runs[g + 1]
+    if len(runs) != n:
+        raise SystemExit(f'Sammelbogen: {len(runs)} statt {n} Zeilen gefunden')
+    cut = [0] + [(runs[i][1] + runs[i + 1][0]) // 2 for i in range(n - 1)] + [px.shape[0]]
+    return np.ascontiguousarray(px[cut[idx]:cut[idx + 1]])
 
 
 def cut_background(px, lo=16.0, hi=48.0, islands=False, itol=6.5, isize=600, strong=False):
