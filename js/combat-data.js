@@ -46,7 +46,26 @@ AG.COMBAT = {
   glitzerkralle:     { hp: 2800, atk: 70, def: 22, spd: 0.6,  range: 2, size: 1.5, boss: true, cleave: 0.5, proj: 'frost',
                        mana: 100, startMana: 20, skill: 'eruption' },
   hortdrache:        { hp: 3600, atk: 85, def: 28, spd: 0.6,  range: 2, size: 1.6, boss: true, cleave: 0.5, proj: 'ember',
-                       mana: 100, startMana: 20, skill: 'eruption' }
+                       mana: 100, startMana: 20, skill: 'eruption' },
+  // Wolkengipfel, Versunkene Tiefe, Nebelmoor (Stufe 61–90)
+  sturmfalke:        { hp: 400,  atk: 40, def: 8,  spd: 1.1,  range: 1, dive: true, fly: true, ab: 'swoop' },
+  windgeist:         { hp: 360,  atk: 32, def: 6,  spd: 0.85, range: 2, proj: 'leaf', ab: 'gust' },
+  wolkenwidder:      { hp: 800,  atk: 40, def: 20, spd: 0.6,  range: 1, size: 1.1, ab: 'charge' },
+  donnerkobold:      { hp: 320,  atk: 34, def: 6,  spd: 0.8,  range: 3, proj: 'bolt', ab: 'chain' },
+  krabbenritter:     { hp: 850,  atk: 36, def: 28, spd: 0.6,  range: 1, size: 1.1, ab: 'shell' },
+  quallengeist:      { hp: 420,  atk: 34, def: 8,  spd: 0.85, range: 1, ab: 'nettle' },
+  anglerfisch:       { hp: 700,  atk: 44, def: 14, spd: 0.7,  range: 1, size: 1.1, ab: 'lure' },
+  muraenenhexe:      { hp: 380,  atk: 34, def: 8,  spd: 0.8,  range: 3, proj: 'frost', ab: 'drain' },
+  moorschlick:       { hp: 600,  atk: 34, def: 10, spd: 0.7,  range: 1, ab: 'split' },
+  sumpfhexe:         { hp: 380,  atk: 32, def: 6,  spd: 0.8,  range: 3, proj: 'moon', ab: 'curse' },
+  schnappwurz:       { hp: 520,  atk: 36, def: 12, spd: 0.75, range: 2, proj: 'flask', ab: 'puddle' },
+  moorleiche:        { hp: 650,  atk: 42, def: 14, spd: 0.7,  range: 1, ab: 'undying' },
+  gewitterroc:       { hp: 2000, atk: 50, def: 22, spd: 0.8,  range: 1, size: 1.6, boss: true, cleave: 0.5, fly: true,
+                       mana: 100, startMana: 30, skill: 'thunderstorm', hitFx: 'slash' },
+  tiefenkraken:      { hp: 2600, atk: 55, def: 28, spd: 0.6,  range: 2, size: 1.65, boss: true, cleave: 0.5,
+                       mana: 100, startMana: 20, skill: 'tentacles' },
+  moorhydra:         { hp: 5600, atk: 115, def: 26, spd: 0.6,  range: 1, size: 1.65, boss: true, cleave: 0.5, ab: 'regrow',
+                       mana: 100, startMana: 20, skill: 'venombreath', hitFx: 'slash' }
 };
 
 AG.SKILLS = {
@@ -63,6 +82,9 @@ AG.SKILLS = {
   eruption: { name: 'Bernsteinbruch', desc: 'Kristalle brechen aus dem Boden, Schaden und Betäubung in der Nähe.' },
   crystalquake: { name: 'Kristallbeben', desc: 'Kristallsäulen brechen um das Ziel hervor, Schaden und Betäubung in der Nähe.' },
   lanternsweep: { name: 'Laternenschwung', desc: 'Ein weiter Hieb mit der Hellebarde trifft alle Gegner in zwei Feldern Umkreis.' },
-  moonhowl: { name: 'Mondgeheul', desc: 'Ein Heulen lähmt alle Gegner kurz, der Heuler leckt dabei seine Wunden.' }
+  moonhowl: { name: 'Mondgeheul', desc: 'Ein Heulen lähmt alle Gegner kurz, der Heuler leckt dabei seine Wunden.' },
+  thunderstorm: { name: 'Gewittersturm', desc: 'Blitze schlagen auf vier Helden ein (130 % Angriff) und lähmen sie kurz.' },
+  tentacles: { name: 'Tentakelschlag', desc: 'Tentakel brechen unter drei Helden hervor (120 % Angriff) und werfen sie um.' },
+  venombreath: { name: 'Giftatem', desc: 'Alle drei Köpfe speien Gift: Schaden um das Ziel, dazu Giftpfützen.' }
 };
 

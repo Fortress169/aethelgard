@@ -789,6 +789,7 @@
       const units = [...this.foes, ...this.heroes].filter(u => !u.hidden);
       const list = units.map(u => ({ u, ...this.unitPos(u) }));
       list.sort((a, b) => a.y - b.y);
+      if (this.sim && this.sim.hazards && this.sim.hazards.length) this.drawHazards(c, t);
       for (const it of list) this.drawShadow(c, it);
       this.drawFx(c, true);
       for (const it of list) this.drawUnit(c, it, t);
@@ -907,6 +908,25 @@
 
     unitH(u, p) { return p.tw * 1.04 * u.size * (AG.SPRITES.units[skinOf(u)].grow || 1); },
 
+    /* Giftpfützen: grün schimmernde Lachen auf dem Feld, blenden zum Ende hin aus */
+    drawHazards(c, t) {
+      c.save();
+      for (const z of this.sim.hazards) {
+        const p = this.tile(z.r, z.c), a = Math.min(1, z.t / 0.6, (z.dur - z.t) / 0.25 + 0.2), rw = p.tw * 0.44;
+        const g = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, rw);
+        g.addColorStop(0, `rgba(150,230,60,${0.55 * a})`); g.addColorStop(0.7, `rgba(90,170,30,${0.45 * a})`); g.addColorStop(1, 'rgba(60,120,20,0)');
+        c.fillStyle = g; c.beginPath(); c.ellipse(p.x, p.y, rw, rw * 0.36, 0, 0, 6.283); c.fill();
+        c.lineWidth = 1.5; c.strokeStyle = `rgba(190,255,110,${0.5 * a})`;
+        c.beginPath(); c.ellipse(p.x, p.y, rw * 0.8, rw * 0.28, 0, 0, 6.283); c.stroke();
+        // kleine Blasen
+        for (let i = 0; i < 3; i++) {
+          const k = (t * 0.9 + i / 3 + z.r * 0.13 + z.c * 0.29) % 1, bx = p.x + Math.sin(i * 2.4 + z.c) * rw * 0.45, by = p.y - k * p.tw * 0.08;
+          c.fillStyle = `rgba(210,255,140,${0.6 * a * (1 - k)})`; c.beginPath(); c.arc(bx, by, 1.6 + i * 0.5, 0, 6.283); c.fill();
+        }
+      }
+      c.restore();
+    },
+
     drawShadow(c, it) {
       const { u } = it, w = it.tw * 0.36 * u.size;
       const a = u.alive === false ? Math.max(0, 0.35 - u.koT * 0.2) : 0.38;
@@ -991,6 +1011,11 @@
       if (u.alive && this.sim && u.burnT > this.sim.time) {
         const bu = tint(P.im, '#ff7a2a');
         if (bu) { c.globalAlpha = alpha * (0.3 + 0.12 * Math.sin(t * 9)); c.drawImage(bu, -ax, -ay, w, h); c.globalAlpha = alpha; }
+      }
+      // Sumpffluch: violetter Schimmer
+      if (u.alive && this.sim && u.curseT > this.sim.time) {
+        const cu = tint(P.im, '#a04ae0');
+        if (cu) { c.globalAlpha = alpha * (0.32 + 0.1 * Math.sin(t * 5)); c.drawImage(cu, -ax, -ay, w, h); c.globalAlpha = alpha; }
       }
       // Frost: verlangsamte Einheiten schimmern eisblau
       if (u.alive && this.sim && u.slowT > this.sim.time) {

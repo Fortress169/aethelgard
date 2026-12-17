@@ -58,6 +58,21 @@ UNITS = {
     'schneeharpyie': (300, [('gegner_d#0', ['idle', 'run', 'attack', 'hit', 'ko'])]),
     'harzwaechter': (300, [('gegner_d#1', ['idle', 'run', 'attack', 'hit', 'ko'])]),
     'goldmimik': (300, [('gegner_d#2', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'sturmfalke': (300, [('gegner_e#0', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'windgeist': (300, [('gegner_e#1', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'wolkenwidder': (300, [('gegner_e#2', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'donnerkobold': (300, [('gegner_f#0', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'krabbenritter': (300, [('gegner_f#1', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'quallengeist': (300, [('gegner_f#2', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'anglerfisch': (300, [('gegner_g#0', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'muraenenhexe': (300, [('gegner_g#1', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'moorschlick': (300, [('gegner_g#2', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'sumpfhexe': (300, [('gegner_h#0', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'schnappwurz': (300, [('gegner_h#1', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'moorleiche': (300, [('gegner_h#2', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'gewitterroc': (380, [('gewitterroc#0', ['idle', 'run', 'attack']), ('gewitterroc#1', ['skill', 'hit', 'ko'])]),
+    'tiefenkraken': (380, [('tiefenkraken#0', ['idle', 'run', 'attack']), ('tiefenkraken#1', ['skill', 'hit', 'ko'])]),
+    'moorhydra': (380, [('moorhydra#0', ['idle', 'run', 'attack']), ('moorhydra#1', ['skill', 'hit', 'ko'])]),
     # Rang-V-Formen (erwachte Helden)
     'bram5':  (360, [('bram5_a', ['idle', 'run', 'attack']), ('bram5_b', ['skill', 'hit', 'ko'])]),
     # Sammelbögen: drei Helden untereinander, '#n' = Zeile n
@@ -87,6 +102,12 @@ ISLANDS = {'rhen5', 'lumi5', 'pippa5', 'borin5', 'tilda5', 'selene5', 'bram5', '
 TIDY = {'tilda'}
 # lockerere Erkennung eingeschlossener Hintergrundreste (Toleranz, Mindestgröße)
 ISLAND_TOL = {'rhen5': (13.0, 150), 'lumi5': (13.0, 150), 'pippa5': (13.0, 150), 'borin5': (13.0, 150), 'tilda5': (13.0, 150), 'selene5': (13.0, 150), 'bram5': (13.0, 150), 'elowen5': (13.0, 150), 'lyra5': (13.0, 150), 'kael5': (13.0, 150), 'tilda': (13.0, 150), 'kael': (6.5, 150), 'bram': (13.0, 150)}
+FOES3 = {'sturmfalke', 'windgeist', 'wolkenwidder', 'donnerkobold', 'krabbenritter', 'quallengeist', 'anglerfisch', 'muraenenhexe', 'moorschlick', 'sumpfhexe', 'schnappwurz', 'moorleiche', 'gewitterroc', 'tiefenkraken', 'moorhydra'}
+# Bosse der Gebiete 7–9: alle 6 Posen auf einem Bogen in 2 Zeilen
+GRID_ROWS = {'gewitterroc': 2, 'tiefenkraken': 2, 'moorhydra': 2}
+MIRROR |= FOES3; FOES2 |= FOES3 - {'wolkenwidder'}   # helle Wolle wäre sonst als Hintergrundinsel verloren
+NODUST['wolkenwidder'] = {'run', 'attack'}
+SHADOW |= {'wolkenwidder'}
 SHADOW |= FOES2; ISLANDS |= FOES2; ISLAND_TOL.update({n: (13.0, 150) for n in FOES2})
 # Magenta-Bögen mit kräftigem farbigem Leuchten (z. B. goldene Laterne)
 STRONG_KEY = {'lumi'}
@@ -429,7 +450,7 @@ def main():
             tol, size = ISLAND_TOL.get(name, (6.5, 600))
             kw = dict(islands=name in ISLANDS, itol=tol, isize=size, strong=name in STRONG_KEY)
             if '#' in sheet:
-                px, rgb, alpha = grid_cell_row(sheet, int(sheet.partition('#')[2]), **kw)
+                px, rgb, alpha = grid_cell_row(sheet, int(sheet.partition('#')[2]), n=GRID_ROWS.get(sheet.partition('#')[0], 3), **kw)
             else:
                 px = load(sheet)
                 rgb, alpha = cut_background(px, **kw)

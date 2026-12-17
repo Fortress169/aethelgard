@@ -1,8 +1,8 @@
 /* Expedition: gemalte Pfadkarte von unten (Waldrand) nach oben (Boss) */
 AG.Screens.expedition = {
   GAP: 92,
-  BG: Object.fromEntries(['fluesterwald', 'kristallgrotte', 'aschewacht', 'mondruinen', 'frostpass', 'bernsteinfeste'].map(id => [id, `assets/backgrounds/expedition_${id}.webp`])),   // gemalte Expeditionskarten je Gebiet
-  DIM: { mondruinen: 0.3, frostpass: 0.5, bernsteinfeste: 0.42 },   // helle Karten stärker abdunkeln, damit Wege und Punkte lesbar bleiben
+  BG: Object.fromEntries(AG.pathRegions().map(r => [r.id, `assets/backgrounds/expedition_${r.id}.webp`])),   // gemalte Expeditionskarten je Gebiet
+  DIM: { mondruinen: 0.3, frostpass: 0.5, bernsteinfeste: 0.42, wolkengipfel: 0.42, tiefe: 0.4, nebelmoor: 0.15 },   // helle Karten stärker abdunkeln, damit Wege und Punkte lesbar bleiben
 
   render(root) {
     const E = AG.Expedition, r = E.run();

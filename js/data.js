@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.74';
+AG.VERSION = '0.9.75';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -78,7 +78,22 @@ AG.ENEMIES = {
   eisgolem:      { name: 'Eisgolem' },
   schneeharpyie: { name: 'Schneeharpyie' },
   harzwaechter:  { name: 'Harzwächter' },
-  goldmimik:     { name: 'Goldmimik' }
+  goldmimik:     { name: 'Goldmimik' },
+  sturmfalke:    { name: 'Sturmfalke' },
+  windgeist:     { name: 'Windgeist' },
+  wolkenwidder:  { name: 'Wolkenwidder' },
+  donnerkobold:  { name: 'Donnerkobold' },
+  krabbenritter: { name: 'Krabbenritter' },
+  quallengeist:  { name: 'Quallengeist' },
+  anglerfisch:   { name: 'Anglerfisch' },
+  muraenenhexe:  { name: 'Muränenhexe' },
+  moorschlick:   { name: 'Moorschlick' },
+  sumpfhexe:     { name: 'Sumpfhexe' },
+  schnappwurz:   { name: 'Schnappwurz' },
+  moorleiche:    { name: 'Moorleiche' },
+  gewitterroc:   { name: 'Gewitterroc', boss: true },
+  tiefenkraken:  { name: 'Tiefenkraken', boss: true },
+  moorhydra:     { name: 'Moorhydra', boss: true }
 };
 
 AG.BUILDINGS = {
@@ -135,7 +150,22 @@ AG.REGIONS = [
     names: { fight: ['Glühende Wacht', 'Goldgierige Hände', 'Harzfalle', 'Hinterhalt im Säulengang', 'Funkelnde Beute', 'Hitze im Gemäuer', 'Wächter des Horts'], elite: ['Die Hortwache', 'Der Glutschwarm', 'Drachengarde'] },
     desc: 'Die alte Festung über den Wolken. Etwas Großes schläft auf ihrem Gold.',
     enemies: ['lavagolem', 'feuerkobold'], extra: ['harzwaechter', 'goldmimik'], boss: 'hortdrache',
-    arena: 'arena_bernsteinfeste', motes: ['255,215,120', '255,190,90', '255,240,190'] }
+    arena: 'arena_bernsteinfeste', motes: ['255,215,120', '255,190,90', '255,240,190'] },
+  { id: 'wolkengipfel', name: 'Wolkengipfel', act: 7, x: 50, y: 6, danger: 6, tiers: [15, 17], bossTier: 13.6,
+    names: { fight: ['Sturmböe', 'Wolkenbruch', 'Hinterhalt am Abgrund', 'Flatternde Wimpel', 'Donnergrollen', 'Brückenwacht', 'Wind von vorn'], elite: ['Die Sturmwache', 'Der Falkenschwarm', 'Donnerbande'] },
+    desc: 'Inseln, die über den Wolken treiben. Ganz oben nistet etwas, das Gewitter mitbringt.',
+    enemies: ['sturmfalke', 'windgeist', 'wolkenwidder', 'donnerkobold'], boss: 'gewitterroc',
+    arena: 'arena_wolkengipfel', motes: ['255,255,255', '200,230,255', '255,230,160'] },
+  { id: 'tiefe', name: 'Versunkene Tiefe', act: 8, x: 50, y: 6, danger: 7, tiers: [15, 18.5], bossTier: 15,
+    names: { fight: ['Blubbernde Stille', 'Korallenfalle', 'Hinterhalt im Seetang', 'Scherenklappern', 'Leuchtende Tiefe', 'Strudel', 'Muschelwacht'], elite: ['Die Palastwache', 'Der Quallenschwarm', 'Tiefseebande'] },
+    desc: 'Eine Stadt am Meeresgrund unter einer schimmernden Luftkuppel. Im Graben regt sich etwas mit vielen Armen.',
+    enemies: ['krabbenritter', 'quallengeist', 'anglerfisch', 'muraenenhexe'], boss: 'tiefenkraken',
+    arena: 'arena_tiefe', motes: ['170,240,255', '140,220,230', '255,190,170'] },
+  { id: 'nebelmoor', name: 'Nebelmoor', act: 9, x: 50, y: 6, danger: 8, tiers: [28, 30], bossTier: 22,
+    names: { fight: ['Blubbernder Sumpf', 'Nebelschwaden', 'Hinterhalt im Schilf', 'Glucksende Tiefe', 'Irrlichtpfad', 'Fauler Atem', 'Knarrende Bohlen'], elite: ['Die Moorwache', 'Der Hexenzirkel', 'Sumpfbrut'] },
+    desc: 'Ein Sumpf voller grüner Lichter. Wer dem Nebel folgt, kommt selten zurück.',
+    enemies: ['moorschlick', 'sumpfhexe', 'schnappwurz', 'moorleiche'], boss: 'moorhydra',
+    arena: 'arena_nebelmoor', motes: ['190,255,120', '200,160,255', '230,255,170'] }
 ];
 
 /* Pfad-Karte: je Gebiet 10 Stufen, jede eine volle Expedition.
@@ -147,7 +177,10 @@ AG.STAGE_NAMES = {
   aschewacht:     ['Rußfeld', 'Verkohlte Mühle', 'Glutgraben', 'Aschesturm', 'Torwacht', 'Brandmauer', 'Funkenhof', 'Wendeltreppe', 'Zinnenweg'],
   mondruinen:     ['Silbersteg', 'Stille Säulen', 'Mondbrunnen', 'Schattenhof', 'Bogenwacht', 'Sternenkreis', 'Zerfallene Halle', 'Heulender Pfad', 'Mondaltar'],
   frostpass:      ['Schneefeld', 'Eiszapfenschlucht', 'Wolfsspur', 'Frostbrücke', 'Runentor', 'Gletscherspalte', 'Yetihöhle', 'Sturmgrat', 'Kristallgipfel'],
-  bernsteinfeste: ['Wolkentreppe', 'Äußerer Wall', 'Goldene Halle', 'Harzgang', 'Festungstor', 'Schatzkammer', 'Glutbalkon', 'Drachenstiege', 'Thronsaal']
+  bernsteinfeste: ['Wolkentreppe', 'Äußerer Wall', 'Goldene Halle', 'Harzgang', 'Festungstor', 'Schatzkammer', 'Glutbalkon', 'Drachenstiege', 'Thronsaal'],
+  wolkengipfel:   ['Himmelssteg', 'Windmühlenhang', 'Wimpelbrücke', 'Wolkenweide', 'Sturmtor', 'Hängende Gärten', 'Donnerkamm', 'Adlerfels', 'Gewitterhorst'],
+  tiefe:          ['Wrackgrund', 'Taucherglocke', 'Korallengarten', 'Muschelhof', 'Säulentor', 'Algenwald', 'Statuenplatz', 'Grabenrand', 'Versunkener Palast'],
+  nebelmoor:      ['Bohlensteg', 'Schilfgürtel', 'Laternenpfad', 'Weidenhain', 'Hexenkate', 'Faulgrund', 'Totenmoor', 'Nebelsenke', 'Moorschrein']
 };
 AG.pathRegions = () => AG.REGIONS.filter(r => r.kind !== 'home');
 AG.stageCount = () => AG.pathRegions().length * AG.PATH_PER;
@@ -206,7 +239,31 @@ AG.FOE_ABIL = {
   sticky:  { name: 'Harzklumpen',  color: '#e8a030', text: 'Seine Treffer verkleben das Ziel: es greift kurz langsamer an.', tip: 'Ein Beschützer vorne fängt das ab.',
     d: 'M12 1.8c4.4 6.3 7.4 9.8 7.4 13.6a7.4 7.4 0 0 1-14.8 0c0-3.8 3-7.3 7.4-13.6z' },
   mimic:   { name: 'Getarnt',      color: '#d39a16', text: 'Schläft als Truhe, bis ihn jemand trifft oder ihm zu nahe kommt. Sein erster Biss trifft doppelt.', tip: 'Erst die anderen besiegen und ihn zuletzt wecken.',
-    d: 'M2.5 11h19v9.5h-19zM4 9.5C4 5.5 7 3.5 12 3.5s8 2 8 6zM10 9.5h4v5h-4z', fill: 'evenodd' }
+    d: 'M2.5 11h19v9.5h-19zM4 9.5C4 5.5 7 3.5 12 3.5s8 2 8 6zM10 9.5h4v5h-4z', fill: 'evenodd' },
+  gust:    { name: 'Böenstoß',     color: '#2fa898', text: 'Jeder zweite Treffer weht das Ziel ein Feld zurück.', tip: 'Fernkämpfer stört das kaum.',
+    d: 'M2 6.5h11.5a2.75 2.75 0 1 0-2.75-2.75h2a.75.75 0 1 1 .75.75H2zM2 10.5h16a3 3 0 1 1-3 3h2a1 1 0 1 0 1-1H2zM2 15.5h8v2H2z' },
+  charge:  { name: 'Rammstoß',     color: '#4f84d4', text: 'Nach jedem Anlauf betäubt sein erster Stoß das Ziel kurz.', tip: 'Ein zäher Beschützer vorne fängt den Stoß ab.',
+    d: 'M2 9.5h10V5l7.5 7-7.5 7v-4.5H2zM20.5 3h2.5v18h-2.5z' },
+  chain:   { name: 'Kettenblitz',  color: '#c89400', text: 'Seine Blitze springen auf bis zu zwei Helden neben dem Ziel über.', tip: 'Helden nicht zu dicht aneinander stellen.',
+    d: 'M13.5 1.5 4 13.5h6.5L9 22.5l10-12.5h-6.5z' },
+  shell:   { name: 'Krabbenpanzer', color: '#cf4f36', text: 'Nimmt 40 % weniger Schaden, bis er unter halbes Leben fällt. Dann bricht der Panzer.', tip: 'Viel Schaden auf einmal knackt ihn schneller.',
+    d: 'M12 2l9 4v6c0 5-4 9-9 10.5C7 21 3 17 3 12V6zM6 9h12v2H6zm0 4h12v2H6z', fill: 'evenodd' },
+  nettle:  { name: 'Nesselgift',   color: '#b54fcf', text: 'Wer ihn im Nahkampf trifft, wird kurz gelähmt.', tip: 'Fernkämpfer haben es leichter.',
+    d: 'M12 3a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8zM6 12h2v8l-1 2-1-2zm5 0h2v9l-1 2-1-2zm5 0h2v8l-1 2-1-2z' },
+  lure:    { name: 'Köderlicht',   color: '#e07d12', text: 'Zieht alle paar Sekunden einen hinteren Helden zu sich nach vorn.', tip: 'Ihn zuerst ausschalten.',
+    d: 'M4 22V9a7 7 0 0 1 7-7h2.5v2.4H11A4.6 4.6 0 0 0 6.4 9v13zM16.5 6.5a4 4 0 1 1 0 8 4 4 0 0 1 0-8z' },
+  drain:   { name: 'Lebenssog',    color: '#c23a66', text: 'Mit jedem Treffer heilt sie den schwächsten Verbündeten.', tip: 'Sie zuerst ausschalten.',
+    d: 'M12 21.5 3.6 13.2A5 5 0 0 1 12 6.4a5 5 0 0 1 8.4 6.8z' },
+  split:   { name: 'Teilung',      color: '#8c9a1e', text: 'Zerfällt beim Besiegen in zwei kleine Schlicke.', tip: 'Flächenschaden räumt die Kleinen schnell weg.',
+    d: 'M7 9.5a5 5 0 0 1 5 5V20H2v-5.5a5 5 0 0 1 5-5zM17 3a5 5 0 0 1 5 5v5.5H12V8a5 5 0 0 1 5-5z' },
+  curse:   { name: 'Sumpffluch',   color: '#8a3fc2', text: 'Verfluchte Helden bekommen kurz nur halbe Heilung und halbe Schilde.', tip: 'Sie zuerst ausschalten, wenn du auf Heilung setzt.',
+    d: 'M12 5c5 0 9 5 9 7s-4 7-9 7-9-5-9-7 4-7 9-7zm0 3.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z', fill: 'evenodd' },
+  puddle:  { name: 'Giftpfütze',   color: '#4fa526', text: 'Wo seine Spucke landet, bleibt kurz eine Giftpfütze, die Helden darauf schadet.', tip: 'Heiler halten das Gift gut aus.',
+    d: 'M12 2c3 4.5 5 7 5 9.5a5 5 0 0 1-10 0C7 9 9 6.5 12 2zM2 19.5c0-1.7 4.5-3 10-3s10 1.3 10 3-4.5 3-10 3-10-1.3-10-3z' },
+  undying: { name: 'Ruhelos',      color: '#5f8a4a', text: 'Steht nach dem ersten Fall noch einmal mit halbem Leben auf.', tip: 'Er muss zweimal fallen.',
+    d: 'M5 22v-9a7 7 0 0 1 14 0v9zm6-14v3H8v2h3v5h2v-5h3v-2h-3V8z', fill: 'evenodd' },
+  regrow:  { name: 'Nachwachsen',  color: '#3a8f45', text: 'Bei zwei Dritteln und einem Drittel Leben wächst ein Kopf nach: etwas Heilung und mehr Angriff.', tip: 'Den Schaden bündeln.',
+    d: 'M11 22v-8C6 14 3 11 3 5c5 0 8 3 8 7 0-6 3-9 9-9 0 6-3 9-7 9v10z' }
 };
 AG.abilIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.FOE_ABIL[id].color}" title="${AG.FOE_ABIL[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.FOE_ABIL[id].d}"${AG.FOE_ABIL[id].fill ? ` fill-rule="${AG.FOE_ABIL[id].fill}"` : ''}/></svg></span>`;
 AG.affixIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.AFFIX[id].color}" title="${AG.AFFIX[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.AFFIX[id].d}"/></svg></span>`;

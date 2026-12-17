@@ -93,7 +93,7 @@ window.AG = window.AG || {};
   }
 
   function Sim(units, snap) {
-    this.units = units; this.time = 0; this.proj = []; this.timers = []; this.events = []; this.over = null;
+    this.units = units; this.time = 0; this.proj = []; this.timers = []; this.hazards = []; this.events = []; this.over = null;
     const heroes = units.filter(u => u.side === 'hero');
     this.traits = traitCounts(heroes.map(h => h.kind));
     const on = {}; this.traits.forEach(t => { if (t.tier) on[t.id] = t.tier; });
@@ -130,7 +130,7 @@ window.AG = window.AG || {};
     this.talentsStart(heroes);
   }
   const has = (u, a) => !!(u.aff && u.aff.includes(a));
-  const ABIL_T = { mend: 4, bulwark: 6 };   // Takt der wiederkehrenden Fähigkeiten (Sekunden)
+  const ABIL_T = { mend: 4, bulwark: 6, lure: 7 };   // Takt der wiederkehrenden Fähigkeiten (Sekunden)
 
   const P = Sim.prototype;
   /* Talente, die zu Kampfbeginn wirken */
@@ -190,9 +190,52 @@ window.AG = window.AG || {};
       if (!ns.length) { u.abT = 1; return; }
       ns.forEach(x => { x.shield = Math.min(x.maxHp * 0.3, x.shield + x.maxHp * 0.12); this.fx('rune', x, { h: 0.02, s: 0.9, dur: 0.6, flat: true }); });
       if (!u.abSaid) { u.abSaid = 1; this.emit({ t: 'shout', u, text: AG.FOE_ABIL.bulwark.name, col: AG.FOE_ABIL.bulwark.color }); }
+    } else if (u.ab === 'lure') {
+      // Köderlicht: der hinterste Held wird auf ein freies Feld direkt vor den Anglerfisch gezogen
+      const hs = this.enemiesOf(u).filter(h => !h.bench && !h.boss && cheb(h, u) >= 2);
+      const occ = new Set(this.units.filter(x => x.alive && !x.bench).map(x => x.r * COLS + x.c)), spots = [];
+      for (let r = u.r - 1; r <= u.r + 1; r++) for (let c = u.c - 1; c <= u.c + 1; c++)
+        if (r >= 0 && r < ROWS && c >= 0 && c < COLS && !occ.has(r * COLS + c)) spots.push({ r, c, d: Math.abs(r - (u.r + (u.side === 'foe' ? 1 : -1))) + Math.abs(c - u.c) * 0.5 });
+      const h = hs.sort((a, b) => (u.side === 'foe' ? b.r - a.r : a.r - b.r) || cheb(b, u) - cheb(a, u))[0], sp = spots.sort((a, b) => a.d - b.d)[0];
+      if (!h || !sp) { u.abT = 1.5; return; }
+      h.r = sp.r; h.c = sp.c; h.stun = Math.max(h.stun, 0.6); h.target = u;
+      this.fx('rune', h, { h: 0.02, s: 1, dur: 0.6, flat: true });
+      this.anim(u, 'attack', 0.5);
+      this.emit({ t: 'shout', u, text: AG.FOE_ABIL.lure.name, col: AG.FOE_ABIL.lure.color });
     }
   };
+  /* Giftpfütze auf ein Feld legen (gleiches Feld wird nur aufgefrischt) */
+  P.puddle = function (src, r, c, dps, dur) {
+    const old = this.hazards.find(z => z.r === r && z.c === c);
+    if (old) { old.t = Math.max(old.t, dur); old.dps = Math.max(old.dps, dps); old.src = src; return; }
+    this.hazards.push({ r, c, t: dur, dur, dps, src, side: src.side, acc: 0 });
+  };
+  /* Nachwachsen: ein neuer Kopf heilt etwas und macht stärker */
+  P.regrow = function (u) {
+    u.atk *= 1.12; this.heal(u, u, u.maxHp * 0.08, true);
+    this.fx('levelup', u, { s: 1.6, dur: 0.8 }); this.fx('leaves', u, { h: 0.8, s: 1.3, dur: 0.7 });
+    this.emit({ t: 'shout', u, text: 'Neuer Kopf!', col: AG.FOE_ABIL.regrow.color });
+  };
+  /* Teilung: zwei kleine Schlicke an freien Feldern nahe dem besiegten */
+  P.split = function (u) {
+    const occ = new Set(this.units.filter(x => x.alive).map(x => x.r * COLS + x.c)), spots = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const d = Math.max(Math.abs(r - u.r), Math.abs(c - u.c));
+      if (!occ.has(r * COLS + c) && d <= 1) spots.push({ r, c, d: d + Math.random() * 0.3 });
+    }
+    spots.sort((a, b) => a.d - b.d).slice(0, 2).forEach(p => {
+      const st = Object.assign({}, u.stats, { hp: u.maxHp * 0.35, atk: u.atk * 0.6 });
+      const m = makeUnit({ kind: u.kind, side: u.side, r: p.r, c: p.c, stats: st, size: u.size * 0.68 });
+      m.ab = null; m.summoned = true; m.cd = 0.5; m.px = u.px; m.py = u.py;
+      this.units.push(m);
+      this.emit({ t: 'spawn', u: m });
+    });
+    this.fx('flask', u, { h: 0.3, s: 1.2, dur: 0.6 });
+    this.emit({ t: 'shout', u, text: AG.FOE_ABIL.split.name, col: AG.FOE_ABIL.split.color });
+  };
   P.emit = function (e) { this.events.push(e); };
+  /* Name der Fähigkeit einmal pro Einheit ausrufen, damit man sie im Kampf erkennt */
+  P.say = function (u, ab) { if (u.abSaid) return; u.abSaid = 1; this.emit({ t: 'shout', u, text: AG.FOE_ABIL[ab].name, col: AG.FOE_ABIL[ab].color }); };
   P.fx = function (name, at, o = {}) {
     this.emit(Object.assign({ t: 'fx', name, r: at.py != null ? at.py : at.r, c: at.px != null ? at.px : at.c,
       h: 0.45, s: 0.9, dur: 0.5 }, o));
@@ -206,6 +249,7 @@ window.AG = window.AG || {};
     // Springer (z. B. Wölfe) wollen an die hinteren Helden, solange der Weg frei ist
     const dive = u.dive && !(u.blockedT > this.time);
     for (const e of this.enemiesOf(u)) {
+      if (e.riseT > this.time) continue;
       const d = (dive ? cheb(u, e) * 0.15 - (u.side === 'foe' ? e.r : -e.r) * 2 : cheb(u, e)) + Math.hypot(e.r - u.r, e.c - u.c) * 0.01 + (e === u.target ? -0.3 : 0);
       if (d < bd) { bd = d; best = e; }
     }
@@ -250,6 +294,7 @@ window.AG = window.AG || {};
   P.damage = function (src, tgt, base, o = {}) {
     if (!tgt.alive) return 0;
     if (tgt.sleep) this.wake(tgt);
+    if (tgt.riseT > this.time) return 0;   // Ruhelos: steht gerade wieder auf
     // Geistgestalt: unverwundbar
     if (tgt.phaseT > this.time) {
       if (!o.raw && !(tgt.immSaid > this.time)) { tgt.immSaid = this.time + 1; this.emit({ t: 'shout', u: tgt, text: 'Immun', col: AG.FOE_ABIL.phase.color }); }
@@ -264,6 +309,8 @@ window.AG = window.AG || {};
     let d = o.raw ? base : base * 100 / (100 + tgt.def * 3 * (o.magic ? 0.5 : 1)) * rnd(0.92, 1.08) * (crit ? 1.6 + (SP.critDmg || 0) : 1);
     // Raserei: zieht sich ein Kampf, schlagen alle immer härter zu – so endet jeder Kampf mit einem echten Sieger
     if (this.time > RAGE_T) d *= 1 + (this.time - RAGE_T) * 0.12;
+    // Krabbenpanzer: hält viel ab, bis er bricht
+    if (tgt.ab === 'shell' && !tgt.shellBroken) d *= 0.6;
     d = Math.max(1, Math.round(d));
     // Beschützer daneben fängt einen Teil ab (nach seiner eigenen Rüstung)
     if (!o.guarded && tgt.side === 'hero' && !tgt.guard && d >= 4) {
@@ -299,13 +346,28 @@ window.AG = window.AG || {};
       const pip = this.units.find(x => x.tal === 'pippa' && x.alive && x !== tgt && cheb(x, tgt) === 1);
       if (pip) { tgt.potUsed = 1; this.heal(pip, tgt, tgt.maxHp * 0.35); this.fx('heal', tgt, { s: 1.2, dur: 0.9, rise: true }); this.emit({ t: 'shout', u: pip, text: 'Notfalltrank' }); }
     }
+    if (tgt.hp <= 0 && tgt.ab === 'undying' && !tgt.risen) {
+      // Ruhelos: fällt um und steht nach kurzer Zeit mit halbem Leben wieder auf
+      tgt.risen = 1; tgt.hp = 1; tgt.shield = 0; tgt.burnT = 0; tgt.riseT = this.time + 1.6; tgt.stun = 1.6; tgt.wind = null;
+      this.anim(tgt, 'ko', 1.5);
+      return d;
+    }
     if (tgt.hp <= 0) {
       if (src.tal === 'kael' && src.alive && !(TP.revive && !tgt.revived)) { src.hasteT = this.time + 3; this.emit({ t: 'shout', u: src, text: 'Blutrausch' }); }
       if (TP.revive && !tgt.revived) {
         tgt.revived = 1; tgt.hp = tgt.maxHp * TP.revive; tgt.stun = 0;
         this.fx('levelup', tgt, { s: 1.4, dur: 0.7 });
         this.emit({ t: 'shout', u: tgt, text: 'Bernsteinglanz' });
-      } else this.kill(tgt);
+      } else { this.kill(tgt); if (tgt.ab === 'split') this.split(tgt); }
+    }
+    if (tgt.ab === 'shell' && !tgt.shellBroken && tgt.alive && tgt.hp < tgt.maxHp * 0.5) {
+      tgt.shellBroken = 1;
+      this.fx('shard', tgt, { h: 0.4, s: 1.2, dur: 0.6 });
+      this.emit({ t: 'shout', u: tgt, text: 'Panzer bricht!', col: AG.FOE_ABIL.shell.color });
+    }
+    if (tgt.ab === 'regrow' && tgt.alive) {
+      if (!tgt.rg1 && tgt.hp < tgt.maxHp * 2 / 3) { tgt.rg1 = 1; this.regrow(tgt); }
+      else if (!tgt.rg2 && tgt.hp < tgt.maxHp / 3) { tgt.rg2 = 1; this.regrow(tgt); }
     }
     if (tgt.ab === 'phase' && !tgt.phased && tgt.alive && tgt.hp < tgt.maxHp * 0.5) {
       tgt.phased = 1; tgt.phaseT = this.time + 3;
@@ -317,6 +379,10 @@ window.AG = window.AG || {};
     if (tgt.ab === 'mirror' && src.alive && src !== tgt && eff > 0) this.damage(tgt, src, Math.max(1, Math.round(eff * 0.3)), { raw: true, noCrit: true });
     // Eiskörper: Nahkämpfer, die ihn treffen, werden langsamer
     if (tgt.ab === 'chill' && src.alive && cheb(src, tgt) <= 1) src.slowT = this.time + 2;
+    // Nesselgift: wer zuschlägt, wird kurz gelähmt (nicht öfter als alle 3 s)
+    if (tgt.ab === 'nettle' && src.alive && src !== tgt && cheb(src, tgt) <= 1 && !(src.nettleT > this.time)) {
+      src.nettleT = this.time + 3; src.stun = Math.max(src.stun, 0.7); this.fx('bolt', src, { h: 0.5, s: 0.8, dur: 0.4 }); this.say(tgt, 'nettle');
+    }
     // Frost: das Ziel wird kurz langsamer
     if (has(src, 'frost') && tgt.alive) tgt.slowT = this.time + 2.5;
     // Rufer: bei halbem Leben kommen zwei Schergen
@@ -341,14 +407,42 @@ window.AG = window.AG || {};
   };
 
   /* Treffer-Fähigkeiten: Dornengriff, Glutbiss, Harzklumpen */
-  P.onHit = function (u, t) {
-    if (!u.ab || !t.alive) return;
+  P.onHit = function (u, t, dealt) {
+    if (!u.ab) return;
+    // Lebenssog: heilt den schwächsten Verbündeten
+    if (u.ab === 'drain' && dealt > 0) {
+      const a = this.alliesOf(u).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0];
+      if (a && a.hp < a.maxHp) { this.heal(u, a, dealt * 0.6, true); this.fx('heal', a, { s: 0.9, dur: 0.6, rise: true }); this.say(u, 'drain'); }
+    }
+    if (u.ab === 'puddle') { this.puddle(u, t.r, t.c, u.atk * 0.3, 4); this.say(u, 'puddle'); }
+    if (!t.alive) return;
     if (u.ab === 'root' && (u.hitN = (u.hitN || 0) + 1) % 3 === 0) {
       t.stun = Math.max(t.stun, 1); this.fx('leaves', t, { h: 0.2, s: 0.9, dur: 0.6 });
       if (!u.abSaid) { u.abSaid = 1; this.emit({ t: 'shout', u, text: AG.FOE_ABIL.root.name, col: AG.FOE_ABIL.root.color }); }
     }
     if (u.ab === 'burn') { t.burnT = this.time + 3; t.burnDps = u.atk * 0.22; t.burnSrc = u; }
     if (u.ab === 'sticky') t.slowT = this.time + 3;
+    if (u.ab === 'curse' && t.alive) { t.curseT = this.time + 4; this.say(u, 'curse'); }
+    // Böenstoß: jeder zweite Treffer weht das Ziel ein Feld zurück
+    if (u.ab === 'gust' && !t.boss && (u.hitN = (u.hitN || 0) + 1) % 2 === 0) {
+      const nr = t.r + (t.side === 'hero' ? 1 : -1);
+      if (nr >= 0 && nr < ROWS && !this.units.some(x => x.alive && !x.bench && x.r === nr && x.c === t.c)) {
+        t.r = nr; this.fx('leaves', t, { h: 0.4, s: 0.9, dur: 0.5 });
+        if (!u.abSaid) { u.abSaid = 1; this.emit({ t: 'shout', u, text: AG.FOE_ABIL.gust.name, col: AG.FOE_ABIL.gust.color }); }
+      }
+    }
+    // Rammstoß: der erste Stoß nach einem Anlauf betäubt
+    if (u.ab === 'charge') {
+      if (!(u.lastHitT > (u.movedAt || 0))) {
+        t.stun = Math.max(t.stun, 1.2); this.fx('impact', t, { s: 1.3, dur: 0.4 }); this.emit({ t: 'shake', v: 4 });
+        this.emit({ t: 'shout', u, text: AG.FOE_ABIL.charge.name, col: AG.FOE_ABIL.charge.color });
+      }
+      u.lastHitT = this.time;
+    }
+    // Kettenblitz: springt auf bis zu zwei Nachbarn des Ziels
+    if (u.ab === 'chain') this.enemiesOf(u).filter(e => e !== t && !e.bench && cheb(e, t) === 1).slice(0, 2).forEach(e => {
+      this.damage(u, e, u.atk * 0.5, { magic: true, noCrit: true }); this.fx('bolt', e, { h: 0.5, s: 0.9, dur: 0.35 }); this.say(u, 'chain');
+    });
   };
 
   /* Rufer: zwei Schergen auf freie Felder nahe dem Rufer */
@@ -372,6 +466,7 @@ window.AG = window.AG || {};
   P.heal = function (src, tgt, amt, plain) {
     if (!tgt.alive) return;
     amt = Math.round(amt * (src.side === 'hero' && !plain ? 1 + tv(this.on, 'alchemie') : 1) * (src.nearHand && !plain && src !== tgt && cheb(src, tgt) === 1 ? 1.3 : 1));
+    if (tgt.curseT > this.time) amt = Math.round(amt * 0.5);   // Sumpffluch
     const real = Math.min(amt, tgt.maxHp - tgt.hp);
     tgt.hp += real;
     src.sHeal = (src.sHeal || 0) + real;
@@ -381,6 +476,7 @@ window.AG = window.AG || {};
   /* Schild verleihen (zählt in der Statistik als Schutz) */
   P.shieldUp = function (src, tgt, amt) {
     if (src.nearHand && src !== tgt && cheb(src, tgt) === 1) amt *= 1.3;
+    if (tgt.curseT > this.time) amt *= 0.5;
     tgt.shield += amt; src.sHeal = (src.sHeal || 0) + amt;
   };
 
@@ -409,8 +505,8 @@ window.AG = window.AG || {};
         this.enemiesOf(u).filter(e => e !== t && cheb(e, t) === 1).forEach((e, i) => this.timers.push({ t: 0.08 + i * 0.06, src: u, tgt: e, kind: u.proj, mult: 0.6 }));
     }
     else if (t.alive) {
-      this.damage(u, t, u.atk);
-      this.onHit(u, t);
+      const dealt = this.damage(u, t, u.atk);
+      this.onHit(u, t, dealt);
       this.splash(u, t);
       this.fx(u.hitFx || 'impact', t, { s: u.hitFx === 'slash' ? 1.1 : 0.7, dur: 0.32, rot: u.hitFx === 'slash' ? (u.face > 0 ? 0 : Math.PI) : Math.random() * 6 });
     }
@@ -427,7 +523,7 @@ window.AG = window.AG || {};
       this.damage(u, t, u.atk * p.mult, { magic: !!p.magic });
       if (p.stun) t.stun = Math.max(t.stun, p.stun);
       this.fx('impact', t, { s: 0.8, dur: 0.32 });
-    } else { this.damage(u, t, u.atk); this.onHit(u, t); this.splash(u, t); }
+    } else { const dealt = this.damage(u, t, u.atk); this.onHit(u, t, dealt); this.splash(u, t); }
   };
 
   /* Wucht: normale Treffer streifen alle direkt neben dem Ziel */
@@ -589,6 +685,38 @@ window.AG = window.AG || {};
         this.fx('levelup', u, { s: 1.8, dur: 0.8 });
         this.emit({ t: 'shake', v: 5 });
         this.emit({ t: 'shout', u, text: 'Mondgeheul' });
+      },
+      thunderstorm: () => {
+        const es = this.enemiesOf(u).filter(e => !e.bench).sort(() => Math.random() - 0.5).slice(0, 4);
+        es.forEach((e, i) => this.timers.push({ t: i * 0.16, src: u, tgt: e, kind: 'bolt', mult: 1.3, stun: 0.5, sky: 1 }));
+        this.fx('levelup', u, { s: 1.8, dur: 0.8 });
+        this.emit({ t: 'shake', v: 6 });
+        this.emit({ t: 'shout', u, text: 'Gewittersturm' });
+      },
+      tentacles: () => {
+        // bevorzugt die hinteren Helden
+        const es = this.enemiesOf(u).filter(e => !e.bench).sort((a, b) => (u.side === 'foe' ? b.r - a.r : a.r - b.r) + Math.random() * 1.5 - 0.75).slice(0, 3);
+        es.forEach(e => {
+          this.damage(u, e, u.atk * 1.2, { noCrit: true });
+          e.stun = Math.max(e.stun, 0.9);
+          this.fx('slash', e, { h: 0.1, s: 1.5, dur: 0.5, rot: -Math.PI / 2 });
+          this.fx('impact', e, { h: 0.1, s: 1.2, dur: 0.4 });
+          this.fx('rune', e, { h: 0.02, s: 1, dur: 0.6, flat: true });
+        });
+        this.emit({ t: 'shake', v: 9 });
+        this.emit({ t: 'shout', u, text: 'Tentakelschlag' });
+      },
+      venombreath: () => {
+        const t = u.target && u.target.alive ? u.target : this.pickTarget(u);
+        if (!t) return;
+        [t, ...near(t, 1).filter(e => e !== t)].forEach(e => {
+          this.damage(u, e, u.atk * 0.9, { noCrit: true, magic: true });
+          this.fx('flask', e, { h: 0.3, s: 1.1, dur: 0.5 });
+        });
+        for (let r = t.r - 1; r <= t.r + 1; r++) for (let c = t.c - 1; c <= t.c + 1; c++)
+          if (r >= HERO_ROW - 1 && r < ROWS && c >= 0 && c < COLS && (u.side === 'foe' ? r >= HERO_ROW : true)) this.puddle(u, r, c, u.atk * 0.25, 4);
+        this.emit({ t: 'shake', v: 6 });
+        this.emit({ t: 'shout', u, text: 'Giftatem' });
       }
     };
     S[u.skill] && S[u.skill]();
@@ -601,7 +729,7 @@ window.AG = window.AG || {};
       if ((x.t -= dt) > 0) return true;
       const e = x.tgt;
       if (!e.alive || !x.src.alive) return false;
-      if (x.kind) this.shoot(x.src, e, x.kind, 'skill', null, { mult: x.mult, magic: true });
+      if (x.kind) this.shoot(x.src, e, x.kind, 'skill', x.sky ? { r: e.py - 2.8, c: e.px + 0.3, h: 1.5 } : null, { mult: x.mult, magic: true, stun: x.stun });
       else this.shoot(x.src, e, 'star', 'star', { r: e.py - 2.6, c: e.px + 0.7, h: 1.2 });
       return false;
     });
@@ -609,6 +737,11 @@ window.AG = window.AG || {};
       u.flash = Math.max(0, u.flash - dt); u.knock = Math.max(0, u.knock - dt); u.glow = Math.max(0, u.glow - dt);
       if (u.anim) { u.anim.t += dt; if (u.anim.t >= u.anim.dur) u.anim = null; }
       if (!u.alive) { u.koT += dt; continue; }
+      if (u.riseT && this.time >= u.riseT) {
+        u.riseT = 0; u.hp = u.maxHp * 0.5;
+        this.fx('levelup', u, { s: 1.3, dur: 0.7 }); this.fx('leaves', u, { h: 0.5, s: 1.1, dur: 0.6 });
+        this.emit({ t: 'shout', u, text: AG.FOE_ABIL.undying.name, col: AG.FOE_ABIL.undying.color });
+      }
       const rg = (u.regen || 0) + (this.on.sylvaner && u.side === 'hero' && u.traits.includes('sylvaner') ? tv(this.on, 'sylvaner') : 0);
       if (rg && u.hp < u.maxHp) {
         u.regenAcc = (u.regenAcc || 0) + u.maxHp * rg * dt;
@@ -654,6 +787,17 @@ window.AG = window.AG || {};
         else { u.retarget = 0; if (u.dive) u.blockedT = this.time + 2; }
       }
     }
+    // Giftpfützen: schaden allen Gegnern, die darauf stehen
+    this.hazards = this.hazards.filter(z => {
+      z.t -= dt; z.acc += z.dps * dt;
+      if (z.acc >= 8 || z.t <= 0) {
+        const src = z.src && z.src.alive ? z.src : null;
+        this.units.filter(x => x.alive && !x.bench && x.side !== z.side && x.r === z.r && x.c === z.c && !(x.riseT > this.time))
+          .forEach(x => this.damage(src || x, x, Math.round(z.acc), { raw: true, noCrit: true, guarded: true }));
+        z.acc = 0;
+      }
+      return z.t > 0;
+    });
     // Geschosse
     this.proj = this.proj.filter(p => {
       if (p.tgt.alive) { p.tx = p.tgt.px; p.ty = p.tgt.py; }
@@ -688,7 +832,7 @@ window.AG = window.AG || {};
   }
   P.snapshot = function () {
     return { time: this.time, over: this.over, units: this.units.map(u => strip(u)),
-      proj: this.proj.map(p => strip(p)), timers: this.timers.map(t => strip(t)) };
+      proj: this.proj.map(p => strip(p)), timers: this.timers.map(t => strip(t)), hazards: this.hazards.map(z => strip(z)) };
   };
   function restore(snap) {
     const units = snap.units.map(u => Object.assign({}, u));
@@ -702,6 +846,7 @@ window.AG = window.AG || {};
     sim.time = snap.time; sim.over = snap.over;
     sim.proj = snap.proj.map(p => fix(Object.assign({}, p))).filter(p => p.src && p.tgt);
     sim.timers = snap.timers.map(t => fix(Object.assign({}, t))).filter(t => t.src && t.tgt);
+    sim.hazards = (snap.hazards || []).map(z => fix(Object.assign({}, z)));
     return sim;
   }
 
