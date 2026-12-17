@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.69';
+AG.VERSION = '0.9.70';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -100,7 +100,8 @@ AG.REGIONS = [
     enemies: ['feuerkobold', 'aschegeist', 'frostgeist'] },
   { id: 'kristallgrotte', name: 'Kristallgrotte', act: 2, x: 80, y: 44, danger: 2, tiers: [3.5, 5.8],
     desc: 'Edelsteine glimmen in den Wänden. Die Kobolde hier teilen nicht gern.',
-    enemies: ['eiskobold', 'feuerkobold', 'lavagolem'], boss: 'kristallkoloss' },
+    enemies: ['eiskobold', 'feuerkobold', 'lavagolem'], boss: 'kristallkoloss',
+    arena: 'arena_kristallgrotte', motes: ['170,220,255', '210,180,255', '255,220,150'] },
   { id: 'aschewacht', name: 'Aschewacht', act: 3, x: 20, y: 36, danger: 3, tiers: [6.4, 9.2],
     desc: 'Ein verlassener Wachturm. Nachts flackert oben noch immer ein Licht.',
     enemies: ['aschegeist', 'lavagolem', 'feuerkobold'], boss: 'turmwaechter' },

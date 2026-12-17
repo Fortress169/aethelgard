@@ -180,8 +180,9 @@
       this.q = k => root.querySelector(`[data-b=${k}]`);
       this.cv = root.querySelector('.bt-canvas');
       this.ctx = this.cv.getContext('2d');
-      this.bg = img('assets/backgrounds/arena_brett.webp');
-      AG.FX.motes(root, { count: 22, colors: ['200,255,170', '255,220,140', '170,230,255'] });
+      const reg = AG.REGIONS.find(r => r.id === (this.run && this.run.region)) || {};
+      this.bg = img('assets/backgrounds/' + (reg.arena || 'arena_brett') + '.webp');
+      AG.FX.motes(root, { count: 22, colors: reg.motes || ['200,255,170', '255,220,140', '170,230,255'] });
       this.fit = () => {
         const r = root.getBoundingClientRect();
         this.dpr = Math.min(2, window.devicePixelRatio || 1);
