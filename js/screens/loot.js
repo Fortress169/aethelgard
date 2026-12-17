@@ -27,11 +27,15 @@ AG.Screens.loot = {
 
   render(root) {
     const S = AG.Save.state;
+    // Material-Reiter nur, wenn man auch Material besitzt (gibt es bisher nur in alten Spielständen)
+    const hasMat = S.bag.some(b => AG.ITEMS[b.id] && AG.ITEMS[b.id].type === 'material');
+    const filters = this.FILTERS.filter(f => f.id !== 'material' || hasMat);
+    if (!filters.some(f => f.id === this.filter)) { this.filter = 'all'; this.page = 0; }
     root.innerHTML = `
       <section class="page mx-page">
         <div class="mx-sheet mx-loot">
           <div class="mx-head"><button class="mx-sort" data-a="sort">⇅ <span>${this.SORTS[this.sort]}</span></button><h1>Beute</h1><span class="mx-cnt">${this.cnt()}</span></div>
-          <div class="mx-filt">${this.FILTERS.map(f => `
+          <div class="mx-filt">${filters.map(f => `
             <button class="mx-f ${f.id === this.filter ? 'on' : ''}" data-f="${f.id}">${AG.icon(f.icon, 'item')}<span>${f.label}</span></button>`).join('')}</div>
           <div class="loot-grid mx-grid"></div>
           <div class="loot-pager"></div>
