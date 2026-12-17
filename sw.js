@@ -2,7 +2,7 @@
    Programmcode (HTML/JS/CSS): Netz zuerst, damit Updates sofort da sind; bei langsamem Netz nach kurzer Zeit aus dem Speicher.
    Bilder & Schriften: immer sofort aus dem Speicher. Jede Datei hat einen Fingerabdruck – nur Geändertes wird neu geladen.
    Bei jeder Veröffentlichung CACHE-Version erhöhen; nach Änderungen an assets/ zusätzlich: python3 tools/build_sw.py */
-const CACHE = 'aethelgard-v0.9.65';
+const CACHE = 'aethelgard-v0.9.66';
 const ASSET_CACHE = 'aethelgard-assets';
 const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "js/data.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/heroes.js", "js/screens/sternwarte.js", "js/screens/loot.js", "js/combat-data.js", "js/battle-sim.js", "js/expedition.js", "js/challenges.js", "js/challenge.js", "js/battle.js", "js/tutorial.js", "js/unlock.js", "js/screens/expedition.js"];
 /* ASSETS-BEGIN */
@@ -231,6 +231,13 @@ const ASSETS = {
   "assets/units/eiskobold_hit.webp": "63b391e3b7",
   "assets/units/eiskobold_idle.webp": "690f6f7c76",
   "assets/units/eiskobold_ko.webp": "58474fdbf5",
+  "assets/units/elowen5_attack.webp": "cfec912107",
+  "assets/units/elowen5_big.webp": "ef8a740887",
+  "assets/units/elowen5_hit.webp": "7e16b05a1a",
+  "assets/units/elowen5_idle.webp": "cf08a69cfc",
+  "assets/units/elowen5_ko.webp": "c8a2969eef",
+  "assets/units/elowen5_run.webp": "797f0213cd",
+  "assets/units/elowen5_skill.webp": "8fa70ed14e",
   "assets/units/elowen_attack.webp": "5cae31ef65",
   "assets/units/elowen_big.webp": "a45f92dd53",
   "assets/units/elowen_hit.webp": "da8196f49a",
@@ -271,6 +278,13 @@ const ASSETS = {
   "assets/units/hortdrache_hit.webp": "ee0f1f9202",
   "assets/units/hortdrache_idle.webp": "ccc66b8543",
   "assets/units/hortdrache_ko.webp": "bb6e0f6a0f",
+  "assets/units/kael5_attack.webp": "b7c419b18d",
+  "assets/units/kael5_big.webp": "0ec1341b19",
+  "assets/units/kael5_hit.webp": "f0c1755071",
+  "assets/units/kael5_idle.webp": "37b5220758",
+  "assets/units/kael5_ko.webp": "5ab5f0f052",
+  "assets/units/kael5_run.webp": "26acdc7279",
+  "assets/units/kael5_skill.webp": "7449b79775",
   "assets/units/kael_attack.webp": "1415ba8b9e",
   "assets/units/kael_big.webp": "d697538563",
   "assets/units/kael_hit.webp": "f57cc1a183",
@@ -297,6 +311,13 @@ const ASSETS = {
   "assets/units/lumi_ko.webp": "f389c8d479",
   "assets/units/lumi_run.webp": "5d6a27b3f2",
   "assets/units/lumi_skill.webp": "5950ab196f",
+  "assets/units/lyra5_attack.webp": "dbdced4b87",
+  "assets/units/lyra5_big.webp": "57bb935fa7",
+  "assets/units/lyra5_hit.webp": "bdc3d2c7bb",
+  "assets/units/lyra5_idle.webp": "3a28a4479c",
+  "assets/units/lyra5_ko.webp": "a747639da1",
+  "assets/units/lyra5_run.webp": "ac491a6c52",
+  "assets/units/lyra5_skill.webp": "7299fdb07c",
   "assets/units/lyra_attack.webp": "b68afab4a8",
   "assets/units/lyra_big.webp": "02312ffd46",
   "assets/units/lyra_hit.webp": "f2c33e3c94",

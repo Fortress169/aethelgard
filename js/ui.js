@@ -20,9 +20,9 @@
 
   AG.Screens = {};
   /* Rundes Heldengesicht; fällt auf die Rune zurück, falls das Bild fehlt */
-  AG.face = id => `<img class="face" src="assets/heroes/${AG.skin(id)}_face.webp" alt="" onerror="this.outerHTML='<b>${AG.HEROES[id].rune}</b>'">`;
+  AG.face = id => `<img class="face" src="assets/heroes/${AG.picSkin(id)}_face.webp" alt="" onerror="this.outerHTML='<b>${AG.HEROES[id].rune}</b>'">`;
   /* Großes Porträt */
-  AG.portrait = (id, cls = '') => `<img class="${cls}" src="assets/heroes/${AG.skin(id)}_portrait.webp" alt="">`;
+  AG.portrait = (id, cls = '') => `<img class="${cls}" src="assets/heroes/${AG.picSkin(id)}_portrait.webp" alt="">`;
   AG.$ = $; AG.icon = icon; AG.fmt = fmt;
   /* Alle Bildquellen der Symbole (zum Vorladen) */
   AG.iconSources = () => [...new Set([...Object.values(PAINTED).map(n => `assets/ui/${n}.webp`),

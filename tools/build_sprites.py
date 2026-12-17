@@ -47,19 +47,23 @@ UNITS = {
     'mondheuler':     (380, [('mondheuler_a', ['idle', 'run', 'attack']), ('mondheuler_b', ['skill', 'hit', 'ko'])]),
     # Rang-V-Formen (erwachte Helden)
     'bram5':  (360, [('bram5_a', ['idle', 'run', 'attack']), ('bram5_b', ['skill', 'hit', 'ko'])]),
+    # Sammelbögen: drei Helden untereinander, '#n' = Zeile n
+    'elowen5': (360, [('awake1_a#0', ['idle', 'run', 'attack']), ('awake1_b#0', ['skill', 'hit', 'ko'])]),
+    'lyra5':   (360, [('awake1_a#1', ['idle', 'run', 'attack']), ('awake1_b#1', ['skill', 'hit', 'ko'])]),
+    'kael5':   (360, [('awake1_a#2', ['idle', 'run', 'attack']), ('awake1_b#2', ['skill', 'hit', 'ko'])]),
 }
 # Figuren, die im Spiel größer gezeichnet werden als normale Helden (Rang-V-Formen)
-GROW = {'bram5': 1.38}
+GROW = {'bram5': 1.38, 'elowen5': 1.38, 'lyra5': 1.38, 'kael5': 1.38}
 # Bögen mit gemaltem Bodenschatten: der Schatten wird entfernt (das Spiel zeichnet einen eigenen)
-SHADOW = {'bram5'}
+SHADOW = {'bram5', 'elowen5', 'lyra5', 'kael5'}
 # Gegnerbögen, die nach rechts schauen: werden gespiegelt (Gegner schauen im Spiel nativ nach links)
 MIRROR = {'kristallkoloss', 'turmwaechter', 'mondheuler'}
 # Figuren, bei denen eingeschlossener Hintergrund (Bogen/Sehne, Laternen) entfernt wird
-ISLANDS = {'bram5', 'elowen', 'lyra', 'funkenkobold', 'lumi', 'tilda', 'selene', 'rhen', 'kael', 'bram', 'kristallkoloss', 'turmwaechter'}
+ISLANDS = {'bram5', 'elowen5', 'lyra5', 'kael5', 'elowen', 'lyra', 'funkenkobold', 'lumi', 'tilda', 'selene', 'rhen', 'kael', 'bram', 'kristallkoloss', 'turmwaechter'}
 # Figuren, bei denen kleine abgelöste Teile außerhalb des Körpers (z. B. Bolzen der Nachbarpose) entfernt werden
 TIDY = {'tilda'}
 # lockerere Erkennung eingeschlossener Hintergrundreste (Toleranz, Mindestgröße)
-ISLAND_TOL = {'bram5': (13.0, 150), 'tilda': (13.0, 150), 'kael': (6.5, 150), 'bram': (13.0, 150)}
+ISLAND_TOL = {'bram5': (13.0, 150), 'elowen5': (13.0, 150), 'lyra5': (13.0, 150), 'kael5': (13.0, 150), 'tilda': (13.0, 150), 'kael': (6.5, 150), 'bram': (13.0, 150)}
 # Magenta-Bögen mit kräftigem farbigem Leuchten (z. B. goldene Laterne)
 STRONG_KEY = {'lumi'}
 # Posen, die über ihre Spalte hinausragen: Teile werden nach Zusammenhang statt nach Spalte zugeordnet
@@ -79,7 +83,63 @@ def load(name):
     return grid_row(px, int(row)) if row else px
 
 
-def grid_row(px, idx, n=3):
+_GRID = {}
+def grid_cell_row(sheet, idx, n=3, **kw):
+    """Sammelbogen-Zeile freigestellt: das ganze Bild wird freigestellt, jedes zusammenhängende Teil
+    gehört zu der Zeile, in der sein Schwerpunkt liegt (Leuchten darf so über die Zeilengrenze ragen).
+    Teile, die zwei Zeilen verbinden (zwei Figuren berühren sich), werden an der Zeilengrenze getrennt.
+    Gibt (px, rgb, alpha) für den Bildstreifen dieser Zeile zurück; fremde Teile sind ausgeblendet."""
+    base = sheet.partition('#')[0]
+    key = (base, tuple(sorted(kw.items())))
+    if key not in _GRID:
+        px = load(base)
+        rgb, alpha = cut_background(px, **kw)
+        H = px.shape[0]
+        rows = [grid_row_bounds(px, i, n) for i in range(n)]
+        hard = np.zeros(H, int)
+        for i, (r0, r1) in enumerate(rows):
+            hard[r0:r1] = i
+        lab, k = ndimage.label(ndimage.binary_dilation(alpha > 0.04, iterations=3))
+        own = np.broadcast_to(hard[:, None], alpha.shape).copy()   # Standard: harte Zeilengrenze
+        objs = ndimage.find_objects(lab)
+        for j, sl in enumerate(objs, 1):
+            m = lab[sl] == j
+            w = alpha[sl] * m
+            per = np.array([w[(hard[sl[0]] == i)].sum() for i in range(n)])
+            if per.sum() <= 0:
+                continue
+            o = own[sl]
+            # gehört fast ganz zu einer Zeile: ganzes Teil dorthin (auch was über die Grenze ragt)
+            if per.max() >= 0.85 * per.sum():
+                o[m] = int(np.argmax(per))
+            else:
+                # zwei Figuren berühren sich: an der dünnsten Stelle des Teils nahe der Grenze trennen
+                for i in range(n - 1):
+                    if per[i] <= 0 or per[i + 1] <= 0:
+                        continue
+                    b = rows[i][1] - sl[0].start
+                    r = int(H * 0.08)
+                    lo_, hi_ = max(1, b - r), min(m.shape[0] - 1, b + r)
+                    prof = w.sum(axis=1)
+                    cy = lo_ + int(np.argmin(prof[lo_:hi_])) if hi_ > lo_ else b
+                    ys = np.arange(m.shape[0])[:, None]
+                    o[m & (ys < cy) & (o >= i)] = i
+                    o[m & (ys >= cy) & (o <= i + 1)] = i + 1
+            own[sl] = o
+        _GRID[key] = (px, rgb, alpha, own)
+    px, rgb, alpha, own = _GRID[key]
+    a = np.where(own == idx, alpha, 0)
+    ys = np.where((a > 0.04).any(axis=1))[0]
+    y0, y1 = max(0, ys.min() - 4), min(px.shape[0], ys.max() + 5)
+    return px[y0:y1], rgb[y0:y1], np.ascontiguousarray(a[y0:y1])
+
+
+def grid_row_bounds(px, idx, n=3):
+    full = grid_row(px, idx, n, bounds=True)
+    return full
+
+
+def grid_row(px, idx, n=3, bounds=False):
     """Zeile idx von n eines Sammelbogens: Inhaltsbänder über den Abstand zur Hintergrundfarbe finden,
     geschnitten wird in der Mitte der Lücken (so bleibt weiches Leuchten am Rand erhalten)."""
     border = np.concatenate([px[0], px[-1], px[:, 0], px[:, -1]])
@@ -94,9 +154,14 @@ def grid_row(px, idx, n=3):
     while len(runs) > n:   # kleinste Lücke schließen, bis n Bänder übrig sind
         g = int(np.argmin([runs[i + 1][0] - runs[i][1] for i in range(len(runs) - 1)]))
         runs[g][1] = runs[g + 1][1]; del runs[g + 1]
-    if len(runs) != n:
-        raise SystemExit(f'Sammelbogen: {len(runs)} statt {n} Zeilen gefunden')
-    cut = [0] + [(runs[i][1] + runs[i + 1][0]) // 2 for i in range(n - 1)] + [px.shape[0]]
+    if len(runs) == n:
+        cut = [0] + [(runs[i][1] + runs[i + 1][0]) // 2 for i in range(n - 1)] + [px.shape[0]]
+    else:   # Zeilen berühren sich fast: an der leersten Bildzeile nahe der gleichmäßigen Teilung schneiden
+        fill = (np.sqrt(((px - bg) ** 2).sum(axis=2)) > 40).sum(axis=1)
+        H, r = px.shape[0], int(px.shape[0] * 0.08)
+        cut = [0] + [int(H * i / n) - r + int(np.argmin(fill[int(H * i / n) - r:int(H * i / n) + r])) for i in range(1, n)] + [H]
+    if bounds:
+        return cut[idx], cut[idx + 1]
     return np.ascontiguousarray(px[cut[idx]:cut[idx + 1]])
 
 
@@ -223,13 +288,25 @@ def save_rgba(rgb, alpha, path, scale):
     return img.size
 
 
-def extract_by_parts(rgb, alpha, cuts):
-    """Jedes zusammenhängende Teil gehört zu der Pose, in deren Spalte sein Schwerpunkt liegt."""
+def extract_by_parts(rgb, alpha, cuts, despeck=False):
+    """Jedes zusammenhängende Teil gehört zu der Pose, in deren Spalte sein Schwerpunkt liegt.
+    despeck: winzige Splitter weit weg vom Körper (z. B. Striche der Nachbarpose) fallen weg."""
     lab, n = ndimage.label(ndimage.binary_dilation(alpha > 0.04, iterations=4))
     cx = ndimage.center_of_mass(alpha, lab, range(1, n + 1))
+    mass = ndimage.sum(alpha, lab, range(1, n + 1))
     owner = np.zeros(n + 1, int) - 1
     for k, (_, x) in enumerate(cx, 1):
         owner[k] = max(0, min(len(cuts) - 2, int(np.searchsorted(cuts, x, side='right')) - 1))
+    if despeck:
+        for i in range(len(cuts) - 1):
+            ks = [k for k in range(1, n + 1) if owner[k] == i]
+            if len(ks) < 2:
+                continue
+            big = max(ks, key=lambda k: mass[k - 1])
+            far = ndimage.distance_transform_edt(lab != big)
+            for k in ks:
+                if k != big and mass[k - 1] < 0.004 * mass[big - 1] and far[lab == k].min() > 60:
+                    owner[k] = -1
     poses = []
     for i in range(len(cuts) - 1):
         a = np.where(owner[lab] == i, alpha, 0)
@@ -293,12 +370,16 @@ def main():
         by = {}
         for sheet, pose_names in sheets:
             tol, size = ISLAND_TOL.get(name, (6.5, 600))
-            px = load(sheet)
-            rgb, alpha = cut_background(px, islands=name in ISLANDS, itol=tol, isize=size, strong=name in STRONG_KEY)
+            kw = dict(islands=name in ISLANDS, itol=tol, isize=size, strong=name in STRONG_KEY)
+            if '#' in sheet:
+                px, rgb, alpha = grid_cell_row(sheet, int(sheet.partition('#')[2]), **kw)
+            else:
+                px = load(sheet)
+                rgb, alpha = cut_background(px, **kw)
             if name in SHADOW:
                 rgb, alpha = strip_shadow(px, rgb, alpha)
             cuts = column_splits(alpha, len(pose_names))
-            ex = extract_by_parts if name in OVERLAP else extract_poses
+            ex = (lambda r, a, c: extract_by_parts(r, a, c, despeck='#' in sheet)) if name in OVERLAP or '#' in sheet else extract_poses
             if name in TIDY:
                 alpha = tidy(alpha, cuts)
             for pn, p in zip(pose_names, ex(rgb, alpha, cuts)):

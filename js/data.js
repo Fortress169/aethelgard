@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.65';
+AG.VERSION = '0.9.66';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -526,10 +526,15 @@ AG.TALENTS = {
   lumi:   { name: 'Lichtschild',     icon: 'tal-lumi',   desc: 'Zu Kampfbeginn bekommen ihre Nachbarn einen Schild (15 % Leben).' }
 };
 AG.MASTER = { name: 'Meisterstück', desc: 'Die Hauptfähigkeit wirkt 40 % stärker.' };
-/* Erwachte Gestalt ab Rang V: eigene Bilder (Kampf, Porträt, Gesicht) mit der Endung 5 */
+/* Erwachte Gestalt ab Rang V: eigene Bilder (Kampf, Porträt, Gesicht) mit der Endung 5
+   pic: false = Porträt/Gesicht der erwachten Form fehlen noch, bis dahin die normalen Bilder */
 AG.AWAKE = {
-  bram: { name: 'Hirschgott des Hains', desc: 'Bram ist mit dem uralten Geisterhirsch des Waldes verschmolzen.' }
+  bram:   { name: 'Hirschgott des Hains', desc: 'Bram ist mit dem uralten Geisterhirsch des Waldes verschmolzen.' },
+  elowen: { name: 'Herbstphönix', pic: false, desc: 'Elowen ist mit dem Feuervogel des Herbstwaldes verschmolzen – ihre Flügel sind ihr Bogen.' },
+  lyra:   { name: 'Sternenwal-Reiterin', pic: false, desc: 'Lyra reitet den uralten Wal, der zwischen den Sternbildern schwimmt.' },
+  kael:   { name: 'Neunschweif', pic: false, desc: 'Kaels Maske hat den Fuchsgeist geweckt – neun Flammenschweife tanzen mit ihm.' }
 };
 AG.titleOf = id => AG.skin(id) !== id ? AG.AWAKE[id].name : AG.HEROES[id].title;
 AG.skin = id => AG.AWAKE[id] && AG.rankOf(id) >= 5 ? id + '5' : id;
+AG.picSkin = id => AG.AWAKE[id] && AG.AWAKE[id].pic === false ? id : AG.skin(id);   // für Porträt und Gesicht
 AG.SW_BG = 'int_sternwarte.webp';   // Innenbild der Sternwarte
