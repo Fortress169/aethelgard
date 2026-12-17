@@ -94,10 +94,11 @@ AG.Screens.map = {
 
   /* Gegner der Stufe: beim Boss zuerst der Boss, bei der harten Stelle der Wächter */
   foes(st) {
-    const pool = AG.Expedition.pool(st.region.id), fa = AG.Expedition.finalAffix(st.n);
-    let list = [...pool.foes];
+    const pool = AG.Expedition.pool(st.region.id, st.k), fa = AG.Expedition.finalAffix(st.n);
+    // neue Bewohner des Gebiets zuerst, damit man sie in der Vorschau sieht
+    let list = [...pool.foes.filter(k => !pool.base.includes(k)), ...pool.base];
     if (st.kind === 'boss' && pool.boss) list.unshift(pool.boss);
-    if (st.kind === 'guard') list.sort((a, b) => AG.COMBAT[b].hp - AG.COMBAT[a].hp);
+    if (st.kind === 'guard') { const lead = [...pool.base].sort((a, b) => AG.COMBAT[b].hp - AG.COMBAT[a].hp)[0]; list = [lead, ...list.filter(k => k !== lead)]; }
     if (fa.champ) list = [fa.champ, ...list.filter(k => k !== fa.champ)];   // der Champion des Schlusskampfs vorn
     return list.slice(0, 3);
   },

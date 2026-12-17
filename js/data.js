@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.73';
+AG.VERSION = '0.9.74';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -110,31 +110,31 @@ AG.REGIONS = [
   { id: 'fluesterwald', name: 'Flüsterwald', act: 1, x: 75, y: 62, danger: 1, tiers: [1, 3],
     names: { fight: ['Kobold-Späher', 'Das Glutnest', 'Funkenflug', 'Hinterhalt im Farn', 'Aschewolke', 'Unruhige Lichtung', 'Pilzkreis'], elite: ['Die Glutwache', 'Der Ascheschwarm', 'Funkenrudel'] },
     desc: 'Leuchtpilze säumen die Pfade. Wer genau hinhört, hört die Bäume tuscheln.',
-    enemies: ['feuerkobold', 'aschegeist', 'frostgeist'] },
+    enemies: ['feuerkobold', 'aschegeist', 'frostgeist'], extra: ['dornenschleicher', 'pilzschamane'] },
   { id: 'kristallgrotte', name: 'Kristallgrotte', act: 2, x: 80, y: 44, danger: 2, tiers: [3.5, 5.8],
     names: { fight: ['Glitzernde Schatten', 'Stollenwache', 'Funkelnde Falle', 'Hinterhalt im Spalt', 'Klirrende Stille', 'Edelsteindiebe', 'Tropfende Dunkelheit'], elite: ['Die Grubenwache', 'Der Kristallschwarm', 'Koboldbande'] },
     desc: 'Edelsteine glimmen in den Wänden. Die Kobolde hier teilen nicht gern.',
-    enemies: ['eiskobold', 'feuerkobold', 'lavagolem'], boss: 'kristallkoloss',
+    enemies: ['eiskobold', 'feuerkobold', 'lavagolem'], extra: ['kristallspinne', 'spiegelkristall'], boss: 'kristallkoloss',
     arena: 'arena_kristallgrotte', motes: ['170,220,255', '210,180,255', '255,220,150'] },
   { id: 'aschewacht', name: 'Aschewacht', act: 3, x: 20, y: 36, danger: 3, tiers: [6.4, 9.2],
     names: { fight: ['Glühende Asche', 'Brandwache', 'Rußschwaden', 'Flackernde Mauern', 'Funkenregen', 'Verkohlter Pfad', 'Glimmende Ruinen'], elite: ['Die Turmgarde', 'Der Glutsturm', 'Aschebrut'] },
     desc: 'Ein verlassener Wachturm. Nachts flackert oben noch immer ein Licht.',
-    enemies: ['aschegeist', 'lavagolem', 'feuerkobold'], boss: 'turmwaechter',
+    enemies: ['aschegeist', 'lavagolem', 'feuerkobold'], extra: ['glutschlange', 'aschenritter'], boss: 'turmwaechter',
     arena: 'arena_aschewacht', motes: ['255,170,90', '255,120,60', '255,220,160'] },
   { id: 'mondruinen', name: 'Mondruinen', act: 4, x: 80, y: 24, danger: 4, tiers: [8, 9.2],
     names: { fight: ['Silberne Schatten', 'Stille Säulen', 'Mondlichtspuk', 'Hinterhalt im Bogengang', 'Nebelgeister', 'Heulen in der Nacht', 'Verlassener Hof'], elite: ['Die Mondwache', 'Der Geisterzug', 'Schattenrudel'] },
     desc: 'Die Bögen werfen bei Vollmond Schatten, die nicht zu ihnen passen.',
-    enemies: ['frostgeist', 'aschegeist', 'eiskobold', 'frostwolf'], boss: 'mondheuler',
+    enemies: ['frostgeist', 'aschegeist', 'eiskobold', 'frostwolf'], extra: ['geisterritter', 'irrlicht'], boss: 'mondheuler',
     arena: 'arena_mondruinen', motes: ['220,225,255', '200,180,255', '170,210,255'] },
   { id: 'frostpass', name: 'Frostpass', act: 5, x: 20, y: 15, danger: 4, tiers: [9.4, 10.2],
     names: { fight: ['Eisiger Wind', 'Wolfsspur im Schnee', 'Schneeblind', 'Hinterhalt am Grat', 'Frostbiss', 'Klirrende Kälte', 'Lawinenhang'], elite: ['Die Frostwache', 'Das Winterrudel', 'Eisige Horde'] },
     desc: 'Hinter dem Runentor beginnt der ewige Winter.',
-    enemies: ['eiskobold', 'frostwolf', 'yeti'], boss: 'glitzerkralle',
+    enemies: ['eiskobold', 'frostwolf', 'yeti'], extra: ['eisgolem', 'schneeharpyie'], boss: 'glitzerkralle',
     arena: 'arena_frostpass', motes: ['255,255,255', '210,235,255', '180,220,255'] },
   { id: 'bernsteinfeste', name: 'Bernsteinfeste', act: 6, x: 74, y: 9, danger: 5, tiers: [9.8, 10.4], bossTier: 9.6,
     names: { fight: ['Glühende Wacht', 'Goldgierige Hände', 'Harzfalle', 'Hinterhalt im Säulengang', 'Funkelnde Beute', 'Hitze im Gemäuer', 'Wächter des Horts'], elite: ['Die Hortwache', 'Der Glutschwarm', 'Drachengarde'] },
     desc: 'Die alte Festung über den Wolken. Etwas Großes schläft auf ihrem Gold.',
-    enemies: ['lavagolem', 'feuerkobold'], boss: 'hortdrache',
+    enemies: ['lavagolem', 'feuerkobold'], extra: ['harzwaechter', 'goldmimik'], boss: 'hortdrache',
     arena: 'arena_bernsteinfeste', motes: ['255,215,120', '255,190,90', '255,240,190'] }
 ];
 
@@ -189,26 +189,26 @@ AG.FOE_ABIL = {
     d: 'M9.5 2.5h5v7h7v5h-7v7h-5v-7h-7v-5h7z' },
   leap:    { name: 'Sprung',       color: '#c46be0', text: 'Springt gezielt die hinteren Helden an.', tip: 'Hinten nicht nur zerbrechliche Helden aufstellen.',
     d: 'M3 20c3-9 8-14 15-15l-1.5-2.5L22 4l-2 5.5-2-2.4C12 8.5 8 12.5 6 20z' },
-  mirror:  { name: 'Spiegelglanz', color: '#9fd3f0', text: 'Wirft 30 % des erlittenen Schadens zum Angreifer zurück.', tip: 'Mit Fähigkeiten statt vieler kleiner Treffer angreifen.',
+  mirror:  { name: 'Spiegelglanz', color: '#4a9fd4', text: 'Wirft 30 % des erlittenen Schadens zum Angreifer zurück.', tip: 'Mit Fähigkeiten statt vieler kleiner Treffer angreifen.',
     d: 'M12 1.5l7.5 10.5L12 22.5 4.5 12zM12 5.5 7.5 12 12 18.5z' },
   burn:    { name: 'Glutbiss',     color: '#f0662a', text: 'Treffer setzen das Ziel in Brand: Schaden über drei Sekunden.', tip: 'Heiler halten den Brand gut aus.',
     d: 'M12.5 1.5c.8 4.4 6.5 6.6 6.5 13a7 7 0 0 1-14 0c0-3.4 2-5.6 3.3-6.8.1 2.3 1 3.6 2.3 3.8-.4-3.6-.4-6.9 1.9-10z' },
   bulwark: { name: 'Aschenwall',   color: '#b0845a', text: 'Gibt seinen Nachbarn alle paar Sekunden einen Schild.', tip: 'Ihn zuerst ausschalten oder die Gruppe von hinten angreifen.',
     d: 'M12 2l8.5 3.2v6.3c0 5.2-3.6 9.2-8.5 10.9-4.9-1.7-8.5-5.7-8.5-10.9V5.2zM12 6v12' },
-  phase:   { name: 'Geistgestalt', color: '#a99cf0', text: 'Bei halbem Leben ist er drei Sekunden lang unverwundbar.', tip: 'Abwarten und den Schaden danach bündeln.',
+  phase:   { name: 'Geistgestalt', color: '#8571e2', text: 'Bei halbem Leben ist er drei Sekunden lang unverwundbar.', tip: 'Abwarten und den Schaden danach bündeln.',
     d: 'M12 2a7.5 7.5 0 0 0-7.5 7.5V22l2.5-2 2.5 2 2.5-2 2.5 2 2.5-2 2.5 2V9.5A7.5 7.5 0 0 0 12 2zM9 8.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z' },
-  blink:   { name: 'Irrweg',       color: '#6fc6ff', text: 'Taucht zu Kampfbeginn hinter den Helden auf.', tip: 'Hinten jemanden aufstellen, der sich wehren kann.',
+  blink:   { name: 'Irrweg',       color: '#3a86dc', text: 'Taucht zu Kampfbeginn hinter den Helden auf.', tip: 'Hinten jemanden aufstellen, der sich wehren kann.',
     d: 'M12 2c5.5 0 10 4.5 10 10h-3a7 7 0 1 0-7 7v3C6.5 22 2 17.5 2 12S6.5 2 12 2zm0 6a4 4 0 1 1 0 8 4 4 0 0 1 0-8z' },
-  chill:   { name: 'Eiskörper',    color: '#7fd4ff', text: 'Wer ihn im Nahkampf trifft, wird verlangsamt.', tip: 'Fernkämpfer haben es leichter.',
+  chill:   { name: 'Eiskörper',    color: '#36a3d9', text: 'Wer ihn im Nahkampf trifft, wird verlangsamt.', tip: 'Fernkämpfer haben es leichter.',
     d: 'M10.6 1.5h2.8v6.1l4.4-3.4 1.7 2.2-5 3.9 6.2.9-.4 2.8-6.3-.9 3.8 5-2.2 1.7-3.6-4.7-3.6 4.7-2.2-1.7 3.8-5-6.3.9-.4-2.8 6.2-.9-5-3.9 1.7-2.2 4.4 3.4z' },
-  swoop:   { name: 'Sturzflug',    color: '#cfe8ff', text: 'Fliegt über die vordere Reihe hinweg zu den hinteren Helden.', tip: 'Hinten jemanden aufstellen, der sich wehren kann.',
+  swoop:   { name: 'Sturzflug',    color: '#6b8ed6', text: 'Fliegt über die vordere Reihe hinweg zu den hinteren Helden.', tip: 'Hinten jemanden aufstellen, der sich wehren kann.',
     d: 'M2 14c4-1 7-4 9-9 1 4 0 7-2 9 4-1 8-4 13-5-2 5-7 9-13 10l1 3-4-2-3 2 1-4z' },
   sticky:  { name: 'Harzklumpen',  color: '#e8a030', text: 'Seine Treffer verkleben das Ziel: es greift kurz langsamer an.', tip: 'Ein Beschützer vorne fängt das ab.',
     d: 'M12 1.8c4.4 6.3 7.4 9.8 7.4 13.6a7.4 7.4 0 0 1-14.8 0c0-3.8 3-7.3 7.4-13.6z' },
-  mimic:   { name: 'Getarnt',      color: '#f2c14e', text: 'Schläft als Truhe, bis ihn jemand trifft oder ihm zu nahe kommt. Sein erster Biss trifft doppelt.', tip: 'Erst die anderen besiegen und ihn zuletzt wecken.',
-    d: 'M3 10h18v10H3zM4 4h16l1 5H3zm7 8h2v4h-2z' }
+  mimic:   { name: 'Getarnt',      color: '#d39a16', text: 'Schläft als Truhe, bis ihn jemand trifft oder ihm zu nahe kommt. Sein erster Biss trifft doppelt.', tip: 'Erst die anderen besiegen und ihn zuletzt wecken.',
+    d: 'M2.5 11h19v9.5h-19zM4 9.5C4 5.5 7 3.5 12 3.5s8 2 8 6zM10 9.5h4v5h-4z', fill: 'evenodd' }
 };
-AG.abilIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.FOE_ABIL[id].color}" title="${AG.FOE_ABIL[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.FOE_ABIL[id].d}"/></svg></span>`;
+AG.abilIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.FOE_ABIL[id].color}" title="${AG.FOE_ABIL[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.FOE_ABIL[id].d}"${AG.FOE_ABIL[id].fill ? ` fill-rule="${AG.FOE_ABIL[id].fill}"` : ''}/></svg></span>`;
 AG.affixIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.AFFIX[id].color}" title="${AG.AFFIX[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.AFFIX[id].d}"/></svg></span>`;
 
 /* Schmieden: jedes Ausrüstungsteil bis +5, jede Stufe +12 % auf seine guten Werte (Nachteile bleiben, Kniffe auch) */

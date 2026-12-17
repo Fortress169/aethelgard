@@ -12,10 +12,11 @@
 
   /* Wer im Gebiet wohnt (Flüsterwald hat eigene Kobolde) */
   const POOL = { fluesterwald: { foes: ['funkenkobold', 'feuerkobold', 'aschegeist'], boss: 'bernsteinwaechter' } };
-  function poolFor(regionId) {
-    if (POOL[regionId]) return POOL[regionId];
-    const r = AG.REGIONS.find(x => x.id === regionId);
-    return { foes: r.enemies, boss: r.boss || null };
+  /* ab der 3. Stufe eines Gebiets kommen seine zwei besonderen Bewohner dazu (k = Stufe im Gebiet) */
+  const EXTRA_FROM = 3;
+  function poolFor(regionId, k) {
+    const r = AG.REGIONS.find(x => x.id === regionId), base = POOL[regionId] || { foes: r.enemies, boss: r.boss || null };
+    return k >= EXTRA_FROM && r.extra ? { foes: [...base.foes, ...r.extra], base: base.foes, boss: base.boss } : { ...base, base: base.foes };
   }
 
   const KINDS = {
@@ -47,9 +48,9 @@
   }
 
   function fightFor(regionId, sec, step, kind, stage) {
-    const P0 = poolFor(regionId), r = AG.REGIONS.find(x => x.id === regionId), danger = r.danger || 1;
+    const r = AG.REGIONS.find(x => x.id === regionId), danger = r.danger || 1;
     // Stärke der Gegner kommt von der Stufe auf dem Pfad (tier), unabhängig von den Totenköpfen der Anzeige
-    const st = AG.stage(stage || (AG.pathRegions().indexOf(r) + 1) * AG.PATH_PER);
+    const st = AG.stage(stage || (AG.pathRegions().indexOf(r) + 1) * AG.PATH_PER), P0 = poolFor(regionId, st.k);
     // Harte Stelle: statt des Bosses führt der zäheste Bewohner als Wächter die Gruppe an
     const guard = kind === 'boss' && st.kind === 'guard';
     const P = guard ? { foes: P0.foes, boss: null } : P0;
@@ -65,7 +66,7 @@
     };
     if (kind === 'boss') {
       // ohne eigenen Boss: der zäheste Bewohner des Gebiets als großer Anführer, dazu mehr Gefolge
-      const lead = P.boss || [...P.foes].sort((a, b) => AG.COMBAT[b].hp - AG.COMBAT[a].hp)[0];
+      const lead = P.boss || [...P0.base].sort((a, b) => AG.COMBAT[b].hp - AG.COMBAT[a].hp)[0];
       foes.push(P.boss ? [lead, 1, 2] : [lead, 1, 2, 2]); [1, 2, 3, 6, 7, 8].forEach(i => used.add(i));   // Boss braucht Platz
       n = 4;
     }
@@ -95,7 +96,7 @@
       item: kind === 'elite' || kind === 'boss', chance: kind === 'fight' };
     // Gegner wachsen mit: später hat man meist schon verschmolzene ★★-Helden
     const mul = 1 + sec * 0.1;
-    return { name, boss: kind === 'boss', guard, elite: kind === 'elite', scale, mul, foes, reward, aff, call: [...P0.foes].sort((a, b) => AG.COMBAT[a].hp - AG.COMBAT[b].hp)[0] };
+    return { name, boss: kind === 'boss', guard, elite: kind === 'elite', scale, mul, foes, reward, aff, call: [...P0.base].sort((a, b) => AG.COMBAT[a].hp - AG.COMBAT[b].hp)[0] };
   }
 
   /* fester Zufall aus einer Zahl */
@@ -110,7 +111,7 @@
     return out;
   }
   /* Champion im Schlusskampf einer normalen Stufe */
-  function champOf(st) { const f = poolFor(st.region.id).foes, R = srng(st.n * 131 + 5); return f[Math.floor(R() * f.length)]; }
+  function champOf(st) { const f = poolFor(st.region.id, st.k).foes, R = srng(st.n * 131 + 5); return f[Math.floor(R() * f.length)]; }
   /* Für die Karte: wer führt den Schlusskampf an und welche Eigenschaften hat er */
   function finalAffix(n) {
     const st = AG.stage(n), kind = st.kind === 'normal' ? 'elite' : 'boss';

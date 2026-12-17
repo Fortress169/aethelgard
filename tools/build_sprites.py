@@ -45,6 +45,19 @@ UNITS = {
     'kristallkoloss': (380, [('kristallkoloss_a', ['idle', 'run', 'attack']), ('kristallkoloss_b', ['skill', 'hit', 'ko'])]),
     'turmwaechter':   (380, [('turmwaechter_a', ['idle', 'run', 'attack']), ('turmwaechter_b', ['skill', 'hit', 'ko'])]),
     'mondheuler':     (380, [('mondheuler_a', ['idle', 'run', 'attack']), ('mondheuler_b', ['skill', 'hit', 'ko'])]),
+    # Gebietsbewohner: Sammelbögen mit drei Gegnern untereinander, je 5 Posen
+    'dornenschleicher': (300, [('gegner_a#0', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'pilzschamane': (300, [('gegner_a#1', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'kristallspinne': (300, [('gegner_a#2', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'spiegelkristall': (300, [('gegner_b#0', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'glutschlange': (300, [('gegner_b#1', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'aschenritter': (300, [('gegner_b#2', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'geisterritter': (300, [('gegner_c#0', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'irrlicht': (300, [('gegner_c#1', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'eisgolem': (300, [('gegner_c#2', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'schneeharpyie': (300, [('gegner_d#0', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'harzwaechter': (300, [('gegner_d#1', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'goldmimik': (300, [('gegner_d#2', ['idle', 'run', 'attack', 'hit', 'ko'])]),
     # Rang-V-Formen (erwachte Helden)
     'bram5':  (360, [('bram5_a', ['idle', 'run', 'attack']), ('bram5_b', ['skill', 'hit', 'ko'])]),
     # Sammelbögen: drei Helden untereinander, '#n' = Zeile n
@@ -66,12 +79,15 @@ GROW = {'bram5': 1.38, 'elowen5': 1.38, 'lyra5': 1.38, 'kael5': 1.38, 'borin5': 
 SHADOW = {'bram5', 'elowen5', 'lyra5', 'kael5', 'borin5', 'tilda5', 'selene5', 'rhen5', 'lumi5', 'pippa5'}
 # Gegnerbögen, die nach rechts schauen: werden gespiegelt (Gegner schauen im Spiel nativ nach links)
 MIRROR = {'kristallkoloss', 'turmwaechter', 'mondheuler'}
+FOES2 = {'dornenschleicher', 'pilzschamane', 'kristallspinne', 'spiegelkristall', 'glutschlange', 'aschenritter', 'geisterritter', 'irrlicht', 'eisgolem', 'schneeharpyie', 'harzwaechter', 'goldmimik'}
+MIRROR |= FOES2
 # Figuren, bei denen eingeschlossener Hintergrund (Bogen/Sehne, Laternen) entfernt wird
 ISLANDS = {'rhen5', 'lumi5', 'pippa5', 'borin5', 'tilda5', 'selene5', 'bram5', 'elowen5', 'lyra5', 'kael5', 'elowen', 'lyra', 'funkenkobold', 'lumi', 'tilda', 'selene', 'rhen', 'kael', 'bram', 'kristallkoloss', 'turmwaechter'}
 # Figuren, bei denen kleine abgelöste Teile außerhalb des Körpers (z. B. Bolzen der Nachbarpose) entfernt werden
 TIDY = {'tilda'}
 # lockerere Erkennung eingeschlossener Hintergrundreste (Toleranz, Mindestgröße)
 ISLAND_TOL = {'rhen5': (13.0, 150), 'lumi5': (13.0, 150), 'pippa5': (13.0, 150), 'borin5': (13.0, 150), 'tilda5': (13.0, 150), 'selene5': (13.0, 150), 'bram5': (13.0, 150), 'elowen5': (13.0, 150), 'lyra5': (13.0, 150), 'kael5': (13.0, 150), 'tilda': (13.0, 150), 'kael': (6.5, 150), 'bram': (13.0, 150)}
+SHADOW |= FOES2; ISLANDS |= FOES2; ISLAND_TOL.update({n: (13.0, 150) for n in FOES2})
 # Magenta-Bögen mit kräftigem farbigem Leuchten (z. B. goldene Laterne)
 STRONG_KEY = {'lumi'}
 # Posen, die über ihre Spalte hinausragen: Teile werden nach Zusammenhang statt nach Spalte zugeordnet

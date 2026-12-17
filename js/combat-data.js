@@ -25,8 +25,8 @@ AG.COMBAT = {
   // Gebietsbewohner mit eigener Fähigkeit (ab = AG.FOE_ABIL)
   dornenschleicher:  { hp: 380,  atk: 32, def: 8,  spd: 0.85, range: 1, ab: 'root' },
   pilzschamane:      { hp: 300,  atk: 22, def: 5,  spd: 0.7,  range: 3, proj: 'flask', ab: 'mend' },
-  kristallspinne:    { hp: 360,  atk: 34, def: 10, spd: 1.0,  range: 1, dive: true, ab: 'leap' },
-  spiegelkristall:   { hp: 520,  atk: 26, def: 18, spd: 0.6,  range: 2, proj: 'bolt', ab: 'mirror' },
+  kristallspinne:    { hp: 420,  atk: 36, def: 10, spd: 1.0,  range: 1, dive: true, ab: 'leap' },
+  spiegelkristall:   { hp: 600,  atk: 28, def: 18, spd: 0.6,  range: 2, proj: 'bolt', ab: 'mirror' },
   glutschlange:      { hp: 340,  atk: 28, def: 6,  spd: 0.8,  range: 2, proj: 'ember', ab: 'burn' },
   aschenritter:      { hp: 900,  atk: 34, def: 26, spd: 0.6,  range: 1, size: 1.15, ab: 'bulwark' },
   geisterritter:     { hp: 520,  atk: 40, def: 10, spd: 0.8,  range: 1, hitFx: 'slash', ab: 'phase' },
