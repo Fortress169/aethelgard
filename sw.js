@@ -2,7 +2,7 @@
    Programmcode (HTML/JS/CSS): Netz zuerst, damit Updates sofort da sind; bei langsamem Netz nach kurzer Zeit aus dem Speicher.
    Bilder & Schriften: immer sofort aus dem Speicher. Jede Datei hat einen Fingerabdruck – nur Geändertes wird neu geladen.
    Bei jeder Veröffentlichung CACHE-Version erhöhen; nach Änderungen an assets/ zusätzlich: python3 tools/build_sw.py */
-const CACHE = 'aethelgard-v0.9.67';
+const CACHE = 'aethelgard-v0.9.68';
 const ASSET_CACHE = 'aethelgard-assets';
 const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "js/data.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/heroes.js", "js/screens/sternwarte.js", "js/screens/loot.js", "js/combat-data.js", "js/battle-sim.js", "js/expedition.js", "js/challenges.js", "js/challenge.js", "js/battle.js", "js/tutorial.js", "js/unlock.js", "js/screens/expedition.js"];
 /* ASSETS-BEGIN */
@@ -311,6 +311,13 @@ const ASSETS = {
   "assets/units/lavagolem_hit.webp": "4ec1c68047",
   "assets/units/lavagolem_idle.webp": "e79599aa82",
   "assets/units/lavagolem_ko.webp": "7c85ed2853",
+  "assets/units/lumi5_attack.webp": "de09c3133a",
+  "assets/units/lumi5_big.webp": "953f6cb353",
+  "assets/units/lumi5_hit.webp": "c96bb23f48",
+  "assets/units/lumi5_idle.webp": "829f58c856",
+  "assets/units/lumi5_ko.webp": "0159203dc1",
+  "assets/units/lumi5_run.webp": "142280d56a",
+  "assets/units/lumi5_skill.webp": "26f654842e",
   "assets/units/lumi_attack.webp": "a7a31c269a",
   "assets/units/lumi_big.webp": "703880ac7a",
   "assets/units/lumi_hit.webp": "3eee3edd13",
@@ -339,6 +346,13 @@ const ASSETS = {
   "assets/units/mondheuler_ko.webp": "475351bc2c",
   "assets/units/mondheuler_run.webp": "04ec98b140",
   "assets/units/mondheuler_skill.webp": "151cd7bd43",
+  "assets/units/pippa5_attack.webp": "81a8de67ee",
+  "assets/units/pippa5_big.webp": "b1c0a14c10",
+  "assets/units/pippa5_hit.webp": "5e257b17e0",
+  "assets/units/pippa5_idle.webp": "5b52fb2f5b",
+  "assets/units/pippa5_ko.webp": "af16a6ed88",
+  "assets/units/pippa5_run.webp": "03b502d1f6",
+  "assets/units/pippa5_skill.webp": "a287c49226",
   "assets/units/pippa_attack.webp": "ff11210036",
   "assets/units/pippa_big.webp": "d83bce79bd",
   "assets/units/pippa_hit.webp": "6b936f90e3",
@@ -346,6 +360,13 @@ const ASSETS = {
   "assets/units/pippa_ko.webp": "c2350a22cb",
   "assets/units/pippa_run.webp": "b6e602e238",
   "assets/units/pippa_skill.webp": "4e13d9a5ae",
+  "assets/units/rhen5_attack.webp": "28de4101c0",
+  "assets/units/rhen5_big.webp": "03206f024f",
+  "assets/units/rhen5_hit.webp": "7ce951f503",
+  "assets/units/rhen5_idle.webp": "6db79387b6",
+  "assets/units/rhen5_ko.webp": "39a6966c1a",
+  "assets/units/rhen5_run.webp": "ad06313d81",
+  "assets/units/rhen5_skill.webp": "8a85fad370",
   "assets/units/rhen_attack.webp": "6e582ec99e",
   "assets/units/rhen_big.webp": "ce3e8f9f6a",
   "assets/units/rhen_hit.webp": "1259bdcf53",

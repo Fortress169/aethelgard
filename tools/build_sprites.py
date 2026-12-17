@@ -54,20 +54,24 @@ UNITS = {
     'borin5':  (360, [('awake2_a#0', ['idle', 'run', 'attack']), ('awake2_b#0', ['skill', 'hit', 'ko'])]),
     'tilda5':  (360, [('awake2_a#1', ['idle', 'run', 'attack']), ('awake2_b#1', ['skill', 'hit', 'ko'])]),
     'selene5': (360, [('awake2_a#2', ['idle', 'run', 'attack']), ('awake2_b#2', ['skill', 'hit', 'ko'])]),
+    'rhen5':   (360, [('awake3_a#0', ['idle', 'run', 'attack']), ('awake3_b#0', ['skill', 'hit', 'ko'])]),
+    'lumi5':   (360, [('awake3_a#1', ['idle', 'run', 'attack']), ('awake3_b#1', ['skill', 'hit', 'ko'])]),
+    'pippa5':  (360, [('awake3_a#2', ['idle', 'run', 'attack']), ('awake3_b#2', ['skill', 'hit', 'ko'])]),
 }
 # Figuren, die im Spiel größer gezeichnet werden als normale Helden (Rang-V-Formen)
+DEHALO = {'lumi5': {'skill'}}
 NODUST = {'borin5': {'run'}, 'tilda5': {'run'}}
-GROW = {'bram5': 1.38, 'elowen5': 1.38, 'lyra5': 1.38, 'kael5': 1.38, 'borin5': 1.38, 'tilda5': 1.38, 'selene5': 1.38}
+GROW = {'bram5': 1.38, 'elowen5': 1.38, 'lyra5': 1.38, 'kael5': 1.38, 'borin5': 1.38, 'tilda5': 1.38, 'selene5': 1.38, 'rhen5': 1.38, 'lumi5': 1.38, 'pippa5': 1.38}
 # Bögen mit gemaltem Bodenschatten: der Schatten wird entfernt (das Spiel zeichnet einen eigenen)
-SHADOW = {'bram5', 'elowen5', 'lyra5', 'kael5', 'borin5', 'tilda5', 'selene5'}
+SHADOW = {'bram5', 'elowen5', 'lyra5', 'kael5', 'borin5', 'tilda5', 'selene5', 'rhen5', 'lumi5', 'pippa5'}
 # Gegnerbögen, die nach rechts schauen: werden gespiegelt (Gegner schauen im Spiel nativ nach links)
 MIRROR = {'kristallkoloss', 'turmwaechter', 'mondheuler'}
 # Figuren, bei denen eingeschlossener Hintergrund (Bogen/Sehne, Laternen) entfernt wird
-ISLANDS = {'borin5', 'tilda5', 'selene5', 'bram5', 'elowen5', 'lyra5', 'kael5', 'elowen', 'lyra', 'funkenkobold', 'lumi', 'tilda', 'selene', 'rhen', 'kael', 'bram', 'kristallkoloss', 'turmwaechter'}
+ISLANDS = {'rhen5', 'lumi5', 'pippa5', 'borin5', 'tilda5', 'selene5', 'bram5', 'elowen5', 'lyra5', 'kael5', 'elowen', 'lyra', 'funkenkobold', 'lumi', 'tilda', 'selene', 'rhen', 'kael', 'bram', 'kristallkoloss', 'turmwaechter'}
 # Figuren, bei denen kleine abgelöste Teile außerhalb des Körpers (z. B. Bolzen der Nachbarpose) entfernt werden
 TIDY = {'tilda'}
 # lockerere Erkennung eingeschlossener Hintergrundreste (Toleranz, Mindestgröße)
-ISLAND_TOL = {'borin5': (13.0, 150), 'tilda5': (13.0, 150), 'selene5': (13.0, 150), 'bram5': (13.0, 150), 'elowen5': (13.0, 150), 'lyra5': (13.0, 150), 'kael5': (13.0, 150), 'tilda': (13.0, 150), 'kael': (6.5, 150), 'bram': (13.0, 150)}
+ISLAND_TOL = {'rhen5': (13.0, 150), 'lumi5': (13.0, 150), 'pippa5': (13.0, 150), 'borin5': (13.0, 150), 'tilda5': (13.0, 150), 'selene5': (13.0, 150), 'bram5': (13.0, 150), 'elowen5': (13.0, 150), 'lyra5': (13.0, 150), 'kael5': (13.0, 150), 'tilda': (13.0, 150), 'kael': (6.5, 150), 'bram': (13.0, 150)}
 # Magenta-Bögen mit kräftigem farbigem Leuchten (z. B. goldene Laterne)
 STRONG_KEY = {'lumi'}
 # Posen, die über ihre Spalte hinausragen: Teile werden nach Zusammenhang statt nach Spalte zugeordnet
@@ -312,6 +316,19 @@ def dedust(p, sat_max=0.16):
                 ax=float((a[by0:by1, bx0:bx1].sum(axis=0) * np.arange(bx1 - bx0)).sum() / a.sum()), ay=float(by1 - by0))
 
 
+def dehalo(p, thr=0.6):
+    """Halbdurchsichtigen Lichtschein um die Figur entfernen, nur der Körper bleibt."""
+    a = np.where(p['alpha'] < thr, 0, p['alpha'])
+    lab, n = ndimage.label(a > 0)
+    if n:
+        big = int(np.argmax(ndimage.sum(a > 0, lab, range(1, n + 1)))) + 1
+        a = np.where(lab == big, a, 0)
+    bx0, by0, bx1, by1 = bbox(a)
+    a = a[by0:by1, bx0:bx1]
+    return dict(rgb=p['rgb'][by0:by1, bx0:bx1], alpha=a,
+                ax=float((a.sum(axis=0) * np.arange(bx1 - bx0)).sum() / a.sum()), ay=float(by1 - by0))
+
+
 def extract_by_parts(rgb, alpha, cuts, despeck=False):
     """Jedes zusammenhängende Teil gehört zu der Pose, in deren Spalte sein Schwerpunkt liegt.
     despeck: winzige Splitter weit weg vom Körper (z. B. Striche der Nachbarpose) fallen weg."""
@@ -412,6 +429,8 @@ def main():
                              ax=p['alpha'].shape[1] - p['ax'], ay=p['ay'])
                 if pn in NODUST.get(name, ()):
                     p = dedust(p)
+                if pn in DEHALO.get(name, ()):
+                    p = dehalo(p)
                 by[pn] = p
         write_unit(name, by, target_h, manifest)
 
