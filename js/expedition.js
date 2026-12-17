@@ -88,11 +88,8 @@
       }
       foes.forEach(f => { if (f[3] || (kind === 'boss' && f === foes[0])) { f[3] = f[3] || 0; f[4] = aff; } });
     }
-    const NAMES = {
-      fight: ['Kobold-Späher', 'Das Glutnest', 'Funkenflug', 'Hinterhalt im Farn', 'Aschewolke', 'Unruhige Lichtung', 'Pilzkreis'],
-      elite: ['Die Glutwache', 'Der Ascheschwarm', 'Funkenrudel']
-    };
-    const name = guard ? `Die ${st.name}` : kind === 'boss' ? (P.boss ? AG.ENEMIES[P.boss].name : (r.leader || 'Der Anführer')) : pick(NAMES[kind]);
+    const NAMES = r.names || AG.REGIONS.find(x => x.id === 'fluesterwald').names;
+    const name = guard ? `${/tor$/.test(st.name) ? 'Das' : 'Die'} ${st.name}` : kind === 'boss' ? (P.boss ? AG.ENEMIES[P.boss].name : (r.leader || 'Der Anführer')) : pick(NAMES[kind]);
     const gold = Math.round((kind === 'boss' ? 160 : kind === 'elite' ? 90 : 45) * (1 + (danger - 1) * 0.5) + sec * 15);
     const reward = { gold, coins: kind === 'boss' ? 0 : kind === 'elite' ? 7 : 4, amber: guard ? 1 + Math.ceil(danger / 2) : kind === 'boss' ? 2 + danger : kind === 'elite' ? 1 : 0,
       item: kind === 'elite' || kind === 'boss', chance: kind === 'fight' };

@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.70';
+AG.VERSION = '0.9.71';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -96,24 +96,34 @@ AG.REGIONS = [
   { id: 'mooswinkel', name: 'Mooswinkel', kind: 'home', x: 45, y: 89,
     desc: 'Dein Dorf am Bach. Hier kehren alle Wege heim.' },
   { id: 'fluesterwald', name: 'Flüsterwald', act: 1, x: 75, y: 62, danger: 1, tiers: [1, 3],
+    names: { fight: ['Kobold-Späher', 'Das Glutnest', 'Funkenflug', 'Hinterhalt im Farn', 'Aschewolke', 'Unruhige Lichtung', 'Pilzkreis'], elite: ['Die Glutwache', 'Der Ascheschwarm', 'Funkenrudel'] },
     desc: 'Leuchtpilze säumen die Pfade. Wer genau hinhört, hört die Bäume tuscheln.',
     enemies: ['feuerkobold', 'aschegeist', 'frostgeist'] },
   { id: 'kristallgrotte', name: 'Kristallgrotte', act: 2, x: 80, y: 44, danger: 2, tiers: [3.5, 5.8],
+    names: { fight: ['Glitzernde Schatten', 'Stollenwache', 'Funkelnde Falle', 'Hinterhalt im Spalt', 'Klirrende Stille', 'Edelsteindiebe', 'Tropfende Dunkelheit'], elite: ['Die Grubenwache', 'Der Kristallschwarm', 'Koboldbande'] },
     desc: 'Edelsteine glimmen in den Wänden. Die Kobolde hier teilen nicht gern.',
     enemies: ['eiskobold', 'feuerkobold', 'lavagolem'], boss: 'kristallkoloss',
     arena: 'arena_kristallgrotte', motes: ['170,220,255', '210,180,255', '255,220,150'] },
   { id: 'aschewacht', name: 'Aschewacht', act: 3, x: 20, y: 36, danger: 3, tiers: [6.4, 9.2],
+    names: { fight: ['Glühende Asche', 'Brandwache', 'Rußschwaden', 'Flackernde Mauern', 'Funkenregen', 'Verkohlter Pfad', 'Glimmende Ruinen'], elite: ['Die Turmgarde', 'Der Glutsturm', 'Aschebrut'] },
     desc: 'Ein verlassener Wachturm. Nachts flackert oben noch immer ein Licht.',
-    enemies: ['aschegeist', 'lavagolem', 'feuerkobold'], boss: 'turmwaechter' },
+    enemies: ['aschegeist', 'lavagolem', 'feuerkobold'], boss: 'turmwaechter',
+    arena: 'arena_aschewacht', motes: ['255,170,90', '255,120,60', '255,220,160'] },
   { id: 'mondruinen', name: 'Mondruinen', act: 4, x: 80, y: 24, danger: 4, tiers: [8, 9.2],
+    names: { fight: ['Silberne Schatten', 'Stille Säulen', 'Mondlichtspuk', 'Hinterhalt im Bogengang', 'Nebelgeister', 'Heulen in der Nacht', 'Verlassener Hof'], elite: ['Die Mondwache', 'Der Geisterzug', 'Schattenrudel'] },
     desc: 'Die Bögen werfen bei Vollmond Schatten, die nicht zu ihnen passen.',
-    enemies: ['frostgeist', 'aschegeist', 'eiskobold', 'frostwolf'], boss: 'mondheuler' },
+    enemies: ['frostgeist', 'aschegeist', 'eiskobold', 'frostwolf'], boss: 'mondheuler',
+    arena: 'arena_mondruinen', motes: ['220,225,255', '200,180,255', '170,210,255'] },
   { id: 'frostpass', name: 'Frostpass', act: 5, x: 20, y: 15, danger: 4, tiers: [9.4, 10.2],
+    names: { fight: ['Eisiger Wind', 'Wolfsspur im Schnee', 'Schneeblind', 'Hinterhalt am Grat', 'Frostbiss', 'Klirrende Kälte', 'Lawinenhang'], elite: ['Die Frostwache', 'Das Winterrudel', 'Eisige Horde'] },
     desc: 'Hinter dem Runentor beginnt der ewige Winter.',
-    enemies: ['eiskobold', 'frostwolf', 'yeti'], boss: 'glitzerkralle' },
+    enemies: ['eiskobold', 'frostwolf', 'yeti'], boss: 'glitzerkralle',
+    arena: 'arena_frostpass', motes: ['255,255,255', '210,235,255', '180,220,255'] },
   { id: 'bernsteinfeste', name: 'Bernsteinfeste', act: 6, x: 74, y: 9, danger: 5, tiers: [9.8, 10.4], bossTier: 9.6,
+    names: { fight: ['Glühende Wacht', 'Goldgierige Hände', 'Harzfalle', 'Hinterhalt im Säulengang', 'Funkelnde Beute', 'Hitze im Gemäuer', 'Wächter des Horts'], elite: ['Die Hortwache', 'Der Glutschwarm', 'Drachengarde'] },
     desc: 'Die alte Festung über den Wolken. Etwas Großes schläft auf ihrem Gold.',
-    enemies: ['lavagolem', 'feuerkobold'], boss: 'hortdrache' }
+    enemies: ['lavagolem', 'feuerkobold'], boss: 'hortdrache',
+    arena: 'arena_bernsteinfeste', motes: ['255,215,120', '255,190,90', '255,240,190'] }
 ];
 
 /* Pfad-Karte: je Gebiet 10 Stufen, jede eine volle Expedition.
