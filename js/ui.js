@@ -92,7 +92,7 @@
 
   /* ---------- Hinweis-Punkte: wo gibt es gerade etwas zu tun? ---------- */
   AG.hints = {
-    building(id) { const S = AG.Save.state, b = AG.BUILDINGS[id], lv = S.buildings[id]; return lv < b.maxLevel && AG.UI.canPay(b.cost(lv)); },
+    building(id) { const S = AG.Save.state, b = AG.BUILDINGS[id], lv = S.buildings[id]; return AG.unl(id) && lv < b.maxLevel && AG.UI.canPay(b.cost(lv)); },
     /* 'gear' = freies Teil für leeren Platz · 'unlock' = Anwerben möglich · 'train' = Training bezahlbar */
     hero(id) {
       const S = AG.Save.state, st = S.heroes[id], L = AG.Screens.loot;
@@ -103,9 +103,9 @@
       return AG.GEAR_SLOTS.some(sl => !st.gear[sl] && !(sl === 'offhand' && two) && S.bag.some(x => AG.slotsFor(id, x.id).includes(sl) && !L.owner(x.uid)
         && (r => r[0] && r[0].h === id && r[0].slot === sl && r[0].d > 0)(L.ranking(x.uid)))) ? 'gear' : null;
     },
-    village() { const D = AG.Daily; return AG.ALCH.ready() || AG.GUILD.ready() || Object.keys(AG.BUILDINGS).some(id => this.building(id)) || this.ascend() || D.claimable() || D.stash() >= D.cap(); },
+    village() { const D = AG.Daily; return AG.ALCH.ready() || AG.GUILD.ready() || Object.keys(AG.BUILDINGS).some(id => this.building(id)) || this.ascend() || (AG.unl('kasse') && (D.claimable() || D.stash() >= D.cap())); },
     /* Ein Held kann in der Sternwarte aufsteigen */
-    ascendHero(id) { const S = AG.Save.state, st = S.heroes[id], n = AG.RANKS[AG.rankOf(id)]; return !!(st && st.unlocked && n && (S.shards || 0) >= n.cost); },
+    ascendHero(id) { const S = AG.Save.state, st = S.heroes[id], n = AG.RANKS[AG.rankOf(id)]; return !!(AG.unl('sternwarte') && st && st.unlocked && n && (S.shards || 0) >= n.cost); },
     ascend() { return Object.keys(AG.HEROES).some(id => this.ascendHero(id)); },
     heroes() { return Object.keys(AG.HEROES).some(id => this.hero(id)); },
     map() { return !!AG.Challenge && AG.Challenge.ready(); },

@@ -15,9 +15,9 @@
 
   AG.Challenge = {
     BG: 'trial.webp',
-    MODES, OPEN_AT: 11,   // nach dem ersten Gebietsboss (Stufe 10)
+    MODES,
 
-    open() { return AG.Save.state.path.reached >= this.OPEN_AT; },
+    open() { return AG.unl('pruefung'); },
     today() { return dayKey(new Date()); },
     /* Stand des Tages: wer gewonnen hat und wie oft verloren wurde – um Mitternacht frisch */
     st() {
@@ -127,7 +127,7 @@
       box.innerHTML = `<h3>Tagesprüfung</h3>
         <p class="sy-hint">Feste Helden, feste Gegner – jede Aufgabe ist lösbar. Versuche, so oft du willst. Neue Aufgaben in ${this.left()}</p>
         <div class="dc-cards">${card('n')}${card('h')}</div>
-        <div class="dc-shards">${this.shardIcon()}<span>Sternsplitter: <b>${S.shards || 0}</b></span><small>Bald in der Sternwarte einsetzbar</small></div>
+        <div class="dc-shards">${this.shardIcon()}<span>Sternsplitter: <b>${S.shards || 0}</b></span><small>In der Sternwarte einsetzbar</small></div>
         <div class="mx-row one"><button class="mx-btn wood" data-a="x">Schließen</button></div>`;
       box.querySelector('[data-a=x]').onclick = s.close;
       box.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {

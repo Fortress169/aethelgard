@@ -2,7 +2,11 @@
 AG.Screens.village = {
   render(root) {
     const S = AG.Save.state;
-    const ids = Object.keys(AG.BUILDINGS);
+    const ids = Object.keys(AG.BUILDINGS), swOpen = AG.unl('sternwarte');
+    // Verschlossene Gebäude: Lichter aus, Schild mit Schloss und ab welcher Stufe
+    const shut = [...ids.filter(id => !AG.unl(id)).map(id => AG.BUILDINGS[id].area), ...(swOpen ? [] : [this.SW.area])];
+    const dark = (x, y) => shut.some(a => x >= a[0] && x <= a[2] && y >= a[1] && y <= a[3]);
+    const lock = id => `<i class="hs-sub lk">${AG.icon('i-lock')}ab Stufe ${AG.unlockDef(id).at}</i>`;
     root.innerHTML = `
       <section class="full-scene village-scene">
         <div class="cover-art">
@@ -12,22 +16,22 @@ AG.Screens.village = {
             [60.5, 76.3, 'lamp'], [88, 43, 'window'], [80, 43, 'window'], [87, 33.5, 'window'],
             [80.5, 80.5, 'green'], [56, 65, 'green small'], [74.5, 7.8, 'moon'],
             [33.8, 32, 'window'], [40.4, 32, 'window'], [40.6, 38.4, 'window'], [41, 27, 'skyglow']
-          ].map(([x, y, c], i) => `<i class="glow ${c}" style="left:${x}%;top:${y}%;animation-delay:${-i * 0.41}s"></i>`).join('')}
-          ${ids.map(id => { const a = AG.BUILDINGS[id].area; return a ? `<button class="b-area" data-b="${id}" aria-label="${AG.BUILDINGS[id].name}" style="left:${a[0]}%;top:${a[1]}%;width:${a[2] - a[0]}%;height:${a[3] - a[1]}%"></button>` : ''; }).join('')}
+          ].map(([x, y, c], i) => dark(x, y) ? '' : `<i class="glow ${c}" style="left:${x}%;top:${y}%;animation-delay:${-i * 0.41}s"></i>`).join('')}
+          ${ids.map(id => { const a = AG.BUILDINGS[id].area; return a ? `<button class="b-area${AG.unl(id) ? '' : ' locked'}" data-b="${id}" aria-label="${AG.BUILDINGS[id].name}" style="left:${a[0]}%;top:${a[1]}%;width:${a[2] - a[0]}%;height:${a[3] - a[1]}%"></button>` : ''; }).join('')}
           ${ids.map(id => { const b = AG.BUILDINGS[id]; return `
-            <button class="hotspot ${b.spot.x < 30 ? 'al-l' : b.spot.x > 70 ? 'al-r' : ''}" data-b="${id}" style="left:${b.spot.x}%;top:${b.spot.y}%">
-              <span class="hs-glow"></span><span class="hs-tag">${b.name}<i>${this.pips(id)}</i>${(id === 'alchemie' && AG.ALCH.ready()) || (id === 'gildenhalle' && AG.GUILD.ready()) ? '<em class="hs-up ready">✓</em>' : AG.hints.building(id) ? '<em class="hs-up">▲</em>' : ''}</span>
+            <button class="hotspot ${b.spot.x < 30 ? 'al-l' : b.spot.x > 70 ? 'al-r' : ''}${AG.unl(id) ? '' : ' locked'}" data-b="${id}" style="left:${b.spot.x}%;top:${b.spot.y}%">
+              <span class="hs-glow"></span><span class="hs-tag">${b.name}${!AG.unl(id) ? lock(id) + '</span>' : `<i>${this.pips(id)}</i>${(id === 'alchemie' && AG.ALCH.ready()) || (id === 'gildenhalle' && AG.GUILD.ready()) ? '<em class="hs-up ready">✓</em>' : AG.hints.building(id) ? '<em class="hs-up">▲</em>' : ''}</span>`}
             </button>`; }).join('')}
-          <button class="b-area" data-b="sternwarte" aria-label="Sternwarte" style="left:${this.SW.area[0]}%;top:${this.SW.area[1]}%;width:${this.SW.area[2] - this.SW.area[0]}%;height:${this.SW.area[3] - this.SW.area[1]}%"></button>
-          <button class="hotspot" data-b="sternwarte" style="left:${this.SW.spot.x}%;top:${this.SW.spot.y}%">
-            <span class="hs-glow sky"></span><span class="hs-tag">Sternwarte<i class="hs-sub">${AG.icon('i-shard')}${AG.Save.state.shards || 0}</i>${AG.hints.ascend() ? '<em class="hs-up">▲</em>' : ''}</span>
+          <button class="b-area${swOpen ? '' : ' locked'}" data-b="sternwarte" aria-label="Sternwarte" style="left:${this.SW.area[0]}%;top:${this.SW.area[1]}%;width:${this.SW.area[2] - this.SW.area[0]}%;height:${this.SW.area[3] - this.SW.area[1]}%"></button>
+          <button class="hotspot${swOpen ? '' : ' locked'}" data-b="sternwarte" style="left:${this.SW.spot.x}%;top:${this.SW.spot.y}%">
+            <span class="hs-glow sky"></span><span class="hs-tag">Sternwarte${swOpen ? `<i class="hs-sub">${AG.icon('i-shard')}${AG.Save.state.shards || 0}</i>${AG.hints.ascend() ? '<em class="hs-up">▲</em>' : ''}` : lock('sternwarte')}</span>
           </button>
         </div>
         <div class="scene-top">
           <h2 class="place">Mooswinkel</h2>
           <p class="place-sub">Tippe auf ein Gebäude, um es zu betreten.</p>
         </div>
-        <div class="vl-bar">
+        <div class="vl-bar" ${AG.unl('kasse') ? '' : 'hidden'}>
           <button class="vl-pill vl-kasse" data-a="kasse"></button>
           <button class="vl-pill vl-quests" data-a="quests"></button>
         </div>
@@ -35,9 +39,9 @@ AG.Screens.village = {
     AG.FX.motes(root.querySelector('.village-scene'), { count: 18, colors: ['255,206,120', '255,236,170'], rise: 0.02 });
     root.querySelectorAll('[data-b]').forEach(el => el.onclick = () => this.enter(el.dataset.b, el));
     this.root = root;
-    this.drawBar();
+    if (AG.unl('kasse')) this.drawBar();
     // Kasse füllt sich sichtbar weiter
-    clearInterval(this.tick); this.tick = setInterval(() => { if (root.isConnected) this.drawBar(); else clearInterval(this.tick); }, 5000);
+    clearInterval(this.tick); this.tick = setInterval(() => { if (root.isConnected && AG.unl('kasse')) this.drawBar(); else clearInterval(this.tick); }, 5000);
     root.querySelector('[data-a=kasse]').onclick = () => this.collect();
     root.querySelector('[data-a=quests]').onclick = () => this.questPop();
   },
@@ -163,6 +167,7 @@ AG.Screens.village = {
   /* Sternwarte: kein Ausbau, führt direkt zum Heldenaufstieg */
   SW: { spot: { x: 37.6, y: 31 }, area: [31, 24, 44.5, 39.5] },
   enter(id, el) {
+    if (!AG.unl(id)) { const u = AG.unlockDef(id); return AG.UI.tip(document.querySelector(`.hotspot[data-b=${id}] .hs-tag`), `<b>${u.name} · ab Stufe ${u.at}</b><br>${u.text}`); }
     const art = document.querySelector('.village-scene .cover-art'), b = AG.BUILDINGS[id] || this.SW;
     if (id === 'sternwarte') {
       const S = AG.Save.state, up = Object.keys(AG.HEROES).find(k => AG.hints.ascendHero(k));

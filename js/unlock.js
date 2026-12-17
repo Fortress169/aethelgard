@@ -1,0 +1,49 @@
+/* Schrittweise Freischaltung: Sobald ein neues System offen ist (AG.UNLOCKS in data.js), erscheint
+   – in Ruhe zurück auf Karte oder im Dorf – eine Karte mit Bild, kurzer Erklärung und „Hingehen“. */
+AG.Unlock = {
+  start() { if (!this.timer) this.timer = setInterval(() => this.check(), 400); },
+
+  pending() { const S = AG.Save.state; return S && S.unl ? AG.UNLOCKS.filter(u => AG.unl(u.id) && !S.unl[u.id]) : []; },
+
+  check() {
+    const S = AG.Save.state;
+    if (!S || !AG.UI.inGame || document.hidden || S.run || (AG.Battle && AG.Battle.active && AG.Battle.active())) { this.calm = 0; return; }
+    const c = document.querySelector('.content'), scr = c && (c.className.match(/screen-(\w+)/) || [])[1];
+    const busy = document.querySelector('.sheet-wrap, .tipbox, .toast') || !['map', 'village'].includes(scr);
+    if (busy) { this.calm = 0; return; }
+    const u = this.pending()[0];
+    if (!u) return;
+    // erst wenn der Bildschirm einen Moment ruhig steht
+    if ((this.calm = (this.calm || 0) + 1) < 3) return;
+    this.calm = 0;
+    this.show(u);
+  },
+
+  show(u) {
+    const S = AG.Save.state;
+    S.unl[u.id] = 1;
+    // die Dorfkasse startet nicht leer: zwei Stunden Gold liegen schon bereit
+    if (u.id === 'kasse') S.till = Date.now() - 2 * 3600000;
+    AG.Save.write();
+    const s = AG.UI.sheet(`<div class="mx-pop-in np ul-card">
+        <div class="np-kicker">${u.kicker}</div>
+        <h3>${u.name}</h3>
+        <div class="ul-pic"><img src="assets/backgrounds/${u.img}.webp" alt="" draggable="false"><i class="ul-shine"></i></div>
+        <p class="np-text">${u.text}</p>
+        <div class="mx-row"><button class="mx-btn wood" data-a="later">Später</button><button class="mx-btn gold" data-a="visit">Hingehen</button></div>
+      </div>`, { center: true, cls: 'mx-pop ul-pop', onClose: () => { AG.UI.badges(); if (AG.UI.tab === 'village' && !AG.UI.viewName) AG.UI.rerender(); } });
+    s.el.querySelector('[data-a=later]').onclick = s.close;
+    s.el.querySelector('[data-a=visit]').onclick = () => { s.close(); setTimeout(() => this.visit(u), 60); };
+  },
+
+  visit(u) {
+    const g = u.go;
+    if (g === 'village') return AG.UI.go('village');
+    if (g === 'pruefung') { AG.UI.go('map'); return setTimeout(() => AG.Challenge.pop(), 120); }
+    if (g === 'sternwarte') { AG.Screens.sternwarte.from = 'village'; return AG.UI.view('sternwarte'); }
+    // Gebäude: gleich auf dem passenden Reiter (Werkstatt-Neuheit → Werkstatt, sonst Ausbau)
+    AG.Screens.building.tab[g] = ['werkstatt', 'brauen', 'auftraege'].includes(u.id) ? 'ws' : 'up';
+    AG.UI.view('building', g);
+  }
+};
+AG.Unlock.start();

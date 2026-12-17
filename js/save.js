@@ -30,7 +30,8 @@
       tut: { seen: {} },
       alch: { brew: null, shelf: [] },
       chal: { day: '', won: {}, loss: {} },
-      shards: 0, shardBack: 1
+      shards: 0, shardBack: 1,
+      unl: {}
     };
   }
 
@@ -50,6 +51,8 @@
       // laufende Expedition von früher: endet wie damals mit dem Boss des Gebiets
       if (s.run && !s.run.stage) s.run.stage = (AG.pathRegions().findIndex(r => r.id === s.run.region) + 1) * AG.PATH_PER;
     }
+    // v0.9.63: schrittweise Freischaltung – was nach dem Fortschritt schon offen ist, gilt als gesehen (keine Karten nachträglich)
+    if (!s.unl) { s.unl = {}; const at = (s.path && s.path.reached) || 1; AG.UNLOCKS.forEach(u => { if (at >= u.at) s.unl[u.id] = 1; }); }
     const base = fresh();
     for (const k in base) if (!(k in s)) s[k] = base[k];
     // v2: Sammlung mit allen Helden, Sterne gibt es nur noch in der Expedition

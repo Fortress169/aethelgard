@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.62';
+AG.VERSION = '0.9.63';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -176,11 +176,34 @@ AG.POTIONS = {
   funkenelixier:  { name: 'Funkenelixier',  text: '+5 Sternfunken zum Start',  lv: 4, min: 45, gold: 150, color: '#7aa8ff', hue: 95 },
   glueckstropfen: { name: 'Glückstropfen',  text: '+40 % Gold aus Kämpfen',    lv: 5, min: 60, gold: 100, color: '#c98cff', hue: 150 }
 };
+/* Schrittweise Freischaltung: was ab welcher Pfad-Stufe offen ist (at = erreichte Stufe).
+   Beim ersten Öffnen erscheint eine Karte (js/unlock.js). Immer nur ein Neues pro Meilenstein. */
+AG.UNLOCKS = [
+  { id: 'schmiede',   at: 3,  name: 'Schmiede',        kicker: 'Neues Gebäude',  img: 'int_schmiede', go: 'schmiede',
+    text: 'Baue die Schmiede aus – jede Stufe gibt allen Helden mehr Angriff.' },
+  { id: 'alchemie',   at: 6,  name: 'Alchemiehütte',   kicker: 'Neues Gebäude',  img: 'int_alchemie', go: 'alchemie',
+    text: 'Baue die Alchemiehütte aus – jede Stufe gibt allen Helden mehr Leben.' },
+  { id: 'kasse',      at: 8,  name: 'Dorfkasse',       kicker: 'Neu in Mooswinkel', img: 'village', go: 'village',
+    text: 'Mooswinkel zahlt dir Gold, auch wenn du nicht spielst. Dazu gibt es jeden Tag drei Aufgaben mit Belohnung.' },
+  { id: 'sternwarte', at: 11, name: 'Sternwarte',      kicker: 'Neues Gebäude',  img: 'int_sternwarte', go: 'sternwarte',
+    text: 'Mit Sternsplittern steigen Helden im Rang auf – für immer. Der Boss hat dir deine ersten geschenkt.' },
+  { id: 'werkstatt',  at: 11, name: 'Schmiede-Werkstatt', kicker: 'Neu in der Schmiede', img: 'int_schmiede', go: 'schmiede',
+    text: 'Verbessere einzelne Ausrüstungsteile. Jede Stufe gibt +12 % auf ihre Werte.' },
+  { id: 'pruefung',   at: 16, name: 'Tagesprüfung',    kicker: 'Neu auf der Karte', img: 'trial', go: 'pruefung',
+    text: 'Jeden Tag zwei Prüfungen mit vorgegebenen Helden. Wer besteht, bekommt Sternsplitter.' },
+  { id: 'brauen',     at: 21, name: 'Braukessel',      kicker: 'Neu in der Alchemiehütte', img: 'int_alchemie', go: 'alchemie',
+    text: 'Braue Tränke. Beim Aufbruch nimmst du einen mit – er wirkt die ganze Expedition.' },
+  { id: 'auftraege',  at: 31, name: 'Gildenaufträge',  kicker: 'Neu in der Gildenhalle', img: 'int_gildenhalle', go: 'gildenhalle',
+    text: 'Schick Helden auf Aufträge. Sie bringen Gold, Bernstein oder Ausrüstung.' }
+];
+AG.unlockDef = id => AG.UNLOCKS.find(u => u.id === id);
+AG.unl = id => { const S = AG.Save.state, u = AG.unlockDef(id); return !u || !!(S && S.path && S.path.reached >= u.at); };
+
 AG.ALCH = {
   shelf: l => l >= 6 ? 5 : 3,
   take: l => l >= 6 ? 2 : 1,
   ms(id, l) { return AG.POTIONS[id].min * 60000 * (1 - Math.max(0, l - 6) * 0.1); },
-  open() { const r = AG.Save.state.regions.kristallgrotte; return !!(r && r.cleared); },
+  open() { return AG.unl('brauen'); },
   /* Zustand holen; ein fertiger Trank wandert von selbst ins Regal (Platz ist beim Ansetzen reserviert) */
   st() {
     const S = AG.Save.state, A = S.alch || (S.alch = { brew: null, shelf: [] });
@@ -226,7 +249,7 @@ AG.GUILD = {
   H: [1, 2, 4, 8],
   count: l => l >= 6 ? 4 : 3,
   mult: l => 1 + (l - 1) * 0.08,
-  open() { const r = AG.Save.state.regions.aschewacht; return !!(r && r.cleared); },
+  open() { return AG.unl('auftraege'); },
   day() { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; },
   /* fester Zufall pro Tag, damit ein Neuladen nichts neu würfelt */
   rng(seed) { let x = 0; for (const c of seed) x = (x * 31 + c.charCodeAt(0)) >>> 0; return () => ((x = (x * 1664525 + 1013904223) >>> 0) / 4294967296); },

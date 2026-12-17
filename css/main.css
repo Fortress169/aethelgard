@@ -1016,3 +1016,10 @@ body.is-paused .shell { filter: saturate(.6) brightness(.8); transition: filter 
 .int-art { --w: calc(max(100cqw, 56.25cqh) * 1.35);
   top: clamp(calc(100cqh - var(--w) * 1.7778), calc(24cqh - var(--w) * 1.7778 * var(--fy, .35)), 0px); }
 .int-art.fallback { --w: max(100cqw, 56.25cqh); top: calc(50% - var(--w) * 0.8889); }
+/* Schrittweise Freischaltung: verschlossene Gebäude im Dorf */
+.vl-bar[hidden] { display: none; }
+.hotspot.locked .hs-glow { display: none; }
+.hotspot.locked .hs-tag { color: #d8ccb8; filter: drop-shadow(0 3px 4px rgba(0,0,0,.55)) grayscale(.75) brightness(.9); }
+.hs-tag i.hs-sub.lk { color: #e6d6b6; }
+.hs-sub.lk .ic { width: 11px; height: 11px; }
+.b-area.locked { background: radial-gradient(closest-side, rgba(12,10,28,.5), rgba(12,10,28,.25) 60%, rgba(12,10,28,0)); }

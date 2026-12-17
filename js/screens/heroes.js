@@ -148,7 +148,7 @@ AG.Screens.hero = {
       AG.UI.pay(unCost); st.unlocked = true; AG.Expedition.addToTrupp(id); AG.Save.write(); AG.UI.refreshTop(); AG.UI.rerender();
       AG.UI.toast(`${h.name} gehört jetzt zu deiner Sammlung!`, 'good');
     };
-    const goSw = () => { AG.Screens.sternwarte.from = 'heroes'; AG.Screens.sternwarte.id = id; AG.UI.view('sternwarte', id); };
+    const goSw = () => { if (!AG.unl('sternwarte')) return AG.UI.toast('Die Sternwarte öffnet ab Stufe 11 – dort steigen Helden mit Sternsplittern im Rang auf.'); AG.Screens.sternwarte.from = 'heroes'; AG.Screens.sternwarte.id = id; AG.UI.view('sternwarte', id); };
     const asc = root.querySelector('[data-a=ascend]'); if (asc) asc.onclick = goSw;
     const rkb = root.querySelector('[data-a=rank]'); if (rkb) rkb.onclick = goSw;
     const capb = root.querySelector('[data-a=cap]');

@@ -1112,3 +1112,12 @@ button.mx-slot.empty { cursor: pointer; }
 .sw-aw-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 @keyframes swAwake { 0% { transform: scale(.6); filter: brightness(3); opacity: 0; } 60% { transform: scale(1.06); filter: brightness(1.4); opacity: 1; } 100% { transform: scale(1); filter: none; } }
 .sw-awake h3 { margin-bottom: 2px; }
+/* Freischalt-Karte */
+.ul-pic { position: relative; height: 150px; margin: 10px 0 12px; border-radius: 14px; overflow: hidden; border: 2px solid #e2b55c;
+  box-shadow: 0 0 24px rgba(255,190,90,.4), inset 0 0 0 1px rgba(0,0,0,.4); animation: ulPic .7s cubic-bezier(.2,.9,.3,1.2) both .1s; }
+.ul-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; display: block; }
+.ul-shine { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,240,200,.45) 50%, transparent 65%);
+  transform: translateX(-120%); animation: ulShine 1.6s ease-in-out .7s both; }
+.ul-card .np-text { text-align: center; }
+@keyframes ulPic { from { opacity: 0; transform: scale(.85); } }
+@keyframes ulShine { to { transform: translateX(120%); } }

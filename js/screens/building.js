@@ -4,14 +4,15 @@ AG.Screens.building = {
   tab: {}, page: 0,
   /* Werkstätten öffnen sich nacheinander, damit Einsteiger nicht alles auf einmal lernen müssen */
   WS: {
-    schmiede: { name: 'Werkstatt', open: () => AG.Screens.building.cleared('fluesterwald'), lock: 'Die Werkstatt öffnet, sobald der Bernsteinwächter im Flüsterwald besiegt ist.' },
-    alchemie: { name: 'Braukessel', open: () => AG.ALCH.open(), lock: 'Der Braukessel wird angeheizt, sobald die Kristallgrotte befreit ist.' },
-    gildenhalle: { name: 'Aufträge', open: () => AG.GUILD.open(), lock: 'Die Gilde vergibt Aufträge, sobald die Aschewacht befreit ist.' }
+    schmiede: { name: 'Werkstatt', open: () => AG.unl('werkstatt'), lock: 'Die Werkstatt öffnet, sobald der Boss des Flüsterwalds besiegt ist (ab Stufe 11).' },
+    alchemie: { name: 'Braukessel', open: () => AG.ALCH.open(), lock: 'Der Braukessel wird angeheizt, sobald die Kristallgrotte befreit ist (ab Stufe 21).' },
+    gildenhalle: { name: 'Aufträge', open: () => AG.GUILD.open(), lock: 'Die Gilde vergibt Aufträge, sobald die Aschewacht befreit ist (ab Stufe 31).' }
   },
   cleared(id) { const r = AG.Save.state.regions[id]; return !!(r && r.cleared); },
 
   render(root, id) {
     const S = AG.Save.state, b = AG.BUILDINGS[id], lv = S.buildings[id], ws = this.WS[id];
+    if (!AG.unl(id)) return AG.UI.go('village', true);   // noch verschlossen (z. B. alter Ansichtsstand)
     if (!this.tab[id]) this.tab[id] = ws && ws.open() ? 'ws' : 'up';
     const tab = ws ? this.tab[id] : 'up';
     this.root = root; this.id = id;
