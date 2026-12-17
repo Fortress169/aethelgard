@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.68';
+AG.VERSION = '0.9.69';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -530,15 +530,15 @@ AG.MASTER = { name: 'Meisterstück', desc: 'Die Hauptfähigkeit wirkt 40 % stär
    pic: false = Porträt/Gesicht der erwachten Form fehlen noch, bis dahin die normalen Bilder */
 AG.AWAKE = {
   bram:   { name: 'Hirschgott des Hains', desc: 'Bram ist mit dem uralten Geisterhirsch des Waldes verschmolzen.' },
-  elowen: { name: 'Herbstphönix', pic: false, desc: 'Elowen ist mit dem Feuervogel des Herbstwaldes verschmolzen – ihre Flügel sind ihr Bogen.' },
-  lyra:   { name: 'Sternenwal-Reiterin', pic: false, desc: 'Lyra reitet den uralten Wal, der zwischen den Sternbildern schwimmt.' },
-  kael:   { name: 'Neunschweif', pic: false, desc: 'Kaels Maske hat den Fuchsgeist geweckt – neun Flammenschweife tanzen mit ihm.' },
-  borin:  { name: 'Bergkönig', pic: false, desc: 'Borin ist mit dem Herz des Berges verschmolzen – Fels, Kristall und Schmiedefeuer.' },
-  tilda:  { name: 'Messingdrache', pic: false, desc: 'Tildas größte Erfindung lebt: ein Drache aus Messing, Zahnrädern und Dampf.' },
-  selene: { name: 'Mondmotte', pic: false, desc: 'Selene ist zur Mondmotte geworden – auf ihren Flügeln wandern die Mondphasen.' },
-  rhen:   { name: 'Schattenpanther', pic: false, desc: 'Rhen ist eins mit dem Panther der Schatten – vier Klingen, ein lautloser Sprung.' },
-  lumi:   { name: 'Glasseraphin', pic: false, desc: 'Lumi leuchtet durch sechs Flügel aus buntem Glas – ihr Licht bricht sich in allen Farben.' },
-  pippa:  { name: 'Krötenkönigin', pic: false, desc: 'Pippa reitet die uralte Pilzkröte des Moores – auf ihrem Rücken wächst ein ganzer Pilzwald.' }
+  elowen: { name: 'Herbstphönix', desc: 'Elowen ist mit dem Feuervogel des Herbstwaldes verschmolzen – ihre Flügel sind ihr Bogen.' },
+  lyra:   { name: 'Sternenwal-Reiterin', desc: 'Lyra reitet den uralten Wal, der zwischen den Sternbildern schwimmt.' },
+  kael:   { name: 'Neunschweif', desc: 'Kaels Maske hat den Fuchsgeist geweckt – neun Flammenschweife tanzen mit ihm.' },
+  borin:  { name: 'Bergkönig', desc: 'Borin ist mit dem Herz des Berges verschmolzen – Fels, Kristall und Schmiedefeuer.' },
+  tilda:  { name: 'Messingdrache', desc: 'Tildas größte Erfindung lebt: ein Drache aus Messing, Zahnrädern und Dampf.' },
+  selene: { name: 'Mondmotte', desc: 'Selene ist zur Mondmotte geworden – auf ihren Flügeln wandern die Mondphasen.' },
+  rhen:   { name: 'Schattenpanther', desc: 'Rhen ist eins mit dem Panther der Schatten – vier Klingen, ein lautloser Sprung.' },
+  lumi:   { name: 'Glasseraphin', desc: 'Lumi leuchtet durch sechs Flügel aus buntem Glas – ihr Licht bricht sich in allen Farben.' },
+  pippa:  { name: 'Krötenkönigin', desc: 'Pippa reitet die uralte Pilzkröte des Moores – auf ihrem Rücken wächst ein ganzer Pilzwald.' }
 };
 AG.titleOf = id => AG.skin(id) !== id ? AG.AWAKE[id].name : AG.HEROES[id].title;
 AG.skin = id => AG.AWAKE[id] && AG.rankOf(id) >= 5 ? id + '5' : id;

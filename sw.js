@@ -2,7 +2,7 @@
    Programmcode (HTML/JS/CSS): Netz zuerst, damit Updates sofort da sind; bei langsamem Netz nach kurzer Zeit aus dem Speicher.
    Bilder & Schriften: immer sofort aus dem Speicher. Jede Datei hat einen Fingerabdruck – nur Geändertes wird neu geladen.
    Bei jeder Veröffentlichung CACHE-Version erhöhen; nach Änderungen an assets/ zusätzlich: python3 tools/build_sw.py */
-const CACHE = 'aethelgard-v0.9.68';
+const CACHE = 'aethelgard-v0.9.69';
 const ASSET_CACHE = 'aethelgard-assets';
 const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "js/data.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/heroes.js", "js/screens/sternwarte.js", "js/screens/loot.js", "js/combat-data.js", "js/battle-sim.js", "js/expedition.js", "js/challenges.js", "js/challenge.js", "js/battle.js", "js/tutorial.js", "js/unlock.js", "js/screens/expedition.js"];
 /* ASSETS-BEGIN */
@@ -38,26 +38,44 @@ const ASSETS = {
   "assets/fx/rune.webp": "62253fdf84",
   "assets/fx/shard.webp": "520432e762",
   "assets/fx/slash.webp": "1ff62561e1",
+  "assets/heroes/borin5_face.webp": "d590375546",
+  "assets/heroes/borin5_portrait.webp": "d2d87e20f9",
   "assets/heroes/borin_face.webp": "82afba7e9c",
   "assets/heroes/borin_portrait.webp": "db82d430b9",
   "assets/heroes/bram5_face.webp": "49b455a791",
   "assets/heroes/bram5_portrait.webp": "8dea8a5fc7",
   "assets/heroes/bram_face.webp": "2f823bb02f",
   "assets/heroes/bram_portrait.webp": "f37d7ce16c",
+  "assets/heroes/elowen5_face.webp": "7848b366ed",
+  "assets/heroes/elowen5_portrait.webp": "ac52d6e2c9",
   "assets/heroes/elowen_face.webp": "1f9594b479",
   "assets/heroes/elowen_portrait.webp": "dda5fe7f84",
+  "assets/heroes/kael5_face.webp": "b3b35fcdca",
+  "assets/heroes/kael5_portrait.webp": "c600c128e1",
   "assets/heroes/kael_face.webp": "3a0ba2da55",
   "assets/heroes/kael_portrait.webp": "a8322ae2b4",
+  "assets/heroes/lumi5_face.webp": "efc0b58e29",
+  "assets/heroes/lumi5_portrait.webp": "804ddb4469",
   "assets/heroes/lumi_face.webp": "1514e6e28c",
   "assets/heroes/lumi_portrait.webp": "40541cb3d5",
+  "assets/heroes/lyra5_face.webp": "edaf7b931e",
+  "assets/heroes/lyra5_portrait.webp": "ac938fda15",
   "assets/heroes/lyra_face.webp": "ee00379918",
   "assets/heroes/lyra_portrait.webp": "0c2608e2f9",
+  "assets/heroes/pippa5_face.webp": "4af3d49584",
+  "assets/heroes/pippa5_portrait.webp": "901aa102a2",
   "assets/heroes/pippa_face.webp": "d6028a653b",
   "assets/heroes/pippa_portrait.webp": "0d2c46d078",
+  "assets/heroes/rhen5_face.webp": "5bb69328ad",
+  "assets/heroes/rhen5_portrait.webp": "1586a5b68a",
   "assets/heroes/rhen_face.webp": "08bf9caea4",
   "assets/heroes/rhen_portrait.webp": "2fe7e1b4fc",
+  "assets/heroes/selene5_face.webp": "d3d675d4e7",
+  "assets/heroes/selene5_portrait.webp": "ad6766031c",
   "assets/heroes/selene_face.webp": "61a1198391",
   "assets/heroes/selene_portrait.webp": "a82cdacb2c",
+  "assets/heroes/tilda5_face.webp": "64df06b41e",
+  "assets/heroes/tilda5_portrait.webp": "1b1a497fa9",
   "assets/heroes/tilda_face.webp": "a58d9cacf3",
   "assets/heroes/tilda_portrait.webp": "b9fd6fbd8c",
   "assets/items/birkenstab.webp": "33442e3e53",
