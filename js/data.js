@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.76';
+AG.VERSION = '0.9.77';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -93,7 +93,13 @@ AG.ENEMIES = {
   moorleiche:    { name: 'Moorleiche' },
   gewitterroc:   { name: 'Gewitterroc', boss: true },
   tiefenkraken:  { name: 'Tiefenkraken', boss: true },
-  moorhydra:     { name: 'Moorhydra', boss: true }
+  moorhydra:     { name: 'Moorhydra', boss: true },
+  daemmerritter: { name: 'Dämmerritter' },
+  schattenweberin: { name: 'Schattenweberin' },
+  gargyl:        { name: 'Zwielichtgargyl' },
+  uhrwerkhueter: { name: 'Uhrwerkhüter' },
+  daemmerfuerst: { name: 'Dämmerfürst', boss: true },
+  daemmerfuerst2: { name: 'Dämmerfürst', boss: true }
 };
 
 AG.BUILDINGS = {
@@ -165,7 +171,14 @@ AG.REGIONS = [
     names: { fight: ['Blubbernder Sumpf', 'Nebelschwaden', 'Hinterhalt im Schilf', 'Glucksende Tiefe', 'Irrlichtpfad', 'Fauler Atem', 'Knarrende Bohlen'], elite: ['Die Moorwache', 'Der Hexenzirkel', 'Sumpfbrut'] },
     desc: 'Ein Sumpf voller grüner Lichter. Wer dem Nebel folgt, kommt selten zurück.',
     enemies: ['moorschlick', 'sumpfhexe', 'schnappwurz', 'moorleiche'], boss: 'moorhydra',
-    arena: 'arena_nebelmoor', motes: ['190,255,120', '200,160,255', '230,255,170'] }
+    arena: 'arena_nebelmoor', motes: ['190,255,120', '200,160,255', '230,255,170'] },
+  { id: 'zwielichtburg', name: 'Zwielichtburg', act: 10, x: 50, y: 6, danger: 9, tiers: [26, 28], bossTier: 17.5,
+    names: { fight: ['Kalte Flammen', 'Klirrende Rüstungen', 'Hinterhalt im Säulengang', 'Tickende Stille', 'Spiegelscherben', 'Schattenfäden', 'Ewiges Abendrot'], elite: ['Die Burgwache', 'Der Spiegelzirkel', 'Schatten der Vergangenheit'] },
+    desc: 'Die schwebende Burg im ewigen Abendlicht. Hier wartet der Dämmerfürst – und alles, was du je besiegt hast.',
+    enemies: ['daemmerritter', 'schattenweberin', 'gargyl', 'uhrwerkhueter'], boss: 'daemmerfuerst',
+    // Spiegelbilder deiner Helden ab Stufe 2, Echos alter Bosse in Elite-Kämpfen, zwei Echos an der harten Stelle
+    mirrors: 2, echoes: ['echo_kristallkoloss', 'echo_turmwaechter', 'echo_mondheuler', 'echo_glitzerkralle', 'echo_hortdrache', 'echo_gewitterroc', 'echo_tiefenkraken', 'echo_moorhydra'],
+    arena: 'arena_zwielichtburg', motes: ['200,170,255', '140,240,230', '255,220,170'] }
 ];
 
 /* Pfad-Karte: je Gebiet 10 Stufen, jede eine volle Expedition.
@@ -180,7 +193,8 @@ AG.STAGE_NAMES = {
   bernsteinfeste: ['Wolkentreppe', 'Äußerer Wall', 'Goldene Halle', 'Harzgang', 'Festungstor', 'Schatzkammer', 'Glutbalkon', 'Drachenstiege', 'Thronsaal'],
   wolkengipfel:   ['Himmelssteg', 'Windmühlenhang', 'Wimpelbrücke', 'Wolkenweide', 'Sturmtor', 'Hängende Gärten', 'Donnerkamm', 'Adlerfels', 'Gewitterhorst'],
   tiefe:          ['Wrackgrund', 'Taucherglocke', 'Korallengarten', 'Muschelhof', 'Säulentor', 'Algenwald', 'Statuenplatz', 'Grabenrand', 'Versunkener Palast'],
-  nebelmoor:      ['Bohlensteg', 'Schilfgürtel', 'Laternenpfad', 'Weidenhain', 'Hexenkate', 'Faulgrund', 'Totenmoor', 'Nebelsenke', 'Moorschrein']
+  nebelmoor:      ['Bohlensteg', 'Schilfgürtel', 'Laternenpfad', 'Weidenhain', 'Hexenkate', 'Faulgrund', 'Totenmoor', 'Nebelsenke', 'Moorschrein'],
+  zwielichtburg:  ['Zugbrücke', 'Rosengarten', 'Rittersaal', 'Wehrgang', 'Echohalle', 'Uhrturm', 'Spiegelgalerie', 'Sternenbrücke', 'Thronstiege']
 };
 AG.pathRegions = () => AG.REGIONS.filter(r => r.kind !== 'home');
 AG.stageCount = () => AG.pathRegions().length * AG.PATH_PER;
@@ -262,6 +276,20 @@ AG.FOE_ABIL = {
     d: 'M12 2c3 4.5 5 7 5 9.5a5 5 0 0 1-10 0C7 9 9 6.5 12 2zM2 19.5c0-1.7 4.5-3 10-3s10 1.3 10 3-4.5 3-10 3-10-1.3-10-3z' },
   undying: { name: 'Ruhelos',      color: '#5f8a4a', text: 'Steht nach dem ersten Fall noch einmal mit halbem Leben auf.', tip: 'Er muss zweimal fallen.',
     d: 'M5 22v-9a7 7 0 0 1 14 0v9zm6-14v3H8v2h3v5h2v-5h3v-2h-3V8z', fill: 'evenodd' },
+  oath:    { name: 'Schwurbund',   color: '#6f7fd8', text: 'Nimmt 35 % weniger Schaden, solange ein Verbündeter direkt neben ihm steht.', tip: 'Erst seine Nachbarn besiegen oder ihn von ihnen trennen.',
+    d: 'M12 2l8.5 3.2v6.3c0 5.2-3.6 9.2-8.5 10.9-4.9-1.7-8.5-5.7-8.5-10.9V5.2zM12 5.5a4.5 4.5 0 1 0 0 9 3.6 3.6 0 1 1 0-9z', fill: 'evenodd' },
+  weave:   { name: 'Schattenfaden', color: '#a24fe0', text: 'Verbindet alle paar Sekunden zwei Verbündete: Schaden auf einen trifft zur Hälfte den anderen.', tip: 'Flächenschaden trifft beide voll – oder sie zuerst ausschalten.',
+    d: 'M5.5 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm13 12a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM7.6 8.3c2.4 1.6 3.4 3.4 4 5.4.6 1.9 1.6 2.6 4.6 2.6v2.4c-4 0-5.9-1.5-6.9-4.2-.5-1.6-1.2-2.8-3-4.1z' },
+  stone:   { name: 'Steinhaut',    color: '#8c8aa0', text: 'Unter halbem Leben erstarrt er kurz zu Stein: unverwundbar, dabei heilt er sich.', tip: 'Abwarten und danach den Schaden bündeln.',
+    d: 'M4 8.5 8.5 3h7L20 8.5 18 20H6zM8 9.5l4 3 4-3M12 12.5V19' },
+  clock:   { name: 'Uhrwerk',      color: '#c99a2e', text: 'Sein Uhrwerk schlägt alle paar Sekunden und raubt allen Helden Mana.', tip: 'Ihn zuerst ausschalten, wenn deine Helden von Fähigkeiten leben.',
+    d: 'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2.6a7.4 7.4 0 1 0 0 14.8 7.4 7.4 0 0 0 0-14.8zM10.8 6.5h2.4v5l3.6 2.4-1.3 2-4.7-3.1z', fill: 'evenodd' },
+  ascend:  { name: 'Verwandlung',  color: '#b06cff', text: 'Bei halbem Leben bricht seine Rüstung auf: Er wird zur Schattengestalt und ruft zwei Boss-Echos herbei.', tip: 'Heb dir Heilung und Schilde für die zweite Hälfte auf.',
+    d: 'M12 1.5 14.6 9H22l-6 4.6 2.3 7.4L12 16.5 5.7 21 8 13.6 2 9h7.4z' },
+  spiegel: { name: 'Spiegelbild',  color: '#7d5cff', text: 'Eine dunkle Kopie deines Helden – mit seiner Fähigkeit.', tip: 'Du kennst seine Schwächen am besten.',
+    d: 'M12 1.5l7.5 10.5L12 22.5 4.5 12zM12 5.5 7.5 12 12 18.5z', fill: 'evenodd' },
+  echo:    { name: 'Echo',         color: '#9a6cf0', text: 'Ein Zwielicht-Echo eines besiegten Bosses: schwächer als das Original, aber mit seiner Fähigkeit.', tip: 'Seine Fähigkeit kennst du schon.',
+    d: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11zm0 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z', fill: 'evenodd' },
   regrow:  { name: 'Nachwachsen',  color: '#3a8f45', text: 'Bei zwei Dritteln und einem Drittel Leben wächst ein Kopf nach: etwas Heilung und mehr Angriff.', tip: 'Den Schaden bündeln.',
     d: 'M11 22v-8C6 14 3 11 3 5c5 0 8 3 8 7 0-6 3-9 9-9 0 6-3 9-7 9v10z' }
 };

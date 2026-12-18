@@ -2,7 +2,7 @@
 AG.Screens.expedition = {
   GAP: 92,
   BG: Object.fromEntries(AG.pathRegions().map(r => [r.id, `assets/backgrounds/expedition_${r.id}.webp`])),   // gemalte Expeditionskarten je Gebiet
-  DIM: { mondruinen: 0.3, frostpass: 0.5, bernsteinfeste: 0.42, wolkengipfel: 0.42, tiefe: 0.4, nebelmoor: 0.15 },   // helle Karten stärker abdunkeln, damit Wege und Punkte lesbar bleiben
+  DIM: { mondruinen: 0.3, frostpass: 0.5, bernsteinfeste: 0.42, wolkengipfel: 0.42, tiefe: 0.4, nebelmoor: 0.15, zwielichtburg: 0.25 },   // helle Karten stärker abdunkeln, damit Wege und Punkte lesbar bleiben
 
   render(root) {
     const E = AG.Expedition, r = E.run();
@@ -49,7 +49,7 @@ AG.Screens.expedition = {
       return `<button class="dl-row ${st}${f.boss ? ' boss' : ''}" data-n="${nd.id}">
         <span class="dl-num">${st === 'done' ? '<i class="dl-ok"></i>' : f.boss ? AG.icon('i-boss') : i + 1}</span>
         <span class="dl-txt"><b>${f.name}</b><small>${st === 'cur' ? '<em>Jetzt dran</em> · ' : ''}${f.foes.length} Gegner${champ ? ' · Champion' : ''}</small></span>
-        <span class="dl-foes">${grp.slice(0, 3).map(g => `<span class="dl-foe"><img src="assets/units/${g.k}_big.webp" alt="">${g.n > 1 ? `<em>×${g.n}</em>` : ''}</span>`).join('')}</span>
+        <span class="dl-foes">${grp.slice(0, 3).map(g => `<span class="dl-foe"><img class="${AG.unitCls(g.k).trim()}" src="${AG.unitSrc(g.k, 'big')}" alt="">${g.n > 1 ? `<em>×${g.n}</em>` : ''}</span>`).join('')}</span>
       </button>`;
     }).join('');
     root.innerHTML = `
@@ -151,11 +151,12 @@ AG.Screens.expedition = {
       grp.sort((a, b) => (AG.COMBAT[b.k].boss ? 1 : 0) - (AG.COMBAT[a.k].boss ? 1 : 0) || b.el - a.el);
       const none = !E.run().army.length, w = f.reward;
       const d = none ? null : AG.Battle.predict(f), D = d && this.DANGER[d.level];
+      const ec = k => AG.VARIANT[k] && AG.VARIANT[k].type === 'echo';
       body = `
         <div class="np-foes">${grp.map(g => `
           <div class="np-foe ${g.el ? 'elite' : ''} ${AG.COMBAT[g.k].boss ? 'boss' : ''}">
-            <span class="np-pic"><img src="assets/units/${g.k}_big.webp" alt="">${g.n > 1 ? `<em>×${g.n}</em>` : ''}${g.el ? '<i>Champion</i>' : ''}</span>
-            <small>${AG.ENEMIES[g.k].name}</small></div>`).join('')}</div>
+            <span class="np-pic"><img class="${AG.unitCls(g.k).trim()}" src="${AG.unitSrc(g.k, 'big')}" alt="">${g.n > 1 ? `<em>×${g.n}</em>` : ''}${g.el ? '<i>Champion</i>' : ''}${ec(g.k) ? '<i class="np-echo">Echo</i>' : ''}</span>
+            <small>${ec(g.k) ? AG.ENEMIES[AG.VARIANT[g.k].base].name : AG.ENEMIES[g.k].name}</small></div>`).join('')}</div>
         <div class="np-line"><span class="np-lab">Gefahr</span>
           ${none ? '<span class="np-danger none"><b>–</b></span>' : `<span class="np-danger" style="--d:${D[1]}">${[0, 1, 2, 3].map(i => `<i class="${i <= d.level ? 'on' : ''}"></i>`).join('')}<b>${D[0]}</b></span>`}</div>
         <p class="np-note">${none ? 'Vor dem Kampf heuerst du deine ersten Helden an.' : !open ? 'Mit deinem jetzigen Trupp – bis dahin wirst du stärker.' : d.level >= 2 ? 'Stell dich gut auf oder verstärke deinen Trupp vorher.' : 'Eingeschätzt mit deinem jetzigen Trupp.'}</p>
@@ -384,8 +385,40 @@ AG.Screens.expedition = {
       ${r.newHero ? `<div class="sum-hero" style="--c:${AG.HEROES[r.newHero].color}"><span class="medal-sm"><span class="rune">${AG.face(r.newHero)}</span></span>
         <span><small>Neuer Held in deiner Sammlung</small><b>${AG.HEROES[r.newHero].name}</b></span></div>` : ''}
       ${r.items.length ? `<div class="sum-items">${r.items.map(id => { const I = AG.ITEMS[id]; return `<span class="slot mini r-${I.rarity}">${AG.icon(I.icon, 'item')}</span>`; }).join('')}</div>` : ''}
-      <button class="btn primary big" data-a="home">Heimkehren</button>`, { center: true, noClose: true, cls: 'narrow station' });
-    s.el.querySelector('[data-a=home]').onclick = () => { s.close(); E.end(); };
+      <button class="btn primary big" data-a="home">${r.finale ? 'Weiter' : 'Heimkehren'}</button>`, { center: true, noClose: true, cls: 'narrow station' });
+    s.el.querySelector('[data-a=home]').onclick = () => { s.close(); r.finale ? this.finale(r, () => E.end()) : E.end(); };
+  },
+
+  /* ---------- Abspann: der Dämmerfürst ist besiegt ---------- */
+  finale(r, done) {
+    const S = AG.Save.state, seen = new Set();
+    // die Helden dieses Laufs (die besten zuerst), sonst der Trupp
+    let ids = (r.army || []).slice().sort((a, b) => (b.st || 1) - (a.st || 1)).map(a => a.id).filter(id => !seen.has(id) && seen.add(id));
+    if (!ids.length) ids = AG.Expedition.trupp();
+    ids = ids.slice(0, 6);
+    // bis 4 in einer Reihe; bei 5–6 stehen zwei erhöht hinten in den Lücken
+    const n = ids.length, back = n > 4 ? 2 : 0, front = n - back;
+    const figs = ids.map((id, i) => {
+      const aw = S.heroes[id] && S.heroes[id].rank >= 5 && AG.SPRITES.units[id + '5'], k = aw ? id + '5' : id;
+      const row = i < back ? 0 : 1, j = row ? i - back : i;
+      const x = row ? 50 + (j - (front - 1) / 2) * (front > 3 ? 19 : 21) : 50 + (j - 0.5) * (front > 3 ? 38 : 21);
+      // wer rechts steht, schaut zur Mitte
+      return `<span class="fin-hero r${row}${x > 50.5 ? ' flip' : ''}" style="--x:${x}%;--d:${(0.9 + i * 0.18).toFixed(2)}s;--h:${aw ? 1.12 : 1}">`
+        + `<img src="assets/units/${k}_idle.webp" alt=""></span>`;
+    }).join('');
+    const el = document.createElement('div');
+    el.className = 'finale';
+    el.innerHTML = `<div class="fin-bg"></div><div class="fin-glow"></div>
+      <div class="fin-text">
+        <div class="fin-kicker">Stufe 100 · Zwielichtburg</div>
+        <h2>Das Zwielicht weicht</h2>
+        <p>Der Dämmerfürst ist besiegt. Zum ersten Mal seit langer Zeit geht über Aethelgard die Sonne auf – und deine Helden sehen sie gemeinsam.</p>
+      </div>
+      <div class="fin-heroes">${figs}</div>
+      <div class="fin-foot"><small>Danke fürs Spielen!</small><button class="btn primary big" data-a="home">Heimkehren</button></div>`;
+    document.querySelector('#app').appendChild(el);
+    requestAnimationFrame(() => el.classList.add('open'));
+    el.querySelector('[data-a=home]').onclick = () => { el.classList.remove('open'); setTimeout(() => el.remove(), 900); done && done(); };
   },
 
   /* Ende einer Tagesprüfung: bestanden (mit Belohnung beim ersten Mal) oder gescheitert */

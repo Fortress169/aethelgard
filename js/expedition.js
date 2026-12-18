@@ -57,14 +57,21 @@
     // Eigener Boss ist schon für sich stark (−0.2); ohne eigenen Boss führt ein Anführer die Gruppe an
     const scale = st.tier + sec * 0.14 + step * 0.03 + (kind === 'elite' ? 0.2 : kind === 'boss' && P.boss ? -0.2 : 0);
     let n = Math.min(6, 3 + (sec >= 1 ? 1 : 0) + (step >= 2 ? 1 : 0) - (kind === 'elite' && sec >= 1 ? 1 : 0));
-    const foes = [], used = new Set();
+    let foes = [];
+    const used = new Set();
     const put = (k, rows) => {
       for (const row of rows) {
         const cols = shuffle([0, 1, 2, 3, 4]);
         for (const c of cols) if (!used.has(row * 5 + c)) { used.add(row * 5 + c); foes.push([k, row, c]); return; }
       }
     };
-    if (kind === 'boss') {
+    const echoGuard = guard && r.echoes;
+    if (echoGuard) {
+      // Zwielichtburg, harte Stelle: zwei Echos alter Bosse als Champions statt eines Anführers
+      echoesFor(st).forEach((k, i) => foes.push([k, 1, i ? 3 : 1, 1]));
+      [1, 3, 6, 8].forEach(i => used.add(i));
+      n = 4;
+    } else if (kind === 'boss') {
       // ohne eigenen Boss: der zäheste Bewohner des Gebiets als großer Anführer, dazu mehr Gefolge
       const lead = P.boss || [...P0.base].sort((a, b) => AG.COMBAT[b].hp - AG.COMBAT[a].hp)[0];
       foes.push(P.boss ? [lead, 1, 2] : [lead, 1, 2, 2]); [1, 2, 3, 6, 7, 8].forEach(i => used.add(i));   // Boss braucht Platz
@@ -78,6 +85,15 @@
     }
     // Elite: ein bzw. zwei Champions – größer, stärker, mit Aura
     if (kind === 'elite') shuffle(foes.map((f, i) => i)).slice(0, sec === 0 ? 1 : 2).forEach(i => { foes[i][3] = 1; });
+    // Zwielichtburg: Spiegelbilder deiner Helden (ab der 2. Stufe) und in Elite-Kämpfen ein Echo eines alten Bosses
+    if (r.mirrors && kind !== 'boss' && st.k >= 2) {
+      const trupp = mirrorPool(), n2 = kind === 'elite' || sec >= 1 ? 1 : Math.random() < 0.5 ? 1 : 0;
+      shuffle(foes.map((f, i) => i).filter(i => !foes[i][3])).slice(0, n2).forEach(i => { foes[i][0] = 'spiegel_' + pick(trupp); });
+    }
+    if (r.echoes && kind === 'elite') {
+      const i = foes.findIndex(f => !f[3] && !/^spiegel_/.test(f[0]));
+      if (i >= 0) foes[i][0] = pick(r.echoes);
+    }
     // Eigenschaften: fest je Stufe und Station, damit man sich beim Neuversuch darauf einstellen kann
     const aff = affixesFor(st, sec, step, kind);
     if (aff.length) {
@@ -96,7 +112,22 @@
       item: kind === 'elite' || kind === 'boss', chance: kind === 'fight' };
     // Gegner wachsen mit: später hat man meist schon verschmolzene ★★-Helden
     const mul = 1 + sec * 0.1;
-    return { name, boss: kind === 'boss', guard, elite: kind === 'elite', scale, mul, foes, reward, aff, call: [...P0.base].sort((a, b) => AG.COMBAT[a].hp - AG.COMBAT[b].hp)[0] };
+    const out = { name, boss: kind === 'boss', guard, elite: kind === 'elite', scale, mul, foes, reward, aff, call: [...P0.base].sort((a, b) => AG.COMBAT[a].hp - AG.COMBAT[b].hp)[0] };
+    // Endboss: welche zwei Echos er bei der Verwandlung ruft
+    if (kind === 'boss' && P.boss && AG.COMBAT[P.boss].next) out.echoes = echoesFor(st);
+    return out;
+  }
+  /* zwei Echos je Stufe, fest (so zeigt sie auch die Karte) */
+  function echoesFor(st) {
+    const E = st.region.echoes || [], R = srng(st.n * 173 + 11), a = Math.floor(R() * E.length);
+    let b = Math.floor(R() * (E.length - 1)); if (b >= a) b++;
+    return [E[a], E[b]];
+  }
+  /* Helden, die als Spiegelbild auftreten können: dein Trupp */
+  function mirrorPool() {
+    let t = [];
+    try { t = AG.Expedition.trupp(); } catch (e) { t = []; }
+    return t.length ? t : ['bram', 'lyra', 'pippa'];
   }
 
   /* fester Zufall aus einer Zahl */
@@ -150,7 +181,7 @@
   }
 
   AG.Expedition = {
-    KINDS, BLESSINGS, SECTIONS, PER, FLOORS, HEARTS, _fight: fightFor, pool: poolFor, finalAffix,
+    KINDS, BLESSINGS, SECTIONS, PER, FLOORS, HEARTS, _fight: fightFor, pool: poolFor, finalAffix, echoesFor,
 
     /* Trupp = die Helden aus der Sammlung, die auf diese Expedition mitkommen */
     collection() { const S = AG.Save.state; return Object.keys(AG.HEROES).filter(k => S.heroes[k] && S.heroes[k].unlocked); },
@@ -399,6 +430,7 @@
           const locked = Object.keys(AG.HEROES).filter(k => !S.heroes[k].unlocked);
           if (locked.length) { const h = pick(locked); S.heroes[h].unlocked = true; r.newHero = h; this.addToTrupp(h); }
           S.shards = (S.shards || 0) + this.BOSS_SHARDS; r.shards = this.BOSS_SHARDS;   // und Sternsplitter für den Aufstieg
+          if (r.stage === AG.stageCount()) { r.finale = true; S.finale = Date.now(); }   // Dämmerfürst zum ersten Mal besiegt: Abspann
         }
         rs.cleared = true;
         const nx = AG.pathRegions()[st.idx + 1];

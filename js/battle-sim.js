@@ -130,7 +130,7 @@ window.AG = window.AG || {};
     this.talentsStart(heroes);
   }
   const has = (u, a) => !!(u.aff && u.aff.includes(a));
-  const ABIL_T = { mend: 4, bulwark: 6, lure: 7 };   // Takt der wiederkehrenden Fähigkeiten (Sekunden)
+  const ABIL_T = { mend: 4, bulwark: 6, lure: 7, weave: 6, clock: 8 };   // Takt der wiederkehrenden Fähigkeiten (Sekunden)
 
   const P = Sim.prototype;
   /* Talente, die zu Kampfbeginn wirken */
@@ -202,6 +202,23 @@ window.AG = window.AG || {};
       this.fx('rune', h, { h: 0.02, s: 1, dur: 0.6, flat: true });
       this.anim(u, 'attack', 0.5);
       this.emit({ t: 'shout', u, text: AG.FOE_ABIL.lure.name, col: AG.FOE_ABIL.lure.color });
+    } else if (u.ab === 'weave') {
+      // Schattenfaden: der am stärksten bedrängte Verbündete und sein nächster Nachbar teilen sich den Schaden
+      const al2 = al.filter(x => !x.bench && !(x.linkT > this.time));
+      const a = al2.slice().sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0];
+      const b = a && al2.filter(x => x !== a).sort((x, y) => cheb(x, a) - cheb(y, a))[0];
+      if (!a || !b) { u.abT = 1.5; return; }
+      [a, b].forEach((x, i) => { x.link = i ? a : b; x.linkT = this.time + 5; this.fx('rune', x, { h: 0.02, s: 0.9, dur: 0.6, flat: true }); });
+      this.anim(u, 'attack', 0.5);
+      this.say(u, 'weave');
+    } else if (u.ab === 'clock') {
+      // Uhrwerk: raubt allen Helden einen Teil ihres Manas
+      const hs = this.enemiesOf(u).filter(h => !h.bench && h.maxMana);
+      if (!hs.length) { u.abT = 2; return; }
+      hs.forEach(h => { h.mana = Math.max(0, h.mana - h.maxMana * 0.15); this.fx('rune', h, { h: 0.02, s: 0.8, dur: 0.5, flat: true }); });
+      this.fx('levelup', u, { s: 1.2, dur: 0.6 });
+      this.anim(u, 'attack', 0.5);
+      this.say(u, 'clock');
     }
   };
   /* Giftpfütze auf ein Feld legen (gleiches Feld wird nur aufgefrischt) */
@@ -232,6 +249,28 @@ window.AG = window.AG || {};
     });
     this.fx('flask', u, { h: 0.3, s: 1.2, dur: 0.6 });
     this.emit({ t: 'shout', u, text: AG.FOE_ABIL.split.name, col: AG.FOE_ABIL.split.color });
+  };
+  /* Dämmerfürst, Phase 2: neue Gestalt und Fähigkeit, zwei Boss-Echos, sofort die Ewige Dämmerung */
+  P.transform = function (u) {
+    const N = AG.COMBAT[AG.COMBAT[u.kind].next];
+    u.transT = 0; u.kind = AG.COMBAT[u.kind].next; u.skill = N.skill; u.size = N.size; u.ab = null;
+    u.fly = !!N.fly; u.fast = N.fly ? 1.4 : 1; u.spd = N.spd; u.atk *= 1.15; u.mana = u.maxMana; u.cd = 0.4;
+    this.fx('levelup', u, { s: 2.4, dur: 1 });
+    this.emit({ t: 'shake', v: 10 });
+    this.emit({ t: 'transform', u });
+    this.emit({ t: 'shout', u, text: 'Schattengestalt!', col: AG.FOE_ABIL.ascend.color });
+    // zwei Echos alter Bosse erscheinen an freien Feldern nahe dem Fürsten
+    const occ = new Set(this.units.filter(x => x.alive).map(x => x.r * COLS + x.c)), spots = [];
+    for (let r = 0; r < HERO_ROW; r++) for (let c = 0; c < COLS; c++)
+      if (!occ.has(r * COLS + c)) spots.push({ r, c, d: Math.abs(r - u.r) + Math.abs(c - u.c) * 0.8 + Math.random() * 0.3 });
+    spots.sort((a, b) => a.d - b.d);
+    (u.echoes || []).slice(0, spots.length).forEach((e, i) => {
+      const m = makeUnit({ kind: e.kind, side: u.side, r: spots[i].r, c: spots[i].c, stats: Object.assign({}, e.stats) });
+      m.summoned = true; m.cd = 0.8;
+      this.units.push(m);
+      this.fx('rune', m, { h: 0.02, s: 1.3, dur: 0.9, flat: true }); this.fx('levelup', m, { s: 1.3, dur: 0.7 });
+      this.emit({ t: 'spawn', u: m });
+    });
   };
   P.emit = function (e) { this.events.push(e); };
   /* Name der Fähigkeit einmal pro Einheit ausrufen, damit man sie im Kampf erkennt */
@@ -297,7 +336,7 @@ window.AG = window.AG || {};
     if (tgt.riseT > this.time) return 0;   // Ruhelos: steht gerade wieder auf
     // Geistgestalt: unverwundbar
     if (tgt.phaseT > this.time) {
-      if (!o.raw && !(tgt.immSaid > this.time)) { tgt.immSaid = this.time + 1; this.emit({ t: 'shout', u: tgt, text: 'Immun', col: AG.FOE_ABIL.phase.color }); }
+      if (!o.raw && !(tgt.immSaid > this.time) && !(tgt.transT > this.time) && !(tgt.stoneT > this.time)) { tgt.immSaid = this.time + 1; this.emit({ t: 'shout', u: tgt, text: 'Immun', col: AG.FOE_ABIL.phase.color }); }
       return 0;
     }
     if (src.bite && !o.raw) { base *= 2; src.bite = 0; }
@@ -311,7 +350,14 @@ window.AG = window.AG || {};
     if (this.time > RAGE_T) d *= 1 + (this.time - RAGE_T) * 0.12;
     // Krabbenpanzer: hält viel ab, bis er bricht
     if (tgt.ab === 'shell' && !tgt.shellBroken) d *= 0.6;
+    // Schwurbund: hält mehr aus, solange ein Verbündeter neben ihm steht
+    if (tgt.ab === 'oath' && !o.raw && this.units.some(x => x.alive && x !== tgt && x.side === tgt.side && !x.bench && cheb(x, tgt) === 1)) { d *= 0.65; this.say(tgt, 'oath'); }
     d = Math.max(1, Math.round(d));
+    // Schattenfaden: die Hälfte trifft den verbundenen Partner
+    if (!o.link && tgt.linkT > this.time && tgt.link && tgt.link.alive && d >= 2) {
+      const part = Math.round(d * 0.5); d -= part;
+      this.damage(src, tgt.link, part, { raw: true, noCrit: true, guarded: true, link: true });
+    }
     // Beschützer daneben fängt einen Teil ab (nach seiner eigenen Rüstung)
     if (!o.guarded && tgt.side === 'hero' && !tgt.guard && d >= 4) {
       const g = this.units.find(x => x.guard && x.alive && x.side === tgt.side && cheb(x, tgt) === 1);
@@ -346,6 +392,16 @@ window.AG = window.AG || {};
       const pip = this.units.find(x => x.tal === 'pippa' && x.alive && x !== tgt && cheb(x, tgt) === 1);
       if (pip) { tgt.potUsed = 1; this.heal(pip, tgt, tgt.maxHp * 0.35); this.fx('heal', tgt, { s: 1.2, dur: 0.9, rise: true }); this.emit({ t: 'shout', u: pip, text: 'Notfalltrank' }); }
     }
+    if (tgt.ab === 'ascend' && !tgt.ascended && tgt.hp < tgt.maxHp * 0.5) {
+      // Verwandlung: bei halbem Leben bricht die Rüstung auf (ein großer Treffer tötet ihn dabei nicht)
+      tgt.ascended = 1; tgt.hp = Math.max(tgt.hp, tgt.maxHp * 0.4); tgt.shield = 0; tgt.burnT = 0;
+      tgt.phaseT = tgt.transT = this.time + 2.2; tgt.stun = 2.2; tgt.wind = null; tgt.mana = 0;
+      this.anim(tgt, 'ko', 2.2);
+      this.fx('levelup', tgt, { s: 2.2, dur: 1.2 }); this.fx('rune', tgt, { h: 0.02, s: 1.8, dur: 1.4, flat: true });
+      this.emit({ t: 'shake', v: 8 });
+      this.emit({ t: 'shout', u: tgt, text: 'Die Rüstung bricht!', col: AG.FOE_ABIL.ascend.color });
+      return d;
+    }
     if (tgt.hp <= 0 && tgt.ab === 'undying' && !tgt.risen) {
       // Ruhelos: fällt um und steht nach kurzer Zeit mit halbem Leben wieder auf
       tgt.risen = 1; tgt.hp = 1; tgt.shield = 0; tgt.burnT = 0; tgt.riseT = this.time + 1.6; tgt.stun = 1.6; tgt.wind = null;
@@ -368,6 +424,13 @@ window.AG = window.AG || {};
     if (tgt.ab === 'regrow' && tgt.alive) {
       if (!tgt.rg1 && tgt.hp < tgt.maxHp * 2 / 3) { tgt.rg1 = 1; this.regrow(tgt); }
       else if (!tgt.rg2 && tgt.hp < tgt.maxHp / 3) { tgt.rg2 = 1; this.regrow(tgt); }
+    }
+    if (tgt.ab === 'stone' && !tgt.stoned && tgt.alive && tgt.hp < tgt.maxHp * 0.5) {
+      // Steinhaut: kurz unverwundbar und reglos, heilt sich dabei
+      tgt.stoned = 1; tgt.phaseT = tgt.stoneT = this.time + 2.5; tgt.stun = Math.max(tgt.stun, 2.5); tgt.wind = null;
+      this.heal(tgt, tgt, tgt.maxHp * 0.2, true);
+      this.fx('shard', tgt, { h: 0.4, s: 1.1, dur: 0.6 });
+      this.emit({ t: 'shout', u: tgt, text: AG.FOE_ABIL.stone.name, col: AG.FOE_ABIL.stone.color });
     }
     if (tgt.ab === 'phase' && !tgt.phased && tgt.alive && tgt.hp < tgt.maxHp * 0.5) {
       tgt.phased = 1; tgt.phaseT = this.time + 3;
@@ -717,6 +780,30 @@ window.AG = window.AG || {};
           if (r >= HERO_ROW - 1 && r < ROWS && c >= 0 && c < COLS && (u.side === 'foe' ? r >= HERO_ROW : true)) this.puddle(u, r, c, u.atk * 0.25, 4);
         this.emit({ t: 'shake', v: 6 });
         this.emit({ t: 'shout', u, text: 'Giftatem' });
+      },
+      duskreap: () => {
+        // Dämmerschnitt: die ganze Reihe des Ziels
+        const t = u.target && u.target.alive ? u.target : this.pickTarget(u);
+        if (!t) return;
+        this.enemiesOf(u).filter(e => !e.bench && e.r === t.r).forEach(e => {
+          this.damage(u, e, u.atk * 1.3, { noCrit: true });
+          this.fx('slash', e, { h: 0.4, s: 1.6, dur: 0.45, rot: u.face > 0 ? 0 : Math.PI });
+        });
+        this.emit({ t: 'shake', v: 7 });
+        this.emit({ t: 'shout', u, text: 'Dämmerschnitt' });
+      },
+      duskfall: () => {
+        // Ewige Dämmerung: Schaden an allen, und vier Sekunden lang nur noch Nahkampf
+        this.darkT = this.time + 4;
+        this.enemiesOf(u).filter(e => !e.bench).forEach(e => {
+          this.damage(u, e, u.atk * 0.6, { noCrit: true, magic: true });
+          e.blindT = this.time + 4;
+          if (!e.range0) { e.range0 = e.range; e.range = 1; }
+          this.fx('rune', e, { h: 0.02, s: 1, dur: 0.8, flat: true });
+        });
+        this.fx('levelup', u, { s: 2.2, dur: 1 });
+        this.emit({ t: 'shake', v: 8 });
+        this.emit({ t: 'shout', u, text: 'Ewige Dämmerung' });
       }
     };
     S[u.skill] && S[u.skill]();
@@ -736,7 +823,9 @@ window.AG = window.AG || {};
     for (const u of this.units) {
       u.flash = Math.max(0, u.flash - dt); u.knock = Math.max(0, u.knock - dt); u.glow = Math.max(0, u.glow - dt);
       if (u.anim) { u.anim.t += dt; if (u.anim.t >= u.anim.dur) u.anim = null; }
+      if (u.range0 && !(u.blindT > this.time && u.alive)) { u.range = u.range0; u.range0 = 0; }   // Ewige Dämmerung vorbei
       if (!u.alive) { u.koT += dt; continue; }
+      if (u.transT && this.time >= u.transT) this.transform(u);
       if (u.riseT && this.time >= u.riseT) {
         u.riseT = 0; u.hp = u.maxHp * 0.5;
         this.fx('levelup', u, { s: 1.3, dur: 0.7 }); this.fx('leaves', u, { h: 0.5, s: 1.1, dur: 0.6 });
@@ -820,7 +909,7 @@ window.AG = window.AG || {};
   };
 
   /* Speichern/Laden: Verweise auf Einheiten werden zu IDs */
-  const REF = ['target', 'tgt', 'src', 'burnSrc'];
+  const REF = ['target', 'tgt', 'src', 'burnSrc', 'link'];
   function strip(o) {
     const r = {};
     for (const k in o) {
@@ -831,7 +920,7 @@ window.AG = window.AG || {};
     return r;
   }
   P.snapshot = function () {
-    return { time: this.time, over: this.over, units: this.units.map(u => strip(u)),
+    return { time: this.time, over: this.over, darkT: this.darkT || 0, units: this.units.map(u => strip(u)),
       proj: this.proj.map(p => strip(p)), timers: this.timers.map(t => strip(t)), hazards: this.hazards.map(z => strip(z)) };
   };
   function restore(snap) {
@@ -843,7 +932,7 @@ window.AG = window.AG || {};
     units.forEach(u => { if (u.side === 'hero' && AG.HEROES[u.kind]) u.traits = AG.HEROES[u.kind].traits; });
     UID = Math.max(UID, ...units.map(u => u.uid + 1));
     const sim = new Sim(units, true);
-    sim.time = snap.time; sim.over = snap.over;
+    sim.time = snap.time; sim.over = snap.over; sim.darkT = snap.darkT || 0;
     sim.proj = snap.proj.map(p => fix(Object.assign({}, p))).filter(p => p.src && p.tgt);
     sim.timers = snap.timers.map(t => fix(Object.assign({}, t))).filter(t => t.src && t.tgt);
     sim.hazards = (snap.hazards || []).map(z => fix(Object.assign({}, z)));

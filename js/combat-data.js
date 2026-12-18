@@ -65,7 +65,17 @@ AG.COMBAT = {
   tiefenkraken:      { hp: 2600, atk: 55, def: 28, spd: 0.6,  range: 2, size: 1.65, boss: true, cleave: 0.5,
                        mana: 100, startMana: 20, skill: 'tentacles' },
   moorhydra:         { hp: 5600, atk: 115, def: 26, spd: 0.6,  range: 1, size: 1.65, boss: true, cleave: 0.5, ab: 'regrow',
-                       mana: 100, startMana: 20, skill: 'venombreath', hitFx: 'slash' }
+                       mana: 100, startMana: 20, skill: 'venombreath', hitFx: 'slash' },
+  // Zwielichtburg (Stufe 91–100)
+  daemmerritter:     { hp: 850,  atk: 40, def: 26, spd: 0.6,  range: 1, size: 1.1, hitFx: 'slash', ab: 'oath' },
+  schattenweberin:   { hp: 380,  atk: 32, def: 6,  spd: 0.8,  range: 3, proj: 'moon', ab: 'weave' },
+  gargyl:            { hp: 520,  atk: 40, def: 14, spd: 1.0,  range: 1, fly: true, hitFx: 'slash', ab: 'stone' },
+  uhrwerkhueter:     { hp: 750,  atk: 40, def: 20, spd: 0.6,  range: 1, size: 1.1, ab: 'clock' },
+  // Dämmerfürst: Phase 1 verwandelt sich bei halbem Leben in Phase 2 (gleiche Einheit, neue Gestalt und Fähigkeit)
+  daemmerfuerst:     { hp: 6000, atk: 120, def: 28, spd: 0.65, range: 1, size: 1.7, boss: true, cleave: 0.5, ab: 'ascend',
+                       mana: 100, startMana: 20, skill: 'duskreap', hitFx: 'slash', next: 'daemmerfuerst2' },
+  daemmerfuerst2:    { hp: 6000, atk: 120, def: 28, spd: 0.7,  range: 1, size: 1.75, boss: true, cleave: 0.5, fly: true,
+                       mana: 100, startMana: 60, skill: 'duskfall', hitFx: 'slash' }
 };
 
 AG.SKILLS = {
@@ -85,6 +95,28 @@ AG.SKILLS = {
   moonhowl: { name: 'Mondgeheul', desc: 'Ein Heulen lähmt alle Gegner kurz, der Heuler leckt dabei seine Wunden.' },
   thunderstorm: { name: 'Gewittersturm', desc: 'Blitze schlagen auf vier Helden ein (130 % Angriff) und lähmen sie kurz.' },
   tentacles: { name: 'Tentakelschlag', desc: 'Tentakel brechen unter drei Helden hervor (120 % Angriff) und werfen sie um.' },
-  venombreath: { name: 'Giftatem', desc: 'Alle drei Köpfe speien Gift: Schaden um das Ziel, dazu Giftpfützen.' }
+  venombreath: { name: 'Giftatem', desc: 'Alle drei Köpfe speien Gift: Schaden um das Ziel, dazu Giftpfützen.' },
+  duskreap: { name: 'Dämmerschnitt', desc: 'Eine Sichel aus Zwielicht trifft alle Helden in der Reihe des Ziels (130 % Angriff).' },
+  duskfall: { name: 'Ewige Dämmerung', desc: 'Dunkelheit legt sich über das Brett: Schaden an allen Helden, und vier Sekunden lang treffen sie nur noch direkt neben sich.' }
 };
 
+/* Zwielicht-Varianten: Spiegelbilder der Helden und Echos alter Bosse.
+   Sie leihen sich die Bilder ihres Vorbilds (AG.VARIANT[kind].base) und werden im Spiel violett eingefärbt. */
+AG.VARIANT = {};
+Object.keys(AG.HEROES).forEach(id => {
+  const H = AG.HEROES[id], k = 'spiegel_' + id;
+  // etwas weniger Angriff als das Vorbild: Gegner bekommen ohnehin den Gebiets-Zuschlag, dazu die Fähigkeit
+  AG.COMBAT[k] = Object.assign({}, AG.COMBAT[id], { hp: H.stats.hp * 0.8, atk: H.stats.atk * 0.55, def: H.stats.def, spd: H.stats.spd });
+  AG.ENEMIES[k] = { name: 'Spiegel-' + H.name };
+  AG.VARIANT[k] = { base: id, type: 'spiegel' };
+});
+['kristallkoloss', 'turmwaechter', 'mondheuler', 'glitzerkralle', 'hortdrache', 'gewitterroc', 'tiefenkraken', 'moorhydra'].forEach(b => {
+  const C = AG.COMBAT[b], k = 'echo_' + b;
+  // einheitliche Stärke: ein Echo ist ein harter Elite-Gegner, kein ganzer Boss
+  AG.COMBAT[k] = Object.assign({}, C, { hp: 800, atk: 34, def: 18, size: 1.3, boss: false, cleave: 0.4, startMana: 0 });
+  AG.ENEMIES[k] = { name: AG.ENEMIES[b].name + '-Echo' };
+  AG.VARIANT[k] = { base: b, type: 'echo' };
+});
+/* Bild einer Einheit für Vorschauen (Varianten zeigen ihr Vorbild, eingefärbt per CSS-Klasse) */
+AG.unitSrc = (k, pose = 'idle') => `assets/units/${AG.VARIANT[k] ? AG.VARIANT[k].base : k}_${pose}.webp`;
+AG.unitCls = k => AG.VARIANT[k] ? ` tw-${AG.VARIANT[k].type}` : '';

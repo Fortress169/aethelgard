@@ -73,6 +73,14 @@ UNITS = {
     'gewitterroc': (380, [('gewitterroc#0', ['idle', 'run', 'attack']), ('gewitterroc#1', ['skill', 'hit', 'ko'])]),
     'tiefenkraken': (380, [('tiefenkraken#0', ['idle', 'run', 'attack']), ('tiefenkraken#1', ['skill', 'hit', 'ko'])]),
     'moorhydra': (380, [('moorhydra#0', ['idle', 'run', 'attack']), ('moorhydra#1', ['skill', 'hit', 'ko'])]),
+    # Zwielichtburg (Stufe 91–100): vier Burgwächter auf einem Bogen mit 4 Zeilen
+    'daemmerritter': (300, [('gegner_i#0', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'schattenweberin': (300, [('gegner_i#1', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'gargyl': (300, [('gegner_i#2', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    'uhrwerkhueter': (300, [('gegner_i#3', ['idle', 'run', 'attack', 'hit', 'ko'])]),
+    # Dämmerfürst: Phase 1 (die letzte Pose ist die Verwandlung, sie dient als „ko“) und Phase 2
+    'daemmerfuerst': (400, [('daemmerfuerst#0', ['idle', 'run', 'attack']), ('daemmerfuerst#1', ['skill', 'hit', 'ko'])]),
+    'daemmerfuerst2': (400, [('daemmerfuerst2#0', ['idle', 'run', 'attack']), ('daemmerfuerst2#1', ['skill', 'hit', 'ko'])]),
     # Rang-V-Formen (erwachte Helden)
     'bram5':  (360, [('bram5_a', ['idle', 'run', 'attack']), ('bram5_b', ['skill', 'hit', 'ko'])]),
     # Sammelbögen: drei Helden untereinander, '#n' = Zeile n
@@ -108,6 +116,9 @@ GRID_ROWS = {'gewitterroc': 2, 'tiefenkraken': 2, 'moorhydra': 2}
 MIRROR |= FOES3; FOES2 |= FOES3 - {'wolkenwidder'}   # helle Wolle wäre sonst als Hintergrundinsel verloren
 NODUST['wolkenwidder'] = {'run', 'attack'}
 SHADOW |= {'wolkenwidder'}
+FOES4 = {'daemmerritter', 'schattenweberin', 'gargyl', 'uhrwerkhueter', 'daemmerfuerst', 'daemmerfuerst2'}
+GRID_ROWS.update({'gegner_i': 4, 'daemmerfuerst': 2, 'daemmerfuerst2': 2})
+MIRROR |= FOES4; FOES2 |= FOES4
 SHADOW |= FOES2; ISLANDS |= FOES2; ISLAND_TOL.update({n: (13.0, 150) for n in FOES2})
 # Magenta-Bögen mit kräftigem farbigem Leuchten (z. B. goldene Laterne)
 STRONG_KEY = {'lumi'}
@@ -443,8 +454,15 @@ def main():
     os.makedirs(OUT_UNITS, exist_ok=True)
     os.makedirs(OUT_FX, exist_ok=True)
     manifest = {'units': {}, 'fx': {}}
+    # Schnellmodus: ONLY=name1,name2 baut nur diese Figuren und behält den Rest aus js/sprites.js
+    only = set(filter(None, os.environ.get('ONLY', '').split(',')))
+    if only:
+        with open(os.path.join(ROOT, 'js', 'sprites.js')) as f:
+            manifest = json.loads(f.read().split('AG.SPRITES = ', 1)[1].rstrip().rstrip(';'))
 
     for name, (target_h, sheets) in UNITS.items():
+        if only and name not in only:
+            continue
         by = {}
         for sheet, pose_names in sheets:
             tol, size = ISLAND_TOL.get(name, (6.5, 600))
@@ -470,6 +488,13 @@ def main():
                     p = dehalo(p)
                 by[pn] = p
         write_unit(name, by, target_h, manifest)
+
+    if only:
+        with open(os.path.join(ROOT, 'js', 'sprites.js'), 'w') as f:
+            f.write('/* Automatisch erzeugt von tools/build_sprites.py – nicht von Hand bearbeiten */\n')
+            f.write('window.AG = window.AG || {};\nAG.SPRITES = ' + json.dumps(manifest, separators=(',', ':')) + ';\n')
+        print('fertig (nur ' + ', '.join(sorted(only)) + ')')
+        return
 
     sheet, skip, names, pose_names = SHEET_ROWS
     rgb, alpha = cut_background(load(sheet))

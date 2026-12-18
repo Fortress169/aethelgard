@@ -54,7 +54,9 @@
   }
   const FALLBACK = { run: 'idle', skill: 'attack', hit: 'idle', ko: 'hit', attack: 'idle' };
   /* Helden ohne eigene Bilder leihen sich vorerst die eines anderen (wird eingefärbt) */
-  const sk = kind => AG.SPRITES.units[kind] ? kind : (AG.HEROES[kind] && AG.HEROES[kind].ph) || kind;
+  const sk = kind => AG.VARIANT[kind] ? AG.VARIANT[kind].base : AG.SPRITES.units[kind] ? kind : (AG.HEROES[kind] && AG.HEROES[kind].ph) || kind;
+  /* Bilder, die erst im Kampf gebraucht werden: zweite Gestalt eines Bosses und seine Echos */
+  const later = us => us.flatMap(u => [AG.COMBAT[u.kind] && AG.COMBAT[u.kind].next, ...(u.echoes || []).map(e => e.kind)]).filter(Boolean);
   /* Bildsatz einer Einheit: erwachte Helden (Rang V) haben eine eigene Gestalt */
   const skinOf = u => u.side === 'hero' && u.rank >= 5 && AG.AWAKE[u.kind] && AG.SPRITES.units[u.kind + '5'] ? u.kind + '5' : sk(u.kind);
   function poseOf(kind, pose) {
@@ -139,7 +141,7 @@
       this.sim = AG.Sim.restore(run.snap);
       this.heroes = this.sim.units.filter(u => u.side === 'hero');
       this.foes = this.sim.units.filter(u => u.side === 'foe');
-      preload([...this.heroes, ...this.foes].map(skinOf));
+      preload([...[...this.heroes, ...this.foes].map(skinOf), ...later(this.foes)]);
       this.setHeader();
       this.q('result').hidden = true;
       if (run.phase === 'result') { this.phase = 'done'; this.q('bottom').innerHTML = ''; this.showResult(run.res); return; }
@@ -283,6 +285,11 @@
     /* Ein Gegner: el = 1 Champion (Elite), el = 2 Anführer (Boss eines Gebiets ohne eigenen Boss) */
     foeUnit(fight, [k, r, c, el, aff]) {
       const u = this._foeUnit(fight, k, r, c, el);
+      // Endboss: die Echos, die er bei der Verwandlung ruft, wachsen mit der Stufe
+      if (AG.COMBAT[k].next && fight.echoes) u.echoes = fight.echoes.map(ek => {
+        const es = AG.Sim.foeStats(ek, fight.scale || 1), mul = fight.mul || 1; es.hp *= mul; es.atk *= mul;
+        return { kind: ek, stats: es };
+      });
       if (aff && aff.length) {
         u.aff = aff.slice();
         // Ausgleich: Eigenschaften sollen Umdenken verlangen, nicht bloß mehr Härte – pro Eigenschaft etwas weniger Leben und Angriff
@@ -362,7 +369,7 @@
 
       const T = this.makeTeams(fight);
       this.heroes = T.heroes; this.foes = T.foes;
-      preload([...new Set(this.heroes.map(skinOf)), ...this.foes.map(f => f.kind)]);
+      preload([...new Set(this.heroes.map(skinOf)), ...this.foes.map(f => f.kind), ...later(this.foes)]);
       this.setHeader();
       this.saveFormation();
       this.renderPrep();
@@ -549,13 +556,22 @@
     foeInfo(u) {
       const C = AG.COMBAT[u.kind], name = u.leader ? this.fight.name : AG.ENEMIES[u.kind].name;
       const tag = u.boss ? (u.leader ? 'Anführer' : 'Boss') : u.elite ? 'Elite' : u.summoned ? 'Scherge' : 'Gegner';
+      // Zeilen: Spiegelbild/Echo, angeborene Fähigkeit, Fähigkeit mit Mana (Bosse, Spiegelbilder), Eigenschaften
+      const V = AG.VARIANT[u.kind], ab = u.ab || C.ab, Sk = u.skill && AG.SKILLS[u.skill];
+      const row = (icon, col, name, text, tip) => `<div class="fi-a">${icon}<span><b style="color:${col}">${name}</b>${text}${tip ? `<em>${tip}</em>` : ''}</span></div>`;
+      const fa = id => row(AG.abilIcon(id), AG.FOE_ABIL[id].color, AG.FOE_ABIL[id].name, AG.FOE_ABIL[id].text, AG.FOE_ABIL[id].tip);
+      const rows = [
+        ...(V ? [fa(V.type)] : []),
+        ...(ab && AG.FOE_ABIL[ab] ? [fa(ab)] : []),
+        ...(Sk ? [row(`<span class="afx" style="--a:#d99a2b"><svg viewBox="0 0 24 24"><path d="M12 1.5 14.6 9H22l-6 4.6 2.3 7.4L12 16.5 5.7 21 8 13.6 2 9h7.4z"/></svg></span>`, '#d99a2b', Sk.name, Sk.desc)] : []),
+        ...(u.aff || []).map(a => row(AG.affixIcon(a), AG.AFFIX[a].color, AG.AFFIX[a].name, AG.AFFIX[a].text, AG.AFFIX[a].tip))
+      ];
       const sh = AG.UI.sheet(`
         <div class="fi">
-          <div class="fi-top"><span class="fi-pic${u.boss || u.elite ? ' el' : ''}"><img src="assets/units/${skinOf(u)}_idle.webp" alt=""></span>
+          <div class="fi-top"><span class="fi-pic${u.boss || u.elite ? ' el' : ''}"><img class="${AG.unitCls(u.kind).trim()}" src="assets/units/${skinOf(u)}_idle.webp" alt=""></span>
             <span class="fi-tx"><small>${tag}</small><b>${name}</b></span></div>
           <div class="hc-stats"><span><b>${Math.round(u.maxHp)}</b>Leben</span><span><b>${Math.round(u.atk)}</b>Angriff</span><span><b>${Math.round(u.def)}</b>Rüstung</span><span><b>${C.range > 1 ? C.range : 'Nah'}</b>Reichweite</span></div>
-          ${C.ab || (u.aff && u.aff.length) ? `<div class="fi-aff">${C.ab ? `<div class="fi-a">${AG.abilIcon(C.ab)}<span><b style="color:${AG.FOE_ABIL[C.ab].color}">${AG.FOE_ABIL[C.ab].name}</b>${AG.FOE_ABIL[C.ab].text}<em>${AG.FOE_ABIL[C.ab].tip}</em></span></div>` : ''}${(u.aff || []).map(a => `<div class="fi-a">${AG.affixIcon(a)}<span><b style="color:${AG.AFFIX[a].color}">${AG.AFFIX[a].name}</b>${AG.AFFIX[a].text}<em>${AG.AFFIX[a].tip}</em></span></div>`).join('')}</div>`
-            : `<p class="fi-none">Keine besonderen Eigenschaften.</p>`}
+          ${rows.length ? `<div class="fi-aff">${rows.join('')}</div>` : `<p class="fi-none">Keine besonderen Eigenschaften.</p>`}
         </div>
         <div class="hc-btns"><button class="btn primary" data-a="ok">Schließen</button></div>`, { center: true, cls: 'narrow' });
       sh.el.querySelector('[data-a=ok]').onclick = sh.close;
@@ -604,6 +620,7 @@
       else if (e.t === 'shout') this.shouts.push({ u: e.u, text: e.text, t: 0, col: e.col });
       else if (e.t === 'rage') this.banner('Raserei', 'Alle schlagen härter zu', true);
       else if (e.t === 'spawn') { this.foes.push(e.u); preload([e.u.kind]); }
+      else if (e.t === 'transform') { preload([e.u.kind]); this.banner(AG.ENEMIES[e.u.kind].name, 'Die zweite Gestalt erwacht', true); }
       else if (e.t === 'ko') this.fx.push({ name: 'impact', r: e.u.py, c: e.u.px, h: 0.1, s: 0.8, dur: 0.4, t: 0 });
     },
 
@@ -789,8 +806,10 @@
       const units = [...this.foes, ...this.heroes].filter(u => !u.hidden);
       const list = units.map(u => ({ u, ...this.unitPos(u) }));
       list.sort((a, b) => a.y - b.y);
+      if (this.sim && this.sim.darkT > this.sim.time - 0.5) this.drawDark(c, t);
       if (this.sim && this.sim.hazards && this.sim.hazards.length) this.drawHazards(c, t);
       for (const it of list) this.drawShadow(c, it);
+      if (this.sim) this.drawLinks(c, t, list);
       this.drawFx(c, true);
       for (const it of list) this.drawUnit(c, it, t);
       this.drawProj(c, t);
@@ -800,6 +819,33 @@
       if (this.drag) this.drawDrag(c, t);
     },
 
+    /* Ewige Dämmerung: das Brett wird dunkel (die Figuren bleiben hell) */
+    drawDark(c, t) {
+      const S = this.sim, a = clamp((S.darkT - S.time) / 0.5, 0, 1) * clamp((S.time - (S.darkT - 4)) / 0.4, 0, 1);
+      if (a <= 0) return;
+      c.save();
+      const g = c.createRadialGradient(this.W / 2, this.H * 0.5, this.W * 0.2, this.W / 2, this.H * 0.5, this.H * 0.7);
+      g.addColorStop(0, `rgba(30,12,60,${0.5 * a})`); g.addColorStop(1, `rgba(10,4,24,${0.78 * a})`);
+      c.fillStyle = g; c.fillRect(-20, -20, this.W + 40, this.H + 40);
+      c.restore();
+    },
+    /* Schattenfaden: schimmernde Linie zwischen zwei verbundenen Gegnern */
+    drawLinks(c, t, list) {
+      const S = this.sim;
+      for (const it of list) {
+        const u = it.u, v = u.link;
+        if (!u.alive || !(u.linkT > S.time) || !v || !v.alive || u.uid > v.uid) continue;
+        const b = list.find(x => x.u === v); if (!b) continue;
+        const y0 = it.y - it.tw * 0.35, y1 = b.y - b.tw * 0.35, a = clamp((u.linkT - S.time) / 0.4, 0, 1);
+        c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+        const mx = (it.x + b.x) / 2, my = (y0 + y1) / 2 - it.tw * (0.25 + 0.05 * Math.sin(t * 4));
+        [[7, 0.18], [2.5, 0.75]].forEach(([w, o]) => {
+          c.strokeStyle = `rgba(190,120,255,${o * a})`; c.lineWidth = w;
+          c.beginPath(); c.moveTo(it.x, y0); c.quadraticCurveTo(mx, my, b.x, y1); c.stroke();
+        });
+        c.restore();
+      }
+    },
     unitPos(u) {
       if (this.drag && this.drag.u === u) {
         return { x: this.drag.x + this.drag.dx, y: this.drag.y + this.drag.dy, tw: this.tile(ROWS - 2, 1).tw, s: 1.04, lift: 1 };
@@ -987,9 +1033,11 @@
         gr.addColorStop(1, 'rgba(255,214,140,0)');
         c.fillStyle = gr; c.beginPath(); c.ellipse(x, cy, R * 0.8, R, 0, 0, 6.283); c.fill(); c.restore();
       }
-      const native = u.side === 'hero' ? 1 : -1, flip = u.face !== native ? -1 : 1;
+      // Blickrichtung des Bildes: Helden-Bilder schauen nach rechts, Gegner-Bilder nach links
+      const V = AG.VARIANT[u.kind], native = AG.HEROES[u.kind] || (V && AG.HEROES[V.base]) ? 1 : -1, flip = u.face !== native ? -1 : 1;
+      if (V && V.type === 'echo') alpha *= 0.82 + 0.06 * Math.sin(t * 3 + ph);
       const w = P.meta.w * sc, h = P.meta.h * sc, ax = P.meta.ax * sc, ay = P.meta.ay * sc;
-      if (u.alive && this.sim && u.phaseT > this.sim.time) alpha *= 0.45 + 0.1 * Math.sin(t * 8);
+      if (u.alive && this.sim && u.phaseT > this.sim.time && !(u.stoneT > this.sim.time) && !u.ascended) alpha *= 0.45 + 0.1 * Math.sin(t * 8);
       c.save();
       c.globalAlpha = alpha;
       c.translate(x, y); c.rotate(rot); c.scale(sx * flip, sy);
@@ -1002,8 +1050,21 @@
           c.globalCompositeOperation = 'source-over'; c.globalAlpha = alpha;
         }
       }
+      // Zwielicht-Varianten: violetter Schimmer um die Figur
+      if (V && u.alive) {
+        const au = tint(P.im, V.type === 'echo' ? '#b98cff' : '#8a5cff');
+        if (au) {
+          const kk = 1.08; c.globalCompositeOperation = 'lighter';
+          c.globalAlpha = alpha * (0.45 + 0.15 * Math.sin(t * 2.4 + ph));
+          c.drawImage(au, -ax * kk, -ay * kk, w * kk, h * kk);
+          c.globalCompositeOperation = 'source-over'; c.globalAlpha = alpha;
+        }
+      }
       c.drawImage(P.im, -ax, -ay, w, h);
-      if (sk(u.kind) !== u.kind) {
+      if (V) {
+        const ti = tint(P.im, V.type === 'echo' ? '#7d55e0' : '#4a2fa0');
+        if (ti) { c.globalAlpha = alpha * (V.type === 'echo' ? 0.4 : 0.3); c.drawImage(ti, -ax, -ay, w, h); c.globalAlpha = alpha; }
+      } else if (sk(u.kind) !== u.kind) {
         const ti = tint(P.im, AG.HEROES[u.kind].color);
         if (ti) { c.globalAlpha = alpha * 0.5; c.drawImage(ti, -ax, -ay, w, h); c.globalAlpha = alpha; }
       }
@@ -1011,6 +1072,11 @@
       if (u.alive && this.sim && u.burnT > this.sim.time) {
         const bu = tint(P.im, '#ff7a2a');
         if (bu) { c.globalAlpha = alpha * (0.3 + 0.12 * Math.sin(t * 9)); c.drawImage(bu, -ax, -ay, w, h); c.globalAlpha = alpha; }
+      }
+      // Steinhaut: grau erstarrt
+      if (u.alive && this.sim && u.stoneT > this.sim.time) {
+        const st = tint(P.im, '#8d8a9c');
+        if (st) { c.globalAlpha = alpha * 0.7; c.drawImage(st, -ax, -ay, w, h); c.globalAlpha = alpha; }
       }
       // Sumpffluch: violetter Schimmer
       if (u.alive && this.sim && u.curseT > this.sim.time) {

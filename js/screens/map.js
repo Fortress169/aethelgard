@@ -12,11 +12,12 @@ AG.Screens.map = {
     bernsteinfeste: [[59, 89.5], [45, 83], [28, 74], [40, 63], [51, 52], [66, 43], [52, 38], [30, 33], [43, 26], [58, 17]],
     wolkengipfel: [[48, 90], [27, 79], [67, 68], [40, 60], [28, 53], [66, 46], [56, 38], [38, 32], [55, 24], [55, 15]],
     tiefe: [[52, 91], [28, 79], [58, 71], [76, 63], [40, 58], [27, 49], [62, 41], [78, 35], [40, 27], [68, 15.5]],
-    nebelmoor: [[55, 89], [22, 78], [55, 72], [80, 66], [44, 59], [18, 53], [50, 44], [77, 38], [38, 30], [52, 14]]
+    nebelmoor: [[55, 89], [22, 78], [55, 72], [80, 66], [44, 59], [18, 53], [50, 44], [77, 38], [38, 30], [52, 14]],
+    zwielichtburg: [[50, 87], [27, 73], [52, 64], [78, 62], [42, 55], [22, 48], [58, 46], [68, 38], [38, 32], [50, 20]]
   },
   /* ohne eigenes Bild: Schlangenlinie und Grundfarbe des Gebiets */
   ROUTE0: [[42, 90], [60, 81.5], [40, 73], [58, 64.5], [46, 55], [62, 46.5], [40, 39], [60, 32.5], [40, 26], [52, 14.5]],
-  TINT: { kristallgrotte: '#4f5fc4', aschewacht: '#b0482c', mondruinen: '#5d5fb8', frostpass: '#6fb4dc', bernsteinfeste: '#d0902a', wolkengipfel: '#5aa0e0', tiefe: '#2f8f9a', nebelmoor: '#5f7a3a' },
+  TINT: { kristallgrotte: '#4f5fc4', aschewacht: '#b0482c', mondruinen: '#5d5fb8', frostpass: '#6fb4dc', bernsteinfeste: '#d0902a', wolkengipfel: '#5aa0e0', tiefe: '#2f8f9a', nebelmoor: '#5f7a3a', zwielichtburg: '#7a4fd0' },
 
   route(id) { return this.ROUTE[id] || this.ROUTE0; },
   /* Wo die Gruppe gerade steht: laufende Expedition oder die nächste offene Stufe */
@@ -101,7 +102,8 @@ AG.Screens.map = {
     // neue Bewohner des Gebiets zuerst, damit man sie in der Vorschau sieht
     let list = [...pool.foes.filter(k => !pool.base.includes(k)), ...pool.base];
     if (st.kind === 'boss' && pool.boss) list.unshift(pool.boss);
-    if (st.kind === 'guard') { const lead = [...pool.base].sort((a, b) => AG.COMBAT[b].hp - AG.COMBAT[a].hp)[0]; list = [lead, ...list.filter(k => k !== lead)]; }
+    if (st.kind === 'guard' && st.region.echoes) list = [...AG.Expedition.echoesFor(st), ...list];
+    else if (st.kind === 'guard') { const lead = [...pool.base].sort((a, b) => AG.COMBAT[b].hp - AG.COMBAT[a].hp)[0]; list = [lead, ...list.filter(k => k !== lead)]; }
     if (fa.champ) list = [fa.champ, ...list.filter(k => k !== fa.champ)];   // der Champion des Schlusskampfs vorn
     return list.slice(0, 3);
   },
@@ -140,7 +142,7 @@ AG.Screens.map = {
         <span class="pp-md ${st.kind}">${n}</span>
         <span class="pp-tx"><b>${st.name}</b><small>${st.region.name}${kind}</small>
           <small class="pp-rec"><span class="pp-stars">${[0, 1, 2].map(k => `<i class="${k < stars ? 'on' : ''}">★</i>`).join('')}</span><em data-v="rec">…</em></small></span>
-        <span class="pp-foes">${this.foes(st).map(e => `<span class="${AG.COMBAT[e].boss ? 'boss' : ''}"><img src="assets/units/${e}_idle.webp" alt=""></span>`).join('')}${aff.length ? `<i class="pp-aff">${aff.map(a => AG.affixIcon(a)).join('')}</i>` : ''}</span>
+        <span class="pp-foes">${this.foes(st).map(e => `<span class="${AG.COMBAT[e].boss ? 'boss' : ''}"><img class="${AG.unitCls(e).trim()}" src="${AG.unitSrc(e)}" alt=""></span>`).join('')}${aff.length ? `<i class="pp-aff">${aff.map(a => AG.affixIcon(a)).join('')}</i>` : ''}</span>
       </div>
       <div class="pp-row">${run
         ? `<button class="mx-btn gold pp-wide" data-a="cont">${AG.icon('i-map')} Expedition fortsetzen</button>`
