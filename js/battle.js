@@ -283,8 +283,9 @@
     },
 
     /* Ein Gegner: el = 1 Champion (Elite), el = 2 Anführer (Boss eines Gebiets ohne eigenen Boss) */
-    foeUnit(fight, [k, r, c, el, aff]) {
+    foeUnit(fight, [k, r, c, el, aff, role]) {
       const u = this._foeUnit(fight, k, r, c, el);
+      if (role) u.role = role;
       // Endboss: die Echos, die er bei der Verwandlung ruft, wachsen mit der Stufe
       if (AG.COMBAT[k].next && fight.echoes) u.echoes = fight.echoes.map(ek => {
         const es = AG.Sim.foeStats(ek, fight.scale || 1), mul = fight.mul || 1; es.hp *= mul; es.atk *= mul;
@@ -374,8 +375,10 @@
       this.saveFormation();
       this.renderPrep();
       if (!quiet) this.banner(fight.boss ? 'Bosskampf' : fight.elite ? 'Elitekampf' : 'Kampf', run.done.length === 0 ? 'Ziehe deine Helden auf ihre Felder' : fight.name);
-      // einmalig erklären, was der goldene Ring bedeutet (nach dem Erststart)
+      // neue Gegnerrolle: einmal kurz erklären, worauf man auf dem Brett achten muss
       const tut = S.tut;
+      const nr = !quiet && tut && tut.done && this.foes.map(f => f.role).find(r => r && !(tut.seen || {})['role_' + r]);
+      if (nr) setTimeout(() => this.roleIntro(nr), 1700);
       if (!quiet && tut && tut.done && !(tut.seen || {}).pos) setTimeout(() => {
         if (this.phase !== 'prep' || !this.active() || document.querySelector('.sheet-wrap, .tipbox')) return;
         AG.UI.tip(this.q('go'), '<b>Starke Plätze</b><br>Ein goldener Ring zeigt: Der Held steht auf seinem starken Platz. Beim Ziehen leuchten die passenden Felder, Antippen erklärt den Platz.');
@@ -383,6 +386,20 @@
       }, 2300);
     },
 
+    roleIntro(id) {
+      if (this.phase !== 'prep' || !this.active() || document.querySelector('.sheet-wrap')) return;
+      const R = AG.FOE_ROLES[id], tut = AG.Save.state.tut;
+      (tut.seen = tut.seen || {})['role_' + id] = 1; AG.Save.write();
+      const sh = AG.UI.sheet(`
+        <div class="fi ri">
+          <div class="fi-top"><span class="ri-ic">${AG.roleIcon(id)}</span><span class="fi-tx"><small>Neue Gegnerrolle</small><b style="color:${R.color}">${R.name}</b></span></div>
+          <p class="ri-tx">${R.text}</p>
+          <p class="ri-tip"><b>Tipp:</b> ${R.tip}</p>
+          <p class="ri-note">Was er vorhat, siehst du schon jetzt auf dem Brett – und es ändert sich, während du deine Helden ziehst.</p>
+        </div>
+        <div class="hc-btns"><button class="btn primary" data-a="ok">Verstanden</button></div>`, { center: true, cls: 'narrow' });
+      sh.el.querySelector('[data-a=ok]').onclick = sh.close;
+    },
     boardHeroes() { return this.heroes.filter(h => !h.bench); },
     /* Positions-Stärke eines Helden (optional auf einem anderen Feld) */
     posOf(u, r = u.r, c = u.c) {
@@ -560,7 +577,9 @@
       const V = AG.VARIANT[u.kind], ab = u.ab || C.ab, Sk = u.skill && AG.SKILLS[u.skill];
       const row = (icon, col, name, text, tip) => `<div class="fi-a">${icon}<span><b style="color:${col}">${name}</b>${text}${tip ? `<em>${tip}</em>` : ''}</span></div>`;
       const fa = id => row(AG.abilIcon(id), AG.FOE_ABIL[id].color, AG.FOE_ABIL[id].name, AG.FOE_ABIL[id].text, AG.FOE_ABIL[id].tip);
+      const RL = u.role && AG.FOE_ROLES[u.role];
       const rows = [
+        ...(RL ? [row(AG.roleIcon(u.role), RL.color, RL.name, RL.text, RL.tip)] : []),
         ...(V ? [fa(V.type)] : []),
         ...(ab && AG.FOE_ABIL[ab] ? [fa(ab)] : []),
         ...(Sk ? [row(`<span class="afx" style="--a:#d99a2b"><svg viewBox="0 0 24 24"><path d="M12 1.5 14.6 9H22l-6 4.6 2.3 7.4L12 16.5 5.7 21 8 13.6 2 9h7.4z"/></svg></span>`, '#d99a2b', Sk.name, Sk.desc)] : []),
@@ -802,6 +821,8 @@
       if (this.bgc) c.drawImage(this.bgc, 0, 0, this.W, this.H);
       this.drawAmbient(c, t);
       this.drawTiles(c, t);
+      const RP = this.rolePlans();
+      if (RP.length) this.drawRoleGround(c, t, RP);
 
       const units = [...this.foes, ...this.heroes].filter(u => !u.hidden);
       const list = units.map(u => ({ u, ...this.unitPos(u) }));
@@ -812,11 +833,119 @@
       if (this.sim) this.drawLinks(c, t, list);
       this.drawFx(c, true);
       for (const it of list) this.drawUnit(c, it, t);
+      if (RP.length && this.phase === 'prep') this.drawRoleArrows(c, t, RP);
       this.drawProj(c, t);
       this.drawFx(c, false);
       for (const it of list) this.drawBars(c, it);
       this.drawNums(c);
       if (this.drag) this.drawDrag(c, t);
+    },
+
+    /* ---------- Gegnerrollen auf dem Brett ---------- */
+    /* Helden so, wie sie gleich stehen werden – beim Ziehen mit dem gedachten Platz (inkl. Tausch) */
+    planHeroes() {
+      const hs = this.boardHeroes().map(h => ({ kind: h.kind, r: h.r, c: h.c, u: h })), d = this.drag;
+      if (!d || !d.moved) return hs;
+      const me = hs.find(h => h.u === d.u);
+      if (!d.drop || d.drop.bench) return hs.filter(h => h !== me);
+      if (!me && hs.length >= this.teamSize() && !hs.some(h => h.r === d.drop.r && h.c === d.drop.c)) return hs;
+      const other = hs.find(h => h !== me && h.r === d.drop.r && h.c === d.drop.c);
+      if (other) { if (me) { other.r = me.r; other.c = me.c; } else hs.splice(hs.indexOf(other), 1); }
+      if (me) { me.r = d.drop.r; me.c = d.drop.c; } else hs.push({ kind: d.u.kind, r: d.drop.r, c: d.drop.c, u: d.u });
+      return hs;
+    },
+    /* Was jede Rolle vorhat: vor dem Kampf der Plan, im Kampf nur noch die Ansage des Belagerers */
+    rolePlans() {
+      const fs = this.foes.filter(f => f.role && f.alive);
+      if (!fs.length) return fs;
+      if (this.phase === 'prep') { const hs = this.planHeroes(); return fs.map(u => ({ u, p: AG.Sim.rolePlan(u, hs) })); }
+      return fs.map(u => ({ u, p: u.role === 'belagerer' && u.siegeRow != null && !(u.stun > 0) ? { row: u.siegeRow, at: u.siegeAt } : null }));
+    },
+    roleBadge(c, id, x, y, sz, col) {
+      const R = AG.FOE_ROLES[id];
+      this._rp = this._rp || {};
+      const path = this._rp[id] || (this._rp[id] = new Path2D(R.d));
+      c.save();
+      c.beginPath(); c.arc(x, y, sz / 2, 0, 6.283);
+      c.fillStyle = col || R.color; c.fill();
+      c.lineWidth = 1.6; c.strokeStyle = 'rgba(20,12,8,.85)'; c.stroke();
+      c.translate(x - sz * 0.31, y - sz * 0.31); c.scale(sz * 0.62 / 24, sz * 0.62 / 24);
+      c.fillStyle = '#fff'; c.fill(path, R.fill || 'nonzero');
+      c.restore();
+    },
+    footRing(c, r, col, rgb, a, w = 2.5) {
+      const p = this.tile(r[0], r[1]);
+      c.beginPath(); c.ellipse(p.x, p.y + p.tw * 0.02, p.tw * 0.4, p.tw * 0.16, 0, 0, 6.283);
+      c.fillStyle = `rgba(${rgb},${a * 0.22})`; c.fill();
+      c.lineWidth = w; c.strokeStyle = `rgba(${rgb},${a})`; c.stroke();
+    },
+    drawRoleGround(c, t, RP) {
+      const prep = this.phase === 'prep', pulse = 0.75 + 0.25 * Math.sin(t * 4);
+      c.save();
+      const rows = new Set();
+      RP.forEach(({ u, p }) => {
+        if (u.role === 'belagerer' && p && !rows.has(p.row)) {
+          rows.add(p.row);
+          // im Kampf: je näher der Einschlag, desto kräftiger
+          const k = prep ? 0.8 * pulse : clamp(1 - (p.at - this.sim.time) / 1.3, 0.25, 1) * (0.7 + 0.3 * Math.sin(t * 14));
+          for (let col = 0; col < COLS; col++) {
+            this.tileQuad(c, p.row, col);
+            c.fillStyle = `rgba(225,70,40,${0.3 * k})`; c.fill();
+            c.save(); c.clip();
+            const a = this.tile(p.row, col); c.strokeStyle = `rgba(255,120,70,${0.5 * k})`; c.lineWidth = 2;
+            for (let i = -4; i <= 4; i++) { c.beginPath(); c.moveTo(a.x + i * a.tw * 0.2 - a.tw * 0.4, a.y + a.tw * 0.4); c.lineTo(a.x + i * a.tw * 0.2 + a.tw * 0.4, a.y - a.tw * 0.4); c.stroke(); }
+            c.restore();
+            this.tileQuad(c, p.row, col); c.lineWidth = 2; c.strokeStyle = `rgba(200,50,30,${0.85 * k})`; c.stroke();
+          }
+          const L = this.tile(p.row, -0.62); this.roleBadge(c, 'belagerer', L.x, L.y, L.tw * 0.36);
+        }
+        if (u.role === 'banner') this.foes.filter(x => x.alive && x !== u && AG.Sim.cheb(x, u) === 1).forEach(x => this.footRing(c, [x.py, x.px], 0, '235,185,50', 0.9 * pulse));
+        if (u.role === 'schild') this.foes.filter(x => x.alive && x !== u && x.c === u.c && x.r < u.r).forEach(x => this.footRing(c, [x.py, x.px], 0, '90,150,240', 0.9 * pulse));
+        if (prep && u.role === 'meuchler' && p && p.t) this.footRing(c, [p.t.r, p.t.c], 0, p.block ? '90,150,240' : '230,60,80', pulse, 3);
+      });
+      c.restore();
+    },
+    drawRoleArrows(c, t, RP) {
+      c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+      const head = (x, y, ang, sz, col) => {
+        c.beginPath(); c.moveTo(x + Math.cos(ang) * sz, y + Math.sin(ang) * sz);
+        c.lineTo(x + Math.cos(ang + 2.5) * sz, y + Math.sin(ang + 2.5) * sz); c.lineTo(x + Math.cos(ang - 2.5) * sz, y + Math.sin(ang - 2.5) * sz);
+        c.closePath(); c.fillStyle = col; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(20,10,10,.6)'; c.stroke();
+      };
+      const dash = -t * 30;
+      RP.forEach(({ u, p }) => {
+        if (!p) return;
+        const a = this.tile(u.r, u.c);
+        if (u.role === 'meuchler' && p.t) {
+          // Sprungbogen zum Ziel
+          const b = this.tile(p.t.r, p.t.c), col = p.block ? '#6aa8ff' : AG.FOE_ROLES.meuchler.color;
+          const y0 = a.y - a.tw * 0.25, y1 = b.y - b.tw * 0.15, mx = (a.x + b.x) / 2, my = Math.min(y0, y1) - a.tw * 0.9;
+          [[7, 'rgba(20,10,10,.45)'], [3.5, col]].forEach(([w, s]) => {
+            c.setLineDash([10, 7]); c.lineDashOffset = dash; c.lineWidth = w; c.strokeStyle = s;
+            c.beginPath(); c.moveTo(a.x, y0); c.quadraticCurveTo(mx, my, b.x, y1); c.stroke();
+          });
+          c.setLineDash([]);
+          head(b.x, y1, Math.atan2(y1 - my, b.x - mx), a.tw * 0.16, col);
+          if (p.block) this.roleBadge(c, 'schild', b.x, y1 - b.tw * 0.45, b.tw * 0.3, '#3f78c8');
+        }
+        if (u.role === 'rammbock') {
+          // Sturmbahn die Spalte hinunter
+          const y0 = a.y + a.tw * 0.15, e = this.tile(p.end + 0.35, u.c), col = p.block ? '#6aa8ff' : AG.FOE_ROLES.rammbock.color;
+          [[12, 'rgba(20,10,10,.4)'], [6, col]].forEach(([w, s]) => {
+            c.setLineDash([14, 8]); c.lineDashOffset = dash; c.lineWidth = w; c.strokeStyle = s;
+            c.beginPath(); c.moveTo(a.x, y0); c.lineTo(e.x, e.y); c.stroke();
+          });
+          c.setLineDash([]);
+          head(e.x, e.y + e.tw * 0.05, Math.atan2(e.y - y0, e.x - a.x), e.tw * 0.2, col);
+          if (p.block) this.roleBadge(c, 'schild', e.x, e.y + e.tw * 0.32, e.tw * 0.3, '#3f78c8');
+          else if (!p.t) { // gegen die Wand
+            c.lineWidth = 4; c.strokeStyle = 'rgba(255,240,220,.9)';
+            const s = e.tw * 0.1, X = e.x, Y = e.y + e.tw * 0.34;
+            c.beginPath(); c.moveTo(X - s, Y - s); c.lineTo(X + s, Y + s); c.moveTo(X + s, Y - s); c.lineTo(X - s, Y + s); c.stroke();
+          }
+        }
+      });
+      c.restore();
     },
 
     /* Ewige Dämmerung: das Brett wird dunkel (die Figuren bleiben hell) */
@@ -1141,6 +1270,7 @@
         c.fillStyle = full ? '#d2f4ff' : '#6ab8ff'; c.fillRect(x, y + h + 1, w * clamp(u.mana / u.maxMana, 0, 1), 3);
       }
       if (u.elite) { const sk = img('assets/ui/ic_elite.webp'); if (sk.complete) c.drawImage(sk, x - 21, y - 8, 22, 22); }
+      if (u.role) this.roleBadge(c, u.role, x - (u.elite ? 31 : 11), y + 3, 19);
       // Eigenschaften: Runen rechts neben dem Balken
       if (u.aff) u.aff.forEach((a, i) => { const ri = rune(a); if (ri.complete) c.drawImage(ri, x + w + 1 + i * 19, y - 7, 20, 20); });
       c.restore();

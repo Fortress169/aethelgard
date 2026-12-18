@@ -147,7 +147,7 @@ AG.Screens.expedition = {
     if (f) {
       // gleiche Gegner zusammenfassen, Champions extra
       const grp = [];
-      f.foes.forEach(([k, , , el]) => { const g = grp.find(x => x.k === k && x.el === !!el); g ? g.n++ : grp.push({ k, el: !!el, n: 1 }); });
+      f.foes.forEach(([k, , , el, , ro]) => { const g = grp.find(x => x.k === k && x.el === !!el && x.ro === (ro || 0)); g ? g.n++ : grp.push({ k, el: !!el, ro: ro || 0, n: 1 }); });
       grp.sort((a, b) => (AG.COMBAT[b.k].boss ? 1 : 0) - (AG.COMBAT[a.k].boss ? 1 : 0) || b.el - a.el);
       const none = !E.run().army.length, w = f.reward;
       const d = none ? null : AG.Battle.predict(f), D = d && this.DANGER[d.level];
@@ -155,7 +155,7 @@ AG.Screens.expedition = {
       body = `
         <div class="np-foes">${grp.map(g => `
           <div class="np-foe ${g.el ? 'elite' : ''} ${AG.COMBAT[g.k].boss ? 'boss' : ''}">
-            <span class="np-pic"><img class="${AG.unitCls(g.k).trim()}" src="${AG.unitSrc(g.k, 'big')}" alt="">${g.n > 1 ? `<em>×${g.n}</em>` : ''}${g.el ? '<i>Champion</i>' : ''}${ec(g.k) ? '<i class="np-echo">Echo</i>' : ''}</span>
+            <span class="np-pic"><img class="${AG.unitCls(g.k).trim()}" src="${AG.unitSrc(g.k, 'big')}" alt="">${g.n > 1 ? `<em>×${g.n}</em>` : ''}${g.el ? '<i>Champion</i>' : ''}${ec(g.k) ? '<i class="np-echo">Echo</i>' : ''}${g.ro ? AG.roleIcon(g.ro, 'np-role') : ''}</span>
             <small>${ec(g.k) ? AG.ENEMIES[AG.VARIANT[g.k].base].name : AG.ENEMIES[g.k].name}</small></div>`).join('')}</div>
         <div class="np-line"><span class="np-lab">Gefahr</span>
           ${none ? '<span class="np-danger none"><b>–</b></span>' : `<span class="np-danger" style="--d:${D[1]}">${[0, 1, 2, 3].map(i => `<i class="${i <= d.level ? 'on' : ''}"></i>`).join('')}<b>${D[0]}</b></span>`}</div>

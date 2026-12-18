@@ -294,6 +294,35 @@ AG.FOE_ABIL = {
     d: 'M11 22v-8C6 14 3 11 3 5c5 0 8 3 8 7 0-6 3-9 9-9 0 6-3 9-7 9v10z' }
 };
 AG.abilIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.FOE_ABIL[id].color}" title="${AG.FOE_ABIL[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.FOE_ABIL[id].d}"${AG.FOE_ABIL[id].fill ? ` fill-rule="${AG.FOE_ABIL[id].fill}"` : ''}/></svg></span>`;
+/* Gegnerrollen: feste Regeln, die man beim Aufstellen auf dem Brett sieht (Knobeln statt Glück) */
+AG.FOE_ROLES = {
+  rammbock:  { name: 'Rammbock',     color: '#d8642a', from: 3,
+    short: 'Stürmt seine Spalte hinunter und rennt den ersten Helden um. Ein Verteidiger hält ihn auf, eine leere Spalte lässt ihn gegen die Wand prallen.',
+    text: 'Stürmt zu Kampfbeginn seine Spalte hinunter und rennt den ersten Helden um. Ein Verteidiger hält ihn auf. Ist die Spalte leer, prallt er gegen die Wand.',
+    tip: 'Lass seine Spalte frei oder stell einen Verteidiger hinein.',
+    d: 'M3 2.5l9 6.5 9-6.5v5L12 14 3 7.5zM3 10.5l9 6.5 9-6.5v5L12 22 3 15.5z' },
+  meuchler:  { name: 'Meuchler',     color: '#d63d55', from: 6,
+    short: 'Springt auf den hintersten Helden seiner Spalte. Ein Verteidiger in der Spalte fängt ihn ab.',
+    text: 'Springt zu Kampfbeginn auf den hintersten Helden seiner Spalte. Ein Verteidiger in derselben Spalte fängt ihn ab.',
+    tip: 'Achte auf den Pfeil: Stell einen Verteidiger in seine Spalte oder einen zähen Helden nach hinten.',
+    d: 'M20 2h2v2L11.7 14.3l-2-2zM8.3 12.9l2.8 2.8-1.4 1.4-.7-.7-4.2 4.2a1.5 1.5 0 0 1-2.1-2.1L6.9 14.3l-.7-.7z' },
+  banner:    { name: 'Bannerträger', color: '#d2a11f', from: 12,
+    short: 'Gegner direkt neben ihm schlagen 50 % härter zu.',
+    text: 'Gegner direkt neben ihm schlagen 50 % härter zu.',
+    tip: 'Schalte ihn zuerst aus – stell deine Angreifer in seine Spalte.',
+    d: 'M5 2h2.2v20H5zM8.5 3H21l-3.2 4.5L21 12H8.5z' },
+  belagerer: { name: 'Belagerer',    color: '#e08a1e', from: 16,
+    short: 'Beschießt die Reihe mit den meisten Helden – je voller, desto härter.',
+    text: 'Beschießt alle paar Sekunden die Reihe, in der die meisten deiner Helden stehen – je voller die Reihe, desto härter. Sie leuchtet vorher rot auf.',
+    tip: 'Verteile deine Helden auf mehrere Reihen.',
+    d: 'M3 20h18v2H3zM5.5 18.5l9.8-11.2 1.6 1.4-9.8 11.2zM17.5 1.5a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4z' },
+  schild:    { name: 'Schildträger', color: '#4c86d8', from: 22,
+    short: 'Schützt die Gegner hinter sich vor Angriffen aus der Ferne.',
+    text: 'Gegner hinter ihm in seiner Spalte nehmen 75 % weniger Schaden aus der Ferne.',
+    tip: 'Schalte ihn zuerst aus oder greif die Gegner dahinter im Nahkampf an.',
+    d: 'M12 2l8.5 3.2v6.3c0 5.2-3.6 9.2-8.5 10.9-4.9-1.7-8.5-5.7-8.5-10.9V5.2z' }
+};
+AG.roleIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.FOE_ROLES[id].color}" title="${AG.FOE_ROLES[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.FOE_ROLES[id].d}"${AG.FOE_ROLES[id].fill ? ` fill-rule="${AG.FOE_ROLES[id].fill}"` : ''}/></svg></span>`;
 AG.affixIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.AFFIX[id].color}" title="${AG.AFFIX[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.AFFIX[id].d}"/></svg></span>`;
 
 /* Schmieden: jedes Ausrüstungsteil bis +5, jede Stufe +12 % auf seine guten Werte (Nachteile bleiben, Kniffe auch) */

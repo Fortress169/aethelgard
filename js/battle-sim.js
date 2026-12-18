@@ -92,6 +92,30 @@ window.AG = window.AG || {};
     return { hp: b.hp * k * (b.boss ? 1.3 : 1.6), atk: b.atk * k * (b.boss ? 2.9 : 2.6), def: b.def * (1 + (scale - 1) * 0.25), spd: b.spd };
   }
 
+  /* Gegnerrollen: feste Regeln, die man schon beim Aufstellen auf dem Brett sieht.
+     hs: Helden auf dem Brett (r, c, kind) – beim Ziehen auch gedachte Positionen */
+  const isTank = h => ((AG.HEROES[h.kind] || {}).role === 'tank');
+  function rolePlan(f, hs) {
+    if (f.role === 'meuchler') {
+      if (!hs.length) return null;
+      // seine Spalte – ist sie leer, die nächste mit Helden
+      let col = f.c;
+      if (!hs.some(h => h.c === col)) col = hs.slice().sort((a, b) => Math.abs(a.c - f.c) - Math.abs(b.c - f.c) || a.c - b.c)[0].c;
+      const inCol = hs.filter(h => h.c === col), tanks = inCol.filter(isTank).sort((a, b) => a.r - b.r);
+      return tanks.length ? { t: tanks[0], block: true } : { t: inCol.sort((a, b) => b.r - a.r)[0], block: false };
+    }
+    if (f.role === 'rammbock') {
+      const t = hs.filter(h => h.c === f.c && h.r > f.r).sort((a, b) => a.r - b.r)[0] || null;
+      return { t, block: !!t && isTank(t), end: t ? t.r - 1 : ROWS - 1 };
+    }
+    if (f.role === 'belagerer') {
+      const n = {}; hs.forEach(h => { n[h.r] = (n[h.r] || 0) + 1; });
+      const rows = Object.keys(n).map(Number).sort((a, b) => n[b] - n[a] || b - a);
+      return rows.length ? { row: rows[0], n: n[rows[0]] } : null;
+    }
+    return null;
+  }
+
   function Sim(units, snap) {
     this.units = units; this.time = 0; this.proj = []; this.timers = []; this.hazards = []; this.events = []; this.over = null;
     const heroes = units.filter(u => u.side === 'hero');
@@ -171,7 +195,72 @@ window.AG = window.AG || {};
         if (sp) { u.r = sp.r; u.c = sp.c; u.px = sp.c; u.py = sp.r; u.target = back; this.fx('rune', u, { h: 0.02, s: 1.1, dur: 0.7, flat: true }); }
       }
     });
+    this.roleStart();
     if (this.units.some(u => u.ab === 'blink' && u.alive && u.r >= HERO_ROW)) this.emit({ t: 'shout', u: this.units.find(u => u.ab === 'blink' && u.r >= HERO_ROW), text: 'Irrweg', col: AG.FOE_ABIL.blink.color });
+  };
+  /* Rollen zu Kampfbeginn: Meuchler springt, Rammbock stürmt, Belagerer lädt */
+  P.roleStart = function () {
+    const hs = this.units.filter(x => x.alive && x.side === 'hero' && !x.bench);
+    this.units.filter(u => u.role && u.alive && !u.bench && u.side === 'foe').forEach(u => {
+      const p = rolePlan(u, hs);
+      if (u.role === 'belagerer') { u.siegeT = 3; return; }
+      if (!p || (u.role === 'meuchler' && !p.t)) return;
+      if (u.role === 'meuchler') {
+        // Landefeld: beim Beschützer davor, sonst hinter dem Ziel; erst dieselbe Spalte
+        const t = p.t, occ = new Set(this.units.filter(x => x.alive && !x.bench && x !== u).map(x => x.r * COLS + x.c)), spots = [];
+        for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+          const d = cheb({ r, c }, t);
+          if (d < 1 || d > 2 || occ.has(r * COLS + c)) continue;
+          spots.push({ r, c, s: d * 10 + (p.block ? (r < t.r ? 0 : 3) : (r > t.r ? 0 : r === t.r ? 1 : 3)) + Math.abs(c - t.c) * 1.5 });
+        }
+        const sp = spots.sort((a, b) => a.s - b.s)[0];
+        if (!sp) return;
+        u.r = sp.r; u.c = sp.c; u.fix = t; u.ambush = 1; u.dash = 1; u.fast0 = u.fast || 1; u.fast = 5;
+        this.fx('rune', u, { h: 0.02, s: 1, dur: 0.6, flat: true });
+        this.emit({ t: 'shout', u, text: p.block ? 'Abgefangen!' : 'Meuchler!', col: AG.FOE_ROLES.meuchler.color });
+      } else if (u.role === 'rammbock') {
+        u.r = p.end; u.ramT = p.t; u.dash = 1; u.fast0 = u.fast || 1; u.fast = 4;
+        if (p.t) { u.fix = p.t; p.t.stun = Math.max(p.t.stun, 0.6); }   // das Ziel steht wie angewurzelt
+        this.emit({ t: 'shout', u, text: 'Rammbock!', col: AG.FOE_ROLES.rammbock.color });
+      }
+    });
+  };
+  /* Rammbock kommt an: umrennen, abgeblockt oder gegen die Wand */
+  P.ram = function (u) {
+    const t = u.ramT; u.ramT = null;
+    if (t && t.alive && cheb(u, t) <= 1) {
+      if (isTank(t)) {
+        this.damage(u, t, u.atk * 0.4); u.stun = Math.max(u.stun, 3); this.damage(t, u, t.atk * 1.5);
+        this.fx('impact', t, { s: 1.3, dur: 0.4 }); this.emit({ t: 'shake', v: 3 });
+        this.emit({ t: 'shout', u: t, text: 'Abgeblockt!', col: '#6aa8ff' });
+      } else {
+        this.damage(u, t, t.maxHp * 0.45, { raw: true, noCrit: true }); t.stun = Math.max(t.stun, 2.5);
+        this.fx('impact', t, { s: 1.6, dur: 0.45 }); this.emit({ t: 'shake', v: 6 });
+        this.emit({ t: 'shout', u: t, text: 'Umgerannt!', col: AG.FOE_ROLES.rammbock.color });
+      }
+    } else if (!t) {
+      u.stun = Math.max(u.stun, 4); this.fx('impact', u, { h: 0.6, s: 1.2, dur: 0.4 }); this.emit({ t: 'shake', v: 3 });
+      this.emit({ t: 'shout', u, text: 'Gegen die Wand!', col: AG.FOE_ROLES.rammbock.color });
+    }
+    u.fix = null;
+  };
+  /* Belagerer: kündigt die Reihe mit den meisten Helden an und beschießt sie */
+  P.siegeTick = function (u, dt) {
+    u.siegeT -= dt;
+    if (u.siegeRow == null && u.siegeT <= 1.3) {
+      const p = rolePlan(u, this.units.filter(x => x.alive && x.side !== u.side && !x.bench));
+      if (!p) { u.siegeT = 2; return; }
+      u.siegeRow = p.row; u.siegeAt = this.time + Math.max(0, u.siegeT);
+    }
+    if (u.siegeT > 0) return;
+    const row = u.siegeRow; u.siegeRow = null; u.siegeT = 5;
+    if (row == null) return;
+    this.anim(u, 'attack', 0.5);
+    // je voller die Reihe, desto härter trifft es jeden darin
+    const hit = this.enemiesOf(u).filter(h => !h.bench && h.r === row);
+    hit.forEach(h => { this.damage(u, h, h.maxHp * 0.07 * hit.length, { raw: true, noCrit: true }); this.fx('impact', h, { s: 1.3, dur: 0.4 }); });
+    this.emit({ t: 'shake', v: 4 });
+    if (!u.abSaid) { u.abSaid = 1; this.emit({ t: 'shout', u, text: 'Belagerer!', col: AG.FOE_ROLES.belagerer.color }); }
   };
   /* Wiederkehrende Fähigkeiten: Heilsporen und Aschenwall */
   P.abilTick = function (u, dt) {
@@ -284,6 +373,7 @@ window.AG = window.AG || {};
   P.anim = function (u, pose, dur) { u.anim = { pose, t: 0, dur }; };
 
   P.pickTarget = function (u) {
+    if (u.fix && u.fix.alive && !(u.fix.riseT > this.time)) return u.fix;
     let best = null, bd = 1e9;
     // Springer (z. B. Wölfe) wollen an die hinteren Helden, solange der Weg frei ist
     const dive = u.dive && !(u.blockedT > this.time);
@@ -340,11 +430,17 @@ window.AG = window.AG || {};
       return 0;
     }
     if (src.bite && !o.raw) { base *= 2; src.bite = 0; }
+    // Meuchler: der erste Stich sitzt – ein großer Teil des Lebens, außer beim Beschützer
+    if (src.ambush && !o.raw) { src.ambush = 0; if (!isTank(tgt)) { this.damage(src, tgt, tgt.maxHp * 0.4, { raw: true, noCrit: true }); this.fx('slash', tgt, { s: 1.3, dur: 0.35 }); if (!tgt.alive) return 0; } }
     const SP = src.perks || NOP, TP = tgt.perks || NOP;
     let crit = !o.noCrit && Math.random() < src.crit;
     if (src.firstCrit && !o.noCrit) { crit = true; src.firstCrit = 0; }
     // Anführer: Gegner direkt neben ihm schlagen härter zu
     if (!o.raw && src.side === 'foe' && this.units.some(x => x.alive && x !== src && x.side === src.side && has(x, 'anfuehrer') && cheb(x, src) === 1)) base *= 1.2;
+    // Bannerträger: Gegner direkt neben ihm schlagen härter zu
+    if (!o.raw && src.side === 'foe' && this.units.some(x => x.alive && x !== src && x.role === 'banner' && x.side === src.side && cheb(x, src) === 1)) base *= 1.5;
+    // Schildträger: wer hinter ihm in seiner Spalte steht, ist vor Angriffen aus der Ferne geschützt
+    if (!o.raw && tgt.side === 'foe' && cheb(src, tgt) >= 2 && this.units.some(x => x.alive && x.role === 'schild' && x !== tgt && x.side === tgt.side && x.c === tgt.c && x.r > tgt.r)) base *= 0.25;
     let d = o.raw ? base : base * 100 / (100 + tgt.def * 3 * (o.magic ? 0.5 : 1)) * rnd(0.92, 1.08) * (crit ? 1.6 + (SP.critDmg || 0) : 1);
     // Raserei: zieht sich ein Kampf, schlagen alle immer härter zu – so endet jeder Kampf mit einem echten Sieger
     if (this.time > RAGE_T) d *= 1 + (this.time - RAGE_T) * 0.12;
@@ -851,6 +947,7 @@ window.AG = window.AG || {};
       }
       if (u.ab && ABIL_T[u.ab]) this.abilTick(u, dt);
       if (u.stun > 0) { u.stun -= dt; continue; }
+      if (u.role === 'belagerer' && u.siegeT != null) this.siegeTick(u, dt);
       // laufen
       const dx = u.c - u.px, dy = u.r - u.py, dist = Math.hypot(dx, dy);
       u.moving = dist > 0.001;
@@ -861,6 +958,7 @@ window.AG = window.AG || {};
         if (Math.abs(dx) > 0.05) u.face = Math.sign(dx);
         continue;
       }
+      if (u.dash) { u.dash = 0; u.fast = u.fast0 || 1; if (u.role === 'rammbock') { this.ram(u); continue; } }
       if (u.wind) { u.wind.t -= dt; if (u.wind.t <= 0) { const w = u.wind; u.wind = null; this.resolve(u, w); } continue; }
       if (u.anim && (u.anim.pose === 'attack' || u.anim.pose === 'skill')) continue;
       u.retarget -= dt;
@@ -909,7 +1007,7 @@ window.AG = window.AG || {};
   };
 
   /* Speichern/Laden: Verweise auf Einheiten werden zu IDs */
-  const REF = ['target', 'tgt', 'src', 'burnSrc', 'link'];
+  const REF = ['target', 'tgt', 'src', 'burnSrc', 'link', 'fix', 'ramT'];
   function strip(o) {
     const r = {};
     for (const k in o) {
@@ -939,5 +1037,5 @@ window.AG = window.AG || {};
     return sim;
   }
 
-  AG.Sim = { ROWS, COLS, HERO_ROW, restore, TRAIT_NEED, TRAIT_TIERS, traitInfo, traitLine, traitCounts, posInfo, makeUnit, foeStats, Sim, cheb };
+  AG.Sim = { ROWS, COLS, HERO_ROW, restore, rolePlan, TRAIT_NEED, TRAIT_TIERS, traitInfo, traitLine, traitCounts, posInfo, makeUnit, foeStats, Sim, cheb };
 })();

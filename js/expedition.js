@@ -105,6 +105,7 @@
       }
       foes.forEach(f => { if (f[3] || (kind === 'boss' && f === foes[0])) { f[3] = f[3] || 0; f[4] = aff; } });
     }
+    assignRoles(foes, rolesFor(st, kind, sec));
     const NAMES = r.names || AG.REGIONS.find(x => x.id === 'fluesterwald').names;
     const name = guard ? `${/tor$/.test(st.name) ? 'Das' : 'Die'} ${st.name}` : kind === 'boss' ? (P.boss ? AG.ENEMIES[P.boss].name : (r.leader || 'Der Anführer')) : pick(NAMES[kind]);
     const gold = Math.round((kind === 'boss' ? 160 : kind === 'elite' ? 90 : 45) * (1 + (danger - 1) * 0.5) + sec * 15);
@@ -116,6 +117,68 @@
     // Endboss: welche zwei Echos er bei der Verwandlung ruft
     if (kind === 'boss' && P.boss && AG.COMBAT[P.boss].next) out.echoes = echoesFor(st);
     return out;
+  }
+  /* Gegnerrollen (AG.FOE_ROLES): ab bestimmten Stufen bekommen einige Gegner feste Aufgaben */
+  function rolesFor(st, kind, sec) {
+    const open = Object.keys(AG.FOE_ROLES).filter(k => st.n >= AG.FOE_ROLES[k].from).sort((a, b) => AG.FOE_ROLES[a].from - AG.FOE_ROLES[b].from);
+    if (!open.length) return [];
+    const n = kind === 'fight' ? (st.n < 11 ? (Math.random() < 0.6 ? 1 : 0) : 1 + (st.n >= 30 && sec >= 1 && Math.random() < 0.5 ? 1 : 0))
+      : kind === 'elite' ? 1 + (st.n >= 20 ? 1 : 0) + (st.n >= 50 && sec >= 1 ? 1 : 0)
+      : 1 + (st.n >= 30 ? 1 : 0);
+    // eine gerade neue Rolle kommt zuerst dran, damit man sie kennenlernt
+    const pool = shuffle(open.slice()), nw = open[open.length - 1];
+    if (st.n - AG.FOE_ROLES[nw].from < 3) { pool.splice(pool.indexOf(nw), 1); pool.unshift(nw); }
+    return { pool, n };
+  }
+  function assignRoles(foes, R) {
+    if (!R.n) return;
+    const C = f => AG.COMBAT[f[0]];
+    const big = f => C(f).boss || f[3] === 2 || (AG.VARIANT[f[0]] && f[3]);
+    const bigs = foes.filter(big);
+    // Felder, die ein großer Boss mit seinem Bild belegt (seine Reihe und darüber, eine Spalte zu jeder Seite)
+    const blocked = (r, c) => bigs.some(b => r <= b[1] && Math.abs(c - b[2]) <= 1);
+    const free = f => !f[5] && !big(f) && !AG.VARIANT[f[0]];
+    // Nahkämpfer, die sich normal bewegen (Mimik schläft, Irrlicht springt selbst)
+    const melee = f => (C(f).range || 1) <= 1 && !['mimic', 'blink'].includes(C(f).ab);
+    const at = (r, c) => foes.find(f => f[1] === r && f[2] === c);
+    // f auf (r, c) setzen; wer dort steht, tauscht den Platz (Große und Rollenträger bleiben stehen)
+    const moveTo = (f, r, c) => {
+      if (blocked(r, c)) return false;
+      const o = at(r, c);
+      if (o === f) return true;
+      if (o && (big(o) || o[5])) return false;
+      if (o) { o[1] = f[1]; o[2] = f[2]; }
+      f[1] = r; f[2] = c; return true;
+    };
+    const byCol = (f, r) => [0, 1, 2, 3, 4].sort((a, b) => Math.abs(a - f[2]) - Math.abs(b - f[2])).some(c => moveTo(f, r, c));
+    const pickOne = (list, sort) => list.filter(free).sort(sort)[0];
+    let got = 0;
+    R.pool.forEach(role => {
+      if (got >= R.n) return;
+      let f;
+      if (role === 'rammbock') { f = pickOne(foes.filter(melee), (a, b) => C(b).hp - C(a).hp); if (f && !byCol(f, 2)) f = null; }
+      else if (role === 'meuchler') f = pickOne(foes.filter(melee), (a, b) => C(a).hp - C(b).hp);
+      else if (role === 'banner') f = pickOne(foes, (a, b) => Math.abs(a[1] - 1) - Math.abs(b[1] - 1));
+      else if (role === 'belagerer') { f = pickOne(foes, (a, b) => (C(b).range || 1) - (C(a).range || 1)); if (f && !byCol(f, 0)) f = null; }
+      else if (role === 'schild') {
+        f = pickOne(foes.filter(melee), (a, b) => C(b).def - C(a).def);
+        if (f) {
+          // die Spalte mit den meisten Gegnern dahinter
+          const cols = [0, 1, 2, 3, 4].filter(c => !blocked(2, c)).map(c => ({ c, n: foes.filter(x => x !== f && x[2] === c && x[1] < 2).length }))
+            .sort((a, b) => b.n - a.n || Math.abs(a.c - 2) - Math.abs(b.c - 2));
+          const ok = cols.some(({ c, n }) => n > 0 && moveTo(f, 2, c));
+          if (!ok) {
+            // niemand dahinter: einen Mitstreiter hinter ihn stellen
+            if (!byCol(f, 2)) f = null;
+            else { const m = foes.find(x => x !== f && free(x) && x[1] === 2); if (!(m && moveTo(m, 1, f[2]))) f = null; }
+          }
+        }
+      }
+      if (f) { f[5] = role; got++; }
+    });
+    // spätere Tausche dürfen einem Schildträger nicht die Schützlinge nehmen
+    foes.forEach(f => { if (f[5] === 'schild' && !foes.some(x => x !== f && x[2] === f[2] && x[1] < f[1])) f[5] = 0; });
+    foes.forEach(f => { if (f[5]) for (let i = 3; i < 5; i++) if (f[i] === undefined) f[i] = 0; });
   }
   /* zwei Echos je Stufe, fest (so zeigt sie auch die Karte) */
   function echoesFor(st) {
