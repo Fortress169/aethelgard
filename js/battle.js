@@ -283,9 +283,10 @@
     },
 
     /* Ein Gegner: el = 1 Champion (Elite), el = 2 Anführer (Boss eines Gebiets ohne eigenen Boss) */
-    foeUnit(fight, [k, r, c, el, aff, role]) {
+    foeUnit(fight, [k, r, c, el, aff, role, fire]) {
       const u = this._foeUnit(fight, k, r, c, el);
       if (role) u.role = role;
+      if (role === 'brandstifter' && fire) u.fireCells = fire.map(x => x.slice());
       // Endboss: die Echos, die er bei der Verwandlung ruft, wachsen mit der Stufe
       if (AG.COMBAT[k].next && fight.echoes) u.echoes = fight.echoes.map(ek => {
         const es = AG.Sim.foeStats(ek, fight.scale || 1), mul = fight.mul || 1; es.hp *= mul; es.atk *= mul;
@@ -396,7 +397,7 @@
           <p class="ri-tx">${R.text}</p>
           <p class="ri-tip"><b>Tipp:</b> ${R.tip}</p>
           <span class="cx-ans ri-ans">Antwort: ${Object.keys(AG.HERO_ANSWER).filter(c => AG.HERO_ANSWER[c].roles.includes(id)).map(c => `<i>${AG.ROLES[c]}</i>`).join('')}</span>
-          <p class="ri-note">Was er vorhat, siehst du schon jetzt auf dem Brett – und es ändert sich, während du deine Helden ziehst.</p>
+          <p class="ri-note">${id === 'brandstifter' ? 'Die Brandfelder siehst du schon jetzt auf dem Brett.' : 'Was er vorhat, siehst du schon jetzt auf dem Brett – und es ändert sich, während du deine Helden ziehst.'}</p>
         </div>
         <div class="hc-btns"><button class="btn primary" data-a="ok">Verstanden</button></div>`, { center: true, cls: 'narrow' });
       sh.el.querySelector('[data-a=ok]').onclick = sh.close;
@@ -869,7 +870,8 @@
       const fs = this.foes.filter(f => f.role && f.alive);
       if (!fs.length) return fs;
       if (this.phase === 'prep') { const hs = this.planHeroes(); return fs.map(u => ({ u, p: AG.Sim.rolePlan(u, hs) })); }
-      return fs.map(u => ({ u, p: u.role === 'belagerer' && u.siegeRow != null && !(u.stun > 0) ? { row: u.siegeRow, at: u.siegeAt } : null }));
+      return fs.map(u => ({ u, p: u.role === 'belagerer' && u.siegeRow != null && !(u.stun > 0) ? { row: u.siegeRow, at: u.siegeAt }
+        : u.role === 'brandstifter' && u.fireCells ? { cells: u.fireCells, lit: !(u.fireT > 0) } : null }));
     },
     roleBadge(c, id, x, y, sz, col) {
       const R = AG.FOE_ROLES[id];
@@ -909,10 +911,47 @@
           }
           const L = this.tile(p.row, -0.62); this.roleBadge(c, 'belagerer', L.x, L.y, L.tw * 0.36);
         }
+        if (u.role === 'brandstifter' && p && p.cells) p.cells.forEach(([r, col]) => this.drawFireTile(c, t, r, col, prep ? 0.55 : p.lit ? 1 : 0.7, p.lit));
         if (u.role === 'banner') this.foes.filter(x => x.alive && x !== u && AG.Sim.cheb(x, u) === 1).forEach(x => this.footRing(c, [x.py, x.px], 0, '235,185,50', 0.9 * pulse));
         if (u.role === 'schild') this.foes.filter(x => x.alive && x !== u && x.c === u.c && x.r < u.r).forEach(x => this.footRing(c, [x.py, x.px], 0, '90,150,240', 0.9 * pulse));
         if (prep && u.role === 'meuchler' && p && p.t) this.footRing(c, [p.t.r, p.t.c], 0, p.block ? '90,150,240' : '230,60,80', pulse, 3);
       });
+      c.restore();
+    },
+    /* Brandfeld: Glut im Feld, darüber züngelnde Flammen (vor dem Kampf ruhiger, mit gestricheltem Rand) */
+    drawFireTile(c, t, r, col, a, lit) {
+      const p = this.tile(r, col), tw = p.tw, seed = r * 7.3 + col * 3.1;
+      c.save();
+      this.tileQuad(c, r, col);
+      const g = c.createRadialGradient(p.x, p.y + tw * 0.05, tw * 0.05, p.x, p.y, tw * 0.55);
+      const fl = 0.85 + 0.15 * Math.sin(t * 9 + seed) * Math.sin(t * 5.3 + seed * 2);
+      g.addColorStop(0, `rgba(255,200,80,${0.55 * a * fl})`); g.addColorStop(0.5, `rgba(235,90,30,${0.42 * a * fl})`); g.addColorStop(1, `rgba(140,30,10,${0.38 * a})`);
+      c.fillStyle = g; c.fill();
+      c.lineWidth = 2.5; c.strokeStyle = `rgba(255,120,40,${0.95 * a})`;
+      if (!lit) { c.setLineDash([7, 5]); c.lineDashOffset = -t * 18; }
+      c.stroke(); c.setLineDash([]);
+      // Flammenzungen: außen glutrot, innen ein heller Kern; unten kräftig, nach oben durchscheinend
+      const n = lit ? 5 : 4, flame = (x, y, h, w, sw, c0, c1) => {
+        const fg = c.createLinearGradient(x, y, x, y - h);
+        fg.addColorStop(0, c0); fg.addColorStop(0.5, c1); fg.addColorStop(1, 'rgba(255,230,150,0)');
+        c.fillStyle = fg; c.beginPath(); c.moveTo(x - w, y);
+        c.bezierCurveTo(x - w * 1.3, y - h * 0.45, x + sw - w * 0.5, y - h * 0.7, x + sw, y - h);
+        c.bezierCurveTo(x + sw + w * 0.3, y - h * 0.6, x + w * 1.3, y - h * 0.4, x + w, y);
+        c.closePath(); c.fill();
+      };
+      for (let i = 0; i < n; i++) {
+        const q = i / (n - 1) - 0.5, ph = t * (lit ? 2.4 : 1.3) + i * 1.9 + seed;
+        const x = p.x + q * tw * 0.52, y = p.y + tw * 0.16 - (i % 2) * tw * 0.05;
+        const h = tw * (lit ? 0.42 : 0.24) * (0.7 + 0.3 * Math.sin(ph) * Math.sin(ph * 1.7 + 1)) * (1 - Math.abs(q) * 0.7), w = tw * 0.075;
+        const sw = Math.sin(ph * 1.3) * w;
+        flame(x, y, h, w, sw, `rgba(215,55,15,${0.9 * a})`, `rgba(250,130,35,${0.75 * a})`);
+        flame(x + sw * 0.15, y, h * 0.55, w * 0.5, sw * 0.5, `rgba(255,200,80,${0.95 * a})`, `rgba(255,235,150,${0.6 * a})`);
+      }
+      // aufsteigende Funken
+      if (lit) for (let i = 0; i < 3; i++) {
+        const k = (t * 0.7 + i / 3 + seed * 0.07) % 1, x = p.x + Math.sin(i * 2.3 + seed + k * 4) * tw * 0.22, y = p.y + tw * 0.1 - k * tw * 0.55;
+        c.fillStyle = `rgba(255,210,120,${0.85 * a * (1 - k)})`; c.beginPath(); c.arc(x, y, 1.4 + (1 - k) * 1.2, 0, 6.283); c.fill();
+      }
       c.restore();
     },
     drawRoleArrows(c, t, RP) {
@@ -982,6 +1021,7 @@
         if (!p) return;
         if ((u.role === 'meuchler' || u.role === 'rammbock') && p.t && !p.block) hit.push(p.t);
         if (u.role === 'belagerer') hs.filter(h => h.r === p.row).forEach(h => hit.push(h));
+        if (u.role === 'brandstifter' && p.cells) hs.filter(h => p.cells.some(([r, c0]) => h.r === r && h.c === c0)).forEach(h => hit.push(h));
       });
       new Set(hit).forEach(h => { if (AG.Sim.sheltered(h, hs)) this.footRing(c, [h.r, h.c], 0, '95,207,122', 0.95, 3); });
       c.restore();

@@ -1148,3 +1148,9 @@ img.tw-echo { opacity: .86; filter: sepia(.35) hue-rotate(220deg) saturate(1.4) 
 .cx-ans { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: 3px; font: 700 10.5px var(--body); color: #2f8a47; }
 .cx-ans i { font-style: normal; padding: 0 6px; border-radius: 8px; background: rgba(95,207,122,.18); border: 1px solid rgba(79,174,102,.55); color: #24703a; line-height: 15px; }
 .ri-ans { justify-content: center; margin: 2px 0 8px; }
+.cx-pager { margin-top: auto; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; }
+.cx-pager .mx-f { padding: 5px 0; font: 800 18px/1 var(--head); }
+.cx-pager .mx-f:disabled { opacity: .35; }
+.cx-pager span { display: flex; justify-content: center; gap: 6px; }
+.cx-pager i { width: 8px; height: 8px; border-radius: 50%; background: rgba(110,67,29,.25); }
+.cx-pager i.on { background: #8a5a1a; }

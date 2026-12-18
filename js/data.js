@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.81';
+AG.VERSION = '0.9.82';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -320,15 +320,20 @@ AG.FOE_ROLES = {
     short: 'Schützt die Gegner hinter sich vor Angriffen aus der Ferne.',
     text: 'Gegner hinter ihm in seiner Spalte nehmen 75 % weniger Schaden aus der Ferne.',
     tip: 'Schalte ihn zuerst aus oder greif die Gegner dahinter im Nahkampf an.',
-    d: 'M12 2l8.5 3.2v6.3c0 5.2-3.6 9.2-8.5 10.9-4.9-1.7-8.5-5.7-8.5-10.9V5.2z' }
+    d: 'M12 2l8.5 3.2v6.3c0 5.2-3.6 9.2-8.5 10.9-4.9-1.7-8.5-5.7-8.5-10.9V5.2z' },
+  brandstifter: { name: 'Brandstifter', color: '#e8452c', from: 26,
+    short: 'Setzt drei Felder auf deiner Seite in Brand. Wer dort steht, brennt, bis er fällt.',
+    text: 'Setzt vor dem Kampf drei Felder auf deiner Seite in Brand. Wer darauf steht oder hindurchläuft, verliert jede Sekunde 10 % Leben – bis der Brandstifter fällt.',
+    tip: 'Stell niemanden auf die glühenden Felder – oder schalte ihn schnell aus.',
+    d: 'M12.6 1.5c.7 3 4.6 4.4 4.6 8.4a5.2 5.2 0 0 1-10.4 0c0-2.4 1.4-3.8 2.3-4.6.1 1.6.7 2.5 1.6 2.6-.3-2.4-.2-4.6 1.9-6.4zM7.5 16.5h9l-1.8 2.2H9.3zM10.2 19.6h3.6l-.6 2.9h-2.4z' }
 };
 /* Antworten der Heldenklassen auf Gegnerrollen: so zählt auch, wen man kauft */
 AG.HERO_ANSWER = {
   tank:     { name: 'Bollwerk',        roles: ['rammbock', 'meuchler'], text: 'Hält Rammbock und Meuchler auf.' },
-  assassin: { name: 'Kopfgeldjagd',    roles: ['banner', 'belagerer', 'schild', 'meuchler', 'rammbock'], text: 'Greift zuerst Gegner mit einer Rolle an.' },
-  ranger:   { name: 'Scharfes Auge',   roles: ['belagerer'], text: 'Schießt zuerst auf Belagerer.' },
+  assassin: { name: 'Kopfgeldjagd',    roles: ['banner', 'belagerer', 'brandstifter', 'schild', 'meuchler', 'rammbock'], text: 'Greift zuerst Gegner mit einer Rolle an.' },
+  ranger:   { name: 'Scharfes Auge',   roles: ['belagerer', 'brandstifter'], text: 'Schießt zuerst auf Belagerer und Brandstifter.' },
   mage:     { name: 'Durchschlag',     roles: ['schild'], text: 'Durchdringt den Schutz des Schildträgers.' },
-  support:  { name: 'Schützende Hand', roles: ['meuchler', 'rammbock', 'belagerer'], text: 'Helden direkt daneben erleiden von Hinterhalt, Rammstoß und Beschuss nur halben Schaden.' }
+  support:  { name: 'Schützende Hand', roles: ['meuchler', 'rammbock', 'belagerer', 'brandstifter'], text: 'Helden direkt daneben erleiden von Hinterhalt, Rammstoß, Beschuss und Feuer nur halben Schaden.' }
 };
 AG.roleIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.FOE_ROLES[id].color}" title="${AG.FOE_ROLES[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.FOE_ROLES[id].d}"${AG.FOE_ROLES[id].fill ? ` fill-rule="${AG.FOE_ROLES[id].fill}"` : ''}/></svg></span>`;
 AG.affixIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.AFFIX[id].color}" title="${AG.AFFIX[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.AFFIX[id].d}"/></svg></span>`;

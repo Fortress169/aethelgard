@@ -174,11 +174,21 @@
           }
         }
       }
+      else if (role === 'brandstifter') {
+        f = pickOne(foes, (a, b) => (C(b).range || 1) - (C(a).range || 1));
+        if (f) {
+          byCol(f, 0); // er zündelt aus der hintersten Reihe
+          // drei Brandfelder auf deiner Seite, nahe seiner Spalte: eine Reihe, eine Spalte oder ein Winkel
+          const c = f[2], cc = Math.min(3, Math.max(1, c)), s = c < 2 ? 1 : -1, k = Math.floor(Math.random() * 4);
+          f[6] = k === 0 ? [[4, cc - 1], [4, cc], [4, cc + 1]] : k === 1 ? [[5, cc - 1], [5, cc], [5, cc + 1]]
+            : k === 2 ? [[4, c], [5, c], [6, c]] : [[4, c], [5, c], [5, c + s]];
+        }
+      }
       if (f) { f[5] = role; got++; }
     });
     // spätere Tausche dürfen einem Schildträger nicht die Schützlinge nehmen
     foes.forEach(f => { if (f[5] === 'schild' && !foes.some(x => x !== f && x[2] === f[2] && x[1] < f[1])) f[5] = 0; });
-    foes.forEach(f => { if (f[5]) for (let i = 3; i < 5; i++) if (f[i] === undefined) f[i] = 0; });
+    foes.forEach(f => { if (f[5]) for (let i = 3; i < 5; i++) if (f[i] === undefined) f[i] = 0; if (f[5] !== 'brandstifter') f.length = Math.min(f.length, 6); });
   }
   /* zwei Echos je Stufe, fest (so zeigt sie auch die Karte) */
   function echoesFor(st) {

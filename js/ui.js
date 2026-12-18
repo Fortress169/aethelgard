@@ -326,6 +326,7 @@
 
     /* ---------- Kodex: die Regeln auf drei festen Seiten, ohne Scrollen ---------- */
     codex(tab = 'run') {
+      let rp = 0;
       const L = AG.Screens.loot;
       const row = (ic, t, d) => `<div class="cx-row">${ic}<div><b>${t}</b><p>${d}</p></div></div>`;
       const pages = {
@@ -358,10 +359,12 @@
         foes: () => Object.keys(AG.AFFIX).map(k => { const A = AG.AFFIX[k];
           return `<div class="cx-row sm cx-afx">${AG.affixIcon(k)}<div><b style="color:${A.color}">${A.name}</b><p>${A.text}</p></div></div>`; }).join('')
           + '<p class="cx-note">Ab der Kristallgrotte. Einen Gegner antippen zeigt seine Eigenschaften.</p>',
-        roles: () => Object.keys(AG.FOE_ROLES).map(k => { const R = AG.FOE_ROLES[k];
+        roles: () => { const all = Object.keys(AG.FOE_ROLES), N = 4, np = Math.ceil(all.length / N); rp = Math.min(rp, np - 1);
+          return all.slice(rp * N, rp * N + N).map(k => { const R = AG.FOE_ROLES[k];
           return `<div class="cx-row sm cx-afx">${AG.roleIcon(k)}<div><span class="cx-rh"><b style="color:${R.color}">${R.name}</b><small class="cx-from">ab Stufe ${R.from}</small></span><p>${R.short}</p>`
             + `<span class="cx-ans">Antwort: ${Object.keys(AG.HERO_ANSWER).filter(c => AG.HERO_ANSWER[c].roles.includes(k)).map(c => `<i>${AG.ROLES[c]}</i>`).join('')}</span></div></div>`; }).join('')
           + '<p class="cx-note">Was eine Rolle vorhat, zeigt das Brett schon beim Aufstellen.</p>'
+          + (np > 1 ? `<div class="cx-pager"><button class="mx-f" data-rp="-1" ${rp ? '' : 'disabled'}>‹</button><span>${Array.from({ length: np }, (_, i) => `<i class="${i === rp ? 'on' : ''}"></i>`).join('')}</span><button class="mx-f" data-rp="1" ${rp < np - 1 ? '' : 'disabled'}>›</button></div>` : ''); }
       };
       const s = this.sheet('<div class="mx-pop-in fixed cx"></div>', { center: true, cls: 'mx-pop' });
       const box = s.el.querySelector('.mx-pop-in');
@@ -371,6 +374,7 @@
           <div class="cx-page">${pages[tab]()}</div>
           <div class="mx-row"><button class="mx-btn gold" data-a="x">Schließen</button></div>`;
         box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
+        box.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { rp += +b.dataset.rp; draw(); });
         box.querySelector('[data-a=x]').onclick = s.close;
       };
       draw();

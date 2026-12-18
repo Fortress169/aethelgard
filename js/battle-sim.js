@@ -98,7 +98,7 @@ window.AG = window.AG || {};
   const isTank = h => heroRole(h) === 'tank';
   /* Klingentänzer jagen Rollenträger, Fernkämpfer zuerst Belagerer (null = normale Zielwahl) */
   function huntTarget(u, foes) {
-    const hr = heroRole(u), want = hr === 'assassin' ? (e => e.role) : hr === 'ranger' ? (e => e.role === 'belagerer') : null;
+    const hr = heroRole(u), want = hr === 'assassin' ? (e => e.role) : hr === 'ranger' ? (e => e.role === 'belagerer' || e.role === 'brandstifter') : null;
     if (!want) return null;
     let best = null, bd = 1e9;
     for (const e of foes) if (want(e)) { const d = cheb(u, e) + Math.hypot(e.r - u.r, e.c - u.c) * 0.01; if (d < bd) { bd = d; best = e; } }
@@ -118,6 +118,11 @@ window.AG = window.AG || {};
     if (f.role === 'rammbock') {
       const t = hs.filter(h => h.c === f.c && h.r > f.r).sort((a, b) => a.r - b.r)[0] || null;
       return { t, block: !!t && isTank(t), end: t ? t.r - 1 : ROWS - 1 };
+    }
+    if (f.role === 'brandstifter') {
+      // feste Brandfelder auf deiner Seite; zeigt, wer dort steht
+      const cells = f.fireCells || [];
+      return { cells, hit: hs.filter(h => cells.some(([r, c]) => h.r === r && h.c === c)) };
     }
     if (f.role === 'belagerer') {
       const n = {}; hs.forEach(h => { n[h.r] = (n[h.r] || 0) + 1; });
@@ -215,6 +220,7 @@ window.AG = window.AG || {};
     this.units.filter(u => u.role && u.alive && !u.bench && u.side === 'foe').forEach(u => {
       const p = rolePlan(u, hs);
       if (u.role === 'belagerer') { u.siegeT = 3; return; }
+      if (u.role === 'brandstifter') { u.fireT = 1.2; u.fireAcc = 0; return; }
       if (!p || (u.role === 'meuchler' && !p.t)) return;
       if (u.role === 'meuchler') {
         // Landefeld: beim Beschützer davor, sonst hinter dem Ziel; erst dieselbe Spalte
@@ -261,6 +267,15 @@ window.AG = window.AG || {};
     u.fix = null;
   };
   /* Belagerer: kündigt die Reihe mit den meisten Helden an und beschießt sie */
+  /* Brandstifter: seine Felder brennen, solange er lebt – wer darauf steht, verliert 10 % Leben pro Sekunde */
+  P.fireTick = function (u, dt) {
+    if (u.fireT > 0) { u.fireT -= dt; if (u.fireT <= 0) { this.anim(u, 'attack', 0.5); this.emit({ t: 'shout', u, text: 'Brandstifter!', col: AG.FOE_ROLES.brandstifter.color }); } return; }
+    u.fireAcc += dt;
+    if (u.fireAcc < 0.5) return;
+    const k = u.fireAcc; u.fireAcc = 0;
+    this.enemiesOf(u).filter(h => !h.bench && !(h.riseT > this.time) && u.fireCells.some(([r, c]) => h.r === r && h.c === c))
+      .forEach(h => { this.damage(u, h, h.maxHp * 0.1 * k * this.shelter(h), { raw: true, noCrit: true, guarded: true }); });
+  };
   P.siegeTick = function (u, dt) {
     u.siegeT -= dt;
     if (u.siegeRow == null && u.siegeT <= 1.3) {
@@ -958,6 +973,8 @@ window.AG = window.AG || {};
           if (!u.alive) continue;
         }
       }
+      // Brandfelder brennen weiter, auch wenn ihr Brandstifter betäubt ist
+      if (u.role === 'brandstifter' && u.fireT != null && u.fireCells) this.fireTick(u, dt);
       u.cd = Math.max(0, u.cd - dt);
       if (u.sleep) {
         if (this.enemiesOf(u).some(e => !e.bench && cheb(e, u) <= 1)) this.wake(u); else continue;
