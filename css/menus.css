@@ -1145,3 +1145,6 @@ img.tw-echo { opacity: .86; filter: sepia(.35) hue-rotate(220deg) saturate(1.4) 
 .ri-note { margin: 0; font: italic 500 12.5px/1.4 var(--body); color: var(--p-muted); }
 .np-pic .afx.np-role { position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; box-shadow: 0 0 0 1.5px rgba(20,12,8,.85); }
 .np-pic .np-echo ~ .afx.np-role { top: 17px; }
+.cx-ans { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: 3px; font: 700 10.5px var(--body); color: #2f8a47; }
+.cx-ans i { font-style: normal; padding: 0 6px; border-radius: 8px; background: rgba(95,207,122,.18); border: 1px solid rgba(79,174,102,.55); color: #24703a; line-height: 15px; }
+.ri-ans { justify-content: center; margin: 2px 0 8px; }

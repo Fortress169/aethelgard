@@ -395,6 +395,7 @@
           <div class="fi-top"><span class="ri-ic">${AG.roleIcon(id)}</span><span class="fi-tx"><small>Neue Gegnerrolle</small><b style="color:${R.color}">${R.name}</b></span></div>
           <p class="ri-tx">${R.text}</p>
           <p class="ri-tip"><b>Tipp:</b> ${R.tip}</p>
+          <span class="cx-ans ri-ans">Antwort: ${Object.keys(AG.HERO_ANSWER).filter(c => AG.HERO_ANSWER[c].roles.includes(id)).map(c => `<i>${AG.ROLES[c]}</i>`).join('')}</span>
           <p class="ri-note">Was er vorhat, siehst du schon jetzt auf dem Brett – und es ändert sich, während du deine Helden ziehst.</p>
         </div>
         <div class="hc-btns"><button class="btn primary" data-a="ok">Verstanden</button></div>`, { center: true, cls: 'narrow' });
@@ -557,6 +558,7 @@
             <div class="hc-traits">${H.traits.map(t => `<button style="--t:${AG.TRAITS[t].color}" data-t="${t}" data-n="${(AG.Sim.traitCounts(this.boardHeroes().map(h => h.kind)).find(x => x.id === t) || {}).n || 0}">${AG.TRAITS[t].name}</button>`).join('')}</div>
             <div class="hc-stats"><span><b>${Math.round(st.hp)}</b>Leben</span><span><b>${Math.round(st.atk)}</b>Angriff</span><span><b>${Math.round(st.def)}</b>Rüstung</span><span><b>${C.range > 1 ? C.range : 'Nah'}</b>Reichweite</span></div>
             <div class="hc-skill"><b>${S.name}</b><span>${S.desc}</span></div>
+            ${this.answerLine(H)}
             ${pos ? `<div class="hc-pos${pos.on ? ' on' : ''}"><b>${pos.name} <em>· ${pos.on ? 'aktiv' : 'nicht aktiv'}</em></b><span>${pos.adj ? 'Steht ' : 'In der '}${pos.where}: ${pos.text}</span></div>` : ''}
           </div>
         </div>
@@ -567,6 +569,14 @@
       sh.el.querySelector('[data-a=ok]').onclick = sh.close;
       const sb = sh.el.querySelector('[data-a=sell]');
       if (sb) sb.onclick = () => { sh.close(); this.sell(u); };
+    },
+
+    /* Antwort der Heldenklasse auf Gegnerrollen (nur, wenn eine passende Rolle im Kampf steht) */
+    answerLine(H) {
+      const A = AG.HERO_ANSWER[H.role];
+      if (!A) return '';
+      const here = A.roles.filter(r => this.foes.some(f => f.alive && f.role === r));
+      return `<div class="hc-ans${here.length ? ' on' : ''}"><b>${A.name}${here.length ? `<i>${here.map(r => AG.roleIcon(r, 'hc-ri')).join('')}</i>` : ''}</b><span>${A.text}</span></div>`;
     },
 
     /* Antippen eines Gegners: Werte und Eigenschaften */
@@ -945,6 +955,35 @@
           }
         }
       });
+      // Antworten der Helden: Jagdpfeile in Heldenfarbe, grüne Ringe unter geschützten Zielen
+      const hs = this.planHeroes(), fs = this.foes.filter(f => f.alive);
+      hs.forEach(h => {
+        const f = AG.Sim.huntTarget(h, fs);
+        if (!f) return;
+        const a = this.tile(h.r, h.c), b = this.tile(f.r, f.c), col = AG.HEROES[h.kind].color;
+        // gepunktete Linie vom Helden zum Fadenkreuz auf dem Gejagten
+        const y0 = a.y - a.tw * 0.55, cy = b.y - b.tw * 0.3, R = b.tw * 0.2, ang = Math.atan2(cy - y0, b.x - a.x);
+        const x1 = b.x - Math.cos(ang) * R, y1 = cy - Math.sin(ang) * R;
+        if (Math.hypot(x1 - a.x, y1 - y0) > R) [[5.5, 'rgba(20,10,10,.45)'], [2.5, col]].forEach(([w, st]) => {
+          c.setLineDash([2, 6]); c.lineDashOffset = dash * 0.6; c.lineWidth = w; c.strokeStyle = st;
+          c.beginPath(); c.moveTo(a.x, y0); c.lineTo(x1, y1); c.stroke();
+        });
+        c.setLineDash([]);
+        const spin = t * 1.2, pr = R * (1 + 0.06 * Math.sin(t * 5));
+        [[5, 'rgba(20,10,10,.5)'], [2.5, col]].forEach(([w, st]) => {
+          c.lineWidth = w; c.strokeStyle = st; c.beginPath(); c.arc(b.x, cy, pr, 0, 6.283); c.stroke();
+          c.beginPath();
+          for (let i = 0; i < 4; i++) { const q = spin + i * 1.5708; c.moveTo(b.x + Math.cos(q) * pr * 0.55, cy + Math.sin(q) * pr * 0.55); c.lineTo(b.x + Math.cos(q) * pr * 1.3, cy + Math.sin(q) * pr * 1.3); }
+          c.stroke();
+        });
+      });
+      const hit = [];
+      RP.forEach(({ u, p }) => {
+        if (!p) return;
+        if ((u.role === 'meuchler' || u.role === 'rammbock') && p.t && !p.block) hit.push(p.t);
+        if (u.role === 'belagerer') hs.filter(h => h.r === p.row).forEach(h => hit.push(h));
+      });
+      new Set(hit).forEach(h => { if (AG.Sim.sheltered(h, hs)) this.footRing(c, [h.r, h.c], 0, '95,207,122', 0.95, 3); });
       c.restore();
     },
 

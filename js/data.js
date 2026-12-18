@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.78';
+AG.VERSION = '0.9.81';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -321,6 +321,14 @@ AG.FOE_ROLES = {
     text: 'Gegner hinter ihm in seiner Spalte nehmen 75 % weniger Schaden aus der Ferne.',
     tip: 'Schalte ihn zuerst aus oder greif die Gegner dahinter im Nahkampf an.',
     d: 'M12 2l8.5 3.2v6.3c0 5.2-3.6 9.2-8.5 10.9-4.9-1.7-8.5-5.7-8.5-10.9V5.2z' }
+};
+/* Antworten der Heldenklassen auf Gegnerrollen: so zählt auch, wen man kauft */
+AG.HERO_ANSWER = {
+  tank:     { name: 'Bollwerk',        roles: ['rammbock', 'meuchler'], text: 'Hält Rammbock und Meuchler auf.' },
+  assassin: { name: 'Kopfgeldjagd',    roles: ['banner', 'belagerer', 'schild', 'meuchler', 'rammbock'], text: 'Greift zuerst Gegner mit einer Rolle an.' },
+  ranger:   { name: 'Scharfes Auge',   roles: ['belagerer'], text: 'Schießt zuerst auf Belagerer.' },
+  mage:     { name: 'Durchschlag',     roles: ['schild'], text: 'Durchdringt den Schutz des Schildträgers.' },
+  support:  { name: 'Schützende Hand', roles: ['meuchler', 'rammbock', 'belagerer'], text: 'Helden direkt daneben erleiden von Hinterhalt, Rammstoß und Beschuss nur halben Schaden.' }
 };
 AG.roleIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.FOE_ROLES[id].color}" title="${AG.FOE_ROLES[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.FOE_ROLES[id].d}"${AG.FOE_ROLES[id].fill ? ` fill-rule="${AG.FOE_ROLES[id].fill}"` : ''}/></svg></span>`;
 AG.affixIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.AFFIX[id].color}" title="${AG.AFFIX[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.AFFIX[id].d}"/></svg></span>`;

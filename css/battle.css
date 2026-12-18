@@ -240,3 +240,15 @@ body.in-battle .exp-scene { visibility: hidden; }
   background: linear-gradient(100deg, transparent, rgba(255,255,255,.75), transparent); animation: itemShine .9s 1s ease-out both; }
 @keyframes itemShine { from { translate: 0 0; } to { translate: 420% 0; } }
 .bt-loot b[data-n] { display: inline-block; text-align: left; }
+/* Antwort der Heldenklasse auf Gegnerrollen */
+.hc-ans { position: relative; text-align: center; padding: 7px 10px; border-radius: 10px; border: 1.5px dashed var(--p-line); font: 500 12.5px/1.35 var(--body); color: var(--p-muted); }
+.hc-ans b { display: block; font: 700 14px var(--head); color: var(--ink); margin-bottom: 1px; }
+.hc-ans.on { border-style: solid; border-color: #4fae66; background: rgba(95,207,122,.15); color: var(--ink); }
+.hc-ans.on b { color: #2f8a47; }
+.hc-ans b { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.hc-ans i { display: flex; gap: 3px; }
+.hc-ans .afx.hc-ri { width: 18px; height: 18px; border-width: 1.5px; }
+/* Laden: Held kontert Rollen der nächsten Kämpfe */
+.rc-ans { position: absolute; right: 3px; top: 3px; display: flex; flex-direction: column; gap: 2px; }
+.rc-ans .afx { width: 18px; height: 18px; border-width: 1.5px; box-shadow: 0 0 0 1.5px rgba(95,207,122,.95), 0 1px 3px rgba(0,0,0,.5); }
+.sheet.recruit .rc-hint .rc-ah { font-size: 11.5px; color: #2f8a47; font-weight: 700; }

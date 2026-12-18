@@ -112,7 +112,7 @@ AG.Screens.expedition = {
       const p = pos(n), K = E.KINDS[n.t];
       const st = lost.has(n.id) ? 'lost' : done.has(n.id) ? 'done' : reach.includes(n.id) ? 'open' : '';
       return `<button class="exp-node t-${n.t} ${st} ${n.id === r.at ? 'here' : ''}" data-n="${n.id}" style="left:${p.x}px;top:${p.y}px"
-                aria-label="${K.name}">${AG.icon(K.icon)}${st === 'done' ? '<i class="ok"></i>' : ''}</button>`;
+                aria-label="${K.name}">${AG.icon(K.icon)}${st === 'done' ? '<i class="ok"></i>' : ''}${st === 'open' ? this.roleChips(n) : ''}</button>`;
     }).join('');
     // Abschnitts-Marken
     const marks = r.daily ? '' : Array.from({ length: E.SECTIONS }, (_, s) => {
@@ -140,6 +140,12 @@ AG.Screens.expedition = {
     shop: 'Ein wandernder Händler: Heiltee, Fundstücke und Segenstränke gegen Sternfunken.'
   },
   DANGER: [['Leicht', '#4f9e45'], ['Machbar', '#c8902a'], ['Gefährlich', '#d0702c'], ['Sehr gefährlich', '#c0392b']],
+  /* Rollen der offenen Kämpfe als kleine Plaketten unter dem Knoten */
+  roleChips(n) {
+    const ro = n.fight ? [...new Set(n.fight.foes.map(f => f[5]).filter(Boolean))] : [];
+    return ro.length ? `<span class="exp-roles">${ro.map(r => AG.roleIcon(r)).join('')}</span>` : '';
+  },
+
   preview(n, open) {
     const E = AG.Expedition, K = E.KINDS[n.t], f = n.fight, dr = E.run().daily;
     const kicker = dr ? `Tagesprüfung · Kampf ${n.f + 1} von ${E.run().floors.length}` : `Abschnitt ${n.sec + 1} · ${K.name}`;
@@ -266,13 +272,18 @@ AG.Screens.expedition = {
     let sel = null;
     const ORDER = Object.keys(AG.HEROES);
     const stars = n => `<span class="rc-stars">${'★'.repeat(n)}</span>`;
+    // Rollen der kommenden Kämpfe (aktueller Kampf und erreichbare Stationen)
+    const next = [...E.reachable(), ...(r.at !== null && !r.done.includes(r.at) ? [r.at] : [])].map(id => E.node(id));
+    const soon = new Set(next.flatMap(n => n && n.fight ? n.fight.foes.map(f => f[5]).filter(Boolean) : []));
+    const answers = id => { const A = AG.HERO_ANSWER[AG.HEROES[id].role]; return A ? A.roles.filter(x => soon.has(x)) : []; };
     const card = (id, i) => {
       if (!id) return `<div class="rc-card empty"><span>Gekauft</span></div>`;
       const H = AG.HEROES[id], p = E.price(id), n = E.copies(id, 1), can = E.canBuy(i), up = n >= 2;
       return `<button class="rc-card c${H.cost} ${can ? '' : 'off'} ${up ? 'up' : ''}" data-i="${i}" style="--c:${H.color}">
         <span class="rc-art">${AG.portrait(id, 'rc-pic')}
           ${n ? `<span class="rc-pips">${[0, 1].map(k => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>` : ''}
-          ${up ? '<span class="rc-up">★★ Aufstieg</span>' : ''}</span>
+          ${up ? '<span class="rc-up">★★ Aufstieg</span>' : ''}
+          ${answers(id).length ? `<span class="rc-ans">${answers(id).slice(0, 2).map(x => AG.roleIcon(x)).join('')}</span>` : ''}</span>
         <b>${H.name}</b>
         <span class="rc-traits">${H.traits.map(t => `<i class="${this.activates(id, t) ? 'go' : ''}" style="--t:${AG.TRAITS[t].color}">${this.activates(id, t) ? '▲ ' : ''}${AG.TRAITS[t].name}</i>`).join('')}</span>
         <em>${p ? `${AG.icon('i-star')}${p}` : 'Gratis'}</em></button>`;
@@ -282,7 +293,7 @@ AG.Screens.expedition = {
       const a = r.army.find(x => x.u === sel);
       return `
       <div class="rc-head1"><h2 class="sheet-title">Anheuern</h2><span class="rc-coins">${AG.icon('i-star')}<b>${r.coins}</b></span></div>
-      <p class="rc-hint">${r.frozen ? '<span class="rc-ice">Eingefroren – diese Helden bleiben, freie Plätze füllen sich neu.</span>' : r.free ? 'Wähle einen Helden <b>gratis</b>.' : '3 gleiche → <b>★★</b> · <b class="rc-go">▲</b> schaltet eine Synergie ein'}</p>
+      <p class="rc-hint">${r.frozen ? '<span class="rc-ice">Eingefroren – diese Helden bleiben, freie Plätze füllen sich neu.</span>' : r.free ? 'Wähle einen Helden <b>gratis</b>.' : '3 gleiche → <b>★★</b> · <b class="rc-go">▲</b> schaltet eine Synergie ein'}${!r.frozen && !r.free && r.shop.some(id => id && answers(id).length) ? '<br><span class="rc-ah">Rollen-Symbol: kontert Gegner der nächsten Kämpfe</span>' : ''}</p>
       <div class="rc-shop ${r.frozen ? 'frozen' : ''}">${r.shop.map(card).join('')}</div>
       <div class="rc-int">${AG.icon('i-star')}<span>Zinsen nach dem Kampf: <b>+${E.interest(r.coins)}</b></span><small>je ${E.INT_STEP} gespart, max. +${E.INT_MAX}</small></div>
       <div class="rc-head"><b>Deine Gruppe</b><span>${r.army.length}/${max} · ${team} aufs Feld</span></div>

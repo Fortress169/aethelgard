@@ -359,7 +359,8 @@
           return `<div class="cx-row sm cx-afx">${AG.affixIcon(k)}<div><b style="color:${A.color}">${A.name}</b><p>${A.text}</p></div></div>`; }).join('')
           + '<p class="cx-note">Ab der Kristallgrotte. Einen Gegner antippen zeigt seine Eigenschaften.</p>',
         roles: () => Object.keys(AG.FOE_ROLES).map(k => { const R = AG.FOE_ROLES[k];
-          return `<div class="cx-row sm cx-afx">${AG.roleIcon(k)}<div><span class="cx-rh"><b style="color:${R.color}">${R.name}</b><small class="cx-from">ab Stufe ${R.from}</small></span><p>${R.short}</p></div></div>`; }).join('')
+          return `<div class="cx-row sm cx-afx">${AG.roleIcon(k)}<div><span class="cx-rh"><b style="color:${R.color}">${R.name}</b><small class="cx-from">ab Stufe ${R.from}</small></span><p>${R.short}</p>`
+            + `<span class="cx-ans">Antwort: ${Object.keys(AG.HERO_ANSWER).filter(c => AG.HERO_ANSWER[c].roles.includes(k)).map(c => `<i>${AG.ROLES[c]}</i>`).join('')}</span></div></div>`; }).join('')
           + '<p class="cx-note">Was eine Rolle vorhat, zeigt das Brett schon beim Aufstellen.</p>'
       };
       const s = this.sheet('<div class="mx-pop-in fixed cx"></div>', { center: true, cls: 'mx-pop' });

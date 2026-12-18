@@ -94,7 +94,18 @@ window.AG = window.AG || {};
 
   /* Gegnerrollen: feste Regeln, die man schon beim Aufstellen auf dem Brett sieht.
      hs: Helden auf dem Brett (r, c, kind) – beim Ziehen auch gedachte Positionen */
-  const isTank = h => ((AG.HEROES[h.kind] || {}).role === 'tank');
+  const heroRole = h => (AG.HEROES[h.kind] || {}).role;
+  const isTank = h => heroRole(h) === 'tank';
+  /* Klingentänzer jagen Rollenträger, Fernkämpfer zuerst Belagerer (null = normale Zielwahl) */
+  function huntTarget(u, foes) {
+    const hr = heroRole(u), want = hr === 'assassin' ? (e => e.role) : hr === 'ranger' ? (e => e.role === 'belagerer') : null;
+    if (!want) return null;
+    let best = null, bd = 1e9;
+    for (const e of foes) if (want(e)) { const d = cheb(u, e) + Math.hypot(e.r - u.r, e.c - u.c) * 0.01; if (d < bd) { bd = d; best = e; } }
+    return best;
+  }
+  /* Schützende Hand: ein Unterstützer direkt daneben halbiert Rollen-Treffer */
+  const sheltered = (t, hs) => hs.some(x => x !== t && heroRole(x) === 'support' && cheb(x, t) === 1);
   function rolePlan(f, hs) {
     if (f.role === 'meuchler') {
       if (!hs.length) return null;
@@ -225,6 +236,11 @@ window.AG = window.AG || {};
       }
     });
   };
+  P.shelter = function (t) {
+    if (t.side !== 'hero' || !sheltered(t, this.units.filter(x => x.alive && x.side === 'hero' && !x.bench))) return 1;
+    if (!(t.shelSaid > this.time)) { t.shelSaid = this.time + 2; this.emit({ t: 'shout', u: t, text: 'Schützende Hand', col: '#5fcf7a' }); }
+    return 0.5;
+  };
   /* Rammbock kommt an: umrennen, abgeblockt oder gegen die Wand */
   P.ram = function (u) {
     const t = u.ramT; u.ramT = null;
@@ -234,7 +250,7 @@ window.AG = window.AG || {};
         this.fx('impact', t, { s: 1.3, dur: 0.4 }); this.emit({ t: 'shake', v: 3 });
         this.emit({ t: 'shout', u: t, text: 'Abgeblockt!', col: '#6aa8ff' });
       } else {
-        this.damage(u, t, t.maxHp * 0.45, { raw: true, noCrit: true }); t.stun = Math.max(t.stun, 2.5);
+        this.damage(u, t, t.maxHp * 0.45 * this.shelter(t), { raw: true, noCrit: true }); t.stun = Math.max(t.stun, 2.5);
         this.fx('impact', t, { s: 1.6, dur: 0.45 }); this.emit({ t: 'shake', v: 6 });
         this.emit({ t: 'shout', u: t, text: 'Umgerannt!', col: AG.FOE_ROLES.rammbock.color });
       }
@@ -258,7 +274,7 @@ window.AG = window.AG || {};
     this.anim(u, 'attack', 0.5);
     // je voller die Reihe, desto härter trifft es jeden darin
     const hit = this.enemiesOf(u).filter(h => !h.bench && h.r === row);
-    hit.forEach(h => { this.damage(u, h, h.maxHp * 0.07 * hit.length, { raw: true, noCrit: true }); this.fx('impact', h, { s: 1.3, dur: 0.4 }); });
+    hit.forEach(h => { this.damage(u, h, h.maxHp * 0.07 * hit.length * this.shelter(h), { raw: true, noCrit: true }); this.fx('impact', h, { s: 1.3, dur: 0.4 }); });
     this.emit({ t: 'shake', v: 4 });
     if (!u.abSaid) { u.abSaid = 1; this.emit({ t: 'shout', u, text: 'Belagerer!', col: AG.FOE_ROLES.belagerer.color }); }
   };
@@ -374,6 +390,7 @@ window.AG = window.AG || {};
 
   P.pickTarget = function (u) {
     if (u.fix && u.fix.alive && !(u.fix.riseT > this.time)) return u.fix;
+    if (u.side === 'hero') { const h = huntTarget(u, this.enemiesOf(u).filter(e => !(e.riseT > this.time))); if (h) return h; }
     let best = null, bd = 1e9;
     // Springer (z. B. Wölfe) wollen an die hinteren Helden, solange der Weg frei ist
     const dive = u.dive && !(u.blockedT > this.time);
@@ -431,7 +448,7 @@ window.AG = window.AG || {};
     }
     if (src.bite && !o.raw) { base *= 2; src.bite = 0; }
     // Meuchler: der erste Stich sitzt – ein großer Teil des Lebens, außer beim Beschützer
-    if (src.ambush && !o.raw) { src.ambush = 0; if (!isTank(tgt)) { this.damage(src, tgt, tgt.maxHp * 0.4, { raw: true, noCrit: true }); this.fx('slash', tgt, { s: 1.3, dur: 0.35 }); if (!tgt.alive) return 0; } }
+    if (src.ambush && !o.raw) { src.ambush = 0; if (!isTank(tgt)) { this.damage(src, tgt, tgt.maxHp * 0.4 * this.shelter(tgt), { raw: true, noCrit: true }); this.fx('slash', tgt, { s: 1.3, dur: 0.35 }); if (!tgt.alive) return 0; } }
     const SP = src.perks || NOP, TP = tgt.perks || NOP;
     let crit = !o.noCrit && Math.random() < src.crit;
     if (src.firstCrit && !o.noCrit) { crit = true; src.firstCrit = 0; }
@@ -440,7 +457,7 @@ window.AG = window.AG || {};
     // Bannerträger: Gegner direkt neben ihm schlagen härter zu
     if (!o.raw && src.side === 'foe' && this.units.some(x => x.alive && x !== src && x.role === 'banner' && x.side === src.side && cheb(x, src) === 1)) base *= 1.5;
     // Schildträger: wer hinter ihm in seiner Spalte steht, ist vor Angriffen aus der Ferne geschützt
-    if (!o.raw && tgt.side === 'foe' && cheb(src, tgt) >= 2 && this.units.some(x => x.alive && x.role === 'schild' && x !== tgt && x.side === tgt.side && x.c === tgt.c && x.r > tgt.r)) base *= 0.25;
+    if (!o.raw && tgt.side === 'foe' && cheb(src, tgt) >= 2 && heroRole(src) !== 'mage' && this.units.some(x => x.alive && x.role === 'schild' && x !== tgt && x.side === tgt.side && x.c === tgt.c && x.r > tgt.r)) base *= 0.25;
     let d = o.raw ? base : base * 100 / (100 + tgt.def * 3 * (o.magic ? 0.5 : 1)) * rnd(0.92, 1.08) * (crit ? 1.6 + (SP.critDmg || 0) : 1);
     // Raserei: zieht sich ein Kampf, schlagen alle immer härter zu – so endet jeder Kampf mit einem echten Sieger
     if (this.time > RAGE_T) d *= 1 + (this.time - RAGE_T) * 0.12;
@@ -1037,5 +1054,5 @@ window.AG = window.AG || {};
     return sim;
   }
 
-  AG.Sim = { ROWS, COLS, HERO_ROW, restore, rolePlan, TRAIT_NEED, TRAIT_TIERS, traitInfo, traitLine, traitCounts, posInfo, makeUnit, foeStats, Sim, cheb };
+  AG.Sim = { ROWS, COLS, HERO_ROW, restore, rolePlan, huntTarget, sheltered, TRAIT_NEED, TRAIT_TIERS, traitInfo, traitLine, traitCounts, posInfo, makeUnit, foeStats, Sim, cheb };
 })();
