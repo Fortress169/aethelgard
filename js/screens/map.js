@@ -2,8 +2,7 @@
 AG.Screens.map = {
   sel: null,
   /* gemalte Gebietsbilder (Seitenverhältnis 1125 × 2000) mit Wegpunkten in % */
-  // Gebiete ohne eigenes Pfadbild zeigen vorerst ihre Expeditionskarte
-  BG: Object.fromEntries(AG.pathRegions().map(r => [r.id, `assets/backgrounds/${['fluesterwald', 'kristallgrotte', 'aschewacht', 'mondruinen', 'frostpass', 'bernsteinfeste'].includes(r.id) ? 'path' : 'expedition'}_${r.id}.webp`])),
+  BG: Object.fromEntries(AG.pathRegions().map(r => [r.id, `assets/backgrounds/path_${r.id}.webp`])),
   ROUTE: {
     fluesterwald: [[58, 88.5], [52, 80], [33, 72], [30, 62], [47, 50], [66, 42], [48, 35], [34, 28], [52, 23], [63, 14]],
     kristallgrotte: [[55, 89.5], [66, 81], [47, 73], [30, 64], [50, 53], [66, 44], [47, 38], [32, 33], [45, 25.5], [62, 16]],
@@ -11,9 +10,9 @@ AG.Screens.map = {
     mondruinen: [[57, 89], [54, 80.5], [36, 72], [30, 62], [49, 50], [67, 41], [48, 36], [30, 31], [43, 25], [66, 17]],
     frostpass: [[61, 89], [60, 80.5], [42, 72], [28, 62], [52, 50], [70, 40], [52, 34], [38, 29], [53, 24], [64, 15]],
     bernsteinfeste: [[59, 89.5], [45, 83], [28, 74], [40, 63], [51, 52], [66, 43], [52, 38], [30, 33], [43, 26], [58, 17]],
-    wolkengipfel: [[52, 88], [46, 79], [40, 70], [40, 61], [50, 53], [58, 45], [54, 37], [47, 31], [52, 24], [50, 14]],
-    tiefe: [[44, 89], [40, 80], [44, 72], [52, 64], [50, 56], [42, 49], [42, 42], [50, 35], [54, 28], [50, 18]],
-    nebelmoor: [[62, 88], [57, 79], [50, 71], [42, 63], [40, 55], [45, 48], [51, 41], [56, 34], [58, 27], [50, 16]]
+    wolkengipfel: [[48, 90], [27, 79], [67, 68], [40, 60], [28, 53], [66, 46], [56, 38], [38, 32], [55, 24], [55, 15]],
+    tiefe: [[52, 91], [28, 79], [58, 71], [76, 63], [40, 58], [27, 49], [62, 41], [78, 35], [40, 27], [68, 15.5]],
+    nebelmoor: [[55, 89], [22, 78], [55, 72], [80, 66], [44, 59], [18, 53], [50, 44], [77, 38], [38, 30], [52, 14]]
   },
   /* ohne eigenes Bild: Schlangenlinie und Grundfarbe des Gebiets */
   ROUTE0: [[42, 90], [60, 81.5], [40, 73], [58, 64.5], [46, 55], [62, 46.5], [40, 39], [60, 32.5], [40, 26], [52, 14.5]],
