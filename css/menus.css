@@ -1168,3 +1168,10 @@ img.tw-echo { opacity: .86; filter: sepia(.35) hue-rotate(220deg) saturate(1.4) 
 .np-plan .afx { width: 20px; height: 20px; border-width: 1.5px; }
 .np-plan .afx + .afx { margin-left: -6px; }
 .np-plan b { margin-left: 4px; font: 700 14px var(--head); color: #8e2418; }
+/* Vorschau: Gegner und Plan antippbar */
+button.np-foe { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+button.np-foe:active .np-pic { transform: translateY(1px); filter: brightness(1.1); }
+button.np-line { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.np-line:active { filter: brightness(.96); }
+.np-more { font: 700 20px/1 var(--head); font-style: normal; color: #8e6a44; margin-left: 6px; }
+.np-line { box-sizing: border-box; min-height: 40px; }

@@ -418,8 +418,8 @@
     },
 
     /* Kampfplan erklären: beim ersten Mal als Einführung (zählt auch seine Rollen als gesehen), sonst per Antippen */
-    planInfo(id, intro) {
-      if (document.querySelector('.sheet-wrap')) return;
+    planInfo(id, intro, stack) {
+      if (!stack && document.querySelector('.sheet-wrap')) return;
       if (intro && (this.phase !== 'prep' || !this.active())) return;
       const P = AG.PLANS[id], tut = AG.Save.state.tut, roles = [...new Set(P.roles)];
       if (intro) { tut.seen = tut.seen || {}; tut.seen['plan_' + id] = 1; roles.forEach(r => { tut.seen['role_' + r] = 1; }); AG.Save.write(); }
@@ -630,8 +630,8 @@
     },
 
     /* Antippen eines Gegners: Werte und Eigenschaften */
-    foeInfo(u) {
-      const C = AG.COMBAT[u.kind], name = u.leader ? this.fight.name : AG.ENEMIES[u.kind].name;
+    foeInfo(u, fight = this.fight) {
+      const C = AG.COMBAT[u.kind], name = u.leader ? fight.name : AG.ENEMIES[u.kind].name;
       const tag = u.boss ? (u.leader ? 'Anführer' : 'Boss') : u.elite ? 'Elite' : u.summoned ? 'Scherge' : 'Gegner';
       // Zeilen: Spiegelbild/Echo, angeborene Fähigkeit, Fähigkeit mit Mana (Bosse, Spiegelbilder), Eigenschaften
       const V = AG.VARIANT[u.kind], ab = u.ab || C.ab, Sk = u.skill && AG.SKILLS[u.skill];

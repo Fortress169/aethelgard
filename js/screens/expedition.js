@@ -153,17 +153,17 @@ AG.Screens.expedition = {
     if (f) {
       // gleiche Gegner zusammenfassen, Champions extra
       const grp = [];
-      f.foes.forEach(([k, , , el, , ro]) => { const g = grp.find(x => x.k === k && x.el === !!el && x.ro === (ro || 0)); g ? g.n++ : grp.push({ k, el: !!el, ro: ro || 0, n: 1 }); });
+      f.foes.forEach(([k, , , el, , ro], i) => { const g = grp.find(x => x.k === k && x.el === !!el && x.ro === (ro || 0)); g ? g.n++ : grp.push({ k, el: !!el, ro: ro || 0, n: 1, i }); });
       grp.sort((a, b) => (AG.COMBAT[b.k].boss ? 1 : 0) - (AG.COMBAT[a.k].boss ? 1 : 0) || b.el - a.el);
       const none = !E.run().army.length, w = f.reward;
       const d = none ? null : AG.Battle.predict(f), D = d && this.DANGER[d.level];
       const ec = k => AG.VARIANT[k] && AG.VARIANT[k].type === 'echo';
       body = `
         <div class="np-foes">${grp.map(g => `
-          <div class="np-foe ${g.el ? 'elite' : ''} ${AG.COMBAT[g.k].boss ? 'boss' : ''}">
+          <button class="np-foe ${g.el ? 'elite' : ''} ${AG.COMBAT[g.k].boss ? 'boss' : ''}" data-fi="${g.i}" aria-label="Gegner ansehen">
             <span class="np-pic"><img class="${AG.unitCls(g.k).trim()}" src="${AG.unitSrc(g.k, 'big')}" alt="">${g.n > 1 ? `<em>×${g.n}</em>` : ''}${g.el ? '<i>Champion</i>' : ''}${ec(g.k) ? '<i class="np-echo">Echo</i>' : ''}${g.ro ? AG.roleIcon(g.ro, 'np-role') : ''}</span>
-            <small>${ec(g.k) ? AG.ENEMIES[AG.VARIANT[g.k].base].name : AG.ENEMIES[g.k].name}</small></div>`).join('')}</div>
-        ${f.plan ? `<div class="np-line"><span class="np-lab">Plan</span><span class="np-plan">${[...new Set(AG.PLANS[f.plan].roles)].map(r => AG.roleIcon(r)).join('')}<b>${AG.PLANS[f.plan].name}</b></span></div>` : ''}
+            <small>${ec(g.k) ? AG.ENEMIES[AG.VARIANT[g.k].base].name : AG.ENEMIES[g.k].name}</small></button>`).join('')}</div>
+        ${f.plan ? `<button class="np-line np-pl" data-a="plan"><span class="np-lab">Plan</span><span class="np-plan">${[...new Set(AG.PLANS[f.plan].roles)].map(r => AG.roleIcon(r)).join('')}<b>${AG.PLANS[f.plan].name}</b><i class="np-more">›</i></span></button>` : ''}
         <div class="np-line"><span class="np-lab">Gefahr</span>
           ${none ? '<span class="np-danger none"><b>–</b></span>' : `<span class="np-danger" style="--d:${D[1]}">${[0, 1, 2, 3].map(i => `<i class="${i <= d.level ? 'on' : ''}"></i>`).join('')}<b>${D[0]}</b></span>`}</div>
         <p class="np-note">${none ? 'Vor dem Kampf heuerst du deine ersten Helden an.' : !open ? 'Mit deinem jetzigen Trupp – bis dahin wirst du stärker.' : d.level >= 2 ? 'Stell dich gut auf oder verstärke deinen Trupp vorher.' : 'Eingeschätzt mit deinem jetzigen Trupp.'}</p>
@@ -185,6 +185,9 @@ AG.Screens.expedition = {
           ${open ? `<button class="mx-btn gold" data-a="go">${f ? 'Los!' : 'Betreten'}</button>` : ''}
         </div></div>`, { center: true, cls: 'mx-pop np-pop' });
     s.el.querySelector('[data-a=x]').onclick = s.close;
+    // Antippen erklärt: Gegner (Rolle, Fähigkeit, Werte) und Kampfplan
+    s.el.querySelectorAll('[data-fi]').forEach(b => b.onclick = () => AG.Battle.foeInfo(AG.Battle.foeUnit(f, f.foes[+b.dataset.fi]), f));
+    const pb = s.el.querySelector('[data-a=plan]'); if (pb) pb.onclick = () => AG.Battle.planInfo(f.plan, false, true);
     const go = s.el.querySelector('[data-a=go]');
     if (go) go.onclick = () => { s.close(); E.enter(n.id); };
   },
