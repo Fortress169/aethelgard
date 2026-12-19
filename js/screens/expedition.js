@@ -5,6 +5,7 @@ AG.Screens.expedition = {
   DIM: { mondruinen: 0.3, frostpass: 0.5, bernsteinfeste: 0.42, wolkengipfel: 0.42, tiefe: 0.4, nebelmoor: 0.15, zwielichtburg: 0.25 },   // helle Karten stärker abdunkeln, damit Wege und Punkte lesbar bleiben
 
   render(root) {
+    AG.Expedition.adaptSoon();
     const E = AG.Expedition, r = E.run();
     if (!r) { setTimeout(() => AG.UI.go('map', true)); return; }
     const reg = AG.REGIONS.find(x => x.id === r.region);

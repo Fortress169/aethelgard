@@ -380,6 +380,7 @@
       this.initArmy(S.run, trupp);
       AG.Save.write();
       AG.UI.view('expedition');
+      this.adaptSoon();
     },
 
     /* Mitwachsen (nur Kämpfe mit Kampfplan, nie leichter als vorgesehen): Ist der Trupp dem Kampf davongelaufen, ziehen die Gegner nach.
@@ -387,12 +388,42 @@
        Gemessen wird einmal je Kampf, beim ersten Ansehen, mit den stärksten Helden des Trupps (je Abschnitt ein ★★ mehr). */
     adapt(node) {
       const r = this.run(), f = node && node.fight;
-      if (!r || !f || r.daily || !f.plan || f.adapt != null) return;
-      const want = AG.PLAN_K.adapt[f.boss ? 'boss' : f.elite ? 'elite' : 'fight'];
-      const hi = AG.Battle.needed(f, r.trupp || this.trupp(), node.sec || 0);
-      f.adapt = Math.max(1, want / hi);
+      if (!this.adaptable(r, f)) return;
+      // läuft die Probe für diesen Kampf gerade im Hintergrund, wird sie hier zu Ende gerechnet
+      const J = this._job && this._job.n === node && this._job.r === r ? this._job : null;
+      if (J) this._job = null;
+      const g = J ? J.g : AG.Battle.neededSteps(f, r.trupp || this.trupp(), node.sec || 0);
+      let res; while (!(res = g.next()).done);
+      this.applyAdapt(f, res.value);
+    },
+    adaptable(r, f) { return !!(r && f && !r.daily && f.plan && f.adapt == null); },
+    applyAdapt(f, hi) {
+      if (f.adapt != null) return;
+      f.adapt = Math.max(1, AG.PLAN_K.adapt[f.boss ? 'boss' : f.elite ? 'elite' : 'fight'] / hi);
       f.mul = (f.mul || 1) * f.adapt;
       AG.Save.write();
+    },
+    /* Hintergrund: alle Kämpfe der Expedition vorab messen – pro Bild höchstens ein paar Millisekunden, nie während eines Kampfes */
+    adaptSoon() {
+      if (this._aq) return;
+      const tick = () => {
+        this._aq = null;
+        const r = this.run();
+        if (!r) { this._job = null; return; }
+        if (AG.Battle.active && AG.Battle.active()) { this._aq = setTimeout(tick, 400); return; }
+        const t0 = performance.now();
+        while (performance.now() - t0 < 5) {
+          if (!this._job || this._job.r !== r) {
+            const n = r.floors.flat().find(x => this.adaptable(r, x.fight));
+            if (!n) { this._job = null; return; }
+            this._job = { n, r, g: AG.Battle.neededSteps(n.fight, r.trupp || this.trupp(), n.sec || 0) };
+          }
+          const res = this._job.g.next();
+          if (res.done) { const J = this._job; this._job = null; this.applyAdapt(J.n.fight, res.value); }
+        }
+        this._aq = setTimeout(tick, 16);
+      };
+      this._aq = setTimeout(tick, 300);
     },
 
     /* Start mit leerer Hand: eine Gratis-Wahl im Laden plus Startkapital */

@@ -382,30 +382,40 @@
       const own = trupp.reduce((a, k) => a + AG.heroPower(k), 0);
       return { rec: Math.round(own * hi / 50) * 50, own: Math.round(own) };
     },
-    /* Welchen Kraft-Faktor bräuchte der Trupp (stärkste Helden, je Abschnitt ein ★★ mehr) in Standard-Aufstellung für 60 % Siege? */
-    needed(fight, trupp, sec) { return seeded(13, () => {
+    /* Welchen Kraft-Faktor bräuchte der Trupp (stärkste Helden, je Abschnitt ein ★★ mehr) in Standard-Aufstellung für 60 % Siege?
+       Als Generator in kleinen Häppchen (gibt nach je 120 Rechenschritten ab), damit die Probe im Hintergrund laufen kann, ohne zu ruckeln. */
+    *neededSteps(fight, trupp, sec) {
       const E = AG.Expedition, ids = trupp.slice().sort((a, b) => AG.heroPower(b) - AG.heroPower(a)).slice(0, E.teamSize());
-      const rate = k => {
-        let wins = 0;
+      // eigener fester Zufall, der über die Häppchen hinweg weiterläuft
+      let x = 13;
+      const use = fn => { const real = Math.random; Math.random = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
+        try { return fn(); } finally { Math.random = real; } };
+      let lo = 0.2, hi = 6;
+      for (let it = 0; it < 7; it++) {
+        const k = Math.sqrt(lo * hi); let wins = 0;
         for (let i = 0; i < 6; i++) {
-          const used = new Set();
-          const hs = ids.map((id, j) => {
-            const s = j < sec ? 2 : 1, st = AG.heroStats(id, s); st.hp *= k; st.atk *= k;
-            const u = AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st, traits: AG.HEROES[id].traits, stars: s });
-            const rows = u.range > 1 ? [6, 5, 4] : [4, 5, 6], cols = [2, 1, 3, 0, 4];
-            outer: for (const r of rows) for (const c of cols) if (!used.has(r * COLS + c)) { used.add(r * COLS + c); u.r = r; u.c = c; u.px = c; u.py = r; break outer; }
-            return u;
+          const sim = use(() => {
+            const used = new Set();
+            const hs = ids.map((id, j) => {
+              const s = j < sec ? 2 : 1, st = AG.heroStats(id, s); st.hp *= k; st.atk *= k;
+              const u = AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st, traits: AG.HEROES[id].traits, stars: s });
+              const rows = u.range > 1 ? [6, 5, 4] : [4, 5, 6], cols = [2, 1, 3, 0, 4];
+              outer: for (const r of rows) for (const c of cols) if (!used.has(r * COLS + c)) { used.add(r * COLS + c); u.r = r; u.c = c; u.px = c; u.py = r; break outer; }
+              return u;
+            });
+            return new AG.Sim.Sim([...hs, ...fight.foes.map(f => this.foeUnit(fight, f))]);
           });
-          const sim = new AG.Sim.Sim([...hs, ...fight.foes.map(f => this.foeUnit(fight, f))]);
-          while (!sim.over && sim.time < 90) { sim.step(DT * 2); sim.events.length = 0; }
+          while (!sim.over && sim.time < 90) {
+            use(() => { for (let n = 0; n < 120 && !sim.over && sim.time < 90; n++) { sim.step(DT * 2); sim.events.length = 0; } });
+            yield;
+          }
           if (sim.over === 'win') wins++;
         }
-        return wins / 6;
-      };
-      let lo = 0.2, hi = 6;
-      for (let i = 0; i < 7; i++) { const m = Math.sqrt(lo * hi); if (rate(m) >= 0.6) hi = m; else lo = m; }
+        if (wins / 6 >= 0.6) hi = k; else lo = k;
+      }
       return hi;
-    }); },
+    },
+    needed(fight, trupp, sec) { const g = this.neededSteps(fight, trupp, sec); let r; while (!(r = g.next()).done); return r.value; },
 
     setupFight(quiet) {
       const S = AG.Save.state, run = this.run, fight = this.fight;
