@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.88';
+AG.VERSION = '0.9.89';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -419,7 +419,7 @@ AG.PLANS = {
     text: 'Meuchler, Rammbock und Fallen zugleich: Vorne, hinten und dazwischen wird es eng.',
     tip: 'Es gibt keinen Platz, der überall sicher ist. Entscheide, was dein Verteidiger aufhält.' }
 };
-AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total: 1.12, bossTotal: 0.8 };
+AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total: 1.12, bossTotal: 0.8, adapt: { fight: 1.06, elite: 1.08, boss: 1.1 } };
 /* Wirkung der Rollen in einem Kampfplan (sonst: Meuchler 40 %, Rammbock 45 % + 2,5 s, Falle 12 % + 3 s) */
 AG.PLAN_FX = { ambush: 0.65, ambushStun: 1.5, ram: 0.6, ramStun: 3.5, trap: 0.2, trapStun: 4, shade: 2.5 };
 /* Ab welcher Stufe eine Rolle zuerst auftaucht: allein oder in einem Kampfplan */

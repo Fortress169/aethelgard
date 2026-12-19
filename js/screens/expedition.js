@@ -147,6 +147,7 @@ AG.Screens.expedition = {
   },
 
   preview(n, open) {
+    if (open) AG.Expedition.adapt(n);
     const E = AG.Expedition, K = E.KINDS[n.t], f = n.fight, dr = E.run().daily;
     const kicker = dr ? `Tagesprüfung · Kampf ${n.f + 1} von ${E.run().floors.length}` : `Abschnitt ${n.sec + 1} · ${K.name}`;
     let body;

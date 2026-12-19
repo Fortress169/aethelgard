@@ -382,6 +382,19 @@
       AG.UI.view('expedition');
     },
 
+    /* Mitwachsen (nur Kämpfe mit Kampfplan, nie leichter als vorgesehen): Ist der Trupp dem Kampf davongelaufen, ziehen die Gegner nach.
+       Mit einer Standard-Aufstellung soll jeder Kampf etwas mehr Kraft verlangen, als der Trupp hat (PLAN_K.adapt) – mit der passenden Taktik ist er zu schaffen.
+       Gemessen wird einmal je Kampf, beim ersten Ansehen, mit den stärksten Helden des Trupps (je Abschnitt ein ★★ mehr). */
+    adapt(node) {
+      const r = this.run(), f = node && node.fight;
+      if (!r || !f || r.daily || !f.plan || f.adapt != null) return;
+      const want = AG.PLAN_K.adapt[f.boss ? 'boss' : f.elite ? 'elite' : 'fight'];
+      const hi = AG.Battle.needed(f, r.trupp || this.trupp(), node.sec || 0);
+      f.adapt = Math.max(1, want / hi);
+      f.mul = (f.mul || 1) * f.adapt;
+      AG.Save.write();
+    },
+
     /* Start mit leerer Hand: eine Gratis-Wahl im Laden plus Startkapital */
     initArmy(r, trupp) {
       r.trupp = trupp.slice(); r.army = []; r.nextU = 1; r.free = 1; r.recruit = true;

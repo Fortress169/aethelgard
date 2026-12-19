@@ -84,6 +84,7 @@
   AG.Battle = {
     /* Kampf-Station der Expedition öffnen */
     openNode(node) {
+      AG.Expedition.adapt(node);
       this.run = AG.Save.state.run; this.node = node; this.fight = node.fight;
       this.build();
       this.setupFight();
@@ -381,6 +382,30 @@
       const own = trupp.reduce((a, k) => a + AG.heroPower(k), 0);
       return { rec: Math.round(own * hi / 50) * 50, own: Math.round(own) };
     },
+    /* Welchen Kraft-Faktor bräuchte der Trupp (stärkste Helden, je Abschnitt ein ★★ mehr) in Standard-Aufstellung für 60 % Siege? */
+    needed(fight, trupp, sec) { return seeded(13, () => {
+      const E = AG.Expedition, ids = trupp.slice().sort((a, b) => AG.heroPower(b) - AG.heroPower(a)).slice(0, E.teamSize());
+      const rate = k => {
+        let wins = 0;
+        for (let i = 0; i < 6; i++) {
+          const used = new Set();
+          const hs = ids.map((id, j) => {
+            const s = j < sec ? 2 : 1, st = AG.heroStats(id, s); st.hp *= k; st.atk *= k;
+            const u = AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st, traits: AG.HEROES[id].traits, stars: s });
+            const rows = u.range > 1 ? [6, 5, 4] : [4, 5, 6], cols = [2, 1, 3, 0, 4];
+            outer: for (const r of rows) for (const c of cols) if (!used.has(r * COLS + c)) { used.add(r * COLS + c); u.r = r; u.c = c; u.px = c; u.py = r; break outer; }
+            return u;
+          });
+          const sim = new AG.Sim.Sim([...hs, ...fight.foes.map(f => this.foeUnit(fight, f))]);
+          while (!sim.over && sim.time < 90) { sim.step(DT * 2); sim.events.length = 0; }
+          if (sim.over === 'win') wins++;
+        }
+        return wins / 6;
+      };
+      let lo = 0.2, hi = 6;
+      for (let i = 0; i < 7; i++) { const m = Math.sqrt(lo * hi); if (rate(m) >= 0.6) hi = m; else lo = m; }
+      return hi;
+    }); },
 
     setupFight(quiet) {
       const S = AG.Save.state, run = this.run, fight = this.fight;
