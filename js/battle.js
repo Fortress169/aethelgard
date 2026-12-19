@@ -287,6 +287,7 @@
       const u = this._foeUnit(fight, k, r, c, el);
       if (role) u.role = role;
       if (role === 'brandstifter' && fire) u.fireCells = fire.map(x => x.slice());
+      if (role === 'fallensteller' && fire) u.traps = fire.map(x => [x[0], x[1], 1]);
       // Endboss: die Echos, die er bei der Verwandlung ruft, wachsen mit der Stufe
       if (AG.COMBAT[k].next && fight.echoes) u.echoes = fight.echoes.map(ek => {
         const es = AG.Sim.foeStats(ek, fight.scale || 1), mul = fight.mul || 1; es.hp *= mul; es.atk *= mul;
@@ -397,7 +398,7 @@
           <p class="ri-tx">${R.text}</p>
           <p class="ri-tip"><b>Tipp:</b> ${R.tip}</p>
           <span class="cx-ans ri-ans">Antwort: ${Object.keys(AG.HERO_ANSWER).filter(c => AG.HERO_ANSWER[c].roles.includes(id)).map(c => `<i>${AG.ROLES[c]}</i>`).join('')}</span>
-          <p class="ri-note">${id === 'brandstifter' ? 'Die Brandfelder siehst du schon jetzt auf dem Brett.' : id === 'priester' ? 'Seinen Kreis siehst du schon jetzt auf dem Brett.' : 'Was er vorhat, siehst du schon jetzt auf dem Brett – und es ändert sich, während du deine Helden ziehst.'}</p>
+          <p class="ri-note">${['meuchler', 'rammbock', 'belagerer', 'spiegler', 'sturmrufer', 'sturzflieger', 'strudel', 'seelenbinder'].includes(id) ? 'Was er vorhat, siehst du schon jetzt auf dem Brett – und es ändert sich, während du deine Helden ziehst.' : 'Was er vorhat, siehst du schon jetzt auf dem Brett.'}</p>
         </div>
         <div class="hc-btns"><button class="btn primary" data-a="ok">Verstanden</button></div>`, { center: true, cls: 'narrow' });
       sh.el.querySelector('[data-a=ok]').onclick = sh.close;
@@ -648,6 +649,11 @@
       } else if (e.t === 'heal') this.addNum(e.u, e.v, 'heal', false);
       else if (e.t === 'shake') this.shake = Math.max(this.shake, Math.min(4, e.v * 0.6));
       else if (e.t === 'shout') this.shouts.push({ u: e.u, text: e.text, t: 0, col: e.col });
+      else if (e.t === 'steal') {
+        // Dieb entkommen: Sternfunken sind weg (auch die Zinsen rechnen ab dem neuen Stand)
+        const run = AG.Expedition.run();
+        if (run) { run.coins = Math.max(0, run.coins - e.n); run.intBase = Math.min(run.intBase != null ? run.intBase : run.coins, run.coins); this.q('coins').textContent = run.coins; this.persist(); }
+      }
       else if (e.t === 'rage') this.banner('Raserei', 'Alle schlagen härter zu', true);
       else if (e.t === 'spawn') { this.foes.push(e.u); preload([e.u.kind]); }
       else if (e.t === 'transform') { preload([e.u.kind]); this.banner(AG.ENEMIES[e.u.kind].name, 'Die zweite Gestalt erwacht', true); }
@@ -845,6 +851,7 @@
       this.drawFx(c, true);
       for (const it of list) this.drawUnit(c, it, t);
       if (RP.length && this.phase === 'prep') this.drawRoleArrows(c, t, RP);
+      if (RP.length) this.drawRoleTop(c, t, RP);
       this.drawProj(c, t);
       this.drawFx(c, false);
       for (const it of list) this.drawBars(c, it);
@@ -870,9 +877,25 @@
       const fs = this.foes.filter(f => f.role && f.alive);
       if (!fs.length) return fs;
       if (this.phase === 'prep') { const hs = this.planHeroes(), all = this.foes.filter(f => f.alive); return fs.map(u => ({ u, p: AG.Sim.rolePlan(u, hs, all) })); }
-      return fs.map(u => ({ u, p: u.role === 'belagerer' && u.siegeRow != null && !(u.stun > 0) ? { row: u.siegeRow, at: u.siegeAt }
-        : u.role === 'brandstifter' && u.fireCells ? { cells: u.fireCells, lit: !(u.fireT > 0) }
-        : u.role === 'priester' ? { r: Math.round(u.py), c: Math.round(u.px), at: u.healT } : null }));
+      const S = this.sim, live = S.units.filter(x => x.alive && !x.bench), hs = live.filter(x => x.side === 'hero' && !(x.riseT > S.time));
+      const plan = u => {
+        switch (u.role) {
+          case 'belagerer': return u.siegeRow != null && !(u.stun > 0) ? { row: u.siegeRow, at: u.siegeAt } : null;
+          case 'brandstifter': return u.fireCells ? { cells: u.fireCells, lit: !(u.fireT > 0) } : null;
+          case 'priester': return { r: Math.round(u.py), c: Math.round(u.px), at: u.healT };
+          case 'frostweber': return { cells: [3, 4, 5, 6].map(r => [r, u.c]) };
+          case 'fallensteller': return { cells: (u.traps || []).filter(q => q[2]).map(q => [q[0], q[1]]) };
+          case 'dieb': return { left: u.stealT != null ? u.stealT : AG.Sim.STEAL_T };
+          case 'zwilling': return { mate: this.foes.find(x => x !== u && x.alive && x.role === 'zwilling') || null };
+          case 'sturmrufer': if (u.gustRow == null) return null;
+            { const p = AG.Sim.gustPlan(u, hs.filter(h => h.r === u.gustRow), live); return p ? { ...p, at: u.gustAt } : null; }
+          case 'strudel': return { r: u.r, c: u.c, at: u.pullT, ...(u.pullT != null && u.pullT < 1.3 ? AG.Sim.pullPlan(u, hs, live) : {}) };
+          case 'tintenwerfer': case 'totenrufer': return { r: u.r, c: u.c };
+          case 'seelenbinder': { const ps = hs.filter(h => h.soulSrc === u && h.soul && h.soul.alive); return ps.length ? { a: ps[0], b: ps[0].soul } : null; }
+        }
+        return null;
+      };
+      return fs.map(u => ({ u, p: plan(u) }));
     },
     roleBadge(c, id, x, y, sz, col) {
       const R = AG.FOE_ROLES[id];
@@ -913,6 +936,11 @@
           const L = this.tile(p.row, -0.62); this.roleBadge(c, 'belagerer', L.x, L.y, L.tw * 0.36);
         }
         if (u.role === 'priester') this.drawPrayer(c, t, u, prep, p);
+        if (u.role === 'frostweber' && p) p.cells.forEach(([r, col]) => this.drawIceTile(c, t, r, col, prep ? 0.85 : 1));
+        if (u.role === 'fallensteller' && p) p.cells.forEach(([r, col]) => this.drawTrap(c, t, r, col));
+        if (u.role === 'tintenwerfer') this.drawInk(c, t, u);
+        if (u.role === 'strudel') this.drawVortex(c, t, u, p);
+        if (u.role === 'totenrufer' && u.raise !== 0) this.footRing(c, [u.py, u.px], 0, '150,190,70', 0.7 + 0.3 * Math.sin(t * 4), 3);
         if (u.role === 'spiegler') this.footRing(c, [u.py, u.px], 0, '53,181,207', 0.7 + 0.3 * Math.sin(t * 6), 2.5);
         if (u.role === 'brandstifter' && p && p.cells) p.cells.forEach(([r, col]) => this.drawFireTile(c, t, r, col, prep ? 0.55 : p.lit ? 1 : 0.7, p.lit));
         if (u.role === 'banner') this.foes.filter(x => x.alive && x !== u && AG.Sim.cheb(x, u) === 1).forEach(x => this.footRing(c, [x.py, x.px], 0, '235,185,50', 0.9 * pulse));
@@ -939,6 +967,138 @@
       for (let i = 0; i < 6; i++) {
         const q = t * 0.5 + i * 1.047;
         c.fillStyle = `rgba(235,220,255,${0.8 * k})`; c.beginPath(); c.arc(m.x + Math.cos(q) * rx, cy + Math.sin(q) * ry, 2.2, 0, 6.283); c.fill();
+      }
+      c.restore();
+    },
+    /* Über den Figuren: Zwillingsband, Seelenkette, Diebes-Uhr, Böen- und Sogpfeile */
+    drawRoleTop(c, t, RP) {
+      const prep = this.phase === 'prep';
+      c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+      const arrow = (x0, y0, x1, y1, col, w = 4) => {
+        const ang = Math.atan2(y1 - y0, x1 - x0), hs = w * 2.6;
+        [[w + 3, 'rgba(20,10,10,.5)'], [w, col]].forEach(([lw, st]) => {
+          c.lineWidth = lw; c.strokeStyle = st; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 - Math.cos(ang) * hs * 0.6, y1 - Math.sin(ang) * hs * 0.6); c.stroke();
+        });
+        c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 - Math.cos(ang - 0.5) * hs, y1 - Math.sin(ang - 0.5) * hs); c.lineTo(x1 - Math.cos(ang + 0.5) * hs, y1 - Math.sin(ang + 0.5) * hs); c.closePath();
+        c.fillStyle = col; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(20,10,10,.6)'; c.stroke();
+      };
+      const cross = (x, y, s) => { [[7, 'rgba(20,10,10,.55)'], [3.5, '#ff5a4a']].forEach(([w, st]) => { c.lineWidth = w; c.strokeStyle = st; c.beginPath(); c.moveTo(x - s, y - s); c.lineTo(x + s, y + s); c.moveTo(x + s, y - s); c.lineTo(x - s, y + s); c.stroke(); }); };
+      RP.forEach(({ u, p }) => {
+        if (!p) return;
+        if (u.role === 'zwilling' && p.mate && this.foes.indexOf(u) < this.foes.indexOf(p.mate)) {
+          const a = this.tile(u.py, u.px), b = this.tile(p.mate.py, p.mate.px), ya = a.y - a.tw * 0.35, yb = b.y - b.tw * 0.35;
+          [[6, 'rgba(20,10,10,.4)'], [3, AG.FOE_ROLES.zwilling.color]].forEach(([w, st]) => { c.setLineDash([3, 7]); c.lineDashOffset = -t * 20; c.lineWidth = w; c.strokeStyle = st; c.beginPath(); c.moveTo(a.x, ya); c.lineTo(b.x, yb); c.stroke(); });
+          c.setLineDash([]);
+          this.roleBadge(c, 'zwilling', (a.x + b.x) / 2, (ya + yb) / 2, a.tw * 0.3);
+        }
+        if (u.role === 'seelenbinder' && p.a && p.b) {
+          const pa = prep ? this.tile(p.a.r, p.a.c) : this.tile(p.a.py, p.a.px), pb = prep ? this.tile(p.b.r, p.b.c) : this.tile(p.b.py, p.b.px);
+          const ya = pa.y - pa.tw * 0.3, yb = pb.y - pb.tw * 0.3, n = 7, col = AG.FOE_ROLES.seelenbinder.color, sway = Math.sin(t * 3) * 3;
+          for (let i = 0; i <= n; i++) {
+            const k = i / n, x = pa.x + (pb.x - pa.x) * k, y = ya + (yb - ya) * k + Math.sin(k * Math.PI) * (8 + sway), ang = Math.atan2(yb - ya, pb.x - pa.x);
+            c.save(); c.translate(x, y); c.rotate(ang + (i % 2 ? Math.PI / 2 : 0));
+            c.beginPath(); c.ellipse(0, 0, 6, 3.6, 0, 0, 6.283);
+            c.lineWidth = 4.5; c.strokeStyle = 'rgba(20,10,10,.5)'; c.stroke();
+            c.lineWidth = 2.4; c.strokeStyle = col; c.stroke(); c.restore();
+          }
+          this.roleBadge(c, 'seelenbinder', (pa.x + pb.x) / 2, (ya + yb) / 2 + 9, pa.tw * 0.28);
+        }
+        if (u.role === 'dieb' && p.left != null) {
+          const a = this.tile(u.py, u.px), w = a.tw * 0.62, x = a.x - w / 2, y = a.y + a.tw * 0.2, k = clamp(p.left / AG.Sim.STEAL_T, 0, 1);
+          c.fillStyle = 'rgba(20,12,8,.75)'; c.beginPath(); c.roundRect(x - 2, y - 2, w + 4, 9, 4); c.fill();
+          c.fillStyle = k < 0.3 ? '#ff6a4a' : '#ffd36a'; c.beginPath(); c.roundRect(x, y, w * k, 5, 2.5); c.fill();
+          this.roleBadge(c, 'dieb', x - 7, y + 2.5, 15);
+        }
+        if (u.role === 'sturmrufer' && p.moves) {
+          const col = AG.FOE_ROLES.sturmrufer.color, k = prep ? 1 : clamp(1 - (p.at - this.sim.time) / 1.3, 0.35, 1);
+          c.globalAlpha = k;
+          p.moves.forEach(m => {
+            const a = this.tile(m.h.r, m.h.c), y = a.y + a.tw * 0.05, dx = a.tw * 0.5 * p.dir;
+            if (m.crash) { arrow(a.x - dx * 0.4, y, a.x + dx * 0.55, y, col, 4); cross(a.x + dx * 0.78, y - a.tw * 0.05, a.tw * 0.09); }
+            else arrow(a.x - dx * 0.2, y, a.x + dx * 1.45, y, col, 4.5);
+          });
+          const L = this.tile(p.row, p.dir > 0 ? -0.62 : COLS - 0.38); this.roleBadge(c, 'sturmrufer', L.x, L.y, L.tw * 0.36);
+          c.globalAlpha = 1;
+        }
+        if (u.role === 'strudel' && p.pulls) {
+          const col = AG.FOE_ROLES.strudel.color;
+          p.pulls.forEach(m => {
+            const a = this.tile(m.h.r, m.h.c), y0 = a.y - a.tw * 0.05;
+            if (m.hold) { this.roleBadge(c, 'schild', a.x + a.tw * 0.28, y0 - a.tw * 0.5, a.tw * 0.26, '#3f9a5a'); return; }
+            if (m.stuck) return;
+            const b = this.tile(m.r, m.c); arrow(a.x, y0, b.x, b.y - b.tw * 0.05, col, 4);
+          });
+        }
+      });
+      c.restore();
+    },
+    /* Frostfeld: blasses Eis mit Kristallen */
+    drawIceTile(c, t, r, col, a) {
+      const p = this.tile(r, col), tw = p.tw, seed = r * 3.7 + col * 1.3;
+      c.save();
+      this.tileQuad(c, r, col);
+      const g = c.createRadialGradient(p.x, p.y, tw * 0.05, p.x, p.y, tw * 0.55);
+      g.addColorStop(0, `rgba(190,232,255,${0.6 * a})`); g.addColorStop(1, `rgba(60,140,225,${0.62 * a})`);
+      c.fillStyle = g; c.fill();
+      c.lineWidth = 5; c.strokeStyle = `rgba(20,60,120,${0.35 * a})`; c.stroke();
+      c.lineWidth = 2.5; c.strokeStyle = `rgba(110,195,255,${a})`; c.stroke();
+      c.clip();
+      c.strokeStyle = `rgba(255,255,255,${0.75 * a})`; c.lineWidth = 1.4;
+      for (let i = 0; i < 3; i++) {
+        const x = p.x + Math.sin(seed + i * 2.1) * tw * 0.25, y = p.y + Math.cos(seed * 1.3 + i) * tw * 0.12, s = tw * (0.07 + 0.02 * i);
+        for (let k = 0; k < 3; k++) { const q = k * 1.047 + 0.3; c.beginPath(); c.moveTo(x - Math.cos(q) * s, y - Math.sin(q) * s * 0.5); c.lineTo(x + Math.cos(q) * s, y + Math.sin(q) * s * 0.5); c.stroke(); }
+      }
+      const sh = (t * 0.4 + seed * 0.1) % 1.6 - 0.3;
+      c.fillStyle = `rgba(255,255,255,${0.25 * a})`; c.beginPath(); c.ellipse(p.x + (sh - 0.5) * tw, p.y, tw * 0.08, tw * 0.4, 0.5, 0, 6.283); c.fill();
+      c.restore();
+    },
+    /* Falle: eiserner Ring mit Zähnen */
+    drawTrap(c, t, r, col) {
+      const p = this.tile(r, col), tw = p.tw, rx = tw * 0.3, ry = tw * 0.12, y = p.y + tw * 0.04;
+      c.save();
+      c.beginPath(); c.ellipse(p.x, y, rx * 1.25, ry * 1.4, 0, 0, 6.283); c.fillStyle = 'rgba(60,35,15,.35)'; c.fill();
+      c.lineWidth = 4; c.strokeStyle = '#5a4630'; c.beginPath(); c.ellipse(p.x, y, rx, ry, 0, 0, 6.283); c.stroke();
+      c.lineWidth = 2; c.strokeStyle = '#b8a07a'; c.beginPath(); c.ellipse(p.x, y - 1, rx, ry, 0, 0, 6.283); c.stroke();
+      c.fillStyle = '#d9cbb0'; c.strokeStyle = '#4a3a28'; c.lineWidth = 1;
+      for (let i = 0; i < 10; i++) {
+        const q = i / 10 * 6.283, x = p.x + Math.cos(q) * rx, yy = y + Math.sin(q) * ry, h = tw * 0.07 * (Math.sin(q) < 0 ? 0.8 : 1.1);
+        c.beginPath(); c.moveTo(x - 3, yy); c.lineTo(x, yy - h); c.lineTo(x + 3, yy); c.closePath(); c.fill(); c.stroke();
+      }
+      const pulse = 0.5 + 0.5 * Math.sin(t * 4);
+      c.lineWidth = 2; c.strokeStyle = `rgba(255,120,80,${0.35 + 0.35 * pulse})`; c.beginPath(); c.ellipse(p.x, y, rx * 1.35, ry * 1.55, 0, 0, 6.283); c.stroke();
+      c.restore();
+    },
+    /* Tintenwolke: dunkle, wabernde Flecken über dem Feld um ihn herum */
+    drawInk(c, t, u) {
+      const r0 = u.py, c0 = u.px;
+      c.save();
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        const r = r0 + dr, col = c0 + dc;
+        if (r < -0.5 || r > ROWS - 0.5 || col < -0.5 || col > COLS - 0.5) continue;
+        const p = this.tile(r, col);
+        for (let i = 0; i < 3; i++) {
+          const q = t * 0.6 + i * 2.1 + dr * 1.3 + dc * 0.7, x = p.x + Math.cos(q) * p.tw * 0.14, y = p.y + Math.sin(q * 1.3) * p.tw * 0.06, rr = p.tw * (0.3 - i * 0.05);
+          const g = c.createRadialGradient(x, y, 0, x, y, rr);
+          g.addColorStop(0, 'rgba(35,20,65,.6)'); g.addColorStop(0.6, 'rgba(45,28,80,.35)'); g.addColorStop(1, 'rgba(40,25,70,0)');
+          c.fillStyle = g; c.beginPath(); c.ellipse(x, y, rr, rr * 0.5, 0, 0, 6.283); c.fill();
+        }
+      }
+      c.restore();
+    },
+    /* Strudelkreis: zwei Felder um ihn, kreisende Bögen; kurz vor dem Sog kräftiger */
+    drawVortex(c, t, u, p) {
+      const m = this.tile(u.py, u.px), a0 = this.tile(u.py - 2.5, u.px), a1 = this.tile(u.py + 2.5, u.px);
+      const rx = m.tw * 2.5, ry = (a1.y - a0.y) / 2, cy = (a0.y + a1.y) / 2;
+      const soon = this.phase !== 'prep' && p && p.at != null ? clamp(1 - p.at / 1.3, 0, 1) : 0, k = 0.55 + soon * 0.45;
+      c.save();
+      c.beginPath(); c.ellipse(m.x, cy, rx, ry, 0, 0, 6.283);
+      c.fillStyle = `rgba(30,140,180,${0.12 * k})`; c.fill();
+      c.lineWidth = 2.5; c.strokeStyle = `rgba(60,180,220,${0.8 * k})`; c.setLineDash([8, 6]); c.lineDashOffset = t * 20; c.stroke(); c.setLineDash([]);
+      const sp = t * (1.2 + soon * 3);
+      for (let i = 0; i < 3; i++) {
+        const f = 0.35 + i * 0.22;
+        c.lineWidth = 3; c.strokeStyle = `rgba(90,200,235,${0.55 * k})`;
+        c.beginPath(); c.ellipse(m.x, cy, rx * f, ry * f, 0, sp + i * 2, sp + i * 2 + 2.2); c.stroke();
       }
       c.restore();
     },
@@ -989,9 +1149,9 @@
       RP.forEach(({ u, p }) => {
         if (!p) return;
         const a = this.tile(u.r, u.c);
-        if (u.role === 'meuchler' && p.t) {
+        if ((u.role === 'meuchler' || u.role === 'sturzflieger') && p.t) {
           // Sprungbogen zum Ziel
-          const b = this.tile(p.t.r, p.t.c), col = p.block ? '#6aa8ff' : AG.FOE_ROLES.meuchler.color;
+          const b = this.tile(p.t.r, p.t.c), col = p.block ? '#6aa8ff' : AG.FOE_ROLES[u.role].color;
           const y0 = a.y - a.tw * 0.25, y1 = b.y - b.tw * 0.15, mx = (a.x + b.x) / 2, my = Math.min(y0, y1) - a.tw * 0.9;
           [[7, 'rgba(20,10,10,.45)'], [3.5, col]].forEach(([w, s]) => {
             c.setLineDash([10, 7]); c.lineDashOffset = dash; c.lineWidth = w; c.strokeStyle = s;
@@ -1060,7 +1220,10 @@
       const hit = [];
       RP.forEach(({ u, p }) => {
         if (!p) return;
-        if ((u.role === 'meuchler' || u.role === 'rammbock') && p.t && !p.block) hit.push(p.t);
+        if ((u.role === 'meuchler' || u.role === 'rammbock' || u.role === 'sturzflieger') && p.t && !p.block) hit.push(p.t);
+        if (u.role === 'fallensteller' && p.cells) hs.filter(h => p.cells.some(([r, c0]) => h.r === r && h.c === c0)).forEach(h => hit.push(h));
+        if (u.role === 'sturmrufer' && p.moves) p.moves.filter(m => m.crash).forEach(m => hit.push(m.h));
+        if (u.role === 'seelenbinder' && p.a) { hit.push(p.a); hit.push(p.b); }
         if (u.role === 'belagerer') hs.filter(h => h.r === p.row).forEach(h => hit.push(h));
         if (u.role === 'brandstifter' && p.cells) hs.filter(h => p.cells.some(([r, c0]) => h.r === r && h.c === c0)).forEach(h => hit.push(h));
       });

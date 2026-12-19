@@ -98,13 +98,54 @@ window.AG = window.AG || {};
   const isTank = h => heroRole(h) === 'tank';
   /* Klingentänzer jagen Rollenträger, Fernkämpfer zuerst Belagerer (null = normale Zielwahl) */
   function huntTarget(u, foes) {
-    const hr = heroRole(u), want = hr === 'assassin' ? (e => e.role) : hr === 'ranger' ? (e => e.role === 'belagerer' || e.role === 'brandstifter' || e.role === 'priester') : null;
+    const hr = heroRole(u), want = hr === 'assassin' ? (e => e.role) : hr === 'ranger' ? (e => RANGER_HUNT.includes(e.role)) : null;
     if (!want) return null;
     let best = null, bd = 1e9;
     for (const e of foes) if (want(e)) { const d = cheb(u, e) + Math.hypot(e.r - u.r, e.c - u.c) * 0.01; if (d < bd) { bd = d; best = e; } }
     return best;
   }
   /* Schützende Hand: ein Unterstützer direkt daneben halbiert Rollen-Treffer */
+  const RANGER_HUNT = ['belagerer', 'brandstifter', 'priester', 'frostweber', 'dieb', 'tintenwerfer', 'sturmrufer', 'totenrufer'];
+  const DIRS8 = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1], [1, -1], [1, 1]];
+  /* Sturmrufer: die vollste Heldenreihe wird von seiner Seite weggeweht; wer an Wand oder Nachbarn prallt, nimmt Schaden */
+  function gustPlan(f, hs, occ) {
+    const n = {}; hs.forEach(h => { n[h.r] = (n[h.r] || 0) + 1; });
+    const rows = Object.keys(n).map(Number).sort((a, b) => n[b] - n[a] || b - a);
+    if (!rows.length) return null;
+    const row = rows[0], dir = f.c <= 2 ? 1 : -1, taken = new Set(occ.filter(o => !(o.r === row && hs.includes(o))).map(o => o.r * COLS + o.c)), moves = [];
+    hs.filter(h => h.r === row).sort((a, b) => (b.c - a.c) * dir).forEach(h => {
+      const c = h.c + dir, ok = c >= 0 && c < COLS && !taken.has(row * COLS + c);
+      moves.push({ h, to: ok ? c : h.c, crash: !ok }); taken.add(row * COLS + (ok ? c : h.c));
+    });
+    return { row, dir, moves };
+  }
+  /* Strudel: Helden im Umkreis von zwei Feldern werden ein Feld zu ihm gezogen (Verteidiger halten stand) */
+  function pullPlan(f, hs, occ) {
+    const taken = new Set(occ.map(o => o.r * COLS + o.c)), pulls = [];
+    hs.filter(h => cheb(h, f) <= 2 && cheb(h, f) >= 1).sort((a, b) => cheb(a, f) - cheb(b, f)).forEach(h => {
+      if (isTank(h)) { pulls.push({ h, hold: true }); return; }
+      const r = h.r - Math.sign(h.r - f.r), c = h.c - Math.sign(h.c - f.c), ok = !taken.has(r * COLS + c) && cheb({ r, c }, f) >= 1;
+      if (ok) { taken.delete(h.r * COLS + h.c); taken.add(r * COLS + c); }
+      pulls.push({ h, r: ok ? r : h.r, c: ok ? c : h.c, stuck: !ok });
+    });
+    return { pulls };
+  }
+  /* Seelenbinder: das vorderste Paar direkt nebeneinander stehender Helden (nahe seiner Spalte) */
+  function soulPair(f, hs) {
+    let best = null, bs = 1e9;
+    hs.forEach((a, i) => hs.slice(i + 1).forEach(b => {
+      if (cheb(a, b) !== 1) return;
+      const s = (a.r + b.r) * 10 + Math.abs(a.c - f.c) + Math.abs(b.c - f.c);
+      if (s < bs) { bs = s; best = [a, b]; }
+    }));
+    return best;
+  }
+  /* Sturzflieger: der Held mit den wenigsten Nachbarn; hat er einen Nachbarn, fängt der ihn ab */
+  function diveTarget(hs) {
+    const nb = h => hs.filter(x => x !== h && cheb(x, h) === 1).length;
+    const t = hs.slice().sort((a, b) => nb(a) - nb(b) || b.r - a.r || Math.abs(a.c - 2) - Math.abs(b.c - 2))[0];
+    return t ? { t, block: nb(t) > 0, guard: hs.find(x => x !== t && cheb(x, t) === 1) || null } : null;
+  }
   /* Zauber: alles, was Magier austeilen, und magische Fähigkeiten der Helden */
   const isSpell = (src, o) => src.side === 'hero' && !o.raw && (o.magic || heroRole(src) === 'mage');
   /* erstes Ziel eines Helden ohne Jagd (wie pickTarget beim Kampfbeginn) */
@@ -115,7 +156,16 @@ window.AG = window.AG || {};
   }
   const sheltered = (t, hs) => hs.some(x => x !== t && heroRole(x) === 'support' && cheb(x, t) === 1);
   function rolePlan(f, hs, foes) {
-    if (f.role === 'priester') return { r: f.r, c: f.c };
+    const occ = [...hs, ...(foes || [])];
+    if (f.role === 'priester' || f.role === 'tintenwerfer' || f.role === 'totenrufer') return { r: f.r, c: f.c };
+    if (f.role === 'frostweber') return { cells: [3, 4, 5, 6].map(r => [r, f.c]) };
+    if (f.role === 'fallensteller') return { cells: (f.traps || []).filter(t => t[2]).map(t => [t[0], t[1]]) };
+    if (f.role === 'dieb') return { left: f.stealT != null ? f.stealT : STEAL_T };
+    if (f.role === 'zwilling') return { mate: (foes || []).find(x => x !== f && x.role === 'zwilling') || null };
+    if (f.role === 'sturmrufer') return gustPlan(f, hs, occ);
+    if (f.role === 'strudel') return { r: f.r, c: f.c, ...pullPlan(f, hs, occ) };
+    if (f.role === 'seelenbinder') { const p = soulPair(f, hs); return p ? { a: p[0], b: p[1] } : null; }
+    if (f.role === 'sturzflieger') return diveTarget(hs);
     if (f.role === 'spiegler') return { mages: foes ? hs.filter(h => heroRole(h) === 'mage' && firstTarget(h, foes) === f) : [] };
     if (f.role === 'meuchler') {
       if (!hs.length) return null;
@@ -232,8 +282,17 @@ window.AG = window.AG || {};
       if (u.role === 'belagerer') { u.siegeT = 3; return; }
       if (u.role === 'brandstifter') { u.fireT = 1.2; u.fireAcc = 0; return; }
       if (u.role === 'priester') { u.healT = 4; return; }
-      if (!p || (u.role === 'meuchler' && !p.t)) return;
-      if (u.role === 'meuchler') {
+      if (u.role === 'frostweber') { this.emit({ t: 'shout', u, text: 'Frostweber!', col: AG.FOE_ROLES.frostweber.color }); return; }
+      if (u.role === 'dieb') { u.stealT = STEAL_T; return; }
+      if (u.role === 'sturmrufer') { u.gustT = 3; return; }
+      if (u.role === 'strudel') { u.pullT = 4; return; }
+      if (u.role === 'totenrufer') { u.raise = 1; return; }
+      if (u.role === 'seelenbinder') {
+        if (p && p.a && p.b) { p.a.soul = p.b; p.b.soul = p.a; p.a.soulSrc = p.b.soulSrc = u; this.emit({ t: 'shout', u, text: 'Seelenband!', col: AG.FOE_ROLES.seelenbinder.color }); }
+        return;
+      }
+      if (!p || ((u.role === 'meuchler' || u.role === 'sturzflieger') && !p.t)) return;
+      if (u.role === 'meuchler' || u.role === 'sturzflieger') {
         // Landefeld: beim Beschützer davor, sonst hinter dem Ziel; erst dieselbe Spalte
         const t = p.t, occ = new Set(this.units.filter(x => x.alive && !x.bench && x !== u).map(x => x.r * COLS + x.c)), spots = [];
         for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
@@ -243,9 +302,10 @@ window.AG = window.AG || {};
         }
         const sp = spots.sort((a, b) => a.s - b.s)[0];
         if (!sp) return;
-        u.r = sp.r; u.c = sp.c; u.fix = t; u.ambush = 1; u.dash = 1; u.fast0 = u.fast || 1; u.fast = 5;
+        const dive = u.role === 'sturzflieger';
+        u.r = sp.r; u.c = sp.c; u.fix = dive && p.block && p.guard ? p.guard : t; u.ambush = dive && p.block ? 0 : 1; u.dash = 1; u.fast0 = u.fast || 1; u.fast = 5;
         this.fx('rune', u, { h: 0.02, s: 1, dur: 0.6, flat: true });
-        this.emit({ t: 'shout', u, text: p.block ? 'Abgefangen!' : 'Meuchler!', col: AG.FOE_ROLES.meuchler.color });
+        this.emit({ t: 'shout', u, text: p.block ? 'Abgefangen!' : dive ? 'Sturzflug!' : 'Meuchler!', col: AG.FOE_ROLES[u.role].color });
       } else if (u.role === 'rammbock') {
         u.r = p.end; u.ramT = p.t; u.dash = 1; u.fast0 = u.fast || 1; u.fast = 4;
         if (p.t) { u.fix = p.t; p.t.stun = Math.max(p.t.stun, 0.6); }   // das Ziel steht wie angewurzelt
@@ -284,8 +344,82 @@ window.AG = window.AG || {};
     u.fireAcc += dt;
     if (u.fireAcc < 0.5) return;
     const k = u.fireAcc; u.fireAcc = 0;
-    this.enemiesOf(u).filter(h => !h.bench && !(h.riseT > this.time) && u.fireCells.some(([r, c]) => h.r === r && h.c === c))
+    this.enemiesOf(u).filter(h => !h.bench && !(h.riseT > this.time) && u.fireCells.some(([r, c]) => Math.round(h.py) === r && Math.round(h.px) === c))
       .forEach(h => { this.damage(u, h, h.maxHp * 0.1 * k * this.shelter(h), { raw: true, noCrit: true, guarded: true }); });
+  };
+  const STEAL_T = 15;
+  /* Fallensteller: wer auf eine scharfe Falle tritt, sitzt fest (Verteidiger treten sie einfach los) */
+  P.trapTick = function (u) {
+    for (const tr of u.traps) {
+      if (!tr[2]) continue;
+      const h = this.units.find(x => x.alive && !x.bench && x.side !== u.side && Math.round(x.py) === tr[0] && Math.round(x.px) === tr[1] && !(x.riseT > this.time));
+      if (!h) continue;
+      tr[2] = 0;
+      this.fx('shard', h, { s: 1, dur: 0.5 });
+      if (isTank(h)) { this.emit({ t: 'shout', u: h, text: 'Losgetreten', col: '#5fcf7a' }); continue; }
+      this.damage(u, h, h.maxHp * 0.12 * this.shelter(h), { raw: true, noCrit: true, guarded: true });
+      h.stun = Math.max(h.stun, 3); h.wind = null;
+      this.emit({ t: 'shout', u: h, text: 'Falle!', col: AG.FOE_ROLES.fallensteller.color });
+    }
+  };
+  /* Dieb: lebt er nach 15 s noch, flieht er mit Sternfunken */
+  P.stealTick = function (u, dt) {
+    u.stealT -= dt;
+    if (u.stealT > 0) return;
+    u.stealT = 0; u.fled = 1; u.alive = false; u.hp = 0; u.shield = 0; u.wind = null; u.hidden = true;
+    this.fx('shard', u, { s: 1.3, dur: 0.6 });
+    this.emit({ t: 'steal', u, n: 3 });
+    this.emit({ t: 'shout', u, text: 'Gestohlen! −3', col: AG.FOE_ROLES.dieb.color });
+  };
+  /* Sturmrufer: alle 7 s eine Böe über die vollste Reihe (1,3 s vorher angesagt) */
+  P.gustTick = function (u, dt) {
+    u.gustT -= dt;
+    const hs = this.units.filter(x => x.alive && x.side !== u.side && !x.bench && !(x.riseT > this.time));
+    if (u.gustRow == null && u.gustT <= 1.3) {
+      const p = gustPlan(u, hs, this.units.filter(x => x.alive && !x.bench));
+      if (!p) { u.gustT = 2; return; }
+      u.gustRow = p.row; u.gustDir = p.dir; u.gustAt = this.time + Math.max(0, u.gustT);
+    }
+    if (u.gustT > 0) return;
+    const row = u.gustRow; u.gustRow = null; u.gustT = 7;
+    const p = gustPlan(u, hs.filter(h => h.r === row), this.units.filter(x => x.alive && !x.bench));
+    this.anim(u, 'skill', 0.6);
+    if (!p) return;
+    p.moves.forEach(m => {
+      const h = m.h;
+      if (m.crash) {
+        this.damage(u, h, h.maxHp * 0.12 * this.shelter(h), { raw: true, noCrit: true });
+        h.stun = Math.max(h.stun, 1.5); this.fx('impact', h, { s: 1.2, dur: 0.4 });
+      } else { h.c = m.to; h.target = null; h.retarget = 0; h.wind = null; h.dash = 1; h.fast0 = h.fast || 1; h.fast = 4; }
+    });
+    this.emit({ t: 'shake', v: 3 });
+    if (!u.abSaid) { u.abSaid = 1; this.emit({ t: 'shout', u, text: 'Sturmböe!', col: AG.FOE_ROLES.sturmrufer.color }); }
+  };
+  /* Strudel: alle 8 s zieht er Helden im Umkreis von zwei Feldern ein Feld zu sich */
+  P.pullTick = function (u, dt) {
+    u.pullT -= dt;
+    if (u.pullT > 0) return;
+    u.pullT = 8;
+    const hs = this.units.filter(x => x.alive && x.side !== u.side && !x.bench && !(x.riseT > this.time));
+    const p = pullPlan(u, hs, this.units.filter(x => x.alive && !x.bench));
+    this.anim(u, 'skill', 0.6); this.fx('rune', u, { h: 0.02, s: 2.6, dur: 0.9, flat: true });
+    p.pulls.forEach(m => {
+      const h = m.h;
+      if (m.hold) { this.emit({ t: 'shout', u: h, text: 'Hält stand', col: '#5fcf7a' }); return; }
+      this.damage(u, h, h.maxHp * 0.08, { raw: true, noCrit: true });
+      h.stun = Math.max(h.stun, 0.6);
+      if (!m.stuck) { h.r = m.r; h.c = m.c; h.target = null; h.retarget = 0; h.wind = null; h.dash = 1; h.fast0 = h.fast || 1; h.fast = 4; }
+    });
+    if (p.pulls.length && !u.abSaid) { u.abSaid = 1; this.emit({ t: 'shout', u, text: 'Strudel!', col: AG.FOE_ROLES.strudel.color }); }
+  };
+  /* Frostweber: Helden in seiner Spalte (vom Niemandsland an) sind eingefroren und werden langsamer */
+  P.iced = function (u) {
+    if (u.side !== 'hero') return false;
+    return this.units.some(x => x.alive && x.role === 'frostweber' && x.c === u.c && u.r >= 3);
+  };
+  /* Tintenwerfer: in seine Wolke (direkt um ihn herum) sehen Fernkämpfer nicht hinein – außer Fernkämpfer mit scharfem Auge */
+  P.inked = function (e) {
+    return e.side === 'foe' && this.units.some(x => x.alive && x.role === 'tintenwerfer' && x.side === e.side && cheb(x, e) <= 1);
   };
   /* Priester: heilt alle 4 s sich und alle Verbündeten in seinem Kreis (direkt um ihn herum) um 10 % */
   P.prayTick = function (u, dt) {
@@ -428,11 +562,13 @@ window.AG = window.AG || {};
   P.pickTarget = function (u) {
     if (u.fix && u.fix.alive && !(u.fix.riseT > this.time)) return u.fix;
     if (u.side === 'hero') { const h = huntTarget(u, this.enemiesOf(u).filter(e => !(e.riseT > this.time))); if (h) return h; }
+    // Tinte: Helden mit Fernangriff (außer Fernkämpfern) wählen nichts in der Wolke, solange es andere Ziele gibt
+    const inkBlind = u.side === 'hero' && (u.range || 1) > 1 && heroRole(u) !== 'ranger';
+    const pool = this.enemiesOf(u).filter(e => !(e.riseT > this.time)), seen = inkBlind ? pool.filter(e => !this.inked(e)) : pool;
     let best = null, bd = 1e9;
     // Springer (z. B. Wölfe) wollen an die hinteren Helden, solange der Weg frei ist
     const dive = u.dive && !(u.blockedT > this.time);
-    for (const e of this.enemiesOf(u)) {
-      if (e.riseT > this.time) continue;
+    for (const e of (seen.length ? seen : pool)) {
       const d = (dive ? cheb(u, e) * 0.15 - (u.side === 'foe' ? e.r : -e.r) * 2 : cheb(u, e)) + Math.hypot(e.r - u.r, e.c - u.c) * 0.01 + (e === u.target ? -0.3 : 0);
       if (d < bd) { bd = d; best = e; }
     }
@@ -541,9 +677,15 @@ window.AG = window.AG || {};
     if (tgt.shield > 0) { ab = Math.min(tgt.shield, d); tgt.shield -= ab; }
     tgt.hp -= d - ab;
     tgt.flash = 0.16;
+    // Seelenband: der gebundene Partner leidet mit (halber Schaden)
+    if (!o.soul && tgt.soul && tgt.soul.alive && tgt.soulSrc && tgt.soulSrc.alive && d >= 2) {
+      const p = tgt.soul;
+      this.timers.push({ t: 0.05, soul: 1, src: tgt.soulSrc, tgt: p, v: Math.round(d * 0.5 * this.shelter(p)) });
+    }
     const dx = tgt.px - src.px, dy = tgt.py - src.py, l = Math.hypot(dx, dy) || 1;
     tgt.knock = 0.18; tgt.kx = dx / l; tgt.ky = dy / l;
-    if (tgt.maxMana) tgt.mana = Math.min(tgt.maxMana, tgt.mana + 6);
+    // Mana nur aus echten Treffern – nicht aus Gift-, Brand- und Feuerticks (sonst zaubert man auf einer Pfütze ohne Pause)
+    if (tgt.maxMana && !(o.raw && o.guarded)) tgt.mana = Math.min(tgt.maxMana, tgt.mana + 6);
     if (!tgt.anim || tgt.anim.pose === 'run' || tgt.anim.pose === 'hit') this.anim(tgt, 'hit', 0.24);
     this.emit({ t: 'dmg', u: tgt, v: d, crit, shield: ab, src });
     // Kniffe des Getroffenen: Notschild, Wiederaufstehen
@@ -581,7 +723,8 @@ window.AG = window.AG || {};
         tgt.revived = 1; tgt.hp = tgt.maxHp * TP.revive; tgt.stun = 0;
         this.fx('levelup', tgt, { s: 1.4, dur: 0.7 });
         this.emit({ t: 'shout', u: tgt, text: 'Bernsteinglanz' });
-      } else { this.kill(tgt); if (tgt.ab === 'split') this.split(tgt); }
+      } else if (this.downRole(tgt)) return d;
+      else { this.kill(tgt); if (tgt.ab === 'split') this.split(tgt); }
     }
     if (tgt.ab === 'shell' && !tgt.shellBroken && tgt.alive && tgt.hp < tgt.maxHp * 0.5) {
       tgt.shellBroken = 1;
@@ -710,6 +853,26 @@ window.AG = window.AG || {};
     tgt.shield += amt; src.sHeal = (src.sHeal || 0) + amt;
   };
 
+  /* Zwillinge und Totenrufer: ein Gefallener geht nur zu Boden und steht wieder auf */
+  P.downRole = function (t) {
+    const down = (sec, hp, txt, col) => {
+      t.hp = 1; t.shield = 0; t.burnT = 0; t.riseT = this.time + sec; t.riseHp = hp; t.riseTxt = txt; t.riseCol = col; t.stun = sec; t.wind = null;
+      this.anim(t, 'ko', sec - 0.1);
+    };
+    if (t.role === 'zwilling') {
+      const m = this.units.find(x => x !== t && x.alive && x.role === 'zwilling' && x.side === t.side);
+      if (m && m.riseT > this.time) { this.kill(m); return false; }   // beide kurz nacheinander: aus
+      if (m) { down(4, 0.5, 'Zwilling erwacht', AG.FOE_ROLES.zwilling.color); this.emit({ t: 'shout', u: m, text: 'Schnell, der Zwilling!', col: AG.FOE_ROLES.zwilling.color }); return true; }
+      return false;
+    }
+    const nec = this.units.find(x => x.alive && x !== t && x.role === 'totenrufer' && x.side === t.side && x.raise && !(x.riseT > this.time));
+    if (nec && !t.boss && !t.summoned) {
+      nec.raise = 0; down(2.5, 0.6, 'Erweckt', AG.FOE_ROLES.totenrufer.color);
+      this.anim(nec, 'skill', 0.6); this.emit({ t: 'shout', u: nec, text: 'Totenrufer!', col: AG.FOE_ROLES.totenrufer.color });
+      return true;
+    }
+    return false;
+  };
   P.kill = function (u) {
     u.alive = false; u.hp = 0; u.shield = 0; u.wind = null; u.stun = 0;
     this.anim(u, 'ko', 99); u.koT = 0;
@@ -720,7 +883,7 @@ window.AG = window.AG || {};
     const t = u.target;
     // Raserei ab halbem Leben, Frost bremst
     if (has(u, 'raserei') && !u.raged && u.hp < u.maxHp * 0.5) { u.raged = 1; this.emit({ t: 'shout', u, text: 'Raserei!', col: AG.AFFIX.raserei.color }); }
-    const spd = u.spd * (u.raged ? 1.5 : 1) * (u.hasteT > this.time ? 1.4 : 1) / (u.slowT > this.time ? 1.35 : 1), rate = Math.min(1.7, Math.max(0.8, spd));
+    const spd = u.spd * (u.raged ? 1.5 : 1) * (u.hasteT > this.time ? 1.4 : 1) / (u.slowT > this.time ? 1.35 : 1) / (this.iced(u) ? 1.7 : 1), rate = Math.min(1.7, Math.max(0.6, spd));
     this.anim(u, 'attack', 0.42 / rate);
     u.wind = { t: 0.17 / rate, act: 'attack', tgt: t };
     u.cd = 1 / spd;
@@ -983,6 +1146,7 @@ window.AG = window.AG || {};
       if ((x.t -= dt) > 0) return true;
       const e = x.tgt;
       if (!e.alive || !x.src.alive) return false;
+      if (x.soul) { if (x.v > 0) { this.damage(x.src, e, x.v, { raw: true, noCrit: true, guarded: true, soul: true }); this.fx('rune', e, { h: 0.4, s: 0.6, dur: 0.3 }); } return false; }
       if (x.kind) this.shoot(x.src, e, x.kind, 'skill', x.sky ? { r: e.py - 2.8, c: e.px + 0.3, h: 1.5 } : null, { mult: x.mult, magic: true, stun: x.stun });
       else this.shoot(x.src, e, 'star', 'star', { r: e.py - 2.6, c: e.px + 0.7, h: 1.2 });
       return false;
@@ -994,9 +1158,10 @@ window.AG = window.AG || {};
       if (!u.alive) { u.koT += dt; continue; }
       if (u.transT && this.time >= u.transT) this.transform(u);
       if (u.riseT && this.time >= u.riseT) {
-        u.riseT = 0; u.hp = u.maxHp * 0.5;
+        u.riseT = 0; u.hp = u.maxHp * (u.riseHp || 0.5);
         this.fx('levelup', u, { s: 1.3, dur: 0.7 }); this.fx('leaves', u, { h: 0.5, s: 1.1, dur: 0.6 });
-        this.emit({ t: 'shout', u, text: AG.FOE_ABIL.undying.name, col: AG.FOE_ABIL.undying.color });
+        this.emit({ t: 'shout', u, text: u.riseTxt || AG.FOE_ABIL.undying.name, col: u.riseCol || AG.FOE_ABIL.undying.color });
+        u.riseHp = u.riseTxt = u.riseCol = null;
       }
       const rg = (u.regen || 0) + (this.on.sylvaner && u.side === 'hero' && u.traits.includes('sylvaner') ? tv(this.on, 'sylvaner') : 0);
       if (rg && u.hp < u.maxHp) {
@@ -1012,8 +1177,9 @@ window.AG = window.AG || {};
           if (!u.alive) continue;
         }
       }
-      // Brandfelder brennen weiter, auch wenn ihr Brandstifter betäubt ist
+      // Brandfelder brennen weiter, auch wenn ihr Brandstifter betäubt ist; Fallen schnappen immer zu
       if (u.role === 'brandstifter' && u.fireT != null && u.fireCells) this.fireTick(u, dt);
+      if (u.role === 'fallensteller' && u.traps) this.trapTick(u);
       u.cd = Math.max(0, u.cd - dt);
       if (u.sleep) {
         if (this.enemiesOf(u).some(e => !e.bench && cheb(e, u) <= 1)) this.wake(u); else continue;
@@ -1022,11 +1188,14 @@ window.AG = window.AG || {};
       if (u.stun > 0) { u.stun -= dt; continue; }
       if (u.role === 'belagerer' && u.siegeT != null) this.siegeTick(u, dt);
       if (u.role === 'priester' && u.healT != null) this.prayTick(u, dt);
+      if (u.role === 'dieb' && u.stealT != null) { this.stealTick(u, dt); if (!u.alive) continue; }
+      if (u.role === 'sturmrufer' && u.gustT != null) this.gustTick(u, dt);
+      if (u.role === 'strudel' && u.pullT != null) this.pullTick(u, dt);
       // laufen
       const dx = u.c - u.px, dy = u.r - u.py, dist = Math.hypot(dx, dy);
       u.moving = dist > 0.001;
       if (u.moving) {
-        const s = Math.min(dist, 2.6 * (u.fast || 1) / (u.slowT > this.time ? 1.3 : 1) * dt);
+        const s = Math.min(dist, 2.6 * (u.fast || 1) / (u.slowT > this.time ? 1.3 : 1) / (!u.dash && this.iced(u) ? 1.6 : 1) * dt);
         u.px += dx / dist * s; u.py += dy / dist * s;
         u.movedAt = this.time;
         if (Math.abs(dx) > 0.05) u.face = Math.sign(dx);
@@ -1081,7 +1250,7 @@ window.AG = window.AG || {};
   };
 
   /* Speichern/Laden: Verweise auf Einheiten werden zu IDs */
-  const REF = ['target', 'tgt', 'src', 'burnSrc', 'link', 'fix', 'ramT'];
+  const REF = ['target', 'tgt', 'src', 'burnSrc', 'link', 'fix', 'ramT', 'soul', 'soulSrc'];
   function strip(o) {
     const r = {};
     for (const k in o) {
@@ -1111,5 +1280,5 @@ window.AG = window.AG || {};
     return sim;
   }
 
-  AG.Sim = { ROWS, COLS, HERO_ROW, restore, rolePlan, huntTarget, sheltered, firstTarget, TRAIT_NEED, TRAIT_TIERS, traitInfo, traitLine, traitCounts, posInfo, makeUnit, foeStats, Sim, cheb };
+  AG.Sim = { ROWS, COLS, HERO_ROW, restore, rolePlan, gustPlan, pullPlan, huntTarget, sheltered, firstTarget, STEAL_T, TRAIT_NEED, TRAIT_TIERS, traitInfo, traitLine, traitCounts, posInfo, makeUnit, foeStats, Sim, cheb };
 })();

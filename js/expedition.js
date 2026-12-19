@@ -125,10 +125,11 @@
     const n = kind === 'fight' ? (st.n < 11 ? (Math.random() < 0.6 ? 1 : 0) : 1 + (st.n >= 30 && sec >= 1 && Math.random() < 0.5 ? 1 : 0))
       : kind === 'elite' ? 1 + (st.n >= 20 ? 1 : 0) + (st.n >= 50 && sec >= 1 ? 1 : 0)
       : 1 + (st.n >= 30 ? 1 : 0);
+    const n2 = n + (st.n >= 91 ? 1 : 0);   // Zwielichtburg: die schwersten Kombinationen
     // eine gerade neue Rolle kommt zuerst dran, damit man sie kennenlernt
     const pool = shuffle(open.slice()), nw = open[open.length - 1];
     if (st.n - AG.FOE_ROLES[nw].from < 3) { pool.splice(pool.indexOf(nw), 1); pool.unshift(nw); }
-    return { pool, n };
+    return { pool, n: n2 };
   }
   function assignRoles(foes, R) {
     if (!R.n) return;
@@ -183,6 +184,37 @@
         }
       }
       else if (role === 'spiegler') { f = pickOne(foes.filter(melee), (a, b) => C(b).hp - C(a).hp); if (f && !byCol(f, 2)) f = null; }
+      else if (role === 'frostweber' || role === 'sturmrufer' || role === 'totenrufer') {
+        f = pickOne(foes, (a, b) => (C(b).range || 1) - (C(a).range || 1));
+        if (f && role !== 'frostweber') byCol(f, 0);
+      }
+      else if (role === 'seelenbinder') f = pickOne(foes, (a, b) => (C(b).range || 1) - (C(a).range || 1) || a[1] - b[1]);
+      else if (role === 'tintenwerfer') {
+        f = pickOne(foes, (a, b) => (C(b).range || 1) - (C(a).range || 1));
+        if (f) { const near = c => foes.filter(x => x !== f && Math.abs(x[1] - 1) <= 1 && Math.abs(x[2] - c) <= 1).length;
+          [0, 1, 2, 3, 4].sort((a, b) => near(b) - near(a) || Math.abs(a - 2) - Math.abs(b - 2)).some(c => moveTo(f, 1, c)); }
+      }
+      else if (role === 'fallensteller') {
+        f = pickOne(foes, (a, b) => (C(b).range || 1) - (C(a).range || 1));
+        if (f) {
+          // zwei Fallen auf deiner Seite, nahe seiner Spalte
+          const cc = Math.min(3, Math.max(1, f[2])), cells = [];
+          for (let r = 4; r <= 6; r++) for (let c = cc - 1; c <= cc + 1; c++) cells.push([r, c]);
+          const a = cells.splice(Math.floor(Math.random() * cells.length), 1)[0];
+          const rest = cells.filter(q => Math.abs(q[0] - a[0]) + Math.abs(q[1] - a[1]) >= 2);
+          f[6] = [a, rest[Math.floor(Math.random() * rest.length)]];
+        }
+      }
+      else if (role === 'dieb') f = pickOne(foes.filter(melee), (a, b) => C(a).hp - C(b).hp);
+      else if (role === 'sturzflieger') f = pickOne(foes.filter(melee), (a, b) => C(a).hp - C(b).hp);
+      else if (role === 'strudel') { f = pickOne(foes.filter(melee), (a, b) => C(b).hp - C(a).hp); if (f && !byCol(f, 2)) f = null; }
+      else if (role === 'zwilling') {
+        // zwei gleiche Gegner, sonst zwei beliebige
+        const fr = foes.filter(free), by = {};
+        fr.forEach(x => (by[x[0]] = by[x[0]] || []).push(x));
+        const same = Object.values(by).find(l => l.length >= 2), pair = same ? same.slice(0, 2) : fr.length >= 2 ? fr.slice(0, 2) : null;
+        if (pair) { pair[1][5] = 'zwilling'; f = pair[0]; }
+      }
       else if (role === 'brandstifter') {
         f = pickOne(foes, (a, b) => (C(b).range || 1) - (C(a).range || 1));
         if (f) {
@@ -197,7 +229,7 @@
     });
     // spätere Tausche dürfen einem Schildträger nicht die Schützlinge nehmen
     foes.forEach(f => { if (f[5] === 'schild' && !foes.some(x => x !== f && x[2] === f[2] && x[1] < f[1])) f[5] = 0; });
-    foes.forEach(f => { if (f[5]) for (let i = 3; i < 5; i++) if (f[i] === undefined) f[i] = 0; if (f[5] !== 'brandstifter') f.length = Math.min(f.length, 6); });
+    foes.forEach(f => { if (f[5]) for (let i = 3; i < 5; i++) if (f[i] === undefined) f[i] = 0; if (f[5] !== 'brandstifter' && f[5] !== 'fallensteller') f.length = Math.min(f.length, 6); });
   }
   /* zwei Echos je Stufe, fest (so zeigt sie auch die Karte) */
   function echoesFor(st) {

@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.83';
+AG.VERSION = '0.9.84';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -167,7 +167,7 @@ AG.REGIONS = [
     desc: 'Eine Stadt am Meeresgrund unter einer schimmernden Luftkuppel. Im Graben regt sich etwas mit vielen Armen.',
     enemies: ['krabbenritter', 'quallengeist', 'anglerfisch', 'muraenenhexe'], boss: 'tiefenkraken',
     arena: 'arena_tiefe', motes: ['170,240,255', '140,220,230', '255,190,170'] },
-  { id: 'nebelmoor', name: 'Nebelmoor', act: 9, x: 50, y: 6, danger: 8, tiers: [28, 30], bossTier: 22,
+  { id: 'nebelmoor', name: 'Nebelmoor', act: 9, x: 50, y: 6, danger: 8, tiers: [18, 19.5], bossTier: 13.5,
     names: { fight: ['Blubbernder Sumpf', 'Nebelschwaden', 'Hinterhalt im Schilf', 'Glucksende Tiefe', 'Irrlichtpfad', 'Fauler Atem', 'Knarrende Bohlen'], elite: ['Die Moorwache', 'Der Hexenzirkel', 'Sumpfbrut'] },
     desc: 'Ein Sumpf voller grüner Lichter. Wer dem Nebel folgt, kommt selten zurück.',
     enemies: ['moorschlick', 'sumpfhexe', 'schnappwurz', 'moorleiche'], boss: 'moorhydra',
@@ -335,15 +335,65 @@ AG.FOE_ROLES = {
     short: 'Wirft Zauber zurück: Magier verletzen vor allem sich selbst.',
     text: 'Nimmt von Zaubern nur 30 % Schaden und wirft den Rest auf den Zaubernden zurück. Auf dem Brett siehst du, welcher Magier ihn ins Visier nehmen würde.',
     tip: 'Stell deine Magier so, dass ein anderer Gegner näher steht.',
-    d: 'M12 1.5a6.2 7.2 0 1 1 0 14.4 6.2 7.2 0 0 1 0-14.4zm0 2.6a3.6 4.6 0 1 0 0 9.2 3.6 4.6 0 0 0 0-9.2zM10.7 16.2h2.6v6.3h-2.6z' }
+    d: 'M12 1.5a6.2 7.2 0 1 1 0 14.4 6.2 7.2 0 0 1 0-14.4zm0 2.6a3.6 4.6 0 1 0 0 9.2 3.6 4.6 0 0 0 0-9.2zM10.7 16.2h2.6v6.3h-2.6z' },
+  frostweber: { name: 'Frostweber',  color: '#6fc3ef', from: 42,
+    short: 'Friert seine Spalte auf deiner Seite ein: Helden dort werden langsam.',
+    text: 'Friert seine Spalte vom Niemandsland bis ganz hinten ein. Helden darin greifen und laufen deutlich langsamer – solange er lebt.',
+    tip: 'Lass seine Spalte frei oder schalte ihn schnell aus.',
+    d: 'M11 1.5h2v21h-2zM2.4 6.2l1-1.7 18.2 10.5-1 1.7zM3.4 19.5l-1-1.7L20.6 7.3l1 1.7z' },
+  fallensteller: { name: 'Fallensteller', color: '#9a7440', from: 46,
+    short: 'Legt zwei sichtbare Fallen auf deiner Seite. Wer hineintritt, sitzt fest.',
+    text: 'Legt vor dem Kampf zwei Fallen auf deiner Seite. Wer darauf steht oder hineinläuft, nimmt Schaden und sitzt 3 Sekunden fest. Verteidiger treten sie einfach los.',
+    tip: 'Stell niemanden auf die Fallen – oder schick einen Verteidiger darüber.',
+    d: 'M2 12.5l2.5-7 2.5 7zM7 12.5l2.5-7 2.5 7zM12 12.5l2.5-7 2.5 7zM17 12.5l2.5-7 2.5 7zM2 12.5h20V15H2zM10.8 15h2.4v7h-2.4z' },
+  dieb:      { name: 'Dieb',         color: '#6c7a89', from: 52,
+    short: 'Lebt er nach 15 Sekunden noch, flieht er mit 3 Sternfunken.',
+    text: 'Lebt er nach 15 Sekunden noch, flieht er aus dem Kampf und nimmt 3 deiner Sternfunken mit. Über ihm läuft die Zeit ab.',
+    tip: 'Schalte ihn schnell aus – Fernkämpfer und Klingentänzer jagen ihn.',
+    d: 'M9 2h6l-1.6 3.2h-2.8zM12 6.2c5 0 8.5 4.6 8.5 9.3 0 4-3 6.5-8.5 6.5s-8.5-2.5-8.5-6.5C3.5 10.8 7 6.2 12 6.2z' },
+  zwilling:  { name: 'Zwillinge',    color: '#e06bb8', from: 56, fill: 'evenodd',
+    short: 'Zwei Gegner, die zusammen fallen müssen – sonst steht der erste wieder auf.',
+    text: 'Zwei Gegner sind verbunden. Fällt einer, steht er nach 4 Sekunden wieder auf – außer sein Zwilling fällt in dieser Zeit auch.',
+    tip: 'Bring beide gleichmäßig runter und erledige den zweiten schnell.',
+    d: 'M8.5 6a6 6 0 1 1 0 12 6 6 0 0 1 0-12zM15.5 6a6 6 0 1 1 0 12 6 6 0 0 1 0-12z' },
+  sturmrufer: { name: 'Sturmrufer',  color: '#2fa58a', from: 62,
+    short: 'Weht alle 7 Sekunden die vollste Heldenreihe ein Feld zur Seite.',
+    text: 'Weht alle 7 Sekunden die Reihe mit den meisten Helden ein Feld zur Seite. Wer gegen die Wand oder einen Nachbarn prallt, nimmt Schaden und taumelt.',
+    tip: 'Lass in Windrichtung ein Feld frei – die Pfeile zeigen, wohin es weht.',
+    d: 'M2 7.5h11.5a2.6 2.6 0 1 0-2.6-2.6H8.6a4.9 4.9 0 1 1 4.9 4.9H2zM2 11h17a3 3 0 1 1-3 3h2.3a.7.7 0 1 0 .7-.7H2zM2 16.5h8.5a3 3 0 1 1-3 3h2.3a.7.7 0 1 0 .7-.7H2z' },
+  sturzflieger: { name: 'Sturzflieger', color: '#3a5fb0', from: 66,
+    short: 'Stürzt sich auf den Helden, der am einsamsten steht. Ein Nachbar fängt ihn ab.',
+    text: 'Stürzt sich zu Kampfbeginn auf den Helden mit den wenigsten Nachbarn. Hat dieser einen Nachbarn, fängt der den Sturz ab.',
+    tip: 'Lass keinen Helden allein stehen.',
+    d: 'M12 22L2.5 8.5l4.2-1.2L12 14.6l5.3-7.3 4.2 1.2zM12 2l3.4 5.2H8.6z' },
+  tintenwerfer: { name: 'Tintenwerfer', color: '#5b4592', from: 72,
+    short: 'Hüllt sich und seine Nachbarn in Tinte: Schützen und Magier sehen nicht hinein.',
+    text: 'Hüllt sich und alle Gegner direkt um ihn herum in eine Tintenwolke. Helden mit Fernangriff wählen dort kein Ziel, solange es andere gibt – nur Fernkämpfer sehen hindurch.',
+    tip: 'Nahkämpfer und Fernkämpfer räumen die Wolke frei.',
+    d: 'M8 6a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM16.5 6.5a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4zM12 12a5 5 0 1 1 0 10 5 5 0 0 1 0-10z' },
+  strudel:   { name: 'Strudel',      color: '#1f8fb3', from: 76,
+    short: 'Zieht alle 8 Sekunden Helden im Umkreis von zwei Feldern zu sich.',
+    text: 'Zieht alle 8 Sekunden alle Helden im Umkreis von zwei Feldern ein Feld zu sich heran. Verteidiger halten stand.',
+    tip: 'Halte Abstand zu seinem Kreis oder stell einen Verteidiger davor.',
+    d: 'M12 2a10 10 0 1 1-10 10h2.6A7.4 7.4 0 1 0 12 4.6zM12 7a5 5 0 1 1-5 5h2.4A2.6 2.6 0 1 0 12 9.4z' },
+  seelenbinder: { name: 'Seelenbinder', color: '#9b4596', from: 82,
+    short: 'Bindet zwei benachbarte Helden: Trifft es einen, leidet der andere mit.',
+    text: 'Bindet zu Kampfbeginn zwei Helden, die direkt nebeneinander stehen. Trifft es einen, bekommt der andere die Hälfte davon zusätzlich ab – solange der Seelenbinder lebt.',
+    tip: 'Stell deine vordersten Helden nicht direkt nebeneinander – die Kette zeigt das Paar.',
+    d: 'M3 9.5A4.5 4.5 0 0 1 7.5 5h4a4.5 4.5 0 0 1 0 9h-1v-2.4h1a2.1 2.1 0 0 0 0-4.2h-4a2.1 2.1 0 0 0 0 4.2V14A4.5 4.5 0 0 1 3 9.5zM21 14.5a4.5 4.5 0 0 1-4.5 4.5h-4a4.5 4.5 0 0 1 0-9h1v2.4h-1a2.1 2.1 0 0 0 0 4.2h4a2.1 2.1 0 0 0 0-4.2V10a4.5 4.5 0 0 1 4.5 4.5z' },
+  totenrufer: { name: 'Totenrufer',  color: '#7f9a3a', from: 86, fill: 'evenodd',
+    short: 'Holt den ersten gefallenen Gegner zurück ins Leben.',
+    text: 'Fällt ein Gegner, solange der Totenrufer lebt, steht dieser nach 2,5 Sekunden mit 60 % Leben wieder auf – aber nur einmal.',
+    tip: 'Schalte ihn zuerst aus – Klingentänzer und Fernkämpfer jagen ihn.',
+    d: 'M12 2.5c5 0 8.5 3.5 8.5 8 0 2.6-1.3 4.4-3 5.4V19h-3v-2h-1.3v2h-2.4v-2H9.5v2h-3v-3.1c-1.7-1-3-2.8-3-5.4 0-4.5 3.5-8 8.5-8zM8.5 9.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z' }
 };
 /* Antworten der Heldenklassen auf Gegnerrollen: so zählt auch, wen man kauft */
 AG.HERO_ANSWER = {
-  tank:     { name: 'Bollwerk',        roles: ['rammbock', 'meuchler'], text: 'Hält Rammbock und Meuchler auf.' },
-  assassin: { name: 'Kopfgeldjagd',    roles: ['banner', 'belagerer', 'brandstifter', 'priester', 'spiegler', 'schild', 'meuchler', 'rammbock'], text: 'Greift zuerst Gegner mit einer Rolle an.' },
-  ranger:   { name: 'Scharfes Auge',   roles: ['belagerer', 'brandstifter', 'priester'], text: 'Schießt zuerst auf Belagerer, Brandstifter und Priester.' },
+  tank:     { name: 'Bollwerk',        roles: ['rammbock', 'meuchler', 'fallensteller', 'strudel'], text: 'Hält Rammbock, Meuchler und Strudel stand und tritt Fallen einfach los.' },
+  assassin: { name: 'Kopfgeldjagd',    roles: Object.keys(AG.FOE_ROLES), text: 'Greift zuerst Gegner mit einer Rolle an.' },
+  ranger:   { name: 'Scharfes Auge',   roles: ['belagerer', 'brandstifter', 'priester', 'frostweber', 'dieb', 'tintenwerfer', 'sturmrufer', 'totenrufer'], text: 'Schießt zuerst auf Gegner, die aus der Ferne wirken, und sieht durch Tinte.' },
   mage:     { name: 'Durchschlag',     roles: ['schild', 'priester'], text: 'Durchdringt den Schutz des Schildträgers und unterbricht den Priester.' },
-  support:  { name: 'Schützende Hand', roles: ['meuchler', 'rammbock', 'belagerer', 'brandstifter'], text: 'Helden direkt daneben erleiden von Hinterhalt, Rammstoß, Beschuss und Feuer nur halben Schaden.' }
+  support:  { name: 'Schützende Hand', roles: ['meuchler', 'rammbock', 'belagerer', 'brandstifter', 'fallensteller', 'sturmrufer', 'sturzflieger', 'seelenbinder'], text: 'Helden direkt daneben erleiden von Rollen-Angriffen nur halben Schaden.' }
 };
 AG.roleIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.FOE_ROLES[id].color}" title="${AG.FOE_ROLES[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.FOE_ROLES[id].d}"${AG.FOE_ROLES[id].fill ? ` fill-rule="${AG.FOE_ROLES[id].fill}"` : ''}/></svg></span>`;
 AG.affixIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.AFFIX[id].color}" title="${AG.AFFIX[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.AFFIX[id].d}"/></svg></span>`;
