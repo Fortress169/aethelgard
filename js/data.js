@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.85';
+AG.VERSION = '0.9.86';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -131,7 +131,10 @@ AG.REGIONS = [
   { id: 'fluesterwald', name: 'Flüsterwald', act: 1, x: 75, y: 62, danger: 1, tiers: [1, 3],
     names: { fight: ['Kobold-Späher', 'Das Glutnest', 'Funkenflug', 'Hinterhalt im Farn', 'Aschewolke', 'Unruhige Lichtung', 'Pilzkreis'], elite: ['Die Glutwache', 'Der Ascheschwarm', 'Funkenrudel'] },
     desc: 'Leuchtpilze säumen die Pfade. Wer genau hinhört, hört die Bäume tuscheln.',
-    enemies: ['feuerkobold', 'aschegeist', 'frostgeist'], extra: ['dornenschleicher', 'pilzschamane'] },
+    enemies: ['feuerkobold', 'aschegeist', 'frostgeist'], extra: ['dornenschleicher', 'pilzschamane'],
+    // Kampfpläne: ab welcher Stufe im Gebiet; der neueste kommt am häufigsten, Elite und Boss nehmen die schweren
+    plans: { 3: 'sturm', 4: 'fallen', 5: 'treibjagd', 6: 'meuchel', 7: 'zange', 8: 'kriegsbanner', 9: 'hinterhalt' },
+    elitePlans: { 4: 'doppelsturm', 5: 'treibjagd', 7: 'zange', 8: 'kriegsbanner', 9: 'hinterhalt' }, bossPlan: 'zange' },
   { id: 'kristallgrotte', name: 'Kristallgrotte', act: 2, x: 80, y: 44, danger: 2, tiers: [3.5, 5.8],
     names: { fight: ['Glitzernde Schatten', 'Stollenwache', 'Funkelnde Falle', 'Hinterhalt im Spalt', 'Klirrende Stille', 'Edelsteindiebe', 'Tropfende Dunkelheit'], elite: ['Die Grubenwache', 'Der Kristallschwarm', 'Koboldbande'] },
     desc: 'Edelsteine glimmen in den Wänden. Die Kobolde hier teilen nicht gern.',
@@ -297,8 +300,8 @@ AG.abilIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.FOE_AB
 /* Gegnerrollen: feste Regeln, die man beim Aufstellen auf dem Brett sieht (Knobeln statt Glück) */
 AG.FOE_ROLES = {
   rammbock:  { name: 'Rammbock',     color: '#d8642a', from: 3,
-    short: 'Stürmt seine Spalte hinunter und rennt den ersten Helden um. Ein Verteidiger hält ihn auf, eine leere Spalte lässt ihn gegen die Wand prallen.',
-    text: 'Stürmt zu Kampfbeginn seine Spalte hinunter und rennt den ersten Helden um. Ein Verteidiger hält ihn auf. Ist die Spalte leer, prallt er gegen die Wand.',
+    short: 'Stürmt seine Spalte hinunter und rennt den ersten Helden um – die Wucht trifft auch alle dahinter. Ein Verteidiger hält ihn auf.',
+    text: 'Stürmt zu Kampfbeginn seine Spalte hinunter und rennt den ersten Helden um. Die Wucht trifft auch alle dahinter in der Spalte. Ein Verteidiger hält ihn auf. Ist die Spalte leer, prallt er gegen die Wand.',
     tip: 'Lass seine Spalte frei oder stell einen Verteidiger hinein.',
     d: 'M3 2.5l9 6.5 9-6.5v5L12 14 3 7.5zM3 10.5l9 6.5 9-6.5v5L12 22 3 15.5z' },
   meuchler:  { name: 'Meuchler',     color: '#d63d55', from: 6,
@@ -342,8 +345,8 @@ AG.FOE_ROLES = {
     tip: 'Lass seine Spalte frei oder schalte ihn schnell aus.',
     d: 'M11 1.5h2v21h-2zM2.4 6.2l1-1.7 18.2 10.5-1 1.7zM3.4 19.5l-1-1.7L20.6 7.3l1 1.7z' },
   fallensteller: { name: 'Fallensteller', color: '#9a7440', from: 46,
-    short: 'Legt zwei sichtbare Fallen auf deiner Seite. Wer hineintritt, sitzt fest.',
-    text: 'Legt vor dem Kampf zwei Fallen auf deiner Seite. Wer darauf steht oder hineinläuft, nimmt Schaden und sitzt 3 Sekunden fest. Verteidiger treten sie einfach los.',
+    short: 'Legt sichtbare Fallen auf deiner Seite. Wer hineintritt, sitzt fest und wird zur Beute.',
+    text: 'Legt vor dem Kampf Fallen auf deiner Seite. Wer darauf steht oder hineinläuft, nimmt Schaden, sitzt fest und wird zur Beute: Die Gegner stürzen sich auf ihn. Verteidiger treten die Fallen einfach los.',
     tip: 'Stell niemanden auf die Fallen – oder schick einen Verteidiger darüber.',
     d: 'M2 12.5l2.5-7 2.5 7zM7 12.5l2.5-7 2.5 7zM12 12.5l2.5-7 2.5 7zM17 12.5l2.5-7 2.5 7zM2 12.5h20V15H2zM10.8 15h2.4v7h-2.4z' },
   dieb:      { name: 'Dieb',         color: '#6c7a89', from: 52,
@@ -388,6 +391,46 @@ AG.FOE_ROLES = {
     d: 'M12 2.5c5 0 8.5 3.5 8.5 8 0 2.6-1.3 4.4-3 5.4V19h-3v-2h-1.3v2h-2.4v-2H9.5v2h-3v-3.1c-1.7-1-3-2.8-3-5.4 0-4.5 3.5-8 8.5-8zM8.5 9.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z' }
 };
 /* Antworten der Heldenklassen auf Gegnerrollen: so zählt auch, wen man kauft */
+/* Kampfpläne: benannte Taktiken aus mehreren Rollen. Ein Gebiet führt sie Stufe für Stufe ein (region.plans: Stufe im Gebiet → Plan).
+   cols: Wunschspalten der Rollenträger (gleiche Reihenfolge wie roles), traps: Zahl der Fallen */
+AG.PLANS = {
+  sturm:      { name: 'Sturmangriff', roles: ['rammbock'], cols: [[1, 2, 3]],
+    text: 'Ein Rammbock eröffnet den Kampf und rennt den ersten Helden seiner Spalte um.',
+    tip: 'Lass seine Spalte frei oder stell einen Verteidiger an ihre Spitze.' },
+  doppelsturm: { name: 'Doppelsturm', roles: ['rammbock', 'rammbock'], cols: [1, 3],
+    text: 'Zwei Rammböcke stürmen gleichzeitig los, jeder in seiner Spalte.',
+    tip: 'Ein Verteidiger hält nur einen auf – die andere Spalte bleibt besser leer.' },
+  fallen:     { name: 'Fallengrund', roles: ['fallensteller'], traps: 3, cols: [[1, 2, 3]],
+    text: 'Ein Fallensteller hat drei Fallen genau dort gelegt, wo du gern stehst.',
+    tip: 'Stell niemanden auf die Fallen. Nur ein Verteidiger tritt sie gefahrlos los.' },
+  treibjagd:  { name: 'Treibjagd', roles: ['rammbock', 'fallensteller'], traps: 3, cols: [[1, 2, 3], [1, 2, 3]],
+    text: 'Ein Rammbock stürmt los, und die Fallen versperren dir die freien Felder.',
+    tip: 'Erst die Fallen meiden, dann die Spalte des Rammbocks freihalten – oder einen Verteidiger hineinstellen.' },
+  meuchel:    { name: 'Meuchelmord', roles: ['meuchler'],
+    text: 'Ein Meuchler springt zu Kampfbeginn auf den hintersten Helden seiner Spalte und bleibt danach kurz im Schatten.',
+    tip: 'Stell einen Verteidiger in seine Spalte – dann fängt er ihn ab.' },
+  zange:      { name: 'Zange', roles: ['meuchler', 'meuchler'], cols: [0, 4],
+    text: 'Zwei Meuchler springen von beiden Seiten in deine hintere Reihe und bleiben danach kurz im Schatten.',
+    tip: 'Ein Verteidiger fängt nur ab, wer in seine Spalte springt. Folge den Pfeilen – sie ändern sich, während du ziehst.' },
+  kriegsbanner: { name: 'Kriegsbanner', roles: ['banner', 'rammbock'], cols: [null, [1, 2, 3]],
+    text: 'Ein Bannerträger feuert seine Nachbarn an (+50 % Schaden), ein Rammbock eröffnet den Kampf.',
+    tip: 'Schalte den Bannerträger zuerst aus und halte die Spalte des Rammbocks frei.' },
+  hinterhalt: { name: 'Hinterhalt', roles: ['meuchler', 'rammbock', 'fallensteller'], traps: 2, cols: [[0, 4], [1, 2, 3]],
+    text: 'Meuchler, Rammbock und Fallen zugleich: Vorne, hinten und dazwischen wird es eng.',
+    tip: 'Es gibt keinen Platz, der überall sicher ist. Entscheide, was dein Verteidiger aufhält.' }
+};
+AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total: 1.12, bossTotal: 0.8 };
+/* Wirkung der Rollen in einem Kampfplan (sonst: Meuchler 40 %, Rammbock 45 % + 2,5 s, Falle 12 % + 3 s) */
+AG.PLAN_FX = { ambush: 0.65, ambushStun: 1.5, ram: 0.6, ramStun: 3.5, trap: 0.2, trapStun: 4, shade: 2.5 };
+/* Ab welcher Stufe eine Rolle zuerst auftaucht: allein oder in einem Kampfplan */
+AG.roleFirst = id => {
+  let n = AG.FOE_ROLES[id].from;
+  AG.pathRegions().forEach((r, i) => [r.plans, r.elitePlans].forEach(m => Object.keys(m || {}).forEach(k => {
+    if (AG.PLANS[m[k]].roles.includes(id)) n = Math.min(n, i * AG.PATH_PER + +k);
+  })));
+  return n;
+};
+
 AG.HERO_ANSWER = {
   tank:     { name: 'Bollwerk',        roles: ['rammbock', 'meuchler', 'fallensteller', 'strudel'], text: 'Hält Rammbock, Meuchler und Strudel stand und tritt Fallen einfach los.' },
   assassin: { name: 'Kopfgeldjagd',    roles: Object.keys(AG.FOE_ROLES), text: 'Greift zuerst Gegner mit einer Rolle an.' },

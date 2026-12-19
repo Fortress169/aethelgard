@@ -176,8 +176,10 @@ window.AG = window.AG || {};
       return tanks.length ? { t: tanks[0], block: true } : { t: inCol.sort((a, b) => b.r - a.r)[0], block: false };
     }
     if (f.role === 'rammbock') {
-      const t = hs.filter(h => h.c === f.c && h.r > f.r).sort((a, b) => a.r - b.r)[0] || null;
-      return { t, block: !!t && isTank(t), end: t ? t.r - 1 : ROWS - 1 };
+      const col = hs.filter(h => h.c === f.c && h.r > f.r).sort((a, b) => a.r - b.r), t = col[0] || null, block = !!t && isTank(t);
+      // die Wucht trifft auch alle dahinter, bis ein Verteidiger sie auffängt
+      const also = []; if (t && !block) for (const h of col.slice(1)) { if (isTank(h)) break; also.push(h); }
+      return { t, block, end: t ? t.r - 1 : ROWS - 1, also };
     }
     if (f.role === 'brandstifter') {
       // feste Brandfelder auf deiner Seite; zeigt, wer dort steht
@@ -305,6 +307,8 @@ window.AG = window.AG || {};
         const dive = u.role === 'sturzflieger';
         u.r = sp.r; u.c = sp.c; u.fix = dive && p.block && p.guard ? p.guard : t; u.ambush = dive && p.block ? 0 : 1; u.dash = 1; u.fast0 = u.fast || 1; u.fast = 5;
         this.fx('rune', u, { h: 0.02, s: 1, dur: 0.6, flat: true });
+        // im Kampfplan: nach dem Sprung kurz im Schatten (nicht zu treffen)
+        if (u.plan && !dive && !p.block) u.phaseT = u.shadeT = this.time + AG.PLAN_FX.shade;
         this.emit({ t: 'shout', u, text: p.block ? 'Abgefangen!' : dive ? 'Sturzflug!' : 'Meuchler!', col: AG.FOE_ROLES[u.role].color });
       } else if (u.role === 'rammbock') {
         u.r = p.end; u.ramT = p.t; u.dash = 1; u.fast0 = u.fast || 1; u.fast = 4;
@@ -327,9 +331,16 @@ window.AG = window.AG || {};
         this.fx('impact', t, { s: 1.3, dur: 0.4 }); this.emit({ t: 'shake', v: 3 });
         this.emit({ t: 'shout', u: t, text: 'Abgeblockt!', col: '#6aa8ff' });
       } else {
-        this.damage(u, t, t.maxHp * 0.45 * this.shelter(t), { raw: true, noCrit: true }); t.stun = Math.max(t.stun, 2.5);
+        this.damage(u, t, t.maxHp * (u.plan ? AG.PLAN_FX.ram : 0.45) * this.shelter(t), { raw: true, noCrit: true }); t.stun = Math.max(t.stun, u.plan ? AG.PLAN_FX.ramStun : 2.5);
         this.fx('impact', t, { s: 1.6, dur: 0.45 }); this.emit({ t: 'shake', v: 6 });
         this.emit({ t: 'shout', u: t, text: 'Umgerannt!', col: AG.FOE_ROLES.rammbock.color });
+        // Wucht: wer dahinter in der Spalte steht, wird mitgerissen (ein Verteidiger fängt sie auf)
+        const hs = this.units.filter(h => h.alive && !h.bench && h.side === t.side && h.c === t.c && h.r > t.r).sort((a, b) => a.r - b.r);
+        for (const h of hs) {
+          if (isTank(h)) { this.emit({ t: 'shout', u: h, text: 'Aufgefangen', col: '#6aa8ff' }); break; }
+          this.damage(u, h, h.maxHp * (u.plan ? AG.PLAN_FX.ram : 0.45) * 0.5 * this.shelter(h), { raw: true, noCrit: true }); h.stun = Math.max(h.stun, 1.5);
+          this.fx('impact', h, { s: 1.1, dur: 0.35 });
+        }
       }
     } else if (!t) {
       u.stun = Math.max(u.stun, 4); this.fx('impact', u, { h: 0.6, s: 1.2, dur: 0.4 }); this.emit({ t: 'shake', v: 3 });
@@ -357,8 +368,9 @@ window.AG = window.AG || {};
       tr[2] = 0;
       this.fx('shard', h, { s: 1, dur: 0.5 });
       if (isTank(h)) { this.emit({ t: 'shout', u: h, text: 'Losgetreten', col: '#5fcf7a' }); continue; }
-      this.damage(u, h, h.maxHp * 0.12 * this.shelter(h), { raw: true, noCrit: true, guarded: true });
-      h.stun = Math.max(h.stun, 3); h.wind = null;
+      this.damage(u, h, h.maxHp * (u.plan ? AG.PLAN_FX.trap : 0.12) * this.shelter(h), { raw: true, noCrit: true, guarded: true });
+      h.stun = Math.max(h.stun, u.plan ? AG.PLAN_FX.trapStun : 3); h.wind = null;
+      h.preyT = this.time + h.stun + 1.5;   // wer festsitzt, wird zur Beute
       this.emit({ t: 'shout', u: h, text: 'Falle!', col: AG.FOE_ROLES.fallensteller.color });
     }
   };
@@ -569,7 +581,7 @@ window.AG = window.AG || {};
     // Springer (z. B. Wölfe) wollen an die hinteren Helden, solange der Weg frei ist
     const dive = u.dive && !(u.blockedT > this.time);
     for (const e of (seen.length ? seen : pool)) {
-      const d = (dive ? cheb(u, e) * 0.15 - (u.side === 'foe' ? e.r : -e.r) * 2 : cheb(u, e)) + Math.hypot(e.r - u.r, e.c - u.c) * 0.01 + (e === u.target ? -0.3 : 0);
+      const d = (dive ? cheb(u, e) * 0.15 - (u.side === 'foe' ? e.r : -e.r) * 2 : cheb(u, e)) + Math.hypot(e.r - u.r, e.c - u.c) * 0.01 + (e === u.target ? -0.3 : 0) + (e.preyT > this.time ? -2.5 : 0);
       if (d < bd) { bd = d; best = e; }
     }
     return best;
@@ -616,12 +628,12 @@ window.AG = window.AG || {};
     if (tgt.riseT > this.time) return 0;   // Ruhelos: steht gerade wieder auf
     // Geistgestalt: unverwundbar
     if (tgt.phaseT > this.time) {
-      if (!o.raw && !(tgt.immSaid > this.time) && !(tgt.transT > this.time) && !(tgt.stoneT > this.time)) { tgt.immSaid = this.time + 1; this.emit({ t: 'shout', u: tgt, text: 'Immun', col: AG.FOE_ABIL.phase.color }); }
+      if (!o.raw && !(tgt.immSaid > this.time) && !(tgt.transT > this.time) && !(tgt.stoneT > this.time)) { tgt.immSaid = this.time + 1; this.emit({ t: 'shout', u: tgt, text: tgt.shadeT > this.time ? 'Im Schatten' : 'Immun', col: AG.FOE_ABIL.phase.color }); }
       return 0;
     }
     if (src.bite && !o.raw) { base *= 2; src.bite = 0; }
     // Meuchler: der erste Stich sitzt – ein großer Teil des Lebens, außer beim Beschützer
-    if (src.ambush && !o.raw) { src.ambush = 0; if (!isTank(tgt)) { this.damage(src, tgt, tgt.maxHp * 0.4 * this.shelter(tgt), { raw: true, noCrit: true }); this.fx('slash', tgt, { s: 1.3, dur: 0.35 }); if (!tgt.alive) return 0; } }
+    if (src.ambush && !o.raw) { src.ambush = 0; if (!isTank(tgt)) { this.damage(src, tgt, tgt.maxHp * (src.plan ? AG.PLAN_FX.ambush : 0.4) * this.shelter(tgt), { raw: true, noCrit: true }); if (src.plan) tgt.stun = Math.max(tgt.stun, AG.PLAN_FX.ambushStun); this.fx('slash', tgt, { s: 1.3, dur: 0.35 }); if (!tgt.alive) return 0; } }
     const SP = src.perks || NOP, TP = tgt.perks || NOP;
     let crit = !o.noCrit && Math.random() < src.crit;
     if (src.firstCrit && !o.noCrit) { crit = true; src.firstCrit = 0; }

@@ -1154,3 +1154,17 @@ img.tw-echo { opacity: .86; filter: sepia(.35) hue-rotate(220deg) saturate(1.4) 
 .cx-pager span { display: flex; justify-content: center; gap: 6px; }
 .cx-pager i { width: 8px; height: 8px; border-radius: 50%; background: rgba(110,67,29,.25); }
 .cx-pager i.on { background: #8a5a1a; }
+/* Kampfplan: Erklärung mit seinen Rollen */
+.pl-ics { display: inline-flex; flex: none; }
+.pl-ics .afx { width: 46px; height: 46px; }
+.pl-ics .afx + .afx { margin-left: -14px; }
+.pl-ics.n1 .afx { width: 54px; height: 54px; }
+.pl-roles { display: flex; flex-direction: column; gap: 6px; margin: 0 0 8px; }
+.pl-role { display: flex; align-items: flex-start; gap: 9px; text-align: left; padding: 7px 9px; border-radius: 10px; background: rgba(255,250,235,.55); border: 1.5px solid rgba(110,67,29,.2); }
+.pl-role > .afx { width: 28px; height: 28px; margin-top: 1px; }
+.pl-role b { font: 700 13.5px var(--head); }
+.pl-role p { margin: 1px 0 0; font: 500 12px/1.35 var(--body); color: var(--ink); }
+.np-plan { display: inline-flex; align-items: center; gap: 4px; }
+.np-plan .afx { width: 20px; height: 20px; border-width: 1.5px; }
+.np-plan .afx + .afx { margin-left: -6px; }
+.np-plan b { margin-left: 4px; font: 700 14px var(--head); color: #8e2418; }

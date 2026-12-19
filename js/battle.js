@@ -128,6 +128,10 @@
       this.q('dots').innerHTML = Array.from({ length: run.maxHearts }, (_, i) => AG.icon('i-heart', i < run.hearts ? 'on' : 'off')).join('');
       this.q('dots').classList.add('bt-hearts');
       this.q('coins').textContent = run.coins;
+      // Kampfplan: Band unter dem Titel, Antippen erklärt ihn
+      const pl = this.q('plan'), PL = fight.plan && AG.PLANS[fight.plan];
+      pl.hidden = !PL;
+      if (PL) { pl.innerHTML = `<span class="bx-pics">${[...new Set(PL.roles)].map(r => AG.roleIcon(r)).join('')}</span><small>Kampfplan</small><b>${PL.name}</b>`; pl.onclick = () => this.planInfo(fight.plan); }
       const boss = this.foes.find(f => f.boss);
       this.q('boss').hidden = !boss;
       if (boss) { this.q('bossname').textContent = boss.leader ? fight.name : AG.ENEMIES[boss.kind].name; this.bossU = boss; } else this.bossU = null;
@@ -163,6 +167,7 @@
             <small data-b="region"></small><b data-b="name"></b>
             <div class="bx-hearts" data-b="dots"></div>
             <div class="bt-boss" data-b="boss" hidden><span data-b="bossname"></span><div class="bt-bossbar"><i data-b="bosshp"></i><em data-b="bosssh"></em></div><div class="bt-baff" data-b="bossaff"></div></div>
+            <button class="bx-plan" data-b="plan" hidden></button>
           </div>
           <div class="bx-coins">${AG.icon('i-star')}<b data-b="coins"></b></div>
         </div>
@@ -286,6 +291,9 @@
     foeUnit(fight, [k, r, c, el, aff, role, fire]) {
       const u = this._foeUnit(fight, k, r, c, el);
       if (role) u.role = role;
+      // Kampfplan: die Rollenträger tragen den Plan (zäher, härter), die übrigen sind dafür schwächer
+      if (fight.plan && role) u.plan = 1;
+      if (fight.plan && (role || !AG.COMBAT[k].boss)) { const m = role ? AG.PLAN_K.role : AG.PLAN_K.rest, g = this.planNorm(fight); u.maxHp *= m.hp * g; u.hp = u.maxHp; u.atk *= m.atk * g; }
       if (role === 'brandstifter' && fire) u.fireCells = fire.map(x => x.slice());
       if (role === 'fallensteller' && fire) u.traps = fire.map(x => [x[0], x[1], 1]);
       // Endboss: die Echos, die er bei der Verwandlung ruft, wachsen mit der Stufe
@@ -304,6 +312,16 @@
         }
       }
       return u;
+    },
+    /* Kampfplan: die Gesamtstärke (Leben × Angriff) bleibt beim Faktor PLAN_K.total – der Plan verteilt sie nur um */
+    planNorm(fight) {
+      let a = 0, b = 0;
+      fight.foes.forEach(([k, r, c, el, , role]) => {
+        const u = this._foeUnit(fight, k, r, c, el), p = u.maxHp * u.atk;
+        const m = role ? AG.PLAN_K.role : AG.COMBAT[k].boss ? { hp: 1, atk: 1 } : AG.PLAN_K.rest;
+        a += p; b += p * m.hp * m.atk;
+      });
+      return b ? Math.sqrt((fight.boss && !fight.guard ? AG.PLAN_K.bossTotal : AG.PLAN_K.total) * a / b) : 1;
     },
     _foeUnit(fight, k, r, c, el) {
       const st = AG.Sim.foeStats(k, fight.scale || 1), mul = fight.mul || 1, size = AG.COMBAT[k].size || 1;
@@ -380,13 +398,15 @@
       // neue Gegnerrolle: einmal kurz erklären, worauf man auf dem Brett achten muss
       const tut = S.tut;
       // (wartet, bis Laden & Co. zu sind – auch nach dem Laden, wenn der Kampf still neu aufgebaut wird)
-      const nr = tut && tut.done && this.foes.map(f => f.role).find(r => r && !(tut.seen || {})['role_' + r]);
+      // neuer Kampfplan zuerst (er erklärt seine Rollen mit), sonst eine neue Rolle
+      const seen = (tut && tut.seen) || {}, np = fight.plan && !seen['plan_' + fight.plan] ? fight.plan : null;
+      const nr = tut && tut.done && (np ? 'plan:' + np : this.foes.map(f => f.role).find(r => r && !seen['role_' + r]));
       if (nr) {
         clearTimeout(this._riT);
         const fid = this.fight, tryIt = (n) => {
           if (this.fight !== fid || this.phase !== 'prep' || !this.active() || n > 200) return;
           if (document.querySelector('.sheet-wrap, .tipbox')) { this._riT = setTimeout(() => tryIt(n + 1), 600); return; }
-          this.roleIntro(nr);
+          if (nr.startsWith('plan:')) this.planInfo(nr.slice(5), true); else this.roleIntro(nr);
         };
         this._riT = setTimeout(() => tryIt(0), quiet ? 700 : 1700);
       }
@@ -397,6 +417,25 @@
       }, 2300);
     },
 
+    /* Kampfplan erklären: beim ersten Mal als Einführung (zählt auch seine Rollen als gesehen), sonst per Antippen */
+    planInfo(id, intro) {
+      if (document.querySelector('.sheet-wrap')) return;
+      if (intro && (this.phase !== 'prep' || !this.active())) return;
+      const P = AG.PLANS[id], tut = AG.Save.state.tut, roles = [...new Set(P.roles)];
+      if (intro) { tut.seen = tut.seen || {}; tut.seen['plan_' + id] = 1; roles.forEach(r => { tut.seen['role_' + r] = 1; }); AG.Save.write(); }
+      const ans = r => Object.keys(AG.HERO_ANSWER).filter(c => AG.HERO_ANSWER[c].roles.includes(r)).map(c => `<i>${AG.ROLES[c]}</i>`).join('');
+      const sh = AG.UI.sheet(`
+        <div class="fi ri pl">
+          <div class="fi-top"><span class="pl-ics n${roles.length}">${roles.map(r => AG.roleIcon(r)).join('')}</span><span class="fi-tx"><small>${intro ? 'Neuer Kampfplan' : 'Kampfplan'}</small><b>${P.name}</b></span></div>
+          <p class="ri-tx">${P.text}</p>
+          <div class="pl-roles">${roles.map(r => { const R = AG.FOE_ROLES[r]; return `
+            <div class="pl-role">${AG.roleIcon(r)}<div><b style="color:${R.color}">${R.name}${P.roles.filter(x => x === r).length > 1 ? ' ×' + P.roles.filter(x => x === r).length : ''}</b><p>${R.short}</p><span class="cx-ans">Antwort: ${ans(r)}</span></div></div>`; }).join('')}</div>
+          <p class="ri-tip"><b>Tipp:</b> ${P.tip}</p>
+          <p class="ri-note">Im Kampfplan sind die Rollenträger zäher und schlagen härter zu – die übrigen Gegner sind dafür schwächer.</p>
+        </div>
+        <div class="hc-btns"><button class="btn primary" data-a="ok">Verstanden</button></div>`, { center: true, cls: 'narrow' });
+      sh.el.querySelector('[data-a=ok]').onclick = sh.close;
+    },
     roleIntro(id) {
       if (this.phase !== 'prep' || !this.active() || document.querySelector('.sheet-wrap')) return;
       const R = AG.FOE_ROLES[id], tut = AG.Save.state.tut;
@@ -954,6 +993,7 @@
         if (u.role === 'brandstifter' && p && p.cells) p.cells.forEach(([r, col]) => this.drawFireTile(c, t, r, col, prep ? 0.55 : p.lit ? 1 : 0.7, p.lit));
         if (u.role === 'banner') this.foes.filter(x => x.alive && x !== u && AG.Sim.cheb(x, u) === 1).forEach(x => this.footRing(c, [x.py, x.px], 0, '235,185,50', 0.9 * pulse));
         if (u.role === 'schild') this.foes.filter(x => x.alive && x !== u && x.c === u.c && x.r < u.r).forEach(x => this.footRing(c, [x.py, x.px], 0, '90,150,240', 0.9 * pulse));
+        if (prep && u.role === 'rammbock' && p && p.t && !p.block) [p.t, ...p.also].forEach(h => this.footRing(c, [h.r, h.c], 0, '216,100,42', pulse, 3));
         if (prep && u.role === 'meuchler' && p && p.t) this.footRing(c, [p.t.r, p.t.c], 0, p.block ? '90,150,240' : '230,60,80', pulse, 3);
       });
       c.restore();

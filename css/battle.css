@@ -252,3 +252,15 @@ body.in-battle .exp-scene { visibility: hidden; }
 .rc-ans { position: absolute; right: 3px; top: 3px; display: flex; flex-direction: column; gap: 2px; }
 .rc-ans .afx { width: 18px; height: 18px; border-width: 1.5px; box-shadow: 0 0 0 1.5px rgba(95,207,122,.95), 0 1px 3px rgba(0,0,0,.5); }
 .sheet.recruit .rc-hint .rc-ah { font-size: 11.5px; color: #2f8a47; font-weight: 700; }
+
+/* Kampfplan: dunkles Band am Fuß der Titelkarte, Antippen erklärt den Plan */
+.bx-plan { display: flex; align-items: center; justify-content: center; gap: 6px; width: calc(100% + 20px); height: 26px; margin: 5px -10px -6px; padding: 0 10px;
+  border: 0; border-top: 1.5px solid #5a1a12; border-radius: 0 0 8px 8px; cursor: pointer;
+  background: linear-gradient(180deg, #a3392a, #7a2318); box-shadow: inset 0 1px 0 rgba(255,200,170,.35); color: #fff1d6; }
+.bx-plan[hidden] { display: none; }
+.bx-plan .bx-pics { display: inline-flex; }
+.bx-plan .bx-pics .afx { width: 18px; height: 18px; border-width: 1.5px; }
+.bx-plan .bx-pics .afx + .afx { margin-left: -5px; }
+.bx-plan small { font: 700 9.5px var(--head); letter-spacing: .14em; text-transform: uppercase; color: #f3c9a8; }
+.bx-plan b { display: inline; font: 700 14px var(--head); color: #fff1d6; white-space: nowrap; }
+.bx-plan:active { filter: brightness(.92); }

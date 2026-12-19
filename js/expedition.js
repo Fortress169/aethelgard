@@ -105,7 +105,16 @@
       }
       foes.forEach(f => { if (f[3] || (kind === 'boss' && f === foes[0])) { f[3] = f[3] || 0; f[4] = aff; } });
     }
-    assignRoles(foes, rolesFor(st, kind, sec));
+    // Kampfplan (benannte Taktik) – sonst einzelne Rollen wie bisher
+    const plan = planFor(st, kind);
+    if (plan) {
+      const PL = AG.PLANS[plan];
+      fitForPlan(foes, PL, P.foes);
+      // Nahkampf-Rollen zuerst, damit Bannerträger oder Fallensteller ihnen keinen Nahkämpfer wegnehmen
+      const ord = PL.roles.map((ro, i) => i).sort((a, b) => (/^(meuchler|rammbock)$/.test(PL.roles[b]) ? 1 : 0) - (/^(meuchler|rammbock)$/.test(PL.roles[a]) ? 1 : 0));
+      assignRoles(foes, { pool: ord.map(i => PL.roles[i]), n: PL.roles.length, cols: PL.cols && ord.map(i => PL.cols[i]), traps: PL.traps });
+    } else assignRoles(foes, rolesFor(st, kind, sec));
+    const hasPlan = plan && AG.PLANS[plan].roles.every((ro, i, a) => foes.filter(f => f[5] === ro).length >= a.filter(x => x === ro).length);
     const NAMES = r.names || AG.REGIONS.find(x => x.id === 'fluesterwald').names;
     const name = guard ? `${/tor$/.test(st.name) ? 'Das' : 'Die'} ${st.name}` : kind === 'boss' ? (P.boss ? AG.ENEMIES[P.boss].name : (r.leader || 'Der Anführer')) : pick(NAMES[kind]);
     const gold = Math.round((kind === 'boss' ? 160 : kind === 'elite' ? 90 : 45) * (1 + (danger - 1) * 0.5) + sec * 15);
@@ -113,10 +122,34 @@
       item: kind === 'elite' || kind === 'boss', chance: kind === 'fight' };
     // Gegner wachsen mit: später hat man meist schon verschmolzene ★★-Helden
     const mul = 1 + sec * 0.1;
-    const out = { name, boss: kind === 'boss', guard, elite: kind === 'elite', scale, mul, foes, reward, aff, call: [...P0.base].sort((a, b) => AG.COMBAT[a].hp - AG.COMBAT[b].hp)[0] };
+    const out = { name, plan: hasPlan ? plan : undefined, boss: kind === 'boss', guard, elite: kind === 'elite', scale, mul, foes, reward, aff, call: [...P0.base].sort((a, b) => AG.COMBAT[a].hp - AG.COMBAT[b].hp)[0] };
     // Endboss: welche zwei Echos er bei der Verwandlung ruft
     if (kind === 'boss' && P.boss && AG.COMBAT[P.boss].next) out.echoes = echoesFor(st);
     return out;
+  }
+  /* Kampfplan eines Kampfes: der neueste des Gebiets kommt am häufigsten; Elite, harte Stelle und Boss nehmen die schweren */
+  function planFor(st, kind) {
+    const r = st.region, upTo = m => Object.keys(m || {}).map(Number).filter(x => x <= st.k).sort((a, b) => a - b).map(x => m[x]);
+    if (!r.plans) return null;
+    if (kind === 'boss') return st.kind === 'boss' ? r.bossPlan || null : upTo(r.elitePlans).pop() || upTo(r.plans).pop() || null;
+    const L = kind === 'elite' ? (upTo(r.elitePlans).length ? upTo(r.elitePlans) : upTo(r.plans)) : upTo(r.plans);
+    if (!L.length) return null;
+    const nw = L[L.length - 1];
+    return L.length === 1 || Math.random() < 0.55 ? nw : pick(L.slice(0, -1));
+  }
+  /* Ein Plan braucht Nahkämpfer für Meuchler und Rammbock: fehlen sie, treten Nahkämpfer des Gebiets an die Stelle von Schützen */
+  function fitForPlan(foes, PL, pool) {
+    const C = k => AG.COMBAT[k];
+    const melee = k => (C(k).range || 1) <= 1 && !['mimic', 'blink'].includes(C(k).ab);
+    const big = f => C(f[0]).boss || f[3] === 2 || AG.VARIANT[f[0]];
+    const want = PL.roles.filter(r => r === 'meuchler' || r === 'rammbock').length;
+    const mk = pool.filter(melee);
+    if (!mk.length) return;
+    let have = foes.filter(f => !big(f) && melee(f[0])).length;
+    // Schützen: wer nicht für Fallensteller oder Bannerträger gebraucht wird (Champions zuletzt)
+    const keep = PL.roles.filter(r => r !== 'meuchler' && r !== 'rammbock').length;
+    const cand = foes.filter(f => !big(f) && !melee(f[0])).sort((a, b) => (a[3] ? 1 : 0) - (b[3] ? 1 : 0));
+    for (let i = 0; have < want && i < cand.length - Math.min(keep, cand.length - 1); i++) { cand[i][0] = pick(mk); have++; }
   }
   /* Gegnerrollen (AG.FOE_ROLES): ab bestimmten Stufen bekommen einige Gegner feste Aufgaben */
   function rolesFor(st, kind, sec) {
@@ -154,12 +187,18 @@
     const byCol = (f, r) => [0, 1, 2, 3, 4].sort((a, b) => Math.abs(a - f[2]) - Math.abs(b - f[2])).some(c => moveTo(f, r, c));
     const pickOne = (list, sort) => list.filter(free).sort(sort)[0];
     let got = 0;
-    R.pool.forEach(role => {
+    R.pool.forEach((role, ri) => {
       if (got >= R.n) return;
       let f;
       if (role === 'rammbock') { f = pickOne(foes.filter(melee), (a, b) => C(b).hp - C(a).hp); if (f && !byCol(f, 2)) f = null; }
       else if (role === 'meuchler') f = pickOne(foes.filter(melee), (a, b) => C(a).hp - C(b).hp);
-      else if (role === 'banner') f = pickOne(foes, (a, b) => Math.abs(a[1] - 1) - Math.abs(b[1] - 1));
+      else if (role === 'banner') {
+        f = pickOne(foes, (a, b) => Math.abs(a[1] - 1) - Math.abs(b[1] - 1));
+        // dorthin, wo er die meisten Nachbarn anfeuert
+        if (f) { const near = (r, c) => foes.filter(x => x !== f && Math.max(Math.abs(x[1] - r), Math.abs(x[2] - c)) === 1).length;
+          const spots = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) spots.push([r, c]);
+          spots.sort((a, b) => near(b[0], b[1]) - near(a[0], a[1]) || Math.abs(a[0] - 1) - Math.abs(b[0] - 1) || Math.abs(a[1] - 2) - Math.abs(b[1] - 2)).some(([r, c]) => moveTo(f, r, c)); }
+      }
       else if (role === 'belagerer') { f = pickOne(foes, (a, b) => (C(b).range || 1) - (C(a).range || 1)); if (f && !byCol(f, 0)) f = null; }
       else if (role === 'schild') {
         f = pickOne(foes.filter(melee), (a, b) => C(b).def - C(a).def);
@@ -198,11 +237,11 @@
         f = pickOne(foes, (a, b) => (C(b).range || 1) - (C(a).range || 1));
         if (f) {
           // zwei Fallen auf deiner Seite, nahe seiner Spalte
-          const cc = Math.min(3, Math.max(1, f[2])), cells = [];
+          const cc = Math.min(3, Math.max(1, f[2])), cells = [], out = [];
           for (let r = 4; r <= 6; r++) for (let c = cc - 1; c <= cc + 1; c++) cells.push([r, c]);
-          const a = cells.splice(Math.floor(Math.random() * cells.length), 1)[0];
-          const rest = cells.filter(q => Math.abs(q[0] - a[0]) + Math.abs(q[1] - a[1]) >= 2);
-          f[6] = [a, rest[Math.floor(Math.random() * rest.length)]];
+          // Fallen nie direkt nebeneinander (sonst wäre ein Feld ein einziges Fallennest)
+          shuffle(cells).forEach(q => { if (out.length < (R.traps || 2) && out.every(o => Math.abs(q[0] - o[0]) + Math.abs(q[1] - o[1]) >= 2)) out.push(q); });
+          f[6] = out;
         }
       }
       else if (role === 'dieb') f = pickOne(foes.filter(melee), (a, b) => C(a).hp - C(b).hp);
@@ -225,7 +264,16 @@
             : k === 2 ? [[4, c], [5, c], [6, c]] : [[4, c], [5, c], [5, c + s]];
         }
       }
-      if (f) { f[5] = role; got++; }
+      if (f) {
+        f[5] = role; got++;
+        // Kampfplan: Wunschspalte (Zahl oder Auswahl), Rammbock und Spiegler bleiben in Reihe 2
+        const want = R.cols && R.cols[ri];
+        if (want != null) {
+          const cs = [].concat(want); shuffle(cs);
+          const rows = role === 'rammbock' ? [2] : [f[1], 2, 1, 0];
+          cs.some(c => rows.some(r => moveTo(f, r, c)));
+        }
+      }
     });
     // spätere Tausche dürfen einem Schildträger nicht die Schützlinge nehmen
     foes.forEach(f => { if (f[5] === 'schild' && !foes.some(x => x !== f && x[2] === f[2] && x[1] < f[1])) f[5] = 0; });
