@@ -379,8 +379,17 @@
       if (!quiet) this.banner(fight.boss ? 'Bosskampf' : fight.elite ? 'Elitekampf' : 'Kampf', run.done.length === 0 ? 'Ziehe deine Helden auf ihre Felder' : fight.name);
       // neue Gegnerrolle: einmal kurz erklären, worauf man auf dem Brett achten muss
       const tut = S.tut;
-      const nr = !quiet && tut && tut.done && this.foes.map(f => f.role).find(r => r && !(tut.seen || {})['role_' + r]);
-      if (nr) setTimeout(() => this.roleIntro(nr), 1700);
+      // (wartet, bis Laden & Co. zu sind – auch nach dem Laden, wenn der Kampf still neu aufgebaut wird)
+      const nr = tut && tut.done && this.foes.map(f => f.role).find(r => r && !(tut.seen || {})['role_' + r]);
+      if (nr) {
+        clearTimeout(this._riT);
+        const fid = this.fight, tryIt = (n) => {
+          if (this.fight !== fid || this.phase !== 'prep' || !this.active() || n > 200) return;
+          if (document.querySelector('.sheet-wrap, .tipbox')) { this._riT = setTimeout(() => tryIt(n + 1), 600); return; }
+          this.roleIntro(nr);
+        };
+        this._riT = setTimeout(() => tryIt(0), quiet ? 700 : 1700);
+      }
       if (!quiet && tut && tut.done && !(tut.seen || {}).pos) setTimeout(() => {
         if (this.phase !== 'prep' || !this.active() || document.querySelector('.sheet-wrap, .tipbox')) return;
         AG.UI.tip(this.q('go'), '<b>Starke Plätze</b><br>Ein goldener Ring zeigt: Der Held steht auf seinem starken Platz. Beim Ziehen leuchten die passenden Felder, Antippen erklärt den Platz.');
