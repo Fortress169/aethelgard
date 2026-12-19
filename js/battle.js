@@ -423,13 +423,12 @@
       if (intro && (this.phase !== 'prep' || !this.active())) return;
       const P = AG.PLANS[id], tut = AG.Save.state.tut, roles = [...new Set(P.roles)];
       if (intro) { tut.seen = tut.seen || {}; tut.seen['plan_' + id] = 1; roles.forEach(r => { tut.seen['role_' + r] = 1; }); AG.Save.write(); }
-      const ans = r => Object.keys(AG.HERO_ANSWER).filter(c => AG.HERO_ANSWER[c].roles.includes(r)).map(c => `<i>${AG.ROLES[c]}</i>`).join('');
       const sh = AG.UI.sheet(`
         <div class="fi ri pl">
           <div class="fi-top"><span class="pl-ics n${roles.length}">${roles.map(r => AG.roleIcon(r)).join('')}</span><span class="fi-tx"><small>${intro ? 'Neuer Kampfplan' : 'Kampfplan'}</small><b>${P.name}</b></span></div>
           <p class="ri-tx">${P.text}</p>
           <div class="pl-roles">${roles.map(r => { const R = AG.FOE_ROLES[r]; return `
-            <div class="pl-role">${AG.roleIcon(r)}<div><b style="color:${R.color}">${R.name}${P.roles.filter(x => x === r).length > 1 ? ' ×' + P.roles.filter(x => x === r).length : ''}</b><p>${R.short}</p><span class="cx-ans">Antwort: ${ans(r)}</span></div></div>`; }).join('')}</div>
+            <div class="pl-role">${AG.roleIcon(r)}<div><b style="color:${R.color}">${R.name}${P.roles.filter(x => x === r).length > 1 ? ' ×' + P.roles.filter(x => x === r).length : ''}</b><p>${R.short}</p></div></div>`; }).join('')}</div>
           <p class="ri-tip"><b>Tipp:</b> ${P.tip}</p>
           <p class="ri-note">Im Kampfplan sind die Rollenträger zäher und schlagen härter zu – die übrigen Gegner sind dafür schwächer.</p>
         </div>
@@ -445,7 +444,6 @@
           <div class="fi-top"><span class="ri-ic">${AG.roleIcon(id)}</span><span class="fi-tx"><small>Neue Gegnerrolle</small><b style="color:${R.color}">${R.name}</b></span></div>
           <p class="ri-tx">${R.text}</p>
           <p class="ri-tip"><b>Tipp:</b> ${R.tip}</p>
-          <span class="cx-ans ri-ans">Antwort: ${Object.keys(AG.HERO_ANSWER).filter(c => AG.HERO_ANSWER[c].roles.includes(id)).map(c => `<i>${AG.ROLES[c]}</i>`).join('')}</span>
           <p class="ri-note">${['meuchler', 'rammbock', 'belagerer', 'spiegler', 'sturmrufer', 'sturzflieger', 'strudel', 'seelenbinder'].includes(id) ? 'Was er vorhat, siehst du schon jetzt auf dem Brett – und es ändert sich, während du deine Helden ziehst.' : 'Was er vorhat, siehst du schon jetzt auf dem Brett.'}</p>
         </div>
         <div class="hc-btns"><button class="btn primary" data-a="ok">Verstanden</button></div>`, { center: true, cls: 'narrow' });

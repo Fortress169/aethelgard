@@ -362,7 +362,7 @@
         roles: () => { const all = Object.keys(AG.FOE_ROLES).sort((a, b) => AG.roleFirst(a) - AG.roleFirst(b)), N = 4, np = Math.ceil(all.length / N); rp = Math.min(rp, np - 1);
           return all.slice(rp * N, rp * N + N).map(k => { const R = AG.FOE_ROLES[k];
           return `<div class="cx-row sm cx-afx">${AG.roleIcon(k)}<div><span class="cx-rh"><b style="color:${R.color}">${R.name}</b><small class="cx-from">ab Stufe ${AG.roleFirst(k)}</small></span><p>${R.short}</p>`
-            + `<span class="cx-ans">Antwort: ${Object.keys(AG.HERO_ANSWER).filter(c => AG.HERO_ANSWER[c].roles.includes(k)).map(c => `<i>${AG.ROLES[c]}</i>`).join('')}</span></div></div>`; }).join('')
+            + `</div></div>`; }).join('')
           + '<p class="cx-note">Was eine Rolle vorhat, zeigt das Brett schon beim Aufstellen.</p>'
           + (np > 1 ? `<div class="cx-pager"><button class="mx-f" data-rp="-1" ${rp ? '' : 'disabled'}>‹</button><span>${Array.from({ length: np }, (_, i) => `<i class="${i === rp ? 'on' : ''}"></i>`).join('')}</span><button class="mx-f" data-rp="1" ${rp < np - 1 ? '' : 'disabled'}>›</button></div>` : ''); }
       };
