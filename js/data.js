@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.82';
+AG.VERSION = '0.9.83';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -325,14 +325,24 @@ AG.FOE_ROLES = {
     short: 'Setzt drei Felder auf deiner Seite in Brand. Wer dort steht, brennt, bis er fällt.',
     text: 'Setzt vor dem Kampf drei Felder auf deiner Seite in Brand. Wer darauf steht oder hindurchläuft, verliert jede Sekunde 10 % Leben – bis der Brandstifter fällt.',
     tip: 'Stell niemanden auf die glühenden Felder – oder schalte ihn schnell aus.',
-    d: 'M12.6 1.5c.7 3 4.6 4.4 4.6 8.4a5.2 5.2 0 0 1-10.4 0c0-2.4 1.4-3.8 2.3-4.6.1 1.6.7 2.5 1.6 2.6-.3-2.4-.2-4.6 1.9-6.4zM7.5 16.5h9l-1.8 2.2H9.3zM10.2 19.6h3.6l-.6 2.9h-2.4z' }
+    d: 'M12.6 1.5c.7 3 4.6 4.4 4.6 8.4a5.2 5.2 0 0 1-10.4 0c0-2.4 1.4-3.8 2.3-4.6.1 1.6.7 2.5 1.6 2.6-.3-2.4-.2-4.6 1.9-6.4zM7.5 16.5h9l-1.8 2.2H9.3zM10.2 19.6h3.6l-.6 2.9h-2.4z' },
+  priester:  { name: 'Priester',     color: '#a46be0', from: 32,
+    short: 'Heilt alle 4 Sekunden sich und alle Gegner in seinem Kreis.',
+    text: 'Heilt alle 4 Sekunden sich und alle Gegner direkt um ihn herum um 10 % ihres Lebens. Sein Kreis leuchtet auf dem Brett.',
+    tip: 'Schalte ihn zuerst aus – oder lass Magier auf ihn zielen, das unterbricht sein Gebet.',
+    d: 'M10 2h4v6h6v4h-6v10h-4V12H4V8h6z' },
+  spiegler:  { name: 'Spiegler',     color: '#35b5cf', from: 36, fill: 'evenodd',
+    short: 'Wirft Zauber zurück: Magier verletzen vor allem sich selbst.',
+    text: 'Nimmt von Zaubern nur 30 % Schaden und wirft den Rest auf den Zaubernden zurück. Auf dem Brett siehst du, welcher Magier ihn ins Visier nehmen würde.',
+    tip: 'Stell deine Magier so, dass ein anderer Gegner näher steht.',
+    d: 'M12 1.5a6.2 7.2 0 1 1 0 14.4 6.2 7.2 0 0 1 0-14.4zm0 2.6a3.6 4.6 0 1 0 0 9.2 3.6 4.6 0 0 0 0-9.2zM10.7 16.2h2.6v6.3h-2.6z' }
 };
 /* Antworten der Heldenklassen auf Gegnerrollen: so zählt auch, wen man kauft */
 AG.HERO_ANSWER = {
   tank:     { name: 'Bollwerk',        roles: ['rammbock', 'meuchler'], text: 'Hält Rammbock und Meuchler auf.' },
-  assassin: { name: 'Kopfgeldjagd',    roles: ['banner', 'belagerer', 'brandstifter', 'schild', 'meuchler', 'rammbock'], text: 'Greift zuerst Gegner mit einer Rolle an.' },
-  ranger:   { name: 'Scharfes Auge',   roles: ['belagerer', 'brandstifter'], text: 'Schießt zuerst auf Belagerer und Brandstifter.' },
-  mage:     { name: 'Durchschlag',     roles: ['schild'], text: 'Durchdringt den Schutz des Schildträgers.' },
+  assassin: { name: 'Kopfgeldjagd',    roles: ['banner', 'belagerer', 'brandstifter', 'priester', 'spiegler', 'schild', 'meuchler', 'rammbock'], text: 'Greift zuerst Gegner mit einer Rolle an.' },
+  ranger:   { name: 'Scharfes Auge',   roles: ['belagerer', 'brandstifter', 'priester'], text: 'Schießt zuerst auf Belagerer, Brandstifter und Priester.' },
+  mage:     { name: 'Durchschlag',     roles: ['schild', 'priester'], text: 'Durchdringt den Schutz des Schildträgers und unterbricht den Priester.' },
   support:  { name: 'Schützende Hand', roles: ['meuchler', 'rammbock', 'belagerer', 'brandstifter'], text: 'Helden direkt daneben erleiden von Hinterhalt, Rammstoß, Beschuss und Feuer nur halben Schaden.' }
 };
 AG.roleIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.FOE_ROLES[id].color}" title="${AG.FOE_ROLES[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.FOE_ROLES[id].d}"${AG.FOE_ROLES[id].fill ? ` fill-rule="${AG.FOE_ROLES[id].fill}"` : ''}/></svg></span>`;

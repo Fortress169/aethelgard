@@ -174,6 +174,15 @@
           }
         }
       }
+      else if (role === 'priester') {
+        // ein Fernkämpfer in der Mitte seines Trupps (Reihe 1, wo die meisten Verbündeten um ihn stehen)
+        f = pickOne(foes.filter(x => !['mimic', 'blink'].includes(C(x).ab)), (a, b) => (C(b).range || 1) - (C(a).range || 1));
+        if (f) {
+          const near = c => foes.filter(x => x !== f && Math.abs(x[1] - 1) <= 1 && Math.abs(x[2] - c) <= 1).length;
+          if (![0, 1, 2, 3, 4].sort((a, b) => near(b) - near(a) || Math.abs(a - 2) - Math.abs(b - 2)).some(c => moveTo(f, 1, c))) f = null;
+        }
+      }
+      else if (role === 'spiegler') { f = pickOne(foes.filter(melee), (a, b) => C(b).hp - C(a).hp); if (f && !byCol(f, 2)) f = null; }
       else if (role === 'brandstifter') {
         f = pickOne(foes, (a, b) => (C(b).range || 1) - (C(a).range || 1));
         if (f) {

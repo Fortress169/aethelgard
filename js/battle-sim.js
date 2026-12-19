@@ -98,15 +98,25 @@ window.AG = window.AG || {};
   const isTank = h => heroRole(h) === 'tank';
   /* Klingentänzer jagen Rollenträger, Fernkämpfer zuerst Belagerer (null = normale Zielwahl) */
   function huntTarget(u, foes) {
-    const hr = heroRole(u), want = hr === 'assassin' ? (e => e.role) : hr === 'ranger' ? (e => e.role === 'belagerer' || e.role === 'brandstifter') : null;
+    const hr = heroRole(u), want = hr === 'assassin' ? (e => e.role) : hr === 'ranger' ? (e => e.role === 'belagerer' || e.role === 'brandstifter' || e.role === 'priester') : null;
     if (!want) return null;
     let best = null, bd = 1e9;
     for (const e of foes) if (want(e)) { const d = cheb(u, e) + Math.hypot(e.r - u.r, e.c - u.c) * 0.01; if (d < bd) { bd = d; best = e; } }
     return best;
   }
   /* Schützende Hand: ein Unterstützer direkt daneben halbiert Rollen-Treffer */
+  /* Zauber: alles, was Magier austeilen, und magische Fähigkeiten der Helden */
+  const isSpell = (src, o) => src.side === 'hero' && !o.raw && (o.magic || heroRole(src) === 'mage');
+  /* erstes Ziel eines Helden ohne Jagd (wie pickTarget beim Kampfbeginn) */
+  function firstTarget(u, foes) {
+    let best = null, bd = 1e9;
+    for (const e of foes) { const d = cheb(u, e) + Math.hypot(e.r - u.r, e.c - u.c) * 0.01; if (d < bd) { bd = d; best = e; } }
+    return best;
+  }
   const sheltered = (t, hs) => hs.some(x => x !== t && heroRole(x) === 'support' && cheb(x, t) === 1);
-  function rolePlan(f, hs) {
+  function rolePlan(f, hs, foes) {
+    if (f.role === 'priester') return { r: f.r, c: f.c };
+    if (f.role === 'spiegler') return { mages: foes ? hs.filter(h => heroRole(h) === 'mage' && firstTarget(h, foes) === f) : [] };
     if (f.role === 'meuchler') {
       if (!hs.length) return null;
       // seine Spalte – ist sie leer, die nächste mit Helden
@@ -221,6 +231,7 @@ window.AG = window.AG || {};
       const p = rolePlan(u, hs);
       if (u.role === 'belagerer') { u.siegeT = 3; return; }
       if (u.role === 'brandstifter') { u.fireT = 1.2; u.fireAcc = 0; return; }
+      if (u.role === 'priester') { u.healT = 4; return; }
       if (!p || (u.role === 'meuchler' && !p.t)) return;
       if (u.role === 'meuchler') {
         // Landefeld: beim Beschützer davor, sonst hinter dem Ziel; erst dieselbe Spalte
@@ -275,6 +286,17 @@ window.AG = window.AG || {};
     const k = u.fireAcc; u.fireAcc = 0;
     this.enemiesOf(u).filter(h => !h.bench && !(h.riseT > this.time) && u.fireCells.some(([r, c]) => h.r === r && h.c === c))
       .forEach(h => { this.damage(u, h, h.maxHp * 0.1 * k * this.shelter(h), { raw: true, noCrit: true, guarded: true }); });
+  };
+  /* Priester: heilt alle 4 s sich und alle Verbündeten in seinem Kreis (direkt um ihn herum) um 10 % */
+  P.prayTick = function (u, dt) {
+    u.healT -= dt;
+    if (u.healT > 0) return;
+    u.healT = 4;
+    this.anim(u, 'skill', 0.6);
+    const fr = this.units.filter(x => x.alive && !x.bench && x.side === u.side && cheb(x, u) <= 1 && !(x.riseT > this.time));
+    fr.forEach(x => { this.heal(u, x, x.maxHp * 0.1, true); this.fx('heal', x, { s: 1, dur: 0.8, rise: true }); });
+    this.fx('rune', u, { h: 0.02, s: 2.2, dur: 0.9, flat: true });
+    if (!u.abSaid) { u.abSaid = 1; this.emit({ t: 'shout', u, text: 'Priester!', col: AG.FOE_ROLES.priester.color }); }
   };
   P.siegeTick = function (u, dt) {
     u.siegeT -= dt;
@@ -481,6 +503,23 @@ window.AG = window.AG || {};
     // Schwurbund: hält mehr aus, solange ein Verbündeter neben ihm steht
     if (tgt.ab === 'oath' && !o.raw && this.units.some(x => x.alive && x !== tgt && x.side === tgt.side && !x.bench && cheb(x, tgt) === 1)) { d *= 0.65; this.say(tgt, 'oath'); }
     d = Math.max(1, Math.round(d));
+    if (tgt.role && isSpell(src, o)) {
+      // Spiegler: nimmt nur 30 % eines Zaubers und wirft 70 % auf den Zaubernden zurück
+      if (tgt.role === 'spiegler') {
+        const back = Math.round(Math.min(d * 0.7, src.maxHp * 0.2));
+        d = Math.max(1, Math.round(d * 0.3));
+        if (back > 0 && src.alive && !o.mirror) {
+          this.damage(tgt, src, back, { raw: true, noCrit: true, guarded: true, mirror: true });
+          this.fx('shard', src, { s: 0.9, dur: 0.4 });
+          if (!(tgt.mirSaid > this.time)) { tgt.mirSaid = this.time + 2.5; this.emit({ t: 'shout', u: tgt, text: 'Gespiegelt!', col: AG.FOE_ROLES.spiegler.color }); }
+        }
+      }
+      // Magier unterbrechen das Gebet des Priesters
+      if (tgt.role === 'priester' && heroRole(src) === 'mage' && tgt.healT != null) {
+        if (tgt.healT < 3.9 && !(tgt.intSaid > this.time)) { tgt.intSaid = this.time + 2.5; this.emit({ t: 'shout', u: tgt, text: 'Unterbrochen', col: '#5fcf7a' }); }
+        tgt.healT = 4;
+      }
+    }
     // Schattenfaden: die Hälfte trifft den verbundenen Partner
     if (!o.link && tgt.linkT > this.time && tgt.link && tgt.link.alive && d >= 2) {
       const part = Math.round(d * 0.5); d -= part;
@@ -982,6 +1021,7 @@ window.AG = window.AG || {};
       if (u.ab && ABIL_T[u.ab]) this.abilTick(u, dt);
       if (u.stun > 0) { u.stun -= dt; continue; }
       if (u.role === 'belagerer' && u.siegeT != null) this.siegeTick(u, dt);
+      if (u.role === 'priester' && u.healT != null) this.prayTick(u, dt);
       // laufen
       const dx = u.c - u.px, dy = u.r - u.py, dist = Math.hypot(dx, dy);
       u.moving = dist > 0.001;
@@ -1071,5 +1111,5 @@ window.AG = window.AG || {};
     return sim;
   }
 
-  AG.Sim = { ROWS, COLS, HERO_ROW, restore, rolePlan, huntTarget, sheltered, TRAIT_NEED, TRAIT_TIERS, traitInfo, traitLine, traitCounts, posInfo, makeUnit, foeStats, Sim, cheb };
+  AG.Sim = { ROWS, COLS, HERO_ROW, restore, rolePlan, huntTarget, sheltered, firstTarget, TRAIT_NEED, TRAIT_TIERS, traitInfo, traitLine, traitCounts, posInfo, makeUnit, foeStats, Sim, cheb };
 })();

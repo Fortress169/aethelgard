@@ -397,7 +397,7 @@
           <p class="ri-tx">${R.text}</p>
           <p class="ri-tip"><b>Tipp:</b> ${R.tip}</p>
           <span class="cx-ans ri-ans">Antwort: ${Object.keys(AG.HERO_ANSWER).filter(c => AG.HERO_ANSWER[c].roles.includes(id)).map(c => `<i>${AG.ROLES[c]}</i>`).join('')}</span>
-          <p class="ri-note">${id === 'brandstifter' ? 'Die Brandfelder siehst du schon jetzt auf dem Brett.' : 'Was er vorhat, siehst du schon jetzt auf dem Brett – und es ändert sich, während du deine Helden ziehst.'}</p>
+          <p class="ri-note">${id === 'brandstifter' ? 'Die Brandfelder siehst du schon jetzt auf dem Brett.' : id === 'priester' ? 'Seinen Kreis siehst du schon jetzt auf dem Brett.' : 'Was er vorhat, siehst du schon jetzt auf dem Brett – und es ändert sich, während du deine Helden ziehst.'}</p>
         </div>
         <div class="hc-btns"><button class="btn primary" data-a="ok">Verstanden</button></div>`, { center: true, cls: 'narrow' });
       sh.el.querySelector('[data-a=ok]').onclick = sh.close;
@@ -869,9 +869,10 @@
     rolePlans() {
       const fs = this.foes.filter(f => f.role && f.alive);
       if (!fs.length) return fs;
-      if (this.phase === 'prep') { const hs = this.planHeroes(); return fs.map(u => ({ u, p: AG.Sim.rolePlan(u, hs) })); }
+      if (this.phase === 'prep') { const hs = this.planHeroes(), all = this.foes.filter(f => f.alive); return fs.map(u => ({ u, p: AG.Sim.rolePlan(u, hs, all) })); }
       return fs.map(u => ({ u, p: u.role === 'belagerer' && u.siegeRow != null && !(u.stun > 0) ? { row: u.siegeRow, at: u.siegeAt }
-        : u.role === 'brandstifter' && u.fireCells ? { cells: u.fireCells, lit: !(u.fireT > 0) } : null }));
+        : u.role === 'brandstifter' && u.fireCells ? { cells: u.fireCells, lit: !(u.fireT > 0) }
+        : u.role === 'priester' ? { r: Math.round(u.py), c: Math.round(u.px), at: u.healT } : null }));
     },
     roleBadge(c, id, x, y, sz, col) {
       const R = AG.FOE_ROLES[id];
@@ -911,11 +912,34 @@
           }
           const L = this.tile(p.row, -0.62); this.roleBadge(c, 'belagerer', L.x, L.y, L.tw * 0.36);
         }
+        if (u.role === 'priester') this.drawPrayer(c, t, u, prep, p);
+        if (u.role === 'spiegler') this.footRing(c, [u.py, u.px], 0, '53,181,207', 0.7 + 0.3 * Math.sin(t * 6), 2.5);
         if (u.role === 'brandstifter' && p && p.cells) p.cells.forEach(([r, col]) => this.drawFireTile(c, t, r, col, prep ? 0.55 : p.lit ? 1 : 0.7, p.lit));
         if (u.role === 'banner') this.foes.filter(x => x.alive && x !== u && AG.Sim.cheb(x, u) === 1).forEach(x => this.footRing(c, [x.py, x.px], 0, '235,185,50', 0.9 * pulse));
         if (u.role === 'schild') this.foes.filter(x => x.alive && x !== u && x.c === u.c && x.r < u.r).forEach(x => this.footRing(c, [x.py, x.px], 0, '90,150,240', 0.9 * pulse));
         if (prep && u.role === 'meuchler' && p && p.t) this.footRing(c, [p.t.r, p.t.c], 0, p.block ? '90,150,240' : '230,60,80', pulse, 3);
       });
+      c.restore();
+    },
+    /* Priesterkreis: das Feld um ihn herum, sanft violett; kurz vor dem Gebet leuchtet er auf */
+    drawPrayer(c, t, u, prep, p) {
+      const r = u.py, col = u.px, a0 = this.tile(r - 1.5, col), a1 = this.tile(r + 1.5, col), m = this.tile(r, col);
+      const rx = m.tw * 1.5, ry = (a1.y - a0.y) / 2, cy = (a0.y + a1.y) / 2;
+      const soon = !prep && p && p.at != null ? clamp(1 - p.at / 0.8, 0, 1) : 0, k = (prep ? 0.75 : 0.6) + 0.15 * Math.sin(t * 3) + soon * 0.5;
+      c.save();
+      c.beginPath(); c.ellipse(m.x, cy, rx, ry, 0, 0, 6.283);
+      const g = c.createRadialGradient(m.x, cy, 0, m.x, cy, rx);
+      g.addColorStop(0, `rgba(170,120,250,${0.16 * k})`); g.addColorStop(0.7, `rgba(150,95,235,${0.28 * k})`); g.addColorStop(1, `rgba(125,70,220,${0.45 * k})`);
+      c.fillStyle = g; c.fill();
+      c.lineWidth = 6 + soon * 3; c.strokeStyle = `rgba(60,20,110,${0.35 * k})`; c.stroke();
+      c.lineWidth = 3 + soon * 2; c.strokeStyle = `rgba(185,140,255,${Math.min(1, 1.1 * k)})`;
+      if (prep) { c.setLineDash([9, 6]); c.lineDashOffset = -t * 14; }
+      c.stroke(); c.setLineDash([]);
+      // Lichtpunkte, die langsam um den Kreis wandern
+      for (let i = 0; i < 6; i++) {
+        const q = t * 0.5 + i * 1.047;
+        c.fillStyle = `rgba(235,220,255,${0.8 * k})`; c.beginPath(); c.arc(m.x + Math.cos(q) * rx, cy + Math.sin(q) * ry, 2.2, 0, 6.283); c.fill();
+      }
       c.restore();
     },
     /* Brandfeld: Glut im Feld, darüber züngelnde Flammen (vor dem Kampf ruhiger, mit gestricheltem Rand) */
@@ -993,6 +1017,23 @@
             c.beginPath(); c.moveTo(X - s, Y - s); c.lineTo(X + s, Y + s); c.moveTo(X + s, Y - s); c.lineTo(X - s, Y + s); c.stroke();
           }
         }
+      });
+      // Spiegler: Magier, die ihn zuerst angreifen würden – der Zauber prallt zurück
+      RP.forEach(({ u, p }) => {
+        if (u.role !== 'spiegler' || !p || !p.mages) return;
+        const s = this.tile(u.r, u.c), sy = s.y - s.tw * 0.35, col = AG.FOE_ROLES.spiegler.color;
+        p.mages.forEach(h => {
+          const m = this.tile(h.r, h.c), my = m.y - m.tw * 0.4, ang = Math.atan2(my - sy, m.x - s.x);
+          const ex = m.x - Math.cos(ang) * m.tw * 0.3, ey = my - Math.sin(ang) * m.tw * 0.3;
+          [[6, 'rgba(20,10,10,.45)'], [3, col]].forEach(([w, st]) => {
+            c.setLineDash([10, 6]); c.lineDashOffset = -dash; c.lineWidth = w; c.strokeStyle = st;
+            c.beginPath(); c.moveTo(s.x, sy); c.lineTo(ex, ey); c.stroke();
+          });
+          c.setLineDash([]);
+          head(ex, ey, ang, m.tw * 0.15, col);
+          this.roleBadge(c, 'spiegler', (s.x + ex) / 2, (sy + ey) / 2, m.tw * 0.32);
+          this.footRing(c, [h.r, h.c], 0, '53,181,207', 0.75 + 0.25 * Math.sin(t * 6), 3);
+        });
       });
       // Antworten der Helden: Jagdpfeile in Heldenfarbe, grüne Ringe unter geschützten Zielen
       const hs = this.planHeroes(), fs = this.foes.filter(f => f.alive);
