@@ -122,7 +122,13 @@ Jede Regel passt in einen Satz. Die Tiefe entsteht daraus, dass sie sich gegense
 | Form | Jede Art von Ausrüstung hat eine feste Form, ein Schild ist immer 2×2. |
 | Sternfeld | Seltene und bessere Stücke suchen an einer festen Stelle einen bestimmten Nachbarn; liegt er dort, wird eine zweite Wirkung wach. |
 | Kette | Drei Stücke desselben Elements, die sich berühren, geben allen ihren Trägern einen Bonus. |
-| Fundstücke | Kleine Teile aus dem Gebiet, die keinem Helden gehören und ihre Nachbarn oder die ganze Gruppe stärken. |
+| Fundstücke | Kleine Teile aus dem Gebiet, die keinem Helden gehören. Sie wirken nur für die Träger der Stücke, die sie berühren. |
+
+**Grundsatz (20.12., aus einer Frage des Nutzers):** Alles im Rucksack macht bestimmte Helden stärker, nie pauschal die ganze Gruppe.
+- Ein Stück wirkt für seinen Träger. Sternfelder und Ketten ebenso.
+- Fundstücke trägt niemand. Sie wirken deshalb nur über die Stücke, die sie berühren, also für deren Träger.
+- Verstärkungen für die ganze Gruppe gibt es im Spiel schon: Segen, Tränke und Synergien. Der Rucksack soll davon keine zweite Sorte sein.
+- Zu jeder Wirkung im Rucksack kann das Spiel deshalb ein Gesicht zeigen.
 
 ### Woher die Stücke kommen
 - Der Laden zeigt auf der Rucksack-Seite **3 Ausrüstungsstücke und 1 Fundstück**.
@@ -145,7 +151,8 @@ Jede Regel passt in einen Satz. Die Tiefe entsteht daraus, dass sie sich gegense
 ### Grundausrüstung (Idee des Nutzers vom 20.12., meine Empfehlung dazu)
 Jeder Held bringt ein einfaches, graues Stück mit. Damit gibt es den Rucksack von Anfang an, auch ohne Beute.
 
-- **Ein Stück je Held, passend zur Rolle,** mit kleinen Werten (etwa ein Drittel eines gewöhnlichen Stücks). Beispiele: Brams Übungsschild (2×2), Kaels Wurfdolch (1×2), Lyras Lehrlingsstab (1×2), Pippas Laterne (1×2), Elowens Jagdbogen (2×2).
+- **Ein Stück je Held, kein ganzer Satz.** Bei sechs grauen Stücken je Held gäbe es keine leeren Plätze mehr, die Beute füllen kann, der erste Laden hätte 24 Stücke für 9 Felder, und gute Beute ginge im Angebot zwischen grauen Stücken unter.
+- Es passt zur Rolle des Helden und hat kleine Werte (etwa ein Drittel eines gewöhnlichen Stücks). Beispiele: Brams Übungsschild (2×2), Kaels Wurfdolch (1×2), Lyras Lehrlingsstab (1×2), Pippas Laterne (1×2), Elowens Jagdbogen (2×2).
 - **Es gehört fest zum Helden.** Man kann es nicht verkaufen, nicht schmieden und keinem anderen geben, und es liegt nicht im Lager.
 - Legst du in denselben Platz etwas Besseres, tritt es zurück. Wird der Platz wieder leer, ist es wieder da. Ein Held ist also nie ohne Ausrüstung.
 - Im Laden kostet es 1 Sternfunken wie ein gewöhnliches Stück. Es hat kein Sternfeld und kein Element.
@@ -279,16 +286,18 @@ Fundstücke gibt es nur in der Expedition. Sie gehören keinem Helden und sind j
 | Fundstück | Form | Preis | Wirkung (Startwerte) |
 |---|---|---|---|
 | Wetzstein | 1×1 | 2 | Waffen, die ihn berühren, haben +10 % Angriff. |
-| Glühwürmchenglas | 1×1 | 3 | Heilt im Kampf alle 6 Sekunden den schwächsten Helden um 6 % Leben. |
+| Glühwürmchenglas | 1×1 | 3 | Die Träger der Stücke, die es berührt, heilen 0,5 % Leben je Sekunde. |
 | Mondsplitter, Bernsteinsplitter (ab Stufe 14) | 1×1 | 2 | Zählt als Stück seines Elements (Mond bzw. Wald) und verlängert Ketten. |
-| Funkenglas | 1×1 | 3 | Bringt nach jedem Kampf 1 Sternfunken. Früh gekauft zahlt es sich aus, belegt aber ein Feld. |
 | Glutstein (ab Stufe 24) | kein Platz | 3 | Auf eine Waffe ziehen: Sie wird zum Glut-Stück und setzt Getroffene in Brand. |
 | Gürteltasche (ab Stufe 21) | kein Platz | 4 | Der Rucksack wächst auf 6×5. Einmal je Expedition. |
 | Wächterauge (nur aus Truhen) | 1×1 | – | Der erste Großangriff jedes Kampfes verfehlt die Träger der Stücke, die es berührt. |
 
 - Fundstücke gibt es ab Stufe 5. Die Stufen in Klammern folgen dem Stufenplan (Vorschlag): Splitter brauchen die Elemente, Glutstein und Gürteltasche gehören zu den späten Schritten.
 - Das Wort „Fundstück“ benutzt heute schon der Händler auf der Karte für einen zufälligen Gegenstand. Der heißt dann „Beutestück“, damit nichts doppelt heißt.
-- Neue Bilder brauche ich dafür als ein Sammelbild (8 Teile). Den Prompt bekommst du, wenn es so weit ist.
+- Gestrichen am 20.12.: das Funkenglas (1 Sternfunken nach jedem Kampf). Es hätte keinem Helden geholfen, und fürs Sparen gibt es schon die Zinsen.
+- Warum es Fundstücke überhaupt gibt: Die eigene Ausrüstung kennt man nach ein paar Läufen auswendig. Fundstücke sind zufällig und je Gebiet anders. Sie sorgen dafür, dass man nicht jedes Mal gleich packt.
+- Ein Fundstück in der Mitte berührt bis zu vier Stücke. Die Mitte des Rucksacks wird dadurch wertvoll.
+- Neue Bilder brauche ich dafür als ein Sammelbild (7 Teile). Den Prompt bekommst du, wenn es so weit ist.
 
 ### Was das für den Rest des Spiels heißt
 - **Ausrüsten im Dorf wird zum Deckbau.** Du legst fest, was im Lauf auftauchen kann. Wenige starke Stücke kommen verlässlicher als viele mittelmäßige.
@@ -318,7 +327,7 @@ Vorschlag vom 20.12., wartet auf das Okay des Nutzers. Auslöser: Der Rucksack i
 |---|---|---|---|
 | 1 Einpacken und kaufen | 1, nach dem ersten Elitekampf | Der Reiter „Rucksack“ erscheint. Die Grundausrüstung deiner Helden kostet 1 Sternfunken, Beute liegt gratis dabei. Nur was im Rucksack liegt, wirkt. | Flüsterwald |
 | 2 Sattlerei | 4 | Neues Gebäude im Dorf: Der Rucksack lässt sich ausbauen. | Flüsterwald |
-| 3 Fundstücke | 5 | Der vierte Platz der Angebotsreihe: Wetzstein, Glühwürmchenglas, Funkenglas. | Flüsterwald |
+| 3 Fundstücke | 5 | Der vierte Platz der Angebotsreihe: Wetzstein und Glühwürmchenglas. Sie wirken für die Träger der Stücke, die sie berühren. | Flüsterwald |
 | 4 Sternfelder | 7 | Seltene Stücke suchen einen Nachbarn an fester Stelle. | Flüsterwald |
 | 5 Elemente und Ketten | 14 | Die Stücke bekommen ihre Farbe. Drei gleiche, die sich berühren, bilden eine Kette. Dazu die Splitter. | Kristallgrotte |
 | 6 Gürteltasche und große Ketten | 21 | Die Gürteltasche als Fundstück, Ketten aus fünf Stücken. | Aschewacht |
@@ -567,5 +576,6 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 - Stufenplan für den Rucksack mit sieben Schritten und dem Anfang bei 3×3.
 - Einstieg: Grundausrüstung für jeden Helden (Idee des Nutzers), fest zum Helden gehörig; Rucksack öffnet in Stufe 1 nach dem ersten Elitekampf. Beute ist im selben Lauf gratis packbar.
 - Größe des Rucksacks über das neue Gebäude Sattlerei (Idee des Nutzers), Regeln weiter über die erreichte Stufe.
+- Grundsatz „nur für Träger“: Fundstücke bleiben, wirken aber nur über berührte Stücke; das Funkenglas ist gestrichen.
 - Fahrplan mit einem Thema je Gebiet: Weg bauen und Risiko erst ab der Kristallgrotte, erster Großangriff in Stufe 4.
 - Rucksack in fünf Teilpaketen (2a bis 2e).
