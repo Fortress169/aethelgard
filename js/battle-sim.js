@@ -98,11 +98,30 @@ window.AG = window.AG || {};
   const isTank = h => heroRole(h) === 'tank';
   /* Klingentänzer jagen Rollenträger, Fernkämpfer zuerst Belagerer (null = normale Zielwahl) */
   function huntTarget(u, foes) {
-    const hr = heroRole(u), want = hr === 'assassin' ? (e => e.role) : hr === 'ranger' ? (e => RANGER_HUNT.includes(e.role)) : null;
+    const hr = heroRole(u), want = hr === 'assassin' ? (e => e.role || bigHunt(e, hr)) : hr === 'ranger' ? (e => RANGER_HUNT.includes(e.role) || bigHunt(e, hr)) : null;
     if (!want) return null;
     let best = null, bd = 1e9;
     for (const e of foes) if (want(e)) { const d = cheb(u, e) + Math.hypot(e.r - u.r, e.c - u.c) * 0.01; if (d < bd) { bd = d; best = e; } }
     return best;
+  }
+  /* Großangriffe: Klingentänzer jagen jeden Träger, Fernkämpfer die, die aus der Ferne wirken (Bosse nie) */
+  const bigHunt = (e, hr) => !!(e.big && !e.boss && AG.BIG[e.big] && (AG.HERO_ANSWER[hr].bigs || []).includes(e.big));
+  /* Großangriffe zählen nach der Aufstellung: Wer beim Kampfbeginn auf einem markierten Feld, in einer markierten Reihe oder in der Spalte
+     des Trägers stand, den trifft es – auch wenn längst alle unterwegs sind (r0/c0). Beim Aufstellen sind das die gedachten Plätze. */
+  const R0 = h => h.r0 != null ? h.r0 : h.r, C0 = h => h.c0 != null ? h.c0 : h.c;
+  /* Aschenmal: der Held in der Spalte des Trägers, bei mehreren der hinterste; steht dort keiner, zählt die nächste Spalte */
+  function bigTarget(f, hs) {
+    const fc = C0(f);
+    return hs.slice().sort((a, b) => Math.abs(C0(a) - fc) - Math.abs(C0(b) - fc) || R0(b) - R0(a) || C0(a) - C0(b))[0] || null;
+  }
+  /* Was ein Großangriff vorhat (für die Anzeige beim Aufstellen und im Kampf): Felder, Reihen oder Ziel – und wen es trifft */
+  function bigPlan(f, hs) {
+    const B = AG.BIG[f.big];
+    if (!B) return null;
+    if (f.bigRows) { const row = f.bigRows[(f.bigI || 0) % f.bigRows.length]; return { kind: B.kind, rows: f.bigRows, row, hit: hs.filter(h => R0(h) === row), later: hs.filter(h => R0(h) !== row && f.bigRows.includes(R0(h))) }; }
+    if (B.kind === 'feld') { const cells = f.bigCells || []; return { kind: B.kind, cells, hit: hs.filter(h => cells.some(([r, c]) => R0(h) === r && C0(h) === c)) }; }
+    if (B.kind === 'ziel') return { kind: B.kind, t: bigTarget(f, hs) };
+    return { kind: B.kind };
   }
   /* Schützende Hand: ein Unterstützer direkt daneben halbiert Rollen-Treffer */
   const RANGER_HUNT = ['belagerer', 'brandstifter', 'priester', 'frostweber', 'dieb', 'tintenwerfer', 'sturmrufer', 'totenrufer'];
@@ -274,6 +293,7 @@ window.AG = window.AG || {};
       }
     });
     this.roleStart();
+    this.bigStart();
     if (this.units.some(u => u.ab === 'blink' && u.alive && u.r >= HERO_ROW)) this.emit({ t: 'shout', u: this.units.find(u => u.ab === 'blink' && u.r >= HERO_ROW), text: 'Irrweg', col: AG.FOE_ABIL.blink.color });
   };
   /* Rollen zu Kampfbeginn: Meuchler springt, Rammbock stürmt, Belagerer lädt */
@@ -461,6 +481,76 @@ window.AG = window.AG || {};
     this.emit({ t: 'shake', v: 4 });
     if (!u.abSaid) { u.abSaid = 1; this.emit({ t: 'shout', u, text: 'Belagerer!', col: AG.FOE_ROLES.belagerer.color }); }
   };
+  /* ---------- Großangriffe: Gegner mit Uhr ---------- */
+  P.bigStart = function () {
+    const car = this.units.filter(u => u.big && AG.BIG[u.big] && u.alive && !u.bench && u.side === 'foe');
+    if (!car.length) return;
+    // Plätze aus der Aufstellung merken (für Ziel-Angriffe)
+    this.units.filter(u => !u.bench).forEach(u => { if (u.r0 == null) { u.r0 = u.r; u.c0 = u.c; } });
+    car.forEach(u => { u.bigT = u.bigMax = u.bigFirst || AG.BIG_K.first; u.bigN = 0; u.bigI = 0; u.bigSt = u.stun; });
+  };
+  /* Die Uhr läuft ab, der Name erscheint, kurz darauf wirkt der Angriff; dann lädt die Uhr neu.
+     Betäubte Gegner zählen nicht weiter (bigTick läuft nur, wenn sie handeln können). */
+  P.bigTick = function (u, dt) {
+    const K = AG.BIG_K, B = AG.BIG[u.big];
+    if (u.bigDue != null) {
+      if ((u.bigDue -= dt) > 0) return;
+      u.bigDue = null; u.bigT = u.bigMax = K.every;
+      this.bigHit(u, B);
+      return;
+    }
+    u.bigT -= dt * (B.haste && u.hp < u.maxHp * 0.5 ? B.haste : 1);
+    if (u.bigT > 0) return;
+    u.bigT = 0; u.bigDue = K.cast; u.bigN++;
+    this.anim(u, 'skill', 0.7);
+    this.emit({ t: 'shout', u, text: B.name + '!', col: AG.BIG_KIND[B.kind].color, big: 1 });
+  };
+  /* Stören: Fähigkeiten der Helden und Betäubungen werfen die Uhr zurück – nie über eine volle Uhr hinaus, höchstens einmal je K.lock Sekunden */
+  P.disturb = function (u) {
+    const K = AG.BIG_K;
+    if (!u.alive || u.bigT == null || u.bigDue != null || u.bigLock > this.time) return;
+    u.bigLock = this.time + K.lock;
+    const was = u.bigT;
+    u.bigT = Math.min(u.bigMax, u.bigT + K.back);
+    if (u.bigT - was > 0.05) this.emit({ t: 'disturb', u, v: u.bigT - was });
+  };
+  P.bigHit = function (u, B) {
+    // nur wer in der Aufstellung stand (r0), kann getroffen werden
+    const hs = this.enemiesOf(u).filter(h => !h.bench && h.r0 != null && !(h.riseT > this.time));
+    const col = AG.BIG_KIND[B.kind].color, p = bigPlan(u, hs);
+    if (u.bigRows) {
+      // Bernsteinflut: wer in der angesagten Reihe aufgestellt war, erstarrt; danach ist die andere dran
+      u.bigI++;
+      p.hit.forEach(h => {
+        h.stun = Math.max(h.stun, B.stun); h.wind = null;
+        if (B.dmg) this.damage(u, h, h.maxHp * B.dmg, { raw: true, noCrit: true });
+        this.fx('shard', h, { h: 0.15, s: 1.1, dur: 0.6, rot: -Math.PI / 2 });
+        this.fx('impact', h, { h: 0.1, s: 1.1, dur: 0.4 });
+        this.emit({ t: 'shout', u: h, text: 'Versiegelt', col });
+      });
+      this.emit({ t: 'bighit', u, hit: p.hit });
+      this.emit({ t: 'shake', v: 7 });
+    } else if (B.kind === 'feld') {
+      // Funkenregen: trifft alle, die auf einem der Felder aufgestellt waren
+      p.hit.forEach(h => { this.fx('impact', h, { h: 0.1, s: 1.2, dur: 0.45 }); this.damage(u, h, h.maxHp * B.dmg, { raw: true, noCrit: true }); });
+      this.emit({ t: 'bighit', u, hit: p.hit });
+      this.emit({ t: 'shake', v: 5 });
+    } else if (B.kind === 'ziel') {
+      const t = bigTarget(u, hs);
+      if (!t) return;
+      // Aschenmal: der Gezeichnete zieht alle Gegner auf sich (pickTarget), bis das Mal verblasst
+      t.markT = this.time + B.mark;
+      this.alliesOf(u).forEach(a => { a.retarget = 0; });
+      this.fx('rune', t, { h: 0.02, s: 1.1, dur: 0.7, flat: true });
+      this.emit({ t: 'shout', u: t, text: 'Gezeichnet', col });
+      this.emit({ t: 'bighit', u, hit: [t] });
+    } else if (B.kind === 'ruf') {
+      this.howlT = this.time + B.dur; this.howlK = B.atk;
+      this.alliesOf(u).filter(a => !a.bench).forEach(a => this.fx('levelup', a, { s: a === u ? 1.5 : 1, dur: 0.6 }));
+      this.emit({ t: 'bighit', u });
+      this.emit({ t: 'shake', v: 4 });
+    }
+  };
   /* Wiederkehrende Fähigkeiten: Heilsporen und Aschenwall */
   P.abilTick = function (u, dt) {
     if ((u.abT -= dt) > 0) return;
@@ -574,6 +664,8 @@ window.AG = window.AG || {};
   P.pickTarget = function (u) {
     if (u.fix && u.fix.alive && !(u.fix.riseT > this.time)) return u.fix;
     if (u.side === 'hero') { const h = huntTarget(u, this.enemiesOf(u).filter(e => !(e.riseT > this.time))); if (h) return h; }
+    // Aschenmal: solange ein Held gezeichnet ist, greifen ihn alle Gegner an
+    else { const m = this.enemiesOf(u).find(e => e.markT > this.time && !e.bench); if (m) return m; }
     // Tinte: Helden mit Fernangriff (außer Fernkämpfern) wählen nichts in der Wolke, solange es andere Ziele gibt
     const inkBlind = u.side === 'hero' && (u.range || 1) > 1 && heroRole(u) !== 'ranger';
     const pool = this.enemiesOf(u).filter(e => !(e.riseT > this.time)), seen = inkBlind ? pool.filter(e => !this.inked(e)) : pool;
@@ -631,6 +723,8 @@ window.AG = window.AG || {};
       if (!o.raw && !(tgt.immSaid > this.time) && !(tgt.transT > this.time) && !(tgt.stoneT > this.time)) { tgt.immSaid = this.time + 1; this.emit({ t: 'shout', u: tgt, text: tgt.shadeT > this.time ? 'Im Schatten' : 'Immun', col: AG.FOE_ABIL.phase.color }); }
       return 0;
     }
+    // Großangriff: eine Fähigkeit eines Helden wirft seine Uhr zurück
+    if (tgt.bigT != null && src.side === 'hero' && (this.casting === src || o.skill)) this.disturb(tgt);
     if (src.bite && !o.raw) { base *= 2; src.bite = 0; }
     // Meuchler: der erste Stich sitzt – ein großer Teil des Lebens, außer beim Beschützer
     if (src.ambush && !o.raw) { src.ambush = 0; if (!isTank(tgt)) { this.damage(src, tgt, tgt.maxHp * (src.plan ? AG.PLAN_FX.ambush : 0.4) * this.shelter(tgt), { raw: true, noCrit: true }); if (src.plan) tgt.stun = Math.max(tgt.stun, AG.PLAN_FX.ambushStun); this.fx('slash', tgt, { s: 1.3, dur: 0.35 }); if (!tgt.alive) return 0; } }
@@ -639,6 +733,8 @@ window.AG = window.AG || {};
     if (src.firstCrit && !o.noCrit) { crit = true; src.firstCrit = 0; }
     // Anführer: Gegner direkt neben ihm schlagen härter zu
     if (!o.raw && src.side === 'foe' && this.units.some(x => x.alive && x !== src && x.side === src.side && has(x, 'anfuehrer') && cheb(x, src) === 1)) base *= 1.2;
+    // Kriegsgeheul: alle Gegner schlagen eine Weile härter zu
+    if (!o.raw && src.side === 'foe' && this.howlT > this.time) base *= 1 + (this.howlK || 0);
     // Bannerträger: Gegner direkt neben ihm schlagen härter zu
     if (!o.raw && src.side === 'foe' && this.units.some(x => x.alive && x !== src && x.role === 'banner' && x.side === src.side && cheb(x, src) === 1)) base *= 1.5;
     // Schildträger: wer hinter ihm in seiner Spalte steht, ist vor Angriffen aus der Ferne geschützt
@@ -907,7 +1003,7 @@ window.AG = window.AG || {};
     if (u.proj) {
       this.shoot(u, t, u.proj, 'basic');
       if (u.tal === 'tilda' && (u.atkN = (u.atkN || 0) + 1) % 4 === 0)
-        this.enemiesOf(u).filter(e => e !== t && cheb(e, t) === 1).forEach((e, i) => this.timers.push({ t: 0.08 + i * 0.06, src: u, tgt: e, kind: u.proj, mult: 0.6 }));
+        this.enemiesOf(u).filter(e => e !== t && cheb(e, t) === 1).forEach((e, i) => this.timers.push({ t: 0.08 + i * 0.06, src: u, tgt: e, kind: u.proj, mult: 0.6, pas: 1 }));
     }
     else if (t.alive) {
       const dealt = this.damage(u, t, u.atk);
@@ -922,10 +1018,10 @@ window.AG = window.AG || {};
     const u = p.src, t = p.tgt;
     if (p.eff === 'star') {
       const amp = ampOf(this, u);
-      this.damage(u, t, u.atk * 2 * amp, { magic: true });
+      this.damage(u, t, u.atk * 2 * amp, { magic: true, skill: true });
       this.fx('levelup', t, { s: 1.1, dur: 0.45 });
     } else if (p.mult) {
-      this.damage(u, t, u.atk * p.mult, { magic: !!p.magic });
+      this.damage(u, t, u.atk * p.mult, { magic: !!p.magic, skill: !p.pas });
       if (p.stun) t.stun = Math.max(t.stun, p.stun);
       this.fx('impact', t, { s: 0.8, dur: 0.32 });
     } else { const dealt = this.damage(u, t, u.atk); this.onHit(u, t, dealt); this.splash(u, t); }
@@ -1148,7 +1244,8 @@ window.AG = window.AG || {};
         this.emit({ t: 'shout', u, text: 'Ewige Dämmerung' });
       }
     };
-    S[u.skill] && S[u.skill]();
+    this.casting = u;
+    try { S[u.skill] && S[u.skill](); } finally { this.casting = null; }
   };
 
   P.step = function (dt) {
@@ -1159,7 +1256,7 @@ window.AG = window.AG || {};
       const e = x.tgt;
       if (!e.alive || !x.src.alive) return false;
       if (x.soul) { if (x.v > 0) { this.damage(x.src, e, x.v, { raw: true, noCrit: true, guarded: true, soul: true }); this.fx('rune', e, { h: 0.4, s: 0.6, dur: 0.3 }); } return false; }
-      if (x.kind) this.shoot(x.src, e, x.kind, 'skill', x.sky ? { r: e.py - 2.8, c: e.px + 0.3, h: 1.5 } : null, { mult: x.mult, magic: true, stun: x.stun });
+      if (x.kind) this.shoot(x.src, e, x.kind, 'skill', x.sky ? { r: e.py - 2.8, c: e.px + 0.3, h: 1.5 } : null, { mult: x.mult, magic: true, stun: x.stun, pas: x.pas });
       else this.shoot(x.src, e, 'star', 'star', { r: e.py - 2.6, c: e.px + 0.7, h: 1.2 });
       return false;
     });
@@ -1168,6 +1265,8 @@ window.AG = window.AG || {};
       if (u.anim) { u.anim.t += dt; if (u.anim.t >= u.anim.dur) u.anim = null; }
       if (u.range0 && !(u.blindT > this.time && u.alive)) { u.range = u.range0; u.range0 = 0; }   // Ewige Dämmerung vorbei
       if (!u.alive) { u.koT += dt; continue; }
+      // Großangriff: jede neue Betäubung wirft die Uhr zurück
+      if (u.bigT != null) { if (u.stun > (u.bigSt || 0) + 0.01) this.disturb(u); u.bigSt = u.stun; }
       if (u.transT && this.time >= u.transT) this.transform(u);
       if (u.riseT && this.time >= u.riseT) {
         u.riseT = 0; u.hp = u.maxHp * (u.riseHp || 0.5);
@@ -1203,6 +1302,7 @@ window.AG = window.AG || {};
       if (u.role === 'dieb' && u.stealT != null) { this.stealTick(u, dt); if (!u.alive) continue; }
       if (u.role === 'sturmrufer' && u.gustT != null) this.gustTick(u, dt);
       if (u.role === 'strudel' && u.pullT != null) this.pullTick(u, dt);
+      if (u.bigT != null) this.bigTick(u, dt);
       // laufen
       const dx = u.c - u.px, dy = u.r - u.py, dist = Math.hypot(dx, dy);
       u.moving = dist > 0.001;
@@ -1218,12 +1318,14 @@ window.AG = window.AG || {};
       if (u.anim && (u.anim.pose === 'attack' || u.anim.pose === 'skill')) continue;
       u.retarget -= dt;
       if (!u.target || !u.target.alive || u.retarget <= 0) { u.target = this.pickTarget(u); u.retarget = 0.9; }
+      // Rufer bleiben auf ihrem Platz: sie wehren sich nur gegen den, der in Reichweite kommt
+      if (u.hold && (!u.target || cheb(u, u.target) > u.range)) { const n = this.enemiesOf(u).find(h => h.alive && !h.bench && !(h.riseT > this.time) && cheb(u, h) <= u.range); if (n) u.target = n; }
       const t = u.target;
       if (!t) continue;
       if (Math.abs(t.px - u.px) > 0.08) u.face = Math.sign(t.px - u.px);
       if (cheb(u, t) <= u.range) {
         if (u.cd <= 0) (u.maxMana && u.mana >= u.maxMana) ? this.cast(u) : this.attack(u);
-      } else {
+      } else if (u.hold) { u.retarget = Math.min(u.retarget, 0.3); } else {
         const s = this.nextStep(u, t);
         if (s) { u.r = s.r; u.c = s.c; }
         else { u.retarget = 0; if (u.dive) u.blockedT = this.time + 2; }
@@ -1273,7 +1375,7 @@ window.AG = window.AG || {};
     return r;
   }
   P.snapshot = function () {
-    return { time: this.time, over: this.over, darkT: this.darkT || 0, units: this.units.map(u => strip(u)),
+    return { time: this.time, over: this.over, darkT: this.darkT || 0, howlT: this.howlT || 0, howlK: this.howlK || 0, units: this.units.map(u => strip(u)),
       proj: this.proj.map(p => strip(p)), timers: this.timers.map(t => strip(t)), hazards: this.hazards.map(z => strip(z)) };
   };
   function restore(snap) {
@@ -1285,12 +1387,12 @@ window.AG = window.AG || {};
     units.forEach(u => { if (u.side === 'hero' && AG.HEROES[u.kind]) u.traits = AG.HEROES[u.kind].traits; });
     UID = Math.max(UID, ...units.map(u => u.uid + 1));
     const sim = new Sim(units, true);
-    sim.time = snap.time; sim.over = snap.over; sim.darkT = snap.darkT || 0;
+    sim.time = snap.time; sim.over = snap.over; sim.darkT = snap.darkT || 0; sim.howlT = snap.howlT || 0; sim.howlK = snap.howlK || 0;
     sim.proj = snap.proj.map(p => fix(Object.assign({}, p))).filter(p => p.src && p.tgt);
     sim.timers = snap.timers.map(t => fix(Object.assign({}, t))).filter(t => t.src && t.tgt);
     sim.hazards = (snap.hazards || []).map(z => fix(Object.assign({}, z)));
     return sim;
   }
 
-  AG.Sim = { ROWS, COLS, HERO_ROW, restore, rolePlan, gustPlan, pullPlan, huntTarget, sheltered, firstTarget, STEAL_T, TRAIT_NEED, TRAIT_TIERS, traitInfo, traitLine, traitCounts, posInfo, makeUnit, foeStats, Sim, cheb };
+  AG.Sim = { ROWS, COLS, HERO_ROW, restore, rolePlan, bigPlan, bigTarget, gustPlan, pullPlan, huntTarget, sheltered, firstTarget, STEAL_T, TRAIT_NEED, TRAIT_TIERS, traitInfo, traitLine, traitCounts, posInfo, makeUnit, foeStats, Sim, cheb };
 })();

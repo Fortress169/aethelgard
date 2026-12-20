@@ -105,15 +105,18 @@
       }
       foes.forEach(f => { if (f[3] || (kind === 'boss' && f === foes[0])) { f[3] = f[3] || 0; f[4] = aff; } });
     }
+    // Großangriffe (Gegner mit Uhr): anfangs statt eines Kampfplans, später zusätzlich
+    const BG = bigsFor(st, kind, sec, step);
     // Kampfplan (benannte Taktik) – sonst einzelne Rollen wie bisher
-    const plan = planFor(st, kind);
+    const plan = BG && BG.solo ? null : planFor(st, kind);
     if (plan) {
       const PL = AG.PLANS[plan];
       fitForPlan(foes, PL, P.foes);
       // Nahkampf-Rollen zuerst, damit Bannerträger oder Fallensteller ihnen keinen Nahkämpfer wegnehmen
       const ord = PL.roles.map((ro, i) => i).sort((a, b) => (/^(meuchler|rammbock)$/.test(PL.roles[b]) ? 1 : 0) - (/^(meuchler|rammbock)$/.test(PL.roles[a]) ? 1 : 0));
       assignRoles(foes, { pool: ord.map(i => PL.roles[i]), n: PL.roles.length, cols: PL.cols && ord.map(i => PL.cols[i]), traps: PL.traps });
-    } else assignRoles(foes, rolesFor(st, kind, sec));
+    } else if (!BG) assignRoles(foes, rolesFor(st, kind, sec));
+    const big = BG ? placeBigs(foes, BG.ids, P.foes) : [];
     const hasPlan = plan && AG.PLANS[plan].roles.every((ro, i, a) => foes.filter(f => f[5] === ro).length >= a.filter(x => x === ro).length);
     const NAMES = r.names || AG.REGIONS.find(x => x.id === 'fluesterwald').names;
     const name = guard ? `${/tor$/.test(st.name) ? 'Das' : 'Die'} ${st.name}` : kind === 'boss' ? (P.boss ? AG.ENEMIES[P.boss].name : (r.leader || 'Der Anführer')) : pick(NAMES[kind]);
@@ -122,9 +125,72 @@
       item: kind === 'elite' || kind === 'boss', chance: kind === 'fight' };
     // Gegner wachsen mit: später hat man meist schon verschmolzene ★★-Helden
     const mul = 1 + sec * 0.1;
-    const out = { name, plan: hasPlan ? plan : undefined, boss: kind === 'boss', guard, elite: kind === 'elite', scale, mul, foes, reward, aff, call: [...P0.base].sort((a, b) => AG.COMBAT[a].hp - AG.COMBAT[b].hp)[0] };
+    const out = { name, plan: hasPlan ? plan : undefined, big: big.length ? big : undefined, boss: kind === 'boss', guard, elite: kind === 'elite', scale, mul, foes, reward, aff, call: [...P0.base].sort((a, b) => AG.COMBAT[a].hp - AG.COMBAT[b].hp)[0] };
     // Endboss: welche zwei Echos er bei der Verwandlung ruft
     if (kind === 'boss' && P.boss && AG.COMBAT[P.boss].next) out.echoes = echoesFor(st);
+    return out;
+  }
+  /* Großangriffe eines Kampfes (AG.BIG, region.bigs: Stufe im Gebiet → Großangriff).
+     Bis region.bigMix gibt es sie nur allein (solo: kein Kampfplan, keine Rollen), damit man beides einzeln lernt:
+     normale Kämpfe zur Hälfte, die Elite des ersten Abschnitts immer. Ab bigMix kommen sie zum Kampfplan dazu.
+     Normale Kämpfe haben höchstens einen, Elite höchstens zwei verschiedene, der Boss seinen eigenen. */
+  function bigsFor(st, kind, sec, step) {
+    const r = st.region, m = r.bigs;
+    if (!m) return null;
+    if (kind === 'boss') return st.kind === 'boss' && r.bossBig ? { ids: [r.bossBig], solo: false } : null;
+    const open = Object.keys(m).map(Number).filter(x => x <= st.k).sort((a, b) => a - b).map(x => m[x]);
+    if (!open.length) return null;
+    const mix = st.k >= (r.bigMix || 99), nw = open[open.length - 1], fresh = m[st.k] === nw;
+    if (kind === 'elite') {
+      if (!mix && sec !== 0) return null;
+      // der neueste zuerst, dazu ein zweiter anderer
+      const rest = shuffle(open.filter(x => x !== nw));
+      return { ids: [nw, ...rest].slice(0, 2), solo: !mix };
+    }
+    const pool = open.filter(x => !AG.BIG[x].elite);
+    if (!pool.length) return null;
+    const nf = pool[pool.length - 1];
+    // ein gerade neuer Großangriff steht gleich am Anfang der Stufe, damit man ihn kennenlernt
+    const first = sec === 0 && step === 0 && fresh && nf === nw;
+    if (!first && Math.random() >= 0.5) return null;
+    return { ids: [first || pool.length === 1 || Math.random() < 0.6 ? nf : pick(pool.slice(0, -1))], solo: !mix };
+  }
+  /* Träger bestimmen: ein Gegner der passenden Art ohne Rolle (Champions zuletzt); fehlt er, wird ein anderer dazu.
+     Feld-Angriffe bekommen ihre festen Felder (f[6]), der Träger steht im Eintrag f[7]. */
+  function placeBigs(foes, ids, pool) {
+    const C = f => AG.COMBAT[f[0]], out = [];
+    const ok = f => !f[5] && !f[7] && !AG.VARIANT[f[0]];
+    ids.forEach(id => {
+      const B = AG.BIG[id];
+      let f;
+      if (B.boss) f = foes.find(x => x[0] === B.by);
+      else {
+        // Rufer (hold) stehen hinten: der hinterste Kandidat zuerst
+        const free = foes.filter(x => ok(x) && !C(x).boss && x[3] !== 2).sort((a, b) => (a[3] ? 1 : 0) - (b[3] ? 1 : 0) || (B.hold ? a[1] - b[1] : 0));
+        f = free.find(x => x[0] === B.by);
+        // niemand von seiner Art da: ein freier Gegner wird zu einem (am liebsten einer, der ohnehin gleich kämpft)
+        if (!f) { const same = x => ((C(x).range || 1) > 1) === ((AG.COMBAT[B.by].range || 1) > 1);
+          f = free.filter(x => !x[3]).sort((a, b) => (same(b) ? 1 : 0) - (same(a) ? 1 : 0) || (B.hold ? a[1] - b[1] : 0))[0]; if (f) f[0] = B.by; }
+        // … und rücken in die hinterste Reihe, wenn dort noch ein Feld frei ist
+        if (f && B.hold && !f[3] && f[1] > 0) { const cs = [0, 1, 2, 3, 4].filter(c => !foes.some(x => x[1] === 0 && x[2] === c)).sort((a, b) => Math.abs(a - f[2]) - Math.abs(b - f[2]));
+          if (cs.length) { f[1] = 0; f[2] = cs[0]; } }
+      }
+      if (!f) return;
+      for (let i = 3; i < 7; i++) if (f[i] === undefined) f[i] = 0;
+      f[7] = id;
+      if (id === 'funkenregen') {
+        // fünf Felder als Kreuz, nahe seiner Spalte; zwei Kreuze eines Kampfes liegen nie in derselben Spalte
+        const taken = foes.filter(x => x !== f && x[7] === id && x[6]).map(x => x[6][0][1]);
+        const cs = [1, 2, 3].filter(c => !taken.includes(c)).sort((a, b) => Math.abs(a - f[2]) - Math.abs(b - f[2]) || Math.random() - 0.5), c = cs[0];
+        f[6] = [[5, c], [4, c], [6, c], [5, c - 1], [5, c + 1]];
+      }
+      if (id === 'bernsteinflut') {
+        // zwei der drei Heldenreihen, abwechselnd; die dritte bleibt frei
+        const rows = shuffle([4, 5, 6]).slice(0, 2);
+        f[6] = rows;
+      }
+      out.push(id);
+    });
     return out;
   }
   /* Kampfplan eines Kampfes: der neueste des Gebiets kommt am häufigsten; Elite, harte Stelle und Boss nehmen die schweren */
@@ -383,7 +449,7 @@
       this.adaptSoon();
     },
 
-    /* Mitwachsen (nur Kämpfe mit Kampfplan, nie leichter als vorgesehen): Ist der Trupp dem Kampf davongelaufen, ziehen die Gegner nach.
+    /* Mitwachsen (Kämpfe mit Kampfplan oder Großangriff, nie leichter als vorgesehen): Ist der Trupp dem Kampf davongelaufen, ziehen die Gegner nach.
        Mit einer Standard-Aufstellung soll jeder Kampf etwas mehr Kraft verlangen, als der Trupp hat (PLAN_K.adapt) – mit der passenden Taktik ist er zu schaffen.
        Gemessen wird einmal je Kampf, beim ersten Ansehen, mit den stärksten Helden des Trupps (je Abschnitt ein ★★ mehr). */
     adapt(node) {
@@ -396,7 +462,7 @@
       let res; while (!(res = g.next()).done);
       this.applyAdapt(f, res.value);
     },
-    adaptable(r, f) { return !!(r && f && !r.daily && f.plan && f.adapt == null); },
+    adaptable(r, f) { return !!(r && f && !r.daily && (f.plan || f.big) && f.adapt == null); },
     applyAdapt(f, hi) {
       if (f.adapt != null) return;
       f.adapt = Math.max(1, AG.PLAN_K.adapt[f.boss ? 'boss' : f.elite ? 'elite' : 'fight'] / hi);

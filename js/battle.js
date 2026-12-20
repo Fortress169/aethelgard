@@ -133,6 +133,10 @@
       const pl = this.q('plan'), PL = fight.plan && AG.PLANS[fight.plan];
       pl.hidden = !PL;
       if (PL) { pl.innerHTML = `<span class="bx-pics">${[...new Set(PL.roles)].map(r => AG.roleIcon(r)).join('')}</span><small>Kampfplan</small><b>${PL.name}</b>`; pl.onclick = () => this.planInfo(fight.plan); }
+      // Großangriffe: eigenes Band (allein oder unter dem Kampfplan), Antippen erklärt sie
+      const bb = this.q('big'), BG = (fight.big || []).filter(id => AG.BIG[id]);
+      bb.hidden = !BG.length; pl.classList.toggle('up', !!PL && BG.length > 0);
+      if (BG.length) { bb.innerHTML = `<span class="bx-pics">${BG.map(id => AG.bigIcon(id)).join('')}</span><small>${BG.length > 1 ? 'Angriffe' : 'Angriff'}</small><b>${BG.length > 1 ? '×' + BG.length : AG.BIG[BG[0]].name}</b>`; bb.onclick = () => this.bigInfo(fight); }
       const boss = this.foes.find(f => f.boss);
       this.q('boss').hidden = !boss;
       if (boss) { this.q('bossname').textContent = boss.leader ? fight.name : AG.ENEMIES[boss.kind].name; this.bossU = boss; } else this.bossU = null;
@@ -142,7 +146,7 @@
 
     restoreFight() {
       const run = this.run;
-      this.fx = []; this.nums = []; this.shouts = []; this.endT = 0; this.acc = 0;
+      this.fx = []; this.nums = []; this.shouts = []; this.bigFlash = []; this.endT = 0; this.acc = 0;
       this.sim = AG.Sim.restore(run.snap);
       this.heroes = this.sim.units.filter(u => u.side === 'hero');
       this.foes = this.sim.units.filter(u => u.side === 'foe');
@@ -169,6 +173,7 @@
             <div class="bx-hearts" data-b="dots"></div>
             <div class="bt-boss" data-b="boss" hidden><span data-b="bossname"></span><div class="bt-bossbar"><i data-b="bosshp"></i><em data-b="bosssh"></em></div><div class="bt-baff" data-b="bossaff"></div></div>
             <button class="bx-plan" data-b="plan" hidden></button>
+            <button class="bx-plan bx-big" data-b="big" hidden></button>
           </div>
           <div class="bx-coins">${AG.icon('i-star')}<b data-b="coins"></b></div>
         </div>
@@ -289,12 +294,22 @@
     },
 
     /* Ein Gegner: el = 1 Champion (Elite), el = 2 Anführer (Boss eines Gebiets ohne eigenen Boss) */
-    foeUnit(fight, [k, r, c, el, aff, role, fire]) {
+    foeUnit(fight, [k, r, c, el, aff, role, fire, big]) {
       const u = this._foeUnit(fight, k, r, c, el);
       if (role) u.role = role;
+      // Großangriff: Felder bzw. Reihen sind fest; der zweite Träger eines Kampfes kommt etwas später dran
+      if (big && AG.BIG[big]) {
+        u.big = big;
+        if (AG.BIG[big].boss) u.bigRows = (fire || []).slice(); else if (fire) u.bigCells = fire.map(x => x.slice());
+        const nth = fight.foes.filter(f => f[7]).findIndex(f => f[1] === r && f[2] === c);
+        u.bigFirst = AG.BIG_K.first + Math.max(0, nth) * AG.BIG_K.gap;
+        if (AG.BIG[big].hold) u.hold = true;
+      }
       // Kampfplan: die Rollenträger tragen den Plan (zäher, härter), die übrigen sind dafür schwächer
       if (fight.plan && role) u.plan = 1;
       if (fight.plan && (role || !AG.COMBAT[k].boss)) { const m = role ? AG.PLAN_K.role : AG.PLAN_K.rest, g = this.planNorm(fight); u.maxHp *= m.hp * g; u.hp = u.maxHp; u.atk *= m.atk * g; }
+      // Träger eines Großangriffs halten mehr aus (Champions und Bosse sind schon zäh genug): Zuvorkommen soll eine Entscheidung sein, kein Zufall
+      if (u.big && !el && !AG.COMBAT[k].boss) { u.maxHp *= AG.BIG_K.hp; u.hp = u.maxHp; }
       if (role === 'brandstifter' && fire) u.fireCells = fire.map(x => x.slice());
       if (role === 'fallensteller' && fire) u.traps = fire.map(x => [x[0], x[1], 1]);
       // Endboss: die Echos, die er bei der Verwandlung ruft, wachsen mit der Stufe
@@ -313,6 +328,50 @@
         }
       }
       return u;
+    },
+    /* Feld-Angriffe zielen auf die Aufstellung, die beim ersten Öffnen des Kampfes steht – danach bleiben die Felder fest.
+       So liegt (wenn möglich) immer ein Held auf einem markierten Feld: Es gibt etwas zu entscheiden. Wer stehen bleibt (Fernkämpfer), zählt mehr. */
+    aimBigs(fight, heroes) {
+      const hs = heroes.filter(h => !h.bench), top = k => Math.max(1, ...hs.map(h => h[k] || 0));
+      const tA = top('atk'), tH = top('maxHp');
+      const free = (r, c, me) => !fight.foes.some(g => g !== me && g[1] === r && g[2] === c);
+      fight.foes.forEach(f => {
+        const B = AG.BIG[f[7]];
+        if (!B) return;
+        if (B.kind === 'ziel') {
+          // Aschenmal: Der Träger stellt sich dem Fernkämpfer gegenüber, der am meisten austeilt (so weit in seiner Reihe Platz ist).
+          const val = h => h ? (h.range > 1 ? 2 : 1) * (1 + (h.atk || 0) / tA) : 0;
+          const cols = [0, 1, 2, 3, 4].map(c => [c, val(AG.Sim.bigTarget({ c }, hs))]).sort((a, b) => b[1] - a[1] || Math.abs(a[0] - f[2]) - Math.abs(b[0] - f[2]) || a[0] - b[0]);
+          const now = cols.find(x => x[0] === f[2])[1];
+          for (const [c, v] of cols) {
+            if (c === f[2] || v <= now) break;
+            if (free(f[1], c, f)) { f[2] = c; break; }
+            // ein einfacher Gegner in seiner Reihe tauscht den Platz mit ihm
+            const g = fight.foes.find(x => x !== f && x[1] === f[1] && x[2] === c && !x[3] && !x[5] && !x[7] && !AG.COMBAT[x[0]].boss && (AG.COMBAT[x[0]].size || 1) <= 1);
+            if (g) { g[2] = f[2]; f[2] = c; break; }
+          }
+          return;
+        }
+        if (B.kind !== 'feld' || !f[6]) return;
+        // Feld-Angriffe treffen, wer dort aufgestellt ist: möglichst viele Helden; bei Gleichstand die Felder des zähesten
+        const w = h => 1 + 0.3 * (h.maxHp || 0) / tH;
+        if (B.boss) {
+          // Bernsteinflut: die vollste Reihe ist zuerst dran, eine bleibt frei
+          const sc = r => hs.filter(h => h.r === r).reduce((a, h) => a + w(h), 0), at = r => (f[6].indexOf(r) + 3) % 3;   // bei Gleichstand bleibt die bisherige Reihenfolge
+          f[6] = [4, 5, 6].sort((a, b) => sc(b) - sc(a) || at(a) - at(b)).slice(0, 2);
+        } else {
+          const cross = c => [[5, c], [4, c], [6, c], [5, c - 1], [5, c + 1]];
+          const sc = c => cross(c).reduce((a, [r, cc]) => a + hs.filter(h => h.r === r && h.c === cc).reduce((x, h) => x + w(h), 0), 0);
+          const c = [1, 2, 3].sort((a, b) => sc(b) - sc(a) || Math.abs(a - f[2]) - Math.abs(b - f[2]) || a - b)[0];
+          f[6] = cross(c);
+        }
+      });
+      return fight;
+    },
+    /* Für Proben (Mitwachsen, empfohlene Kampfkraft): eine Kopie des Kampfes, gezielt auf die angenommene Aufstellung */
+    aimedCopy(fight, heroes) {
+      if (!(fight.big || []).length) return fight;
+      return this.aimBigs(Object.assign({}, fight, { foes: fight.foes.map(f => f.map(x => Array.isArray(x) ? x.map(y => Array.isArray(y) ? y.slice() : y) : x)) }), heroes);
     },
     /* Kampfplan: die Gesamtstärke (Leben × Angriff) bleibt beim Faktor PLAN_K.total – der Plan verteilt sie nur um */
     planNorm(fight) {
@@ -359,18 +418,20 @@
       const E = AG.Expedition, ids = trupp.slice().sort((a, b) => AG.heroPower(b) - AG.heroPower(a)).slice(0, E.teamSize());
       const st = AG.stage(stage), fight = E._fight(st.region.id, E.SECTIONS - 1, E.PER - 1, st.kind === 'normal' ? 'elite' : 'boss', stage);
       const half = Math.floor(ids.length / 2);
+      const team = k => { const used = new Set();
+        return ids.map((id, j) => {
+          const st = AG.heroStats(id, j < half ? 2 : 1); st.hp *= k; st.atk *= k;
+          const u = AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st, traits: AG.HEROES[id].traits, stars: j < half ? 2 : 1 });
+          const rows = u.range > 1 ? [6, 5, 4] : [4, 5, 6], cols = [2, 1, 3, 0, 4];
+          outer: for (const r of rows) for (const c of cols) if (!used.has(r * COLS + c)) { used.add(r * COLS + c); u.r = r; u.c = c; u.px = c; u.py = r; break outer; }
+          return u;
+        }); };
+      const aimed = (fight.big || []).length ? this.aimedCopy(fight, team(1)) : fight;
       const rate = k => {
         let wins = 0;
         for (let i = 0; i < 10; i++) {
-          const used = new Set();
-          const hs = ids.map((id, j) => {
-            const st = AG.heroStats(id, j < half ? 2 : 1); st.hp *= k; st.atk *= k;
-            const u = AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st, traits: AG.HEROES[id].traits, stars: j < half ? 2 : 1 });
-            const rows = u.range > 1 ? [6, 5, 4] : [4, 5, 6], cols = [2, 1, 3, 0, 4];
-            outer: for (const r of rows) for (const c of cols) if (!used.has(r * COLS + c)) { used.add(r * COLS + c); u.r = r; u.c = c; u.px = c; u.py = r; break outer; }
-            return u;
-          });
-          const foes = fight.foes.map(f => this.foeUnit(fight, f));
+          const hs = team(k);
+          const foes = aimed.foes.map(f => this.foeUnit(aimed, f));
           const sim = new AG.Sim.Sim([...hs, ...foes]);
           while (!sim.over) { sim.step(DT * 2); sim.events.length = 0; }
           if (sim.over === 'win') wins++;
@@ -390,21 +451,21 @@
       let x = 13;
       const use = fn => { const real = Math.random; Math.random = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
         try { return fn(); } finally { Math.random = real; } };
+      const team = k => { const used = new Set();
+        return ids.map((id, j) => {
+          const s = j < sec ? 2 : 1, st = AG.heroStats(id, s); st.hp *= k; st.atk *= k;
+          const u = AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st, traits: AG.HEROES[id].traits, stars: s });
+          const rows = u.range > 1 ? [6, 5, 4] : [4, 5, 6], cols = [2, 1, 3, 0, 4];
+          outer: for (const r of rows) for (const c of cols) if (!used.has(r * COLS + c)) { used.add(r * COLS + c); u.r = r; u.c = c; u.px = c; u.py = r; break outer; }
+          return u;
+        }); };
+      // Feld-Angriffe treffen in der Probe die Standard-Aufstellung – so wie sie im echten Kampf auf die Aufstellung des Spielers zielen
+      const aimed = (fight.big || []).length ? use(() => this.aimedCopy(fight, team(1))) : fight;
       let lo = 0.2, hi = 6;
       for (let it = 0; it < 7; it++) {
         const k = Math.sqrt(lo * hi); let wins = 0;
         for (let i = 0; i < 6; i++) {
-          const sim = use(() => {
-            const used = new Set();
-            const hs = ids.map((id, j) => {
-              const s = j < sec ? 2 : 1, st = AG.heroStats(id, s); st.hp *= k; st.atk *= k;
-              const u = AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st, traits: AG.HEROES[id].traits, stars: s });
-              const rows = u.range > 1 ? [6, 5, 4] : [4, 5, 6], cols = [2, 1, 3, 0, 4];
-              outer: for (const r of rows) for (const c of cols) if (!used.has(r * COLS + c)) { used.add(r * COLS + c); u.r = r; u.c = c; u.px = c; u.py = r; break outer; }
-              return u;
-            });
-            return new AG.Sim.Sim([...hs, ...fight.foes.map(f => this.foeUnit(fight, f))]);
-          });
+          const sim = use(() => new AG.Sim.Sim([...team(k), ...aimed.foes.map(f => this.foeUnit(aimed, f))]));
           while (!sim.over && sim.time < 90) {
             use(() => { for (let n = 0; n < 120 && !sim.over && sim.time < 90; n++) { sim.step(DT * 2); sim.events.length = 0; } });
             yield;
@@ -420,10 +481,12 @@
     setupFight(quiet) {
       const S = AG.Save.state, run = this.run, fight = this.fight;
       this.phase = 'prep'; run.phase = 'prep'; delete run.snap; delete run.res;
-      this.fx = []; this.nums = []; this.shouts = []; this.sim = null; this.endT = 0; this.resultShown = false;
+      this.fx = []; this.nums = []; this.shouts = []; this.bigFlash = []; this.sim = null; this.endT = 0; this.resultShown = false;
       this.q('result').hidden = true;
 
       const T = this.makeTeams(fight);
+      // Feld-Angriffe einmal auf die jetzige Aufstellung richten, danach bleiben sie fest
+      if ((fight.big || []).length && !fight.aim) { this.aimBigs(fight, T.heroes); fight.aim = 1; T.foes = fight.foes.map(f => this.foeUnit(fight, f)); }
       this.heroes = T.heroes; this.foes = T.foes;
       preload([...new Set(this.heroes.map(skinOf)), ...this.foes.map(f => f.kind), ...later(this.foes)]);
       this.setHeader();
@@ -435,13 +498,15 @@
       // (wartet, bis Laden & Co. zu sind – auch nach dem Laden, wenn der Kampf still neu aufgebaut wird)
       // neuer Kampfplan zuerst (er erklärt seine Rollen mit), sonst eine neue Rolle
       const seen = (tut && tut.seen) || {}, np = fight.plan && !seen['plan_' + fight.plan] ? fight.plan : null;
-      const nr = tut && tut.done && (np ? 'plan:' + np : this.foes.map(f => f.role).find(r => r && !seen['role_' + r]));
+      const nb = (fight.big || []).some(id => AG.BIG[id] && !seen['big_' + id]);
+      const nr = tut && tut.done && (nb ? 'big' : np ? 'plan:' + np : this.foes.map(f => f.role).find(r => r && !seen['role_' + r]));
       if (nr) {
         clearTimeout(this._riT);
         const fid = this.fight, tryIt = (n) => {
           if (this.fight !== fid || this.phase !== 'prep' || !this.active() || n > 200) return;
           if (document.querySelector('.sheet-wrap, .tipbox')) { this._riT = setTimeout(() => tryIt(n + 1), 600); return; }
-          if (nr.startsWith('plan:')) this.planInfo(nr.slice(5), true); else this.roleIntro(nr);
+          if (nr === 'big') this.bigInfo(fight, true, false, np ? () => this.planInfo(np, true) : null);
+          else if (nr.startsWith('plan:')) this.planInfo(nr.slice(5), true); else this.roleIntro(nr);
         };
         this._riT = setTimeout(() => tryIt(0), quiet ? 700 : 1700);
       }
@@ -468,6 +533,27 @@
           <p class="ri-note">Im Kampfplan sind die Rollenträger zäher und schlagen härter zu – die übrigen Gegner sind dafür schwächer.</p>
         </div>
         <div class="hc-btns"><button class="btn primary" data-a="ok">Verstanden</button></div>`, { center: true, cls: 'narrow' });
+      sh.el.querySelector('[data-a=ok]').onclick = sh.close;
+    },
+    /* Großangriffe erklären: beim ersten Mal als Einführung (mit der Uhr-Regel), sonst per Antippen. then: läuft nach dem Schließen (z. B. die Einführung eines neuen Kampfplans) */
+    bigInfo(fight, intro, stack, then) {
+      if (!stack && document.querySelector('.sheet-wrap')) return;
+      if (intro && (this.phase !== 'prep' || !this.active())) return;
+      const K = AG.BIG_K, tut = AG.Save.state.tut, seen = (tut && tut.seen) || {};
+      const list = fight.foes.filter(f => f[7] && AG.BIG[f[7]]).map((f, i) => ({ id: f[7], B: AG.BIG[f[7]], first: K.first + i * K.gap }));
+      if (!list.length) return;
+      const first = intro && !seen.big, one = list.length === 1 ? list[0] : null, col = x => AG.BIG_KIND[x.B.kind].color;
+      if (intro && tut) { tut.seen = tut.seen || {}; tut.seen.big = 1; list.forEach(x => { tut.seen['big_' + x.id] = 1; }); AG.Save.write(); }
+      const sh = AG.UI.sheet(`
+        <div class="fi ri pl bgi">
+          <div class="fi-top"><span class="pl-ics n${list.length}">${list.map(x => AG.bigIcon(x.id)).join('')}</span><span class="fi-tx"><small>${intro ? 'Neu: ' : ''}${one ? 'Großangriff' : 'Großangriffe'}</small><b>${one ? one.B.name : 'Zwei auf einmal'}</b></span></div>
+          ${first ? '<p class="ri-tx">Manche Gegner sammeln Kraft für einen Großangriff. Der Ring über ihrem Lebensbalken zählt herunter: Bei 0 schlagen sie zu, danach lädt die Uhr neu. Wen es trifft, entscheidet deine Aufstellung: Die\u00a0Marken über deinen Helden zeigen es schon jetzt.</p>' : ''}
+          ${one ? `<p class="ri-tx">${one.B.text}</p><p class="ri-tip"><b>Tipp:</b> ${one.B.tip}</p>`
+            : `<div class="pl-roles">${list.map(x => `
+            <div class="pl-role">${AG.bigIcon(x.id)}<div><span class="bgi-h"><b style="color:${col(x)}">${x.B.name}</b><small>zuerst nach ${x.first}\u00a0s</small></span><p>${x.B.text}</p></div></div>`).join('')}</div>`}
+          <p class="ri-note">${one ? `Zuerst nach ${one.first}\u00a0s, danach alle ${K.every}\u00a0s.` : `Danach alle ${K.every}\u00a0s.`} Fähigkeiten und Betäubungen werfen die Uhr um ${K.back}\u00a0s zurück. Fällt der Gegner, bleibt der Angriff aus.</p>
+        </div>
+        <div class="hc-btns"><button class="btn primary" data-a="ok">Verstanden</button></div>`, { center: true, cls: 'narrow', onClose: then ? () => setTimeout(then, 380) : null });
       sh.el.querySelector('[data-a=ok]').onclick = sh.close;
     },
     roleIntro(id) {
@@ -658,8 +744,9 @@
     answerLine(H) {
       const A = AG.HERO_ANSWER[H.role];
       if (!A) return '';
-      const here = A.roles.filter(r => this.foes.some(f => f.alive && f.role === r));
-      return `<div class="hc-ans${here.length ? ' on' : ''}"><b>${A.name}${here.length ? `<i>${here.map(r => AG.roleIcon(r, 'hc-ri')).join('')}</i>` : ''}</b><span>${A.text}</span></div>`;
+      const here = [...A.roles.filter(r => this.foes.some(f => f.alive && f.role === r)).map(r => AG.roleIcon(r, 'hc-ri')),
+        ...(A.bigs || []).filter(id => this.foes.some(f => f.alive && f.big === id && !f.boss)).map(id => AG.bigIcon(id, 'hc-ri'))];
+      return `<div class="hc-ans${here.length ? ' on' : ''}"><b>${A.name}${here.length ? `<i>${here.join('')}</i>` : ''}</b><span>${A.text}</span></div>`;
     },
 
     /* Antippen eines Gegners: Werte und Eigenschaften */
@@ -670,8 +757,9 @@
       const V = AG.VARIANT[u.kind], ab = u.ab || C.ab, Sk = u.skill && AG.SKILLS[u.skill];
       const row = (icon, col, name, text, tip) => `<div class="fi-a">${icon}<span><b style="color:${col}">${name}</b>${text}${tip ? `<em>${tip}</em>` : ''}</span></div>`;
       const fa = id => row(AG.abilIcon(id), AG.FOE_ABIL[id].color, AG.FOE_ABIL[id].name, AG.FOE_ABIL[id].text, AG.FOE_ABIL[id].tip);
-      const RL = u.role && AG.FOE_ROLES[u.role];
+      const RL = u.role && AG.FOE_ROLES[u.role], BG = u.big && AG.BIG[u.big], BK = AG.BIG_K;
       const rows = [
+        ...(BG ? [row(AG.bigIcon(u.big), AG.BIG_KIND[BG.kind].color, BG.name, BG.text, `Alle ${BK.every}\u00a0s, zuerst nach ${u.bigFirst || BK.first}\u00a0s. Fähigkeiten und Betäubungen werfen die Uhr um ${BK.back}\u00a0s zurück.`)] : []),
         ...(RL ? [row(AG.roleIcon(u.role), RL.color, RL.name, RL.text, RL.tip)] : []),
         ...(V ? [fa(V.type)] : []),
         ...(ab && AG.FOE_ABIL[ab] ? [fa(ab)] : []),
@@ -710,6 +798,12 @@
         if (this.endT > 1.4 && !this.resultShown) { this.resultShown = true; this.finish(this.sim.over); }
       }
       this.fx = this.fx.filter(f => (f.t += dt) < f.dur);
+      this.bigFlash = this.bigFlash.filter(f => (f.t += dt) < f.dur);
+      // Großangriff: die angezeigte Uhr gleitet der echten nach (beim Stören dreht der Ring sichtbar zurück)
+      for (const u of this.foes) if (u.bigT != null) {
+        u._bigShow = u._bigShow == null || u.bigT < u._bigShow ? u.bigT : u._bigShow + (u.bigT - u._bigShow) * Math.min(1, dt * 9);
+        if (u._bigFx && (u._bigFx.t += dt) > 0.9) u._bigFx = null;
+      }
       this.nums = this.nums.filter(n => (n.t += dt) < (n.life || 1));
       this.shouts = this.shouts.filter(n => (n.t += dt) < 1.3);
       if (this.bossU) {
@@ -729,7 +823,9 @@
         if (e.src && e.src.boss) this.shake = Math.max(this.shake, 3);
       } else if (e.t === 'heal') this.addNum(e.u, e.v, 'heal', false);
       else if (e.t === 'shake') this.shake = Math.max(this.shake, Math.min(4, e.v * 0.6));
-      else if (e.t === 'shout') this.shouts.push({ u: e.u, text: e.text, t: 0, col: e.col });
+      else if (e.t === 'shout') this.shouts.push({ u: e.u, text: e.text, t: 0, col: e.col, big: e.big });
+      else if (e.t === 'disturb') e.u._bigFx = { t: 0, v: e.v };
+      else if (e.t === 'bighit') (e.hit || []).forEach(h => this.bigFlash.push({ t: 0, dur: 0.6, h, rgb: AG.BIG[e.u.big].rgb || AG.BIG_KIND[AG.BIG[e.u.big].kind].rgb }));
       else if (e.t === 'steal') {
         // Dieb entkommen: Sternfunken sind weg (auch die Zinsen rechnen ab dem neuen Stand)
         const run = AG.Expedition.run();
@@ -919,8 +1015,10 @@
       if (this.bgc) c.drawImage(this.bgc, 0, 0, this.W, this.H);
       this.drawAmbient(c, t);
       this.drawTiles(c, t);
-      const RP = this.rolePlans();
+      const RP = this.rolePlans(), BP = this.bigPlans();
       if (RP.length) this.drawRoleGround(c, t, RP);
+      const bigOn = BP.length || this.bigFlash.length || (this.sim && (this.sim.howlT > this.sim.time || this.heroes.some(h => h.alive && h.markT > this.sim.time)));
+      if (bigOn) this.drawBigGround(c, t, BP);
 
       const units = [...this.foes, ...this.heroes].filter(u => !u.hidden);
       const list = units.map(u => ({ u, ...this.unitPos(u) }));
@@ -936,6 +1034,7 @@
       this.drawProj(c, t);
       this.drawFx(c, false);
       for (const it of list) this.drawBars(c, it);
+      if (bigOn) this.drawBigTop(c, t, BP, list);
       this.drawNums(c);
       if (this.drag) this.drawDrag(c, t);
     },
@@ -1111,6 +1210,172 @@
             const b = this.tile(m.r, m.c); arrow(a.x, y0, b.x, b.y - b.tw * 0.05, col, 4);
           });
         }
+      });
+      c.restore();
+    },
+    /* ---------- Großangriffe auf dem Brett ---------- */
+    /* Was jeder Träger vorhat und wie viel Zeit bleibt – beim Aufstellen mit den gedachten Plätzen der Helden */
+    bigPlans() {
+      const fs = this.foes.filter(f => f.big && f.alive && !f.hidden && AG.BIG[f.big]);
+      if (!fs.length) return fs;
+      const K = AG.BIG_K, mk = (u, hs, prep) => { const B = AG.BIG[u.big], max = prep ? (u.bigFirst || K.first) : u.bigMax;
+        return { u, B, K: AG.BIG_KIND[B.kind], rgb: B.rgb || AG.BIG_KIND[B.kind].rgb, p: AG.Sim.bigPlan(u, hs), prep, max, left: prep ? max : (u._bigShow != null ? u._bigShow : u.bigT), due: !prep && u.bigDue != null }; };
+      if (this.phase === 'prep') { const hs = this.planHeroes(); return fs.map(u => mk(u, hs, true)); }
+      const S = this.sim, hs = S.units.filter(x => x.alive && !x.bench && x.side === 'hero' && x.r0 != null && !(x.riseT > S.time));
+      return fs.filter(u => u.bigT != null).map(u => mk(u, hs, false));
+    },
+    bigGlyph(c, kind, x, y, sz, col = '#fff') {
+      const K = AG.BIG_KIND[kind];
+      this._bp = this._bp || {};
+      const path = this._bp[kind] || (this._bp[kind] = new Path2D(K.d));
+      c.save(); c.translate(x - sz / 2, y - sz / 2); c.scale(sz / 24, sz / 24);
+      c.fillStyle = col; c.fill(path, K.fill || 'nonzero'); c.restore();
+    },
+    /* Markiertes Feld: flaches Bodenmuster mit gestrichelter Kante und Schraffur.
+       k: 0 (Uhr voll) bis 1 (Einschlag) – so weit ist das Feld von außen nach innen gefüllt; hot: letzte Sekunden; dim: erst danach dran */
+    drawBigTile(c, t, r, col, rgb, k, hot, dim) {
+      const p = this.tile(r, col), tw = p.tw, a = (dim ? 0.5 : 1) * (hot ? 0.78 + 0.22 * Math.sin(t * 14) : 1);
+      c.save();
+      this.tileQuad(c, r, col);
+      c.fillStyle = `rgba(${rgb},${(dim ? 0.08 : 0.16) * a})`; c.fill();
+      if (!dim) {
+        c.save(); c.clip();
+        c.strokeStyle = `rgba(${rgb},${0.4 * a})`; c.lineWidth = 2.2;
+        for (let i = -6; i <= 6; i++) { c.beginPath(); c.moveTo(p.x + i * tw * 0.17 - tw * 0.45, p.y + tw * 0.45); c.lineTo(p.x + i * tw * 0.17 + tw * 0.45, p.y - tw * 0.45); c.stroke(); }
+        c.restore();
+        if (k > 0.01) {
+          this.tileQuad(c, r, col); this.tileQuad(c, r, col, 0.1 + 0.9 * Math.min(1, k), true);
+          c.fillStyle = `rgba(${rgb},${(0.42 + 0.3 * k) * a})`; c.fill('evenodd');
+        }
+      }
+      this.tileQuad(c, r, col);
+      c.lineWidth = 4.5; c.strokeStyle = `rgba(40,16,8,${0.28 * a})`; c.stroke();
+      c.lineWidth = 2.5; c.strokeStyle = `rgba(${rgb},${0.98 * a})`;
+      c.setLineDash([7, 5]); c.lineDashOffset = hot ? -t * 30 : 0;
+      c.stroke(); c.setLineDash([]);
+      c.restore();
+    },
+    drawBigGround(c, t, BP) {
+      const K = AG.BIG_K, S = this.sim;
+      c.save();
+      // Die markierten Felder gehören zur Aufstellung: Es trifft, wer dort beim Kampfbeginn steht. Im Kampf verblassen sie, die Marken wandern mit den Helden.
+      const ga = this.phase === 'prep' ? 1 : S ? clamp(1 - S.time / 0.9, 0, 1) : 0;
+      BP.forEach(P => {
+        const { u, p } = P, k = P.prep ? 0 : P.due ? 1 : clamp(1 - P.left / P.max, 0, 1), hot = !P.prep && (P.due || P.left <= K.pulse);
+        if (ga > 0 && p && (p.rows || p.cells)) {
+          c.globalAlpha = ga;
+          // Reihen: die nächste kräftig, die danach nur als blasse Ankündigung
+          if (p.rows) p.rows.forEach(row => { for (let col = 0; col < COLS; col++) this.drawBigTile(c, t, row, col, P.rgb, 0, false, row !== p.row); });
+          else p.cells.forEach(([r, col]) => this.drawBigTile(c, t, r, col, P.rgb, 0, false));
+          c.globalAlpha = 1;
+        }
+        if (P.B.kind === 'ruf') {
+          // Kreis um den Rufer: Wellen laufen von ihm nach außen, kurz vor dem Ruf schneller
+          const m = this.tile(u.py, u.px), sp = hot ? 2.2 : 0.8;
+          for (let i = 0; i < 3; i++) {
+            const q = (t * sp * 0.4 + i / 3) % 1, rx = m.tw * (0.36 + q * 0.6), al = Math.sin(q * Math.PI) * (P.prep ? 0.95 : 0.65 + 0.35 * k);
+            c.beginPath(); c.ellipse(m.x, m.y + m.tw * 0.02, rx, rx * 0.4, 0, 0, 6.283);
+            c.lineWidth = 5; c.strokeStyle = `rgba(60,30,5,${al * 0.3})`; c.stroke();
+            c.lineWidth = 2.6; c.strokeStyle = `rgba(${P.rgb},${al})`; c.stroke();
+          }
+        }
+      });
+      // Aschenmal: Der Gezeichnete steht in einem pulsierenden Ring, solange ihn alle Gegner angreifen
+      if (S) this.heroes.forEach(h => {
+        if (!h.alive || !(h.markT > S.time)) return;
+        const m = this.tile(h.py, h.px), rgb = AG.BIG_KIND.ziel.rgb, pu = 0.5 + 0.5 * Math.sin(t * 10), end = clamp((h.markT - S.time) / 0.4, 0, 1);
+        c.beginPath(); c.ellipse(m.x, m.y + m.tw * 0.02, m.tw * (0.44 + 0.03 * pu), m.tw * (0.18 + 0.012 * pu), 0, 0, 6.283);
+        c.fillStyle = `rgba(${rgb},${0.26 * end})`; c.fill();
+        c.lineWidth = 5; c.strokeStyle = `rgba(24,12,40,${0.4 * end})`; c.stroke();
+        c.lineWidth = 2.8; c.strokeStyle = `rgba(${rgb},${(0.75 + 0.25 * pu) * end})`; c.stroke();
+      });
+      // Einschlag: ein heller Ring springt unter jedem Getroffenen auf
+      this.bigFlash.forEach(f => {
+        const h = f.h, m = this.tile(h.py, h.px), q = f.t / f.dur, a = 1 - q;
+        c.beginPath(); c.ellipse(m.x, m.y + m.tw * 0.02, m.tw * (0.3 + 0.35 * ease(q)), m.tw * (0.12 + 0.14 * ease(q)), 0, 0, 6.283);
+        c.fillStyle = `rgba(255,240,200,${0.45 * a * a})`; c.fill();
+        c.lineWidth = 3; c.strokeStyle = `rgba(${f.rgb},${a})`; c.stroke();
+      });
+      c.restore();
+    },
+    /* Uhr als Ring: dunkle Scheibe, farbiger Bogen, in der Mitte die Sekunden (beim Aufstellen das Zeichen der Art) */
+    drawBigRing(c, t, P, x, y, R) {
+      const K = AG.BIG_K, u = P.u, hot = !P.prep && (P.due || P.left <= K.pulse), fx = u._bigFx;
+      const s = hot ? 1 + 0.09 * Math.sin(t * 14) : fx ? 1 + 0.25 * Math.max(0, 1 - fx.t / 0.25) : 1, r = R * s;
+      const frac = P.prep ? 1 : P.due ? 1 : clamp(1 - P.left / P.max, 0, 1);
+      c.save(); c.lineCap = 'butt';
+      c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fillStyle = '#211729'; c.fill();
+      c.lineWidth = 1.6; c.strokeStyle = 'rgba(14,8,6,.9)'; c.stroke();
+      const rr = r - 2.6;
+      c.beginPath(); c.arc(x, y, rr, 0, 6.283); c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,.17)'; c.stroke();
+      if (frac > 0.004) { c.beginPath(); c.arc(x, y, rr, -Math.PI / 2, -Math.PI / 2 + 6.2832 * frac); c.strokeStyle = P.K.color; c.stroke(); }
+      if (P.prep) this.bigGlyph(c, P.B.kind, x, y, r * 1.02);
+      else {
+        const n = P.due ? 0 : Math.max(1, Math.ceil(P.left - 0.02));
+        c.font = `700 ${Math.round(r * 1.06)}px Cinzel, serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillStyle = hot ? '#ffe9c0' : '#fff'; c.fillText(n, x, y + r * 0.06);
+      }
+      // gestört: der Ring blitzt hell auf, daneben steigt „+2 s“ auf
+      if (fx) {
+        const a = Math.max(0, 1 - fx.t / 0.45);
+        if (a > 0) { c.beginPath(); c.arc(x, y, r + 1.5, 0, 6.283); c.lineWidth = 3; c.strokeStyle = `rgba(255,255,255,${a})`; c.stroke();
+          c.beginPath(); c.arc(x, y, r + 3 + (1 - a) * 9, 0, 6.283); c.lineWidth = 2; c.strokeStyle = `rgba(190,235,255,${a * 0.8})`; c.stroke(); }
+        const pr = fx.t / 0.9, ty = y - r - 5 - ease(Math.min(1, pr * 1.4)) * 14;
+        c.globalAlpha = pr > 0.65 ? 1 - (pr - 0.65) / 0.35 : 1;
+        c.font = '700 12px Cinzel, serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round';
+        const txt = '+' + Math.round(fx.v) + ' s';
+        c.lineWidth = 3.5; c.strokeStyle = 'rgba(16,10,20,.92)'; c.strokeText(txt, x, ty); c.fillStyle = '#bfeaff'; c.fillText(txt, x, ty);
+      }
+      c.restore();
+    },
+    /* Marke über einem Helden: farbige Scheibe mit dem Zeichen der Art und einem Zeiger nach unten (für alle Arten gleich groß) */
+    bigMark(c, t, x, y, sz, kind, color, hot, dim) {
+      const s = sz * (hot ? 1 + 0.12 * Math.sin(t * 14) : 1), edge = 'rgba(20,12,8,.85)';
+      c.save();
+      if (dim) c.globalAlpha *= 0.55;
+      c.beginPath(); c.moveTo(x - s * 0.26, y + s * 0.38); c.lineTo(x, y + s * 0.78); c.lineTo(x + s * 0.26, y + s * 0.38); c.closePath();
+      c.fillStyle = color; c.fill(); c.lineWidth = 1.6; c.strokeStyle = edge; c.stroke();
+      c.beginPath(); c.arc(x, y, s / 2, 0, 6.283); c.fillStyle = color; c.fill(); c.lineWidth = 1.6; c.strokeStyle = edge; c.stroke();
+      this.bigGlyph(c, kind, x, y, s * 0.68);
+      c.restore();
+    },
+    /* Über den Figuren: die Uhr am Lebensbalken und die Marken über den Helden, die es trifft.
+       Die Marken zeigen schon beim Aufstellen, wen es treffen wird, und bleiben im Kampf über diesen Helden, wohin sie auch laufen. */
+    drawBigTop(c, t, BP, list) {
+      const K = AG.BIG_K, S = this.sim, prep = this.phase === 'prep';
+      c.save();
+      // Marken je Held sammeln (ein Held kann mehrere tragen: sie stehen dann nebeneinander)
+      const marks = new Map(), add = (h, m) => { const hu = h.u || h; if (!marks.has(hu)) marks.set(hu, { h, list: [] }); marks.get(hu).list.push(m); };
+      const active = h => !prep && S && (h.u || h).markT > S.time;
+      BP.forEach(P => {
+        const p = P.p, hot = !P.prep && (P.due || P.left <= K.pulse), col = `rgb(${P.rgb})`;
+        if (!p) return;
+        (p.hit || []).forEach(h => add(h, { kind: P.B.kind, col, hot }));
+        (p.later || []).forEach(h => add(h, { kind: P.B.kind, col, dim: true }));
+        if (P.B.kind === 'ziel' && p.t && !active(p.t)) add(p.t, { kind: 'ziel', col: P.K.color, hot, from: P.prep ? P.u : null });
+      });
+      // das Mal selbst: solange es wirkt, pulsiert die Marke
+      if (!prep && S) this.heroes.forEach(h => { if (h.alive && h.markT > S.time) add(h, { kind: 'ziel', col: AG.BIG_KIND.ziel.color, hot: true }); });
+      marks.forEach(({ h, list: ms }, hu) => {
+        const hp = prep ? this.tile(h.r, h.c) : this.tile(hu.py, hu.px), sz = hp.tw * 0.31;
+        const my = hp.y - this.unitH(hu, hp) * 0.98 - 22 + Math.sin(t * 3) * 1.5;
+        ms.forEach((m, i) => {
+          const mx = hp.x + (i - (ms.length - 1) / 2) * (sz + 3);
+          // Zielmarke: dünne Linie zum Gegner (nur beim Aufstellen)
+          if (m.from) {
+            const a = this.tile(m.from.py, m.from.px), ay = a.y - this.unitH(m.from, a) * 0.5;
+            [[4.5, 'rgba(20,10,30,.35)'], [2, 'rgba(' + AG.BIG_KIND.ziel.rgb + ',.9)']].forEach(([w, st]) => { c.setLineDash([2, 7]); c.lineDashOffset = -t * 16; c.lineCap = 'round'; c.lineWidth = w; c.strokeStyle = st; c.beginPath(); c.moveTo(a.x, ay); c.lineTo(mx, my); c.stroke(); });
+            c.setLineDash([]);
+          }
+          this.bigMark(c, t, mx, my, sz, m.kind, m.col, m.hot, m.dim);
+        });
+      });
+      // die Uhr: mittig über dem Lebensbalken (dort ist immer Platz, auch wenn Gegner nebeneinander stehen); beim Boss über dem Kopf
+      BP.forEach(P => {
+        const u = P.u, it = list.find(x => x.u === u);
+        if (!it) return;
+        if (u === this.bossU || it.barX == null) this.drawBigRing(c, t, P, it.x, (it.top || it.y - 60) - 18, 13);
+        else this.drawBigRing(c, t, P, it.x, it.barY - (u.elite ? 20.5 : 18.5), 11);
       });
       c.restore();
     },
@@ -1379,12 +1644,12 @@
       c.restore();
     },
 
-    tileQuad(c, r, c0) {
+    tileQuad(c, r, c0, ins = 0.1, add) {
       const a = this.tile(r - 0.5, c0 - 0.5), b = this.tile(r - 0.5, c0 + 0.5), d = this.tile(r + 0.5, c0 - 0.5), e = this.tile(r + 0.5, c0 + 0.5);
-      const ins = 0.1, mx = (a.x + b.x + d.x + e.x) / 4, my = (a.y + b.y + d.y + e.y) / 4;
+      const mx = (a.x + b.x + d.x + e.x) / 4, my = (a.y + b.y + d.y + e.y) / 4;
       const p = q => [q.x + (mx - q.x) * ins, q.y + (my - q.y) * ins];
       const pts = [p(a), p(b), p(e), p(d)];
-      c.beginPath();
+      if (!add) c.beginPath();
       // abgerundetes Viereck
       for (let i = 0; i < 4; i++) {
         const p0 = pts[i], p1 = pts[(i + 1) % 4], p2 = pts[(i + 2) % 4];
@@ -1636,8 +1901,17 @@
       }
       if (u.elite) { const sk = img('assets/ui/ic_elite.webp'); if (sk.complete) c.drawImage(sk, x - 21, y - 8, 22, 22); }
       if (u.role) this.roleBadge(c, u.role, x - (u.elite ? 31 : 11), y + 3, 19);
+      it.barX = x; it.barY = y + 3;
       // Eigenschaften: Runen rechts neben dem Balken
       if (u.aff) u.aff.forEach((a, i) => { const ri = rune(a); if (ri.complete) c.drawImage(ri, x + w + 1 + i * 19, y - 7, 20, 20); });
+      // Kriegsgeheul wirkt: Doppelpfeil nach oben, rechts am Balken
+      if (u.side === 'foe' && this.sim && this.sim.howlT > this.sim.time) {
+        const hx = x + w + 9 + (u.aff ? u.aff.length * 19 : 0), hy = y + 3, a = Math.min(1, (this.sim.howlT - this.sim.time) / 0.4), up = Math.sin(this.clock * 9) * 1.2;
+        c.globalAlpha = a; c.lineCap = 'round'; c.lineJoin = 'round';
+        [[5, 'rgba(30,14,4,.9)'], [2.6, AG.BIG_KIND.ruf.color]].forEach(([lw, st]) => { c.lineWidth = lw; c.strokeStyle = st;
+          [-4.5, 1.5].forEach(o => { c.beginPath(); c.moveTo(hx - 5, hy + o + 3 - up); c.lineTo(hx, hy + o - 2 - up); c.lineTo(hx + 5, hy + o + 3 - up); c.stroke(); }); });
+        c.globalAlpha = 1;
+      }
       c.restore();
     },
 
@@ -1720,10 +1994,10 @@
       // Fähigkeitsnamen
       for (const s of this.shouts) {
         const u = s.u, p = this.tile(u.py, u.px), pr = s.t / 1.3;
-        const y = p.y - this.unitH(u, p) * 1.12 - pr * 14;
+        const y = p.y - this.unitH(u, p) * 1.12 - pr * 14 - (u.big && u.alive ? 26 : 0);   // über der Uhr des Großangriffs
         c.globalAlpha = pr < 0.1 ? pr / 0.1 : pr > 0.7 ? 1 - (pr - 0.7) / 0.3 : 1;
-        c.font = 'italic 700 12px Cinzel, serif';
-        c.lineWidth = 3; c.strokeStyle = 'rgba(16,10,20,.9)';
+        c.font = s.big ? '700 17px Cinzel, serif' : 'italic 700 12px Cinzel, serif';
+        c.lineWidth = s.big ? 4 : 3; c.strokeStyle = 'rgba(16,10,20,.9)';
         c.fillStyle = s.col || (u.side === 'hero' ? '#ffe2a0' : '#ffb39a');
         c.strokeText(s.text, p.x, y); c.fillText(s.text, p.x, y);
       }

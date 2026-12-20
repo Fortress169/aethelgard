@@ -326,7 +326,8 @@
 
     /* ---------- Kodex: die Regeln auf drei festen Seiten, ohne Scrollen ---------- */
     codex(tab = 'run') {
-      let rp = 0;
+      const pg = { perks: 0, foes: 0, roles: 0 };   // Blätterstand je Reiter
+      const pager = (np, cur) => np > 1 ? `<div class="cx-pager"><button class="mx-f" data-pg="-1" ${cur ? '' : 'disabled'}>‹</button><span>${Array.from({ length: np }, (_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('')}</span><button class="mx-f" data-pg="1" ${cur < np - 1 ? '' : 'disabled'}>›</button></div>` : '';
       const L = AG.Screens.loot;
       const row = (ic, t, d) => `<div class="cx-row">${ic}<div><b>${t}</b><p>${d}</p></div></div>`;
       const pages = {
@@ -353,18 +354,29 @@
             startShield: ['Schild zu Kampfbeginn', v => pc(v) + ' Leben'], lowShield: ['Notschild unter 30 % Leben', v => pc(v) + ' Leben'],
             revive: ['Steht einmal wieder auf', v => 'mit ' + pc(v) + ' Leben'] }, by = {};
           Object.keys(AG.ITEMS).filter(k => AG.ITEMS[k].perk).forEach(k => { const t = Object.keys(AG.ITEMS[k].perk)[0]; (by[t] = by[t] || []).push(k); });
-          return Object.keys(G).filter(t => by[t]).map(t => { const ks = by[t].sort((a, b) => AG.ITEMS[a].perk[t] - AG.ITEMS[b].perk[t]);
-            return `<div class="cx-row sm cx-pk"><span class="cx-ics n${ks.length}">${ks.map(k => `<span class="cx-ic" style="--r:${AG.RARITY[AG.ITEMS[k].rarity].color}">${icon(AG.ITEMS[k].icon, 'item')}</span>`).join('')}</span>`
-              + `<div><b>${G[t][0]}</b><p>${ks.map(k => `${AG.ITEMS[k].name.replace(/\u00ad/g, '')}${G[t][1](AG.ITEMS[k].perk[t]) ? ' ' + G[t][1](AG.ITEMS[k].perk[t]) : ''}`).join(' · ')}</p></div></div>`; }).join(''); },
-        foes: () => Object.keys(AG.AFFIX).map(k => { const A = AG.AFFIX[k];
-          return `<div class="cx-row sm cx-afx">${AG.affixIcon(k)}<div><b style="color:${A.color}">${A.name}</b><p>${A.text}</p></div></div>`; }).join('')
-          + '<p class="cx-note">Ab der Kristallgrotte. Einen Gegner antippen zeigt seine Eigenschaften.</p>',
-        roles: () => { const all = Object.keys(AG.FOE_ROLES).sort((a, b) => AG.roleFirst(a) - AG.roleFirst(b)), N = 4, np = Math.ceil(all.length / N); rp = Math.min(rp, np - 1);
-          return all.slice(rp * N, rp * N + N).map(k => { const R = AG.FOE_ROLES[k];
+          // zwei Seiten; die Bilder je Kniff stehen in höchstens zwei gleich langen Reihen (bis zu drei nebeneinander)
+          const all = Object.keys(G).filter(t => by[t]), N = 5, np = Math.ceil(all.length / N); pg.perks = Math.min(pg.perks, np - 1);
+          return all.slice(pg.perks * N, pg.perks * N + N).map(t => { const ks = by[t].sort((a, b) => AG.ITEMS[a].perk[t] - AG.ITEMS[b].perk[t]);
+            const per = Math.ceil(ks.length / Math.ceil(ks.length / 3)), ic = k => `<span class="cx-ic" style="--r:${AG.RARITY[AG.ITEMS[k].rarity].color}">${icon(AG.ITEMS[k].icon, 'item')}</span>`;
+            return `<div class="cx-row sm cx-pk"><span class="cx-ics">${Array.from({ length: Math.ceil(ks.length / per) }, (_, i) => `<span>${ks.slice(i * per, i * per + per).map(ic).join('')}</span>`).join('')}</span>`
+              + `<div><b>${G[t][0]}</b><p>${ks.map(k => `${AG.ITEMS[k].name.replace(/\u00ad/g, '')}${G[t][1](AG.ITEMS[k].perk[t]) ? '\u00a0' + G[t][1](AG.ITEMS[k].perk[t]).replace(/ /g, '\u00a0') : ''}`).join(' · ')}</p></div></div>`; }).join('')
+            + pager(np, pg.perks); },
+        // Gegner: zwei Seiten – Großangriffe (ab Stufe 4) und Eigenschaften (ab der Kristallgrotte)
+        foes: () => { const np = 2; pg.foes = Math.min(pg.foes, np - 1);
+          return (pg.foes === 0
+            ? '<h4 class="cx-sub">Großangriffe</h4>' + Object.keys(AG.BIG).sort((a, b) => AG.bigFirst(a) - AG.bigFirst(b)).map(k => { const B = AG.BIG[k], K = AG.BIG_KIND[B.kind];
+                return `<div class="cx-row sm cx-afx">${AG.bigIcon(k)}<div><span class="cx-rh"><b style="color:${K.color}">${B.name}</b><small class="cx-from">ab Stufe ${AG.bigFirst(k)}</small></span><p>${B.short}</p></div></div>`; }).join('')
+              + `<p class="cx-note">Wen es trifft, entscheidet deine Aufstellung beim Kampfbeginn. Der Ring am Gegner ist seine Uhr: Fähigkeiten und Betäubungen werfen sie um ${AG.BIG_K.back}\u00a0Sekunden zurück. Fällt der Gegner, bleibt der Angriff aus.</p>`
+            : '<h4 class="cx-sub">Eigenschaften</h4>' + Object.keys(AG.AFFIX).map(k => { const A = AG.AFFIX[k];
+                return `<div class="cx-row sm cx-afx">${AG.affixIcon(k)}<div><b style="color:${A.color}">${A.name}</b><p>${A.text}</p></div></div>`; }).join('')
+              + '<p class="cx-note">Ab der Kristallgrotte. Einen Gegner antippen zeigt seine Eigenschaften.</p>')
+            + pager(np, pg.foes); },
+        roles: () => { const all = Object.keys(AG.FOE_ROLES).sort((a, b) => AG.roleFirst(a) - AG.roleFirst(b)), N = 4, np = Math.ceil(all.length / N); pg.roles = Math.min(pg.roles, np - 1);
+          return all.slice(pg.roles * N, pg.roles * N + N).map(k => { const R = AG.FOE_ROLES[k];
           return `<div class="cx-row sm cx-afx">${AG.roleIcon(k)}<div><span class="cx-rh"><b style="color:${R.color}">${R.name}</b><small class="cx-from">ab Stufe ${AG.roleFirst(k)}</small></span><p>${R.short}</p>`
             + `</div></div>`; }).join('')
           + '<p class="cx-note">Was eine Rolle vorhat, zeigt das Brett schon beim Aufstellen.</p>'
-          + (np > 1 ? `<div class="cx-pager"><button class="mx-f" data-rp="-1" ${rp ? '' : 'disabled'}>‹</button><span>${Array.from({ length: np }, (_, i) => `<i class="${i === rp ? 'on' : ''}"></i>`).join('')}</span><button class="mx-f" data-rp="1" ${rp < np - 1 ? '' : 'disabled'}>›</button></div>` : ''); }
+          + pager(np, pg.roles); }
       };
       const s = this.sheet('<div class="mx-pop-in fixed cx"></div>', { center: true, cls: 'mx-pop' });
       const box = s.el.querySelector('.mx-pop-in');
@@ -374,7 +386,7 @@
           <div class="cx-page">${pages[tab]()}</div>
           <div class="mx-row"><button class="mx-btn gold" data-a="x">Schließen</button></div>`;
         box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
-        box.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { rp += +b.dataset.rp; draw(); });
+        box.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { pg[tab] += +b.dataset.pg; draw(); });
         box.querySelector('[data-a=x]').onclick = s.close;
       };
       draw();

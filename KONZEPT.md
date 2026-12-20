@@ -26,77 +26,79 @@ Die vier Systeme folgen gemeinsamen Grundsätzen:
 
 ## 1. Großangriffe (Gegner mit Countdown)
 
+**Stand: im Flüsterwald gebaut und gemessen (20.12.2026).** Dieser Abschnitt beschreibt, was im Spiel ist. Was sich gegenüber dem ersten Entwurf geändert hat, steht unten unter „Geändert nach der Messung“.
+
 ### Spielidee
 Einige Gegner sammeln Kraft für einen **Großangriff**.
-- Eine kleine Uhr zeigt, wann er kommt.
-- Schon in der Aufstellung siehst du, **was** er tun wird und **wen oder welche Felder** er trifft.
-- Danach lädt die Uhr neu, und der Angriff kommt wieder.
+- Ein Ring über ihrem Lebensbalken zählt herunter. Bei 0 schlagen sie zu, danach lädt die Uhr neu.
+- Schon in der Aufstellung siehst du, **was** der Angriff tut und **wen** er trifft.
+- **Wen es trifft, entscheidet deine Aufstellung.** Es zählt der Platz, auf den du einen Helden vor dem Kampf stellst, nicht der Ort, an dem er später gerade kämpft.
 
 Du hast drei Antworten darauf:
-1. **Ausweichen:** Du stellst so auf, dass der Angriff ins Leere geht.
+1. **Umstellen:** Du stellst so auf, dass der Angriff niemanden oder den Richtigen trifft.
 2. **Stören:** Fähigkeiten deiner Helden und Betäubungen werfen die Uhr zurück.
-3. **Zuvorkommen:** Du schaltest den Gegner aus, bevor die Uhr abläuft.
+3. **Zuvorkommen:** Du schaltest den Gegner aus, bevor die Uhr abläuft. Dann bleibt der Angriff aus.
 
-### Die Stör-Regel (eine Entscheidung für dich, siehe Fragen unten)
-**Meine Empfehlung:** Trifft eine **Fähigkeit** eines Helden den Gegner oder wird er **betäubt**, springt seine Uhr um 2 Sekunden zurück.
-- Normale Treffer zählen nicht.
+### Die Stör-Regel
+Trifft eine **Fähigkeit** eines Helden den Gegner oder wird er **betäubt**, springt seine Uhr um 2 Sekunden zurück.
+- Normale Treffer zählen nicht. Sonst hinge es vom Zufall ab, wer gerade wen schlägt.
+- So zählt, wen du mitnimmst: Magier und Betäuber werden zu Gegenmitteln, und Mana bekommt eine taktische Rolle.
+- Klingentänzer und Fernkämpfer greifen Gegner mit Großangriff bevorzugt an.
 
-Warum ich das so empfehle:
-- **Mit „jeder Treffer“ wäre der Angriff kaum planbar.** Es hinge vom Zufall ab, wer gerade wen schlägt, und schnelle Helden würden ihn fast immer verhindern.
-- **So zählt, wen du mitnimmst.** Magier und Betäuber werden zu Gegenmitteln.
-- **Das Mana bekommt eine echte taktische Rolle.** Das gilt für Startmana, Sternenstaub, Glutherz („erste Fähigkeit sofort bereit“) und Mondtropfen. Solche Gegenstände werden in Kämpfen mit Großangriffen plötzlich wertvoll.
-
-### Die drei Arten von Großangriffen
+### Die drei Arten
 Jede Art verlangt eine andere Antwort, damit sich die Kämpfe nicht gleich anfühlen.
 
-| Art | Was passiert | Antwort | Anzeige in der Aufstellung |
+| Art | Was passiert | Antwort | Anzeige |
 |---|---|---|---|
-| **Feld-Angriff** | trifft feste Felder auf deiner Seite | ausweichen | die Felder sind markiert |
-| **Ziel-Angriff** | trifft den Helden, auf den eine Regel zeigt (z. B. „der hinterste“) | Aufstellung so wählen, dass es einen Zähen trifft | eine Zielmarke über dem Helden, die beim Umstellen mitwandert |
-| **Ruf-Angriff** | stärkt oder heilt alle Gegner | stören oder ausschalten | ein Kreis um den Rufer |
+| **Feld-Angriff** | trifft alle, die auf seinen Feldern aufgestellt sind | die markierten Felder frei lassen | Felder am Boden (nur beim Aufstellen), dazu eine Marke über jedem betroffenen Helden |
+| **Ziel-Angriff** | trifft den Helden, auf den seine Regel zeigt | jemanden hinstellen, der es aushält | gepunktete Linie vom Gegner zum Ziel, Marke über dem Helden; wandert beim Umstellen mit |
+| **Ruf-Angriff** | stärkt alle Gegner | stören oder ausschalten | Wellen um den Rufer |
 
-### Flüsterwald (erste Fassung)
-| Gegner | Großangriff | Art | Wirkung (Startwerte, werden gemessen) |
+### Flüsterwald
+| Gegner | Großangriff | Art | Wirkung |
 |---|---|---|---|
-| Feuerkobold | **Funkenregen** | Feld | 5 Felder als Kreuz, 35 % Leben Schaden |
-| Aschegeist | **Aschenschleier** | Ziel | der hinterste Held ist 3 s geblendet und verfehlt alles |
-| Schattengoblin (nur als Elite) | **Kriegsgeheul** | Ruf | alle Gegner 5 s lang +40 % Angriff |
-| Bernsteinwächter (Boss) | **Bernsteinflut** | Feld, wechselnd | versiegelt abwechselnd zwei vorgegebene Reihen (Betäubung 2,5 s); unter halbem Leben tickt seine Uhr schneller |
+| Feuerkobold | **Funkenregen** | Feld | 5 Felder als Kreuz. Wer dort aufgestellt ist, verliert bei jedem Funkenregen 35 % seines Lebens. |
+| Aschegeist | **Aschenmal** | Ziel | Zeichnet den hintersten Helden seiner Spalte: 4 Sekunden lang greifen alle Gegner nur ihn an. Steht dort keiner, zählt die nächste Spalte. |
+| Schattengoblin (nur in Elitekämpfen) | **Kriegsgeheul** | Ruf | Alle Gegner schlagen 5 Sekunden lang 40 % härter zu. Der Rufer bleibt hinten stehen. |
+| Bernsteinwächter (Boss) | **Bernsteinflut** | Feld, wechselnd | Versiegelt abwechselnd zwei Reihen: 10 % Leben Schaden und 2,5 Sekunden Betäubung. Eine Reihe bleibt immer frei. Unter halbem Leben läuft seine Uhr schneller. |
 
-**Zeitplan:** Der erste Angriff kommt nach etwa 7 s, danach alle 9 s.
-- Ich habe gemessen, dass ein Kampf bei passender Schwierigkeit 15 bis 30 Sekunden dauert. Ein Großangriff kommt also 1- bis 3-mal.
-- **Feld-Angriffe treffen immer dieselben, vorher gezeigten Felder.** Das ist planbar, auch wenn Nahkämpfer losrennen: Wer zum Zeitpunkt des Angriffs auf einem Feld steht, wird getroffen.
+**Zeitplan:** Der erste Angriff kommt nach 7 Sekunden, danach alle 9. Hat ein Kampf zwei Großangriffe, kommt der zweite 3 Sekunden versetzt.
 
-**Wie viele es geben soll:**
-- In normalen Kämpfen höchstens ein Großangriff.
-- Elite höchstens zwei, der Boss hat seinen eigenen.
-- Großangriffe beginnen in Stufe 4 (Funkenregen), Stufe 6 bringt den Aschenschleier, Stufe 8 das Kriegsgeheul. In den Stufen 4 bis 7 kommen sie nicht zusammen mit Kampfplänen, damit man beides erst einzeln lernt.
+**Der Gegner zielt einmal, dann bist du dran:**
+- Beim ersten Öffnen eines Kampfes richtet sich der Angriff nach deiner Aufstellung: Das Kreuz legt sich auf möglichst viele Helden, die Bernsteinflut nimmt die vollsten Reihen, und der Aschegeist stellt sich dem Fernkämpfer gegenüber, der am meisten austeilt.
+- Danach bleibt alles fest. Du siehst es und stellst um.
+- Gegner mit Großangriff haben 40 % mehr Leben, damit sie lange genug stehen.
+
+**Wie viele es gibt:**
+- In normalen Kämpfen höchstens ein Großangriff, in Elitekämpfen höchstens zwei, der Boss hat seinen eigenen.
+- Stufe 4 bringt den Funkenregen, Stufe 6 das Aschenmal, Stufe 8 das Kriegsgeheul. In den Stufen 4 bis 7 kommen sie nicht zusammen mit Kampfplänen, damit man beides erst einzeln lernt.
 
 ### Optik und Bedienung
-- **Uhr:** Ein kleiner Ring sitzt links am Lebensbalken des Gegners, wie ein Abzeichen. Er verdeckt nichts und bleibt auch bei kleinen Figuren lesbar.
-  - Der Ring füllt sich, und in der Mitte steht die Sekunde.
-  - Jede Art hat ihre eigene Farbe und ein eigenes Zeichen, damit man sie auch ohne Farbe unterscheiden kann: Feld orange mit Flamme, Ziel violett mit Auge, Ruf gold mit Horn.
-- **Felder:**
-  - Die Markierung liegt flach als Bodenmuster unter den Figuren, mit gestrichelter Kante und Schraffur.
-  - Je näher die 0 rückt, desto stärker füllt sich das Feld von außen nach innen. Man **sieht** die Zeit ablaufen, ohne Zahlen lesen zu müssen.
-  - In den letzten 1,5 Sekunden pulsiert die Markierung.
-- **Bei 0:** Der Name erscheint groß über dem Gegner (wie heute „Priester!“), danach kommt der Effekt auf dem Brett. Die Uhr springt zurück und lädt neu.
-- **Stören:** Am Ring erscheint ein „+2“, der Ring dreht sichtbar zurück, und ein kurzer Lichtblitz zeigt das Stören. Das soll sich gut anfühlen.
-- **Antippen** (in der Aufstellung und im Kampf): Das Gegnerblatt zeigt eine eigene Zeile.
-  - Beispiel: „Funkenregen – alle 9 s, zuerst nach 7 s. Fähigkeiten und Betäubungen werfen die Uhr zurück.“
-- **Vorschau auf der Karte:** Das Kampf-Popup zeigt Großangriffe wie Rollen, und das Symbol lässt sich antippen.
-- **Einführung:** Beim ersten Mal erklärt ein kurzes Blatt die drei Antworten, wie bei den Rollen-Einführungen. Dazu kommt ein Kodex-Eintrag.
+- **Uhr:** Ein Ring über dem Lebensbalken des Gegners, mit der Sekunde in der Mitte. Jede Art hat ihre eigene Farbe und ein eigenes Zeichen: Feld orange mit Flamme, Ziel violett mit Auge, Ruf gold mit Horn.
+- **Marken über den Helden:** Über jedem Helden, den ein Angriff treffen wird, sitzt eine Marke im Zeichen des Angriffs. Treffen ihn zwei Angriffe, stehen zwei Marken nebeneinander. Die Marken bleiben im Kampf über dem Helden, egal wohin er läuft.
+- **Felder am Boden:** Schraffiert mit gestrichelter Kante, nur während der Aufstellung. Beim Kampfbeginn verblassen sie, damit die Brettmitte ruhig bleibt.
+- **Bei 0:** Der Name erscheint groß über dem Gegner, unter jedem getroffenen Helden blitzt ein Ring auf. Beim Aschenmal behält der gezeichnete Held 4 Sekunden lang einen violetten Ring unter den Füßen.
+- **Stören:** Am Ring erscheint „+2 s“, und der Ring dreht sichtbar zurück.
+- **Antippen:** Das Band „Angriff“ im Kopf erklärt den Großangriff mit einem Tipp. Das Gegnerblatt zeigt eine eigene Zeile. Die Kartenvorschau zeigt Großangriffe wie Rollen.
+- **Einführung:** Beim ersten Großangriff erklärt ein kurzes Blatt die Uhr und die Marken.
+- **Kodex:** Reiter „Gegner“, erste Seite.
 
-### Schwierigkeit
-- Kämpfe mit Großangriff nehmen am Mitwachsen teil, wie die Kampfpläne. Wer schlecht aufstellt, verliert. Wer ausweicht und stört, gewinnt.
-- **Die Prüfung per Simulation:**
-  - Standard-Aufstellung, ausweichende Aufstellung und Aufstellung mit Störern im Vergleich.
-  - Der Unterschied muss deutlich sein.
-  - Kein Kampf darf ohne Ausweichen unschaffbar werden.
+### Schwierigkeit (gemessen)
+Kämpfe mit Großangriff nehmen am Mitwachsen teil, wie die Kampfpläne. Gemessen mit Bram, Pippa, Lyra und Kael in den Stufen 4 bis 10, unter echten Bedingungen:
+- **Wer nichts tut, verliert meistens.** Ein Großangriff macht den Kampf in der Standard-Aufstellung meist um 5 bis 20 % schwerer, zwei zusammen um bis zu 50 %.
+- **Wer umstellt, gewinnt oft.** Schon die einfachste Antwort (markierte Helden zur Seite) macht etwa zwei von drei Kämpfen um 7 bis 30 % leichter. Dort ist das oft der Unterschied zwischen sicherer Niederlage und sicherem Sieg. In den übrigen Kämpfen reicht die einfachste Antwort nicht, dort muss man die Aufstellung weiter umbauen.
+- Kein Kampf wird ohne Umstellen unschaffbar: Die Stärke der Gegner richtet sich nach der Standard-Aufstellung mit dem Angriff.
+- Der Boss ist durch die Bernsteinflut etwa ein Zehntel schwerer, wenn man sie nicht beachtet.
+
+### Geändert nach der Messung
+- **Es zählt die Aufstellung, nicht der Standort im Kampf.** Im ersten Entwurf traf ein Feld-Angriff, wer gerade auf dem Feld steht. Das war nicht planbar: Auch Fernkämpfer rücken nach Kampfbeginn vor, Nahkämpfer rennen sofort los, und wer zur Seite gestellt wurde, lief oft wieder ins Feld. Die Wirkung lag bei 0 bis 15 %.
+- **Aschenmal statt Aschenschleier.** Das Blenden („verfehlt 3 Sekunden alles“) hatte fast keine Wirkung (0 bis 7 %) und keine Antwort, die man sehen konnte. Das Mal ist klar: Alle Gegner greifen 4 Sekunden lang den Gezeichneten an. Trifft es die Magierin, kostet das 10 bis 30 %, trifft es den Wächter, fast nichts.
+- **Bernsteinflut mit 10 % Schaden.** Nur die Betäubung war zu schwach (etwa 5 %), mit 15 % Schaden war es zu viel (20 bis 25 %).
+- **Die Schützende Hand halbiert keine Großangriffe.** Sonst hätte Pippa sie nebenbei entschärft, ohne dass der Spieler etwas tun muss.
 
 ### Verbindung zu bestehenden Rollen
 Belagerer, Priester, Sturmrufer und Strudel handeln heute auch „alle paar Sekunden“, nur sieht man es nicht genau.
-**Vorschlag:** Sie bekommen später dieselbe Uhr, nur als Anzeige; ihre Regeln bleiben gleich. So gibt es im ganzen Spiel eine einzige Sprache für alles, was auf Zeit passiert.
+**Vorschlag für später:** Sie bekommen dieselbe Uhr, nur als Anzeige; ihre Regeln bleiben gleich. So gibt es im ganzen Spiel eine einzige Sprache für alles, was auf Zeit passiert.
 
 ---
 
@@ -548,7 +550,7 @@ Jedes Gebiet bekommt ein Thema:
 | 3 | – | Kampfpläne beginnen (wie heute) | Schmiede |
 | 4 | – | **Großangriffe:** Funkenregen | **Sattlerei** (Rucksack ausbauen) |
 | 5 | **Fundstücke** | – | Borin, Elowen |
-| 6 | – | Aschenschleier | Alchemiehütte, Tilda, Lumi |
+| 6 | – | Aschenmal | Alchemiehütte, Tilda, Lumi |
 | 7 | **Kombinationen** | – | – |
 | 8 | – | Kriegsgeheul; ab hier Großangriffe auch zusammen mit Kampfplänen | Dorfkasse, Selene, Rhen |
 | 9 | – | alles zusammen | – |

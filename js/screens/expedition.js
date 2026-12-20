@@ -144,7 +144,8 @@ AG.Screens.expedition = {
   /* Rollen der offenen Kämpfe als kleine Plaketten unter dem Knoten */
   roleChips(n) {
     const ro = n.fight ? [...new Set(n.fight.foes.map(f => f[5]).filter(Boolean))] : [];
-    return ro.length ? `<span class="exp-roles">${ro.map(r => AG.roleIcon(r)).join('')}</span>` : '';
+    const bg = n.fight ? (n.fight.big || []).filter(id => AG.BIG[id]) : [];
+    return ro.length || bg.length ? `<span class="exp-roles">${ro.map(r => AG.roleIcon(r)).join('')}${bg.map(id => AG.bigIcon(id)).join('')}</span>` : '';
   },
 
   preview(n, open) {
@@ -155,7 +156,8 @@ AG.Screens.expedition = {
     if (f) {
       // gleiche Gegner zusammenfassen, Champions extra
       const grp = [];
-      f.foes.forEach(([k, , , el, , ro], i) => { const g = grp.find(x => x.k === k && x.el === !!el && x.ro === (ro || 0)); g ? g.n++ : grp.push({ k, el: !!el, ro: ro || 0, n: 1, i }); });
+      f.foes.forEach(([k, , , el, , ro, , bg], i) => { const g = grp.find(x => x.k === k && x.el === !!el && x.ro === (ro || 0) && x.bg === (bg || 0)); g ? g.n++ : grp.push({ k, el: !!el, ro: ro || 0, bg: bg || 0, n: 1, i }); });
+      const bigs = (f.big || []).filter(id => AG.BIG[id]);
       grp.sort((a, b) => (AG.COMBAT[b.k].boss ? 1 : 0) - (AG.COMBAT[a.k].boss ? 1 : 0) || b.el - a.el);
       const none = !E.run().army.length, w = f.reward;
       const d = none ? null : AG.Battle.predict(f), D = d && this.DANGER[d.level];
@@ -163,9 +165,10 @@ AG.Screens.expedition = {
       body = `
         <div class="np-foes">${grp.map(g => `
           <button class="np-foe ${g.el ? 'elite' : ''} ${AG.COMBAT[g.k].boss ? 'boss' : ''}" data-fi="${g.i}" aria-label="Gegner ansehen">
-            <span class="np-pic"><img class="${AG.unitCls(g.k).trim()}" src="${AG.unitSrc(g.k, 'big')}" alt="">${g.n > 1 ? `<em>×${g.n}</em>` : ''}${g.el ? '<i>Champion</i>' : ''}${ec(g.k) ? '<i class="np-echo">Echo</i>' : ''}${g.ro ? AG.roleIcon(g.ro, 'np-role') : ''}</span>
+            <span class="np-pic"><img class="${AG.unitCls(g.k).trim()}" src="${AG.unitSrc(g.k, 'big')}" alt="">${g.n > 1 ? `<em>×${g.n}</em>` : ''}${g.el ? '<i>Champion</i>' : ''}${ec(g.k) ? '<i class="np-echo">Echo</i>' : ''}${g.ro ? AG.roleIcon(g.ro, 'np-role') : g.bg && AG.BIG[g.bg] ? AG.bigIcon(g.bg, 'np-role') : ''}</span>
             <small>${ec(g.k) ? AG.ENEMIES[AG.VARIANT[g.k].base].name : AG.ENEMIES[g.k].name}</small></button>`).join('')}</div>
         ${f.plan ? `<button class="np-line np-pl" data-a="plan"><span class="np-lab">Plan</span><span class="np-plan">${[...new Set(AG.PLANS[f.plan].roles)].map(r => AG.roleIcon(r)).join('')}<b>${AG.PLANS[f.plan].name}</b><i class="np-more">›</i></span></button>` : ''}
+        ${bigs.length ? `<button class="np-line np-pl" data-a="big"><span class="np-lab">${bigs.length > 1 ? 'Großangriffe' : 'Großangriff'}</span><span class="np-plan np-big">${bigs.map(id => AG.bigIcon(id)).join('')}<b>${bigs.length > 1 ? '×' + bigs.length : AG.BIG[bigs[0]].name}</b><i class="np-more">›</i></span></button>` : ''}
         <div class="np-line"><span class="np-lab">Gefahr</span>
           ${none ? '<span class="np-danger none"><b>–</b></span>' : `<span class="np-danger" style="--d:${D[1]}">${[0, 1, 2, 3].map(i => `<i class="${i <= d.level ? 'on' : ''}"></i>`).join('')}<b>${D[0]}</b></span>`}</div>
         <p class="np-note">${none ? 'Vor dem Kampf heuerst du deine ersten Helden an.' : !open ? 'Mit deinem jetzigen Trupp – bis dahin wirst du stärker.' : d.level >= 2 ? 'Stell dich gut auf oder verstärke deinen Trupp vorher.' : 'Eingeschätzt mit deinem jetzigen Trupp.'}</p>
@@ -190,6 +193,7 @@ AG.Screens.expedition = {
     // Antippen erklärt: Gegner (Rolle, Fähigkeit, Werte) und Kampfplan
     s.el.querySelectorAll('[data-fi]').forEach(b => b.onclick = () => AG.Battle.foeInfo(AG.Battle.foeUnit(f, f.foes[+b.dataset.fi]), f));
     const pb = s.el.querySelector('[data-a=plan]'); if (pb) pb.onclick = () => AG.Battle.planInfo(f.plan, false, true);
+    const bb = s.el.querySelector('[data-a=big]'); if (bb) bb.onclick = () => AG.Battle.bigInfo(f, false, true);
     const go = s.el.querySelector('[data-a=go]');
     if (go) go.onclick = () => { s.close(); E.enter(n.id); };
   },
@@ -281,7 +285,9 @@ AG.Screens.expedition = {
     // Rollen der kommenden Kämpfe (aktueller Kampf und erreichbare Stationen)
     const next = [...E.reachable(), ...(r.at !== null && !r.done.includes(r.at) ? [r.at] : [])].map(id => E.node(id));
     const soon = new Set(next.flatMap(n => n && n.fight ? n.fight.foes.map(f => f[5]).filter(Boolean) : []));
-    const answers = id => { const A = AG.HERO_ANSWER[AG.HEROES[id].role]; return A ? A.roles.filter(x => soon.has(x)) : []; };
+    const soonB = new Set(next.flatMap(n => n && n.fight ? (n.fight.big || []).filter(id => AG.BIG[id] && !AG.BIG[id].boss) : []));
+    const answers = id => { const A = AG.HERO_ANSWER[AG.HEROES[id].role];
+      return A ? [...A.roles.filter(x => soon.has(x)).map(x => AG.roleIcon(x)), ...(A.bigs || []).filter(x => soonB.has(x)).map(x => AG.bigIcon(x))] : []; };
     const card = (id, i) => {
       if (!id) return `<div class="rc-card empty"><span>Gekauft</span></div>`;
       const H = AG.HEROES[id], p = E.price(id), n = E.copies(id, 1), can = E.canBuy(i), up = n >= 2;
@@ -289,7 +295,7 @@ AG.Screens.expedition = {
         <span class="rc-art">${AG.portrait(id, 'rc-pic')}
           ${n ? `<span class="rc-pips">${[0, 1].map(k => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>` : ''}
           ${up ? '<span class="rc-up">★★ Aufstieg</span>' : ''}
-          ${answers(id).length ? `<span class="rc-ans">${answers(id).slice(0, 2).map(x => AG.roleIcon(x)).join('')}</span>` : ''}</span>
+          ${answers(id).length ? `<span class="rc-ans">${answers(id).slice(0, 2).join('')}</span>` : ''}</span>
         <b>${H.name}</b>
         <span class="rc-traits">${H.traits.map(t => `<i class="${this.activates(id, t) ? 'go' : ''}" style="--t:${AG.TRAITS[t].color}">${this.activates(id, t) ? '▲ ' : ''}${AG.TRAITS[t].name}</i>`).join('')}</span>
         <em>${p ? `${AG.icon('i-star')}${p}` : 'Gratis'}</em></button>`;

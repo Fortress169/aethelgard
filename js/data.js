@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.91';
+AG.VERSION = '0.9.92';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -134,7 +134,9 @@ AG.REGIONS = [
     enemies: ['feuerkobold', 'aschegeist', 'frostgeist'], extra: ['dornenschleicher', 'pilzschamane'],
     // Kampfpläne: ab welcher Stufe im Gebiet; der neueste kommt am häufigsten, Elite und Boss nehmen die schweren
     plans: { 3: 'sturm', 4: 'fallen', 5: 'treibjagd', 6: 'meuchel', 7: 'zange', 8: 'kriegsbanner', 9: 'hinterhalt' },
-    elitePlans: { 4: 'doppelsturm', 5: 'treibjagd', 7: 'zange', 8: 'kriegsbanner', 9: 'hinterhalt' }, bossPlan: 'zange' },
+    elitePlans: { 4: 'doppelsturm', 5: 'treibjagd', 7: 'zange', 8: 'kriegsbanner', 9: 'hinterhalt' }, bossPlan: 'zange',
+    // Großangriffe: ab welcher Stufe im Gebiet; bis bigMix nie zusammen mit einem Kampfplan
+    bigs: { 4: 'funkenregen', 6: 'aschenmal', 8: 'kriegsgeheul' }, bigMix: 8, bossBig: 'bernsteinflut' },
   { id: 'kristallgrotte', name: 'Kristallgrotte', act: 2, x: 80, y: 44, danger: 2, tiers: [3.5, 5.8],
     names: { fight: ['Glitzernde Schatten', 'Stollenwache', 'Funkelnde Falle', 'Hinterhalt im Spalt', 'Klirrende Stille', 'Edelsteindiebe', 'Tropfende Dunkelheit'], elite: ['Die Grubenwache', 'Der Kristallschwarm', 'Koboldbande'] },
     desc: 'Edelsteine glimmen in den Wänden. Die Kobolde hier teilen nicht gern.',
@@ -431,10 +433,55 @@ AG.roleFirst = id => {
   return n;
 };
 
+/* Großangriffe: Gegner mit Uhr. Schon beim Aufstellen sieht man, was kommt; Fähigkeiten und Betäubungen werfen die Uhr zurück.
+   first/every: Sekunden bis zum ersten Angriff und danach; back: so weit springt die Uhr beim Stören zurück (höchstens einmal je lock Sekunden);
+   gap: der zweite Großangriff eines Kampfes kommt um so viel später; pulse: so lange vorher pulsiert die Markierung */
+AG.BIG_K = { first: 7, every: 9, back: 2, lock: 1, gap: 3, pulse: 1.5, cast: 0.35, hp: 1.4 };
+/* Die drei Arten: eigene Farbe und eigenes Zeichen (24er-Raster) */
+AG.BIG_KIND = {
+  feld: { name: 'Feld-Angriff', color: '#f0762a', rgb: '240,118,42', how: 'Trifft alle, die auf seinen Feldern aufgestellt sind.',
+    d: 'M12.2 1.4c.5 2.8 4 4.1 4 8a4.2 4.2 0 0 1-8.4 0c0-2 1.2-3.4 2-4.1.1 1.4.6 2.2 1.4 2.3-.3-2.2-.2-4.3 1-6.2zM12 15.2l9.6 3.5-9.6 3.5-9.6-3.5z' },
+  ziel: { name: 'Ziel-Angriff', color: '#9a6cf0', rgb: '154,108,240', how: 'Trifft den Helden, auf den seine Regel zeigt.', fill: 'evenodd',
+    d: 'M12 4.8C6.4 4.8 2.5 9.1 1.1 12c1.4 2.9 5.3 7.2 10.9 7.2S21.5 14.9 22.9 12C21.5 9.1 17.6 4.8 12 4.8zm0 2.7a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2.4a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2z' },
+  ruf:  { name: 'Ruf-Angriff', color: '#e2a51f', rgb: '226,165,31', how: 'Stärkt alle Gegner.',
+    d: 'M3 17.2c2.6 3.6 10.2 2.6 13.4-4.4l-4.4-3.6C10.6 13 7.6 16 3 17.2zM12.6 6.6l6 5-1.3 1.6-6-5zM18.4 3.2c2 1.5 3.3 3.7 3.6 6.4l-2 .3c-.2-2.1-1.2-3.8-2.8-5zM16.2 6.1c1.2.9 2 2.2 2.2 3.8l-1.9.3c-.1-1-.7-1.9-1.5-2.5z' }
+};
+AG.BIG = {
+  funkenregen:    { name: 'Funkenregen', kind: 'feld', by: 'feuerkobold', dmg: 0.35,
+    text: 'Markiert fünf Felder. Wer dort aufgestellt ist, wird bei jedem Funkenregen getroffen und verliert 35 % seines Lebens, egal wohin er im Kampf läuft.',
+    short: 'Markiert fünf Felder. Wer dort aufgestellt ist, verliert bei jedem Funkenregen 35 % seines Lebens.',
+    tip: 'Es zählt, wo deine Helden beim Kampfbeginn stehen. Stell niemanden auf die markierten Felder.' },
+  aschenmal:      { name: 'Aschenmal', kind: 'ziel', by: 'aschegeist', mark: 4,
+    text: 'Zeichnet den hintersten Helden seiner Spalte: 4 Sekunden lang greifen alle Gegner nur ihn an. Steht dort keiner, zählt die nächste Spalte.',
+    short: 'Zeichnet den hintersten Helden seiner Spalte. 4 Sekunden lang greifen alle Gegner nur ihn an.',
+    tip: 'Die Zielmarke wandert mit, während du ziehst. Stell ihm jemanden gegenüber, der das aushält.' },
+  kriegsgeheul:   { name: 'Kriegsgeheul', kind: 'ruf', by: 'funkenkobold', elite: true, hold: true, atk: 0.4, dur: 5,
+    text: 'Feuert alle Gegner an: 5 Sekunden lang schlagen sie 40 % härter zu.',
+    short: 'Nur in Elitekämpfen. Alle Gegner schlagen 5 Sekunden lang 40 % härter zu.',
+    tip: 'Schalte ihn früh aus oder wirf seine Uhr zurück.' },
+  bernsteinflut:  { name: 'Bernsteinflut', kind: 'feld', by: 'bernsteinwaechter', boss: true, stun: 2.5, dmg: 0.1, haste: 1.5,
+    text: 'Versiegelt abwechselnd zwei Reihen in Bernstein. Wer dort aufgestellt ist, verliert 10 % seines Lebens und ist 2,5 Sekunden betäubt, egal wohin er im Kampf läuft. Unter halbem Leben läuft seine Uhr schneller.',
+    short: 'Nur beim Boss. Wer in seinen zwei Reihen aufgestellt ist, verliert 10 % Leben und ist 2,5 Sekunden betäubt.',
+    tip: 'Es zählt, wo deine Helden beim Kampfbeginn stehen. Die hell markierte Reihe ist zuerst dran, eine Reihe bleibt immer frei.' }
+};
+// Zahl und Einheit bleiben in einer Zeile
+Object.values(AG.BIG).forEach(B => ['text', 'short', 'tip'].forEach(k => { B[k] = B[k].replace(/(\d) (%|Sekunden)/g, '$1\u00a0$2'); }));
+/* Ab welcher Stufe ein Großangriff zuerst auftaucht */
+AG.bigFirst = id => {
+  let n = 0;
+  AG.pathRegions().forEach((r, i) => {
+    Object.keys(r.bigs || {}).forEach(k => { if (r.bigs[k] === id && !n) n = i * AG.PATH_PER + +k; });
+    if (r.bossBig === id && !n) n = (i + 1) * AG.PATH_PER;
+  });
+  return n;
+};
+AG.bigIcon = (id, cls = '') => { const K = AG.BIG_KIND[AG.BIG[id] ? AG.BIG[id].kind : id];
+  return `<span class="afx big ${cls}" style="--a:${K.color}" title="${AG.BIG[id] ? AG.BIG[id].name : K.name}"><svg viewBox="0 0 24 24"><path d="${K.d}"${K.fill ? ` fill-rule="${K.fill}"` : ''}/></svg></span>`; };
+
 AG.HERO_ANSWER = {
   tank:     { name: 'Bollwerk',        roles: ['rammbock', 'meuchler', 'fallensteller', 'strudel'], text: 'Hält Rammbock, Meuchler und Strudel stand und tritt Fallen einfach los.' },
-  assassin: { name: 'Kopfgeldjagd',    roles: Object.keys(AG.FOE_ROLES), text: 'Greift zuerst Gegner mit einer Rolle an.' },
-  ranger:   { name: 'Scharfes Auge',   roles: ['belagerer', 'brandstifter', 'priester', 'frostweber', 'dieb', 'tintenwerfer', 'sturmrufer', 'totenrufer'], text: 'Schießt zuerst auf Gegner, die aus der Ferne wirken, und sieht durch Tinte.' },
+  assassin: { name: 'Kopfgeldjagd',    roles: Object.keys(AG.FOE_ROLES), bigs: ['funkenregen', 'aschenmal', 'kriegsgeheul'], text: 'Jagt zuerst Gegner mit Rolle oder Großangriff.' },
+  ranger:   { name: 'Scharfes Auge',   roles: ['belagerer', 'brandstifter', 'priester', 'frostweber', 'dieb', 'tintenwerfer', 'sturmrufer', 'totenrufer'], bigs: ['funkenregen', 'aschenmal'], text: 'Schießt zuerst auf Gegner, die aus der Ferne wirken, und sieht durch Tinte.' },
   mage:     { name: 'Durchschlag',     roles: ['schild', 'priester'], text: 'Durchdringt den Schutz des Schildträgers und unterbricht den Priester.' },
   support:  { name: 'Schützende Hand', roles: ['meuchler', 'rammbock', 'belagerer', 'brandstifter', 'fallensteller', 'sturmrufer', 'sturzflieger', 'seelenbinder'], text: 'Helden direkt daneben erleiden von Rollen-Angriffen nur halben Schaden.' }
 };
