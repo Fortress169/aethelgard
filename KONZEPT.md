@@ -10,7 +10,7 @@ Die vier Systeme greifen an verschiedenen Stellen an:
 | System | Wo | Welche Entscheidung kommt dazu |
 |---|---|---|
 | Großangriffe (Countdown) | im Kampf | Aufstellung, wen ich wie schnell ausschalte, welche Helden ich mitnehme |
-| Packrätsel | Dorf, Helden | Wie ich meine Ausrüstung kombiniere |
+| Expeditionsrucksack | Expedition, Laden | Was ich kaufe und wie ich es packe |
 | Weg selbst bauen | Expedition | Wie meine Reise verläuft: Heilung, Beute, Gefahr |
 | Risiko auf der Karte | Expedition | Ob ich etwas wage, um mehr zu bekommen |
 
@@ -100,63 +100,81 @@ Belagerer, Priester, Sturmrufer und Strudel handeln heute auch „alle paar Seku
 
 ---
 
-## 2. Packrätsel (Rucksack statt Ausrüstungsplätze)
+## 2. Expeditionsrucksack (Packrätsel im Lauf)
 
-### Spielidee
-Jeder Held hat einen **Rucksack mit Raster** statt sechs fester Plätze.
-- Jeder Gegenstand hat eine Form.
-- Gegenstände, die nebeneinander liegen, verstärken sich.
-- Das Rätsel lautet: **Alles Gute muss hineinpassen, und zwar so, dass die besten Nachbarn zusammenliegen.**
+Stand: zweiter Entwurf nach dem Vorschlag des Nutzers. Der erste Entwurf (Rucksack im Dorf statt Ausrüstungsplätzen) ist verworfen, weil das Rätsel dort nach einmal Packen gelöst wäre.
+
+### Spielidee in drei Sätzen
+- **Im Dorf** rüstest du deine Helden aus wie heute. Das ist dein **Vorrat**.
+- **In der Expedition** beginnt der Rucksack leer. Der Laden bietet neben Helden auch Ausrüstung an, und zwar genau die Stücke, die deine Helden im Dorf tragen.
+- **Nur was im Rucksack liegt, wirkt.** Wie du packst, entscheidet, wie stark es wirkt.
+
+Das ist dieselbe Logik wie bei den Helden: Du besitzt sie dauerhaft, musst sie aber in jeder Expedition neu anheuern.
 
 ### Regeln
-- **Feste Anzahl je Art (meine Empfehlung, siehe Fragen):** Waffe, Nebenhand, Helm, Rüstung, Schuhe und Talisman bleiben je einmal erlaubt.
-  - Auch die Regeln für Zweihand und Klassen bleiben.
-  - Neu sind nur Platz und Nachbarschaft.
-  - Ohne diese Grenze würde man fünf Schwerter stapeln. Das Spiel geriete aus dem Gleichgewicht, und das Rätsel wäre keins mehr.
-- **Formen**, passend zu den vorhandenen Bildern (sie sind fast alle quadratisch):
+**Woher die Stücke kommen**
+- Der Laden zeigt neben den Helden **3 Ausrüstungsstücke**.
+- Angeboten werden nur Stücke von Helden, die schon in deiner Gruppe sind (Feld oder Bank).
+- Jedes Stück gibt es einmal. Gekauft ist gekauft, danach erscheint es nicht mehr.
+- Preis nach Seltenheit. Startwerte: 1, 2, 3 und 5 Sternfunken. Sie werden gemessen.
+- Dazu kommen **Fundstücke** des Gebiets (siehe unten).
 
-  | Form | Gegenstände |
-  |---|---|
-  | 1×1 | Ringe, Münzen, Amulette, Helme |
-  | 2×1 | Schuhe |
-  | 1×2 | Stäbe, Laterne, Dolche |
-  | 2×2 | Schwerter, Bögen, Schilde, Rüstungen |
-  | 2×3 | Zweihänder und legendäre Rüstungen |
+**Für wen ein Stück wirkt**
+- Jedes Stück wirkt für **seinen Träger**, so wie du es im Dorf angelegt hast.
+- Steht der Träger nicht auf dem Feld, ruht das Stück (grau im Rucksack).
+- Stücke lassen sich zurückgeben, zum halben Preis.
 
-  Große, starke Stücke kosten also viel Platz.
-- **Drehen:** Man tippt ein angehobenes Stück an, um es zu drehen. Es geht nur um 90°, und die Formen sind alle Rechtecke.
-- **Rucksackgröße wächst mit dem Rang:** Rang I hat 5×4 Felder, Rang V hat 6×5. So bekommen die Ränge einen sichtbaren Reiz mehr.
-- **Nachbarschaft, zwei Bausteine:**
-  1. **Resonanz:**
-     - Jeder Gegenstand gehört zu einem Element: Glut, Mond, Wald, Eisen oder Sturm.
-     - Liegen zwei Gegenstände desselben Elements nebeneinander, bekommen beide +10 % auf ihre Werte.
-     - Eine Kette aus drei oder mehr Gegenständen gibt zusätzlich einen Element-Bonus, z. B. Glut: Krits setzen in Brand.
-  2. **Runensteine** (neu, 1×1):
-     - Sie sind kleine Beute ohne eigene Werte, verstärken aber ihre Nachbarn, z. B. „Waffe daneben +8 % Krit“ oder „alle Nachbarn +6 % Leben“.
-     - Sie füllen die Lücken, die das Packen lässt. Daraus entsteht das eigentliche Rätsel.
+**Der Rucksack**
+- Ein gemeinsamer Rucksack für die ganze Gruppe.
+- Er beginnt mit 4×4 Feldern und wächst durch **Taschen** bis höchstens 6×6.
+- Jedes Stück hat eine Form (1×1 bis 2×3). Starke Stücke brauchen mehr Platz.
+- Fünf Helden tragen zusammen bis zu 30 Stücke mit rund 80 Feldern. Hinein passen 12 bis 14. Du musst also wählen: alle ein bisschen ausrüsten oder einen Helden voll.
+
+**Was Tiefe bringt (wie in Backpack Battles)**
+1. **Sternfelder:** Jedes Stück zeigt auf bestimmte Nachbarfelder. Liegt dort das Richtige, wird eine zweite Wirkung wach.
+   - Beispiel Glutklinge: „Liegt rechts daneben ein Talisman, zählt jeder vierte Treffer als Krit.“
+2. **Stücke handeln selbst:** Viele wirken im Kampf auf Zeit oder bei einem Auslöser.
+   - Beispiel Feenlaterne: „Heilt alle 6 s den schwächsten Helden.“
+   - Beispiel Turmschild: „Der erste Großangriff auf den Träger prallt ab.“
+3. **Elemente:** Glut (Krit, Brand), Mond (Mana, Zauber), Wald (Heilung), Eisen (Schilde, Dornen), Sturm (Tempo). Ketten gleicher Elemente geben einen Bonus. Daraus entstehen Bauweisen.
+4. **Fundstücke:** Kleine Teile, die es nur in der Expedition gibt und die je Gebiet anders sind.
+   - Wetzstein: Waffen daneben +10 % Angriff.
+   - Gürteltasche: eine Reihe mehr Platz.
+   - Glutstein: verschmilzt mit einer Klinge.
+5. **Rezepte:** Zwei passende Teile verschmelzen für diese Expedition zu einem stärkeren, z. B. Eichenklinge + Glutstein = Flammenklinge. Entdeckte Rezepte stehen im Kodex.
+
+### Was das für den Rest des Spiels heißt
+- **Ausrüsten im Dorf wird zum Deckbau.** Du legst fest, was im Lauf auftauchen kann. Wenige starke Stücke kommen verlässlicher als viele mittelmäßige.
+- **Schmiede:** Verbesserte Stücke wirken auch im Rucksack stärker.
+- **Neue Gebiete bringen neue Ausrüstung und eigene Fundstücke.** Dadurch ändern sich mit jedem Gebiet die möglichen Bauweisen, und die Kämpfe laufen anders.
+- **Verbindung zu den anderen Systemen:**
+  - Truhen enthalten Taschen und seltene Fundstücke.
+  - Manche Stücke stören Großangriffe.
+- **Helden starten jede Expedition ohne Ausrüstungswirkung.** Die Gegnerstärke wird dafür in allen Stufen neu vermessen.
+- **Spielstände:** Nichts geht verloren, die Ausrüstung bleibt angelegt.
 
 ### Optik und Bedienung
-- Die Heldenseite zeigt oben Porträt, Name und Kampfkraft, darunter den Rucksack.
-  - Rechts neben jedem Gegenstand sieht man seine Form.
-  - Darunter steht eine kurze Liste der **aktiven Verbindungen**, z. B. „🔥 Glut-Kette (3): Krits setzen in Brand“.
-- **Verbindungen sieht man direkt:**
-  - Wo zwei Gegenstände in Resonanz stehen, leuchtet ihre gemeinsame Kante in der Elementfarbe.
-  - Ein Runenstein zeigt seine Reichweite als zarten Schimmer auf den Nachbarfeldern.
-- **Ziehen:**
-  - Ein angehobenes Stück zeigt grün, wo es passt, und rot, wo nicht.
-  - Während des Ziehens zeigt eine Vorschau, wie sich die Kampfkraft ändert (+/−), wie heute beim Vergleich.
-- Unter dem Rucksack liegt die **Beute-Leiste** mit freien Gegenständen, die dieser Held tragen kann. Man zieht sie direkt hinein oder heraus.
-- **Packhilfe:** Ein Knopf legt ein neues Stück an die erste freie Stelle. Er optimiert nicht, das bleibt deine Aufgabe.
-- Bestehende Ausrüstung wird beim Umstieg **automatisch eingepackt.** Was nicht passt, liegt danach in der Beute, und nichts geht verloren.
-- Diese Stellen werden angepasst:
-  - die Schmiede (Verbessern bleibt gleich)
-  - „Wem bringt es am meisten?“ (beachtet Platz und Nachbarn)
-  - Verkaufen und Sortieren
-  - die Kampfkraft
+- Das Laden-Popup bekommt zwei Bereiche: oben die Angebote (Helden und Ausrüstung), darunter der Rucksack.
+- **Ziehen aus dem Angebot in den Rucksack ist der Kauf.** Die Felder zeigen grün, wo das Stück passt.
+- Ein angehobenes Stück zeigt seine Sternfelder. Erfüllte Sternfelder leuchten dauerhaft.
+- Jedes Stück trägt das kleine Gesicht seines Trägers in der Ecke, in dessen Signaturfarbe.
+- Antippen zeigt die Karte des Stücks: Wirkung, Sternfeld-Wirkung, Träger.
+- Drehen durch Antippen des angehobenen Stücks.
+- Im Kampf zeigt eine kleine Leiste, welche Stücke gerade auslösen.
 
-### Grafiken
-- Die vorhandenen Gegenstandsbilder passen.
-- Neu brauche ich ein Sammelbild mit etwa 8 Runensteinen und 5 kleinen Element-Zeichen. Den Prompt für Nano Banana bekommst du, wenn es so weit ist.
+### Bedenken und wie ich sie löse
+| Bedenken | Lösung |
+|---|---|
+| Zu viel auf einmal: Helden kaufen, aufstellen und packen | kleiner Rucksack am Anfang, nur 3 Angebote, einfache Stücke im ersten Gebiet, schrittweise Einführung |
+| Sternfunken sind heute schon knapp | Einkommen und Preise neu vermessen, damit beides möglich ist, aber nie alles |
+| Alle 100 Stufen müssen neu vermessen werden | per Simulation mit einem „typischen Rucksack“ je Abschnitt |
+| Viele Stücke verdünnen den Laden | das ist gewollt (Deckbau) und wird erklärt; Neu-Würfeln bleibt |
+| Platz auf dem iPhone | 6 Felder breit passen gut; Skizze vor der Umsetzung |
+| Tägliche Herausforderung | bekommt feste Ausrüstung |
+| Mehr Inhalt nötig: Wirkungen für alle 64 Stücke, neue Stücke und Fundstücke je Gebiet | Schritt für Schritt je Gebiet; Bilder als Sammelbild |
+
+### Offene Entscheidung
+Wirkt angelegte Ausrüstung **nur im Rucksack** (Empfehlung) oder zählen ihre Werte weiter immer und nur die besonderen Wirkungen kommen aus dem Rucksack?
 
 ---
 
@@ -267,14 +285,14 @@ Er tauscht **ein Herz** gegen Macht: einen legendären Gegenstand, einen Segen n
 | 8–9 | Alles zusammen, Kombinationen entdecken |
 | 10 | Boss mit Bernsteinflut |
 
-Das **Packrätsel** gilt im ganzen Spiel ab sofort. Beim ersten Öffnen gibt es eine kurze Einführung.
+Der **Expeditionsrucksack** gilt im ganzen Spiel. Wann genau er im Flüsterwald eingeführt wird, lege ich fest, wenn seine Form entschieden ist, damit nicht zu viel auf einmal kommt.
 
 ## Reihenfolge der Umsetzung
 Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, bevor das nächste kommt.
 
 1. **Großangriffe.** Sie treffen deine Kritik am direktesten: Kampf, Optik, Einführung, Kodex, Messung.
-2. **Weg bauen und Risiko**, zusammen, weil sie ineinandergreifen.
-3. **Packrätsel.** Es ist der größte Umbau, mit Umstieg der Spielstände.
+2. **Expeditionsrucksack.** Er ist der größte Umbau und verändert die Stärke der Helden im Lauf. Deshalb kommt er vor der Karte, damit Truhen und Händler gleich die richtigen Belohnungen haben.
+3. **Weg bauen und Risiko**, zusammen, weil sie ineinandergreifen.
 
 ## So prüfe ich jedes Paket
 - **Simulation:** Die Schwierigkeit wird gemessen (schlechte, normale und kluge Aufstellung), auch zusammen mit dem Mitwachsen.
@@ -289,5 +307,5 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 
 ## Entscheidungen
 1. **Stören der Uhr:** Nur Fähigkeiten und Betäubungen werfen sie zurück (Nutzer: ok).
-2. **Packrätsel:** Noch offen, die genaue Form wird gerade besprochen.
+2. **Rucksack:** Er wird in der Expedition aus der angelegten Ausrüstung der Helden gepackt (Vorschlag des Nutzers). Offen ist noch, ob Ausrüstung nur im Rucksack wirkt.
 3. **Dunkler Händler:** Der Herz-Tausch kostet keinen Stern und nimmt nie das letzte Herz. Der Nutzer hat mir die Entscheidung überlassen.
