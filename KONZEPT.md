@@ -107,6 +107,7 @@ Belagerer, Priester, Sturmrufer und Strudel handeln heute auch „alle paar Seku
 Stand: dritter Entwurf. Die Regeln sind ausgearbeitet, der Laden hat zwei Reiter (Skizzen 7 bis 9).
 Neu seit 20.12.: der Stufenplan, mit dem der Rucksack klein anfängt und mit dem Fortschritt wächst (Abschnitt „So wächst der Rucksack ins Spiel“), dazu Grundausrüstung und Sattlerei. Der Nutzer hat alles am 20.12. bestätigt.
 Der erste Entwurf (Rucksack im Dorf statt Ausrüstungsplätzen) ist verworfen, weil das Rätsel dort nach einmal Packen gelöst wäre.
+**Paket 2a (der Kern) ist gebaut und veröffentlicht (Version 0.9.93).** Was dabei gemessen und entschieden wurde, steht im Abschnitt „Paket 2a: gebaut und gemessen“.
 
 ### Spielidee in drei Sätzen
 - **Im Dorf** rüstest du deine Helden aus wie heute. Das ist dein **Vorrat**.
@@ -134,12 +135,12 @@ Jede Regel passt in einen Satz. Die Tiefe entsteht daraus, dass sie sich gegense
 - Zu jeder Wirkung im Rucksack kann das Spiel deshalb ein Gesicht zeigen.
 
 ### Woher die Stücke kommen
-- Der Laden zeigt auf der Rucksack-Seite **3 Ausrüstungsstücke und 1 Fundstück**.
+- Der Laden zeigt auf der Rucksack-Seite **3 Ausrüstungsstücke und 1 Fundstück**. Solange es noch keine Fundstücke gibt (Paket 2a), sind es 4 Ausrüstungsstücke.
 - Angeboten werden nur Stücke von Helden, die schon in deiner Gruppe sind (Feld oder Bank).
-- Jedes Stück gibt es einmal. Gekauft ist gekauft, danach erscheint es nicht mehr.
+- Jedes Stück gibt es einmal. Gekauft ist gekauft, danach erscheint es nicht mehr. Gibst du es zurück, liegt es wieder in der Auslage.
 - Sind weniger als 3 Stücke übrig, füllen Fundstücke die Plätze.
-- **Preise** (Startwerte, werden gemessen): gewöhnlich 1, selten 2, episch 3, legendär 5 Sternfunken. Fundstücke kosten 2 bis 4.
-- Zurückgeben bringt den halben Preis, abgerundet.
+- **Preise** (gemessen): Grundausrüstung und gewöhnlich 1, selten 2, episch 2, legendär 3 Sternfunken. Die ersten Werte (episch 3, legendär 5) waren zu steil: Mit legendärer Ausrüstung passten nur noch 5 Stücke in eine Expedition. Fundstücke kosten 2 bis 4 (Startwerte).
+- Zurückgeben bringt den halben Preis, aufgerundet. Ein Stück für 1 Sternfunken gibt man also ohne Verlust zurück; Geld verdienen lässt sich damit nie.
 - „Neu“ und „Einfrieren“ gelten für die Seite, die du gerade siehst.
 
 **Beute aus Kämpfen** (vom Nutzer am 20.12. entschieden):
@@ -186,12 +187,12 @@ Warum fest zum Helden und nicht als gewöhnliche weiße Gegenstände: Sonst läg
 - **Jede Ausbaustufe hat eine Mindeststufe.** Sonst könnte man sich früh einen großen Rucksack ergrinden, und die Kämpfe würden zu leicht.
 - Das Wachsen nach Elitekämpfen aus dem früheren Entwurf entfällt. Zwei Regeln fürs Wachsen wären eine zu viel. Im Lauf wächst der Rucksack nur durch die Gürteltasche.
 - Im Dorf entsteht eine echte Wahl: Gildenhalle (mehr Helden) oder Sattlerei (mehr Platz). Das ist dieselbe Frage wie im Laden, nur dauerhaft.
-- Kosten wie bei den anderen Gebäuden (Gold und Bernstein), genaue Werte werden gemessen. Die Gegnerstärke messe ich mit der Größe, die eine Stufe unter dem gerade Möglichen liegt.
+- Kosten wie bei den anderen Gebäuden: 200, 500, 1100 und 2000 Gold, ab der zweiten Stufe dazu 2, 4 und 6 Bernstein. Das ist je Stufe etwa eine halbe bis zwei Expeditionen Gold. Die Gegnerstärke ist mit der Größe gemessen, die auf der jeweiligen Stufe möglich ist.
 - Bestehende Spielstände bekommen die Ausbaustufe geschenkt, die zu ihrer erreichten Stufe passt.
 - Bilder: das Gebäude für das Dorfbild und ein Innenraum.
 - Der Rucksack liegt immer mittig auf derselben Fläche (319×268). Er wächst in diese Fläche hinein, bis er sie mit 6×5 ganz füllt. Dadurch springt im Fenster nie etwas (Skizze 10).
 - 6×5 ist das Höchstmaß. Mehr passt auf dem iPhone 16 nicht sauber ins Fenster, das haben die Skizzen gezeigt.
-- Ein voll ausgerüsteter Held braucht 11 bis 14 Felder, fünf Helden also rund 60. Hinein passt am Ende etwa die Hälfte. Du musst wählen: alle ein bisschen ausrüsten oder wenige voll.
+- Ein voll ausgerüsteter Held braucht 10 bis 13 Felder, fünf Helden also rund 55. Hinein passt am Ende etwa die Hälfte. Du musst wählen: alle ein bisschen ausrüsten oder wenige voll.
 
 ### Formen
 Die Form hängt nur von der Art ab. Das lernt man einmal und kann dann jeden Rucksack lesen.
@@ -200,9 +201,10 @@ Die Form hängt nur von der Art ab. Das lernt man einmal und kann dann jeden Ruc
 |---|---|---|
 | Talisman | 1×1 | 1 |
 | Helm | 1×1 | 1 |
-| Schuhe | 2×1 | 2 |
+| Schuhe | 1×1 | 1 |
+| Foliant | 1×1 | 1 |
 | Einhandwaffe (Schwert, Dolch, Axt, Hammer, Zauberstab) | 1×2 | 2 |
-| Foliant, Leuchte | 1×2 | 2 |
+| Leuchte | 1×2 | 2 |
 | Kampfstab | 1×3 | 3 |
 | Bogen, Schleuder | 2×2 | 4 |
 | Brustrüstung | 2×2 | 4 |
@@ -336,8 +338,8 @@ Vorbild sind die Rezepte aus Backpack Battles, wo zum Beispiel das Holzschwert m
   - Truhen enthalten die Gürteltasche oder seltene Fundstücke.
   - Manche Stücke stören Großangriffe.
   - Nach einer Niederlage kannst du vor dem Neuversuch umpacken. Das ist ein zweiter Hebel neben der Aufstellung.
-- **Helden starten jede Expedition ohne Ausrüstungswirkung.** Die Gegnerstärke wird dafür in allen Stufen neu vermessen, mit einem „typischen Rucksack“ je Abschnitt.
-- **Einkommen:** Heute reichen die Sternfunken knapp für die Helden. Preise und Einkommen messe ich so ein, dass am Ende einer Stufe etwa 8 bis 10 Stücke möglich sind, aber nie alles.
+- **Helden starten jede Expedition ohne Ausrüstungswirkung.** Die Gegnerstärke ist dafür in allen Stufen neu vermessen, mit einem „typischen Rucksack“ je Abschnitt (siehe „Paket 2a: gebaut und gemessen“).
+- **Einkommen:** bleibt, wie es war. Über die Preise ist erreicht, dass am Ende einer Stufe etwa 8 bis 12 Stücke möglich sind, aber nie alles.
 - **Spielstände:** Nichts geht verloren, die Ausrüstung bleibt angelegt.
 - **Tägliche Herausforderung:** bekommt feste Ausrüstung.
 
@@ -374,6 +376,7 @@ Der Rucksack ist von Anfang an im Spiel, aber nicht im allerersten Laden.
 1. Die ersten Kämpfe von Stufe 1 laufen wie heute: anheuern, aufstellen, kämpfen. Der Laden hat keine Reiter. In diesen Läden reichen die Sternfunken gerade für die Helden. Wer hier Ausrüstung statt Helden kauft, verliert.
 2. Nach dem ersten Elitekampf (etwa der vierte Kampf) ist das Feld meist voll, und es gibt 7 Sternfunken.
 3. Im nächsten Laden gibt es die Reiter „Helden“ und „Rucksack“. Auf der Rucksack-Seite liegt die Grundausrüstung der Helden (je 1 Sternfunken). Rahmen und wandernder Punkt zeigen den ersten Griff, im Stil des geführten ersten Laufs (Skizze 10).
+   Davor erscheint einmal die Karte „Der Rucksack“ mit einem Satz. Ihr Bild ist der eigene Rucksack mit den Stücken der eigenen Helden. Rahmen und Punkt bleiben, bis das erste Stück gekauft ist.
 4. Liegt ein Stück im Rucksack, sagt das Infofeld, was es bringt. Mehr erklärt das Spiel in Stufe 1 nicht.
 5. Ab Stufe 2 ist der Rucksack in jeder Expedition vom ersten Laden an da.
 
@@ -386,6 +389,8 @@ Der Rucksack ist von Anfang an im Spiel, aber nicht im allerersten Laden.
 - Nichts geht verloren. Alle Schritte bis zur erreichten Stufe sind sofort offen.
 - Erklärt wird trotzdem einzeln: beim ersten Laden das Einpacken und Kaufen, alles Weitere erst, wenn es zum ersten Mal vorkommt.
 - Alle Helden bekommen ihre Grundausrüstung. Sie zeigt sich nur in Plätzen, die leer sind.
+- Die Karte „Der Rucksack“ sehen sie auf der Expeditionskarte, danach die Karte der Sattlerei. Die Sattlerei bekommen sie in der Ausbaustufe geschenkt, die zu ihrer erreichten Stufe passt.
+- Eine Expedition, die beim Update schon lief, geht nach den alten Regeln zu Ende (alle Ausrüstung wirkt, Laden ohne Reiter).
 
 ### Der Laden: Optik und Bedienung (Skizzen 7 bis 11)
 **Aufbau**
@@ -400,6 +405,7 @@ Der Rucksack ist von Anfang an im Spiel, aber nicht im allerersten Laden.
   - Heute brechen die Gesichter je nach Gildenhalle in 7+2, 7+3 oder 7+4 um. Das Raster geht in jedem Fall auf: 4 bis 6 Plätze auf dem Feld (gesperrte mit Schloss) und 5 auf der Bank, dazu ein Feld „Verkauf“.
   - Die Gesichter werden größer (47 statt 41 Punkte).
   - Verkaufen: Held auf „Verkauf“ ziehen oder antippen und dann „Verkauf“ antippen.
+  - Helden lassen sich schon im Laden zwischen Feld und Bank verschieben und tauschen. So sieht man sofort, wessen Ausrüstung wirkt und welche ruht.
 - **Synergien als Raster** mit drei gleich breiten Spalten. Aktive sind farbig, die anderen blass.
 - Das Infofeld zeigt die Zinsen und den Hinweis zum Verkaufen.
 
@@ -416,13 +422,58 @@ Der Rucksack ist von Anfang an im Spiel, aber nicht im allerersten Laden.
 - Umgekehrt leuchten beim Anheben die Sternfelder der anderen Stücke auf, die auf genau so ein Stück warten.
 - Während des Ziehens zeigt das Infofeld die Karte des Stücks: Werte, Träger, Element und die Sternfeld-Wirkung.
 - Umräumen ist jederzeit kostenlos. Legst du ein Stück auf ein anderes, tauschen die beiden die Plätze, wenn es passt.
-- Antippen wählt ein Stück aus. Dann bietet das Infofeld „Drehen“ an.
-- Zurückgeben: das Stück aus dem Rucksack auf die Kartenreihe ziehen.
+- Antippen wählt ein Stück aus. Dann bietet das Infofeld „Drehen“ an. Gedreht wird nur über diesen Knopf. Ein frisch gekauftes Stück ist gleich ausgewählt.
+- Zurückgeben: das Stück aus dem Rucksack auf die Kartenreihe ziehen. Es liegt danach wieder in der Auslage.
 - Reicht das Geld oder der Platz nicht, ist die Karte blass und der Preis rot.
 
 **Im Kampf und in der Aufstellung**
-- Das Heldenblatt zeigt, was der Held gerade aus dem Rucksack bekommt.
+- Das Heldenblatt zeigt, was der Held gerade aus dem Rucksack bekommt: die gepackten Stücke als kleine Bilder (antippen zeigt Werte und Kniff) und die Summe ihrer Werte. Ruht die Ausrüstung, steht dort, warum.
 - Löst ein Stück im Kampf sichtbar aus, steigt sein kleines Bild kurz über dem Helden auf. Eine eigene Leiste gibt es nicht, damit die Mitte ruhig bleibt.
+
+### Paket 2a: gebaut und gemessen (Version 0.9.93)
+**Was anders gebaut ist als geplant**
+- Schuhe und Bücher brauchen 1 Feld statt 2. Sonst hätten die vier Startstücke kaum in den ersten Rucksack gepasst, und ein Held hätte bis zu 14 Felder gebraucht.
+- Die Auslage zeigt 4 Ausrüstungsstücke, bis mit 2b die Fundstücke den vierten Platz bekommen.
+- Zurückgeben rundet auf, und zurückgegebene Stücke liegen wieder in der Auslage.
+- Die Karte „Der Rucksack“ zeigt kein gemaltes Bild, sondern den eigenen Rucksack mit den eigenen Stücken.
+- Im Heldenmenü sieht man die Grundausrüstung in ihrem Platz. Im Vergleich wird angezeigt, dass sie zurücktritt oder wiederkommt.
+- Der Kodex erklärt unter „Ablauf“ Rucksack und Träger (zwei Seiten mit je vier Zeilen).
+
+**Geld**
+- Ein Spieler, der erst das Feld füllt und je Abschnitt einen ★★ mehr hat, hat für Ausrüstung rund 3,4 Sternfunken je Kampf übrig. Bei 5 Helden auf dem Feld beginnt das ab dem zweiten Kampf, bei 6 ab dem dritten bis vierten.
+- Gepackt am Ende einer Stufe (Stücke der Feldhelden): Stufe 3 rund 3 Stücke (8 von 9 Feldern), Stufe 8 rund 7 bis 9, Stufe 30 rund 12 (23 von 25 Feldern), Stufe 45 rund 11, Stufe 60 rund 8 (17 von 25 Feldern).
+- Früh begrenzt der Platz, spät das Geld. Beides zusammen hält das Versprechen „8 bis 12 Stücke, nie alles“.
+
+**Der „typische Rucksack“**
+- Das Spiel schätzt, was eine ordentliche Gruppe vor ihrem wievielten Kampf gepackt hat: so viel Geld wie oben, davon die Stücke, die den Helden am meisten bringen, solange Platz ist. Dazu ein kleiner Abschlag, weil nicht immer das Wunschstück ausliegt.
+- Gegen einen simulierten Spieler liegt die Schätzung in den Stufen 1 bis 20 auf 2 bis 4 % genau, später bis 10 % darüber (ein Spieler, der mitdenkt, packt besser als der simulierte).
+- Damit rechnen das Mitwachsen der Gegner (Flüsterwald) und die Einschätzung auf der Karte.
+
+**Ausgleich der Gegnerstärke**
+- Ohne Ausgleich wären die späteren Gebiete deutlich schwerer geworden, weil nur ein Teil der Ausrüstung wirkt: Kristallgrotte 10 bis 25 %, Aschewacht und Mondruinen 20 bis 45 %, ab dem Wolkengipfel 45 bis 70 %. Am stärksten im ersten Abschnitt, weil der Rucksack leer beginnt.
+- Deshalb sind die Gegner je Gebiet und Abschnitt um genau diesen Anteil schwächer:
+
+| Gebiet (Stufen) | Abschnitt 1 | Abschnitt 2 | Abschnitt 3 |
+|---|---|---|---|
+| Flüsterwald (1–10) | 100 % | 100 % | 100 % |
+| Kristallgrotte (11–20) | 82 % | 90 % | 93 % |
+| Aschewacht (21–30) | 70 % | 78 % | 83 % |
+| Mondruinen (31–40) | 68 % | 76 % | 81 % |
+| Frostpass (41–50) | 66 % | 71 % | 78 % |
+| Bernsteinfeste (51–60) | 64 % | 69 % | 76 % |
+| ab Wolkengipfel (61–100) | 60 % | 65 % | 70 % |
+
+- Nachgemessen: Mit Rucksack und Ausgleich verlangt jede Stufe wieder so viel Kampfkraft wie vorher (Abweichung meist unter 10 %, die Einschätzung auf der Karte bleibt bis Stufe 70 auf 4 % gleich).
+- Im Flüsterwald braucht es keinen Ausgleich: Dort ist wenig Ausrüstung im Spiel, und die neue Grundausrüstung gleicht den kleinen Unterschied aus.
+- Der Ausgleich ist fest und hängt nicht am Spielstand. Es gilt also wirklich: Was nicht im Rucksack liegt, hat keine Wirkung, auch keine versteckte.
+- Angenommen ist die Ausrüstung, die man im jeweiligen Gebiet etwa trägt. **Mit 2b bis 2e kommt mehr Kraft aus dem Rucksack; dann wird neu gemessen.**
+
+**Geprüft**
+- Regeln im Zufallstest (20.000 Züge über alle Rucksackgrößen): nichts überlappt, nichts liegt draußen, Geld und Auslage stimmen.
+- Alle 99 Lagen der 78 Ausrüstungsbilder im Rucksack: kein Bild ragt über sein Feld, überall mindestens 3,5 Punkte Rand, das Gesicht des Trägers verdeckt höchstens 8 %.
+- Namen und Infofeld für alle Stücke (156 Fälle), alle Ladenzustände, echte Berührung (ziehen, umräumen, zurückgeben, verkaufen).
+- Neuer Spieler durch Stufe 1, bestehende Spielstände, laufende alte Expedition, Tagesprüfung, Neuladen im Laden, im Kampf und während der Einführung.
+- Kämpfe aller 100 Stufen ohne Fehler.
 
 ### Bedenken und wie ich sie löse
 | Bedenken | Lösung |
@@ -575,7 +626,7 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 
 1. **Großangriffe.** Sie treffen deine Kritik am direktesten: Kampf, Optik, Einführung, Kodex, Messung.
 2. **Expeditionsrucksack.** Er ist der größte Umbau und verändert die Stärke der Helden im Lauf. Deshalb kommt er vor der Karte, damit Truhen und Händler gleich die richtigen Belohnungen haben. Er kommt in fünf Teilpaketen, die den Schritten des Stufenplans folgen:
-   - **2a Kern:** Rucksack-Seite im Laden, Träger und Formen, einpacken, kaufen, zurückgeben, umräumen, drehen, Grundausrüstung, Sattlerei, Einführung für Neulinge. Alle Stufen werden neu vermessen. Dafür brauche ich zwei Bilder: die Grundausrüstung als Sammelbild und die Sattlerei.
+   - **2a Kern:** Rucksack-Seite im Laden, Träger und Formen, einpacken, kaufen, zurückgeben, umräumen, drehen, Grundausrüstung, Sattlerei, Einführung für Neulinge. Alle Stufen werden neu vermessen. Dafür brauche ich zwei Bilder: die Grundausrüstung als Sammelbild und die Sattlerei. **Erledigt mit Version 0.9.93.**
    - **2b Fundstücke und Kombinationen** für den Flüsterwald, mit Kodex-Seite. Dafür brauche ich ein Sammelbild.
    - **2c Sternfelder** mit den rund 25 besonderen Wirkungen.
    - **2d Elemente und Ketten** (Kristallgrotte).

@@ -18,7 +18,7 @@ AG.Screens.building = {
     this.root = root; this.id = id;
     root.innerHTML = `
       <section class="full-scene interior">
-        <div class="cover-art int-art" style="--fy:${({ schmiede: .45, alchemie: .37, gildenhalle: .3 })[id] || .35}">
+        <div class="cover-art int-art" style="--fy:${({ schmiede: .45, alchemie: .37, gildenhalle: .3, sattlerei: .3 })[id] || .35}">
           <img src="assets/backgrounds/int_${id}.webp" alt=""
             onerror="this.onerror=null;this.src='assets/backgrounds/village.webp';this.parentNode.classList.add('fallback');this.parentNode.style.transformOrigin='${b.spot.x}% ${b.spot.y}%'">
         </div>
@@ -45,16 +45,25 @@ AG.Screens.building = {
     const S = AG.Save.state, b = AG.BUILDINGS[id], lv = S.buildings[id], max = lv >= b.maxLevel, c = max ? null : b.cost(lv);
     return `<p class="flavor">${b.desc}</p>
       <div class="lvl-track" style="--n:${b.maxLevel}">${Array.from({ length: b.maxLevel }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div>
-      ${this.bonusLines(b, lv, max)}
-      ${max ? `<div class="maxed">Höchste Stufe erreicht</div>` : `
+      ${id === 'sattlerei' ? this.packLines(lv, max) : this.bonusLines(b, lv, max)}
+      ${max ? `<div class="maxed">Höchste Stufe erreicht</div>`
+        : !AG.buildOpen(id) ? `<div class="maxed">Nächster Ausbau ab Stufe ${b.minStage(lv)}</div>` : `
         <button class="btn primary big" data-a="upg" ${AG.UI.canPay(c) ? '' : 'disabled'}>
           Ausbauen <span class="cost-row">${AG.UI.cost(c)}</span></button>`}`;
+  },
+  /* Sattlerei: der Rucksack jetzt und nach dem Ausbau als kleines Bild – die neuen Felder sind grün */
+  packLines(lv, max) {
+    const mini = (l, old) => { const [w, h] = AG.PACK.size(l), o = old || [w, h];
+      return `<span class="sat-mini" style="--w:${w};--h:${h}">${Array.from({ length: w * h }, (_, i) => `<i class="${i % w >= o[0] || Math.floor(i / w) >= o[1] ? 'new' : ''}"></i>`).join('')}</span>`; };
+    const card = (l, cls, lab, old) => { const [w, h] = AG.PACK.size(l);
+      return `<div class="${cls}"><span class="sat-box">${mini(l, old)}</span><div class="sat-tx"><span class="muted">${lab}</span><b class="${old ? 'chg' : ''}">${w}\u00a0×\u00a0${h}</b><b class="${old ? 'chg' : ''}">${w * h} Felder</b></div></div>`; };
+    return `<div class="bonus-line lines sat">${card(lv, '', 'Jetzt')}${max ? '' : card(lv + 1, 'next', `Stufe ${lv + 1}`, AG.PACK.size(lv))}</div>`;
   },
   bindUpgrade(id) {
     const S = AG.Save.state, b = AG.BUILDINGS[id], lv = S.buildings[id], c = lv >= b.maxLevel ? null : b.cost(lv);
     const up = this.root.querySelector('[data-a=upg]');
     if (up) up.onclick = () => {
-      if (!AG.UI.canPay(c)) return;
+      if (!AG.UI.canPay(c) || !AG.buildOpen(id)) return;
       AG.UI.pay(c); S.buildings[id]++; AG.Daily.track('upgrade'); AG.Save.write(); AG.UI.refreshTop();
       AG.UI.rerender();
       AG.UI.toast(`${b.name} auf Stufe ${S.buildings[id]} ausgebaut!`, 'good');

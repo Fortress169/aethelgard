@@ -57,29 +57,30 @@ AG.Tut = {
     const T = this.st();
     if (!T || !AG.UI.inGame || document.hidden) return this.hide();
     this.once(T);
-    if (T.done) return this.hide();
     let s = null;
-    try { s = this.step(); } catch (e) { s = null; }
+    try { s = T.done ? this.later() : this.step(); } catch (e) { s = null; }
     if (!s || (!s.el && !s.drag)) return this.hide();
     const L = this.layer, ring = L.firstChild, dot = ring.nextSibling, tip = L.lastChild;
     L.classList.add('on');
     // Selbsterklärende Knöpfe bekommen nur den Rahmen, keinen zusätzlichen Satz
     tip.style.display = s.text ? 'block' : 'none';
     if (s.text && tip.textContent !== s.text) tip.textContent = s.text;
-    let r;
-    if (s.drag) {
-      const [x1, y1, x2, y2] = s.drag;
-      ring.style.display = 'none'; dot.style.display = 'block';
-      dot.style.setProperty('--x1', x1 + 'px'); dot.style.setProperty('--y1', y1 + 'px');
-      dot.style.setProperty('--x2', x2 + 'px'); dot.style.setProperty('--y2', y2 + 'px');
-      r = { left: Math.min(x1, x2) - 30, right: Math.max(x1, x2) + 30, top: Math.min(y1, y2) - 30, bottom: Math.max(y1, y2) + 30 };
-    } else {
+    // Rahmen um ein Ziel, wandernder Punkt für einen Griff – oder beides zusammen
+    let r = null;
+    if (s.el) {
       r = s.el.getBoundingClientRect();
       if (!r.width) return this.hide();
-      const pad = 6, round = Math.abs(r.width - r.height) < 6;
-      dot.style.display = 'none'; ring.style.display = 'block';
+      const pad = s.pad != null ? s.pad : 6, round = Math.abs(r.width - r.height) < 6;
       Object.assign(ring.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px',
         borderRadius: round ? '50%' : '16px' });
+    }
+    ring.style.display = s.el ? 'block' : 'none';
+    dot.style.display = s.drag ? 'block' : 'none';
+    if (s.drag) {
+      const [x1, y1, x2, y2] = s.drag;
+      dot.style.setProperty('--x1', x1 + 'px'); dot.style.setProperty('--y1', y1 + 'px');
+      dot.style.setProperty('--x2', x2 + 'px'); dot.style.setProperty('--y2', y2 + 'px');
+      if (!r) r = { left: Math.min(x1, x2) - 30, right: Math.max(x1, x2) + 30, top: Math.min(y1, y2) - 30, bottom: Math.max(y1, y2) + 30 };
     }
     if (!s.text) return;
     // Satz über das Ziel, sonst darunter – immer ganz im Bild
@@ -87,6 +88,12 @@ AG.Tut = {
     const x = Math.min(innerWidth - W - m, Math.max(m, (r.left + r.right) / 2 - W / 2));
     const above = !s.below && r.top - H - 16 > 70;
     tip.style.left = x + 'px'; tip.style.top = (above ? r.top - H - 14 : r.bottom + 14) + 'px';
+  },
+
+  /* Nach dem ersten Lauf führt nur noch Neues: der erste Griff in den Rucksack (der Laden weiß, was dran ist) */
+  later() {
+    const sh = AG.Screens.expedition._shop;
+    return sh && sh.coach ? sh.coach() : null;
   },
 
   hide() { if (this.layer) this.layer.classList.remove('on'); },

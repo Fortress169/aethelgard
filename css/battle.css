@@ -73,13 +73,7 @@
   box-shadow: 0 0 0 2px var(--wood2), 0 20px 50px rgba(0,0,0,.7); color: var(--ink); max-width: 380px; border-radius: 16px; padding: 16px 14px 14px; }
 .sheet.recruit .sheet-title, .sheet.hero-card h3 { color: var(--ink); text-shadow: none; }
 .sheet.recruit .muted, .sheet.hero-card .muted { color: var(--p-muted); }
-.rc-head1 { display: flex; align-items: center; justify-content: center; position: relative; }
-.rc-head1 .sheet-title { margin: 0; }
-.rc-coins { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 3px;
-  font: 800 16px var(--head); color: var(--ink); padding: 3px 10px 3px 6px; border-radius: 14px; background: rgba(110,67,29,.12); }
-.rc-coins .ic { width: 18px; height: 18px; }
-.sheet.recruit .rc-hint { text-align: center; color: var(--p-muted); margin: 2px 0 10px; font-size: 12.5px; }
-.sheet.recruit .rc-hint b { color: var(--red2); }
+
 .sheet.recruit .rc-shop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .sheet.recruit .rc-card { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 0 0 6px; min-width: 0;
   border-radius: 10px; overflow: hidden; background: #fffaf0; border: 2.5px solid var(--rc, #6fa65a); box-shadow: 0 3px 0 var(--wood2); color: var(--ink); }
@@ -100,18 +94,7 @@
 .sheet.recruit .rc-traits i { font-style: normal; font: 700 10px var(--body); color: color-mix(in srgb, var(--t) 55%, #2a1a08); white-space: nowrap; }
 .sheet.recruit .rc-card em { display: flex; justify-content: center; align-items: center; gap: 2px; font: 800 14px var(--head); color: var(--ink); font-style: normal; }
 .sheet.recruit .rc-card em .ic { width: 15px; height: 15px; }
-.sheet.recruit .rc-head { display: flex; justify-content: space-between; align-items: baseline; margin: 12px 2px 6px; font: 700 13px var(--head); color: var(--ink); }
-.sheet.recruit .rc-head b { color: var(--ink); } .sheet.recruit .rc-head span { font: 600 11.5px var(--body); color: var(--p-muted); }
-.sheet.recruit .rc-army { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 5px; }
-.sheet.recruit .rc-unit { position: relative; padding: 0; width: auto; height: auto; aspect-ratio: 1; border-radius: 50%; overflow: visible; cursor: pointer;
-  background: var(--c); border: 2px solid var(--ink2); }
-.sheet.recruit .rc-unit .rc-face { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; display: grid; place-items: center; width: auto; height: auto; }
-.sheet.recruit .rc-unit .rc-face img { width: 100%; height: 100%; object-fit: cover; }
-.sheet.recruit .rc-unit.free { background: rgba(110,67,29,.07); border: 2px dashed var(--p-line-2); cursor: default; }
-.sheet.recruit .rc-unit.sel { outline: 3px solid var(--red); outline-offset: 1px; }
-.sheet.recruit .rc-stars { color: #ffcc3a; text-shadow: 0 0 2px #3a2206, 0 0 2px #3a2206; bottom: -4px; }
-.sheet.recruit .rc-sell { min-height: 40px; margin: 8px 0; color: var(--ink); }
-.sheet.recruit .rc-sell b { color: var(--ink); }
+
 .rc-btns { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
 .rc-btns .btn { margin: 0; }
 .sheet.recruit .btn.ghost, .sheet.hero-card .btn.ghost { background: rgba(110,67,29,.1); color: var(--ink); border: 2px solid var(--ink2); box-shadow: 0 3px 0 var(--wood2); }
@@ -217,12 +200,7 @@ body.in-battle .exp-scene { visibility: hidden; }
 .sheet.recruit .rc-shop.frozen .rc-card:not(.empty) { border-color: #6fb3e6; box-shadow: 0 0 0 2px #cfeaff, 0 0 12px rgba(120,190,255,.7), 0 3px 0 var(--wood2); }
 .sheet.recruit .rc-shop.frozen .rc-art::after { content: ''; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(160deg, rgba(210,240,255,.55), rgba(140,200,240,.15) 45%, rgba(210,240,255,.4)); }
-.sheet.recruit .rc-int { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 26px; margin: 7px 0 0; font-size: 12px; color: #6e5232; }
-.sheet.recruit .rc-int .ic { width: 16px; height: 16px; }
-.sheet.recruit .rc-int b { color: var(--ink); font-family: var(--head); }
-.sheet.recruit .rc-int small { font-size: 11px; color: #8a6c48; }
-.sheet.recruit .rc-int small::before { content: '·'; margin-right: 5px; }
-.sheet.recruit .rc-ice { font-weight: 700; color: #2f6d9c; }
+
 .bt-loot .bt-int { position: relative; }
 .bt-loot .bt-int small { font: 700 11px var(--body); color: var(--p-muted); margin-left: 3px; align-self: flex-end; margin-bottom: 4px; }
 
@@ -231,7 +209,6 @@ body.in-battle .exp-scene { visibility: hidden; }
 .toast .tt-off { opacity: .6; }
 .bx-trait.tier2 { box-shadow: 0 0 0 1.5px #ffd76a, 0 0 10px rgba(255,200,90,.6); }
 .sheet.recruit .rc-traits i.go { color: #2f7a1f; background: rgba(110,200,80,.22); border-radius: 5px; padding: 0 4px; }
-.sheet.recruit .rc-hint .rc-go { color: #2f7a1f; }
 
 /* Aufstellen erst möglich, wenn mindestens ein Held angeheuert ist */
 .sheet.recruit .btn[aria-disabled="true"] { opacity: .5; filter: saturate(.5); }
@@ -253,7 +230,6 @@ body.in-battle .exp-scene { visibility: hidden; }
 /* Laden: Held kontert Rollen der nächsten Kämpfe */
 .rc-ans { position: absolute; right: 3px; top: 3px; display: flex; flex-direction: column; gap: 2px; }
 .rc-ans .afx, .rc-ans .afx.big { width: 18px; height: 18px; border-width: 1.5px; box-shadow: 0 0 0 1.5px rgba(95,207,122,.95), 0 1px 3px rgba(0,0,0,.5); }
-.sheet.recruit .rc-hint .rc-ah { font-size: 11.5px; color: #2f8a47; font-weight: 700; }
 
 /* Kampfplan: dunkles Band am Fuß der Titelkarte, Antippen erklärt den Plan */
 .bx-plan { display: flex; align-items: center; justify-content: center; gap: 6px; width: calc(100% + 20px); height: 26px; margin: 5px -10px -6px; padding: 0 10px;

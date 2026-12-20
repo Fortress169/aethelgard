@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.92';
+AG.VERSION = '0.9.93';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -121,7 +121,14 @@ AG.BUILDINGS = {
                  // Leben wächst bis Stufe 5, danach: größeres Regal, mehr Tränke pro Expedition, schnelleres Brauen
                  bonus: l => `+${Math.min(5, l) * 8}% Leben` + (l < 6 ? ` · Rezepte ${Math.min(5, l)} von 5` : ` · Regal 5 · 2 Tränke mitnehmen${l > 6 ? ` · Brauzeit −${(l - 6) * 10} %` : ''}`),
                  cost: l => ({ gold: 90 * l * l, amber: l > 5 ? 2 * (l - 1) : l > 1 ? l - 1 : 0 }),
-                 spot: { x: 66, y: 70 }, area: [44, 57, 93, 85] }
+                 spot: { x: 66, y: 70 }, area: [44, 57, 93, 85] },
+  /* Sattlerei: beginnt ungebaut (Stufe 0). Jede Stufe macht den Expeditionsrucksack größer; minStage = ab welcher erreichten Stufe sie gebaut werden darf. */
+  sattlerei:   { name: 'Sattlerei', maxLevel: 4,
+                 desc: 'Hier näht der alte Sattler Taschen, Riemen und Rucksäcke. Mehr Leder, mehr Platz.',
+                 bonus: l => { const [w, h] = AG.PACK.size(l); return `Rucksack ${w}×${h} · ${w * h} Felder`; },
+                 cost: l => ({ gold: [200, 500, 1100, 2000][l] || 0, amber: [0, 2, 4, 6][l] || 0 }),
+                 minStage: l => AG.PACK.MIN_STAGE[l + 1],
+                 spot: { x: 24, y: 64.9 }, area: [10, 62, 43, 84] }
 };
 
 /* Positionen in % der Weltkarte (assets/backgrounds/worldmap.webp) */
@@ -509,6 +516,10 @@ AG.POTIONS = {
 AG.UNLOCKS = [
   { id: 'schmiede',   at: 3,  name: 'Schmiede',        kicker: 'Neues Gebäude',  img: 'int_schmiede', go: 'schmiede',
     text: 'Baue die Schmiede aus – jede Stufe gibt allen Helden mehr Angriff.' },
+  { id: 'rucksack',   at: 2,  name: 'Der Rucksack',    kicker: 'Neu auf Expeditionen', pack: 1,
+    text: 'Deine Helden haben ihre Ausrüstung dabei. Im Kampf wirkt nur, was du im Laden in den Rucksack packst.' },
+  { id: 'sattlerei',  at: 4,  name: 'Sattlerei',       kicker: 'Neues Gebäude',  img: 'int_sattlerei', go: 'sattlerei',
+    text: 'Baue die Sattlerei aus – jede Stufe macht deinen Rucksack größer. So passt auf Expeditionen mehr Ausrüstung hinein.' },
   { id: 'alchemie',   at: 6,  name: 'Alchemiehütte',   kicker: 'Neues Gebäude',  img: 'int_alchemie', go: 'alchemie',
     text: 'Baue die Alchemiehütte aus – jede Stufe gibt allen Helden mehr Leben.' },
   { id: 'kasse',      at: 8,  name: 'Dorfkasse',       kicker: 'Neu in Mooswinkel', img: 'village', go: 'village',
@@ -524,6 +535,8 @@ AG.UNLOCKS = [
   { id: 'auftraege',  at: 31, name: 'Gildenaufträge',  kicker: 'Neu in der Gildenhalle', img: 'int_gildenhalle', go: 'gildenhalle',
     text: 'Schick Helden auf Aufträge. Sie bringen Gold, Bernstein oder Ausrüstung.' }
 ];
+/* Darf die nächste Ausbaustufe schon gebaut werden? (Sattlerei: jede Stufe hat eine Mindeststufe auf dem Pfad) */
+AG.buildOpen = id => { const S = AG.Save.state, b = AG.BUILDINGS[id]; return !b.minStage || S.path.reached >= b.minStage(S.buildings[id]); };
 AG.unlockDef = id => AG.UNLOCKS.find(u => u.id === id);
 AG.unl = id => { const S = AG.Save.state, u = AG.unlockDef(id); return !u || !!(S && S.path && S.path.reached >= u.at); };
 
@@ -651,6 +664,7 @@ AG.itemName = b => AG.ITEMS[b.id].name + (b.plus ? ` +${b.plus}` : '');
 AG.plusTag = b => b && b.plus ? `<span class="mx-plus">+${b.plus}</span>` : '';
 
 AG.RARITY = {
+  base:      { name: 'Grundausrüstung', color: '#a9aba8' },
   common:    { name: 'Gewöhnlich', color: '#b9b2a4' },
   rare:      { name: 'Selten',     color: '#5fb6ff' },
   epic:      { name: 'Episch',     color: '#b07bff' },
@@ -788,21 +802,81 @@ AG.ITEMS = {
   hornhelm:        mkItem('Hornhelm', 'helm', 'epic', 'itm-hornhelm', { hp: 90, def: 14 }, 'Die Hörner sind echt. Frag nicht, von wem.'),
   wolfskopf:       mkItem('Wolfskopf\u00ADhaube', 'helm', 'epic', 'itm-wolfskopf', { hp: 70, atk: 6, crit: 0.05 }, 'Der Wolf hat noch immer schlechte Laune.'),
 
+  /* Grundausrüstung: ein einfaches Stück je Held (base = Held). Es gehört fest zu ihm, liegt nie im Lager
+     und zeigt sich nur, solange sein Platz leer ist. */
+  g_holzschild:    mkItem('Holzschild', 'offhand', 'base', 'itm-g_holzschild', { def: 3, hp: 20 }, 'Aus einem Fassdeckel. Hält mehr aus, als man denkt.'),
+  g_rezeptheft:    mkItem('Rezeptheft', 'offhand', 'base', 'itm-g_rezeptheft', { mana: 6 }, 'Voller Flecken. Die besten Rezepte stehen darunter.'),
+  g_lehrstab:      mkItem('Lehrstab', 'weapon', 'base', 'itm-g_lehrstab', { atk: 3 }, 'Ihr erster Stab. Ein Blatt wächst immer noch nach.'),
+  g_wurfdolch:     mkItem('Wurfdolch', 'weapon', 'base', 'itm-g_wurfdolch', { atk: 3 }, 'Kommt fast immer zurück.'),
+  g_schmiedehammer:mkItem('Schmiede\u00ADhammer', 'weapon', 'base', 'itm-g_schmiedehammer', { atk: 3 }, 'Eigentlich für Nägel gedacht.'),
+  g_jagdbogen:     mkItem('Jagdbogen', 'weapon', 'base', 'itm-g_jagdbogen', { atk: 4, spd: 0.02 }, 'Schlicht, aber die Sehne ist neu.'),
+  g_zahnrad:       mkItem('Zahnrad', 'trinket', 'base', 'itm-g_zahnrad', { spd: 0.02 }, 'Das siebte. Es passt nirgends hinein.'),
+  g_gloeckchen:    mkItem('Glöckchen', 'trinket', 'base', 'itm-g_gloeckchen', { mana: 4 }, 'Klingt nur, wenn jemand Hilfe braucht.'),
+  g_mondband:      mkItem('Mondband', 'helm', 'base', 'itm-g_mondband', { mana: 4 }, 'Der Knopf zeigt immer den heutigen Mond.'),
+  g_leisetreter:   mkItem('Leisetreter', 'boots', 'base', 'itm-g_leisetreter', { spd: 0.03 }, 'Weiche Sohlen, kein Laut.'),
+
   sporentrank:     mkItem('Sporentrank', 'material', 'common', 'it-potion', {}, 'Zutat für die Alchemiehütte.'),
   mondkraut:       mkItem('Mondkraut', 'material', 'common', 'it-herb', {}, 'Blüht nur im Zwielicht.')
 };
 
 /* Art jedes Stücks (Waffenart bzw. Rüstungsart) */
 {
-  const K = { schwert: 'eichenklinge glutklinge morgenrot', axt: 'rostzahn handaxt', dolch: 'mondsichel schattenbiss', hammer: 'klanhammer',
-    zauberstab: 'birkenstab kristallstab glutzweig', bogen: 'weidenbogen eschenbogen sturmbogen sonnenbogen', schleuder: 'funkenschleuder',
+  const K = { schwert: 'eichenklinge glutklinge morgenrot', axt: 'rostzahn handaxt', dolch: 'mondsichel schattenbiss g_wurfdolch', hammer: 'klanhammer g_schmiedehammer',
+    zauberstab: 'birkenstab kristallstab glutzweig g_lehrstab', bogen: 'weidenbogen eschenbogen sturmbogen sonnenbogen g_jagdbogen', schleuder: 'funkenschleuder',
     stab: 'sternenstab weltenast eichenstab pilzstab', zweihammer: 'kriegshammer', zweiaxt: 'zwergenaxt',
-    schild: 'rindenschild eisenschild turmschild drachenwall', buch: 'foliant kraeuterfibel sternenbuch', leuchte: 'laterne',
-    stoff: 'sternenrobe leinenrobe mondrobe himmelsrobe eulenmaske mondkrone spitzhut silberreif',
+    schild: 'rindenschild eisenschild turmschild drachenwall g_holzschild', buch: 'foliant kraeuterfibel sternenbuch g_rezeptheft', leuchte: 'laterne',
+    stoff: 'sternenrobe leinenrobe mondrobe himmelsrobe eulenmaske mondkrone spitzhut silberreif g_mondband',
     leder: 'lederwams wildlederjacke waldlaeufer nachtschatten lederkappe federhut mooskapuze wolfskopf',
     platte: 'kettenhemd stahlbrust wurzelpanzer drachenschuppen klanhelm eisenhaube hornhelm' };
   for (const k in K) K[k].split(' ').forEach(id => { AG.ITEMS[id].kind = k; });
 }
+
+/* ---------- Grundausrüstung ---------- */
+AG.BASE_GEAR = { bram: 'g_holzschild', pippa: 'g_rezeptheft', lyra: 'g_lehrstab', kael: 'g_wurfdolch', borin: 'g_schmiedehammer',
+  elowen: 'g_jagdbogen', tilda: 'g_zahnrad', lumi: 'g_gloeckchen', selene: 'g_mondband', rhen: 'g_leisetreter' };
+for (const h in AG.BASE_GEAR) AG.ITEMS[AG.BASE_GEAR[h]].base = h;
+/* Platz des Grundstücks. Es tritt zurück, sobald dort etwas liegt (oder ein Zweihänder die Nebenhand belegt). */
+AG.baseSlot = h => { const id = AG.BASE_GEAR[h]; return id ? AG.ITEMS[id].type : null; };
+AG.baseActive = (h, gear) => {
+  const S = AG.Save.state, sl = AG.baseSlot(h), g = gear || (S.heroes[h] && S.heroes[h].gear) || {};
+  if (!sl || g[sl] != null) return false;
+  if (sl === 'offhand') { const w = g.weapon != null && S.bag.find(x => x.uid === g.weapon); if (w && AG.twoHand(w.id)) return false; }
+  return true;
+};
+/* Alles, was Held h gerade trägt: angelegte Stücke aus dem Lager und, wo der Platz leer ist, sein Grundstück.
+   → [{ slot, id, plus, uid }] (das Grundstück hat keine uid) */
+AG.wornBy = (h, gear) => {
+  const S = AG.Save.state, g = gear || (S.heroes[h] && S.heroes[h].gear) || {}, out = [];
+  AG.GEAR_SLOTS.forEach(sl => { const b = g[sl] != null && S.bag.find(x => x.uid === g[sl]); if (b && AG.ITEMS[b.id]) out.push({ slot: sl, id: b.id, plus: b.plus || 0, uid: b.uid }); });
+  if (AG.baseActive(h, g)) out.push({ slot: AG.baseSlot(h), id: AG.BASE_GEAR[h], plus: 0 });
+  return out.sort((a, b) => AG.GEAR_SLOTS.indexOf(a.slot) - AG.GEAR_SLOTS.indexOf(b.slot));
+};
+
+/* Kurznamen für die schmalen Karten im Laden (der volle Name steht im Infofeld) */
+Object.entries({ wurzelpanzer: 'Wurzel\u00ADpanzer', drachenschuppen: 'Drachen\u00ADpanzer', eisenstiefel: 'Eisen\u00ADstiefel', schattensohlen: 'Schatten\u00ADsohlen', nachtschatten: 'Nachtwams' })
+  .forEach(([id, n]) => { AG.ITEMS[id].short = n; });
+
+/* ---------- Expeditionsrucksack ---------- */
+/* Form eines Stücks [Breite, Höhe] – hängt nur von der Art ab */
+AG.SHAPE = { trinket: [1, 1], helm: [1, 1], boots: [1, 1], armor: [2, 2],
+  schwert: [1, 2], dolch: [1, 2], axt: [1, 2], hammer: [1, 2], zauberstab: [1, 2], buch: [1, 1], leuchte: [1, 2],
+  stab: [1, 3], bogen: [2, 2], schleuder: [2, 2], schild: [2, 2], zweihammer: [2, 3], zweiaxt: [2, 3] };
+AG.shapeOf = (itemId, rot) => { const I = AG.ITEMS[itemId], s = AG.SHAPE[I.type === 'weapon' || I.type === 'offhand' ? I.kind : I.type] || [1, 1]; return rot ? [s[1], s[0]] : s.slice(); };
+AG.PACK = {
+  /* Größe je Ausbaustufe der Sattlerei [Breite, Höhe] und ab welcher erreichten Stufe sie gebaut werden darf */
+  SIZES: [[3, 3], [4, 3], [4, 4], [5, 4], [5, 5]], MIN_STAGE: [1, 4, 7, 12, 18],
+  OFFER: 4,                                               // Karten im Angebot
+  PRICE: { base: 1, common: 1, rare: 2, epic: 2, legendary: 3 },   // flach gehalten: Auch spät sollen 8 bis 10 Stücke je Expedition möglich sein
+  size(lv) { return this.SIZES[Math.max(0, Math.min(this.SIZES.length - 1, lv || 0))]; },
+  price(itemId) { return this.PRICE[AG.ITEMS[itemId].rarity] || 1; },
+  refund(itemId) { return Math.ceil(this.price(itemId) / 2); },  // die Hälfte, aufgerundet: ein Stück für 1 gibt man ohne Verlust zurück
+  /* Ausgleich: Helden starten ohne Ausrüstung und packen im Lauf nur einen Teil davon ein. Die Gegner sind deshalb je Gebiet und
+     Abschnitt um so viel schwächer, wie eine Gruppe mit typischer Ausrüstung und typischem Rucksack gegenüber „alles wirkt“ verliert.
+     Gemessen je Gebiet (nötige Kraft mit Rucksack ÷ nötige Kraft mit voller Ausrüstung, Mittel über alle Kämpfe eines Abschnitts).
+     Im Flüsterwald gleicht die Grundausrüstung den kleinen Unterschied aus. Mit 2b bis 2e (mehr Kraft aus dem Rucksack) neu messen. */
+  EASE: [[1, 1, 1], [0.82, 0.9, 0.93], [0.7, 0.78, 0.83], [0.68, 0.76, 0.81], [0.66, 0.71, 0.78], [0.64, 0.69, 0.76], [0.6, 0.65, 0.7]],
+  ease(stage, sec) { const e = this.EASE[Math.max(0, Math.min(this.EASE.length - 1, Math.floor(((stage || 1) - 1) / AG.PATH_PER)))]; return e[Math.max(0, Math.min(2, sec || 0))]; }
+};
 
 /* Werte und Kniffe: Anzeige */
 AG.STATS = {

@@ -143,7 +143,7 @@ AG.Screens.loot = {
     return `<div class="mx-icard" style="--r:${R.color}">
       <div class="mx-ic-top"><div class="mx-slot" style="--r:${R.color}">${AG.icon(I.icon, 'item')}${AG.plusTag(b)}</div>
         <div><h4>${AG.itemName(b)}${b.qty > 1 ? ` <small>×${b.qty}</small>` : ''}</h4><div class="mx-k">${R.name} · ${AG.kindLine(I)}</div>
-        <div class="mx-vs">${I.boss ? `Beute vom ${AG.ENEMIES[I.boss].name}` : ''}</div></div></div>
+        <div class="mx-vs">${I.boss ? `Beute vom ${AG.ENEMIES[I.boss].name}` : I.base ? `Gehört fest zu ${AG.HEROES[I.base].name}` : ''}</div></div></div>
       <div class="mx-lines">${lines || '<div class="mx-ln mat">Zum Handwerken im Dorf</div>'}</div>
       <div class="mx-perk">${perk ? `✦ ${perk}` : ''}</div>
       <div class="mx-flav">„${I.desc}“</div>
@@ -159,16 +159,21 @@ AG.Screens.loot = {
     const ng = AG.gearWith(o.hero, o.uid, o.slot), keep = Object.values(ng);
     const gone = Object.keys(hs.gear).filter(k => !keep.includes(hs.gear[k])).sort((a, b) => (b === o.slot) - (a === o.slot))
       .map(k => S.bag.find(x => x.uid === hs.gear[k])).filter(Boolean);
+    // Grundstück: Es tritt zurück, wenn sein Platz belegt wird – und kommt wieder, wenn er frei wird (z. B. Zweihänder gegen Einhandwaffe)
+    const bp = { id: AG.BASE_GEAR[o.hero], plus: 0 }, b0 = AG.baseActive(o.hero, hs.gear), b1 = AG.baseActive(o.hero, ng);
+    if (b0 && !b1) { if (AG.baseSlot(o.hero) === o.slot) gone.unshift(bp); else gone.push(bp); }
+    const back = !b0 && b1 ? bp : null;
     const oldB = gone[0], extra = gone[1], newB = S.bag.find(x => x.uid === o.uid);
     const A = oldB && AG.ITEMS[oldB.id], B = AG.ITEMS[newB.id], AS = {}, BS = AG.itemStats(newB);
     gone.forEach(g => { const t = AG.itemStats(g); for (const k in t) AS[k] = (AS[k] || 0) + t[k]; });
+    if (back) { const t = AG.itemStats(back); for (const k in t) BS[k] = (BS[k] || 0) + t[k]; }
     const keys = this.ORDER.filter(k => AS[k] || BS[k]);
     const p0 = Math.round(AG.heroPower(o.hero)), p1 = Math.round(AG.heroPower(o.hero, ng)), dp = p1 - p0;
     const side = (I, b, lab) => {
       if (!I) return `<div class="cv-item none"><small>${lab}</small><div class="mx-slot empty"></div><b>Nichts</b><em>Platz ist frei</em><p></p></div>`;
-      const pk = b === oldB && extra ? `+ ${AG.itemName(extra)}` : this.perkText(I);
+      const also = b === oldB ? extra : b === newB ? back : null, pk = also ? `+ ${AG.itemName(also)}` : this.perkText(I);
       return `<div class="cv-item" style="--r:${AG.RARITY[I.rarity].color}"><small>${lab}</small>
-        <div class="mx-slot">${AG.icon(I.icon, 'item')}${AG.plusTag(b)}</div><b>${AG.itemName(b)}</b><em>${AG.RARITY[I.rarity].name}</em><p>${pk ? (b === oldB && extra ? pk : `✦ ${pk}`) : ''}</p></div>`;
+        <div class="mx-slot">${AG.icon(I.icon, 'item')}${AG.plusTag(b)}</div><b>${AG.itemName(b)}</b><em>${AG.RARITY[I.rarity].name}</em><p>${pk ? (also ? pk : `✦ ${pk}`) : ''}</p></div>`;
     };
     const row = k => {
       const a = AS[k] || 0, c = BS[k] || 0, d = c - a;
@@ -182,7 +187,7 @@ AG.Screens.loot = {
         <div class="cv-who" style="--c:${H.color}"><span class="cv-face">${AG.face(o.hero)}</span><div><b>${H.name}</b><small>${o.navLabel || AG.Screens.hero.SLOTS[o.slot]}</small></div></div>
         <button class="mx-nav" data-nav="1" ${o.nav ? '' : 'disabled'} aria-label="Nächster">›</button>
       </div>
-      <div class="cv-items ${(A && (extra || this.perkText(A))) || this.perkText(B) ? '' : 'noperk'}">${side(A, oldB, 'Trägt jetzt')}<span class="cv-vs">vs</span>${side(B, newB, 'Neu')}</div>
+      <div class="cv-items ${(A && (extra || this.perkText(A))) || back || this.perkText(B) ? '' : 'noperk'}">${side(A, oldB, 'Trägt jetzt')}<span class="cv-vs">vs</span>${side(B, newB, 'Neu')}</div>
       <div class="cv-table">${keys.map(row).join('')}</div>
       <div class="cv-power ${dp > 0 ? 'up' : dp < 0 ? 'dn' : ''}">${AG.icon('i-power')}<span>Kampfkraft</span><b>${p0}</b><i>→</i><b>${p1}</b>
         <em>${dp > 0 ? `▲ ${dp}` : dp < 0 ? `▼ ${-dp}` : 'gleich'}</em></div>

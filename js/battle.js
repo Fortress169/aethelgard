@@ -289,8 +289,22 @@
         for (const r of rows) for (const c of cols)
           if (h.bench && !used.has(r * COLS + c)) { h.r = r; h.c = c; h.px = c; h.py = r; h.bench = false; used.add(r * COLS + c); onBoard++; }
       });
+      this.regear(heroes);
       const foes = fight.foes.map(f => this.foeUnit(fight, f));
       return { heroes, foes };
+    },
+
+    /* Rucksack: Ein Stück wirkt für seinen Träger, solange er auf dem Feld steht. Nach jedem Umstellen werden die Werte neu gesetzt. */
+    regear(heroes) {
+      const E = AG.Expedition, r = E.run();
+      if (!E.packOn(r)) return;
+      const of = h => r.army.find(a => a.u === h.au), field = heroes.filter(h => !h.bench).map(of).filter(Boolean);
+      heroes.forEach(h => {
+        const a = of(h); if (!a) return;
+        const n = AG.Sim.makeUnit({ kind: h.kind, side: 'hero', r: h.r, c: h.c, stats: E.unitStats(a, field), traits: h.traits, stars: h.stars });
+        if (n.maxMana) n.mana = Math.min(n.maxMana - 1, n.mana + E.startMana());
+        ['stats', 'hp', 'maxHp', 'atk', 'def', 'spd', 'crit', 'ls', 'regen', 'perks', 'mana'].forEach(k => { h[k] = n[k]; });
+      });
     },
 
     /* Ein Gegner: el = 1 Champion (Elite), el = 2 Anführer (Boss eines Gebiets ohne eigenen Boss) */
@@ -412,15 +426,16 @@
     },
 
     /* Empfohlene Kampfkraft für eine Stufe: Wie stark müsste dieser Trupp sein, um den Schlusskampf meist (≥ 60 %) zu schlagen?
-       Angenommen wird eine typische Gruppe am Ende: die stärksten Helden des Trupps, die Hälfte davon ★★. */
+       Angenommen wird eine typische Gruppe am Ende: die stärksten Helden des Trupps, die Hälfte davon ★★ – und von ihrer
+       Ausrüstung das, was bis dahin typischerweise im Rucksack liegt (E.packTypical). */
     recPower(stage, trupp) { return seeded(7, () => this._recPower(stage, trupp)); },
     _recPower(stage, trupp) {
       const E = AG.Expedition, ids = trupp.slice().sort((a, b) => AG.heroPower(b) - AG.heroPower(a)).slice(0, E.teamSize());
       const st = AG.stage(stage), fight = E._fight(st.region.id, E.SECTIONS - 1, E.PER - 1, st.kind === 'normal' ? 'elite' : 'boss', stage);
-      const half = Math.floor(ids.length / 2);
+      const half = Math.floor(ids.length / 2), typ = E.packTypical(ids, E.SECTIONS * 3 - 1);
       const team = k => { const used = new Set();
         return ids.map((id, j) => {
-          const st = AG.heroStats(id, j < half ? 2 : 1); st.hp *= k; st.atk *= k;
+          const st = AG.heroStats(id, j < half ? 2 : 1, null, typ[id]); st.hp *= k; st.atk *= k;
           const u = AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st, traits: AG.HEROES[id].traits, stars: j < half ? 2 : 1 });
           const rows = u.range > 1 ? [6, 5, 4] : [4, 5, 6], cols = [2, 1, 3, 0, 4];
           outer: for (const r of rows) for (const c of cols) if (!used.has(r * COLS + c)) { used.add(r * COLS + c); u.r = r; u.c = c; u.px = c; u.py = r; break outer; }
@@ -444,16 +459,19 @@
       return { rec: Math.round(own * hi / 50) * 50, own: Math.round(own) };
     },
     /* Welchen Kraft-Faktor bräuchte der Trupp (stärkste Helden, je Abschnitt ein ★★ mehr) in Standard-Aufstellung für 60 % Siege?
+       pack: der wievielte Kampf es ist – dann zählt von der Ausrüstung nur, was bis dahin typischerweise im Rucksack liegt
+       (ohne Angabe: alles, was die Helden tragen – für Expeditionen aus der Zeit vor dem Rucksack).
        Als Generator in kleinen Häppchen (gibt nach je 120 Rechenschritten ab), damit die Probe im Hintergrund laufen kann, ohne zu ruckeln. */
-    *neededSteps(fight, trupp, sec) {
+    *neededSteps(fight, trupp, sec, pack) {
       const E = AG.Expedition, ids = trupp.slice().sort((a, b) => AG.heroPower(b) - AG.heroPower(a)).slice(0, E.teamSize());
       // eigener fester Zufall, der über die Häppchen hinweg weiterläuft
       let x = 13;
       const use = fn => { const real = Math.random; Math.random = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
         try { return fn(); } finally { Math.random = real; } };
+      const typ = pack != null ? E.packTypical(ids, pack) : null;
       const team = k => { const used = new Set();
         return ids.map((id, j) => {
-          const s = j < sec ? 2 : 1, st = AG.heroStats(id, s); st.hp *= k; st.atk *= k;
+          const s = j < sec ? 2 : 1, st = AG.heroStats(id, s, null, typ ? typ[id] : undefined); st.hp *= k; st.atk *= k;
           const u = AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st, traits: AG.HEROES[id].traits, stars: s });
           const rows = u.range > 1 ? [6, 5, 4] : [4, 5, 6], cols = [2, 1, 3, 0, 4];
           outer: for (const r of rows) for (const c of cols) if (!used.has(r * COLS + c)) { used.add(r * COLS + c); u.r = r; u.c = c; u.px = c; u.py = r; break outer; }
@@ -476,7 +494,7 @@
       }
       return hi;
     },
-    needed(fight, trupp, sec) { const g = this.neededSteps(fight, trupp, sec); let r; while (!(r = g.next()).done); return r.value; },
+    needed(fight, trupp, sec, pack) { const g = this.neededSteps(fight, trupp, sec, pack); let r; while (!(r = g.next()).done); return r.value; },
 
     setupFight(quiet) {
       const S = AG.Save.state, run = this.run, fight = this.fight;
@@ -698,6 +716,7 @@
         this.fx.push({ name: 'impact', r: u.r, c: u.c, h: 0.05, s: 0.5, dur: 0.28, t: 0 });
       }
       this.saveFormation();
+      this.regear(this.heroes);
       this.renderPrep();
     },
 
@@ -713,11 +732,25 @@
       this.setupFight(true);
     },
 
+    /* Was der Held aus dem Rucksack bekommt (oder warum gerade nichts): Bilder seiner gepackten Stücke und ihre Werte zusammen */
+    packLine(u) {
+      const E = AG.Expedition, r = E.run(), a = this.armyOf(u);
+      if (!a || !E.packOpen(r)) return '';
+      const mine = E.packOf(a.id, r), L = AG.Screens.loot, H = AG.HEROES[a.id];
+      if (!mine.length) return `<div class="hc-pack"><b>Rucksack</b><span>Für ${H.name} ist noch nichts gepackt.</span></div>`;
+      const field = this.heroes.filter(h => !h.bench).map(h => this.armyOf(h)).filter(Boolean), on = E.wearer(a.id, field) === a, sum = {};
+      mine.forEach(g => { const IS = AG.itemStats({ id: g.id, plus: g.p }); for (const k in IS) sum[k] = (sum[k] || 0) + IS[k]; });
+      const st = L.ORDER.filter(k => sum[k]).map(k => `<span class="${sum[k] < 0 ? 'neg' : ''}">${L.fmt(k, sum[k])}\u00a0${AG.STATS[k].name}</span>`).join(' · ');
+      const pics = mine.map(g => `<button data-g="${g.k}" style="--r:${AG.RARITY[AG.ITEMS[g.id].rarity].color}" aria-label="${AG.ITEMS[g.id].name.replace(/\u00ad/g, '')}">${AG.icon(AG.ITEMS[g.id].icon)}</button>`).join('');
+      return `<div class="hc-pack ${on ? 'on' : 'rest'}"><b>Rucksack <em>· ${on ? 'wirkt' : 'ruht'}</em></b><span class="pics">${pics}</span>
+        <span>${on ? st : u.bench ? 'Die Ausrüstung wirkt nur auf dem Feld.' : 'Bei zwei gleichen Helden wirkt sie nur für den stärkeren.'}</span></div>`;
+    },
+
     /* Antippen: Heldenkarte mit Werten, Fähigkeit und Verkaufen */
     info(u) {
       if (u.side !== 'hero') return;
       const H = AG.HEROES[u.kind], C = AG.COMBAT[u.kind], S = AG.SKILLS[C.skill], a = this.armyOf(u), E = AG.Expedition;
-      const st = AG.Expedition.unitStats({ id: u.kind, st: u.stars }), R = { 2: 'c2', 3: 'c3', 4: 'c4', 5: 'c5' }, pos = this.posOf(u);
+      const st = u.stats || AG.Expedition.unitStats({ id: u.kind, st: u.stars }), R = { 2: 'c2', 3: 'c3', 4: 'c4', 5: 'c5' }, pos = this.posOf(u);
       const fixed = this.run.daily === 'n';
       const sh = AG.UI.sheet(`
         <div class="hc ${R[H.cost] || 'c2'}" style="--c:${H.color}">
@@ -728,6 +761,7 @@
             <div class="hc-stats"><span><b>${Math.round(st.hp)}</b>Leben</span><span><b>${Math.round(st.atk)}</b>Angriff</span><span><b>${Math.round(st.def)}</b>Rüstung</span><span><b>${C.range > 1 ? C.range : 'Nah'}</b>Reichweite</span></div>
             <div class="hc-skill"><b>${S.name}</b><span>${S.desc}</span></div>
             ${this.answerLine(H)}
+            ${this.packLine(u)}
             ${pos ? `<div class="hc-pos${pos.on ? ' on' : ''}"><b>${pos.name} <em>· ${pos.on ? 'aktiv' : 'nicht aktiv'}</em></b><span>${pos.adj ? 'Steht ' : 'In der '}${pos.where}: ${pos.text}</span></div>` : ''}
           </div>
         </div>
@@ -735,6 +769,12 @@
           <button class="btn primary" data-a="ok">Schließen</button></div>` : `<div class="hc-btns"><button class="btn primary" data-a="ok">Schließen</button></div>`}`,
         { center: true, cls: 'narrow hero-card' });
       sh.el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => AG.UI.toast(AG.Sim.traitInfo(b.dataset.t, +b.dataset.n || 0)));
+      // ein gepacktes Stück antippen: Name, Werte und Kniff
+      sh.el.querySelectorAll('.hc-pack [data-g]').forEach(b => b.onclick = () => {
+        const g = E.piece(+b.dataset.g), I = g && AG.ITEMS[g.id], L = AG.Screens.loot; if (!I) return;
+        const IS = AG.itemStats({ id: g.id, plus: g.p }), perk = L.perkText(I);
+        AG.UI.tip(b, `<b>${I.name.replace(/\u00ad/g, '')}${g.p ? ' +' + g.p : ''}</b><br>${L.stats(I).map(k => `${L.fmt(k, IS[k])}\u00a0${AG.STATS[k].name}`).join(' · ')}${perk ? `<br>✦ ${perk}` : ''}`);
+      });
       sh.el.querySelector('[data-a=ok]').onclick = sh.close;
       const sb = sh.el.querySelector('[data-a=sell]');
       if (sb) sb.onclick = () => { sh.close(); this.sell(u); };

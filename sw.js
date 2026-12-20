@@ -2,9 +2,9 @@
    Programmcode (HTML/JS/CSS): Netz zuerst, damit Updates sofort da sind; bei langsamem Netz nach kurzer Zeit aus dem Speicher.
    Bilder & Schriften: immer sofort aus dem Speicher. Jede Datei hat einen Fingerabdruck – nur Geändertes wird neu geladen.
    Bei jeder Veröffentlichung CACHE-Version erhöhen; nach Änderungen an assets/ zusätzlich: python3 tools/build_sw.py */
-const CACHE = 'aethelgard-v0.9.92';
+const CACHE = 'aethelgard-v0.9.93';
 const ASSET_CACHE = 'aethelgard-assets';
-const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "js/data.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/heroes.js", "js/screens/sternwarte.js", "js/screens/loot.js", "js/combat-data.js", "js/battle-sim.js", "js/expedition.js", "js/challenges.js", "js/challenge.js", "js/battle.js", "js/tutorial.js", "js/unlock.js", "js/screens/expedition.js"];
+const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "css/pack.css", "js/data.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/heroes.js", "js/screens/sternwarte.js", "js/screens/loot.js", "js/combat-data.js", "js/battle-sim.js", "js/expedition.js", "js/pack.js", "js/fit.js", "js/screens/shop.js", "js/challenges.js", "js/challenge.js", "js/battle.js", "js/tutorial.js", "js/unlock.js", "js/screens/expedition.js"];
 /* ASSETS-BEGIN */
 const ASSETS = {
   "assets/backgrounds/abspann.webp": "ca8b07d3ad",
@@ -31,6 +31,7 @@ const ASSETS = {
   "assets/backgrounds/expedition_zwielichtburg.webp": "27fec8256a",
   "assets/backgrounds/int_alchemie.webp": "c931b000b7",
   "assets/backgrounds/int_gildenhalle.webp": "78c6ffa9b4",
+  "assets/backgrounds/int_sattlerei.webp": "8ba59e47dc",
   "assets/backgrounds/int_schmiede.webp": "ea133b1432",
   "assets/backgrounds/int_sternwarte.webp": "beb0530383",
   "assets/backgrounds/path_aschewacht.webp": "5be9603cd7",
@@ -45,7 +46,7 @@ const ASSETS = {
   "assets/backgrounds/path_zwielichtburg.webp": "9068546f79",
   "assets/backgrounds/title.webp": "bd284cea95",
   "assets/backgrounds/trial.webp": "4839bdedee",
-  "assets/backgrounds/village.webp": "361edffe90",
+  "assets/backgrounds/village.webp": "0901a09a6f",
   "assets/backgrounds/worldmap.webp": "e3caea099a",
   "assets/fonts/alegreya-sans-latin-400-normal.woff2": "123cd4a1e1",
   "assets/fonts/alegreya-sans-latin-700-normal.woff2": "403b09118b",
@@ -115,6 +116,16 @@ const ASSETS = {
   "assets/items/federhut.webp": "3e86e7866e",
   "assets/items/foliant.webp": "6a695dd76c",
   "assets/items/funkenschleuder.webp": "52f3b1f697",
+  "assets/items/g_gloeckchen.webp": "c650ed97e5",
+  "assets/items/g_holzschild.webp": "1ef70142dd",
+  "assets/items/g_jagdbogen.webp": "e5ac9d49cb",
+  "assets/items/g_lehrstab.webp": "770d360aab",
+  "assets/items/g_leisetreter.webp": "2db75d211a",
+  "assets/items/g_mondband.webp": "8a2dcb7803",
+  "assets/items/g_rezeptheft.webp": "eebfaea86f",
+  "assets/items/g_schmiedehammer.webp": "34883814aa",
+  "assets/items/g_wurfdolch.webp": "0831cf595c",
+  "assets/items/g_zahnrad.webp": "eed5cada89",
   "assets/items/gluecksmuenze.webp": "48fae4b5e5",
   "assets/items/glutherz.webp": "b508cf473d",
   "assets/items/glutklinge.webp": "fce21a8d14",

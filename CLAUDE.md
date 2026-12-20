@@ -25,7 +25,7 @@ Mobiles Hochformat-Spiel (Roguelike + Basisbau + Auto-Battler). Mit dem Nutzer a
 - **So wenig Arbeit für den Nutzer wie möglich (ausdrücklich gewünscht):** Mehrere Gegenstände, Helden, Symbole usw. in **einem** Prompt als Sammelbild (Raster, weißer Hintergrund, Teile berühren sich nicht). Ausschneiden, Freistellen und Zuordnen mache ich. Einzelprompts nur, wenn sonst die Qualität spürbar leidet (z. B. große Hintergrundbilder) – dann kurz begründen.
 - Bei Kampf-UI an typischen Auto-Battler-Abläufen orientieren: Laden als Popup zwischen den Runden, Hand bzw. Bank als Karten, Feld und Hand frei tauschbar, Verkaufen per Ziehen.
 - Nichts scrollen, außer auf der Expeditionskarte.
-- **Veröffentlichen:** `CACHE` in sw.js und `AG.VERSION` in js/data.js hochzählen. Nach jeder Änderung an `assets/` zusätzlich `python3 tools/build_sw.py` (Bilder mit Fingerabdruck, sonst lädt das Handy sie nicht neu bzw. Bilder erscheinen verzögert).
+- **Veröffentlichen:** `CACHE` in sw.js und `AG.VERSION` in js/data.js hochzählen. Nach jeder Änderung an `assets/` zusätzlich `python3 tools/build_sw.py` (Bilder mit Fingerabdruck, sonst lädt das Handy sie nicht neu bzw. Bilder erscheinen verzögert). Nach neuen oder geänderten Ausrüstungsbildern davor `python3 tools/build_fit.py` (Lage der Bilder im Rucksack). Neue JS- oder CSS-Dateien von Hand in die Liste `CODE` in sw.js eintragen.
 
 ## Ideen
 - Gesammelte und abgelehnte Ideen stehen in `IDEEN.md`. Vor neuen Vorschlägen lesen, Abgelehntes nicht erneut vorschlagen.

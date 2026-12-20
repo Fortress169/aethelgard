@@ -66,8 +66,8 @@ AG.Screens.hero = {
 
   /* Was die Ausrüstung insgesamt dazugibt */
   gearBonus(id) {
-    const S = AG.Save.state, g = S.heroes[id].gear, out = { hp: 0, atk: 0, def: 0, spd: 0 };
-    for (const sl in g) { const b = S.bag.find(x => x.uid === g[sl]); if (b) { const IS = AG.itemStats(b); for (const k in IS) out[k] += IS[k]; } }
+    const out = { hp: 0, atk: 0, def: 0, spd: 0 };
+    AG.wornBy(id).forEach(w => { const IS = AG.itemStats(w); for (const k in IS) out[k] = (out[k] || 0) + IS[k]; });   // samt Grundstück
     return out;
   },
 
@@ -93,6 +93,9 @@ AG.Screens.hero = {
       if (sl === 'offhand' && !I && two) { const W = AG.ITEMS[wB.id];
         return `<button class="mx-slot both" data-slot="${sl}" style="--r:${AG.RARITY[W.rarity].color}">${AG.icon(W.icon, 'item')}<small>${this.SLOTS[sl]}</small></button>`; }
       const hint = !I && st.unlocked && S.bag.some(x => AG.slotsFor(id, x.id).includes(sl) && !L.owner(x.uid));
+      // leerer Platz mit Grundstück: Es gehört fest zum Helden und tritt zurück, sobald hier etwas liegt
+      if (!I && AG.baseSlot(id) === sl && AG.baseActive(id)) { const B = AG.ITEMS[AG.BASE_GEAR[id]];
+        return `<button class="mx-slot base" data-slot="${sl}" style="--r:${AG.RARITY.base.color}">${AG.icon(B.icon, 'item')}<small>${this.SLOTS[sl]}</small>${hint ? '<span class="mx-new">!</span>' : ''}</button>`; }
       return I ? `<button class="mx-slot" data-slot="${sl}" style="--r:${AG.RARITY[I.rarity].color}">${AG.icon(I.icon, 'item')}${AG.plusTag(b)}<small>${this.SLOTS[sl]}</small></button>`
         : `<button class="mx-slot empty" data-slot="${sl}"><b>+</b><small>${this.SLOTS[sl]}</small>${hint ? '<span class="mx-new">!</span>' : ''}</button>`;
     };
@@ -214,6 +217,7 @@ AG.Screens.hero = {
       const cur = S.heroes[id].gear[slot], curB = S.bag.find(x => x.uid === cur), items = list();
       const wB = S.bag.find(x => x.uid === S.heroes[id].gear.weapon), two = slot === 'offhand' && !curB && wB && AG.twoHand(wB.id);
       const noOff = slot === 'offhand' && !AG.CLASS[H.role].off.length;
+      const base = !curB && AG.baseSlot(id) === slot && AG.baseActive(id) ? { id: AG.BASE_GEAR[id], plus: 0 } : null;
       const per = 8, pages = Math.max(1, Math.ceil(items.length / per)); page = Math.min(page, pages - 1);
       const shown = items.slice(page * per, page * per + per).map((x, j) => {
         const I = AG.ITEMS[x.b.id];
@@ -224,7 +228,7 @@ AG.Screens.hero = {
       while (shown.length < per) shown.push('<div class="mx-slot empty"></div>');
       box.innerHTML = `
         <h3>${this.SLOTS[slot]} · ${H.name}</h3>
-        ${curB ? L.card(curB) : `<div class="mx-icard none"><p>${noOff ? `${AG.ROLES[H.role]} kämpfen mit beiden Händen.<br>Bögen und Schleudern sind Zweihandwaffen.`
+        ${curB || base ? L.card(curB || base) : `<div class="mx-icard none"><p>${noOff ? `${AG.ROLES[H.role]} kämpfen mit beiden Händen.<br>Bögen und Schleudern sind Zweihandwaffen.`
           : two ? `Beide Hände führen ${AG.itemName(wB)}.<br>${items.length ? 'Etwas für die Nebenhand legt die Zweihandwaffe ab.' : 'Passende Beute findest du auf Expeditionen.'}`
           : `Noch nichts angelegt.<br>${items.length ? 'Tippe unten etwas aus der Tasche an.' : 'Passende Beute findest du auf Expeditionen.'}`}</p></div>`}
         <div class="mx-alts-h">Aus der Tasche ${pages > 1

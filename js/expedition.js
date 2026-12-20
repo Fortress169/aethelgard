@@ -123,8 +123,8 @@
     const gold = Math.round((kind === 'boss' ? 160 : kind === 'elite' ? 90 : 45) * (1 + (danger - 1) * 0.5) + sec * 15);
     const reward = { gold, coins: kind === 'boss' ? 0 : kind === 'elite' ? 7 : 4, amber: guard ? 1 + Math.ceil(danger / 2) : kind === 'boss' ? 2 + danger : kind === 'elite' ? 1 : 0,
       item: kind === 'elite' || kind === 'boss', chance: kind === 'fight' };
-    // Gegner wachsen mit: später hat man meist schon verschmolzene ★★-Helden
-    const mul = 1 + sec * 0.1;
+    // Gegner wachsen mit: später hat man meist schon verschmolzene ★★-Helden. Dazu der Ausgleich für den Rucksack (AG.PACK.EASE)
+    const mul = (1 + sec * 0.1) * AG.PACK.ease(st.n, sec);
     const out = { name, plan: hasPlan ? plan : undefined, big: big.length ? big : undefined, boss: kind === 'boss', guard, elite: kind === 'elite', scale, mul, foes, reward, aff, call: [...P0.base].sort((a, b) => AG.COMBAT[a].hp - AG.COMBAT[b].hp)[0] };
     // Endboss: welche zwei Echos er bei der Verwandlung ruft
     if (kind === 'boss' && P.boss && AG.COMBAT[P.boss].next) out.echoes = echoesFor(st);
@@ -444,6 +444,7 @@
       if (this.pot('lebenstrank')) { S.run.hearts++; S.run.maxHearts++; }
       if (this.pot('funkenelixier')) S.run.coins += 5;
       this.initArmy(S.run, trupp);
+      this.initPack(S.run);
       AG.Save.write();
       AG.UI.view('expedition');
       this.adaptSoon();
@@ -451,14 +452,15 @@
 
     /* Mitwachsen (Kämpfe mit Kampfplan oder Großangriff, nie leichter als vorgesehen): Ist der Trupp dem Kampf davongelaufen, ziehen die Gegner nach.
        Mit einer Standard-Aufstellung soll jeder Kampf etwas mehr Kraft verlangen, als der Trupp hat (PLAN_K.adapt) – mit der passenden Taktik ist er zu schaffen.
-       Gemessen wird einmal je Kampf, beim ersten Ansehen, mit den stärksten Helden des Trupps (je Abschnitt ein ★★ mehr). */
+       Gemessen wird einmal je Kampf, beim ersten Ansehen, mit den stärksten Helden des Trupps (je Abschnitt ein ★★ mehr)
+       und dem, was bis zu diesem Kampf typischerweise im Rucksack liegt. */
     adapt(node) {
       const r = this.run(), f = node && node.fight;
       if (!this.adaptable(r, f)) return;
       // läuft die Probe für diesen Kampf gerade im Hintergrund, wird sie hier zu Ende gerechnet
       const J = this._job && this._job.n === node && this._job.r === r ? this._job : null;
       if (J) this._job = null;
-      const g = J ? J.g : AG.Battle.neededSteps(f, r.trupp || this.trupp(), node.sec || 0);
+      const g = J ? J.g : AG.Battle.neededSteps(f, r.trupp || this.trupp(), node.sec || 0, this.packOn(r) ? this.packIndex(node) : null);
       let res; while (!(res = g.next()).done);
       this.applyAdapt(f, res.value);
     },
@@ -482,7 +484,7 @@
           if (!this._job || this._job.r !== r) {
             const n = r.floors.flat().find(x => this.adaptable(r, x.fight));
             if (!n) { this._job = null; return; }
-            this._job = { n, r, g: AG.Battle.neededSteps(n.fight, r.trupp || this.trupp(), n.sec || 0) };
+            this._job = { n, r, g: AG.Battle.neededSteps(n.fight, r.trupp || this.trupp(), n.sec || 0, this.packOn(r) ? this.packIndex(n) : null) };
           }
           const res = this._job.g.next();
           if (res.done) { const J = this._job; this._job = null; this.applyAdapt(J.n.fight, res.value); }
@@ -532,6 +534,7 @@
       r.shop[i] = null;
       const up = this.merge();
       if (up) AG.Daily.track('merge');
+      this.packFill(r);   // ein neuer Held bringt seine Stücke ins Angebot
       AG.Save.write();
       return up;
     },
@@ -558,7 +561,9 @@
       const r = this.run(), a = r.army.find(x => x.u === u);
       if (!a || r.army.length <= 1) return 0;
       r.army = r.army.filter(x => x !== a);
-      const v = this.sellValue(a); r.coins += v; AG.Save.write();
+      const v = this.sellValue(a); r.coins += v;
+      this.packFill(r);   // Stücke eines Helden, der die Gruppe verlässt, verschwinden aus dem Angebot
+      AG.Save.write();
       return v;
     },
     toggleFreeze() { const r = this.run(); r.frozen = !r.frozen; AG.Save.write(); return r.frozen; },
@@ -592,8 +597,13 @@
       return st;
     },
     startMana() { return this.has('sternenstaub') ? 35 : 0; },
-    /* Kampfwerte eines Helden der Gruppe (in der Tagesprüfung: feste Werte) */
-    unitStats(a) { return AG.Save.state.run && AG.Save.state.run.daily ? AG.Challenge.stats(a) : this.applyStats(AG.heroStats(a.id, a.st)); },
+    /* Kampfwerte eines Helden der Gruppe (in der Tagesprüfung: feste Werte).
+       Mit Rucksack zählt nur, was dort für ihn liegt – und nur, solange er auf dem Feld steht (field = wer dort steht). */
+    unitStats(a, field) {
+      const r = AG.Save.state.run;
+      if (r && r.daily) return AG.Challenge.stats(a);
+      return this.applyStats(r && r.pack ? AG.heroStats(a.id, a.st, null, this.packItems(a, field, r)) : AG.heroStats(a.id, a.st));
+    },
     lastFloor() { return this.run().floors.length - 1; },
 
     enter(id) {
@@ -613,6 +623,8 @@
       r.at = id; r.done.push(id); if (lost) r.lost.push(id); else AG.Daily.track('node');
       const n = this.node(id);
       if (!lost && n.t === 'elite' && n.f < FLOORS - 1) r.bless = this.rollBlessings();
+      // allererste Expedition: nach dem ersten gewonnenen Elitekampf öffnet der Rucksack
+      if (!lost && (n.t === 'elite' || n.t === 'boss') && this.packOn(r)) this.packUnlock();
       AG.Save.write();
     },
 
@@ -675,6 +687,7 @@
       // eingefroren: die übrigen Helden bleiben auf ihrem Platz, gekaufte Plätze füllen sich neu; danach taut der Laden auf
       if (r.frozen) { r.frozen = false; if (r.daily) AG.Challenge.fillShop(r, true); else r.shop = r.shop.map(id => id || pick(r.trupp)); }
       else this.rollShop(r);
+      this.packAfterFight(r);
       if (!r.over) r.recruit = true;
       AG.Save.write();
     },
@@ -793,7 +806,7 @@
   /* fit: nur Stücke, die mindestens ein Held der Sammlung tragen kann */
   AG.lootPool = (rarity, fit) => {
     const own = fit ? Object.keys(AG.HEROES).filter(h => AG.Save.state.heroes[h] && AG.Save.state.heroes[h].unlocked) : null;
-    return Object.keys(AG.ITEMS).filter(k => { const I = AG.ITEMS[k]; return I.type !== 'material' && !I.boss && (!rarity || I.rarity === rarity)
+    return Object.keys(AG.ITEMS).filter(k => { const I = AG.ITEMS[k]; return I.type !== 'material' && !I.boss && !I.base && (!rarity || I.rarity === rarity)
       && (!own || own.some(h => AG.canWear(h, k))); });
   };
 

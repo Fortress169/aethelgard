@@ -12,7 +12,7 @@ AG.Screens.village = {
         <div class="cover-art">
           <img src="assets/backgrounds/village.webp" alt="">
           ${[
-            [16, 52.5, 'torch'], [41, 53.2, 'lamp'], [51.5, 38.6, 'lamp'], [84, 55, 'lamp'], [34.2, 75, 'lamp'],
+            [16, 52.5, 'torch'], [41, 53.2, 'lamp'], [51.5, 38.6, 'lamp'], [84, 55, 'lamp'], [40.5, 74.6, 'lamp'],
             [60.5, 76.3, 'lamp'], [88, 43, 'window'], [80, 43, 'window'], [87, 33.5, 'window'],
             [80.5, 80.5, 'green'], [56, 65, 'green small'], [74.5, 7.8, 'moon'],
             [33.8, 32, 'window'], [40.4, 32, 'window'], [40.6, 38.4, 'window'], [41, 27, 'skyglow']

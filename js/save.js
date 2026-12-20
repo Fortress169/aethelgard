@@ -16,7 +16,7 @@
       gold: 450,
       amber: 3,
       heroes: heroesFresh(),
-      buildings: { gildenhalle: 1, schmiede: 1, alchemie: 1 },
+      buildings: { gildenhalle: 1, schmiede: 1, alchemie: 1, sattlerei: 0 },
       bag: [
         { uid: 1, id: 'eichenklinge' }, { uid: 2, id: 'rindenschild' },
         { uid: 4, id: 'runenring' }
@@ -29,7 +29,8 @@
       alch: { brew: null, shelf: [] },
       chal: { day: '', won: {}, loss: {} },
       shards: 0, shardBack: 1,
-      unl: {}
+      unl: {},
+      pk: {}
     };
   }
 
@@ -55,6 +56,11 @@
     if (s.settings) { delete s.settings.music; delete s.settings.sfx; }
     delete s.created;
     const base = fresh();
+    // v0.9.93: Rucksack – bestehende Spielstände bekommen die Sattlerei so weit ausgebaut, wie es zu ihrer erreichten Stufe passt
+    if (s.buildings && s.buildings.sattlerei == null) {
+      const at = (s.path && s.path.reached) || 1;
+      s.buildings.sattlerei = AG.PACK.MIN_STAGE.reduce((lv, min, i) => at >= min ? i : lv, 0);
+    }
     for (const k in base) if (!(k in s)) s[k] = base[k];
     // v2: Sammlung mit allen Helden, Sterne gibt es nur noch in der Expedition
     Object.keys(AG.HEROES).forEach(id => { if (!s.heroes[id]) s.heroes[id] = { unlocked: START.includes(id), level: 1, gear: {} }; });

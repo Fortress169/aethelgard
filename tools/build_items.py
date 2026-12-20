@@ -1,6 +1,6 @@
-"""Gegenstands-Symbole aus den Nano-Banana-Bögen (3×3-Raster) ausschneiden.
+"""Gegenstands-Symbole aus den Nano-Banana-Bögen (3×3-Raster, Grundausrüstung 5×2) ausschneiden.
 
-Aufruf: python3 tools/build_items.py
+Aufruf: python3 tools/build_items.py [bogen …]
 Liest art/raw/items_*.webp, schreibt assets/items/{id}.webp (längste Seite 256 px).
 """
 import os
@@ -27,11 +27,47 @@ SHEETS = {
     # Helme und Schuhe (seit den fünf Ausrüstungsplätzen) – wird eingelesen, sobald das Bild da ist
     'items_d': ['lederkappe', 'federhut', 'eulenmaske', 'mondkrone', 'wanderschuhe', 'eisenstiefel',
                 'schattensohlen', 'siebenmeilen', 'rindenschild'],
+    # Grundausrüstung der zehn Helden (Raster 5×2)
+    'items_g': ['g_holzschild', 'g_rezeptheft', 'g_lehrstab', 'g_wurfdolch', 'g_schmiedehammer',
+                'g_jagdbogen', 'g_zahnrad', 'g_gloeckchen', 'g_mondband', 'g_leisetreter'],
 }
+# Raster je Bogen (Spalten, Zeilen); ohne Angabe 3×3
+GRID = {'items_g': (5, 2)}
 
 
 # Eingeschlossener Hintergrund (Loch im Ring, Mitte vom Kranz): wie streng, und nur das größte Loch?
-HOLES = {'blutstein': (6.5, True, 600), 'dornenkranz': (24.0, False, 30), 'gluecksmuenze': (0, False, 0), 'kraeuterbeutel': (0, False, 0)}
+HOLES = {'blutstein': (6.5, True, 600), 'dornenkranz': (24.0, False, 30), 'gluecksmuenze': (0, False, 0), 'kraeuterbeutel': (0, False, 0),
+         'g_rezeptheft': (0, False, 0), 'g_holzschild': (0, False, 0), 'g_wurfdolch': (0, False, 0), 'g_schmiedehammer': (0, False, 0),
+         'g_lehrstab': (0, False, 0), 'g_leisetreter': (0, False, 0)}
+# Löcher mit weichem Rand (Zahnrad, Schleife, Stirnband, Bogen): (wie nah am Hintergrund der Kern sein muss, Mindestgröße des Kerns,
+# bis zu welchem Farbabstand der Rand dazugehört). Das Loch wächst vom Kern aus, solange die Farbe hintergrundnah bleibt –
+# so verschwinden auch die hellen Säume in den Ecken, ohne dass helle Teile des Stücks angefressen werden.
+SOFT = {'g_zahnrad': (9.0, 60, 44.0), 'g_gloeckchen': (9.0, 60, 44.0), 'g_jagdbogen': (9.0, 200, 44.0), 'g_mondband': (7.0, 600, 30.0)}
+
+
+def soft_holes(cell_dist, region_a, iid):
+    thr, mins, grow = SOFT[iid]
+    cand, nc = ndimage.label(cell_dist < grow)
+    seed, ns = ndimage.label(cell_dist < thr)
+    if not nc or not ns:
+        return region_a, None
+    edge = set(np.unique(np.concatenate([cand[0], cand[-1], cand[:, 0], cand[:, -1]]))) - {0}
+    sizes = ndimage.sum(np.ones_like(cell_dist), seed, range(1, ns + 1))
+    keep = set()
+    for k in range(ns):
+        if sizes[k] <= mins:
+            continue
+        c = int(np.bincount(cand[seed == k + 1]).argmax())
+        if c and c not in edge:
+            keep.add(c)
+    if not keep:
+        return region_a, None
+    m = np.isin(cand, list(keep))
+    a = region_a.copy()
+    lo = thr + 3
+    a[m] = np.minimum(a[m], np.clip((cell_dist[m] - lo) / (grow - lo), 0, 1))
+    return a, m
+
 
 
 def holes(px, cell_dist, region_a, iid):
@@ -55,7 +91,11 @@ def holes(px, cell_dist, region_a, iid):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    only = sys.argv[1:]   # nur diese Bögen neu schneiden (ohne Angabe: alle)
     for sheet, ids in SHEETS.items():
+        if only and sheet not in only:
+            continue
+        cols, rows = GRID.get(sheet, (3, 3))
         px = b.load(sheet)
         rgb, alpha = b.cut_background(px, islands=False)
         border = np.concatenate([px[0], px[-1], px[:, 0], px[:, -1]])
@@ -64,9 +104,17 @@ def main():
         for i, iid in enumerate(ids):
             if not iid:
                 continue
-            r, c = divmod(i, 3)
-            y0, y1, x0, x1 = r * h // 3, (r + 1) * h // 3, c * w // 3, (c + 1) * w // 3
-            a = holes(px, dist[y0:y1, x0:x1], alpha[y0:y1, x0:x1], iid)
+            r, c = divmod(i, cols)
+            y0, y1, x0, x1 = r * h // rows, (r + 1) * h // rows, c * w // cols, (c + 1) * w // cols
+            cell_rgb = rgb[y0:y1, x0:x1]
+            if iid in SOFT:
+                a, m = soft_holes(dist[y0:y1, x0:x1], alpha[y0:y1, x0:x1], iid)
+                if m is not None:   # Farbe am Lochrand vom Hintergrund entmischen, sonst bleibt ein heller Saum
+                    bg = np.median(border, axis=0)
+                    aa = np.maximum(a, 1e-3)[..., None]
+                    cell_rgb = np.where(m[..., None], np.clip((px[y0:y1, x0:x1] - (1 - aa) * bg) / aa, 0, 255), cell_rgb)
+            else:
+                a = holes(px, dist[y0:y1, x0:x1], alpha[y0:y1, x0:x1], iid)
             # nur das Hauptstück und was dicht daran hängt (Funken, Glühen) – keine Krümel vom Nachbarfeld
             lab, n = ndimage.label(ndimage.binary_dilation(a > 0.05, iterations=18))
             if n > 1:
@@ -76,7 +124,7 @@ def main():
             pad = 6
             bx0, by0 = max(0, bx0 - pad), max(0, by0 - pad)
             bx1, by1 = min(a.shape[1], bx1 + pad), min(a.shape[0], by1 + pad)
-            sub = np.dstack([rgb[y0:y1, x0:x1][by0:by1, bx0:bx1], a[by0:by1, bx0:bx1] * 255]).astype(np.uint8)
+            sub = np.dstack([cell_rgb[by0:by1, bx0:bx1], a[by0:by1, bx0:bx1] * 255]).astype(np.uint8)
             img = Image.fromarray(sub, 'RGBA')
             k = SIZE / max(img.size)
             img = img.resize((max(1, round(img.width * k)), max(1, round(img.height * k))), Image.LANCZOS)

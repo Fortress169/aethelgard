@@ -267,96 +267,13 @@ AG.Screens.expedition = {
     bind();
   },
 
-  /* ---------- Anheuern: Laden mit 3 Helden aus dem Trupp ---------- */
+  /* ---------- Anheuern: Der Laden selbst steht in js/screens/shop.js ---------- */
   /* Würde dieser Kauf eine Synergie einschalten oder eine Stufe höher bringen? */
   activates(id, t) {
     const r = AG.Expedition.run(), have = [...new Set(r.army.map(a => a.id))];
     if (have.includes(id)) return false;
     const n = have.filter(k => AG.HEROES[k].traits.includes(t)).length + 1;
     return AG.Sim.TRAIT_TIERS[t].includes(n);
-  },
-
-  recruit(onClose) {
-    const E = AG.Expedition, r = E.run();
-    if (!r || document.querySelector('.sheet.recruit')) return;
-    let sel = null;
-    const ORDER = Object.keys(AG.HEROES);
-    const stars = n => `<span class="rc-stars">${'★'.repeat(n)}</span>`;
-    // Rollen der kommenden Kämpfe (aktueller Kampf und erreichbare Stationen)
-    const next = [...E.reachable(), ...(r.at !== null && !r.done.includes(r.at) ? [r.at] : [])].map(id => E.node(id));
-    const soon = new Set(next.flatMap(n => n && n.fight ? n.fight.foes.map(f => f[5]).filter(Boolean) : []));
-    const soonB = new Set(next.flatMap(n => n && n.fight ? (n.fight.big || []).filter(id => AG.BIG[id] && !AG.BIG[id].boss) : []));
-    const answers = id => { const A = AG.HERO_ANSWER[AG.HEROES[id].role];
-      return A ? [...A.roles.filter(x => soon.has(x)).map(x => AG.roleIcon(x)), ...(A.bigs || []).filter(x => soonB.has(x)).map(x => AG.bigIcon(x))] : []; };
-    const card = (id, i) => {
-      if (!id) return `<div class="rc-card empty"><span>Gekauft</span></div>`;
-      const H = AG.HEROES[id], p = E.price(id), n = E.copies(id, 1), can = E.canBuy(i), up = n >= 2;
-      return `<button class="rc-card c${H.cost} ${can ? '' : 'off'} ${up ? 'up' : ''}" data-i="${i}" style="--c:${H.color}">
-        <span class="rc-art">${AG.portrait(id, 'rc-pic')}
-          ${n ? `<span class="rc-pips">${[0, 1].map(k => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>` : ''}
-          ${up ? '<span class="rc-up">★★ Aufstieg</span>' : ''}
-          ${answers(id).length ? `<span class="rc-ans">${answers(id).slice(0, 2).join('')}</span>` : ''}</span>
-        <b>${H.name}</b>
-        <span class="rc-traits">${H.traits.map(t => `<i class="${this.activates(id, t) ? 'go' : ''}" style="--t:${AG.TRAITS[t].color}">${this.activates(id, t) ? '▲ ' : ''}${AG.TRAITS[t].name}</i>`).join('')}</span>
-        <em>${p ? `${AG.icon('i-star')}${p}` : 'Gratis'}</em></button>`;
-    };
-    const draw = () => {
-      const max = E.armyMax(), team = E.teamSize();
-      const a = r.army.find(x => x.u === sel);
-      return `
-      <div class="rc-head1"><h2 class="sheet-title">Anheuern</h2><span class="rc-coins">${AG.icon('i-star')}<b>${r.coins}</b></span></div>
-      <p class="rc-hint">${r.frozen ? '<span class="rc-ice">Eingefroren – diese Helden bleiben, freie Plätze füllen sich neu.</span>' : r.free ? 'Wähle einen Helden <b>gratis</b>.' : '3 gleiche → <b>★★</b> · <b class="rc-go">▲</b> schaltet eine Synergie ein'}${!r.frozen && !r.free && r.shop.some(id => id && answers(id).length) ? '<br><span class="rc-ah">Rollen-Symbol: kontert Gegner der nächsten Kämpfe</span>' : ''}</p>
-      <div class="rc-shop ${r.frozen ? 'frozen' : ''}">${r.shop.map(card).join('')}</div>
-      <div class="rc-int">${AG.icon('i-star')}<span>Zinsen nach dem Kampf: <b>+${E.interest(r.coins)}</b></span><small>je ${E.INT_STEP} gespart, max. +${E.INT_MAX}</small></div>
-      <div class="rc-head"><b>Deine Gruppe</b><span>${r.army.length}/${max} · ${team} aufs Feld</span></div>
-      <div class="rc-army">${r.army.slice().sort((x, y) => ORDER.indexOf(x.id) - ORDER.indexOf(y.id) || y.st - x.st).map(x => `
-        <button class="rc-unit ${x.u === sel ? 'sel' : ''}" data-u="${x.u}" style="--c:${AG.HEROES[x.id].color}">
-          <span class="rc-face">${AG.face(x.id)}</span>${x.st > 1 ? stars(x.st) : ''}</button>`).join('')}
-        ${Array.from({ length: Math.max(0, max - r.army.length) }, () => '<span class="rc-unit free"></span>').join('')}</div>
-      <div class="rc-sell">${a ? `<span><b>${AG.HEROES[a.id].name}</b> ${a.st > 1 ? stars(a.st) : ''}</span>
-        <button class="btn ghost" data-a="sell" ${r.army.length > 1 ? '' : 'disabled'}>Verkaufen <small>+${E.sellValue(a)} ${AG.icon('i-star')}</small></button>`
-        : '<span class="muted">Tippe einen Helden an, um ihn zu verkaufen.</span>'}</div>
-      <div class="rc-btns">
-        <button class="btn ghost rc-roll" data-a="roll" ${r.coins >= 1 ? '' : 'disabled'}>Neu <small>${AG.icon('i-star')}1</small></button>
-        <button class="btn ghost rc-lock ${r.frozen ? 'on' : ''}" data-a="lock" aria-label="${r.frozen ? 'Auftauen' : 'Einfrieren'}" aria-pressed="${!!r.frozen}">${AG.icon('i-lock')}</button>
-        <button class="btn primary big" data-a="done" ${r.army.length ? '' : 'aria-disabled="true"'}>Aufstellen ›</button>
-      </div>`;
-    };
-    const s = AG.UI.sheet(draw(), { center: true, cls: 'narrow station recruit' });
-    let closed = false;
-    const close = () => {
-      if (closed) return;
-      if (!r.army.length) return AG.UI.toast('Heuere zuerst mindestens einen Helden an.');
-      closed = true;
-      delete r.recruit; AG.Save.write(); s.close();
-      if (onClose) onClose(); else this.refresh();
-    };
-    const bind = () => {
-      s.el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
-        const i = +b.dataset.i, id = r.shop[i];
-        if (!E.canBuy(i)) {
-          return AG.UI.toast(r.coins < E.price(id) ? 'Nicht genug Sternfunken.' : 'Deine Gruppe ist voll – entlasse zuerst einen Helden.');
-        }
-        const up = E.buy(i);
-        if (up) AG.UI.toast(`<b>${AG.HEROES[up.id].name} ${'★'.repeat(up.st)}</b> – drei wurden zu einem!`, 'good');
-        redraw();
-      });
-      s.el.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { sel = sel === +b.dataset.u ? null : +b.dataset.u; redraw(); });
-      s.el.querySelector('[data-a=roll]').onclick = () => { if (E.reroll()) redraw(); };
-      s.el.querySelector('[data-a=lock]').onclick = () => { AG.UI.toast(E.toggleFreeze() ? 'Laden eingefroren' : 'Laden aufgetaut'); redraw(); };
-      const sl = s.el.querySelector('[data-a=sell]');
-      if (sl) sl.onclick = () => { const v = E.sell(sel); if (v) AG.UI.toast(`+${v} Sternfunken`); sel = null; redraw(); };
-      s.el.querySelector('[data-a=done]').onclick = close;
-    };
-    const redraw = () => {
-      s.el.innerHTML = draw(); bind();
-      // Sternfunken oben im Kampf gleich mitzählen
-      const bc = AG.Battle && AG.Battle.active() && AG.Battle.q('coins'); if (bc) bc.textContent = r.coins;
-    };
-    bind();
-    // Schließen über den Hintergrund zählt wie „Weiter“
-    const bd = s.el.parentNode && s.el.parentNode.querySelector('.sheet-backdrop');
-    if (bd) bd.onclick = close;
   },
 
   /* ---------- Segen ---------- */

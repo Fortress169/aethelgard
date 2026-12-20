@@ -53,11 +53,12 @@
     st.hp = Math.max(1, st.hp); st.atk = Math.max(1, st.atk); st.spd = Math.max(0.2, st.spd);
     return st;
   };
-  /* gear: wahlweise eine andere Belegung { weapon: uid, … } – für Vergleiche „was wäre, wenn“ */
-  AG.heroStats = function (id, stars = 1, gear) {
-    const S = AG.Save.state, h = S.heroes[id], g = gear || h.gear;
-    const items = Object.values(g).map(u => u != null && S.bag.find(b => b.uid === u)).filter(Boolean);
-    const st = AG.calcStats(id, h.level, stars, items);
+  /* gear: wahlweise eine andere Belegung { weapon: uid, … } – für Vergleiche „was wäre, wenn“.
+     Wo der Platz leer ist, zählt das Grundstück des Helden mit.
+     items: stattdessen eine feste Liste [{ id, plus }] – in der Expedition das, was im Rucksack liegt. */
+  AG.heroStats = function (id, stars = 1, gear, items) {
+    const S = AG.Save.state, h = S.heroes[id];
+    const st = AG.calcStats(id, h.level, stars, items || AG.wornBy(id, gear || h.gear));
     st.atk *= 1 + Math.min(5, S.buildings.schmiede) * 0.06;
     st.hp *= 1 + Math.min(5, S.buildings.alchemie) * 0.08;
     // Aufstieg: +8 % Leben und Angriff je Rang über I
@@ -66,7 +67,8 @@
     st.hp = Math.max(1, st.hp); st.atk = Math.max(1, st.atk); st.spd = Math.max(0.2, st.spd);
     return st;
   };
-  /* Kampfkraft: alle Werte in einer Zahl, gewichtet nach Rolle (Verteidigern bringen Leben und Rüstung mehr usw.) */
+  /* Kampfkraft: alle Werte in einer Zahl, gewichtet nach Rolle (Verteidigern bringen Leben und Rüstung mehr usw.).
+     items: statt der angelegten Ausrüstung genau diese Stücke rechnen ([{ id, plus }]) */
   const ROLE_W = {
     tank:     { a: 0.8,  d: 1.25, m: 1.5 },
     mage:     { a: 1.15, d: 0.85, m: 3 },
@@ -74,8 +76,8 @@
     assassin: { a: 1.2,  d: 0.85, m: 2 },
     ranger:   { a: 1.15, d: 0.85, m: 2 }
   };
-  AG.heroPower = (id, gear) => {
-    const s = AG.heroStats(id, 1, gear), W = ROLE_W[AG.HEROES[id].role] || ROLE_W.ranger, P = s.perks;
+  AG.heroPower = (id, gear, items) => {
+    const s = AG.heroStats(id, 1, gear, items), W = ROLE_W[AG.HEROES[id].role] || ROLE_W.ranger, P = s.perks;
     const crit = Math.min(1, s.crit + ((AG.COMBAT[id] || {}).crit || 0));
     const dps = s.atk * 4 * (s.spd + 0.3) * (1 + crit * (0.6 + (P.critDmg || 0)));
     const tough = s.hp * 0.35 + s.def * 5;
@@ -92,7 +94,7 @@
 
   /* ---------- Hinweis-Punkte: wo gibt es gerade etwas zu tun? ---------- */
   AG.hints = {
-    building(id) { const S = AG.Save.state, b = AG.BUILDINGS[id], lv = S.buildings[id]; return AG.unl(id) && lv < b.maxLevel && AG.UI.canPay(b.cost(lv)); },
+    building(id) { const S = AG.Save.state, b = AG.BUILDINGS[id], lv = S.buildings[id]; return AG.unl(id) && lv < b.maxLevel && AG.buildOpen(id) && AG.UI.canPay(b.cost(lv)); },
     /* 'gear' = freies Teil für leeren Platz · 'unlock' = Anwerben möglich · 'train' = Training bezahlbar */
     hero(id) {
       const S = AG.Save.state, st = S.heroes[id], L = AG.Screens.loot;
@@ -326,19 +328,25 @@
 
     /* ---------- Kodex: die Regeln auf drei festen Seiten, ohne Scrollen ---------- */
     codex(tab = 'run') {
-      const pg = { perks: 0, foes: 0, roles: 0 };   // Blätterstand je Reiter
+      const pg = { run: 0, perks: 0, foes: 0, roles: 0 };   // Blätterstand je Reiter
       const pager = (np, cur) => np > 1 ? `<div class="cx-pager"><button class="mx-f" data-pg="-1" ${cur ? '' : 'disabled'}>‹</button><span>${Array.from({ length: np }, (_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('')}</span><button class="mx-f" data-pg="1" ${cur < np - 1 ? '' : 'disabled'}>›</button></div>` : '';
       const L = AG.Screens.loot;
       const row = (ic, t, d) => `<div class="cx-row">${ic}<div><b>${t}</b><p>${d}</p></div></div>`;
       const pages = {
-        run: () => [
+        // Ablauf: mit dem Rucksack sind es acht Zeilen – dann auf zwei Seiten zu je vier
+        run: () => { const rows = [
           row(icon('i-map'), 'Expedition', 'Jede Stufe der Karte ist eine Expedition. In jedem Gebiet ist Stufe 5 eine harte Stelle, Stufe 10 der Boss.'),
           row(icon('i-star'), 'Sternfunken', 'Damit heuerst du Helden an. Was du sparst, bringt nach jedem Kampf Zinsen.'),
           row('<span class="cx-stars">★★</span>', 'Verschmelzen', 'Drei gleiche Helden werden zu einem stärkeren ★★-Helden.'),
           row(icon('i-swords'), 'Aufstellung', 'Zieh Helden aufs Feld. Verteidiger nach vorn, Fernkämpfer nach hinten.'),
+          // der Rucksack steht hier erst, wenn der Spielstand ihn kennt
+          AG.Expedition.packKnown() ? row('<span class="cx-bag"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M9 2h6a2 2 0 0 1 2 2v1.2A6 6 0 0 1 21 11v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-8a6 6 0 0 1 4-5.8V4a2 2 0 0 1 2-2zm0 2v1h6V4zM7 13v2h10v-2zm1 4v3h8v-3z"/></svg></span>',
+            'Rucksack', 'Im Laden packst du die Ausrüstung deiner Helden ein. Im Kampf wirkt nur, was im Rucksack liegt.') : '',
+          AG.Expedition.packKnown() ? row(icon('i-heroes'), 'Träger', 'Jedes Stück wirkt für den Helden, der es im Dorf trägt. Steht er nicht auf dem Feld, ruht es.') : '',
           row(icon('i-heart'), 'Herzen und Sterne', 'Eine Niederlage kostet ein Herz. Ohne verlorenes Herz gibt es 3 Sterne – sie öffnen die Sternentruhen.'),
           row(icon('i-village'), 'Dorf', 'Baue Gebäude aus, trainiere Helden und lege Ausrüstung an.')
-        ].join(''),
+        ].filter(Boolean), N = rows.length > 6 ? 4 : 6, np = Math.ceil(rows.length / N); pg.run = Math.min(pg.run, np - 1);
+          return rows.slice(pg.run * N, pg.run * N + N).join('') + pager(np, pg.run); },
         stats: () => [
           ['hp', 'Wie viel Schaden ein Held aushält.'], ['atk', 'Schaden pro Treffer – stärkt auch die Fähigkeit.'],
           ['def', 'Mindert erlittenen Schaden, bei Magie nur halb so stark.'], ['spd', 'Angriffe pro Sekunde (100 = einer pro Sekunde).'],

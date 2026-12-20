@@ -24,16 +24,21 @@ AG.Unlock = {
     S.unl[u.id] = 1;
     // die Dorfkasse startet nicht leer: zwei Stunden Gold liegen schon bereit
     if (u.id === 'kasse') S.till = Date.now() - 2 * 3600000;
+    // der Rucksack ist kein Ort: seine Karte zeigt ihn selbst, gepackt wird im nächsten Laden
+    if (u.pack) { const P = S.pk = S.pk || {}; if (!P.seen) P.seen = 1; }
     AG.Save.write();
-    const s = AG.UI.sheet(`<div class="mx-pop-in np ul-card">
+    const pic = u.pack ? `<div class="ul-pic pk-pic">${AG.packDemo(AG.Expedition.trupp().flatMap(h => AG.wornBy(h).map(w => ({ h, id: w.id }))))}<i class="ul-shine"></i></div>`
+      : `<div class="ul-pic"><img src="assets/backgrounds/${u.img}.webp" alt="" draggable="false"><i class="ul-shine"></i></div>`;
+    const s = AG.UI.sheet(`<div class="mx-pop-in np ul-card${u.pack ? ' pk-card' : ''}">
         <div class="np-kicker">${u.kicker}</div>
         <h3>${u.name}</h3>
-        <div class="ul-pic"><img src="assets/backgrounds/${u.img}.webp" alt="" draggable="false"><i class="ul-shine"></i></div>
+        ${pic}
         <p class="np-text">${u.text}</p>
-        <div class="mx-row"><button class="mx-btn wood" data-a="later">Später</button><button class="mx-btn gold" data-a="visit">Hingehen</button></div>
+        <div class="mx-row${u.go ? '' : ' one'}">${u.go ? '<button class="mx-btn wood" data-a="later">Später</button><button class="mx-btn gold" data-a="visit">Hingehen</button>' : '<button class="mx-btn gold" data-a="later">Verstanden</button>'}</div>
       </div>`, { center: true, cls: 'mx-pop ul-pop', onClose: () => { AG.UI.badges(); if (AG.UI.tab === 'village' && !AG.UI.viewName) AG.UI.rerender(); } });
     s.el.querySelector('[data-a=later]').onclick = s.close;
-    s.el.querySelector('[data-a=visit]').onclick = () => { s.close(); setTimeout(() => this.visit(u), 60); };
+    const go = s.el.querySelector('[data-a=visit]');
+    if (go) go.onclick = () => { s.close(); setTimeout(() => this.visit(u), 60); };
   },
 
   visit(u) {
