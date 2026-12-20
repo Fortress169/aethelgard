@@ -287,7 +287,7 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 - **Ruckeln:** Messung der Bildwechsel im Kampf.
 - **Altes testet weiter:** Rollen, Pläne, Boss und Kodex-Seiten.
 
-## Fragen an dich
-1. **Stören der Uhr:** Nur Fähigkeiten und Betäubungen (Empfehlung) oder jeder Treffer?
-2. **Packrätsel:** Bleibt es bei je einem Stück pro Art (Empfehlung), oder soll man frei packen dürfen?
-3. **Dunkler Händler:** Soll der Herz-Tausch einen Stern kosten oder nicht (Empfehlung: nicht)?
+## Entscheidungen
+1. **Stören der Uhr:** Nur Fähigkeiten und Betäubungen werfen sie zurück (Nutzer: ok).
+2. **Packrätsel:** Noch offen, die genaue Form wird gerade besprochen.
+3. **Dunkler Händler:** Der Herz-Tausch kostet keinen Stern und nimmt nie das letzte Herz. Der Nutzer hat mir die Entscheidung überlassen.
