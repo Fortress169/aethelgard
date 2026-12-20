@@ -10,7 +10,7 @@ Die vier Systeme greifen an verschiedenen Stellen an:
 | System | Wo | Welche Entscheidung kommt dazu |
 |---|---|---|
 | Großangriffe (Countdown) | im Kampf | Aufstellung, wen ich wie schnell ausschalte, welche Helden ich mitnehme |
-| Expeditionsrucksack | Expedition, Laden | Was ich kaufe und wie ich es packe |
+| Expeditionsrucksack | Expedition, Laden | Was ich kaufe, für wen, und wie ich es packe |
 | Weg selbst bauen | Expedition | Wie meine Reise verläuft: Heilung, Beute, Gefahr |
 | Risiko auf der Karte | Expedition | Ob ich etwas wage, um mehr zu bekommen |
 
@@ -102,7 +102,8 @@ Belagerer, Priester, Sturmrufer und Strudel handeln heute auch „alle paar Seku
 
 ## 2. Expeditionsrucksack (Packrätsel im Lauf)
 
-Stand: zweiter Entwurf nach dem Vorschlag des Nutzers. Der erste Entwurf (Rucksack im Dorf statt Ausrüstungsplätzen) ist verworfen, weil das Rätsel dort nach einmal Packen gelöst wäre.
+Stand: dritter Entwurf. Die Regeln sind ausgearbeitet, der Laden hat zwei Reiter (Skizzen 7 bis 9).
+Der erste Entwurf (Rucksack im Dorf statt Ausrüstungsplätzen) ist verworfen, weil das Rätsel dort nach einmal Packen gelöst wäre.
 
 ### Spielidee in drei Sätzen
 - **Im Dorf** rüstest du deine Helden aus wie heute. Das ist dein **Vorrat**.
@@ -111,67 +112,209 @@ Stand: zweiter Entwurf nach dem Vorschlag des Nutzers. Der erste Entwurf (Rucksa
 
 Das ist dieselbe Logik wie bei den Helden: Du besitzt sie dauerhaft, musst sie aber in jeder Expedition neu anheuern.
 
-### Regeln
-**Woher die Stücke kommen**
-- Der Laden zeigt neben den Helden **3 Ausrüstungsstücke**.
+### Die Regeln im Überblick
+Jede Regel passt in einen Satz. Die Tiefe entsteht daraus, dass sie sich gegenseitig im Weg stehen.
+
+| Regel | In einem Satz |
+|---|---|
+| Träger | Ein Stück wirkt für den Helden, der es im Dorf trägt, solange er auf dem Feld steht. |
+| Form | Jede Art von Ausrüstung hat eine feste Form, ein Schild ist immer 2×2. |
+| Sternfeld | Seltene und bessere Stücke suchen an einer festen Stelle einen bestimmten Nachbarn; liegt er dort, wird eine zweite Wirkung wach. |
+| Kette | Drei Stücke desselben Elements, die sich berühren, geben allen ihren Trägern einen Bonus. |
+| Fundstücke | Kleine Teile aus dem Gebiet, die keinem Helden gehören und ihre Nachbarn oder die ganze Gruppe stärken. |
+
+### Woher die Stücke kommen
+- Der Laden zeigt auf der Rucksack-Seite **3 Ausrüstungsstücke und 1 Fundstück**.
 - Angeboten werden nur Stücke von Helden, die schon in deiner Gruppe sind (Feld oder Bank).
 - Jedes Stück gibt es einmal. Gekauft ist gekauft, danach erscheint es nicht mehr.
-- Preis nach Seltenheit. Startwerte: 1, 2, 3 und 5 Sternfunken. Sie werden gemessen.
-- Dazu kommen **Fundstücke** des Gebiets (siehe unten).
+- Sind weniger als 3 Stücke übrig, füllen Fundstücke die Plätze.
+- **Preise** (Startwerte, werden gemessen): gewöhnlich 1, selten 2, episch 3, legendär 5 Sternfunken. Fundstücke kosten 2 bis 4.
+- Zurückgeben bringt den halben Preis, abgerundet.
+- „Neu“ und „Einfrieren“ gelten für die Seite, die du gerade siehst.
 
-**Für wen ein Stück wirkt**
+### Für wen ein Stück wirkt
 - Jedes Stück wirkt für **seinen Träger**, so wie du es im Dorf angelegt hast.
-- Steht der Träger nicht auf dem Feld, ruht das Stück (grau im Rucksack).
-- Stücke lassen sich zurückgeben, zum halben Preis.
+- Steht der Träger nicht auf dem Feld, **ruht** das Stück (grau im Rucksack). Als Nachbar für Sternfelder und Ketten zählt es trotzdem.
+- Stehen zwei gleiche Helden auf dem Feld, wirkt das Stück für den stärkeren.
+- Die Schmiede zählt weiter: Ein verbessertes Stück hat auch im Rucksack bessere Werte.
 
-**Der Rucksack**
+### Der Rucksack
 - Ein gemeinsamer Rucksack für die ganze Gruppe.
-- Er beginnt mit 4×4 Feldern und wächst durch **Taschen** bis höchstens 6×5. Mehr passt auf dem iPhone 16 nicht sauber ins Popup, das hat die Skizze gezeigt.
-- Jedes Stück hat eine Form (1×1 bis 2×3). Starke Stücke brauchen mehr Platz.
-- Fünf Helden tragen zusammen bis zu 30 Stücke mit rund 80 Feldern. Hinein passen 10 bis 12. Du musst also wählen: alle ein bisschen ausrüsten oder einen Helden voll.
+- Er wächst mit der Expedition:
 
-**Was Tiefe bringt (wie in Backpack Battles)**
-1. **Sternfelder:** Jedes Stück zeigt auf bestimmte Nachbarfelder. Liegt dort das Richtige, wird eine zweite Wirkung wach.
-   - Beispiel Glutklinge: „Liegt rechts daneben ein Talisman, zählt jeder vierte Treffer als Krit.“
-2. **Stücke handeln selbst:** Viele wirken im Kampf auf Zeit oder bei einem Auslöser.
-   - Beispiel Feenlaterne: „Heilt alle 6 s den schwächsten Helden.“
-   - Beispiel Turmschild: „Der erste Großangriff auf den Träger prallt ab.“
-3. **Elemente:** Glut (Krit, Brand), Mond (Mana, Zauber), Wald (Heilung), Eisen (Schilde, Dornen), Sturm (Tempo). Ketten gleicher Elemente geben einen Bonus. Daraus entstehen Bauweisen.
-4. **Fundstücke:** Kleine Teile, die es nur in der Expedition gibt und die je Gebiet anders sind.
-   - Wetzstein: Waffen daneben +10 % Angriff.
-   - Gürteltasche: eine Reihe mehr Platz.
-   - Glutstein: verschmilzt mit einer Klinge.
-5. **Rezepte:** Zwei passende Teile verschmelzen für diese Expedition zu einem stärkeren, z. B. Eichenklinge + Glutstein = Flammenklinge. Entdeckte Rezepte stehen im Kodex.
+| Wann | Größe | Felder |
+|---|---|---|
+| Start | 4×4 | 16 |
+| nach der ersten Elite | 5×4 | 20 |
+| nach der zweiten Elite | 5×5 | 25 |
+| mit dem Fundstück Gürteltasche | 6×5 | 30 |
+
+- 6×5 ist das Höchstmaß. Mehr passt auf dem iPhone 16 nicht sauber ins Fenster, das haben die Skizzen gezeigt.
+- Ein voll ausgerüsteter Held braucht 11 bis 14 Felder, fünf Helden also rund 60. Hinein passt am Ende etwa die Hälfte. Du musst wählen: alle ein bisschen ausrüsten oder wenige voll.
+
+### Formen
+Die Form hängt nur von der Art ab. Das lernt man einmal und kann dann jeden Rucksack lesen.
+
+| Art | Form | Felder |
+|---|---|---|
+| Talisman | 1×1 | 1 |
+| Helm | 1×1 | 1 |
+| Schuhe | 2×1 | 2 |
+| Einhandwaffe (Schwert, Dolch, Axt, Hammer, Zauberstab) | 1×2 | 2 |
+| Foliant, Leuchte | 1×2 | 2 |
+| Kampfstab | 1×3 | 3 |
+| Bogen, Schleuder | 2×2 | 4 |
+| Brustrüstung | 2×2 | 4 |
+| Schild | 2×2 | 4 |
+| Kriegshammer, Streitaxt | 2×3 | 6 |
+
+- Lange Stücke lassen sich drehen. Quadratische bleiben, wie sie sind.
+- Ein Wächter mit Schwert und Schild braucht genauso viel Platz wie einer mit Kriegshammer (6 Felder).
+
+### Sternfelder
+- **Gewöhnliche Stücke haben keins.** Damit ist der Anfang von selbst einfach: Wer neu ist, besitzt fast nur Gewöhnliches und packt erst einmal nur.
+- **Seltene und epische Stücke haben eins, legendäre zwei.**
+- Das Sternfeld liegt je Art an einer festen Stelle und sucht immer dieselbe Art von Nachbar:
+
+| Art | Sternfeld liegt | sucht |
+|---|---|---|
+| Schwert, Dolch, Axt, Hammer | neben dem Griff | Talisman |
+| Zauberstab, Kampfstab | neben der Spitze | Talisman |
+| Bogen, Schleuder | neben dem Griff | Talisman |
+| Schild | an der Seite | Rüstung |
+| Foliant, Leuchte | an der Seite | Waffe |
+| Helm | darunter | Rüstung |
+| Rüstung | darunter | Schuhe |
+| Schuhe | an der Seite | ein leeres Feld |
+| Talisman | hat keins | (wird von Waffen gesucht) |
+
+- **Daraus ergibt sich ein Bild, das man sofort versteht:** Die Ausrüstung will so liegen, wie man sie trägt. Helm über der Rüstung, Schuhe darunter, der Schild an der Seite, der Talisman am Griff.
+- Ein ganzer Held, so gelegt, füllt fast den halben Rucksack. Genau das ist die Entscheidung: einen Helden schön legen oder mehrere halb.
+- Schuhe wollen Luft. Das ist der Gegenspieler zum Vollstopfen.
+- Der Nachbar muss nicht demselben Helden gehören. Der Bonus geht an den Träger des Stücks mit dem Sternfeld.
+
+**Was ein erfülltes Sternfeld bringt**
+- Bei **seltenen** Stücken einen einfachen Bonus nach dem Element (Startwerte):
+
+| Element | selten | episch | legendär |
+|---|---|---|---|
+| Glut | +5 % Krit | +8 % | +10 % |
+| Mond | +15 Startmana | +20 | +25 |
+| Wald | +0,5 % Leben je Sekunde | +0,8 % | +1 % |
+| Eisen | +8 Rüstung | +12 | +16 |
+| Sturm | +5 % Tempo | +8 % | +10 % |
+
+- **Epische und legendäre** Stücke bekommen stattdessen eine eigene, besondere Wirkung. Beispiele:
+
+| Stück | Sternfeld | Wirkung |
+|---|---|---|
+| Glutklinge | Talisman am Griff | Jeder vierte Treffer ist ein Krit. |
+| Turmschild | Rüstung daneben | Der erste Großangriff auf den Träger prallt ab. |
+| Sternenstab | Talisman an der Spitze | Seine Fähigkeit wirft die Uhr eines Großangriffs um 4 statt 2 Sekunden zurück. |
+| Panzer des Wurzelwächters | Schuhe darunter | Die Dornen treffen auch Fernkämpfer. |
+| Windläufer-Stiefel | leeres Feld daneben | Zu Kampfbeginn 3 Sekunden lang +30 % Tempo. |
+| Sonnenbogen (zwei Sternfelder) | je ein Talisman | Je Talisman +8 % Krit; mit beiden ist der erste Schuss jedes Kampfes ein Krit. |
+
+- Diese besonderen Wirkungen (rund 25 Stück) schreibe und messe ich bei der Umsetzung. Einige stören bewusst Großangriffe, damit die Systeme ineinandergreifen.
+
+### Elemente und Ketten
+Jedes Stück gehört zu einem von fünf Elementen. Die Farbe des Stücks im Rucksack zeigt es.
+
+| Element | Thema | Kette (3 Stücke) | Große Kette (5 Stücke) |
+|---|---|---|---|
+| Glut | Krit | +8 % Krit | +15 % Krit, Krits treffen 20 % härter |
+| Mond | Mana und Zauber | +15 Startmana | +30 Startmana, Fähigkeiten 10 % stärker |
+| Wald | Heilung | +1 % Leben je Sekunde | +2 % Leben je Sekunde |
+| Eisen | Schutz | +10 Rüstung | +20 Rüstung, Kampfbeginn mit Schild (10 % Leben) |
+| Sturm | Tempo | +8 % Tempo | +15 % Tempo |
+
+- Eine Kette entsteht, wenn sich die Stücke Kante an Kante berühren.
+- **Alle Träger in der Kette bekommen den Bonus.** Eine Kette aus Stücken von drei Helden stärkt also drei Helden. Das belohnt es, die Ausrüstung verschiedener Helden zu verzahnen, und steht dem „schön legen“ eines einzelnen Helden im Weg.
+- Zuordnung der 68 Stücke:
+
+| Element | Stücke |
+|---|---|
+| Glut (12) | Funkenschleuder, Glutklinge, Morgenrot, Sonnenbogen, Glutzweig, Drachenschuppenpanzer, Drachenwall, Glutherz, Blutstein-Ring, Glücksmünze, Wolfszahn-Kette, Wolfskopfhaube |
+| Mond (14) | Mondsichel-Dolch, Sternenstab, Kristallstab, Sternenrobe, Mondrobe, Himmelsrobe, Leinenrobe, Eulenmaske, Mondsilberkrone, Silberreif, Spitzhut, Mondtropfen, Buch der Sterne, Foliant des Lehrlings |
+| Wald (16) | Eichenklinge, Weidenbogen, Birkenstab, Eichenstab, Pilzstab, Weltenast, Rindenschild, Mooskapuze, Panzer des Wurzelwächters, Kräuterbeutel, Kräuterfibel, Feenlaterne, Dornenkranz, Bernsteinamulett, Lederwams, Wanderschuhe |
+| Eisen (13) | Rostzahn, Klanhammer, Kriegshammer, Zwergenstreitaxt, Handaxt, Kettenhemd, Stahlbrustpanzer, Eisenhelm des Klans, Eisenhaube, Hornhelm, Eisenschild, Turmschild, Eisenbeschlagene Stiefel |
+| Sturm (13) | Eschenbogen, Sturmbogen, Schattenbiss, Windläufer-Stiefel, Siebenmeilenstiefel, Reisestiefel, Schattensohlen, Runenring, Federhut, Lederkappe, Wildlederjacke, Waldläufermantel, Nachtschattenwams |
+
+### Fundstücke im Flüsterwald
+Fundstücke gibt es nur in der Expedition. Sie gehören keinem Helden und sind je Gebiet anders.
+
+| Fundstück | Form | Preis | Wirkung (Startwerte) |
+|---|---|---|---|
+| Wetzstein | 1×1 | 2 | Waffen, die ihn berühren, haben +10 % Angriff. |
+| Glühwürmchenglas | 1×1 | 3 | Heilt im Kampf alle 6 Sekunden den schwächsten Helden um 6 % Leben. |
+| Mondsplitter, Bernsteinsplitter | 1×1 | 2 | Zählt als Stück seines Elements (Mond bzw. Wald) und verlängert Ketten. |
+| Funkenglas | 1×1 | 3 | Bringt nach jedem Kampf 1 Sternfunken. Früh gekauft zahlt es sich aus, belegt aber ein Feld. |
+| Glutstein (ab Stufe 6) | kein Platz | 3 | Auf eine Waffe ziehen: Sie wird zum Glut-Stück und setzt Getroffene in Brand. |
+| Gürteltasche | kein Platz | 4 | Der Rucksack wächst auf 6×5. Einmal je Expedition. |
+| Wächterauge (nur aus Truhen) | 1×1 | – | Der erste Großangriff jedes Kampfes verfehlt die Träger der Stücke, die es berührt. |
+
+- Das Wort „Fundstück“ benutzt heute schon der Händler auf der Karte für einen zufälligen Gegenstand. Der heißt dann „Beutestück“, damit nichts doppelt heißt.
+- Neue Bilder brauche ich dafür als ein Sammelbild (7 Teile). Den Prompt bekommst du, wenn es so weit ist.
 
 ### Was das für den Rest des Spiels heißt
 - **Ausrüsten im Dorf wird zum Deckbau.** Du legst fest, was im Lauf auftauchen kann. Wenige starke Stücke kommen verlässlicher als viele mittelmäßige.
-- **Schmiede:** Verbesserte Stücke wirken auch im Rucksack stärker.
 - **Neue Gebiete bringen neue Ausrüstung und eigene Fundstücke.** Dadurch ändern sich mit jedem Gebiet die möglichen Bauweisen, und die Kämpfe laufen anders.
 - **Verbindung zu den anderen Systemen:**
-  - Truhen enthalten Taschen und seltene Fundstücke.
+  - Truhen enthalten die Gürteltasche oder seltene Fundstücke.
   - Manche Stücke stören Großangriffe.
-- **Helden starten jede Expedition ohne Ausrüstungswirkung.** Die Gegnerstärke wird dafür in allen Stufen neu vermessen.
+  - Nach einer Niederlage kannst du vor dem Neuversuch umpacken. Das ist ein zweiter Hebel neben der Aufstellung.
+- **Helden starten jede Expedition ohne Ausrüstungswirkung.** Die Gegnerstärke wird dafür in allen Stufen neu vermessen, mit einem „typischen Rucksack“ je Abschnitt.
+- **Einkommen:** Heute reichen die Sternfunken knapp für die Helden. Preise und Einkommen messe ich so ein, dass am Ende einer Stufe etwa 8 bis 10 Stücke möglich sind, aber nie alles.
 - **Spielstände:** Nichts geht verloren, die Ausrüstung bleibt angelegt.
+- **Tägliche Herausforderung:** bekommt feste Ausrüstung.
 
-### Optik und Bedienung
-- Das Laden-Popup bekommt zwei Bereiche: oben die Angebote (Helden und Ausrüstung), darunter der Rucksack.
-- **Ziehen aus dem Angebot in den Rucksack ist der Kauf.** Die Felder zeigen grün, wo das Stück passt.
-- Ein angehobenes Stück zeigt seine Sternfelder. Erfüllte Sternfelder leuchten dauerhaft.
-- Jedes Stück trägt das kleine Gesicht seines Trägers in der Ecke, in dessen Signaturfarbe.
-- Antippen zeigt die Karte des Stücks: Wirkung, Sternfeld-Wirkung, Träger.
-- Drehen durch Antippen des angehobenen Stücks.
-- Im Kampf zeigt eine kleine Leiste, welche Stücke gerade auslösen.
+### Der Laden: Optik und Bedienung (Skizzen 7 bis 9)
+**Aufbau**
+- Der Laden hat zwei Reiter: **Helden** und **Rucksack**. Sie sehen aus wie die Reiter in den Dorfgebäuden, sind gleich breit, und daneben stehen die Sternfunken.
+- Ein roter Punkt am Reiter zeigt, dass dort neue Ware liegt.
+- **Beide Seiten haben dasselbe Gerüst:** Reiter, vier Karten, Hauptteil, Infofeld, Knöpfe. Die Karten, das Infofeld und die Knöpfe stehen auf beiden Seiten an derselben Stelle. Beim Wechseln springt nichts.
+- Alle drei Knöpfe sind gleich hoch und haben dieselbe Form.
+
+**Helden-Seite**
+- Vier Heldenkarten wie heute.
+- **Deine Gruppe als festes Raster 6×2:** oben das Feld, unten die Bank.
+  - Heute brechen die Gesichter je nach Gildenhalle in 7+2, 7+3 oder 7+4 um. Das Raster geht in jedem Fall auf: 4 bis 6 Plätze auf dem Feld (gesperrte mit Schloss) und 5 auf der Bank, dazu ein Feld „Verkauf“.
+  - Die Gesichter werden größer (47 statt 41 Punkte).
+  - Verkaufen: Held auf „Verkauf“ ziehen oder antippen und dann „Verkauf“ antippen.
+- **Synergien als Raster** mit drei gleich breiten Spalten. Aktive sind farbig, die anderen blass.
+- Das Infofeld zeigt die Zinsen und den Hinweis zum Verkaufen.
+
+**Rucksack-Seite**
+- Vier Karten „Aus dem Dorf“: Bild auf der Farbe des Elements, Name, „für Kael“ mit Gesicht, Form und Preis. So ist auf einen Blick klar, wessen Ausrüstung das ist.
+- Lange Namen bekommen für die Karte einen Kurznamen (z. B. „Eisenstiefel“ statt „Eisenbeschlagene Stiefel“).
+- Darunter der Rucksack aus Leder. Jedes Stück liegt mit festem Rand in seinen Feldern, trägt die Farbe seines Elements und das kleine Gesicht seines Trägers.
+- **Marken auf den Fugen** zeigen, was gerade wirkt: ein goldener Stern für ein erfülltes Sternfeld, das Zeichen des Elements für eine Kette. Dieselben Marken stehen im Infofeld vor der Erklärung.
+- Das Infofeld zeigt die aktiven Wirkungen. Sind es mehr als zwei, blättert Antippen weiter.
+
+**Bedienen**
+- **Ziehen aus dem Angebot in den Rucksack ist der Kauf.** Grüne Felder zeigen, wo das Stück landet.
+- Beim Anheben zeigt das Stück sein Sternfeld. Liegt dort schon der richtige Nachbar, leuchtet er golden auf.
+- Umgekehrt leuchten beim Anheben die Sternfelder der anderen Stücke auf, die auf genau so ein Stück warten.
+- Während des Ziehens zeigt das Infofeld die Karte des Stücks: Werte, Träger, Element und die Sternfeld-Wirkung.
+- Umräumen ist jederzeit kostenlos. Legst du ein Stück auf ein anderes, tauschen die beiden die Plätze, wenn es passt.
+- Antippen wählt ein Stück aus. Dann bietet das Infofeld „Drehen“ an.
+- Zurückgeben: das Stück aus dem Rucksack auf die Kartenreihe ziehen.
+- Reicht das Geld oder der Platz nicht, ist die Karte blass und der Preis rot.
+
+**Im Kampf und in der Aufstellung**
+- Das Heldenblatt zeigt, was der Held gerade aus dem Rucksack bekommt.
+- Löst ein Stück im Kampf sichtbar aus, steigt sein kleines Bild kurz über dem Helden auf. Eine eigene Leiste gibt es nicht, damit die Mitte ruhig bleibt.
 
 ### Bedenken und wie ich sie löse
 | Bedenken | Lösung |
 |---|---|
-| Zu viel auf einmal: Helden kaufen, aufstellen und packen | kleiner Rucksack am Anfang, nur 3 Angebote, einfache Stücke im ersten Gebiet, schrittweise Einführung |
+| Zu viel auf einmal: Helden kaufen, aufstellen und packen | zwei Reiter statt einem vollen Fenster; kleiner Rucksack am Anfang; gewöhnliche Stücke ohne Sternfeld |
+| Zu viele Regeln | fünf Regeln, jede ein Satz; Sternfelder und Ketten tauchen erst auf, wenn man die Stücke dafür besitzt, und werden dann kurz erklärt |
 | Sternfunken sind heute schon knapp | Einkommen und Preise neu vermessen, damit beides möglich ist, aber nie alles |
 | Alle 100 Stufen müssen neu vermessen werden | per Simulation mit einem „typischen Rucksack“ je Abschnitt |
 | Viele Stücke verdünnen den Laden | das ist gewollt (Deckbau) und wird erklärt; Neu-Würfeln bleibt |
-| Platz auf dem iPhone | per Skizze geprüft: Angebote, Rucksack 6×5, Wirkungen, Gruppe und Knöpfe passen ohne Scrollen in ein Popup |
-| Tägliche Herausforderung | bekommt feste Ausrüstung |
-| Mehr Inhalt nötig: Wirkungen für alle 64 Stücke, neue Stücke und Fundstücke je Gebiet | Schritt für Schritt je Gebiet; Bilder als Sammelbild |
+| Platz auf dem iPhone | per Skizze geprüft und nachgemessen: beide Seiten passen ohne Scrollen, gleiche Breiten und Abstände, nichts ragt über |
+| Mehr Inhalt nötig | Formen und Elemente folgen festen Regeln; von Hand schreibe ich nur die rund 25 besonderen Wirkungen und die Fundstücke je Gebiet |
 
 ### Entschieden
 Angelegte Ausrüstung wirkt **nur im Rucksack** (Weg A, vom Nutzer gewählt). Die Helden starten jede Expedition ohne Ausrüstungswirkung und werden im Lauf stärker.
@@ -276,7 +419,7 @@ Er tauscht **ein Herz** gegen Macht: einen legendären Gegenstand, einen Segen n
 | Stufe | Neu |
 |---|---|
 | 1 | Grundspiel (wie heute) |
-| 2 | **Großangriffe**: Funkenregen |
+| 2 | **Rucksack** im ersten Laden; **Großangriffe** (Funkenregen) erst ab dem zweiten Abschnitt |
 | 3 | Kampfplan Sturmangriff (wie heute) + Aschenschleier |
 | 4 | **Weg bauen** mit Wald, Lichtung und Pilzkreis; Kampfplan Fallen |
 | 5 | Karte **Ruine**: Schatzwächter, Schlüssel und Truhe |
@@ -285,7 +428,10 @@ Er tauscht **ein Herz** gegen Macht: einen legendären Gegenstand, einen Segen n
 | 8–9 | Alles zusammen, Kombinationen entdecken |
 | 10 | Boss mit Bernsteinflut |
 
-Der **Expeditionsrucksack** gilt im ganzen Spiel. Wann genau er im Flüsterwald eingeführt wird, lege ich fest, wenn seine Form entschieden ist, damit nicht zu viel auf einmal kommt.
+Der **Expeditionsrucksack** gilt im ganzen Spiel und führt sich von selbst in Stufen ein:
+- Der Reiter „Rucksack“ erscheint, sobald ein Held der Gruppe im Dorf Ausrüstung trägt. Für neue Spieler ist das Stufe 2, weil sie nach Stufe 1 ihre erste Beute anlegen.
+- Sternfelder erklärt das Spiel beim ersten seltenen Stück, Ketten beim ersten Mal, wenn eine möglich ist.
+- Fundstücke kommen ab Stufe 3, der Glutstein ab Stufe 6.
 
 ## Reihenfolge der Umsetzung
 Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, bevor das nächste kommt.
@@ -308,4 +454,5 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 ## Entscheidungen
 1. **Stören der Uhr:** Nur Fähigkeiten und Betäubungen werfen sie zurück (Nutzer: ok).
 2. **Rucksack:** Er wird in der Expedition aus der angelegten Ausrüstung der Helden gepackt (Vorschlag des Nutzers). Ausrüstung wirkt nur im Rucksack (Weg A).
+   - Der Laden bekommt dafür zwei Reiter, Helden und Rucksack (Nutzer: ein Fenster war zu voll).
 3. **Dunkler Händler:** Der Herz-Tausch kostet keinen Stern und nimmt nie das letzte Herz. Der Nutzer hat mir die Entscheidung überlassen.
