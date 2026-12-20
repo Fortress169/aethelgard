@@ -173,8 +173,8 @@ Das ist dieselbe Logik wie bei den Helden: Du besitzt sie dauerhaft, musst sie a
 | Tägliche Herausforderung | bekommt feste Ausrüstung |
 | Mehr Inhalt nötig: Wirkungen für alle 64 Stücke, neue Stücke und Fundstücke je Gebiet | Schritt für Schritt je Gebiet; Bilder als Sammelbild |
 
-### Offene Entscheidung
-Wirkt angelegte Ausrüstung **nur im Rucksack** (Empfehlung) oder zählen ihre Werte weiter immer und nur die besonderen Wirkungen kommen aus dem Rucksack?
+### Entschieden
+Angelegte Ausrüstung wirkt **nur im Rucksack** (Weg A, vom Nutzer gewählt). Die Helden starten jede Expedition ohne Ausrüstungswirkung und werden im Lauf stärker.
 
 ---
 
@@ -307,5 +307,5 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 
 ## Entscheidungen
 1. **Stören der Uhr:** Nur Fähigkeiten und Betäubungen werfen sie zurück (Nutzer: ok).
-2. **Rucksack:** Er wird in der Expedition aus der angelegten Ausrüstung der Helden gepackt (Vorschlag des Nutzers). Offen ist noch, ob Ausrüstung nur im Rucksack wirkt.
+2. **Rucksack:** Er wird in der Expedition aus der angelegten Ausrüstung der Helden gepackt (Vorschlag des Nutzers). Ausrüstung wirkt nur im Rucksack (Weg A).
 3. **Dunkler Händler:** Der Herz-Tausch kostet keinen Stern und nimmt nie das letzte Herz. Der Nutzer hat mir die Entscheidung überlassen.
