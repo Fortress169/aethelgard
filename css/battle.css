@@ -208,6 +208,8 @@ body.in-battle .exp-scene { visibility: hidden; }
 
 /* ===== Laden: Zinsen und Einfrieren ===== */
 .rc-btns { grid-template-columns: auto auto 1fr; }
+/* alle drei Knöpfe gleich hoch (Neu war niedriger als Einfrieren und Aufstellen) */
+.sheet.recruit .rc-btns .btn { height: 56px; min-height: 56px; box-sizing: border-box; }
 .sheet.recruit .rc-lock { width: 50px; padding: 0; display: grid; place-items: center; }
 .sheet.recruit .rc-lock .ic { width: 22px; height: 22px; opacity: .75; }
 :is(#app, #sheet-layer) .sheet.panel.recruit .rc-lock.on { background: linear-gradient(180deg, #d8f0ff, #8cc4ec); border-color: #2f6d9c; box-shadow: 0 3px 0 #1d4566, 0 0 12px rgba(120,190,255,.6); }
