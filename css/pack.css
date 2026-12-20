@@ -117,6 +117,20 @@
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--el) 70%, #fff8e6), inset 0 0 0 3px rgba(255,255,255,.35), inset 0 -7px 9px rgba(0,0,0,.1), 0 1.5px 2.5px rgba(0,0,0,.55); }
 .sp-im { position: absolute; max-width: none; display: block; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
 .sp-who { position: absolute; left: 3px; top: 3px; width: 17px; height: 17px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid #fff8e6; background: var(--c); object-fit: cover; box-shadow: 0 0 0 1.5px var(--c), 0 1px 2px rgba(0,0,0,.5); z-index: 2; }
+/* Fassung: das Fundstück, das seit dem Vereinen im Stück steckt (so groß wie das Gesicht des Trägers, ihm gegenüber) */
+.sp-set { position: absolute; display: block; width: 17px; height: 17px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid #fff8e6; background: linear-gradient(165deg, #f6f9de, #cde0a0);
+  box-shadow: 0 0 0 1.5px #5f9a3a, 0 1px 2px rgba(0,0,0,.5); z-index: 2; }
+.sp-set img { position: absolute; left: 1px; top: 1px; width: 12px; height: 12px; display: block; object-fit: contain; pointer-events: none; }
+.sp-bag .sp-set::after { content: ''; position: absolute; inset: -6px; }   /* größere Tippfläche */
+.sp-set.on { box-shadow: 0 0 0 1.5px #5f9a3a, 0 0 0 3.5px #ffd24a, 0 0 7px 2px rgba(255,180,60,.9); }
+.sp-set.tr { right: 3px; top: 3px; }
+.sp-set.bl { left: 3px; bottom: 3px; }
+.sp-set.br { right: 3px; bottom: 3px; }
+.sp-card .art .sp-set { left: 4px; top: 4px; }
+.sp-l3 .set { display: inline-flex; align-items: center; gap: 4px; color: #3d7a1e; font-weight: 700; }
+.sp-l3 .set .sp-set { position: relative; flex: none; width: 15px; height: 15px; border-width: 1px; box-shadow: 0 0 0 1px #5f9a3a; }
+.sp-l3 .set .sp-set img { width: 11px; height: 11px; }
+.sp-l2 .up { color: #2a6a1c; }
 .sp-it.sel { z-index: 3; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--el) 70%, #fff8e6), 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
 .sp-it.rest { filter: grayscale(.85) brightness(.82); }
 .sp-it.lifted { opacity: .25; }
@@ -129,6 +143,28 @@
 .sp-it.sp-fly { transform: rotate(-3deg); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--el) 70%, #fff8e6), 0 10px 14px rgba(0,0,0,.5); }
 .sp-slot.sp-fly { box-shadow: 0 8px 12px rgba(0,0,0,.45); }
 .sp-fly.home { transition: left .15s ease-out, top .15s ease-out; }
+
+/* ---------- Fundstücke und Vereinen ---------- */
+/* Fundstücke gehören keinem Helden: grünes Feld ohne Gesicht. Ein grüner Punkt auf der Fuge zeigt, wessen Stück sie stärken. */
+.sp-card.find .for { font-weight: 800; letter-spacing: .03em; color: #3d7a1e; }
+.sp-it.find { background: linear-gradient(165deg, #f6f9de, #cde0a0); }
+.sp-link { position: absolute; z-index: 3; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; box-sizing: border-box; pointer-events: none;
+  background: radial-gradient(circle at 40% 35%, #f6ffdc, #8ed45a); border: 1.5px solid #2f5a16; box-shadow: 0 0 5px 1px rgba(160,235,110,.9); }
+/* Goldene Marke: hier lassen sich Fundstück und Stück vereinen */
+.sp-plus { position: absolute; z-index: 4; width: 22px; height: 22px; margin: -11px 0 0 -11px; padding: 0; border-radius: 50%; box-sizing: border-box; display: grid; place-items: center; cursor: pointer;
+  background: radial-gradient(circle at 40% 32%, #fff6c4, #f2b02e); border: 1.5px solid #6b3d00; box-shadow: 0 0 0 1.5px rgba(255,244,220,.9), 0 0 8px 2px rgba(255,190,70,.85); animation: spGlow 1.6s ease-in-out infinite; }
+.sp-plus::before { content: ''; position: absolute; inset: -9px; border-radius: 50%; }
+.sp-plus svg { width: 13px; height: 13px; fill: #5a3200; pointer-events: none; }
+.sp-plus.on { animation: none; box-shadow: 0 0 0 2px #fff4dc, 0 0 0 4px #e9a92c, 0 0 10px 3px rgba(255,190,70,.9); }
+@keyframes spGlow { 50% { box-shadow: 0 0 0 1.5px rgba(255,244,220,.9), 0 0 13px 5px rgba(255,200,80,1); } }
+.sp-it.fuse { box-shadow: inset 0 0 0 1.5px #e9a92c, inset 0 0 0 3px rgba(255,236,170,.7), inset 0 -7px 9px rgba(0,0,0,.1), 0 1.5px 2.5px rgba(0,0,0,.55); }
+.sp-it.fz { z-index: 3; box-shadow: inset 0 0 0 1.5px #e9a92c, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
+.sp-it.fz.used .sp-im { opacity: .45; }
+.sp-it.near { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--el) 70%, #fff8e6), 0 0 0 2.5px #9be07f, 0 0 9px 2px rgba(140,230,110,.9); }
+.sp-it.near.gold { box-shadow: inset 0 0 0 1.5px #e9a92c, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
+.drag-piece .sp-link, .drag-piece .sp-plus, .drag-offer .sp-link, .drag-offer .sp-plus { display: none; }
+@keyframes spBorn { 0% { filter: brightness(2.2); scale: 1.12; } 100% { filter: none; scale: 1; } }
+.sp-it.born { z-index: 5; animation: spBorn .45s ease-out; }
 
 /* ---------- Infofeld ---------- */
 .sp-info { height: 68px; margin: 0; padding: 0 10px; box-sizing: border-box; border-radius: 12px; background: rgba(110,67,29,.09); box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.2);
@@ -149,7 +185,7 @@
 .sp-info.det { flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; }
 .sp-dt { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .sp-l1 { display: flex; align-items: center; gap: 6px; min-width: 0; height: 17px; white-space: nowrap; }
-.sp-l1 b { font: 700 13.5px/17px var(--head); color: var(--ink); letter-spacing: .01em; }
+.sp-l1 b { font: 700 13.5px/17px var(--head); color: var(--ink); }
 .sp-l1 small { font: 600 11.5px/17px var(--body); color: var(--p-muted); }
 .sp-l1 .sp-who { position: static; flex: none; width: 15px; height: 15px; margin-left: 2px; box-shadow: none; border: 1.5px solid var(--c); }
 .sp-l1 .sp-who + small { margin-left: -2px; }
@@ -172,6 +208,16 @@
 .sp-turn svg { width: 18px; height: 18px; fill: currentColor; }
 .sp-turn span { font: 700 9.5px/10px var(--head); letter-spacing: .05em; text-transform: uppercase; }
 .sp-turn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--wood2); }
+.sp-turn.gold { background: linear-gradient(180deg, #ffe08a, #e9a92c); color: #4a2c00; box-shadow: 0 2px 0 #8a5a10, inset 0 1px 0 rgba(255,255,255,.55); }
+.sp-turn.gold:active { box-shadow: 0 1px 0 #8a5a10; }
+.sp-turn.gold span { font-size: 9px; letter-spacing: .03em; }
+.sp-l1 small.fnd { font-weight: 800; color: #3d7a1e; }
+.sp-l2.who { display: flex; align-items: center; gap: 4px; }
+.sp-l2.who .sp-who { position: static; flex: none; width: 16px; height: 16px; box-shadow: none; border: 1.5px solid var(--c); }
+.sp-l3 .gold { color: #8a5600; font-weight: 800; }
+.sp-fx .g.gold { background: radial-gradient(circle at 40% 35%, #fff3b8, #f0ae2c); box-shadow: 0 0 0 1.5px #6b3d00; }
+.sp-fx .g.gold svg { fill: #5a3200; }
+.sp-fx .g.find { background: #4f9a2c; }
 
 /* Einführung: im Infofeld steht vor dem ersten Kauf, was das erste Stück bringt (mit dem Gesicht des Trägers) */
 .sp-fx > .sp-who { position: static; flex: none; width: 20px; height: 20px; box-shadow: 0 0 0 1.5px rgba(255,255,255,.7); border: 1.5px solid var(--c); }
@@ -182,6 +228,11 @@
 .pk-pic .sp-it { cursor: default; }
 .ul-pic.pk-pic .sp-im { object-fit: contain; object-position: 50% 50%; }
 .ul-pic.pk-pic .sp-who { width: 17px; height: 17px; }
+.pk-pic .sp-plus { cursor: default; }
+/* Karte „Vereinen“: vorher und nachher */
+.pk-eq { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.pk-arrow { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 40% 32%, #fff6c4, #f2b02e); box-shadow: 0 0 0 1.5px #6b3d00, 0 2px 6px rgba(0,0,0,.5); }
+.pk-arrow svg { width: 17px; height: 17px; fill: #5a3200; }
 
 /* Knöpfe: alle drei gleich hoch und in derselben Form */
 .sheet.shop .rc-btns { margin-top: 12px; }
@@ -202,12 +253,24 @@
   background: linear-gradient(165deg, #fbf0d2, #dcc594); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--r) 70%, #fff8e6), 0 1px 2px rgba(0,0,0,.4); }
 .hc-pack .pics .ic { width: 24px; height: 24px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
 .hc-pack.rest .pics { filter: grayscale(.85) brightness(.9); }
+.hc-pack .pics button.find { background: linear-gradient(165deg, #f6f9de, #cde0a0); }
 
 /* ---------- Heldenmenü: Grundausrüstung im leeren Platz ---------- */
 .mx-slot.base { background: linear-gradient(180deg, #f3ead6, #ddd0b4); }
 .mx-slot.base .ic { filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)) saturate(.85); }
 .hc-pack > span:last-child { text-wrap: balance; }
 .hc-pack > span span { white-space: nowrap; }
+
+/* ---------- Kodex: Reiter „Funde“ ---------- */
+.cx-row.sm.cx-fd { padding: 3px 8px; }
+.cx-row.sm.cx-fd > div { flex: 1 1 0; min-width: 0; }
+.cx-row.sm.cx-fd b { color: var(--p-ink-deep); }
+.cx-row.sm.cx-fd .cx-from { font-weight: 700; color: #3d7a1e; white-space: nowrap; }
+.cx-row.sm.cx-fd p { font-style: normal; font-weight: 600; color: var(--p-ink); }
+.cx-ic.q { --r: rgba(110,67,29,.35); font: 800 15px var(--head); color: rgba(110,67,29,.5); background: rgba(110,67,29,.06); box-shadow: inset 0 0 0 1.5px var(--r); }
+/* sechs Reiter: gleich breit, Schrift etwas kleiner, damit „Gegner“ Luft hat */
+.cx-tabs.n6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.cx-tabs.n6 .mx-f { font-size: 10.5px; letter-spacing: 0; padding: 8.5px 0; }
 
 /* ---------- Kodex: Zeichen für den Rucksack ---------- */
 .cx-row > .cx-bag { flex: none; width: 30px; height: 30px; border-radius: 8px; box-sizing: border-box; display: grid; place-items: center;

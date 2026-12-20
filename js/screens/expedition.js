@@ -138,7 +138,7 @@ AG.Screens.expedition = {
   INFO: {
     rest: 'Ruht euch aus (+1 Herz) oder trainiert (+8 % Angriff für den Rest der Expedition).',
     event: 'Eine unbekannte Begegnung. Oft winkt ein Fund, manchmal ein Handel – du entscheidest vor Ort.',
-    shop: 'Ein wandernder Händler: Heiltee, Fundstücke und Segenstränke gegen Sternfunken.'
+    shop: 'Ein wandernder Händler: Heiltee, Beutestücke und Segenstränke gegen Sternfunken.'
   },
   DANGER: [['Leicht', '#4f9e45'], ['Machbar', '#c8902a'], ['Gefährlich', '#d0702c'], ['Sehr gefährlich', '#c0392b']],
   /* Rollen der offenen Kämpfe als kleine Plaketten unter dem Knoten */

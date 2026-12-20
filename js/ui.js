@@ -26,7 +26,7 @@
   AG.$ = $; AG.icon = icon; AG.fmt = fmt;
   /* Alle Bildquellen der Symbole (zum Vorladen) */
   AG.iconSources = () => [...new Set([...Object.values(PAINTED).map(n => `assets/ui/${n}.webp`),
-    ...Object.values(AG.ITEMS).filter(I => I.icon.startsWith('itm-')).map(I => `assets/items/${I.icon.slice(4)}.webp`)])];
+    ...[...Object.values(AG.ITEMS), ...Object.values(AG.FINDS)].filter(I => I.icon.startsWith('itm-')).map(I => `assets/items/${I.icon.slice(4)}.webp`)])];
 
   const TABS = [
     { id: 'village', label: 'Dorf', icon: 'i-village' },
@@ -45,17 +45,22 @@
     const base = AG.HEROES[id].stats, lv = 1 + (level - 1) * 0.08, sm = 1 + (stars - 1) * STAR_K;   // Sterne: mehr Leben und Angriff, Rüstung bleibt
     const st = { hp: base.hp * lv * sm, atk: base.atk * lv * sm, def: base.def * lv, spd: base.spd,
       crit: 0, ls: 0, mana: 0, regen: 0, perks: {} };
+    let atkP = 0, hpP = 0;
     items.forEach(it => {
+      // Fundstück aus dem Rucksack: seine Wirkung, anteilige Werte zählen am Ende auf alles
+      const F = AG.FINDS[it.id];
+      if (F) { for (const k in F.fx) { if (k === 'atkP') atkP += F.fx[k]; else if (k === 'hpP') hpP += F.fx[k]; else st[k] += F.fx[k]; } return; }
       const I = AG.ITEMS[it.id]; if (!I) return;
       const IS = AG.itemStats(it); for (const k in IS) st[k] += IS[k];
       for (const k in I.perk || {}) st.perks[k] = (st.perks[k] || 0) + I.perk[k];
     });
+    st.atk *= 1 + atkP; st.hp *= 1 + hpP;
     st.hp = Math.max(1, st.hp); st.atk = Math.max(1, st.atk); st.spd = Math.max(0.2, st.spd);
     return st;
   };
   /* gear: wahlweise eine andere Belegung { weapon: uid, … } – für Vergleiche „was wäre, wenn“.
      Wo der Platz leer ist, zählt das Grundstück des Helden mit.
-     items: stattdessen eine feste Liste [{ id, plus }] – in der Expedition das, was im Rucksack liegt. */
+     items: stattdessen eine feste Liste [{ id, plus }] – in der Expedition das, was im Rucksack liegt (auch Fundstücke, die für ihn wirken). */
   AG.heroStats = function (id, stars = 1, gear, items) {
     const S = AG.Save.state, h = S.heroes[id];
     const st = AG.calcStats(id, h.level, stars, items || AG.wornBy(id, gear || h.gear));
@@ -68,7 +73,7 @@
     return st;
   };
   /* Kampfkraft: alle Werte in einer Zahl, gewichtet nach Rolle (Verteidigern bringen Leben und Rüstung mehr usw.).
-     items: statt der angelegten Ausrüstung genau diese Stücke rechnen ([{ id, plus }]) */
+     items: statt der angelegten Ausrüstung genau diese Stücke rechnen ([{ id, plus }]) · stars: Sterne in der Expedition */
   const ROLE_W = {
     tank:     { a: 0.8,  d: 1.25, m: 1.5 },
     mage:     { a: 1.15, d: 0.85, m: 3 },
@@ -76,8 +81,8 @@
     assassin: { a: 1.2,  d: 0.85, m: 2 },
     ranger:   { a: 1.15, d: 0.85, m: 2 }
   };
-  AG.heroPower = (id, gear, items) => {
-    const s = AG.heroStats(id, 1, gear, items), W = ROLE_W[AG.HEROES[id].role] || ROLE_W.ranger, P = s.perks;
+  AG.heroPower = (id, gear, items, stars = 1) => {
+    const s = AG.heroStats(id, stars, gear, items), W = ROLE_W[AG.HEROES[id].role] || ROLE_W.ranger, P = s.perks;
     const crit = Math.min(1, s.crit + ((AG.COMBAT[id] || {}).crit || 0));
     const dps = s.atk * 4 * (s.spd + 0.3) * (1 + crit * (0.6 + (P.critDmg || 0)));
     const tough = s.hp * 0.35 + s.def * 5;
@@ -326,7 +331,7 @@
       s.el.querySelector('[data-a=ok]').onclick = () => { s.close(); onOk(); };
     },
 
-    /* ---------- Kodex: die Regeln auf drei festen Seiten, ohne Scrollen ---------- */
+    /* ---------- Kodex: die Regeln auf festen Seiten, ohne Scrollen ---------- */
     codex(tab = 'run') {
       const pg = { run: 0, perks: 0, foes: 0, roles: 0 };   // Blätterstand je Reiter
       const pager = (np, cur) => np > 1 ? `<div class="cx-pager"><button class="mx-f" data-pg="-1" ${cur ? '' : 'disabled'}>‹</button><span>${Array.from({ length: np }, (_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('')}</span><button class="mx-f" data-pg="1" ${cur < np - 1 ? '' : 'disabled'}>›</button></div>` : '';
@@ -379,6 +384,14 @@
                 return `<div class="cx-row sm cx-afx">${AG.affixIcon(k)}<div><b style="color:${A.color}">${A.name}</b><p>${A.text}</p></div></div>`; }).join('')
               + '<p class="cx-note">Ab der Kristallgrotte. Einen Gegner antippen zeigt seine Eigenschaften.</p>')
             + pager(np, pg.foes); },
+        // Fundstücke (ab Stufe 5): was jedes bewirkt und – sobald entdeckt – was daraus wird
+        finds: () => { const E = AG.Expedition, known = (AG.Save.state.pk || {}).fuse || {}, fuse = E.fuseOn();
+          return Object.keys(AG.FINDS).map(k => { const F = AG.FINDS[k], T = AG.ITEMS[F.to], got = fuse && known[k];
+            return `<div class="cx-row sm cx-fd"><span class="cx-ic" style="--r:${AG.FIND.color}">${icon(F.icon, 'item')}</span>`
+              + `<div><span class="cx-rh"><b>${F.name.replace(/\u00ad/g, '')}</b>${fuse ? `<small class="cx-from">${AG.fxText(F.fx)}</small>` : ''}</span>`
+              + `<p>${!fuse ? AG.fxText(F.fx) : `${F.fits.map(x => AG.KINDS[x].name).join(', ')} → ${got ? T.name.replace(/\u00ad/g, '') : '?'}`}</p></div>`
+              + (fuse ? got ? `<span class="cx-ic" style="--r:${AG.RARITY[T.rarity].color}">${icon(T.icon, 'item')}</span>` : '<span class="cx-ic q">?</span>' : '') + '</div>'; }).join('')
+            + `<p class="cx-note">Ein Fundstück gehört keinem Helden. Es stärkt die Träger aller Stücke, die es im Rucksack berührt.${fuse ? ' Neben einem passenden grauen oder gewöhnlichen Stück zeigt eine goldene Marke: Beide lassen sich vereinen. Das Fundstück steckt dann im Stück und wirkt weiter für dessen Träger.' : ''}</p>`; },
         roles: () => { const all = Object.keys(AG.FOE_ROLES).sort((a, b) => AG.roleFirst(a) - AG.roleFirst(b)), N = 4, np = Math.ceil(all.length / N); pg.roles = Math.min(pg.roles, np - 1);
           return all.slice(pg.roles * N, pg.roles * N + N).map(k => { const R = AG.FOE_ROLES[k];
           return `<div class="cx-row sm cx-afx">${AG.roleIcon(k)}<div><span class="cx-rh"><b style="color:${R.color}">${R.name}</b><small class="cx-from">ab Stufe ${AG.roleFirst(k)}</small></span><p>${R.short}</p>`
@@ -388,9 +401,12 @@
       };
       const s = this.sheet('<div class="mx-pop-in fixed cx"></div>', { center: true, cls: 'mx-pop' });
       const box = s.el.querySelector('.mx-pop-in');
+      // der Reiter „Funde“ kommt mit den Fundstücken dazu
+      const tabs = [['run', 'Ablauf'], ['stats', 'Werte'], ['perks', 'Kniffe'], ...(AG.Expedition.findsOn() ? [['finds', 'Funde']] : []), ['foes', 'Gegner'], ['roles', 'Rollen']];
+      if (!tabs.some(t => t[0] === tab)) tab = 'run';
       const draw = () => {
         box.innerHTML = `<h3>Kodex</h3>
-          <div class="cx-tabs">${[['run', 'Ablauf'], ['stats', 'Werte'], ['perks', 'Kniffe'], ['foes', 'Gegner'], ['roles', 'Rollen']].map(([k, n]) => `<button class="mx-f ${k === tab ? 'on' : ''}" data-t="${k}">${n}</button>`).join('')}</div>
+          <div class="cx-tabs n${tabs.length}">${tabs.map(([k, n]) => `<button class="mx-f ${k === tab ? 'on' : ''}" data-t="${k}">${n}</button>`).join('')}</div>
           <div class="cx-page">${pages[tab]()}</div>
           <div class="mx-row"><button class="mx-btn gold" data-a="x">Schließen</button></div>`;
         box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });

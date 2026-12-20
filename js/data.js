@@ -520,8 +520,12 @@ AG.UNLOCKS = [
     text: 'Deine Helden haben ihre Ausrüstung dabei. Im Kampf wirkt nur, was du im Laden in den Rucksack packst.' },
   { id: 'sattlerei',  at: 4,  name: 'Sattlerei',       kicker: 'Neues Gebäude',  img: 'int_sattlerei', go: 'sattlerei',
     text: 'Baue die Sattlerei aus – jede Stufe macht deinen Rucksack größer. So passt auf Expeditionen mehr Ausrüstung hinein.' },
+  { id: 'fundstuecke', at: 5, name: 'Fundstücke',      kicker: 'Neu im Laden',   scene: 'find',
+    text: 'Im Laden liegen jetzt auch Fundstücke aus. Sie gehören keinem Helden: Ein Fundstück stärkt die Träger aller Stücke, die es im Rucksack berührt.' },
   { id: 'alchemie',   at: 6,  name: 'Alchemiehütte',   kicker: 'Neues Gebäude',  img: 'int_alchemie', go: 'alchemie',
     text: 'Baue die Alchemiehütte aus – jede Stufe gibt allen Helden mehr Leben.' },
+  { id: 'vereinen',   at: 7,  name: 'Vereinen',        kicker: 'Neu im Rucksack', scene: 'fuse',
+    text: 'Neben einem passenden Stück zeigt ein Fundstück eine goldene Marke. Tippe sie an: Das Stück wird für diese Expedition besser und behält die Wirkung des Fundstücks.' },
   { id: 'kasse',      at: 8,  name: 'Dorfkasse',       kicker: 'Neu in Mooswinkel', img: 'village', go: 'village',
     text: 'Mooswinkel zahlt dir Gold, auch wenn du nicht spielst. Dazu gibt es jeden Tag drei Aufgaben mit Belohnung.' },
   { id: 'sternwarte', at: 11, name: 'Sternwarte',      kicker: 'Neues Gebäude',  img: 'int_sternwarte', go: 'sternwarte',
@@ -733,6 +737,9 @@ AG.ITEMS = {
   mondsichel:      mkItem('Mondsichel-Dolch', 'weapon', 'rare', 'itm-mondsichel', { atk: 10, crit: 0.08 }, 'Schneidet am besten bei Neumond.'),
   klanhammer:      mkItem('Klanhammer', 'weapon', 'rare', 'itm-klanhammer', { atk: 14, def: 6, spd: -0.08 }, 'Jeder Schlag klingt wie ein Schwur.'),
   funkenschleuder: mkItem('Funken\u00ADschleuder', 'weapon', 'rare', 'itm-funkenschleuder', { atk: 14, mana: 15 }, 'Der Stein im Beutel wird nie kalt.'),
+  jagdmesser:      mkItem('Jagdmesser', 'weapon', 'common', 'itm-jagdmesser', { atk: 6, crit: 0.06 }, 'Hat schon mehr Brot als Beute geschnitten.'),
+  heldenklinge:    mkItem('Heldenklinge', 'weapon', 'rare', 'itm-heldenklinge', { atk: 13, crit: 0.05 }, 'Erst der Schliff macht die Klinge. Den Rest macht der Mut.'),
+  gluehstab:       mkItem('Glühwurmstab', 'weapon', 'rare', 'itm-gluehstab', { atk: 9, spd: 0.06, mana: 10 }, 'Die Glühwürmchen bleiben freiwillig. Sagt Lyra.'),
   sternenstab:     mkItem('Sternenstab', 'weapon', 'epic', 'it-staff', { atk: 30 }, 'Summt leise, wenn Sternschnuppen fallen.', { manaOnCast: 15 }),
   glutklinge:      mkItem('Glutklinge', 'weapon', 'epic', 'itm-glutklinge', { atk: 18, crit: 0.06 }, 'Die Glut im Stahl erlischt nie ganz.', { critHeal: 0.3 }),
   schattenbiss:    mkItem('Schattenbiss', 'weapon', 'epic', 'itm-schattenbiss', { atk: 14, crit: 0.15, hp: -60 }, 'Er findet die Lücke in jeder Rüstung.', { critDmg: 0.4 }),
@@ -821,8 +828,8 @@ AG.ITEMS = {
 
 /* Art jedes Stücks (Waffenart bzw. Rüstungsart) */
 {
-  const K = { schwert: 'eichenklinge glutklinge morgenrot', axt: 'rostzahn handaxt', dolch: 'mondsichel schattenbiss g_wurfdolch', hammer: 'klanhammer g_schmiedehammer',
-    zauberstab: 'birkenstab kristallstab glutzweig g_lehrstab', bogen: 'weidenbogen eschenbogen sturmbogen sonnenbogen g_jagdbogen', schleuder: 'funkenschleuder',
+  const K = { schwert: 'eichenklinge heldenklinge glutklinge morgenrot', axt: 'rostzahn handaxt', dolch: 'jagdmesser mondsichel schattenbiss g_wurfdolch', hammer: 'klanhammer g_schmiedehammer',
+    zauberstab: 'birkenstab kristallstab gluehstab glutzweig g_lehrstab', bogen: 'weidenbogen eschenbogen sturmbogen sonnenbogen g_jagdbogen', schleuder: 'funkenschleuder',
     stab: 'sternenstab weltenast eichenstab pilzstab', zweihammer: 'kriegshammer', zweiaxt: 'zwergenaxt',
     schild: 'rindenschild eisenschild turmschild drachenwall g_holzschild', buch: 'foliant kraeuterfibel sternenbuch g_rezeptheft', leuchte: 'laterne',
     stoff: 'sternenrobe leinenrobe mondrobe himmelsrobe eulenmaske mondkrone spitzhut silberreif g_mondband',
@@ -853,22 +860,62 @@ AG.wornBy = (h, gear) => {
 };
 
 /* Kurznamen für die schmalen Karten im Laden (der volle Name steht im Infofeld) */
-Object.entries({ wurzelpanzer: 'Wurzel\u00ADpanzer', drachenschuppen: 'Drachen\u00ADpanzer', eisenstiefel: 'Eisen\u00ADstiefel', schattensohlen: 'Schatten\u00ADsohlen', nachtschatten: 'Nachtwams' })
+Object.entries({ wurzelpanzer: 'Wurzel\u00ADpanzer', drachenschuppen: 'Drachen\u00ADpanzer', eisenstiefel: 'Eisen\u00ADstiefel', schattensohlen: 'Schatten\u00ADsohlen', nachtschatten: 'Nachtwams', gluehstab: 'Glühwurm\u00ADstab', wanderschuhe: 'Wander\u00ADschuhe' })
   .forEach(([id, n]) => { AG.ITEMS[id].short = n; });
+
+/* ---------- Fundstücke ---------- */
+/* Kleine Teile aus dem Gebiet, die der Laden auf Expeditionen anbietet. Sie gehören keinem Helden und belegen ein Feld im Rucksack.
+   fx: Wirkung für die Träger aller Stücke, die das Fundstück berührt – Werte wie bei Ausrüstung, dazu atkP und hpP (Anteil auf Angriff bzw. Leben).
+   fits + to: Vereinen – berührt es ein graues oder gewöhnliches Stück dieser Art, wird daraus für die Expedition das Stück `to`.
+   Das Fundstück steckt danach im Stück: Seine Wirkung behält der Träger, die anderen Nachbarn verlieren sie.
+   Werte (gemessen, Stufe 6): Ein Fundstück bringt einem passenden Helden 4 bis 7 % Kampfkraft, einem unpassenden 1 bis 2 % –
+   so viel wie der Schritt von gewöhnlich zu selten. Alle kosten 2 Sternfunken. */
+AG.FIND = { name: 'Fundstück', color: '#86c25c' };
+const mkFind = (name, price, fx, fits, to, desc) => ({ name, price, fx, fits, to, desc });
+AG.FINDS = {
+  f_wetzstein:    mkFind('Wetzstein', 2, { atkP: 0.10 }, ['schwert', 'axt'], 'heldenklinge', 'Drei Züge, und selbst ein Buttermesser macht Eindruck.'),
+  f_rindenstueck: mkFind('Rindenstück', 2, { def: 8 }, ['schild'], 'rindenschild', 'Von einer Eiche, die nichts dagegen hatte.'),
+  f_mondsplitter: mkFind('Mondsplitter', 2, { mana: 12 }, ['dolch'], 'mondsichel', 'Fällt nur in klaren Nächten vom Himmel.'),
+  f_eschenzweig:  mkFind('Eschenzweig', 2, { crit: 0.10 }, ['bogen'], 'eschenbogen', 'Biegsam und zäh. Daraus macht man die besten Bögen.'),
+  f_leuchtpilz:   mkFind('Leuchtpilz', 2, { regen: 0.005 }, ['stab'], 'pilzstab', 'Sein Licht heilt kleine Kratzer. Essen sollte man ihn nicht.'),
+  f_gluehglas:    mkFind('Glühwürmchen\u00ADglas', 2, { spd: 0.10 }, ['zauberstab'], 'gluehstab', 'Wer es schüttelt, hat es eilig.'),
+  f_runenstein:   mkFind('Runenstein', 2, { hpP: 0.10 }, ['hammer'], 'klanhammer', 'Die Rune bedeutet „standhaft“. Oder „Suppe“.')
+};
+for (const k in AG.FINDS) AG.FINDS[k].icon = 'itm-' + k;
+AG.FINDS.f_gluehglas.short = 'Glühwürm\u00ADchenglas';
+/* Wirkung in Worten: „+10 % Angriff“ */
+AG.fxParts = fx => Object.keys(fx).map(k => k === 'atkP' ? `+${Math.round(fx[k] * 100)} % Angriff` : k === 'hpP' ? `+${Math.round(fx[k] * 100)} % Leben`
+  : `${AG.Screens.loot.fmt(k, fx[k])} ${AG.STATS[k].name}`);
+AG.fxText = fx => AG.fxParts(fx).join(' · ');
+/* Werte mehrerer Stücke ([{ id, p | plus }]) und Fundstücke ([{ id }]) zusammengezählt, als Teile einer Zeile: [{ t, neg }] */
+AG.sumParts = (items, finds) => {
+  const L = AG.Screens.loot, sum = {}; let aP = 0, hP = 0;
+  items.forEach(g => { const IS = AG.itemStats({ id: g.id, plus: g.p || g.plus || 0 }); for (const k in IS) sum[k] = (sum[k] || 0) + IS[k]; });
+  (finds || []).forEach(g => { const fx = AG.FINDS[g.id].fx; for (const k in fx) { if (k === 'atkP') aP += fx[k]; else if (k === 'hpP') hP += fx[k]; else sum[k] = (sum[k] || 0) + fx[k]; } });
+  const out = L.ORDER.filter(k => sum[k]).map(k => ({ t: `${L.fmt(k, sum[k])} ${AG.STATS[k].name}`, neg: sum[k] < 0 }));
+  if (hP) out.push({ t: `+${Math.round(hP * 100)} % Leben` });
+  if (aP) out.push({ t: `+${Math.round(aP * 100)} % Angriff` });
+  return out;
+};
+/* Stück oder Fundstück: Name, Bild, Farbe */
+AG.pdef = id => AG.ITEMS[id] || AG.FINDS[id];
+AG.pcolor = id => AG.FINDS[id] ? AG.FIND.color : AG.RARITY[AG.ITEMS[id].rarity].color;
 
 /* ---------- Expeditionsrucksack ---------- */
 /* Form eines Stücks [Breite, Höhe] – hängt nur von der Art ab */
 AG.SHAPE = { trinket: [1, 1], helm: [1, 1], boots: [1, 1], armor: [2, 2],
   schwert: [1, 2], dolch: [1, 2], axt: [1, 2], hammer: [1, 2], zauberstab: [1, 2], buch: [1, 1], leuchte: [1, 2],
   stab: [1, 3], bogen: [2, 2], schleuder: [2, 2], schild: [2, 2], zweihammer: [2, 3], zweiaxt: [2, 3] };
-AG.shapeOf = (itemId, rot) => { const I = AG.ITEMS[itemId], s = AG.SHAPE[I.type === 'weapon' || I.type === 'offhand' ? I.kind : I.type] || [1, 1]; return rot ? [s[1], s[0]] : s.slice(); };
+AG.shapeOf = (itemId, rot) => { const I = AG.ITEMS[itemId], s = (I && AG.SHAPE[I.type === 'weapon' || I.type === 'offhand' ? I.kind : I.type]) || [1, 1]; return rot ? [s[1], s[0]] : s.slice(); };   // Fundstücke: ein Feld
 AG.PACK = {
   /* Größe je Ausbaustufe der Sattlerei [Breite, Höhe] und ab welcher erreichten Stufe sie gebaut werden darf */
   SIZES: [[3, 3], [4, 3], [4, 4], [5, 4], [5, 5]], MIN_STAGE: [1, 4, 7, 12, 18],
   OFFER: 4,                                               // Karten im Angebot
   PRICE: { base: 1, common: 1, rare: 2, epic: 2, legendary: 3 },   // flach gehalten: Auch spät sollen 8 bis 10 Stücke je Expedition möglich sein
   size(lv) { return this.SIZES[Math.max(0, Math.min(this.SIZES.length - 1, lv || 0))]; },
-  price(itemId) { return this.PRICE[AG.ITEMS[itemId].rarity] || 1; },
+  FIND_AT: 5, FUSE_AT: 7,                                 // ab dieser erreichten Stufe: Fundstücke im Angebot · Vereinen
+  FIT_W: 3,                                               // so viel öfter liegt ein Fundstück aus, das zu einem Stück der Gruppe passt
+  price(itemId) { return AG.FINDS[itemId] ? AG.FINDS[itemId].price : this.PRICE[AG.ITEMS[itemId].rarity] || 1; },
   refund(itemId) { return Math.ceil(this.price(itemId) / 2); },  // die Hälfte, aufgerundet: ein Stück für 1 gibt man ohne Verlust zurück
   /* Ausgleich: Helden starten ohne Ausrüstung und packen im Lauf nur einen Teil davon ein. Die Gegner sind deshalb je Gebiet und
      Abschnitt um so viel schwächer, wie eine Gruppe mit typischer Ausrüstung und typischem Rucksack gegenüber „alles wirkt“ verliert.

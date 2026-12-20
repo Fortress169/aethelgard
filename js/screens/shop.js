@@ -1,7 +1,9 @@
 /* Laden der Expedition mit zwei Reitern: Helden (anheuern, Feld und Bank, Synergien) und Rucksack (Angebot, packen).
    Beide Seiten haben dasselbe Gerüst: Reiter, vier Karten, Hauptteil, Infofeld, Knöpfe.
    Ziehen: Karte → Rucksack kauft, im Rucksack räumt um (auf ein anderes Stück: tauschen), Rucksack → Kartenreihe gibt zurück,
-   Held → andere Reihe stellt auf oder setzt auf die Bank, Held → „Verkauf“ verkauft. Alles geht auch mit Antippen. */
+   Held → andere Reihe stellt auf oder setzt auf die Bank, Held → „Verkauf“ verkauft. Alles geht auch mit Antippen.
+   Fundstücke (ab Stufe 5) liegen wie Ausrüstung im Rucksack, gehören aber keinem Helden: Ein grüner Punkt auf der Fuge zeigt, wessen
+   Stück sie berühren und stärken. Eine goldene Marke mit Plus zeigt, wo sich Fundstück und Stück vereinen lassen (ab Stufe 7). */
 (function () {
   const X = AG.Screens.expedition;
   const C = 46, G = 3, PAD = 8, PITCH = C + G;                 // Rucksack: Feld, Fuge, Lederrand
@@ -14,7 +16,9 @@
     turn: 'M12 4a8 8 0 1 0 7.7 10.2l-2.4-.7A5.5 5.5 0 1 1 12 6.5c1.5 0 2.9.6 3.9 1.6L13 11h8V3l-3.3 3.3A8 8 0 0 0 12 4z',
     rest: 'M13.5 3a9 9 0 1 0 7.5 13.6A7.5 7.5 0 0 1 13.5 3z',
     ice: 'M11 2h2v4.6l3.2-1.9 1 1.8L13 9v2l1.7 1 3.6-2.1 1 1.8L16.7 13l2.6 1.5-1 1.8-3.6-2.1L13 15.2V17l4.2 2.5-1 1.8L13 19.4V22h-2v-2.6l-3.2 1.9-1-1.8L11 17v-1.8l-1.7-1-3.6 2.1-1-1.8L7.3 13l-2.6-1.5 1-1.8 3.6 2.1L11 11V9L6.8 6.5l1-1.8L11 6.6z',
-    info: 'M11 10h2v7h-2zm0-3.5h2v2h-2z'
+    info: 'M11 10h2v7h-2zm0-3.5h2v2h-2z',
+    plus: 'M10.5 4h3v6.5H20v3h-6.5V20h-3v-6.5H4v-3h6.5z',
+    find: 'M12 2.5l2.6 6.9 6.9 2.6-6.9 2.6L12 21.5l-2.6-6.9L2.5 12l6.9-2.6z'
   };
   const svg = k => `<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="${GLY[k]}"/></svg>`;
   const coin = () => AG.icon('i-star');
@@ -25,7 +29,7 @@
   /* Bild eines Stücks in einem Feld von w × h Punkten. Lange, schräg gemalte Stücke stehen aufrecht (gedreht: liegen).
      Der Umriss des Motivs liegt mit festem Rand im Feld; oben links bleibt Platz für das Gesicht des Trägers. */
   const picture = (id, rot, w, h, face) => {
-    const I = AG.ITEMS[id], F = (AG.FIT && AG.FIT[I.icon]) || [1, 1, 0, 0, 0], sh = AG.shapeOf(id), long = sh[0] !== sh[1];
+    const I = AG.pdef(id), F = (AG.FIT && AG.FIT[I.icon]) || [1, 1, 0, 0, 0], sh = AG.shapeOf(id), long = sh[0] !== sh[1];
     let [bw, bh, cx, cy] = F, ang = 0;
     if (long && F[4]) { ang = F[4]; [bw, bh, cx, cy] = F.slice(5); }
     if (rot) { ang += 90; [bw, bh, cx, cy] = [bh, bw, -cy, cx]; }
@@ -35,6 +39,9 @@
     const x = m[3] + aw / 2 - s / 2 - cx * s, y = m[0] + ah / 2 - s / 2 - cy * s, f = v => Math.round(v * 10) / 10;
     return `<img class="sp-im" src="${src(I.icon)}" alt="" draggable="false" style="width:${f(s)}px;height:${f(s)}px;left:${f(x)}px;top:${f(y)}px${ang ? `;transform:rotate(${ang}deg)` : ''}">`;
   };
+  /* Fassung: Das Fundstück, das seit dem Vereinen im Stück steckt, als kleine runde Marke. Sie sitzt dem Gesicht gegenüber,
+     wo das Bild Platz lässt: bei stehenden Stücken oben rechts, bei liegenden unten links, bei großen unten rechts. */
+  const setImg = (f, w, h, on) => f ? `<i class="sp-set ${w <= C ? 'tr' : h <= C ? 'bl' : 'br'} ${on ? 'on' : ''}"><img src="${src(AG.FINDS[f].icon)}" alt="" draggable="false"></i>` : '';
   const faceImg = h => `<img class="sp-who" style="--c:${AG.HEROES[h].color}" src="assets/heroes/${AG.picSkin(h)}_face.webp" alt="" draggable="false">`;
   const shapeGlyph = (w, h) => `<span class="sp-shape" style="grid-template-columns:repeat(${w},5.5px)">${'<u></u>'.repeat(w * h)}</span>`;
   const statLine = (id, plus) => { const L = AG.Screens.loot, IS = AG.itemStats({ id, plus: plus || 0 });
@@ -63,6 +70,27 @@
     return `<div class="sp-bag" style="width:${2 * PAD + span(W)}px;height:${2 * PAD + span(H)}px">${h}</div>`;
   };
 
+  /* Mitte der Fuge zwischen dem Feld (x, y) und seinem Nachbarn in Richtung (dx, dy) */
+  const seam = (x, y, dx, dy) => `left:${PAD + x * PITCH + C / 2 + dx * PITCH / 2}px;top:${PAD + y * PITCH + C / 2 + dy * PITCH / 2}px`;
+  /* Ein fest gepackter Rucksack als Bild: items = [{ id, h, x, y, rot, cls }] (h leer = Fundstück), extra = Marken obenauf */
+  const sceneBag = (W, H, items, extra = '') => {
+    let h = '';
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) h += `<i class="sp-cell" style="left:${PAD + x * PITCH}px;top:${PAD + y * PITCH}px"></i>`;
+    items.forEach(o => { const sh = AG.shapeOf(o.id, o.rot), w = span(sh[0]), hh = span(sh[1]);
+      h += `<div class="sp-it ${o.h ? '' : 'find'} ${o.cls || ''}" style="--el:${AG.pcolor(o.id)};left:${PAD + o.x * PITCH}px;top:${PAD + o.y * PITCH}px;width:${w}px;height:${hh}px">${picture(o.id, o.rot, w, hh, !!o.h)}${o.h ? faceImg(o.h) : ''}${setImg(o.f, w, hh)}</div>`; });
+    return `<div class="sp-bag" style="width:${2 * PAD + span(W)}px;height:${2 * PAD + span(H)}px">${h}${extra}</div>`;
+  };
+  /* Bilder der Karten „Fundstücke“ und „Vereinen“ */
+  AG.packScene = kind => {
+    if (kind === 'find')   // ein Fundstück in der Mitte berührt vier Stücke von vier Helden
+      return sceneBag(3, 3, [{ id: 'g_lehrstab', h: 'lyra', x: 0, y: 0, rot: 1 }, { id: 'g_wurfdolch', h: 'kael', x: 2, y: 0 }, { id: 'g_rezeptheft', h: 'pippa', x: 0, y: 1 },
+        { id: 'f_wetzstein', x: 1, y: 1 }, { id: 'g_schmiedehammer', h: 'borin', x: 1, y: 2, rot: 1 }],
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => `<i class="sp-link" style="${seam(1, 1, dx, dy)}"></i>`).join(''));
+    // vorher und nachher: Das Fundstück steckt im Stück, sein Feld ist wieder frei
+    return `<div class="pk-eq">${sceneBag(2, 2, [{ id: 'eichenklinge', h: 'bram', x: 0, y: 0, cls: 'fuse' }, { id: 'f_wetzstein', x: 1, y: 0, cls: 'fuse' }], `<i class="sp-plus" style="${seam(0, 0, 1, 0)}">${svg('plus')}</i>`)}
+      <span class="pk-arrow">${svg('out')}</span>${sceneBag(2, 2, [{ id: 'heldenklinge', h: 'bram', x: 0, y: 0, cls: 'fz', f: 'f_wetzstein' }])}</div>`;
+  };
+
   X.recruit = function (onClose) {
     const E = AG.Expedition, r = E.run();
     if (!r || document.querySelector('.sheet.recruit')) return;
@@ -72,7 +100,11 @@
     /* Einführung: 0 = noch nichts gesehen, 1 = Karte gesehen, 2 = das erste Stück liegt im Rucksack */
     const PK = () => (AG.Save.state.pk = AG.Save.state.pk || {});
     const learning = () => pack() && (PK().seen || 0) < 2;
-    const firstBuy = () => { const s = ui.sel && ui.sel.o != null && !E.packBlock(ui.sel.o, r) ? ui.sel.o : -1; return s >= 0 ? s : r.gshop.findIndex((k, i) => k > 0 && !E.packBlock(i, r)); };
+    /* Das erste Stück der Einführung: das gewählte, sonst das erste kaufbare Ausrüstungsstück (Fundstücke erst danach) */
+    const firstBuy = () => {
+      const can = (k, i) => k > 0 && !E.packBlock(i, r), gear = r.gshop.findIndex((k, i) => can(k, i) && !E.isFind(k, r));
+      return ui.sel && ui.sel.o != null && can(r.gshop[ui.sel.o], ui.sel.o) ? ui.sel.o : gear >= 0 ? gear : r.gshop.findIndex(can);
+    };
     const sorted = l => l.slice().sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id) || b.st - a.st || a.u - b.u);
     const stars = n => '★'.repeat(n);
     const name = a => `${AG.HEROES[a.id].name}${a.st > 1 ? ' ' + stars(a.st) : ''}`;
@@ -120,11 +152,11 @@
         const H = AG.HEROES[a.id], can = r.army.length > 1;
         const lines = [`<div class="sp-l1"><b>${name(a)}</b><small>${H.traits.map(x => AG.TRAITS[x].name).join(' · ')}</small></div>`];
         if (pack()) {
-          const mine = E.packOf(a.id, r), wears = E.wearer(a.id, E.fieldArmy(r, true)) === a, sum = {};
-          mine.forEach(g => { const IS = AG.itemStats({ id: g.id, plus: g.p }); for (const k in IS) sum[k] = (sum[k] || 0) + IS[k]; });
-          const st = L.ORDER.filter(k => sum[k]).map(k => `<span class="${sum[k] < 0 ? 'neg' : ''}">${L.fmt(k, sum[k])} ${AG.STATS[k].name}</span>`).join('<i>·</i>');
+          const fld = E.fieldArmy(r, true), mine = E.packOf(a.id, r), wears = E.wearer(a.id, fld) === a, nf = E.packBoosts(a, fld, r).length;
+          const gain = Math.round((AG.heroPower(a.id, null, E.packItems(a, fld, r), a.st) / AG.heroPower(a.id, null, [], a.st) - 1) * 100);
+          const cnt = `${mine.length} ${mine.length === 1 ? 'Stück' : 'Stücke'}${nf ? `<i>·</i>${nf} ${nf === 1 ? 'Fundstück' : 'Fundstücke'}` : ''}`;
           lines.push(`<div class="sp-l2">${!mine.length ? '<span class="mut">Im Rucksack liegt noch nichts für diesen Helden.</span>'
-            : wears ? `<span class="mut">Rucksack:</span> ${st}` : '<span class="warn">Steht nicht auf dem Feld – die Ausrüstung im Rucksack ruht.</span>'}</div>`);
+            : wears ? `<span class="mut">Rucksack:</span> ${cnt}<i>·</i><span class="up">${gain < 0 ? '−' : '+'}${Math.abs(gain)} % Kampfkraft</span>` : '<span class="warn">Steht nicht auf dem Feld – die Ausrüstung im Rucksack ruht.</span>'}</div>`);
         }
         lines.push(`<div class="sp-l3">${can ? `Verkaufen: auf <b>Verkauf</b> ziehen oder dort antippen <span class="val">+${E.sellValue(a)}</span>${coin()}` : 'Dein letzter Held – er bleibt bei dir.'}</div>`);
         return `<div class="sp-info det"><div class="sp-dt">${lines.join('')}</div></div>`;
@@ -164,34 +196,84 @@
     const rotOf = k => { const it = E.packHas(k, r); return it ? it.r : (ui.rot[k] ? 1 : 0); };
     const offerCard = (k, i) => {
       if (!(k > 0)) return '<div class="sp-card gone"></div>';
-      const g = E.piece(k, r), I = AG.ITEMS[g.id], R = AG.RARITY[I.rarity], sh = AG.shapeOf(g.id, rotOf(k)), blk = E.packBlock(i, r), sel = ui.sel && ui.sel.o === i;
-      return `<button class="sp-card ${blk ? 'off' : ''} ${blk === 'coins' ? 'poor' : ''} ${sel ? 'sel' : ''}" data-o="${i}" style="--el:${R.color}">
-        <span class="art">${AG.icon(I.icon)}${g.p ? `<i class="plus">+${g.p}</i>` : ''}</span><b>${I.short || I.name}</b>
-        <span class="for">${faceImg(g.h)}für ${AG.HEROES[g.h].name}</span>
+      const g = E.piece(k, r), I = AG.pdef(g.id), sh = AG.shapeOf(g.id, rotOf(k)), blk = E.packBlock(i, r), sel = ui.sel && ui.sel.o === i;
+      return `<button class="sp-card ${g.h ? '' : 'find'} ${blk ? 'off' : ''} ${blk === 'coins' ? 'poor' : ''} ${sel ? 'sel' : ''}" data-o="${i}" style="--el:${AG.pcolor(g.id)}">
+        <span class="art">${AG.icon(I.icon)}${g.p ? `<i class="plus">+${g.p}</i>` : ''}${g.f ? `<i class="sp-set"><img src="${src(AG.FINDS[g.f].icon)}" alt=""></i>` : ''}</span><b>${I.short || I.name}</b>
+        <span class="for">${g.h ? `${faceImg(g.h)}für ${AG.HEROES[g.h].name}` : AG.FIND.name}</span>
         <span class="row"><span class="sh">${shapeGlyph(sh[0], sh[1])}</span><span class="pr">${coin()}${E.packPrice(k, r)}</span></span></button>`;
     };
-    const tile = (k, x, y, rot, cls = '') => {
-      const g = E.piece(k, r), sh = AG.shapeOf(g.id, rot), w = span(sh[0]), h = span(sh[1]);
-      return `<div class="sp-it ${cls}" data-k="${k}" style="--el:${AG.RARITY[AG.ITEMS[g.id].rarity].color};left:${PAD + x * PITCH}px;top:${PAD + y * PITCH}px;width:${w}px;height:${h}px">
-        ${picture(g.id, rot, w, h, true)}${faceImg(g.h)}</div>`;
+    /* as: stattdessen dieses Stück zeigen (Vorschau beim Vereinen – noch ohne Fassung: Das Fundstück liegt ja noch daneben) */
+    const tile = (k, x, y, rot, cls = '', as) => {
+      const g = E.piece(k, r), id = as || g.id, sh = AG.shapeOf(g.id, rot), w = span(sh[0]), h = span(sh[1]);
+      return `<div class="sp-it ${g.h ? '' : 'find'} ${cls}" data-k="${k}" style="--el:${AG.pcolor(id)};left:${PAD + x * PITCH}px;top:${PAD + y * PITCH}px;width:${w}px;height:${h}px">
+        ${picture(id, rot, w, h, !!g.h)}${g.h ? faceImg(g.h) : ''}${setImg(g.f, w, h, ui.sel && ui.sel.p === k && ui.sel.s)}</div>`;
     };
+    /* Das Paar, dessen Vereinen gerade gezeigt wird (goldene Marke angetippt) */
+    const fuseSel = () => ui.sel && ui.sel.p && ui.sel.w ? E.packFuses(r).find(z => z.f === ui.sel.p && z.k === ui.sel.w) || null : null;
     const bagHtml = () => {
-      const [W, H] = E.packSize(), field = E.fieldArmy(r, true);
+      const [W, H] = E.packSize(), field = E.fieldArmy(r, true), fuses = E.packFuses(r), fz = fuseSel(), grid = E.packGrid(r);
       let h = '';
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) h += `<i class="sp-cell" data-c="${x},${y}" style="left:${PAD + x * PITCH}px;top:${PAD + y * PITCH}px"></i>`;
-      r.pack.it.forEach(it => { h += tile(it.k, it.x, it.y, it.r, `${ui.sel && ui.sel.p === it.k ? 'sel' : ''} ${E.packRests(it.k, r, field) ? 'rest' : ''}`); });
+      r.pack.it.forEach(it => {
+        const pair = fz && (it.k === fz.f || it.k === fz.k);
+        const can = !pair && fuses.some(z => z.f === it.k || z.k === it.k);
+        h += tile(it.k, it.x, it.y, it.r, `${!fz && ui.sel && ui.sel.p === it.k ? 'sel' : ''} ${E.packRests(it.k, r, field) && !can && !pair ? 'rest' : ''} ${can ? 'fuse' : ''} ${pair ? (it.k === fz.f ? 'fz used' : 'fz morph') : ''}`, fz && it.k === fz.k ? fz.to : null);
+      });
+      // Fundstücke: grüner Punkt, wo sie einen Träger stärken – goldene Marke, wo sich vereinen lässt
+      r.pack.it.filter(it => E.isFind(it.k, r)).forEach(it => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+        const nx = it.x + dx, ny = it.y + dy, o = nx >= 0 && ny >= 0 && nx < W && ny < H ? grid.get(ny * W + nx) : 0, g = o && E.piece(o, r);
+        if (!g || !g.h) return;
+        if (fuses.some(z => z.f === it.k && z.k === o)) h += `<button class="sp-plus ${fz && fz.f === it.k && fz.k === o ? 'on' : ''}" data-f="${it.k}" data-w="${o}" style="${seam(it.x, it.y, dx, dy)}" aria-label="Vereinen">${svg('plus')}</button>`;
+        else if (E.wearer(g.h, field) && !(fz && fz.f === it.k)) h += `<i class="sp-link" style="${seam(it.x, it.y, dx, dy)}"></i>`;   // in der Vorschau fehlen die Punkte des Fundstücks: Es wäre verbraucht
+      }));
       return `<div class="sp-bag" style="width:${2 * PAD + span(W)}px;height:${2 * PAD + span(H)}px">${h}</div>`;
     };
     // warum ein Stück ruht: sein Träger steht nicht auf dem Feld oder ist gar nicht (mehr) in der Gruppe
     const away = h => r.army.some(a => a.id === h) ? 'steht nicht auf dem Feld' : 'ist nicht in der Gruppe';
     /* Infofeld für ein Stück: Name und Träger, Werte, Kniff oder Hinweis – bei langen Stücken mit „Drehen“ */
+    const kinds = F => F.fits.map(x => AG.KINDS[x].name).join(', ');
+    /* Die Fassung in Worten: kleines Bild des Fundstücks und seine Wirkung */
+    const setLine = f => `<span class="set"><i class="sp-set"><img src="${src(AG.FINDS[f].icon)}" alt=""></i>${esc(AG.FINDS[f].name)}: ${AG.fxText(AG.FINDS[f].fx)}</span>`;
+    /* Infofeld für die Fassung eines vereinten Stücks (Marke angetippt): das Fundstück, das darin steckt */
+    const setInfo = k => {
+      const g = E.piece(k, r), F = AG.FINDS[g.f], on = !!E.wearer(g.h, E.fieldArmy(r, true));
+      return `<div class="sp-info det"><div class="sp-dt"><div class="sp-l1"><b>${esc(F.name)}</b><small class="fnd">${AG.FIND.name}</small></div>
+        <div class="sp-l2 who">${AG.fxText(F.fx)} <span class="mut">für</span>${faceImg(g.h)}</div>
+        <div class="sp-l3">${on ? `Steckt in: <b>${esc(AG.ITEMS[g.id].name)}</b>` : `<span class="warn">Ruht: ${AG.HEROES[g.h].name} ${away(g.h)}.</span>`}</div></div></div>`;
+    };
+    /* Infofeld für ein Fundstück: Wirkung und wen es gerade stärkt, dazu wozu es passt */
+    const findInfo = (k, o) => {
+      const g = E.piece(k, r), F = AG.FINDS[g.id], packed = !!E.packHas(k, r), blk = !packed && o != null ? E.packBlock(o, r) : null;
+      const who = packed ? E.findFor(k, r, E.fieldArmy(r, true)) : [], fz = packed ? E.packFuses(r).filter(z => z.f === k) : [];
+      const l2 = `${AG.fxText(F.fx)} ${who.length && !ui.drag ? `<span class="mut">für</span>${who.map(a => faceImg(a.id)).join('')}` : '<span class="mut">für berührte Stücke</span>'}`;
+      const l3 = blk === 'coins' ? `<span class="warn">Dir fehlen ${E.packPrice(k, r) - r.coins} Sternfunken.</span>`
+        : blk === 'room' ? '<span class="warn">Kein Platz – räum um oder gib etwas zurück.</span>'
+        : ui.drag && packed ? `Zurückgeben: auf die Karten ziehen <span class="val">+${AG.PACK.refund(g.id)}</span>${coin()}`   // im Zug gilt der alte Platz nicht mehr
+        : fz.length ? `<span class="gold">Goldene Marke: mit ${esc(AG.ITEMS[E.piece(fz[0].k, r).id].name)} vereinen</span>`
+        : packed && !who.length ? '<span class="warn">Stärkt noch niemanden: Es berührt kein Stück.</span>'
+        : E.fuseOn() && F.to ? `Passt zu: <b>${kinds(F)}</b>`
+        : packed ? `Zurückgeben: auf die Karten ziehen <span class="val">+${AG.PACK.refund(g.id)}</span>${coin()}`
+        : 'Kaufen: ziehen oder ein freies Feld antippen';
+      return `<div class="sp-info det"><div class="sp-dt"><div class="sp-l1"><b>${esc(F.name)}</b><small class="fnd">${AG.FIND.name}</small></div>
+        <div class="sp-l2 who">${l2}</div><div class="sp-l3">${l3}</div></div></div>`;
+    };
+    /* Infofeld beim Vereinen: was entsteht, für wen, mit welchen Werten – und der Knopf dazu */
+    const fuseInfo = z => {
+      const g = E.piece(z.k, r), I = AG.ITEMS[z.to], H = AG.HEROES[g.h], perk = L.perkText(I);
+      return `<div class="sp-info det"><div class="sp-dt"><div class="sp-l1"><b>${esc(I.name)}${g.p ? ' +' + g.p : ''}</b>${faceImg(g.h)}<small>für ${H.name}</small></div>
+        <div class="sp-l2">${statLine(z.to, g.p)}</div>
+        <div class="sp-l3">${perk ? `<span class="perk">✦ ${perk}</span>` : setLine(E.piece(z.f, r).id)}</div></div>
+        <button class="sp-turn gold" data-a="fuse">${svg('plus')}<span>Vereinen</span></button></div>`;
+    };
     const pieceInfo = (k, o) => {
+      if (E.isFind(k, r)) return findInfo(k, o);
       const g = E.piece(k, r), I = AG.ITEMS[g.id], H = AG.HEROES[g.h], packed = !!E.packHas(k, r), sh = AG.shapeOf(g.id), perk = L.perkText(I);
       const rests = packed && E.packRests(k, r, E.fieldArmy(r, true)), blk = !packed && o != null ? E.packBlock(o, r) : null;
       const l3 = blk === 'coins' ? `<span class="warn">Dir fehlen ${E.packPrice(k, r) - r.coins} Sternfunken.</span>`
         : blk === 'room' ? '<span class="warn">Kein Platz – räum um oder gib etwas zurück.</span>'
         : rests ? `<span class="warn">Ruht: ${H.name} ${away(g.h)}.</span>`
         : perk ? `<span class="perk">✦ ${perk}</span>`
+        : g.f ? setLine(g.f)
         : packed ? `Zurückgeben: auf die Karten ziehen <span class="val">+${AG.PACK.refund(g.id)}</span>${coin()}`
         : 'Kaufen: ziehen oder ein freies Feld antippen';
       return `<div class="sp-info det"><div class="sp-dt"><div class="sp-l1"><b>${esc(I.name)}${g.p ? ' +' + g.p : ''}</b>${faceImg(g.h)}<small>für ${H.name}</small></div>
@@ -199,17 +281,23 @@
         ${sh[0] !== sh[1] && !ui.drag ? `<button class="sp-turn" data-a="turn">${svg('turn')}<span>Drehen</span></button>` : ''}</div>`;
     };
     const packInfo = () => {
-      const s = ui.sel;
+      const s = ui.sel, fz = fuseSel();
+      if (fz) return fuseInfo(fz);
+      if (s && s.p && s.s && E.packHas(s.p, r) && E.piece(s.p, r).f) return setInfo(s.p);
       if (s && s.p && E.packHas(s.p, r)) return pieceInfo(s.p);
       if (s && s.o != null && r.gshop[s.o] > 0) return pieceInfo(r.gshop[s.o], s.o);
-      const field = E.fieldArmy(r, true), rest = r.pack.it.filter(it => E.packRests(it.k, r, field)).map(it => E.piece(it.k, r));
+      const field = E.fieldArmy(r, true), lazy = r.pack.it.filter(it => E.packRests(it.k, r, field)).map(it => E.piece(it.k, r));
+      const rest = lazy.filter(g => g.h), idle = lazy.filter(g => !g.h), fuses = E.packFuses(r);
       const nothing = !r.gshop.some(k => k > 0) && !E.packPool(r).length;
       const fi = learning() ? firstBuy() : -1, fg = fi >= 0 && E.piece(r.gshop[fi], r);
-      const l2 = fg ? `<div class="sp-fx">${faceImg(fg.h)}<span class="t"><b>${esc(AG.ITEMS[fg.id].name)}:</b> ${AG.HEROES[fg.h].name} bekommt ${statLine(fg.id, fg.p).replace(/<i>·<\/i>/g, ', ')}.</span></div>`
+      const l2 = fg && fg.h ? `<div class="sp-fx">${faceImg(fg.h)}<span class="t"><b>${esc(AG.ITEMS[fg.id].name)}:</b> ${AG.HEROES[fg.h].name} bekommt ${statLine(fg.id, fg.p).replace(/<i>·<\/i>/g, ', ')}.</span></div>`
+        : fuses.length ? fx(svg('plus'), 'gold', '<b>Vereinen möglich:</b> Tippe die goldene Marke an.')
         : rest.length ? fx(svg('rest'), 'rest', rest.length > 1 ? `<b>${rest.length} Stücke ruhen:</b> Ihre Träger stehen nicht auf dem Feld.`
           : `<b>${esc(AG.ITEMS[rest[0].id].name)} ruht:</b> ${AG.HEROES[rest[0].h].name} ${away(rest[0].h)}.`)
+        : idle.length ? fx(svg('find'), 'find', `<b>${esc(AG.FINDS[idle[0].id].name)} stärkt noch niemanden.</b> Fundstücke wirken neben einem Stück.`)
         : r.gfrozen ? fx(svg('ice'), 'ice', '<b>Eingefroren:</b> Das Angebot bleibt bis nach dem Kampf.')
         : !r.army.length ? fx(svg('helm'), 'wood', 'Jeder Held bringt seine Ausrüstung mit.')
+        : E.findsOn() && !r.pack.it.some(it => E.isFind(it.k, r)) ? fx(svg('find'), 'find', '<b>Fundstücke</b> stärken die Träger der Stücke, die sie berühren.')
         : nothing ? fx(svg('info'), 'wood', 'Alles gepackt. Mehr Ausrüstung legst du im Dorf an.')
         : fx(svg('info'), 'wood', 'Umräumen kostet nichts. Antippen zeigt die Werte.');
       return `<div class="sp-info">${fx(svg('bag'), 'wood', '<b>Nur was im Rucksack liegt, wirkt im Kampf.</b>')}${l2}</div>`;
@@ -250,6 +338,18 @@
       el.innerHTML = draw();
       // Sternfunken oben im Kampf gleich mitzählen
       const bc = AG.Battle && AG.Battle.active() && AG.Battle.q('coins'); if (bc) bc.textContent = r.coins;
+      lesson();
+    };
+    /* Fundstücke und Vereinen erklärt der Laden im passenden Moment, falls die Karte dazu noch nicht kam:
+       sobald das erste Fundstück ausliegt bzw. sich zum ersten Mal etwas vereinen lässt (aber erst nach dem ersten eigenen Kauf). */
+    let teaching = false;
+    const lesson = () => {
+      if (closed || teaching || !pack() || ui.tab !== 'p' || ui.drag || d || (PK().seen || 0) < 2) return;
+      const S = AG.Save.state, U = S.unl || (S.unl = {});
+      const id = E.findsOn() && !U.fundstuecke && r.gshop.some(k => k > 0 && E.isFind(k, r)) ? 'fundstuecke' : E.fuseOn() && !U.vereinen && E.packFuses(r).length ? 'vereinen' : null;
+      if (!id) return;
+      U[id] = 1; AG.Save.write(); teaching = true;
+      setTimeout(() => { if (closed) return; AG.Unlock.card(AG.unlockDef(id), () => { teaching = false; lesson(); }); }, 350);
     };
     const nope = node => { if (!node) return; node.classList.remove('nope'); void node.offsetWidth; node.classList.add('nope'); };
 
@@ -284,6 +384,14 @@
         if (act === 'done') return close();
         if (act === 'roll') { if (p ? E.packRoll() : E.reroll()) { ui.sel = null; redraw(); } return; }
         if (act === 'lock') { const on = p ? E.packFreeze() : E.toggleFreeze(); AG.UI.toast(p ? (on ? 'Angebot eingefroren' : 'Angebot aufgetaut') : (on ? 'Laden eingefroren' : 'Laden aufgetaut')); return redraw(); }
+        if (act === 'fuse') {
+          const z = fuseSel(); if (!z) return redraw();
+          const was = esc(AG.ITEMS[E.piece(z.k, r).id].name), fn = esc(AG.FINDS[E.piece(z.f, r).id].name), to = E.packFuse(z.f, z.k);
+          if (!to) return redraw();
+          ui.sel = { p: z.k }; redraw();
+          const n = q(`.sp-it[data-k="${z.k}"]`); if (n) n.classList.add('born');
+          return AG.UI.toast(`<b>${esc(AG.ITEMS[to].name)}</b> – aus ${was} und ${fn}`, 'good');
+        }
         if (act === 'turn' && ui.sel) {
           if (ui.sel.p) { if (!E.packRotate(ui.sel.p)) { nope(q('.sp-it.sel')); AG.UI.toast('Zum Drehen ist hier kein Platz.'); return; } }
           else { const k = r.gshop[ui.sel.o]; ui.rot[k] = ui.rot[k] ? 0 : 1; }
@@ -308,11 +416,19 @@
         if (ui.hero || ui.trait) { ui.hero = ui.trait = null; redraw(); }
         return;
       }
-      const card = t.closest('[data-o]'), it = t.closest('[data-k]'), cell = t.closest('[data-c]');
+      const card = t.closest('[data-o]'), it = t.closest('[data-k]'), cell = t.closest('[data-c]'), mk = t.closest('.sp-plus');
+      if (mk) { const f = +mk.dataset.f, w = +mk.dataset.w; ui.sel = ui.sel && ui.sel.p === f && ui.sel.w === w ? { p: f } : { p: f, w }; return redraw(); }
       if (card) { const i = +card.dataset.o; ui.sel = ui.sel && ui.sel.o === i ? null : { o: i }; return redraw(); }
-      if (it) { const k = +it.dataset.k; ui.sel = ui.sel && ui.sel.p === k ? null : { p: k }; return redraw(); }
+      if (it) {
+        const k = +it.dataset.k, cur = ui.sel && ui.sel.p === k && !ui.sel.w ? ui.sel : null;
+        // die Fassung eines vereinten Stücks hat ihre eigene Info; ein zweiter Tipp auf dieselbe Stelle wählt ab
+        if (t.closest('.sp-set') && it.closest('.sp-bag')) ui.sel = cur && cur.s ? null : { p: k, s: 1 };
+        else ui.sel = cur && !cur.s ? null : { p: k };
+        return redraw();
+      }
       if (cell && ui.sel) {
         const [cx, cy] = cell.dataset.c.split(',').map(Number);
+        delete ui.sel.w;
         if (ui.sel.p) {
           const k = ui.sel.p, at = E.packNear(k, cx, cy, rotOf(k), r);
           if (!at || !E.packMove(k, at.x, at.y, rotOf(k))) { nope(cell); AG.UI.toast('Dort passt es nicht hin.'); return; }
@@ -347,8 +463,9 @@
       } else {
         const k = d.k, g0 = E.piece(k, r), rot = rotOf(k), sh = AG.shapeOf(g0.id, rot), w = span(sh[0]), h = span(sh[1]);
         const g = document.createElement('div');
-        g.className = 'sp-it sp-fly'; g.style.cssText = `--el:${AG.RARITY[AG.ITEMS[g0.id].rarity].color};width:${w}px;height:${h}px`;
-        g.innerHTML = picture(g0.id, rot, w, h, true) + faceImg(g0.h);
+        g.className = 'sp-it sp-fly' + (g0.h ? '' : ' find'); g.style.cssText = `--el:${AG.pcolor(g0.id)};width:${w}px;height:${h}px`;
+        g.innerHTML = picture(g0.id, rot, w, h, !!g0.h) + (g0.h ? faceImg(g0.h) : '') + setImg(g0.f, w, h);
+        d.find = !g0.h;
         d.w = w; d.h = h; d.rot = rot; d.sh = sh;
         if (d.kind === 'piece') { const R = rectOf(t); d.gx = d.x0 - R.left; d.gy = d.y0 - R.top; t.classList.add('lifted'); }
         else { d.gx = w / 2; d.gy = h / 2; t.classList.add('lifted'); }
@@ -363,7 +480,7 @@
       document.body.appendChild(d.ghost);
       d.on = true;
     };
-    const clearMarks = () => { qa('.sp-mark').forEach(n => n.remove()); qa('.hit').forEach(n => n.classList.remove('hit')); };
+    const clearMarks = () => { qa('.sp-mark').forEach(n => n.remove()); qa('.hit, .near').forEach(n => n.classList.remove('hit', 'near', 'gold')); };
     const moveDrag = e => {
       const x = e.clientX, y = e.clientY, gx = x - d.gx, gy = y - d.gy - LIFT;
       d.ghost.style.left = gx + 'px'; d.ghost.style.top = gy + 'px';
@@ -393,6 +510,15 @@
         m.style.left = PAD + cx * PITCH + 'px'; m.style.top = PAD + cy * PITCH + 'px'; bag.appendChild(m);
       });
       if (pl.ok && pl.swap) { const o = q(`.sp-it[data-k="${pl.swap.k}"]`); if (o) o.classList.add('hit'); }
+      // ein Fundstück zeigt schon beim Ziehen, wessen Stücke es hier berühren würde (golden: ließe sich vereinen)
+      if (pl.ok && !pl.swap && d.find) {
+        const grid = E.packGrid(r, [d.k]), field = E.fieldArmy(r, true);
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+          const nx = ax + dx, ny = ay + dy, o = nx >= 0 && ny >= 0 && nx < W && ny < H ? grid.get(ny * W + nx) : 0, g = o && E.piece(o, r), n = g && g.h && q(`.sp-it[data-k="${o}"]`);
+          if (!n) return;
+          if (E.fuseTo(d.k, o, r)) n.classList.add('near', 'gold'); else if (E.wearer(g.h, field)) n.classList.add('near');
+        });
+      }
       if (pl.ok && !same) d.drop = { x: ax, y: ay };
     };
     const endDrag = cancel => {
@@ -410,7 +536,7 @@
           if (done) ui.hero = null;
         } else if (D.drop.back) {
           const g0 = E.piece(D.k, r), v = E.packReturn(D.k, D.drop.slot);
-          if (v >= 0) { done = true; ui.sel = null; AG.UI.toast(`${esc(AG.ITEMS[g0.id].name)} zurückgegeben${v ? `: +${v} Sternfunken` : ''}`); }
+          if (v >= 0) { done = true; ui.sel = null; AG.UI.toast(`${esc(AG.pdef(g0.id).name)} zurückgegeben${v ? `: +${v} Sternfunken` : ''}`); }
         } else if (D.kind === 'piece') { done = !!E.packMove(D.k, D.drop.x, D.drop.y, D.rot); ui.sel = { p: D.k }; }
         else done = buyAt(D.i, D.drop.x, D.drop.y, D.rot);
       }
@@ -482,5 +608,6 @@
     };
     this._shop = { ui, redraw, close, coach, learning };
     if (pack() && !PK().seen) setTimeout(introCard, 450);
+    lesson();
   };
 })();

@@ -3,7 +3,14 @@
 AG.Unlock = {
   start() { if (!this.timer) this.timer = setInterval(() => this.check(), 400); },
 
-  pending() { const S = AG.Save.state; return S && S.unl ? AG.UNLOCKS.filter(u => AG.unl(u.id) && !S.unl[u.id]) : []; },
+  /* Karten zum Rucksack (Fundstücke, Vereinen) kommen nicht direkt hintereinander: frühestens drei Minuten nach der letzten.
+     Was bis dahin im Laden auftaucht, erklärt der Laden selbst im passenden Moment. */
+  PACK_GAP: 180000,
+  pending() {
+    const S = AG.Save.state; if (!S || !S.unl) return [];
+    const wait = Date.now() - ((S.pk && S.pk.card) || 0) < this.PACK_GAP;
+    return AG.UNLOCKS.filter(u => AG.unl(u.id) && !S.unl[u.id] && !(wait && u.scene));
+  },
 
   check() {
     const S = AG.Save.state;
@@ -27,18 +34,27 @@ AG.Unlock = {
     // der Rucksack ist kein Ort: seine Karte zeigt ihn selbst, gepackt wird im nächsten Laden
     if (u.pack) { const P = S.pk = S.pk || {}; if (!P.seen) P.seen = 1; }
     AG.Save.write();
-    const pic = u.pack ? `<div class="ul-pic pk-pic">${AG.packDemo(AG.Expedition.trupp().flatMap(h => AG.wornBy(h).map(w => ({ h, id: w.id }))))}<i class="ul-shine"></i></div>`
+    const s = this.card(u, () => { AG.UI.badges(); if (AG.UI.tab === 'village' && !AG.UI.viewName) AG.UI.rerender(); });
+    const go = s.el.querySelector('[data-a=visit]');
+    if (go) go.onclick = () => { s.close(); setTimeout(() => this.visit(u), 60); };
+  },
+
+  /* Die Karte selbst (auch der Laden zeigt sie, wenn dort zum ersten Mal ein Fundstück liegt oder sich etwas vereinen lässt) */
+  card(u, onClose) {
+    const S = AG.Save.state;
+    if (u.pack || u.scene) { (S.pk = S.pk || {}).card = Date.now(); AG.Save.write(); }
+    const pic = u.scene ? `<div class="ul-pic pk-pic">${AG.packScene(u.scene)}<i class="ul-shine"></i></div>`
+      : u.pack ? `<div class="ul-pic pk-pic">${AG.packDemo(AG.Expedition.trupp().flatMap(h => AG.wornBy(h).map(w => ({ h, id: w.id }))))}<i class="ul-shine"></i></div>`
       : `<div class="ul-pic"><img src="assets/backgrounds/${u.img}.webp" alt="" draggable="false"><i class="ul-shine"></i></div>`;
-    const s = AG.UI.sheet(`<div class="mx-pop-in np ul-card${u.pack ? ' pk-card' : ''}">
+    const s = AG.UI.sheet(`<div class="mx-pop-in np ul-card${u.pack || u.scene ? ' pk-card' : ''}">
         <div class="np-kicker">${u.kicker}</div>
         <h3>${u.name}</h3>
         ${pic}
         <p class="np-text">${u.text}</p>
         <div class="mx-row${u.go ? '' : ' one'}">${u.go ? '<button class="mx-btn wood" data-a="later">Später</button><button class="mx-btn gold" data-a="visit">Hingehen</button>' : '<button class="mx-btn gold" data-a="later">Verstanden</button>'}</div>
-      </div>`, { center: true, cls: 'mx-pop ul-pop', onClose: () => { AG.UI.badges(); if (AG.UI.tab === 'village' && !AG.UI.viewName) AG.UI.rerender(); } });
+      </div>`, { center: true, cls: 'mx-pop ul-pop', onClose });
     s.el.querySelector('[data-a=later]').onclick = s.close;
-    const go = s.el.querySelector('[data-a=visit]');
-    if (go) go.onclick = () => { s.close(); setTimeout(() => this.visit(u), 60); };
+    return s;
   },
 
   visit(u) {

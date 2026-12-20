@@ -736,12 +736,13 @@
     packLine(u) {
       const E = AG.Expedition, r = E.run(), a = this.armyOf(u);
       if (!a || !E.packOpen(r)) return '';
-      const mine = E.packOf(a.id, r), L = AG.Screens.loot, H = AG.HEROES[a.id];
+      const mine = E.packOf(a.id, r), H = AG.HEROES[a.id];
       if (!mine.length) return `<div class="hc-pack"><b>Rucksack</b><span>Für ${H.name} ist noch nichts gepackt.</span></div>`;
-      const field = this.heroes.filter(h => !h.bench).map(h => this.armyOf(h)).filter(Boolean), on = E.wearer(a.id, field) === a, sum = {};
-      mine.forEach(g => { const IS = AG.itemStats({ id: g.id, plus: g.p }); for (const k in IS) sum[k] = (sum[k] || 0) + IS[k]; });
-      const st = L.ORDER.filter(k => sum[k]).map(k => `<span class="${sum[k] < 0 ? 'neg' : ''}">${L.fmt(k, sum[k])}\u00a0${AG.STATS[k].name}</span>`).join(' · ');
-      const pics = mine.map(g => `<button data-g="${g.k}" style="--r:${AG.RARITY[AG.ITEMS[g.id].rarity].color}" aria-label="${AG.ITEMS[g.id].name.replace(/\u00ad/g, '')}">${AG.icon(AG.ITEMS[g.id].icon)}</button>`).join('');
+      const field = this.heroes.filter(h => !h.bench).map(h => this.armyOf(h)).filter(Boolean), on = E.wearer(a.id, field) === a;
+      // dazu die Fundstücke, die in seinen Stücken stecken oder eins davon berühren (nur solange er selbst der Träger ist)
+      const finds = E.packBoosts(a, field, r);
+      const st = AG.sumParts(mine, finds).map(x => `<span class="${x.neg ? 'neg' : ''}">${x.t.replace(/ /g, '\u00a0')}</span>`).join(' · ');
+      const pics = [...mine, ...finds].map(g => `<button data-g="${g.k}" ${g.h ? '' : `data-f="${g.id}" `}class="${g.h ? '' : 'find'}" style="--r:${AG.pcolor(g.id)}" aria-label="${AG.pdef(g.id).name.replace(/\u00ad/g, '')}">${AG.icon(AG.pdef(g.id).icon)}</button>`).join('');
       return `<div class="hc-pack ${on ? 'on' : 'rest'}"><b>Rucksack <em>· ${on ? 'wirkt' : 'ruht'}</em></b><span class="pics">${pics}</span>
         <span>${on ? st : u.bench ? 'Die Ausrüstung wirkt nur auf dem Feld.' : 'Bei zwei gleichen Helden wirkt sie nur für den stärkeren.'}</span></div>`;
     },
@@ -771,7 +772,10 @@
       sh.el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => AG.UI.toast(AG.Sim.traitInfo(b.dataset.t, +b.dataset.n || 0)));
       // ein gepacktes Stück antippen: Name, Werte und Kniff
       sh.el.querySelectorAll('.hc-pack [data-g]').forEach(b => b.onclick = () => {
-        const g = E.piece(+b.dataset.g), I = g && AG.ITEMS[g.id], L = AG.Screens.loot; if (!I) return;
+        const g = E.piece(+b.dataset.g), F = AG.FINDS[b.dataset.f], I = g && AG.ITEMS[g.id], L = AG.Screens.loot;
+        // ein Fundstück: liegt es im Rucksack, oder steckt es seit dem Vereinen in einem Stück?
+        if (F) return AG.UI.tip(b, `<b>${F.name.replace(/\u00ad/g, '')}</b> · ${AG.FIND.name}<br>${AG.fxText(F.fx).replace(/ /g, '\u00a0')}<br>${I ? `Steckt in: ${I.name.replace(/\u00ad/g, '')}.` : 'Berührt im Rucksack ein Stück dieses Helden.'}`);
+        if (!I) return;
         const IS = AG.itemStats({ id: g.id, plus: g.p }), perk = L.perkText(I);
         AG.UI.tip(b, `<b>${I.name.replace(/\u00ad/g, '')}${g.p ? ' +' + g.p : ''}</b><br>${L.stats(I).map(k => `${L.fmt(k, IS[k])}\u00a0${AG.STATS[k].name}`).join(' · ')}${perk ? `<br>✦ ${perk}` : ''}`);
       });

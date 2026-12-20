@@ -796,7 +796,7 @@
 
     SHOP: [
       { id: 'heart', label: 'Heiltee', desc: '+1 Herz', cost: 5, ok: r => r.hearts < r.maxHearts, run: r => { r.hearts++; } },
-      { id: 'item', label: 'Fundstück', desc: 'Zufälliger Gegenstand', cost: 8, run: () => { AG.Expedition.giveItem(['common', 'rare', 'epic']); } },
+      { id: 'item', label: 'Beutestück', desc: 'Zufälliger Gegenstand', cost: 8, run: () => { AG.Expedition.giveItem(['common', 'rare', 'epic']); } },
       { id: 'bless', label: 'Segenstrank', desc: 'Wähle einen Segen', cost: 12, run: r => { r.bless = AG.Expedition.rollBlessings(); } }
     ]
   };

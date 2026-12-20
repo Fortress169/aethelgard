@@ -2,8 +2,12 @@
    Im Dorf rüstet man die Helden aus (Vorrat). In der Expedition wirkt davon nur, was im Rucksack liegt.
    Zustand im Lauf:
      run.gear  = [{ k, h, id, p }]   alles, was die Helden des Trupps beim Aufbruch trugen (k = Nummer, h = Held, p = Schmiedestufe)
+                                     dazu Fundstücke aus dem Laden (h = null, id aus AG.FINDS) – nur solange sie ausliegen oder gepackt sind
+                                     c = was das Stück war, bevor es mit einem Fundstück vereint wurde (nur einmal je Expedition)
+                                     f = das Fundstück, das seitdem in ihm steckt und für seinen Träger weiter wirkt
      run.pack  = { it: [{ k, x, y, r }] }   gepackte Stücke (x/y = linkes oberes Feld, r = 1 gedreht)
      run.gshop = [k | 0 | -1, …]     Angebot: Stück, 0 = noch nie belegt (füllt sich, sobald es etwas gibt), -1 = gekauft
+                                     Ab Stufe 5 gehört der letzte Platz einem Fundstück.
    Läufe ohne run.pack stammen aus der Zeit vor dem Rucksack und laufen nach den alten Regeln zu Ende. */
 (function () {
   const E = AG.Expedition, P = AG.PACK;
@@ -17,6 +21,10 @@
     /* Kennt dieser Spielstand den Rucksack schon? (Kodex, Erklärungen) */
     packKnown() { const S = AG.Save.state; return !!((S.pk && S.pk.open) || (S.path && S.path.reached >= 2)); },
     packUnlock() { const S = AG.Save.state; if (!(S.pk = S.pk || {}).open) { S.pk.open = 1; return true; } return false; },
+    /* Fundstücke im Angebot (ab Stufe 5) und Vereinen (ab Stufe 7) hängen an der erreichten Stufe, nicht an der gespielten */
+    findsOn() { return AG.Save.state.path.reached >= P.FIND_AT; },
+    fuseOn() { return AG.Save.state.path.reached >= P.FUSE_AT; },
+    isFind(k, r = this.run()) { const g = this.piece(k, r); return !!(g && AG.FINDS[g.id]); },
 
     /* Beim Aufbruch: festhalten, was die Helden des Trupps tragen. Was später im Dorf geändert wird, gilt ab der nächsten Expedition. */
     initPack(r) {
@@ -24,8 +32,11 @@
       r.gear = [];
       r.trupp.forEach(h => AG.wornBy(h).forEach(w => r.gear.push({ k: k++, h, id: w.id, p: w.plus })));
       r.pack = { it: [] };
+      r.gk = k;
       r.gshop = Array.from({ length: P.OFFER }, () => 0);
     },
+    /* Nächste freie Nummer für ein Stück (Fundstücke kommen im Lauf dazu) */
+    nextK(r) { r.gk = Math.max(r.gk || 0, ...r.gear.map(g => g.k + 1)); return r.gk++; },
 
     piece(k, r = this.run()) { return r.gear.find(g => g.k === k) || null; },
     packSize() { return P.size(AG.Save.state.buildings.sattlerei); },
@@ -33,23 +44,41 @@
     packHas(k, r = this.run()) { return r.pack.it.find(x => x.k === k) || null; },
 
     /* ---------- Angebot ---------- */
-    /* Was angeboten werden kann: Stücke von Helden der Gruppe, die weder im Rucksack liegen noch schon ausliegen */
+    /* Was an Ausrüstung angeboten werden kann: Stücke von Helden der Gruppe, die weder im Rucksack liegen noch schon ausliegen */
     packPool(r = this.run()) {
       const have = new Set(r.army.map(a => a.id)), used = new Set([...r.pack.it.map(x => x.k), ...r.gshop.filter(k => k > 0)]);
-      return r.gear.filter(g => have.has(g.h) && !used.has(g.k));
+      return r.gear.filter(g => g.h && have.has(g.h) && !used.has(g.k));
     },
-    /* Freie Plätze füllen. all: alles neu auslegen (Neu-Würfeln, frischer Laden); sonst nur Plätze, die noch nie belegt waren. */
+    /* Stücke der Gruppe, mit denen sich Fundstück id vereinen ließe (egal ob schon gepackt) */
+    fuseFits(id, r = this.run()) {
+      const F = AG.FINDS[id], have = new Set(r.army.map(a => a.id));
+      return F && F.to ? r.gear.filter(g => g.h && have.has(g.h) && this.fusable(F, g)) : [];
+    },
+    /* Ein neues Fundstück fürs Angebot: keins doppelt in der Auslage; was zu einem Stück der Gruppe passt, liegt öfter aus */
+    newFind(r) {
+      const out = new Set(r.gshop.filter(k => k > 0).map(k => this.piece(k, r).id)), ids = Object.keys(AG.FINDS).filter(id => !out.has(id));
+      const bag = ids.flatMap(id => Array(this.fuseOn() && this.fuseFits(id, r).length ? P.FIT_W : 1).fill(id));
+      const g = { k: this.nextK(r), h: null, id: pick(bag), p: 0 };
+      r.gear.push(g);
+      return g;
+    },
+    /* Freie Plätze füllen. all: alles neu auslegen (Neu-Würfeln, frischer Laden); sonst nur Plätze, die noch nie belegt waren.
+       Mit Fundstücken: vorn Ausrüstung, der letzte Platz ein Fundstück. Ist bei einem frischen Angebot keine Ausrüstung mehr
+       übrig, füllen Fundstücke auch die vorderen Plätze. */
     packFill(r = this.run(), all) {
       if (!r.pack) return;
-      const have = new Set(r.army.map(a => a.id));
+      const have = new Set(r.army.map(a => a.id)), finds = this.findsOn(), N = r.gshop.length, GEAR = finds ? N - 1 : N;
       // Stücke von Helden, die nicht mehr zur Gruppe gehören, verschwinden aus dem Angebot
-      r.gshop = r.gshop.map(k => all || (k > 0 && !have.has(this.piece(k, r).h)) ? 0 : k);
-      for (let i = 0; i < r.gshop.length; i++) {
+      r.gshop = r.gshop.map(k => { const g = k > 0 && this.piece(k, r); return all || (k > 0 && (!g || (g.h && !have.has(g.h)))) ? 0 : k; });
+      for (let i = 0; i < N; i++) {
         if (r.gshop[i] !== 0) continue;
-        const pool = this.packPool(r);
-        if (!pool.length) break;
-        r.gshop[i] = pick(pool).k;
+        const pool = i < GEAR ? this.packPool(r) : [];
+        if (pool.length) r.gshop[i] = pick(pool).k;
+        else if (finds && (i >= GEAR || (all && r.army.length))) r.gshop[i] = this.newFind(r).k;
       }
+      // Fundstücke, die weder ausliegen noch gepackt sind, gibt es nicht mehr
+      const used = new Set([...r.pack.it.map(x => x.k), ...r.gshop.filter(k => k > 0)]);
+      r.gear = r.gear.filter(g => g.h || used.has(g.k));
     },
     /* Nach dem Kampf: frisches Angebot; eingefroren bleiben die ausliegenden Stücke, gekaufte Plätze füllen sich neu */
     packAfterFight(r = this.run()) {
@@ -57,8 +86,8 @@
       if (r.gfrozen) { r.gfrozen = false; r.gshop = r.gshop.map(k => k < 0 ? 0 : k); this.packFill(r); }
       else this.packFill(r, true);
     },
-    /* Lohnt Neu-Würfeln? Nur wenn es mehr Stücke gibt, als gerade ausliegen */
-    packCanRoll(r = this.run()) { return r.coins >= 1 && this.packPool(r).length > 0; },
+    /* Lohnt Neu-Würfeln? Nur wenn es mehr Stücke gibt, als gerade ausliegen (Fundstücke gibt es immer neue) */
+    packCanRoll(r = this.run()) { return r.coins >= 1 && (this.packPool(r).length > 0 || (this.findsOn() && r.army.length > 0)); },
     packRoll() {
       const r = this.run();
       if (!this.packCanRoll(r)) return false;
@@ -163,14 +192,15 @@
       return true;
     },
     /* Zurückgeben: halber Preis (aufgerundet). Das Stück liegt danach wieder in der Auslage (auf Platz slot, sonst dem ersten leeren),
-       solange sein Held zur Gruppe gehört und ein Platz frei ist – sonst kommt es mit einem späteren Angebot wieder. */
+       solange sein Held zur Gruppe gehört und ein Platz frei ist – sonst kommt es mit einem späteren Angebot wieder.
+       Ein Fundstück, für das kein Platz frei ist, ist weg. */
     packReturn(k, slot) {
       const r = this.run(), me = this.packHas(k, r);
       if (!me) return -1;
       const g = this.piece(k, r), v = P.refund(g.id);
       r.pack.it = r.pack.it.filter(x => x !== me);
       r.coins += v;
-      if (r.army.some(a => a.id === g.h)) {
+      if (!g.h || r.army.some(a => a.id === g.h)) {
         const i = slot != null && !(r.gshop[slot] > 0) ? slot : r.gshop.findIndex(x => !(x > 0));
         if (i >= 0) r.gshop[i] = k;
       }
@@ -264,12 +294,79 @@
     wearer(id, field) { return (field || this.fieldArmy()).filter(a => a.id === id).sort((a, b) => b.st - a.st || a.u - b.u)[0] || null; },
     /* Gepackte Stücke eines Helden (auch ruhende) */
     packOf(id, r = this.run()) { return r.pack ? r.pack.it.map(x => this.piece(x.k, r)).filter(g => g.h === id) : []; },
-    /* Was Gruppenmitglied a aus dem Rucksack bekommt: [{ id, plus }] */
+    /* Was Gruppenmitglied a aus dem Rucksack bekommt: seine Stücke, die Fundstücke, die eins davon berühren,
+       und die Fundstücke, die in seinen vereinten Stücken stecken → [{ id, plus }] */
     packItems(a, field, r = this.run()) {
-      if (!this.packOn(r) || this.wearer(a.id, field || this.fieldArmy(r)) !== a) return [];
-      return this.packOf(a.id, r).map(g => ({ id: g.id, plus: g.p }));
+      const f = field || this.fieldArmy(r);
+      if (!this.packOn(r) || this.wearer(a.id, f) !== a) return [];
+      return [...this.packOf(a.id, r).map(g => ({ id: g.id, plus: g.p })), ...this.packBoosts(a, f, r).map(g => ({ id: g.id, plus: 0 }))];
     },
-    /* Ruht das Stück? (Träger nicht in der Gruppe oder sicher nicht auf dem Feld) */
-    packRests(k, r = this.run(), field) { return !this.wearer(this.piece(k, r).h, field || this.fieldArmy(r, true)); }
+    /* Ruht das Stück? (Träger nicht in der Gruppe oder sicher nicht auf dem Feld) – ein Fundstück ruht, solange es niemanden stärkt */
+    packRests(k, r = this.run(), field) {
+      const g = this.piece(k, r), f = field || this.fieldArmy(r, true);
+      return g.h ? !this.wearer(g.h, f) : !this.findFor(k, r, f).length;
+    },
+
+    /* ---------- Fundstücke: Berührung und Vereinen ---------- */
+    /* Stücke, die Stück k im Rucksack berührt (Kante an Kante, nicht über Eck) */
+    packTouch(k, r = this.run()) {
+      const me = this.packHas(k, r);
+      if (!me) return [];
+      const [W, H] = this.packSize(), g = this.packGrid(r), out = [];
+      this.cellsAt(k, me.x, me.y, me.r, r).forEach(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H) return;
+        const o = g.get(ny * W + nx);
+        if (o && o !== k && !out.includes(o)) out.push(o);
+      }));
+      return out;
+    },
+    /* Wen stärkt Fundstück k? Die Träger der Stücke, die es berührt (jeden einmal). */
+    findFor(k, r = this.run(), field) {
+      const f = field || this.fieldArmy(r), out = [];
+      this.packTouch(k, r).forEach(o => { const g = this.piece(o, r), w = g.h && this.wearer(g.h, f); if (w && !out.includes(w)) out.push(w); });
+      return out;
+    },
+    /* Gepackte Fundstücke, die für Gruppenmitglied a wirken (die liegenden) */
+    packFinds(a, field, r = this.run()) {
+      if (!r.pack) return [];
+      const f = field || this.fieldArmy(r);
+      return r.pack.it.filter(it => this.isFind(it.k, r) && this.findFor(it.k, r, f).includes(a)).map(it => this.piece(it.k, r));
+    },
+    /* Fundstücke, die in den gepackten, vereinten Stücken von Held id stecken: [{ id: Fundstück, k: das Stück }] */
+    packSets(id, r = this.run()) { return this.packOf(id, r).filter(g => g.f).map(g => ({ id: g.f, k: g.k, set: 1 })); },
+    /* Alles, was a an Fundstücken stärkt: liegende und eingefasste (nur für den Träger) */
+    packBoosts(a, field, r = this.run()) {
+      const f = field || this.fieldArmy(r);
+      return this.wearer(a.id, f) === a ? [...this.packSets(a.id, r), ...this.packFinds(a, f, r)] : [];
+    },
+    /* Lässt sich Stück g mit Fundstück F vereinen? Nur graue und gewöhnliche Stücke der passenden Art, jedes einmal je Expedition. */
+    fusable(F, g) { const I = AG.ITEMS[g.id]; return !!(F.to && I && g.h && !g.c && F.fits.includes(I.kind) && (I.rarity === 'base' || I.rarity === 'common')); },
+    /* Was entsteht, wenn Fundstück f mit Stück k vereint wird? (null = passt nicht) */
+    fuseTo(f, k, r = this.run()) {
+      const F = AG.FINDS[(this.piece(f, r) || {}).id], g = this.piece(k, r);
+      return this.fuseOn() && F && g && this.fusable(F, g) ? F.to : null;
+    },
+    /* Alle Paare, die im Rucksack nebeneinander liegen und sich vereinen lassen: [{ f, k, to }] */
+    packFuses(r = this.run()) {
+      const out = [];
+      if (!r.pack || !this.fuseOn()) return out;
+      r.pack.it.forEach(it => { if (this.isFind(it.k, r)) this.packTouch(it.k, r).forEach(k => { const to = this.fuseTo(it.k, k, r); if (to) out.push({ f: it.k, k, to }); }); });
+      return out;
+    },
+    /* Vereinen: Das Fundstück verschwindet vom Feld, sein Platz wird frei. Das Stück verwandelt sich an Ort und Stelle (Form und Träger
+       bleiben, die Schmiedestufe auch) und behält das Fundstück als Fassung (g.f): Dessen Wirkung gilt weiter für den Träger.
+       Nur für diese Expedition. Gemerkt wird, welche Kombination der Spielstand schon kennt (Kodex). */
+    packFuse(f, k) {
+      const r = this.run(), to = r && r.pack && this.packHas(f, r) && this.packHas(k, r) && this.packTouch(f, r).includes(k) ? this.fuseTo(f, k, r) : null;
+      if (!to) return null;
+      const g = this.piece(k, r), fid = this.piece(f, r).id, K = AG.Save.state.pk = AG.Save.state.pk || {};
+      g.c = g.id; g.id = to; g.f = fid;
+      r.pack.it = r.pack.it.filter(x => x.k !== f);
+      r.gear = r.gear.filter(x => x.k !== f);
+      (K.fuse = K.fuse || {})[fid] = 1;
+      AG.Save.write();
+      return to;
+    }
   });
 })();
