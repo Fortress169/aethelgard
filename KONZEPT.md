@@ -70,7 +70,7 @@ Jede Art verlangt eine andere Antwort, damit sich die Kämpfe nicht gleich anfü
 **Wie viele es geben soll:**
 - In normalen Kämpfen höchstens ein Großangriff.
 - Elite höchstens zwei, der Boss hat seinen eigenen.
-- In den Stufen 3 bis 5 kommen Großangriffe nicht zusammen mit Kampfplänen, damit man beides erst einzeln lernt.
+- Großangriffe beginnen in Stufe 4 (Funkenregen), Stufe 6 bringt den Aschenschleier, Stufe 8 das Kriegsgeheul. In den Stufen 4 bis 7 kommen sie nicht zusammen mit Kampfplänen, damit man beides erst einzeln lernt.
 
 ### Optik und Bedienung
 - **Uhr:** Ein kleiner Ring sitzt links am Lebensbalken des Gegners, wie ein Abzeichen. Er verdeckt nichts und bleibt auch bei kleinen Figuren lesbar.
@@ -123,6 +123,7 @@ Jede Regel passt in einen Satz. Die Tiefe entsteht daraus, dass sie sich gegense
 | Sternfeld | Seltene und bessere Stücke suchen an einer festen Stelle einen bestimmten Nachbarn; liegt er dort, wird eine zweite Wirkung wach. |
 | Kette | Drei Stücke desselben Elements, die sich berühren, geben allen ihren Trägern einen Bonus. |
 | Fundstücke | Kleine Teile aus dem Gebiet, die keinem Helden gehören. Sie wirken nur für die Träger der Stücke, die sie berühren. |
+| Kombination | Berührt ein Fundstück ein passendes Stück, kannst du beide vereinen: Das Stück wird für diese Expedition zu einem besseren. |
 
 **Grundsatz (20.12., aus einer Frage des Nutzers):** Alles im Rucksack macht bestimmte Helden stärker, nie pauschal die ganze Gruppe.
 - Ein Stück wirkt für seinen Träger. Sternfelder und Ketten ebenso.
@@ -281,23 +282,52 @@ Jedes Stück gehört zu einem von fünf Elementen. Die Farbe des Stücks im Ruck
 | Sturm (13) | Eschenbogen, Sturmbogen, Schattenbiss, Windläufer-Stiefel, Siebenmeilenstiefel, Reisestiefel, Schattensohlen, Runenring, Federhut, Lederkappe, Wildlederjacke, Waldläufermantel, Nachtschattenwams |
 
 ### Fundstücke im Flüsterwald
-Fundstücke gibt es nur in der Expedition. Sie gehören keinem Helden und sind je Gebiet anders.
+Fundstücke gibt es nur in der Expedition. Sie gehören keinem Helden und sind je Gebiet anders. Der Nutzer hat sie am 20.12. mit der Regel „wirken nur über berührte Stücke“ bestätigt.
 
-| Fundstück | Form | Preis | Wirkung (Startwerte) |
-|---|---|---|---|
-| Wetzstein | 1×1 | 2 | Waffen, die ihn berühren, haben +10 % Angriff. |
-| Glühwürmchenglas | 1×1 | 3 | Die Träger der Stücke, die es berührt, heilen 0,5 % Leben je Sekunde. |
-| Mondsplitter, Bernsteinsplitter (ab Stufe 14) | 1×1 | 2 | Zählt als Stück seines Elements (Mond bzw. Wald) und verlängert Ketten. |
-| Glutstein (ab Stufe 24) | kein Platz | 3 | Auf eine Waffe ziehen: Sie wird zum Glut-Stück und setzt Getroffene in Brand. |
-| Gürteltasche (ab Stufe 21) | kein Platz | 4 | Der Rucksack wächst auf 6×5. Einmal je Expedition. |
-| Wächterauge (nur aus Truhen) | 1×1 | – | Der erste Großangriff jedes Kampfes verfehlt die Träger der Stücke, die es berührt. |
+Jedes Fundstück kann zweierlei: **liegen bleiben** und alle Stücke stärken, die es berührt, oder sich mit einem passenden Stück **vereinen** (siehe Kombinationen).
 
-- Fundstücke gibt es ab Stufe 5. Die Stufen in Klammern folgen dem Stufenplan (Vorschlag): Splitter brauchen die Elemente, Glutstein und Gürteltasche gehören zu den späten Schritten.
+| Fundstück | Preis | Liegt es im Rucksack (Startwerte) | Vereint mit | wird zu |
+|---|---|---|---|---|
+| Wetzstein | 2 | Waffen, die ihn berühren: +10 % Angriff | Schwert oder Axt (gewöhnlich) | Heldenklinge (neues seltenes Schwert, braucht ein Bild) |
+| Leuchtpilz | 3 | Träger der berührten Stücke heilen 0,5 % Leben je Sekunde | Kampfstab (gewöhnlich) | Pilzstab |
+| Rindenstück | 2 | Träger der berührten Stücke: +6 Rüstung | Schild (gewöhnlich) | Rindenschild |
+| Mondsplitter | 2 | Träger der berührten Stücke: +10 Startmana; ab Stufe 16 zählt er zusätzlich als Mond-Stück für Ketten | Dolch (gewöhnlich) | Mondsichel-Dolch |
+| Glühwürmchenglas | 3 | Träger der berührten Stücke: +5 % Tempo | Leuchte (gewöhnlich) | Feenlaterne |
+| Eschenzweig | 2 | Träger der berührten Stücke: +4 % Krit | Bogen (gewöhnlich) | Eschenbogen |
+| Gürteltasche (ab Stufe 21) | 4 | braucht kein Feld: Der Rucksack wächst auf 6×5. Einmal je Expedition. | – | – |
+| Wächterauge (nur aus Truhen) | – | Der erste Großangriff jedes Kampfes verfehlt die Träger der berührten Stücke. | – | – |
+
+- Alle Fundstücke sind 1×1.
+- „Gewöhnlich“ schließt die graue Grundausrüstung ein. Die Ergebnisse sind Stücke, die es im Spiel schon gibt, jeweils die nächste Seltenheit derselben Art. Form und Träger bleiben deshalb gleich.
+- Fundstücke gibt es ab Stufe 5, Kombinationen ab Stufe 7. Der Laden bietet bevorzugt Fundstücke an, die zu Stücken deiner Gruppe passen.
+- Die Tabelle ist ein Entwurf. Welche Paare es genau gibt und wie stark sie sind, lege ich bei der Umsetzung fest und messe es.
 - Das Wort „Fundstück“ benutzt heute schon der Händler auf der Karte für einen zufälligen Gegenstand. Der heißt dann „Beutestück“, damit nichts doppelt heißt.
 - Gestrichen am 20.12.: das Funkenglas (1 Sternfunken nach jedem Kampf). Es hätte keinem Helden geholfen, und fürs Sparen gibt es schon die Zinsen.
 - Warum es Fundstücke überhaupt gibt: Die eigene Ausrüstung kennt man nach ein paar Läufen auswendig. Fundstücke sind zufällig und je Gebiet anders. Sie sorgen dafür, dass man nicht jedes Mal gleich packt.
 - Ein Fundstück in der Mitte berührt bis zu vier Stücke. Die Mitte des Rucksacks wird dadurch wertvoll.
-- Neue Bilder brauche ich dafür als ein Sammelbild (7 Teile). Den Prompt bekommst du, wenn es so weit ist.
+- Neue Bilder brauche ich dafür als ein Sammelbild (8 Fundstücke und die Heldenklinge). Den Prompt bekommst du, wenn es so weit ist.
+
+### Kombinationen (Wunsch des Nutzers vom 20.12., mein Vorschlag dazu)
+Vorbild sind die Rezepte aus Backpack Battles, wo zum Beispiel das Holzschwert mit Wetzsteinen zum Heldenschwert wird. Bisher gab es das nur als spätes „Veredeln“. Jetzt wird es ein eigener, früher Schritt (Skizze 11).
+
+**Die Regel in einem Satz:** Berührt ein Fundstück ein passendes Stück, kannst du beide vereinen. Das Stück wird für diese Expedition zu einem besseren.
+
+**Ablauf**
+1. Liegt ein Fundstück neben einem passenden Stück, erscheint auf der Fuge eine goldene Marke mit Plus. Beide Felder bekommen einen goldenen Rahmen.
+2. Tippst du die Marke oder das Fundstück an, zeigt das Infofeld, was entsteht: Bild, Name, Träger und Werte.
+3. Der Knopf „Vereinen“ führt es aus. Das Fundstück ist verbraucht, sein Feld wird frei. Das Stück verwandelt sich an Ort und Stelle.
+
+**Was dabei gilt**
+- **Nicht von selbst.** In Backpack Battles verschmilzt alles automatisch nach dem Kampf. Hier entscheidest du mit einem Tipp. Sonst könnte man ein Fundstück nie neben ein passendes Stück legen, nur um es zu stärken.
+- **Nur für diese Expedition.** Zu Hause trägt der Held weiter sein altes Stück. Das passt zum Rest: Auch ★★-Helden baust du in jeder Expedition neu auf.
+- **Das Ergebnis ist ein echtes Stück aus dem Spiel,** die nächste Seltenheit derselben Art (Eichenstab → Pilzstab). Es bringt sein Sternfeld und sein Element mit. Neue Bilder braucht das kaum.
+- **Gewöhnliche und graue Stücke sind die Basis.** Sie bleiben dadurch im ganzen Spiel nützlich. Vor allem neue Helden, die erst ihre Grundausrüstung haben, holen im Lauf auf.
+- **Ein Stück lässt sich einmal je Expedition vereinen.**
+- **Die Wahl:** liegen lassen (stärkt bis zu vier Nachbarn ein wenig) oder vereinen (macht ein Stück deutlich besser und gibt ein Feld frei).
+- **Keine Kombination aus zwei Ausrüstungsstücken.** Beide gehören Helden, eins von beiden würde verschwinden.
+- Was man selbst besitzt, bleibt günstiger und verlässlicher: Ein seltenes Stück kostet 2 Sternfunken und ist sicher da. Die Kombination kostet 3 bis 4 und braucht Glück im Angebot.
+- Jede entdeckte Kombination steht im Kodex. Was zusammenpasst, sagt schon die Karte des Fundstücks („passt zu: Kampfstab“).
+- Spätere Gebiete bringen eigene Fundstücke und damit neue Kombinationen, auch mit epischem Ergebnis (zum Beispiel Kristallsplitter und Birkenstab → Kristallstab in der Kristallgrotte).
 
 ### Was das für den Rest des Spiels heißt
 - **Ausrüsten im Dorf wird zum Deckbau.** Du legst fest, was im Lauf auftauchen kann. Wenige starke Stücke kommen verlässlicher als viele mittelmäßige.
@@ -327,14 +357,15 @@ Vorschlag vom 20.12., wartet auf das Okay des Nutzers. Auslöser: Der Rucksack i
 |---|---|---|---|
 | 1 Einpacken und kaufen | 1, nach dem ersten Elitekampf | Der Reiter „Rucksack“ erscheint. Die Grundausrüstung deiner Helden kostet 1 Sternfunken, Beute liegt gratis dabei. Nur was im Rucksack liegt, wirkt. | Flüsterwald |
 | 2 Sattlerei | 4 | Neues Gebäude im Dorf: Der Rucksack lässt sich ausbauen. | Flüsterwald |
-| 3 Fundstücke | 5 | Der vierte Platz der Angebotsreihe: Wetzstein und Glühwürmchenglas. Sie wirken für die Träger der Stücke, die sie berühren. | Flüsterwald |
-| 4 Sternfelder | 7 | Seltene Stücke suchen einen Nachbarn an fester Stelle. | Flüsterwald |
-| 5 Elemente und Ketten | 14 | Die Stücke bekommen ihre Farbe. Drei gleiche, die sich berühren, bilden eine Kette. Dazu die Splitter. | Kristallgrotte |
-| 6 Gürteltasche und große Ketten | 21 | Die Gürteltasche als Fundstück, Ketten aus fünf Stücken. | Aschewacht |
-| 7 Veredeln | 24 | Steine, die man auf ein Stück zieht (Glutstein). | Aschewacht |
+| 3 Fundstücke | 5 | Der vierte Platz der Angebotsreihe. Fundstücke wirken für die Träger der Stücke, die sie berühren. | Flüsterwald |
+| 4 Kombinationen | 7 | Ein Fundstück und ein passendes Stück lassen sich vereinen. | Flüsterwald |
+| 5 Sternfelder | 12 | Seltene Stücke suchen einen Nachbarn an fester Stelle. | Kristallgrotte |
+| 6 Elemente und Ketten | 16 | Die Stücke bekommen ihre Farbe. Drei gleiche, die sich berühren, bilden eine Kette. | Kristallgrotte |
+| 7 Gürteltasche und große Ketten | 21 | Die Gürteltasche als Fundstück, Ketten aus fünf Stücken. | Aschewacht |
 
 - Formen gelten von Anfang an, werden aber nicht erklärt: Im 3×3-Rucksack merkt man von selbst, dass ein Schild mehr Platz braucht als ein Helm. „Drehen“ erscheint, sobald ein langes Stück gewählt ist.
-- Vor Schritt 4 sind seltene Stücke einfach bessere Stücke, ohne Stern. Vor Schritt 5 sind alle Stücke pergamentfarben; mit Schritt 5 bekommen sie ihre Elementfarbe. Das ist dann ein sichtbarer Moment.
+- Vor Schritt 5 sind seltene Stücke einfach bessere Stücke, ohne Stern. Vor Schritt 6 sind alle Stücke pergamentfarben; mit Schritt 6 bekommen sie ihre Elementfarbe. Das ist dann ein sichtbarer Moment.
+- Das frühere „Veredeln“ (Stufe 24) geht in den Kombinationen auf.
 - Ab den Mondruinen (Stufe 31) kommen keine neuen Regeln mehr, nur neuer Inhalt: eigene Fundstücke und Ausrüstung je Gebiet, legendäre Stücke mit zwei Sternfeldern.
 - Zwischen zwei Regeln des Rucksacks liegen immer mindestens zwei Stufen zum Einspielen.
 
@@ -358,7 +389,7 @@ Skizze 10 zeigt noch den früheren Entwurf (nur ein Beutestück). Sie wird neu g
 - Erklärt wird trotzdem einzeln: beim ersten Laden das Einpacken und Kaufen, alles Weitere erst, wenn es zum ersten Mal vorkommt.
 - Alle Helden bekommen ihre Grundausrüstung. Sie zeigt sich nur in Plätzen, die leer sind.
 
-### Der Laden: Optik und Bedienung (Skizzen 7 bis 10)
+### Der Laden: Optik und Bedienung (Skizzen 7 bis 11)
 **Aufbau**
 - Der Laden hat zwei Reiter: **Helden** und **Rucksack**. Sie sehen aus wie die Reiter in den Dorfgebäuden, sind gleich breit, und daneben stehen die Sternfunken.
 - Ein roter Punkt am Reiter zeigt, dass dort neue Ware liegt.
@@ -506,12 +537,12 @@ Er tauscht **ein Herz** gegen Macht: einen legendären Gegenstand, einen Segen n
 ---
 
 ## Fahrplan (so lernt man es nach und nach)
-Vorschlag vom 20.12., wartet auf das Okay des Nutzers. Er ersetzt den Fahrplan, der alles in den Flüsterwald gelegt hatte (Großangriffe ab Stufe 2, Weg bauen ab 4, Ruine 5, Moor 6, Kreuzweg 7). Mit dem Stufenplan für den Rucksack wäre das zu dicht: Der Flüsterwald bringt heute schon in jeder Stufe von 3 bis 9 einen neuen Kampfplan, dazu Gebäude und Helden.
+Vom Nutzer am 20.12. bestätigt („ja das passt so“). Er ersetzt den Fahrplan, der alles in den Flüsterwald gelegt hatte (Großangriffe ab Stufe 2, Weg bauen ab 4, Ruine 5, Moor 6, Kreuzweg 7). Mit dem Stufenplan für den Rucksack wäre das zu dicht: Der Flüsterwald bringt heute schon in jeder Stufe von 3 bis 9 einen neuen Kampfplan, dazu Gebäude und Helden.
 
 Jedes Gebiet bekommt ein Thema:
 - **Flüsterwald (1 bis 10): kämpfen und packen lernen.** Rucksack-Schritte 1 bis 4 und die Großangriffe.
-- **Kristallgrotte (11 bis 20): die Karte gehört dir.** Weg bauen und Risiko, dazu Rucksack-Schritt 5.
-- **Aschewacht (21 bis 30): Meisterschaft.** Rucksack-Schritte 6 und 7, alles greift ineinander.
+- **Kristallgrotte (11 bis 20): die Karte gehört dir.** Weg bauen und Risiko, dazu Rucksack-Schritte 5 und 6.
+- **Aschewacht (21 bis 30): Meisterschaft.** Rucksack-Schritt 7, alles greift ineinander.
 - **Ab den Mondruinen (31):** keine neuen Regeln mehr, nur neuer Inhalt je Gebiet.
 
 | Stufe | Rucksack | Kampf und Karte | Dorf (wie heute) |
@@ -522,24 +553,23 @@ Jedes Gebiet bekommt ein Thema:
 | 4 | – | **Großangriffe:** Funkenregen | **Sattlerei** (Rucksack ausbauen) |
 | 5 | **Fundstücke** | – | Borin, Elowen |
 | 6 | – | Aschenschleier | Alchemiehütte, Tilda, Lumi |
-| 7 | **Sternfelder** | – | – |
+| 7 | **Kombinationen** | – | – |
 | 8 | – | Kriegsgeheul; ab hier Großangriffe auch zusammen mit Kampfplänen | Dorfkasse, Selene, Rhen |
 | 9 | – | alles zusammen | – |
 | 10 | – | Boss mit Bernsteinflut | – |
 | 11 | – | **Weg bauen** mit drei einfachen Landschaftskarten | Sternwarte, Werkstatt |
-| 12 | – | – | – |
+| 12 | **Sternfelder** | – | – |
 | 13 | – | Karte mit **Schatzwächter, Schlüssel und Truhe** | – |
-| 14 | **Elemente und Ketten** | – | – |
+| 14 | – | – | – |
 | 15 | – | Karte mit **Fluchkämpfen** | – |
-| 16 | – | – | Tagesprüfung |
+| 16 | **Elemente und Ketten** | – | Tagesprüfung |
 | 17 | – | Karte mit dem **Dunklen Händler** | – |
 | 18–19 | – | alles zusammen, Kombinationen entdecken | – |
 | 20 | – | Boss | – |
 | 21 | **Gürteltasche, große Ketten** | – | Braukessel |
-| 24 | **Veredeln** | – | – |
 
 - Weg bauen und Risiko gelten nach der Freischaltung in allen Gebieten, auch im Flüsterwald. Die Skizzen 2 und 4 bleiben also gültig.
-- Folge für Abschnitt 1: Der erste Großangriff käme in Stufe 4 statt 2, und Großangriffe träfen erst ab Stufe 8 mit Kampfplänen zusammen (bisher ab 6). Bei Okay passe ich Abschnitt 1 an.
+- Abschnitt 1 ist daran angepasst: Der erste Großangriff kommt in Stufe 4, und Großangriffe treffen erst ab Stufe 8 mit Kampfplänen zusammen.
 - Truhen (ab 13) enthalten Fundstücke und Beute, die man sofort packen kann. Deshalb kommt der Rucksack vor der Karte.
 
 ## Reihenfolge der Umsetzung
@@ -548,10 +578,10 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 1. **Großangriffe.** Sie treffen deine Kritik am direktesten: Kampf, Optik, Einführung, Kodex, Messung.
 2. **Expeditionsrucksack.** Er ist der größte Umbau und verändert die Stärke der Helden im Lauf. Deshalb kommt er vor der Karte, damit Truhen und Händler gleich die richtigen Belohnungen haben. Er kommt in fünf Teilpaketen, die den Schritten des Stufenplans folgen (Vorschlag):
    - **2a Kern:** Rucksack-Seite im Laden, Träger und Formen, einpacken, kaufen, zurückgeben, umräumen, drehen, Beute im Lauf, Grundausrüstung, Sattlerei, Einführung für Neulinge. Alle Stufen werden neu vermessen. Dafür brauche ich zwei Bilder: die Grundausrüstung als Sammelbild und die Sattlerei.
-   - **2b Fundstücke** für den Flüsterwald. Dafür brauche ich ein Sammelbild.
+   - **2b Fundstücke und Kombinationen** für den Flüsterwald, mit Kodex-Seite. Dafür brauche ich ein Sammelbild.
    - **2c Sternfelder** mit den rund 25 besonderen Wirkungen.
    - **2d Elemente und Ketten** (Kristallgrotte).
-   - **2e Gürteltasche, große Ketten, Veredeln** (Aschewacht).
+   - **2e Gürteltasche und große Ketten** (Aschewacht).
    - Nach jedem Teilpaket ist das Spiel rund und spielbar, und die Gegnerstärke wird neu gemessen.
 3. **Weg bauen und Risiko**, zusammen, weil sie ineinandergreifen.
 
@@ -572,10 +602,12 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
    - Der Laden bekommt dafür zwei Reiter, Helden und Rucksack (Nutzer: ein Fenster war zu voll).
 3. **Dunkler Händler:** Der Herz-Tausch kostet keinen Stern und nimmt nie das letzte Herz. Der Nutzer hat mir die Entscheidung überlassen.
 
+4. **Fundstücke** bleiben und wirken nur für die Träger der Stücke, die sie berühren. Nichts im Rucksack wirkt pauschal für die Gruppe (Nutzer am 20.12.: „finde ich gut“).
+5. **Fahrplan mit einem Thema je Gebiet:** Weg bauen und Risiko ab der Kristallgrotte, erster Großangriff in Stufe 4 (Nutzer am 20.12.: „ja das passt so“).
+
 **Offen, wartet auf das Okay des Nutzers (20.12.):**
 - Stufenplan für den Rucksack mit sieben Schritten und dem Anfang bei 3×3.
+- Kombinationen (Wunsch des Nutzers): mein Vorschlag mit Fundstück und passendem Stück, per Tipp, nur für die Expedition.
 - Einstieg: Grundausrüstung für jeden Helden (Idee des Nutzers), fest zum Helden gehörig; Rucksack öffnet in Stufe 1 nach dem ersten Elitekampf. Beute ist im selben Lauf gratis packbar.
 - Größe des Rucksacks über das neue Gebäude Sattlerei (Idee des Nutzers), Regeln weiter über die erreichte Stufe.
-- Grundsatz „nur für Träger“: Fundstücke bleiben, wirken aber nur über berührte Stücke; das Funkenglas ist gestrichen.
-- Fahrplan mit einem Thema je Gebiet: Weg bauen und Risiko erst ab der Kristallgrotte, erster Großangriff in Stufe 4.
 - Rucksack in fünf Teilpaketen (2a bis 2e).
