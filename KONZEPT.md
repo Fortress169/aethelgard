@@ -103,7 +103,7 @@ Belagerer, Priester, Sturmrufer und Strudel handeln heute auch „alle paar Seku
 ## 2. Expeditionsrucksack (Packrätsel im Lauf)
 
 Stand: dritter Entwurf. Die Regeln sind ausgearbeitet, der Laden hat zwei Reiter (Skizzen 7 bis 9).
-Neu seit 20.12.: der Stufenplan, mit dem der Rucksack klein anfängt und mit dem Fortschritt wächst (Abschnitt „So wächst der Rucksack ins Spiel“), dazu Grundausrüstung und Sattlerei. Alles wartet noch auf das Okay des Nutzers.
+Neu seit 20.12.: der Stufenplan, mit dem der Rucksack klein anfängt und mit dem Fortschritt wächst (Abschnitt „So wächst der Rucksack ins Spiel“), dazu Grundausrüstung und Sattlerei. Der Nutzer hat alles am 20.12. bestätigt.
 Der erste Entwurf (Rucksack im Dorf statt Ausrüstungsplätzen) ist verworfen, weil das Rätsel dort nach einmal Packen gelöst wäre.
 
 ### Spielidee in drei Sätzen
@@ -140,25 +140,23 @@ Jede Regel passt in einen Satz. Die Tiefe entsteht daraus, dass sie sich gegense
 - Zurückgeben bringt den halben Preis, abgerundet.
 - „Neu“ und „Einfrieren“ gelten für die Seite, die du gerade siehst.
 
-**Beute aus Kämpfen** (Vorschlag, gehört zum Stufenplan):
-- Erbeutest du unterwegs ein Stück, das ein Held deiner Gruppe tragen kann, liegt es im nächsten Laden **gratis** auf der Rucksack-Seite. Es liegt vorn in der Angebotsreihe, dafür gibt es bei diesem Besuch ein Angebot weniger.
-- Es gilt in dieser Expedition für den Helden der Gruppe, dem es am meisten bringt. Diese Rechnung gibt es schon im Lager („Beste Wahl“).
-- Was beim Schließen des Ladens noch in der Reihe liegt, wandert ins Lager wie heute.
-- Nach der Expedition liegt die Beute im Lager wie heute. Was du anlegst, entscheidest du selbst, denn jedes angelegte Stück verdünnt die Angebote im Laden.
-- Ein Held nutzt je Ausrüstungsplatz nur ein Stück. Liegen zwei im Rucksack, wirkt das stärkere, das andere ruht.
-- Kann niemand in der Gruppe das Stück tragen, kommt es direkt ins Lager wie heute.
+**Beute aus Kämpfen** (vom Nutzer am 20.12. entschieden):
+- Im Rucksack liegt nur, was die Helden **vor dem Aufbruch** angelegt hatten, dazu die Fundstücke aus dem Laden.
+- Beute aus Kämpfen und Truhen wandert ins Lager wie heute. Benutzen kannst du sie ab der nächsten Expedition, wenn du sie angelegt hast.
+- Mein früherer Vorschlag, Beute im selben Lauf gratis einzupacken, ist verworfen. Er stammte aus der Zeit vor Grundausrüstung und Kombinationen. Beide lösen besser, wofür er gedacht war: Der Rucksack ist nie leer, und im Lauf entsteht trotzdem Neues.
+- Die Rollen sind damit klar getrennt: Im Dorf baust du den Vorrat, in der Expedition spielst du ihn.
 - Wörter: Was man im Kampf gewinnt, heißt überall **Beute**. **Fundstücke** sind nur die kleinen Teile, die der Laden verkauft.
 
-### Grundausrüstung (Idee des Nutzers vom 20.12., meine Empfehlung dazu)
-Jeder Held bringt ein einfaches, graues Stück mit. Damit gibt es den Rucksack von Anfang an, auch ohne Beute.
+### Grundausrüstung (Idee des Nutzers, am 20.12. so entschieden)
+Jeder Held bringt ein einfaches, graues Stück mit. Damit gibt es den Rucksack von Anfang an.
 
 - **Ein Stück je Held, kein ganzer Satz.** Bei sechs grauen Stücken je Held gäbe es keine leeren Plätze mehr, die Beute füllen kann, der erste Laden hätte 24 Stücke für 9 Felder, und gute Beute ginge im Angebot zwischen grauen Stücken unter.
-- Es passt zur Rolle des Helden und hat kleine Werte (etwa ein Drittel eines gewöhnlichen Stücks). Beispiele: Brams Übungsschild (2×2), Kaels Wurfdolch (1×2), Lyras Lehrlingsstab (1×2), Pippas Laterne (1×2), Elowens Jagdbogen (2×2).
+- Es passt zur Rolle des Helden und hat kleine Werte (etwa ein Drittel eines gewöhnlichen Stücks). Beispiele: Brams Holzschild (2×2), Kaels Wurfdolch (1×2), Lyras Lehrstab (1×2), Pippas Laterne (1×2), Elowens Jagdbogen (2×2). Die Namen sind kurz, damit sie einzeilig auf die Karte passen.
 - **Es gehört fest zum Helden.** Man kann es nicht verkaufen, nicht schmieden und keinem anderen geben, und es liegt nicht im Lager.
 - Legst du in denselben Platz etwas Besseres, tritt es zurück. Wird der Platz wieder leer, ist es wieder da. Ein Held ist also nie ohne Ausrüstung.
 - Im Laden kostet es 1 Sternfunken wie ein gewöhnliches Stück. Es hat kein Sternfeld und kein Element.
 - Die vier Startstücke brauchen zusammen 10 Felder, der erste Rucksack hat 9. Schon der erste Rucksack stellt also eine kleine Frage.
-- Auch später freigeschaltete Helden kommen mit ihrem Stück. Das löst ein Problem, das der Einstieg über die erste Beute nicht gelöst hätte.
+- Auch später freigeschaltete Helden kommen mit ihrem Stück und sind sofort Teil des Rucksacks.
 - Bilder: ein Sammelbild mit 10 Teilen.
 
 Warum fest zum Helden und nicht als gewöhnliche weiße Gegenstände: Sonst lägen bald zehn weiße Teile im Lager, man könnte sie verkaufen und hätte wieder Helden ohne alles.
@@ -171,7 +169,7 @@ Warum fest zum Helden und nicht als gewöhnliche weiße Gegenstände: Sonst läg
 
 ### Der Rucksack
 - Ein gemeinsamer Rucksack für die ganze Gruppe.
-- **Die Größe hängt an einem neuen Dorfgebäude, der Sattlerei** (Idee des Nutzers vom 20.12., meine Empfehlung dazu). Jede Ausbaustufe gibt eine Reihe oder Spalte mehr:
+- **Die Größe hängt an einem neuen Dorfgebäude, der Sattlerei** (Idee des Nutzers, am 20.12. so entschieden). Jede Ausbaustufe gibt eine Reihe oder Spalte mehr:
 
 | Sattlerei | Größe | Felder | frühestens ab Stufe |
 |---|---|---|---|
@@ -307,7 +305,7 @@ Jedes Fundstück kann zweierlei: **liegen bleiben** und alle Stücke stärken, d
 - Ein Fundstück in der Mitte berührt bis zu vier Stücke. Die Mitte des Rucksacks wird dadurch wertvoll.
 - Neue Bilder brauche ich dafür als ein Sammelbild (8 Fundstücke und die Heldenklinge). Den Prompt bekommst du, wenn es so weit ist.
 
-### Kombinationen (Wunsch des Nutzers vom 20.12., mein Vorschlag dazu)
+### Kombinationen (Wunsch des Nutzers, am 20.12. so entschieden)
 Vorbild sind die Rezepte aus Backpack Battles, wo zum Beispiel das Holzschwert mit Wetzsteinen zum Heldenschwert wird. Bisher gab es das nur als spätes „Veredeln“. Jetzt wird es ein eigener, früher Schritt (Skizze 11).
 
 **Die Regel in einem Satz:** Berührt ein Fundstück ein passendes Stück, kannst du beide vereinen. Das Stück wird für diese Expedition zu einem besseren.
@@ -342,7 +340,7 @@ Vorbild sind die Rezepte aus Backpack Battles, wo zum Beispiel das Holzschwert m
 - **Tägliche Herausforderung:** bekommt feste Ausrüstung.
 
 ### So wächst der Rucksack ins Spiel (Stufenplan)
-Vorschlag vom 20.12., wartet auf das Okay des Nutzers. Auslöser: Der Rucksack ist fast ein zweites Spiel im Spiel. Er soll deshalb klein anfangen und mit dem Fortschritt größer und kniffliger werden.
+Vom Nutzer am 20.12. bestätigt. Auslöser: Der Rucksack ist fast ein zweites Spiel im Spiel. Er soll deshalb klein anfangen und mit dem Fortschritt größer und kniffliger werden.
 
 **Grundsätze**
 - **Höchstens eine neue Regel je Stufe**, über alle Systeme hinweg. Neue Gegner, Kampfpläne und weitere Großangriffe zählen als Inhalt, nicht als Regel.
@@ -355,7 +353,7 @@ Vorschlag vom 20.12., wartet auf das Okay des Nutzers. Auslöser: Der Rucksack i
 
 | Schritt | Ab Stufe | Neu | Gebiet |
 |---|---|---|---|
-| 1 Einpacken und kaufen | 1, nach dem ersten Elitekampf | Der Reiter „Rucksack“ erscheint. Die Grundausrüstung deiner Helden kostet 1 Sternfunken, Beute liegt gratis dabei. Nur was im Rucksack liegt, wirkt. | Flüsterwald |
+| 1 Einpacken und kaufen | 1, nach dem ersten Elitekampf | Der Reiter „Rucksack“ erscheint. Die Grundausrüstung deiner Helden liegt im Angebot und kostet 1 Sternfunken. Nur was im Rucksack liegt, wirkt. | Flüsterwald |
 | 2 Sattlerei | 4 | Neues Gebäude im Dorf: Der Rucksack lässt sich ausbauen. | Flüsterwald |
 | 3 Fundstücke | 5 | Der vierte Platz der Angebotsreihe. Fundstücke wirken für die Träger der Stücke, die sie berühren. | Flüsterwald |
 | 4 Kombinationen | 7 | Ein Fundstück und ein passendes Stück lassen sich vereinen. | Flüsterwald |
@@ -372,12 +370,10 @@ Vorschlag vom 20.12., wartet auf das Okay des Nutzers. Auslöser: Der Rucksack i
 **Neu anfangen**
 Der Rucksack ist von Anfang an im Spiel, aber nicht im allerersten Laden.
 1. Die ersten Kämpfe von Stufe 1 laufen wie heute: anheuern, aufstellen, kämpfen. Der Laden hat keine Reiter. In diesen Läden reichen die Sternfunken gerade für die Helden. Wer hier Ausrüstung statt Helden kauft, verliert.
-2. Nach dem ersten Elitekampf (etwa der vierte Kampf) ist das Feld meist voll, und es gibt 7 Sternfunken und die erste Beute.
-3. Im nächsten Laden gibt es die Reiter „Helden“ und „Rucksack“. Auf der Rucksack-Seite liegen die Beute (gratis) und die Grundausrüstung der Helden (je 1 Sternfunken). Rahmen und wandernder Punkt zeigen den ersten Griff, im Stil des geführten ersten Laufs.
+2. Nach dem ersten Elitekampf (etwa der vierte Kampf) ist das Feld meist voll, und es gibt 7 Sternfunken.
+3. Im nächsten Laden gibt es die Reiter „Helden“ und „Rucksack“. Auf der Rucksack-Seite liegt die Grundausrüstung der Helden (je 1 Sternfunken). Rahmen und wandernder Punkt zeigen den ersten Griff, im Stil des geführten ersten Laufs (Skizze 10).
 4. Liegt ein Stück im Rucksack, sagt das Infofeld, was es bringt. Mehr erklärt das Spiel in Stufe 1 nicht.
 5. Ab Stufe 2 ist der Rucksack in jeder Expedition vom ersten Laden an da.
-
-Skizze 10 zeigt noch den früheren Entwurf (nur ein Beutestück). Sie wird neu gezeichnet, sobald der Einstieg entschieden ist.
 
 **Nie ein leerer Reiter**
 - Mit der Grundausrüstung bringt jeder angeheuerte Held mindestens ein Stück mit. Die Rucksack-Seite ist also nie leer, sobald ein Held in der Gruppe ist.
@@ -547,7 +543,7 @@ Jedes Gebiet bekommt ein Thema:
 
 | Stufe | Rucksack | Kampf und Karte | Dorf (wie heute) |
 |---|---|---|---|
-| 1 | nach dem ersten Elitekampf: **Rucksack mit Grundausrüstung und Beute** | Grundspiel | – |
+| 1 | nach dem ersten Elitekampf: **Rucksack mit der Grundausrüstung** | Grundspiel | – |
 | 2 | – | – | – |
 | 3 | – | Kampfpläne beginnen (wie heute) | Schmiede |
 | 4 | – | **Großangriffe:** Funkenregen | **Sattlerei** (Rucksack ausbauen) |
@@ -570,14 +566,14 @@ Jedes Gebiet bekommt ein Thema:
 
 - Weg bauen und Risiko gelten nach der Freischaltung in allen Gebieten, auch im Flüsterwald. Die Skizzen 2 und 4 bleiben also gültig.
 - Abschnitt 1 ist daran angepasst: Der erste Großangriff kommt in Stufe 4, und Großangriffe treffen erst ab Stufe 8 mit Kampfplänen zusammen.
-- Truhen (ab 13) enthalten Fundstücke und Beute, die man sofort packen kann. Deshalb kommt der Rucksack vor der Karte.
+- Truhen (ab 13) enthalten Fundstücke, die man sofort packen kann, und Beute fürs Lager. Deshalb kommt der Rucksack vor der Karte.
 
 ## Reihenfolge der Umsetzung
 Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, bevor das nächste kommt.
 
 1. **Großangriffe.** Sie treffen deine Kritik am direktesten: Kampf, Optik, Einführung, Kodex, Messung.
-2. **Expeditionsrucksack.** Er ist der größte Umbau und verändert die Stärke der Helden im Lauf. Deshalb kommt er vor der Karte, damit Truhen und Händler gleich die richtigen Belohnungen haben. Er kommt in fünf Teilpaketen, die den Schritten des Stufenplans folgen (Vorschlag):
-   - **2a Kern:** Rucksack-Seite im Laden, Träger und Formen, einpacken, kaufen, zurückgeben, umräumen, drehen, Beute im Lauf, Grundausrüstung, Sattlerei, Einführung für Neulinge. Alle Stufen werden neu vermessen. Dafür brauche ich zwei Bilder: die Grundausrüstung als Sammelbild und die Sattlerei.
+2. **Expeditionsrucksack.** Er ist der größte Umbau und verändert die Stärke der Helden im Lauf. Deshalb kommt er vor der Karte, damit Truhen und Händler gleich die richtigen Belohnungen haben. Er kommt in fünf Teilpaketen, die den Schritten des Stufenplans folgen:
+   - **2a Kern:** Rucksack-Seite im Laden, Träger und Formen, einpacken, kaufen, zurückgeben, umräumen, drehen, Grundausrüstung, Sattlerei, Einführung für Neulinge. Alle Stufen werden neu vermessen. Dafür brauche ich zwei Bilder: die Grundausrüstung als Sammelbild und die Sattlerei.
    - **2b Fundstücke und Kombinationen** für den Flüsterwald, mit Kodex-Seite. Dafür brauche ich ein Sammelbild.
    - **2c Sternfelder** mit den rund 25 besonderen Wirkungen.
    - **2d Elemente und Ketten** (Kristallgrotte).
@@ -604,10 +600,9 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 
 4. **Fundstücke** bleiben und wirken nur für die Träger der Stücke, die sie berühren. Nichts im Rucksack wirkt pauschal für die Gruppe (Nutzer am 20.12.: „finde ich gut“).
 5. **Fahrplan mit einem Thema je Gebiet:** Weg bauen und Risiko ab der Kristallgrotte, erster Großangriff in Stufe 4 (Nutzer am 20.12.: „ja das passt so“).
+6. **Kombinationen:** Fundstück und passendes Stück lassen sich vereinen, per Tipp, nur für die Expedition, nie zwei Ausrüstungsstücke (Nutzer am 20.12.: „ja passt so“).
+7. **Grundausrüstung:** ein graues Stück je Held, fest zum Helden gehörig. Der Rucksack öffnet in Stufe 1 nach dem ersten Elitekampf (Nutzer am 20.12.: „ja ich denke schon“).
+8. **Sattlerei:** Das neue Dorfgebäude bestimmt nur die Größe des Rucksacks, die Regeln kommen mit der erreichten Stufe (Nutzer am 20.12.: „ja ich denke schon“).
+9. **Keine Beute im Lauf:** Im Rucksack liegt nur, was die Helden vor dem Aufbruch angelegt hatten, dazu Fundstücke (Entscheidung des Nutzers am 20.12.).
 
-**Offen, wartet auf das Okay des Nutzers (20.12.):**
-- Stufenplan für den Rucksack mit sieben Schritten und dem Anfang bei 3×3.
-- Kombinationen (Wunsch des Nutzers): mein Vorschlag mit Fundstück und passendem Stück, per Tipp, nur für die Expedition.
-- Einstieg: Grundausrüstung für jeden Helden (Idee des Nutzers), fest zum Helden gehörig; Rucksack öffnet in Stufe 1 nach dem ersten Elitekampf. Beute ist im selben Lauf gratis packbar.
-- Größe des Rucksacks über das neue Gebäude Sattlerei (Idee des Nutzers), Regeln weiter über die erreichte Stufe.
-- Rucksack in fünf Teilpaketen (2a bis 2e).
+Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.
