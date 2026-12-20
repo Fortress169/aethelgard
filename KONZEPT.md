@@ -126,9 +126,9 @@ Das ist dieselbe Logik wie bei den Helden: Du besitzt sie dauerhaft, musst sie a
 
 **Der Rucksack**
 - Ein gemeinsamer Rucksack für die ganze Gruppe.
-- Er beginnt mit 4×4 Feldern und wächst durch **Taschen** bis höchstens 6×6.
+- Er beginnt mit 4×4 Feldern und wächst durch **Taschen** bis höchstens 6×5. Mehr passt auf dem iPhone 16 nicht sauber ins Popup, das hat die Skizze gezeigt.
 - Jedes Stück hat eine Form (1×1 bis 2×3). Starke Stücke brauchen mehr Platz.
-- Fünf Helden tragen zusammen bis zu 30 Stücke mit rund 80 Feldern. Hinein passen 12 bis 14. Du musst also wählen: alle ein bisschen ausrüsten oder einen Helden voll.
+- Fünf Helden tragen zusammen bis zu 30 Stücke mit rund 80 Feldern. Hinein passen 10 bis 12. Du musst also wählen: alle ein bisschen ausrüsten oder einen Helden voll.
 
 **Was Tiefe bringt (wie in Backpack Battles)**
 1. **Sternfelder:** Jedes Stück zeigt auf bestimmte Nachbarfelder. Liegt dort das Richtige, wird eine zweite Wirkung wach.
@@ -169,7 +169,7 @@ Das ist dieselbe Logik wie bei den Helden: Du besitzt sie dauerhaft, musst sie a
 | Sternfunken sind heute schon knapp | Einkommen und Preise neu vermessen, damit beides möglich ist, aber nie alles |
 | Alle 100 Stufen müssen neu vermessen werden | per Simulation mit einem „typischen Rucksack“ je Abschnitt |
 | Viele Stücke verdünnen den Laden | das ist gewollt (Deckbau) und wird erklärt; Neu-Würfeln bleibt |
-| Platz auf dem iPhone | 6 Felder breit passen gut; Skizze vor der Umsetzung |
+| Platz auf dem iPhone | per Skizze geprüft: Angebote, Rucksack 6×5, Wirkungen, Gruppe und Knöpfe passen ohne Scrollen in ein Popup |
 | Tägliche Herausforderung | bekommt feste Ausrüstung |
 | Mehr Inhalt nötig: Wirkungen für alle 64 Stücke, neue Stücke und Fundstücke je Gebiet | Schritt für Schritt je Gebiet; Bilder als Sammelbild |
 
