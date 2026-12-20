@@ -432,10 +432,10 @@
     _recPower(stage, trupp) {
       const E = AG.Expedition, ids = trupp.slice().sort((a, b) => AG.heroPower(b) - AG.heroPower(a)).slice(0, E.teamSize());
       const st = AG.stage(stage), fight = E._fight(st.region.id, E.SECTIONS - 1, E.PER - 1, st.kind === 'normal' ? 'elite' : 'boss', stage);
-      const half = Math.floor(ids.length / 2), typ = E.packTypical(ids, E.SECTIONS * 3 - 1);
+      const half = Math.floor(ids.length / 2), typ = E.packTypical(ids, E.SECTIONS * 3 - 1), fm = fight.fm || 1;   // fm: was Fundstücke typischerweise bringen
       const team = k => { const used = new Set();
         return ids.map((id, j) => {
-          const st = AG.heroStats(id, j < half ? 2 : 1, null, typ[id]); st.hp *= k; st.atk *= k;
+          const st = AG.heroStats(id, j < half ? 2 : 1, null, typ[id]); st.hp *= k * fm; st.atk *= k * fm;
           const u = AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st, traits: AG.HEROES[id].traits, stars: j < half ? 2 : 1 });
           const rows = u.range > 1 ? [6, 5, 4] : [4, 5, 6], cols = [2, 1, 3, 0, 4];
           outer: for (const r of rows) for (const c of cols) if (!used.has(r * COLS + c)) { used.add(r * COLS + c); u.r = r; u.c = c; u.px = c; u.py = r; break outer; }
@@ -468,10 +468,10 @@
       let x = 13;
       const use = fn => { const real = Math.random; Math.random = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
         try { return fn(); } finally { Math.random = real; } };
-      const typ = pack != null ? E.packTypical(ids, pack) : null;
+      const typ = pack != null ? E.packTypical(ids, pack) : null, fm = typ ? fight.fm || 1 : 1;   // fm: was Fundstücke typischerweise bringen (AG.PACK.FIND)
       const team = k => { const used = new Set();
         return ids.map((id, j) => {
-          const s = j < sec ? 2 : 1, st = AG.heroStats(id, s, null, typ ? typ[id] : undefined); st.hp *= k; st.atk *= k;
+          const s = j < sec ? 2 : 1, st = AG.heroStats(id, s, null, typ ? typ[id] : undefined); st.hp *= k * fm; st.atk *= k * fm;
           const u = AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st, traits: AG.HEROES[id].traits, stars: s });
           const rows = u.range > 1 ? [6, 5, 4] : [4, 5, 6], cols = [2, 1, 3, 0, 4];
           outer: for (const r of rows) for (const c of cols) if (!used.has(r * COLS + c)) { used.add(r * COLS + c); u.r = r; u.c = c; u.px = c; u.py = r; break outer; }
@@ -732,7 +732,8 @@
       this.setupFight(true);
     },
 
-    /* Was der Held aus dem Rucksack bekommt (oder warum gerade nichts): Bilder seiner gepackten Stücke und ihre Werte zusammen */
+    /* Was der Held aus dem Rucksack bekommt (oder warum gerade nichts): Bilder seiner gepackten Stücke und der Fundstücke, die für ihn
+       wirken, darunter in einer Zahl, was das zusammen bringt. Die Werte jedes Stücks zeigt ein Tipp auf sein Bild. */
     packLine(u) {
       const E = AG.Expedition, r = E.run(), a = this.armyOf(u);
       if (!a || !E.packOpen(r)) return '';
@@ -740,10 +741,11 @@
       if (!mine.length) return `<div class="hc-pack"><b>Rucksack</b><span>Für ${H.name} ist noch nichts gepackt.</span></div>`;
       const field = this.heroes.filter(h => !h.bench).map(h => this.armyOf(h)).filter(Boolean), on = E.wearer(a.id, field) === a;
       // dazu die Fundstücke, die in seinen Stücken stecken oder eins davon berühren (nur solange er selbst der Träger ist)
-      const finds = E.packBoosts(a, field, r);
-      const st = AG.sumParts(mine, finds).map(x => `<span class="${x.neg ? 'neg' : ''}">${x.t.replace(/ /g, '\u00a0')}</span>`).join(' · ');
+      const finds = E.packBoosts(a, field, r), n = mine.length + finds.length;
+      const gain = Math.round((AG.heroPower(a.id, null, E.packItems(a, field, r), a.st) / AG.heroPower(a.id, null, [], a.st) - 1) * 100);
+      const st = `<span class="${gain < 0 ? 'neg' : 'up'}">${gain < 0 ? '−' : '+'}${Math.abs(gain)}\u00a0% Kampfkraft</span> · Bild antippen zeigt die Werte`;
       const pics = [...mine, ...finds].map(g => `<button data-g="${g.k}" ${g.h ? '' : `data-f="${g.id}" `}class="${g.h ? '' : 'find'}" style="--r:${AG.pcolor(g.id)}" aria-label="${AG.pdef(g.id).name.replace(/\u00ad/g, '')}">${AG.icon(AG.pdef(g.id).icon)}</button>`).join('');
-      return `<div class="hc-pack ${on ? 'on' : 'rest'}"><b>Rucksack <em>· ${on ? 'wirkt' : 'ruht'}</em></b><span class="pics">${pics}</span>
+      return `<div class="hc-pack ${on ? 'on' : 'rest'}"><b>Rucksack <em>· ${on ? 'wirkt' : 'ruht'}</em></b><span class="pics${n > 8 ? ' many' : ''}" style="--n:${n}">${pics}</span>
         <span>${on ? st : u.bench ? 'Die Ausrüstung wirkt nur auf dem Feld.' : 'Bei zwei gleichen Helden wirkt sie nur für den stärkeren.'}</span></div>`;
     },
 

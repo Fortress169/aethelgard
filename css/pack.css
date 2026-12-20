@@ -254,6 +254,11 @@
 .hc-pack .pics .ic { width: 24px; height: 24px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
 .hc-pack.rest .pics { filter: grayscale(.85) brightness(.9); }
 .hc-pack .pics button.find { background: linear-gradient(165deg, #f6f9de, #cde0a0); }
+.hc-pack .up { color: #2a6a1c; }
+/* mehr als acht Bilder: enger und kleiner, damit die Reihe nie umbricht */
+.hc-pack .pics.many { gap: 3px; align-self: stretch; }
+.hc-pack .pics.many button { width: calc((100% - (var(--n) - 1) * 3px) / var(--n)); height: auto; aspect-ratio: 1; flex: none; }
+.hc-pack .pics.many .ic { width: 80%; height: 80%; }
 
 /* ---------- Heldenmenü: Grundausrüstung im leeren Platz ---------- */
 .mx-slot.base { background: linear-gradient(180deg, #f3ead6, #ddd0b4); }

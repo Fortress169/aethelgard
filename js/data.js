@@ -525,7 +525,7 @@ AG.UNLOCKS = [
   { id: 'alchemie',   at: 6,  name: 'Alchemiehütte',   kicker: 'Neues Gebäude',  img: 'int_alchemie', go: 'alchemie',
     text: 'Baue die Alchemiehütte aus – jede Stufe gibt allen Helden mehr Leben.' },
   { id: 'vereinen',   at: 7,  name: 'Vereinen',        kicker: 'Neu im Rucksack', scene: 'fuse',
-    text: 'Neben einem passenden Stück zeigt ein Fundstück eine goldene Marke. Tippe sie an: Das Stück wird für diese Expedition besser und behält die Wirkung des Fundstücks.' },
+    text: 'Zeigt ein Fundstück eine goldene Marke, tippe sie an: Das Stück daneben wird für diese Expedition besser und behält die Wirkung des Fundstücks.' },
   { id: 'kasse',      at: 8,  name: 'Dorfkasse',       kicker: 'Neu in Mooswinkel', img: 'village', go: 'village',
     text: 'Mooswinkel zahlt dir Gold, auch wenn du nicht spielst. Dazu gibt es jeden Tag drei Aufgaben mit Belohnung.' },
   { id: 'sternwarte', at: 11, name: 'Sternwarte',      kicker: 'Neues Gebäude',  img: 'int_sternwarte', go: 'sternwarte',
@@ -920,9 +920,18 @@ AG.PACK = {
   /* Ausgleich: Helden starten ohne Ausrüstung und packen im Lauf nur einen Teil davon ein. Die Gegner sind deshalb je Gebiet und
      Abschnitt um so viel schwächer, wie eine Gruppe mit typischer Ausrüstung und typischem Rucksack gegenüber „alles wirkt“ verliert.
      Gemessen je Gebiet (nötige Kraft mit Rucksack ÷ nötige Kraft mit voller Ausrüstung, Mittel über alle Kämpfe eines Abschnitts).
-     Im Flüsterwald gleicht die Grundausrüstung den kleinen Unterschied aus. Mit 2b bis 2e (mehr Kraft aus dem Rucksack) neu messen. */
+     Im Flüsterwald gleicht die Grundausrüstung den kleinen Unterschied aus. Fundstücke (2b) gleicht FIND aus; mit 2c bis 2e (mehr Kraft aus dem Rucksack) neu messen. */
   EASE: [[1, 1, 1], [0.82, 0.9, 0.93], [0.7, 0.78, 0.83], [0.68, 0.76, 0.81], [0.66, 0.71, 0.78], [0.64, 0.69, 0.76], [0.6, 0.65, 0.7]],
-  ease(stage, sec) { const e = this.EASE[Math.max(0, Math.min(this.EASE.length - 1, Math.floor(((stage || 1) - 1) / AG.PATH_PER)))]; return e[Math.max(0, Math.min(2, sec || 0))]; }
+  ease(stage, sec) { const e = this.EASE[Math.max(0, Math.min(this.EASE.length - 1, Math.floor(((stage || 1) - 1) / AG.PATH_PER)))]; return e[Math.max(0, Math.min(2, sec || 0))]; },
+  /* Ausgleich für Fundstücke (ab Stufe FIND_AT): Um so viel stärker macht eine ordentliche Gruppe sich mit ihnen, je Gebiet und Abschnitt.
+     Gemessen mit zwei Spielern – einer kauft erst Ausrüstung und Fundstücke vom Rest, einer immer das, was je Sternfunke am meisten
+     Kampfkraft bringt – gegenüber demselben Spieler ohne Fundstücke; genommen ist die Mitte. Früh ist der Rucksack schnell gepackt und
+     Sternfunken bleiben übrig (bis +6 %), später sind sie knapp. Die Gegner sind um diesen Faktor stärker, und die Probe für Empfehlung
+     und Mitwachsen rechnet ihn der Gruppe wieder zu (fight.fm): Wer Fundstücke klug legt, hat einen kleinen Vorsprung, wer sie liegen lässt,
+     einen kleinen Rückstand. */
+  FIND: [[1.01, 1.03, 1.04], [1, 1.01, 1.03], [1, 1.005, 1.02], [1, 1, 1.01]],
+  finds(stage, sec) { if ((stage || 1) < this.FIND_AT) return 1;
+    return this.FIND[Math.max(0, Math.min(this.FIND.length - 1, Math.floor((stage - 1) / AG.PATH_PER)))][Math.max(0, Math.min(2, sec || 0))]; }
 };
 
 /* Werte und Kniffe: Anzeige */

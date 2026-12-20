@@ -264,6 +264,7 @@
        einen ★★ mehr hat: rund 3,4 Sternfunken je Kampf, bei größeren Gruppen entsprechend später. Gepackt wird, was dem Helden am
        meisten Kampfkraft bringt, solange Geld und Platz reichen – mit einem kleinen Abschlag (luck), weil nicht immer das
        Wunschstück ausliegt. In der allerersten Expedition ist der Rucksack im ersten Abschnitt noch zu.
+       Fundstücke stehen hier nicht drin: Was sie typischerweise bringen, steckt als Faktor im Kampf (fight.fm, AG.PACK.FIND).
        → { held: [{ id, plus }] } (für die Empfehlung auf der Karte und das Mitwachsen der Gegner) */
     TYP: { perFight: 3.4, late: [0, 1.5, 5.5, 10.5], luck: 0.9, room: 0.95 },
     packTypical(ids, i) {
