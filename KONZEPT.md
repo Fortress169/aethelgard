@@ -107,7 +107,7 @@ Belagerer, Priester, Sturmrufer und Strudel handeln heute auch „alle paar Seku
 Stand: dritter Entwurf. Die Regeln sind ausgearbeitet, der Laden hat zwei Reiter (Skizzen 7 bis 9).
 Neu seit 20.12.: der Stufenplan, mit dem der Rucksack klein anfängt und mit dem Fortschritt wächst (Abschnitt „So wächst der Rucksack ins Spiel“), dazu Grundausrüstung und Sattlerei. Der Nutzer hat alles am 20.12. bestätigt.
 Der erste Entwurf (Rucksack im Dorf statt Ausrüstungsplätzen) ist verworfen, weil das Rätsel dort nach einmal Packen gelöst wäre.
-**Paket 2a (der Kern) ist gebaut und veröffentlicht (Version 0.9.93).** Was dabei gemessen und entschieden wurde, steht im Abschnitt „Paket 2a: gebaut und gemessen“.
+**Paket 2a (der Kern) ist gebaut und veröffentlicht (Version 0.9.93), Paket 2b (Fundstücke und Kombinationen) ebenso (Version 0.9.94).** Was dabei gemessen und entschieden wurde, steht in den Abschnitten „Paket 2a: gebaut und gemessen“ und „Paket 2b: gebaut und gemessen“.
 
 ### Spielidee in drei Sätzen
 - **Im Dorf** rüstest du deine Helden aus wie heute. Das ist dein **Vorrat**.
@@ -288,26 +288,27 @@ Fundstücke gibt es nur in der Expedition. Sie gehören keinem Helden und sind j
 
 Jedes Fundstück kann zweierlei: **liegen bleiben** und alle Stücke stärken, die es berührt, oder sich mit einem passenden Stück **vereinen** (siehe Kombinationen).
 
-| Fundstück | Preis | Liegt es im Rucksack (Startwerte) | Vereint mit | wird zu |
+| Fundstück | Preis | Liegt es im Rucksack: Träger der berührten Stücke bekommen | Vereint mit | wird zu |
 |---|---|---|---|---|
-| Wetzstein | 2 | Waffen, die ihn berühren: +10 % Angriff | Schwert oder Axt (gewöhnlich) | Heldenklinge (neues seltenes Schwert, braucht ein Bild) |
-| Leuchtpilz | 3 | Träger der berührten Stücke heilen 0,5 % Leben je Sekunde | Kampfstab (gewöhnlich) | Pilzstab |
-| Rindenstück | 2 | Träger der berührten Stücke: +6 Rüstung | Schild (gewöhnlich) | Rindenschild |
-| Mondsplitter | 2 | Träger der berührten Stücke: +10 Startmana; ab Stufe 16 zählt er zusätzlich als Mond-Stück für Ketten | Dolch (gewöhnlich) | Mondsichel-Dolch |
-| Glühwürmchenglas | 3 | Träger der berührten Stücke: +5 % Tempo | Leuchte (gewöhnlich) | Feenlaterne |
-| Eschenzweig | 2 | Träger der berührten Stücke: +4 % Krit | Bogen (gewöhnlich) | Eschenbogen |
-| Gürteltasche (ab Stufe 21) | 4 | braucht kein Feld: Der Rucksack wächst auf 6×5. Einmal je Expedition. | – | – |
-| Wächterauge (nur aus Truhen) | – | Der erste Großangriff jedes Kampfes verfehlt die Träger der berührten Stücke. | – | – |
+| Wetzstein | 2 | +10 % Angriff | Schwert oder Axt | Heldenklinge (neues seltenes Schwert) |
+| Rindenstück | 2 | +8 Rüstung | Schild | Rindenschild |
+| Mondsplitter | 2 | +12 Startmana; ab Stufe 16 zählt er zusätzlich als Mond-Stück für Ketten (2d) | Dolch | Mondsichel-Dolch |
+| Eschenzweig | 2 | +10 % Krit | Bogen | Eschenbogen |
+| Leuchtpilz | 2 | heilen 0,5 % Leben je Sekunde | Kampfstab | Pilzstab |
+| Glühwürmchenglas | 2 | +10 % Tempo | Zauberstab | Glühwurmstab (neuer seltener Zauberstab) |
+| Runenstein | 2 | +10 % Leben | Hammer | Klanhammer |
+| Gürteltasche (ab Stufe 21, Paket 2e) | 4 | braucht kein Feld: Der Rucksack wächst auf 6×5. Einmal je Expedition. | – | – |
+| Wächterauge (nur aus Truhen, Paket 3) | – | Der erste Großangriff jedes Kampfes verfehlt die Träger der berührten Stücke. | – | – |
 
 - Alle Fundstücke sind 1×1.
 - „Gewöhnlich“ schließt die graue Grundausrüstung ein. Die Ergebnisse sind Stücke, die es im Spiel schon gibt, jeweils die nächste Seltenheit derselben Art. Form und Träger bleiben deshalb gleich.
 - Fundstücke gibt es ab Stufe 5, Kombinationen ab Stufe 7. Der Laden bietet bevorzugt Fundstücke an, die zu Stücken deiner Gruppe passen.
-- Die Tabelle ist ein Entwurf. Welche Paare es genau gibt und wie stark sie sind, lege ich bei der Umsetzung fest und messe es.
+- Die Werte sind gemessen (siehe „Paket 2b: gebaut und gemessen“). Vereinen lassen sich nur gewöhnliche und graue Stücke der genannten Art.
 - Das Wort „Fundstück“ benutzt heute schon der Händler auf der Karte für einen zufälligen Gegenstand. Der heißt dann „Beutestück“, damit nichts doppelt heißt.
 - Gestrichen am 20.12.: das Funkenglas (1 Sternfunken nach jedem Kampf). Es hätte keinem Helden geholfen, und fürs Sparen gibt es schon die Zinsen.
 - Warum es Fundstücke überhaupt gibt: Die eigene Ausrüstung kennt man nach ein paar Läufen auswendig. Fundstücke sind zufällig und je Gebiet anders. Sie sorgen dafür, dass man nicht jedes Mal gleich packt.
 - Ein Fundstück in der Mitte berührt bis zu vier Stücke. Die Mitte des Rucksacks wird dadurch wertvoll.
-- Neue Bilder brauche ich dafür als ein Sammelbild (8 Fundstücke und die Heldenklinge). Den Prompt bekommst du, wenn es so weit ist.
+- Die Bilder kommen als ein Sammelbild (7 Fundstücke, Gürteltasche und Wächterauge für später, dazu Heldenklinge, Glühwurmstab und Jagdmesser).
 
 ### Kombinationen (Wunsch des Nutzers, am 20.12. so entschieden)
 Vorbild sind die Rezepte aus Backpack Battles, wo zum Beispiel das Holzschwert mit Wetzsteinen zum Heldenschwert wird. Bisher gab es das nur als spätes „Veredeln“. Jetzt wird es ein eigener, früher Schritt (Skizze 11).
@@ -317,7 +318,7 @@ Vorbild sind die Rezepte aus Backpack Battles, wo zum Beispiel das Holzschwert m
 **Ablauf**
 1. Liegt ein Fundstück neben einem passenden Stück, erscheint auf der Fuge eine goldene Marke mit Plus. Beide Felder bekommen einen goldenen Rahmen.
 2. Tippst du die Marke oder das Fundstück an, zeigt das Infofeld, was entsteht: Bild, Name, Träger und Werte.
-3. Der Knopf „Vereinen“ führt es aus. Das Fundstück ist verbraucht, sein Feld wird frei. Das Stück verwandelt sich an Ort und Stelle.
+3. Der Knopf „Vereinen“ führt es aus. Das Feld des Fundstücks wird frei, das Stück verwandelt sich an Ort und Stelle. Das Fundstück steckt ab jetzt als **Fassung** im Stück (kleine runde Marke auf dem Bild) und wirkt weiter für dessen Träger. Die anderen Nachbarn verlieren es.
 
 **Was dabei gilt**
 - **Nicht von selbst.** In Backpack Battles verschmilzt alles automatisch nach dem Kampf. Hier entscheidest du mit einem Tipp. Sonst könnte man ein Fundstück nie neben ein passendes Stück legen, nur um es zu stärken.
@@ -325,9 +326,9 @@ Vorbild sind die Rezepte aus Backpack Battles, wo zum Beispiel das Holzschwert m
 - **Das Ergebnis ist ein echtes Stück aus dem Spiel,** die nächste Seltenheit derselben Art (Eichenstab → Pilzstab). Es bringt sein Sternfeld und sein Element mit. Neue Bilder braucht das kaum.
 - **Gewöhnliche und graue Stücke sind die Basis.** Sie bleiben dadurch im ganzen Spiel nützlich. Vor allem neue Helden, die erst ihre Grundausrüstung haben, holen im Lauf auf.
 - **Ein Stück lässt sich einmal je Expedition vereinen.**
-- **Die Wahl:** liegen lassen (stärkt bis zu vier Nachbarn ein wenig) oder vereinen (macht ein Stück deutlich besser und gibt ein Feld frei).
+- **Die Wahl:** liegen lassen (stärkt bis zu vier Träger) oder vereinen (macht ein Stück besser, behält die Wirkung für dessen Träger und gibt ein Feld frei).
 - **Keine Kombination aus zwei Ausrüstungsstücken.** Beide gehören Helden, eins von beiden würde verschwinden.
-- Was man selbst besitzt, bleibt günstiger und verlässlicher: Ein seltenes Stück kostet 2 Sternfunken und ist sicher da. Die Kombination kostet 3 bis 4 und braucht Glück im Angebot.
+- Was man selbst besitzt, bleibt günstiger und verlässlicher: Ein seltenes Stück kostet 2 Sternfunken und ist sicher da. Die Kombination kostet 3 und braucht Glück im Angebot.
 - Jede entdeckte Kombination steht im Kodex. Was zusammenpasst, sagt schon die Karte des Fundstücks („passt zu: Kampfstab“).
 - Spätere Gebiete bringen eigene Fundstücke und damit neue Kombinationen, auch mit epischem Ergebnis (zum Beispiel Kristallsplitter und Birkenstab → Kristallstab in der Kristallgrotte).
 
@@ -427,7 +428,7 @@ Der Rucksack ist von Anfang an im Spiel, aber nicht im allerersten Laden.
 - Reicht das Geld oder der Platz nicht, ist die Karte blass und der Preis rot.
 
 **Im Kampf und in der Aufstellung**
-- Das Heldenblatt zeigt, was der Held gerade aus dem Rucksack bekommt: die gepackten Stücke als kleine Bilder (antippen zeigt Werte und Kniff) und die Summe ihrer Werte. Ruht die Ausrüstung, steht dort, warum.
+- Das Heldenblatt zeigt, was der Held gerade aus dem Rucksack bekommt: die gepackten Stücke und Fundstücke als kleine Bilder (antippen zeigt Werte und Kniff) und wie viel Kampfkraft sie zusammen bringen. Ruht die Ausrüstung, steht dort, warum.
 - Löst ein Stück im Kampf sichtbar aus, steigt sein kleines Bild kurz über dem Helden auf. Eine eigene Leiste gibt es nicht, damit die Mitte ruhig bleibt.
 
 ### Paket 2a: gebaut und gemessen (Version 0.9.93)
@@ -466,7 +467,7 @@ Der Rucksack ist von Anfang an im Spiel, aber nicht im allerersten Laden.
 - Nachgemessen: Mit Rucksack und Ausgleich verlangt jede Stufe wieder so viel Kampfkraft wie vorher (Abweichung meist unter 10 %, die Einschätzung auf der Karte bleibt bis Stufe 70 auf 4 % gleich).
 - Im Flüsterwald braucht es keinen Ausgleich: Dort ist wenig Ausrüstung im Spiel, und die neue Grundausrüstung gleicht den kleinen Unterschied aus.
 - Der Ausgleich ist fest und hängt nicht am Spielstand. Es gilt also wirklich: Was nicht im Rucksack liegt, hat keine Wirkung, auch keine versteckte.
-- Angenommen ist die Ausrüstung, die man im jeweiligen Gebiet etwa trägt. **Mit 2b bis 2e kommt mehr Kraft aus dem Rucksack; dann wird neu gemessen.**
+- Angenommen ist die Ausrüstung, die man im jeweiligen Gebiet etwa trägt. **Mit 2c bis 2e kommt mehr Kraft aus dem Rucksack; dann wird neu gemessen.** Für die Fundstücke (2b) gibt es einen eigenen Ausgleich, siehe unten.
 
 **Geprüft**
 - Regeln im Zufallstest (20.000 Züge über alle Rucksackgrößen): nichts überlappt, nichts liegt draußen, Geld und Auslage stimmen.
@@ -474,6 +475,48 @@ Der Rucksack ist von Anfang an im Spiel, aber nicht im allerersten Laden.
 - Namen und Infofeld für alle Stücke (156 Fälle), alle Ladenzustände, echte Berührung (ziehen, umräumen, zurückgeben, verkaufen).
 - Neuer Spieler durch Stufe 1, bestehende Spielstände, laufende alte Expedition, Tagesprüfung, Neuladen im Laden, im Kampf und während der Einführung.
 - Kämpfe aller 100 Stufen ohne Fehler.
+
+### Paket 2b: gebaut und gemessen (Version 0.9.94)
+**Was anders gebaut ist als geplant**
+- **Die Fassung (neu):** Beim Vereinen bleibt das Fundstück im Stück stecken und wirkt weiter für dessen Träger. Gemessen war Vereinen ohne das eine Falle: Ein gewöhnliches Stück wird durchs Vereinen nur 1 bis 5 % stärker, liegen lassen bringt aber jedem berührten Helden 2 bis 7 %. Für Kael und Rhen wäre Vereinen sogar schlechter gewesen als nichts zu tun. Mit der Fassung lohnt sich die goldene Marke immer für den Träger (Eichenklinge und Wetzstein: zusammen rund +21 % für Kael), und die Wahl bleibt echt: Die anderen Nachbarn verlieren die Wirkung.
+- **Alle Fundstücke kosten 2 Sternfunken.** Leuchtpilz und Glühwürmchenglas (geplant 3) waren nicht stärker als die anderen.
+- **Werte angehoben,** damit jedes Fundstück einem passenden Helden etwa gleich viel bringt: Rüstung 8 statt 6, Startmana 12 statt 10, Krit 10 % statt 4 %, Tempo 10 % statt 5 %.
+- **Der Wetzstein** wirkt wie alle anderen für die Träger der berührten Stücke, nicht nur für Waffen. Eine Regel für alle ist leichter zu merken.
+- **Glühwürmchenglas** vereint sich mit dem Zauberstab zum neuen Glühwurmstab. Geplant war die Leuchte, aber eine gewöhnliche Leuchte gibt es nicht.
+- **Runenstein (neu):** +10 % Leben, vereint sich mit dem Hammer zum Klanhammer. So hat auch Borin eine Kombination.
+- **Jagdmesser (neu):** ein gewöhnlicher Dolch, damit der Mondsplitter mehr als ein Ausgangsstück hat.
+- **Heldenblatt und Heldenzeile im Laden** zeigen „+N % Kampfkraft“ statt der Summe aller Werte. Mit Fundstücken wurde die Summe zu lang, und die eine Zahl sagt mehr.
+- Ein vereintes Stück zeigt im Infofeld seinen Kniff, sonst die Fassung. Tippt man die runde Marke an, erklärt das Infofeld das Fundstück selbst.
+- Ein neues Fundstück im Angebot ist nie eins, das dort schon liegt.
+- Gürteltasche und Wächterauge sind gemalt, kommen aber erst mit 2e und Paket 3 ins Spiel.
+
+**Stärke**
+- Ein Fundstück bringt einem passenden Helden 4 bis 7 % Kampfkraft, einem unpassenden 1 bis 2 %. Zum Vergleich ein einzelnes Stück: gewöhnlich 4 %, selten 7 %, episch 14 %, legendär 30 %.
+- Für 2 Sternfunken ist ein Fundstück damit etwa so viel wert wie ein seltenes Stück, wenn es zwei Helden berührt, und mehr, wenn es drei oder vier berührt. Das belohnt kluges Packen.
+- Gemessen mit zwei simulierten Spielern. Der eine kauft erst Ausrüstung und Fundstücke vom Rest: Er hat in Stufe 5 bis 8 am Ende 0,7 bis 2,4 Fundstücke liegen, später nur 0,2 bis 0,5, weil das Geld knapp ist. Der andere kauft immer das, was je Sternfunke am meisten bringt: Er hat 2 bis 3,5 Fundstücke, die je gut zwei Helden stärken.
+- Die Gruppe wird dadurch stärker: im Flüsterwald um 2 bis 6 %, später um 0,5 % (erster Spieler) bis 6 % (zweiter Spieler), jeweils zum Ende der Stufe hin.
+
+**Ausgleich der Gegnerstärke**
+- Damit die Kämpfe nicht leichter werden, sind die Gegner ab Stufe 5 um die Mitte zwischen beiden Spielern stärker:
+
+| Gebiet (Stufen) | Abschnitt 1 | Abschnitt 2 | Abschnitt 3 |
+|---|---|---|---|
+| Flüsterwald (5–10) | +1 % | +3 % | +4 % |
+| Kristallgrotte (11–20) | – | +1 % | +3 % |
+| Aschewacht (21–30) | – | +0,5 % | +2 % |
+| ab Mondruinen (31–100) | – | – | +1 % |
+
+- Nachgemessen mit Probekämpfen in Stufe 8: Die neuen Gegner verlangen von einer Gruppe mit einem gut gelegten Fundstück (zwei Helden berührt) so viel wie die alten von einer Gruppe ohne (Abweichung unter 1 %). Ohne Fundstück braucht man gut 3 % mehr Kraft.
+- Die Einschätzung auf der Karte und das Mitwachsen der Gegner rechnen die Fundstücke mit ein und bleiben deshalb wie bisher (Abweichung höchstens 2 %).
+- Wer Fundstücke klug legt, hat also einen kleinen Vorsprung, wer sie liegen lässt, einen kleinen Rückstand.
+
+**Geprüft**
+- Regeln im Zufallstest (27.000 Züge über alle Rucksackgrößen, mit Fundstücken, Vereinen und Fassung): nichts überlappt, Geld, Preise, Auslage und die Wirkung je Held stimmen mit einer unabhängigen Nachrechnung überein.
+- Alle 13 möglichen Paare: Form, Träger und Platz bleiben beim Vereinen gleich.
+- Infofeld und Karten für alle Stücke, Fundstücke und vereinten Stücke (auch +5 und längste Namen): nichts läuft über.
+- Echte Berührung: Marke antippen, Vorschau, Vereinen, Fassung antippen, ziehen, zurückgeben, zurückkaufen.
+- Einführungskarten „Fundstücke“ und „Vereinen“ (gleich groß), Kodex-Seite „Funde“, Heldenblatt auch mit 11 Bildern in einer Reihe.
+- Laufende Expedition aus Version 0.9.93, Neuladen, neuer Spieler, Tagesprüfung, Kämpfe aller Gebiete.
 
 ### Bedenken und wie ich sie löse
 | Bedenken | Lösung |
@@ -627,7 +670,7 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 1. **Großangriffe.** Sie treffen deine Kritik am direktesten: Kampf, Optik, Einführung, Kodex, Messung.
 2. **Expeditionsrucksack.** Er ist der größte Umbau und verändert die Stärke der Helden im Lauf. Deshalb kommt er vor der Karte, damit Truhen und Händler gleich die richtigen Belohnungen haben. Er kommt in fünf Teilpaketen, die den Schritten des Stufenplans folgen:
    - **2a Kern:** Rucksack-Seite im Laden, Träger und Formen, einpacken, kaufen, zurückgeben, umräumen, drehen, Grundausrüstung, Sattlerei, Einführung für Neulinge. Alle Stufen werden neu vermessen. Dafür brauche ich zwei Bilder: die Grundausrüstung als Sammelbild und die Sattlerei. **Erledigt mit Version 0.9.93.**
-   - **2b Fundstücke und Kombinationen** für den Flüsterwald, mit Kodex-Seite. Dafür brauche ich ein Sammelbild.
+   - **2b Fundstücke und Kombinationen** für den Flüsterwald, mit Kodex-Seite. Dafür brauche ich ein Sammelbild. **Erledigt mit Version 0.9.94.**
    - **2c Sternfelder** mit den rund 25 besonderen Wirkungen.
    - **2d Elemente und Ketten** (Kristallgrotte).
    - **2e Gürteltasche und große Ketten** (Aschewacht).
