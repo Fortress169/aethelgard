@@ -103,7 +103,7 @@ Belagerer, Priester, Sturmrufer und Strudel handeln heute auch „alle paar Seku
 ## 2. Expeditionsrucksack (Packrätsel im Lauf)
 
 Stand: dritter Entwurf. Die Regeln sind ausgearbeitet, der Laden hat zwei Reiter (Skizzen 7 bis 9).
-Neu seit 20.12.: der Stufenplan, mit dem der Rucksack klein anfängt und mit dem Fortschritt wächst (Abschnitt „So wächst der Rucksack ins Spiel“, Skizze 10). Er wartet noch auf das Okay des Nutzers.
+Neu seit 20.12.: der Stufenplan, mit dem der Rucksack klein anfängt und mit dem Fortschritt wächst (Abschnitt „So wächst der Rucksack ins Spiel“), dazu Grundausrüstung und Sattlerei. Alles wartet noch auf das Okay des Nutzers.
 Der erste Entwurf (Rucksack im Dorf statt Ausrüstungsplätzen) ist verworfen, weil das Rätsel dort nach einmal Packen gelöst wäre.
 
 ### Spielidee in drei Sätzen
@@ -137,10 +137,23 @@ Jede Regel passt in einen Satz. Die Tiefe entsteht daraus, dass sie sich gegense
 - Erbeutest du unterwegs ein Stück, das ein Held deiner Gruppe tragen kann, liegt es im nächsten Laden **gratis** auf der Rucksack-Seite. Es liegt vorn in der Angebotsreihe, dafür gibt es bei diesem Besuch ein Angebot weniger.
 - Es gilt in dieser Expedition für den Helden der Gruppe, dem es am meisten bringt. Diese Rechnung gibt es schon im Lager („Beste Wahl“).
 - Was beim Schließen des Ladens noch in der Reihe liegt, wandert ins Lager wie heute.
-- Nach der Expedition: Ist der passende Platz dieses Helden frei, **behält er das Stück an**. Sonst liegt es im Lager. Bei voll ausgerüsteten Helden ändert sich also nichts.
+- Nach der Expedition liegt die Beute im Lager wie heute. Was du anlegst, entscheidest du selbst, denn jedes angelegte Stück verdünnt die Angebote im Laden.
 - Ein Held nutzt je Ausrüstungsplatz nur ein Stück. Liegen zwei im Rucksack, wirkt das stärkere, das andere ruht.
 - Kann niemand in der Gruppe das Stück tragen, kommt es direkt ins Lager wie heute.
 - Wörter: Was man im Kampf gewinnt, heißt überall **Beute**. **Fundstücke** sind nur die kleinen Teile, die der Laden verkauft.
+
+### Grundausrüstung (Idee des Nutzers vom 20.12., meine Empfehlung dazu)
+Jeder Held bringt ein einfaches, graues Stück mit. Damit gibt es den Rucksack von Anfang an, auch ohne Beute.
+
+- **Ein Stück je Held, passend zur Rolle,** mit kleinen Werten (etwa ein Drittel eines gewöhnlichen Stücks). Beispiele: Brams Übungsschild (2×2), Kaels Wurfdolch (1×2), Lyras Lehrlingsstab (1×2), Pippas Laterne (1×2), Elowens Jagdbogen (2×2).
+- **Es gehört fest zum Helden.** Man kann es nicht verkaufen, nicht schmieden und keinem anderen geben, und es liegt nicht im Lager.
+- Legst du in denselben Platz etwas Besseres, tritt es zurück. Wird der Platz wieder leer, ist es wieder da. Ein Held ist also nie ohne Ausrüstung.
+- Im Laden kostet es 1 Sternfunken wie ein gewöhnliches Stück. Es hat kein Sternfeld und kein Element.
+- Die vier Startstücke brauchen zusammen 10 Felder, der erste Rucksack hat 9. Schon der erste Rucksack stellt also eine kleine Frage.
+- Auch später freigeschaltete Helden kommen mit ihrem Stück. Das löst ein Problem, das der Einstieg über die erste Beute nicht gelöst hätte.
+- Bilder: ein Sammelbild mit 10 Teilen.
+
+Warum fest zum Helden und nicht als gewöhnliche weiße Gegenstände: Sonst lägen bald zehn weiße Teile im Lager, man könnte sie verkaufen und hätte wieder Helden ohne alles.
 
 ### Für wen ein Stück wirkt
 - Jedes Stück wirkt für **seinen Träger**, so wie du es im Dorf angelegt hast.
@@ -150,17 +163,25 @@ Jede Regel passt in einen Satz. Die Tiefe entsteht daraus, dass sie sich gegense
 
 ### Der Rucksack
 - Ein gemeinsamer Rucksack für die ganze Gruppe.
-- Er wächst erst mit deinem Fortschritt und später auch innerhalb einer Expedition (Vorschlag, siehe Stufenplan):
+- **Die Größe hängt an einem neuen Dorfgebäude, der Sattlerei** (Idee des Nutzers vom 20.12., meine Empfehlung dazu). Jede Ausbaustufe gibt eine Reihe oder Spalte mehr:
 
-| Höchste erreichte Stufe | Größe | Felder |
-|---|---|---|
-| 1 bis 4 | 3×3 | 9 |
-| ab 5 | 4×4 | 16 |
-| ab 12 | beginnt mit 4×4, nach der ersten Elite 5×4, nach der zweiten 5×5 | 16 → 25 |
-| ab 21 | dazu das Fundstück Gürteltasche: 6×5 | 30 |
+| Sattlerei | Größe | Felder | frühestens ab Stufe |
+|---|---|---|---|
+| noch nicht gebaut | 3×3 | 9 | 1 |
+| Stufe 1 | 4×3 | 12 | 4 |
+| Stufe 2 | 4×4 | 16 | 7 |
+| Stufe 3 | 5×4 | 20 | 12 |
+| Stufe 4 | 5×5 | 25 | 18 |
+| dazu im Lauf das Fundstück Gürteltasche | 6×5 | 30 | 21 |
 
+- **Nur die Größe hängt am Gebäude.** Die Regeln (Fundstücke, Sternfelder, Elemente) kommen weiter mit der erreichten Stufe, damit sie zu den Gegnern passen.
+- **Jede Ausbaustufe hat eine Mindeststufe.** Sonst könnte man sich früh einen großen Rucksack ergrinden, und die Kämpfe würden zu leicht.
+- Das Wachsen nach Elitekämpfen aus dem früheren Entwurf entfällt. Zwei Regeln fürs Wachsen wären eine zu viel. Im Lauf wächst der Rucksack nur durch die Gürteltasche.
+- Im Dorf entsteht eine echte Wahl: Gildenhalle (mehr Helden) oder Sattlerei (mehr Platz). Das ist dieselbe Frage wie im Laden, nur dauerhaft.
+- Kosten wie bei den anderen Gebäuden (Gold und Bernstein), genaue Werte werden gemessen. Die Gegnerstärke messe ich mit der Größe, die eine Stufe unter dem gerade Möglichen liegt.
+- Bestehende Spielstände bekommen die Ausbaustufe geschenkt, die zu ihrer erreichten Stufe passt.
+- Bilder: das Gebäude für das Dorfbild und ein Innenraum.
 - Der Rucksack liegt immer mittig auf derselben Fläche (319×268). Er wächst in diese Fläche hinein, bis er sie mit 6×5 ganz füllt. Dadurch springt im Fenster nie etwas (Skizze 10).
-
 - 6×5 ist das Höchstmaß. Mehr passt auf dem iPhone 16 nicht sauber ins Fenster, das haben die Skizzen gezeigt.
 - Ein voll ausgerüsteter Held braucht 11 bis 14 Felder, fünf Helden also rund 60. Hinein passt am Ende etwa die Hälfte. Du musst wählen: alle ein bisschen ausrüsten oder wenige voll.
 
@@ -293,39 +314,40 @@ Vorschlag vom 20.12., wartet auf das Okay des Nutzers. Auslöser: Der Rucksack i
 
 **Die Stufenleiter**
 
-| Schritt | Ab Stufe | Neu | Rucksack | Gebiet |
-|---|---|---|---|---|
-| 1 Einpacken | 1, nach dem ersten Elitekampf | Die erste Beute liegt gratis im Laden. Du ziehst sie in den Rucksack. Nur was dort liegt, wirkt. | 3×3 | Flüsterwald |
-| 2 Kaufen | 2 | Was deine Helden im Dorf tragen, liegt im Laden und kostet Sternfunken. Zurückgeben, „Neu“ und „Einfrieren“. | 3×3 | Flüsterwald |
-| 3 Fundstücke | 5 | Der vierte Platz der Angebotsreihe: Wetzstein, Glühwürmchenglas, Funkenglas. | 4×4 | Flüsterwald |
-| 4 Sternfelder | 7 | Seltene Stücke suchen einen Nachbarn an fester Stelle. | 4×4 | Flüsterwald |
-| 5 Wachsen | 12 | Der Rucksack wächst nach jedem Elitekampf. | bis 5×5 | Kristallgrotte |
-| 6 Elemente und Ketten | 14 | Die Stücke bekommen ihre Farbe. Drei gleiche, die sich berühren, bilden eine Kette. Dazu die Splitter. | bis 5×5 | Kristallgrotte |
-| 7 Gürteltasche und große Ketten | 21 | Die Gürteltasche als Fundstück, Ketten aus fünf Stücken. | bis 6×5 | Aschewacht |
-| 8 Veredeln | 24 | Steine, die man auf ein Stück zieht (Glutstein). | bis 6×5 | Aschewacht |
+| Schritt | Ab Stufe | Neu | Gebiet |
+|---|---|---|---|
+| 1 Einpacken und kaufen | 1, nach dem ersten Elitekampf | Der Reiter „Rucksack“ erscheint. Die Grundausrüstung deiner Helden kostet 1 Sternfunken, Beute liegt gratis dabei. Nur was im Rucksack liegt, wirkt. | Flüsterwald |
+| 2 Sattlerei | 4 | Neues Gebäude im Dorf: Der Rucksack lässt sich ausbauen. | Flüsterwald |
+| 3 Fundstücke | 5 | Der vierte Platz der Angebotsreihe: Wetzstein, Glühwürmchenglas, Funkenglas. | Flüsterwald |
+| 4 Sternfelder | 7 | Seltene Stücke suchen einen Nachbarn an fester Stelle. | Flüsterwald |
+| 5 Elemente und Ketten | 14 | Die Stücke bekommen ihre Farbe. Drei gleiche, die sich berühren, bilden eine Kette. Dazu die Splitter. | Kristallgrotte |
+| 6 Gürteltasche und große Ketten | 21 | Die Gürteltasche als Fundstück, Ketten aus fünf Stücken. | Aschewacht |
+| 7 Veredeln | 24 | Steine, die man auf ein Stück zieht (Glutstein). | Aschewacht |
 
 - Formen gelten von Anfang an, werden aber nicht erklärt: Im 3×3-Rucksack merkt man von selbst, dass ein Schild mehr Platz braucht als ein Helm. „Drehen“ erscheint, sobald ein langes Stück gewählt ist.
-- Vor Schritt 4 sind seltene Stücke einfach bessere Stücke, ohne Stern. Vor Schritt 6 sind alle Stücke pergamentfarben; mit Schritt 6 bekommen sie ihre Elementfarbe. Das ist dann ein sichtbarer Moment.
+- Vor Schritt 4 sind seltene Stücke einfach bessere Stücke, ohne Stern. Vor Schritt 5 sind alle Stücke pergamentfarben; mit Schritt 5 bekommen sie ihre Elementfarbe. Das ist dann ein sichtbarer Moment.
 - Ab den Mondruinen (Stufe 31) kommen keine neuen Regeln mehr, nur neuer Inhalt: eigene Fundstücke und Ausrüstung je Gebiet, legendäre Stücke mit zwei Sternfeldern.
-- Zwischen zwei Rucksack-Schritten liegen immer mindestens zwei Stufen zum Einspielen.
+- Zwischen zwei Regeln des Rucksacks liegen immer mindestens zwei Stufen zum Einspielen.
 
-**Neu anfangen ohne Ausrüstung**
-Der Rucksack beginnt nicht mit dem ersten Laden, sondern mit der ersten Beute.
-1. Die ersten Kämpfe von Stufe 1 laufen wie heute: anheuern, aufstellen, kämpfen. Der Laden hat keine Reiter.
-2. Der erste Elitekampf (Ende des ersten Abschnitts) bringt bei einem neuen Spielstand immer ein einfaches, gewöhnliches Stück für einen Helden auf deinem Feld, zum Beispiel die Eichenklinge für Bram. Das ersetzt dieses eine Mal die zufällige Beute.
-3. Im nächsten Laden gibt es die Reiter „Helden“ und „Rucksack“. Auf der Rucksack-Seite liegt das Stück unter „Beute“, mit „für Bram“ und „Gratis“. Rahmen und wandernder Punkt zeigen den Griff, im Stil des geführten ersten Laufs (Skizze 10).
-4. Liegt es im Rucksack, sagt das Infofeld, was es bringt. Mehr erklärt das Spiel in Stufe 1 nicht. Weitere Beute in Stufe 1 liegt genauso gratis bereit.
-5. Nach der Expedition behält der Held die Beute an, wenn sein Platz frei ist. Damit trägt nach Stufe 1 jeder Neuling etwas, ohne dass er das Heldenmenü schon kennen muss. Die Tipps im Dorf (Helden, Beute) bleiben wie heute.
-6. In Stufe 2 liegt das Getragene im Laden und kostet Sternfunken. Das ist der zweite Schritt.
+**Neu anfangen**
+Der Rucksack ist von Anfang an im Spiel, aber nicht im allerersten Laden.
+1. Die ersten Kämpfe von Stufe 1 laufen wie heute: anheuern, aufstellen, kämpfen. Der Laden hat keine Reiter. In diesen Läden reichen die Sternfunken gerade für die Helden. Wer hier Ausrüstung statt Helden kauft, verliert.
+2. Nach dem ersten Elitekampf (etwa der vierte Kampf) ist das Feld meist voll, und es gibt 7 Sternfunken und die erste Beute.
+3. Im nächsten Laden gibt es die Reiter „Helden“ und „Rucksack“. Auf der Rucksack-Seite liegen die Beute (gratis) und die Grundausrüstung der Helden (je 1 Sternfunken). Rahmen und wandernder Punkt zeigen den ersten Griff, im Stil des geführten ersten Laufs.
+4. Liegt ein Stück im Rucksack, sagt das Infofeld, was es bringt. Mehr erklärt das Spiel in Stufe 1 nicht.
+5. Ab Stufe 2 ist der Rucksack in jeder Expedition vom ersten Laden an da.
+
+Skizze 10 zeigt noch den früheren Entwurf (nur ein Beutestück). Sie wird neu gezeichnet, sobald der Einstieg entschieden ist.
 
 **Nie ein leerer Reiter**
-- Den Reiter „Rucksack“ gibt es nur, wenn es etwas zu packen gibt: Ausrüstung an einem Helden der Gruppe, Beute aus diesem Lauf oder (ab Schritt 3) Fundstücke.
-- Zu Beginn einer Expedition ist die Gruppe leer. Der Reiter bekommt seinen roten Punkt, sobald du einen Helden angeheuert hast, der etwas trägt.
+- Mit der Grundausrüstung bringt jeder angeheuerte Held mindestens ein Stück mit. Die Rucksack-Seite ist also nie leer, sobald ein Held in der Gruppe ist.
+- Zu Beginn einer Expedition ist die Gruppe leer. Der Reiter bekommt seinen roten Punkt, sobald du den ersten Helden angeheuert hast.
 - Leere Plätze der Angebotsreihe sind gestrichelt, wie die freien Bankplätze.
 
 **Bestehende Spielstände**
 - Nichts geht verloren. Alle Schritte bis zur erreichten Stufe sind sofort offen.
 - Erklärt wird trotzdem einzeln: beim ersten Laden das Einpacken und Kaufen, alles Weitere erst, wenn es zum ersten Mal vorkommt.
+- Alle Helden bekommen ihre Grundausrüstung. Sie zeigt sich nur in Plätzen, die leer sind.
 
 ### Der Laden: Optik und Bedienung (Skizzen 7 bis 10)
 **Aufbau**
@@ -369,7 +391,7 @@ Der Rucksack beginnt nicht mit dem ersten Laden, sondern mit der ersten Beute.
 |---|---|
 | Zu viel auf einmal: Helden kaufen, aufstellen und packen | zwei Reiter statt einem vollen Fenster; kleiner Rucksack am Anfang; gewöhnliche Stücke ohne Sternfeld |
 | Zu viele Regeln | fünf Regeln, jede ein Satz; sie kommen einzeln über die ersten 24 Stufen (Stufenplan), und was noch nicht offen ist, sieht man nicht |
-| Neue Spieler haben keine Ausrüstung | der Rucksack beginnt mit der ersten Beute, nicht mit dem ersten Laden; Beute behält der Held an, wenn sein Platz frei ist |
+| Neue Spieler haben keine Ausrüstung | jeder Held bringt seine Grundausrüstung mit; der Rucksack öffnet nach dem ersten Elitekampf |
 | Sternfunken sind heute schon knapp | Einkommen und Preise neu vermessen, damit beides möglich ist, aber nie alles |
 | Alle 100 Stufen müssen neu vermessen werden | per Simulation mit einem „typischen Rucksack“ je Abschnitt |
 | Viele Stücke verdünnen den Laden | das ist gewollt (Deckbau) und wird erklärt; Neu-Würfeln bleibt |
@@ -479,24 +501,24 @@ Vorschlag vom 20.12., wartet auf das Okay des Nutzers. Er ersetzt den Fahrplan, 
 
 Jedes Gebiet bekommt ein Thema:
 - **Flüsterwald (1 bis 10): kämpfen und packen lernen.** Rucksack-Schritte 1 bis 4 und die Großangriffe.
-- **Kristallgrotte (11 bis 20): die Karte gehört dir.** Weg bauen und Risiko, dazu Rucksack-Schritte 5 und 6.
-- **Aschewacht (21 bis 30): Meisterschaft.** Rucksack-Schritte 7 und 8, alles greift ineinander.
+- **Kristallgrotte (11 bis 20): die Karte gehört dir.** Weg bauen und Risiko, dazu Rucksack-Schritt 5.
+- **Aschewacht (21 bis 30): Meisterschaft.** Rucksack-Schritte 6 und 7, alles greift ineinander.
 - **Ab den Mondruinen (31):** keine neuen Regeln mehr, nur neuer Inhalt je Gebiet.
 
 | Stufe | Rucksack | Kampf und Karte | Dorf (wie heute) |
 |---|---|---|---|
-| 1 | nach dem ersten Elitekampf: **erste Beute einpacken** | Grundspiel | – |
-| 2 | **kaufen** | – | – |
+| 1 | nach dem ersten Elitekampf: **Rucksack mit Grundausrüstung und Beute** | Grundspiel | – |
+| 2 | – | – | – |
 | 3 | – | Kampfpläne beginnen (wie heute) | Schmiede |
-| 4 | – | **Großangriffe:** Funkenregen | – |
-| 5 | **4×4 und Fundstücke** | – | Borin, Elowen |
+| 4 | – | **Großangriffe:** Funkenregen | **Sattlerei** (Rucksack ausbauen) |
+| 5 | **Fundstücke** | – | Borin, Elowen |
 | 6 | – | Aschenschleier | Alchemiehütte, Tilda, Lumi |
 | 7 | **Sternfelder** | – | – |
 | 8 | – | Kriegsgeheul; ab hier Großangriffe auch zusammen mit Kampfplänen | Dorfkasse, Selene, Rhen |
 | 9 | – | alles zusammen | – |
 | 10 | – | Boss mit Bernsteinflut | – |
 | 11 | – | **Weg bauen** mit drei einfachen Landschaftskarten | Sternwarte, Werkstatt |
-| 12 | **wächst nach Elitekämpfen** | – | – |
+| 12 | – | – | – |
 | 13 | – | Karte mit **Schatzwächter, Schlüssel und Truhe** | – |
 | 14 | **Elemente und Ketten** | – | – |
 | 15 | – | Karte mit **Fluchkämpfen** | – |
@@ -516,10 +538,10 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 
 1. **Großangriffe.** Sie treffen deine Kritik am direktesten: Kampf, Optik, Einführung, Kodex, Messung.
 2. **Expeditionsrucksack.** Er ist der größte Umbau und verändert die Stärke der Helden im Lauf. Deshalb kommt er vor der Karte, damit Truhen und Händler gleich die richtigen Belohnungen haben. Er kommt in fünf Teilpaketen, die den Schritten des Stufenplans folgen (Vorschlag):
-   - **2a Kern:** Rucksack-Seite im Laden, Träger und Formen, einpacken, kaufen, zurückgeben, umräumen, drehen, Beute im Lauf, Einführung für Neulinge, 3×3 und 4×4. Alle Stufen werden neu vermessen.
+   - **2a Kern:** Rucksack-Seite im Laden, Träger und Formen, einpacken, kaufen, zurückgeben, umräumen, drehen, Beute im Lauf, Grundausrüstung, Sattlerei, Einführung für Neulinge. Alle Stufen werden neu vermessen. Dafür brauche ich zwei Bilder: die Grundausrüstung als Sammelbild und die Sattlerei.
    - **2b Fundstücke** für den Flüsterwald. Dafür brauche ich ein Sammelbild.
    - **2c Sternfelder** mit den rund 25 besonderen Wirkungen.
-   - **2d Wachsen, Elemente und Ketten** (Kristallgrotte).
+   - **2d Elemente und Ketten** (Kristallgrotte).
    - **2e Gürteltasche, große Ketten, Veredeln** (Aschewacht).
    - Nach jedem Teilpaket ist das Spiel rund und spielbar, und die Gegnerstärke wird neu gemessen.
 3. **Weg bauen und Risiko**, zusammen, weil sie ineinandergreifen.
@@ -542,7 +564,8 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 3. **Dunkler Händler:** Der Herz-Tausch kostet keinen Stern und nimmt nie das letzte Herz. Der Nutzer hat mir die Entscheidung überlassen.
 
 **Offen, wartet auf das Okay des Nutzers (20.12.):**
-- Stufenplan für den Rucksack mit acht Schritten und dem Anfang bei 3×3.
-- Einstieg für Neulinge über die erste Beute; Beute ist im selben Lauf gratis packbar und bleibt am Helden, wenn sein Platz frei ist.
+- Stufenplan für den Rucksack mit sieben Schritten und dem Anfang bei 3×3.
+- Einstieg: Grundausrüstung für jeden Helden (Idee des Nutzers), fest zum Helden gehörig; Rucksack öffnet in Stufe 1 nach dem ersten Elitekampf. Beute ist im selben Lauf gratis packbar.
+- Größe des Rucksacks über das neue Gebäude Sattlerei (Idee des Nutzers), Regeln weiter über die erreichte Stufe.
 - Fahrplan mit einem Thema je Gebiet: Weg bauen und Risiko erst ab der Kristallgrotte, erster Großangriff in Stufe 4.
 - Rucksack in fünf Teilpaketen (2a bis 2e).

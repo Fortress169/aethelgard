@@ -19,6 +19,7 @@ Mobiles Hochformat-Spiel (Roguelike + Basisbau + Auto-Battler). Mit dem Nutzer a
 - **Safari beachten:** Das Spiel läuft auf dem iPhone in Safari, getestet wird hier aber mit Chromium. Deshalb keine Layout-Tricks, die nur in einem Browser sicher funktionieren (z. B. Zentrieren per transform in Animationen, Prozent-Höhen in Flex-Kindern). Lieber robuste Flex- oder Grid-Lösungen verwenden.
 - **Zielgerät: iPhone 16 des Nutzers** (393×852, als Home-Bildschirm-App). Darauf abstimmen und damit prüfen (Playwright-Preset „iPhone 16“, Viewport auf 393×852 setzen). Andere Geräte nicht extra erwähnen.
 - Designideen **erst besprechen**, nicht blind übernehmen.
+- **Ehrliche Empfehlung statt Zustimmung (vom Nutzer am 20.12.2026 ausdrücklich gefordert, gilt immer und bei allem):** Vorschläge des Nutzers nicht einfach bejahen. Jede Idee prüfen und die Variante empfehlen, die für das Spielerlebnis am besten ist, mit kurzer Begründung. Das gilt auch, wenn sie vom Vorschlag abweicht oder ihm widerspricht.
 - Keine unnötigen Technik-Erklärungen.
 - Grafiken macht der Nutzer mit Nano Banana. Prompts kommen **zum Kopieren in den Chat**. GitHub-Uploads mache ich.
 - **So wenig Arbeit für den Nutzer wie möglich (ausdrücklich gewünscht):** Mehrere Gegenstände, Helden, Symbole usw. in **einem** Prompt als Sammelbild (Raster, weißer Hintergrund, Teile berühren sich nicht). Ausschneiden, Freistellen und Zuordnen mache ich. Einzelprompts nur, wenn sonst die Qualität spürbar leidet (z. B. große Hintergrundbilder) – dann kurz begründen.
