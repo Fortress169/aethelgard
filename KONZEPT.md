@@ -518,6 +518,57 @@ Der Rucksack ist von Anfang an im Spiel, aber nicht im allerersten Laden.
 - Einführungskarten „Fundstücke“ und „Vereinen“ (gleich groß), Kodex-Seite „Funde“, Heldenblatt auch mit 11 Bildern in einer Reihe.
 - Laufende Expedition aus Version 0.9.93, Neuladen, neuer Spieler, Tagesprüfung, Kämpfe aller Gebiete.
 
+### Ausbauplan: Spieltiefe wie Backpack Battles (Vorschlag vom 21.12., noch nicht entschieden)
+Wunsch des Nutzers am 21.12.: „Ich will wirklich so eine Spieltiefe wie bei Backpack Battle.“ Dieser Abschnitt ist ein Vorschlag zum Besprechen. Gebaut wird erst nach dem Okay je Baustein.
+
+**Woher die Tiefe dort kommt und wo wir stehen**
+
+| Quelle der Tiefe in Backpack Battles | bei uns heute | Lücke |
+|---|---|---|
+| Wenig Platz, unregelmäßige Formen | nur Rechtecke, Platz früh knapp | Formen sind zu brav |
+| Nachbarschaft mit festen Stellen (Sterne), die sich gegenseitig im Weg stehen | Fundstücke wirken auf alles, was sie berühren | kaum Zielkonflikte beim Legen |
+| Rezepte über mehrere Schritte | ein Schritt (Fundstück + Stück) | keine Pläne über mehrere Läden |
+| Bauweisen, die sich lohnen, wenn man sie durchzieht | keine | Kaufen ist „nimm das Beste je Sternfunke“ |
+| Jede Runde zufällige Ware, auf die man reagieren muss | eigene Ausrüstung ist bekannt, 7 gleichartige Fundstücke | man packt bald jedes Mal ähnlich |
+| Taschen: Der Platz selbst ist jede Runde anders | Rucksack ist immer dasselbe Rechteck | keine Abwechslung im Raster |
+| Kampfwerte je Gegenstand | „+N % Kampfkraft“ je Held | man sieht nicht, was ein Kniff im Kampf getan hat |
+
+**Bausteine** (jede Regel ein Satz; Wirkungen gehen weiter nur an die Träger der erreichten Stücke)
+
+| Nr. | Baustein | Regel in einem Satz | Welche Entscheidung dadurch entsteht |
+|---|---|---|---|
+| 1 | Sternfelder (2c, schon ausgearbeitet) | Seltene Stücke suchen an fester Stelle einen bestimmten Nachbarn. | einen Helden „schön legen“ oder mehrere halb |
+| 2 | Elemente und Ketten (2d, schon ausgearbeitet) | Drei Stücke eines Elements, die sich berühren, stärken alle ihre Träger. Neu: Fundstücke tragen dann auch ein Element. | Ausrüstung verschiedener Helden verzahnen; Bauweise im Lauf wählen |
+| 3 | Reichweite | Auf jedem Fundstück steht, wen es erreicht: was es berührt, seine Reihe, seine Spalte oder alle acht Felder ringsum. | Reihe, Spalte und Mitte werden unterschiedlich wertvoll; Fundstücke streiten um dieselben Plätze |
+| 4 | Große Fundstücke | Seltene und epische Fundstücke haben eigene Formen (Stange, Winkel, T) und stärkere oder besondere Wirkungen; je Gebiet ein wachsendes Stück. | echtes Packen; ein starker Fund lohnt es, umzubauen |
+| 5 | Besondere Felder | In jeder Expedition sind zwei bis drei Felder des Rucksacks besonders, zum Beispiel ein Runenfeld: Das Stück darauf wirkt 20 % stärker. | jede Expedition packt sich anders, auch mit derselben Ausrüstung |
+| 6 | Rezeptketten | Zwei gleiche Fundstücke werden zu einem starken; ein seltenes Stück wird mit einem seltenen Fundstück episch. | Platz freihalten und über mehrere Läden planen |
+| 7 | Signaturstücke | Jeder Held hat ein eigenes Fundstück, das seine Fähigkeit verändert; je Expedition trägst du nur eines. | Die Expedition bekommt einen Hauptdarsteller |
+| 8 | Rucksack-Bilanz | Nach dem Kampf steht, was die besonderen Wirkungen getan haben. | Man lernt, was sich lohnt (keine neue Regel) |
+
+**Bewusst nicht übernommen**
+- Gegenstände, die selbst kämpfen (Ausdauer, Abklingzeiten): Bei uns kämpfen die Helden auf dem Brett. Ein zweiter Kampf im Rucksack nähme die Übersicht.
+- Verschmelzen von selbst: bleibt ein Tipp (entschieden am 20.12.).
+- Zufällige Ausrüstung im Lauf: Es bleibt bei der eigenen Ausrüstung plus Fundstücken (entschieden am 20.12.).
+- Echte Taschen als zweite Ebene unter den Stücken: auf 6×5 Feldern zu unübersichtlich. Besondere Felder und die Gürteltasche erfüllen den Zweck.
+- Ein Fundstück, das Sternfunken bringt: am 20.12. gestrichen.
+
+**Reihenfolge (Vorschlag)**
+
+| Paket | Inhalt | ab Stufe |
+|---|---|---|
+| 2c | Sternfelder, Rucksack-Bilanz | 12 |
+| 2d | Elemente und Ketten | 16 |
+| 2e | Reichweite | 18 |
+| 2f | Gürteltasche, große Ketten, große Fundstücke | 21 |
+| 2g | Besondere Felder | 24 |
+| 2h | Rezeptketten mit Rezeptbuch im Kodex | 27 |
+| 2i | Signaturstücke | 31 |
+
+- Es bleibt bei höchstens einer neuen Regel je Stufe und mindestens zwei Stufen Abstand.
+- Jeder Baustein bringt Kraft in den Rucksack. Die Gegner werden jedes Mal neu vermessen, das Spiel wird dadurch nicht leichter.
+- Zu jedem gewählten Baustein gibt es vor dem Bau eine saubere Skizze.
+
 ### Bedenken und wie ich sie löse
 | Bedenken | Lösung |
 |---|---|
@@ -774,7 +825,7 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 7. **Grundausrüstung:** ein graues Stück je Held, fest zum Helden gehörig. Der Rucksack öffnet in Stufe 1 nach dem ersten Elitekampf (Nutzer am 20.12.: „ja ich denke schon“).
 8. **Sattlerei:** Das neue Dorfgebäude bestimmt nur die Größe des Rucksacks, die Regeln kommen mit der erreichten Stufe (Nutzer am 20.12.: „ja ich denke schon“).
 9. **Keine Beute im Lauf:** Im Rucksack liegt nur, was die Helden vor dem Aufbruch angelegt hatten, dazu Fundstücke (Entscheidung des Nutzers am 20.12.).
-10. **Rucksack weiter ausbauen** (Wunsch des Nutzers am 21.12.): „Ich will wirklich so eine Spieltiefe wie bei Backpack Battle.“ Nach dem neuen Mitwachsen lege ich einen Ausbauplan vor (erst besprechen, dann bauen).
+10. **Rucksack weiter ausbauen** (Wunsch des Nutzers am 21.12.): „Ich will wirklich so eine Spieltiefe wie bei Backpack Battle.“ Der Ausbauplan steht im Abschnitt „Ausbauplan: Spieltiefe wie Backpack Battles“ und wartet auf die Entscheidung des Nutzers.
 11. **Mitwachsen an mehreren Aufstellungen eichen** (Nutzer am 21.12.: „Ja“, „Jetzt darfst du das Mitwachsen machen“). Umgesetzt in Version 0.9.96, siehe „Mitwachsen der Gegner“.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.
