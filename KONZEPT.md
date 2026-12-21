@@ -236,29 +236,34 @@ Die Form hängt nur von der Art ab. Das lernt man einmal und kann dann jeden Ruc
 - Schuhe wollen Luft. Das ist der Gegenspieler zum Vollstopfen.
 - Der Nachbar muss nicht demselben Helden gehören. Der Bonus geht an den Träger des Stücks mit dem Sternfeld.
 
-**Was ein erfülltes Sternfeld bringt**
-- Bei **seltenen** Stücken einen einfachen Bonus nach dem Element (Startwerte):
+**Was ein erfülltes Sternfeld bringt** (am 21.12. umgestellt: Auslöser statt stiller Prozente, damit man es im Kampf sieht)
+- Ein erfülltes Sternfeld weckt eine Wirkung, die im Kampf als Ereignis auslöst (★). Der Kniff eines Stücks (✦) bleibt wie heute immer wach, das Sternfeld kommt dazu.
+- **Seltene** Stücke bekommen ihre Wirkung nach der Art des Stücks (Startwerte, werden gemessen). Die Elemente kommen erst mit Paket 2d und spielen hier keine Rolle mehr:
 
-| Element | selten | episch | legendär |
-|---|---|---|---|
-| Glut | +5 % Krit | +8 % | +10 % |
-| Mond | +15 Startmana | +20 | +25 |
-| Wald | +0,5 % Leben je Sekunde | +0,8 % | +1 % |
-| Eisen | +8 Rüstung | +12 | +16 |
-| Sturm | +5 % Tempo | +8 % | +10 % |
+| Art | Sternfeld erfüllt durch | Wirkung |
+|---|---|---|
+| Schwert, Dolch, Axt, Hammer, Zweihänder, Bogen, Schleuder | Talisman am Griff | Jeder fünfte Treffer ist ein Krit |
+| Zauberstab, Kampfstab | Talisman an der Spitze | Jeder vierte Treffer gibt +10 Mana |
+| Schild | Rüstung an der Seite | Alle 6 Sekunden ein kleiner Schild (4 % Leben) |
+| Foliant, Leuchte | Waffe an der Seite | Die erste Fähigkeit im Kampf wirkt 25 % stärker |
+| Helm | Rüstung darunter | Unter halbem Leben einmal 8 % Leben heilen |
+| Rüstung | Schuhe darunter | Alle 5 Sekunden 2 % Leben heilen |
+| Schuhe | leeres Feld an der Seite | Zu Kampfbeginn 3 Sekunden +25 % Tempo |
 
 - **Epische und legendäre** Stücke bekommen stattdessen eine eigene, besondere Wirkung. Beispiele:
 
 | Stück | Sternfeld | Wirkung |
 |---|---|---|
-| Glutklinge | Talisman am Griff | Jeder vierte Treffer ist ein Krit. |
-| Turmschild | Rüstung daneben | Der erste Großangriff auf den Träger prallt ab. |
-| Sternenstab | Talisman an der Spitze | Seine Fähigkeit wirft die Uhr eines Großangriffs um 4 statt 2 Sekunden zurück. |
-| Panzer des Wurzelwächters | Schuhe darunter | Die Dornen treffen auch Fernkämpfer. |
-| Windläufer-Stiefel | leeres Feld daneben | Zu Kampfbeginn 3 Sekunden lang +30 % Tempo. |
-| Sonnenbogen (zwei Sternfelder) | je ein Talisman | Je Talisman +8 % Krit; mit beiden ist der erste Schuss jedes Kampfes ein Krit. |
+| Glutklinge | Talisman am Griff | Jeder vierte Treffer ist ein Krit |
+| Turmschild | Rüstung an der Seite | Der erste Großangriff auf den Träger prallt ab |
+| Sternenstab | Talisman an der Spitze | Fähigkeit wirft Großangriffe 4 s zurück (statt 2) |
+| Panzer des Wurzelwächters | Schuhe darunter | Die Dornen treffen auch Fernkämpfer |
+| Windläufer-Stiefel | leeres Feld daneben | Zu Kampfbeginn 3 Sekunden +30 % Tempo |
+| Sonnenbogen (zwei Sternfelder) | je ein Talisman | Mit einem: jeder vierte Schuss ist ein Krit. Mit beiden: jeder dritte |
 
 - Diese besonderen Wirkungen (rund 25 Stück) schreibe und messe ich bei der Umsetzung. Einige stören bewusst Großangriffe, damit die Systeme ineinandergreifen.
+- Jede Wirkung passt in eine Zeile (höchstens etwa 38 Zeichen), damit sie im Infofeld und in der Erklärung im Kampf nie umbricht.
+- Ein legendäres Stück mit zwei Sternfeldern hat eine Wirkung in zwei Stufen, nicht zwei Wirkungen. So bleibt es bei einem Medaillon je Stück.
 
 ### Elemente und Ketten
 Jedes Stück gehört zu einem von fünf Elementen. Die Farbe des Stücks im Rucksack zeigt es.
@@ -429,7 +434,7 @@ Der Rucksack ist von Anfang an im Spiel, aber nicht im allerersten Laden.
 
 **Im Kampf und in der Aufstellung**
 - Das Heldenblatt zeigt, was der Held gerade aus dem Rucksack bekommt: die gepackten Stücke und Fundstücke als kleine Bilder (antippen zeigt Werte und Kniff) und wie viel Kampfkraft sie zusammen bringen. Ruht die Ausrüstung, steht dort, warum.
-- Löst ein Stück im Kampf sichtbar aus, steigt sein kleines Bild kurz über dem Helden auf. Eine eigene Leiste gibt es nicht, damit die Mitte ruhig bleibt.
+- Was die Stücke im Kampf tun, zeigt die Rucksack-Leiste (Abschnitt „Der Rucksack im Kampf sichtbar“). Der frühere Plan ohne eigene Leiste ist seit dem 21.12. überholt.
 
 ### Paket 2a: gebaut und gemessen (Version 0.9.93)
 **Was anders gebaut ist als geplant**
@@ -557,7 +562,7 @@ Wunsch des Nutzers am 21.12.: „Ich will wirklich so eine Spieltiefe wie bei Ba
 
 | Paket | Inhalt | ab Stufe |
 |---|---|---|
-| 2c | Sternfelder, Rucksack-Bilanz | 12 |
+| 2c | Sternfelder, Rucksack-Leiste im Kampf, Rucksack-Bilanz | 12 |
 | 2d | Elemente und Ketten | 16 |
 | 2e | Reichweite | 18 |
 | 2f | Gürteltasche, große Ketten, große Fundstücke | 21 |
@@ -569,17 +574,21 @@ Wunsch des Nutzers am 21.12.: „Ich will wirklich so eine Spieltiefe wie bei Ba
 - Jeder Baustein bringt Kraft in den Rucksack. Die Gegner werden jedes Mal neu vermessen, das Spiel wird dadurch nicht leichter.
 - Zu jedem gewählten Baustein gibt es vor dem Bau eine saubere Skizze.
 
-### Der Rucksack im Kampf sichtbar (Wunsch des Nutzers am 21.12., Vorschlag, noch nicht entschieden)
-Wunsch des Nutzers: Die Waffen sollen nicht selbst kämpfen („das wären zwei Kämpfe gleichzeitig“), aber im Kampf muss sichtbar sein, was die Kombinationen im Rucksack bringen, „optisch so eingebaut, dass es übersichtlich bleibt“. Skizzen 12 und 13 zeigen den Vorschlag im echten Kampfbild.
+### Der Rucksack im Kampf sichtbar (Wunsch des Nutzers am 21.12., Richtung am 21.12. bestätigt)
+Wunsch des Nutzers: Die Waffen sollen nicht selbst kämpfen („das wären zwei Kämpfe gleichzeitig“), aber im Kampf muss sichtbar sein, was die Kombinationen im Rucksack bringen, „optisch so eingebaut, dass es übersichtlich bleibt“. Zur Richtung sagte der Nutzer: „ja hört sich schon gut an. gehen wir mal in die richtung“. Skizzen 12 und 13 zeigen es im echten Kampfbild. Gebaut wird mit Paket 2c, erst nach dem Okay.
 
 **Grundsatz: Die Ausrüstung kämpft durch ihren Helden.**
-- Alles, was aus klugem Packen kommt (Sternfelder, Ketten, große Fundstücke, Signaturstücke und die heutigen Kniffe), ist im Kampf ein Ereignis: „Jeder vierte Treffer ist ein Krit“, „Der erste Großangriff prallt ab“. Stille Prozente bleiben den Grundwerten der Stücke.
-- Folge für den Ausbauplan: Die einfachen Sternfeld-Boni seltener Stücke und die Ketten-Boni (bisher „+5 % Krit“, „+15 Startmana“) werden zu kleinen Auslösern umgeschrieben und neu gemessen.
+- Alles, was aus klugem Packen kommt (Sternfelder, später Ketten, große Fundstücke, Signaturstücke), ist im Kampf ein Ereignis: „Jeder vierte Treffer ist ein Krit“, „Der erste Großangriff prallt ab“. Stille Prozente bleiben den Grundwerten der Stücke.
+- Folge für den Ausbauplan: Die einfachen Sternfeld-Boni seltener Stücke und die Ketten-Boni (bisher „+5 % Krit“, „+15 Startmana“) werden zu kleinen Auslösern. Für die Sternfelder ist das schon umgeschrieben (Abschnitt „Sternfelder“), für die Ketten folgt es mit Paket 2d.
 
 **Die Rucksack-Leiste**
-- Sie liegt zu Füßen der eigenen Seite, im freien Streifen zwischen Bank und Synergie-Schildern (Medaillons 40 px, Abstand 7 px, mittig, Platz für acht).
-- Ein Medaillon je Stück mit besonderer Wirkung. Der Ring hat die Signaturfarbe des Trägers und zeigt die Ladung: als Zählwerk in Stücken („jeder vierte Treffer“) oder als Bogen (Zeit, Mana).
+- Sie liegt zu Füßen der eigenen Seite, im freien Streifen zwischen Bank und Synergie-Schildern.
+- **Ein Medaillon je Stück mit erfülltem Sternfeld.** Die goldene Sternmarke im Rucksack, das Medaillon im Kampf und der Eintrag in der Bilanz sind dasselbe. Ein Sternfeld, das noch wartet, hat kein Medaillon. Wer umpackt und es erfüllt, sieht im nächsten Kampf ein Medaillon mehr.
+- Kniffe (✦) allein stehen nicht in der Leiste und zählen im Medaillon nicht mit. Grund: Im späten Spiel trägt fast jedes Stück einen Kniff, das wären 12 bis 18 Medaillons. Kniffe wirken wie heute. So hat jedes Medaillon genau eine Wirkung, und der Ring ist eindeutig.
+- Der Ring hat die Signaturfarbe des Trägers und zeigt die Ladung: als Zählwerk in Stücken („jeder vierte Treffer“) oder als Bogen (Zeit, Mana).
 - Zustände: lädt · bereit (voller Ring, leichtes Leuchten) · löst aus (goldener Schein) · verbraucht (grau). Unten rechts steht, wie oft es in diesem Kampf ausgelöst hat.
+- Reihenfolge: wie die Träger auf dem Brett stehen (vordere Reihe vor hinterer, links vor rechts). Die Stücke eines Helden liegen nebeneinander.
+- Größe: bis acht Medaillons 40 px mit 7 px Abstand, bei neun und zehn 32 px, bei elf und zwölf 28 px. Mehr als zwölf erfüllte Sternfelder passen nach meiner Rechnung nicht in den größten Rucksack. Das prüfe ich beim Bau mit einer Suche über zufällige Rucksäcke.
 - Vor dem Kampf sieht man die Leiste schon, damit klar ist, welche Wirkungen wach sind.
 
 **Wenn ein Stück auslöst: drei Zeichen im selben Moment, alle golden**
@@ -589,7 +598,8 @@ Wunsch des Nutzers: Die Waffen sollen nicht selbst kämpfen („das wären zwei 
 - Gold heißt damit im ganzen Kampf: Dein Rucksack wirkt gerade.
 
 **Pause und Antippen**
-- In der Pause erklärt ein Tipp auf ein Medaillon: Name, Träger, Ursache im Rucksack („★ Talisman am Griff“), Wirkung und die Bilanz in diesem Kampf. Der Träger ist auf dem Brett golden markiert.
+- In der Pause erklärt ein Tipp auf ein Medaillon vier Dinge, je eine Zeile: Name und Träger, die Wirkung (★), die Ursache im Rucksack („Sternfeld: Talisman am Griff“) und den Ertrag bisher („Bisher 3× · +429 Schaden“). Der Träger ist auf dem Brett golden markiert.
+- Erträge zählen immer den Gewinn durch das Sternfeld, mit Pluszeichen. Bei einem erzwungenen Krit ist das der Mehrschaden gegenüber einem normalen Treffer, nicht der ganze Treffer.
 - Das ist nur Auskunft, kein Befehl (Befehle im Kampf sind abgelehnt).
 
 **Regeln für die Übersicht**
@@ -598,9 +608,52 @@ Wunsch des Nutzers: Die Waffen sollen nicht selbst kämpfen („das wären zwei 
 - Nach dem Kampf zeigt die Rucksack-Bilanz (Baustein 8) dieselben Medaillons mit ihrem Ertrag.
 
 **Offen**
-- Die Farben mancher Helden liegen nah beieinander (Borin kupfer, Kael orange). Der goldene Ring unter dem Träger und der Tipp in der Pause lösen das, die Ringfarbe allein nicht immer.
-- Die heutigen Fundstücke geben stille Werte und stünden nicht in der Leiste. Mit „Reichweite“ und „große Fundstücke“ bekommen sie eigene Auslöser.
-- Einbau zusammen mit 2c (Sternfelder), weil erst die Sternfelder genug Auslöser bringen.
+- Die Farben mancher Helden liegen nah beieinander (Borin kupfer, Kael orange). Der goldene Ring unter dem Träger und der Tipp in der Pause lösen das, die Ringfarbe allein nicht immer. In der Bilanz trägt jedes Medaillon deshalb zusätzlich ein kleines Trägerbild.
+- Die heutigen Fundstücke geben stille Werte und stehen nicht in der Leiste. Mit „Reichweite“ und „große Fundstücke“ bekommen sie eigene Auslöser.
+- Spätere Pakete bringen weitere Auslöser (eine Kette als ein Medaillon, das Signaturstück). Ob die Leiste dann reicht, entscheide ich beim jeweiligen Paket mit einer Skizze.
+
+### Paket 2c im Feinen: Sternfelder, Rucksack-Leiste, Bilanz (Skizzen 12 bis 15, wartet auf das Okay)
+Ein Beispiel zieht sich durch alle vier Skizzen: Kaels Glutklinge mit dem Runenring am Griff, dazu Brams Helm, Panzer und Stiefel übereinander und Borins Turmschild neben dem Panzer. Lyras Sternenstab wartet noch auf einen Talisman an der Spitze.
+
+| Skizze | zeigt |
+|---|---|
+| 14 | Rucksack-Seite mit Sternmarken, Glutklinge angetippt |
+| 12 | Kampf: Die Glutklinge löst aus (Medaillon, Ring unter Kael, Zahl mit Bild) |
+| 13 | Pause: Erklärung per Tipp auf das Medaillon |
+| 15 | Ergebnis: Reiter „Rucksack“ mit der Bilanz |
+
+**Regeln der Sternfelder, genauer**
+- Ein Sternfeld ist eine bestimmte Fuge am Rand des Stücks. Erfüllt ist es, wenn das Feld hinter dieser Fuge von der gesuchten Art belegt ist. Bei Schuhen muss es frei sein. Der Rand des Rucksacks zählt nicht als freies Feld.
+- Das Sternfeld dreht sich mit dem Stück. Quadratische Stücke lassen sich wie heute nicht drehen, ihr Sternfeld liegt fest: Helm unten, Rüstung unten am linken Feld, Schild links am oberen Feld, Schuhe rechts.
+- Der Nachbar muss nicht demselben Helden gehören (wie bisher geplant).
+
+**Im Rucksack (Skizze 14)**
+- Die Sternmarke ist eine runde Marke (15 px) auf der Fuge. Gold mit dunklem Stern heißt erfüllt, blass mit hohlem Stern heißt wartet. Wartende Marken sieht man immer, so weiß man, wo noch etwas fehlt.
+- Die Marke sitzt bei zwei Dritteln der Fuge, damit sie nie ein Trägerbild berührt. Liegt auf derselben Fuge ein Fundstück-Punkt, rückt der auf ein Drittel.
+- Beim Ziehen wandert die Marke mit dem Stück und wird golden, sobald die Stelle passt. Tippt man ein Stück mit erfülltem Sternfeld an, leuchtet der Partner golden.
+- Das Infofeld hat vier Zeilen: Name, Werte, Kniff (✦), Sternfeld (★ und die Wirkung). Wartet das Sternfeld, steht dort ein hohler Stern, ein kleines Symbol der gesuchten Art und die Wirkung in blasser Schrift. Geprüft mit dem Sternenstab: passt in eine Zeile.
+- Dafür wird das Laden-Fenster 16 px höher (718 statt 702) und das Infofeld 84 statt 68 px. Die Rucksack-Fläche bleibt 319×268. Nachgemessen: nichts verschiebt sich, die Zeilen haben 7 px Rand oben und unten.
+
+**Im Kampf (Skizzen 12 und 13)**
+- Wie im Abschnitt „Der Rucksack im Kampf sichtbar“. Im Beispiel: fünf Medaillons, die Glutklinge löst zum dritten Mal aus, das Turmschild wartet auf einen Großangriff, die Stiefel sind verbraucht.
+- Bei ungerader Zahl liegen die Medaillons auf halben Pixeln (393 px Breite). Beim Bau lege ich die Leiste auf ganze Pixel, damit die Ringe auf dem iPhone scharf bleiben.
+
+**Nach dem Kampf (Skizze 15)**
+- Die Kampfstatistik bekommt einen vierten Reiter „Rucksack“. „Heilung & Schild“ heißt dafür kurz „Heilung“ (vier gleich breite Reiter, je 76 px).
+- Zwei Spalten, Zeilen 30 px hoch wie bei den Helden, Platz für zehn Einträge. Jeder Eintrag: Medaillon mit kleinem Trägerbild, Name, darunter „5× · +715 Schaden“. Stücke, die nicht ausgelöst haben, stehen blass mit „nicht ausgelöst“ da. Das ist gewollt: Man sieht, was in diesem Kampf nichts gebracht hat.
+- Reihenfolge wie in der Leiste. Ein Tipp auf einen Eintrag zeigt dieselbe Erklärung wie in der Pause.
+- Die Höhe des Fensters richtet sich nach dem höchsten Reiter, beim Umschalten springt nichts. Gemessen: Fenster 353×414 vor und nach dem Umschalten, auch mit acht Einträgen, langen Namen („Eisenhelm des Klans“, „Siebenmeilenstiefel“) und fünfstelligen Zahlen; kein Text wird abgeschnitten.
+- Den Reiter gibt es, sobald Sternfelder offen sind (Stufe 12 erreicht). Ist kein Sternfeld erfüllt, steht dort ein Satz statt einer leeren Fläche.
+
+**Einführung**
+- Wie im Stufenplan: ein geführter Schritt im ersten Laden nach Stufe 12 (Marke, gesuchter Nachbar, Marke wird golden), ein Hinweis im ersten Kampf mit Medaillon, ein Eintrag im Kodex.
+
+**Stärke**
+- Alle Wirkungen sind Startwerte. Ich messe sie mit einem typischen Rucksack je Abschnitt und ziehe die Gegner nach, damit das Spiel nicht leichter wird.
+
+**Ehrliche Grenzen**
+- Vor Stufe 12 ändert sich nichts. Auch danach ist die Leiste leer, solange kein Sternfeld erfüllt ist.
+- Kniffe bleiben im Kampf so still wie heute.
 
 ### Bedenken und wie ich sie löse
 | Bedenken | Lösung |
@@ -860,5 +913,6 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 9. **Keine Beute im Lauf:** Im Rucksack liegt nur, was die Helden vor dem Aufbruch angelegt hatten, dazu Fundstücke (Entscheidung des Nutzers am 20.12.).
 10. **Rucksack weiter ausbauen** (Wunsch des Nutzers am 21.12.): „Ich will wirklich so eine Spieltiefe wie bei Backpack Battle.“ Der Ausbauplan steht im Abschnitt „Ausbauplan: Spieltiefe wie Backpack Battles“ und wartet auf die Entscheidung des Nutzers.
 11. **Mitwachsen an mehreren Aufstellungen eichen** (Nutzer am 21.12.: „Ja“, „Jetzt darfst du das Mitwachsen machen“). Umgesetzt in Version 0.9.96, siehe „Mitwachsen der Gegner“.
+12. **Rucksack im Kampf sichtbar** (Nutzer am 21.12.): Die Waffen kämpfen nicht selbst, aber eine Rucksack-Leiste zeigt, was das Packen im Kampf bringt („ja hört sich schon gut an. gehen wir mal in die richtung“). Das Feinkonzept steht in „Paket 2c im Feinen“ und wartet auf das Okay zum Bauen.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.
