@@ -451,28 +451,40 @@
       this.adaptSoon();
     },
 
-    /* Mitwachsen (Kämpfe mit Kampfplan oder Großangriff, nie leichter als vorgesehen): Ist der Trupp dem Kampf davongelaufen, ziehen die Gegner nach.
-       Mit einer Standard-Aufstellung soll jeder Kampf etwas mehr Kraft verlangen, als der Trupp hat (PLAN_K.adapt) – mit der passenden Taktik ist er zu schaffen.
-       Gemessen wird einmal je Kampf, beim ersten Ansehen, mit den stärksten Helden des Trupps (je Abschnitt ein ★★ mehr)
-       und dem, was bis zu diesem Kampf typischerweise im Rucksack liegt. */
+    /* Vermessung (Kämpfe mit Kampfplan oder Großangriff): Jeder dieser Kämpfe wird einmal gemessen – das Wievielfache ihrer Kraft
+       bräuchte die typische Gruppe dieses Trupps (die stärksten Helden, je Abschnitt ein ★★ mehr, mit dem, was bis zu diesem Kampf
+       typischerweise im Rucksack liegt) in Standard-Aufstellung für 60 % Siege? Das Ergebnis dient zweierlei:
+       · Mitwachsen (nie leichter als vorgesehen): Ist der Trupp dem Kampf davongelaufen, ziehen die Gegner nach. Mit der
+         Standard-Aufstellung soll jeder Kampf etwas mehr Kraft verlangen, als der Trupp hat (PLAN_K.adapt) – mit der passenden
+         Taktik ist er zu schaffen.
+       · Gefahr-Anzeige (AG.Battle.danger): Was der Kampf danach verlangt, steht in fight.need.
+       Gemessen wird im Hintergrund auf der Karte (adaptSoon) – und sofort, wenn ein Kampf vorher angesehen oder betreten wird. */
     adapt(node) {
       const r = this.run(), f = node && node.fight;
-      if (!this.adaptable(r, f)) return;
+      if (!this.measurable(r, f)) return;
       // läuft die Probe für diesen Kampf gerade im Hintergrund, wird sie hier zu Ende gerechnet
       const J = this._job && this._job.n === node && this._job.r === r ? this._job : null;
       if (J) this._job = null;
-      const g = J ? J.g : AG.Battle.neededSteps(f, r.trupp || this.trupp(), node.sec || 0, this.packOn(r) ? this.packIndex(node) : null);
+      const g = J ? J.g : this.measure(r, node);
       let res; while (!(res = g.next()).done);
       this.applyAdapt(f, res.value);
     },
-    adaptable(r, f) { return !!(r && f && !r.daily && (f.plan || f.big) && f.adapt == null); },
+    measure(r, n) { return AG.Battle.neededSteps(n.fight, r.trupp || this.trupp(), n.sec || 0, this.packOn(r) ? this.packIndex(n) : null); },
+    adaptGoal(f) { return AG.PLAN_K.adapt[f.boss ? 'boss' : f.elite ? 'elite' : 'fight']; },
+    measurable(r, f) {
+      if (!r || !f || r.daily || !(f.plan || f.big) || f.need != null) return false;
+      // Expedition aus einer älteren Version: Ein schon nachgezogener Kampf verlangt genau das Ziel – neu messen muss man ihn nicht
+      if (f.adapt > 1) { f.need = this.adaptGoal(f); return false; }
+      return true;
+    },
     applyAdapt(f, hi) {
-      if (f.adapt != null) return;
-      f.adapt = Math.max(1, AG.PLAN_K.adapt[f.boss ? 'boss' : f.elite ? 'elite' : 'fight'] / hi);
-      f.mul = (f.mul || 1) * f.adapt;
+      if (f.need != null) return;
+      const goal = this.adaptGoal(f);
+      if (f.adapt == null) { f.adapt = Math.max(1, goal / hi); f.mul = (f.mul || 1) * f.adapt; }
+      f.need = Math.round(Math.max(goal, hi) * 1000) / 1000;
       AG.Save.write();
     },
-    /* Hintergrund: alle Kämpfe der Expedition vorab messen – pro Bild höchstens ein paar Millisekunden, nie während eines Kampfes */
+    /* Hintergrund: alle Kämpfe mit Kampfplan oder Großangriff, die noch kommen, vorab messen – pro Bild höchstens ein paar Millisekunden, nie während eines Kampfes */
     adaptSoon() {
       if (this._aq) return;
       const tick = () => {
@@ -480,12 +492,12 @@
         const r = this.run();
         if (!r) { this._job = null; return; }
         if (AG.Battle.active && AG.Battle.active()) { this._aq = setTimeout(tick, 400); return; }
-        const t0 = performance.now();
+        const t0 = performance.now(), at = r.at == null ? -1 : this.node(r.at).f;
         while (performance.now() - t0 < 5) {
           if (!this._job || this._job.r !== r) {
-            const n = r.floors.flat().find(x => this.adaptable(r, x.fight));
+            const n = r.floors.flat().find(x => x.f > at && this.measurable(r, x.fight));
             if (!n) { this._job = null; return; }
-            this._job = { n, r, g: AG.Battle.neededSteps(n.fight, r.trupp || this.trupp(), n.sec || 0, this.packOn(r) ? this.packIndex(n) : null) };
+            this._job = { n, r, g: this.measure(r, n) };
           }
           const res = this._job.g.next();
           if (res.done) { const J = this._job; this._job = null; this.applyAdapt(J.n.fight, res.value); }

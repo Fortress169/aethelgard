@@ -14,6 +14,13 @@
     try { return fn(); } finally { Math.random = real; }
   }
 
+  /* Standard-Aufstellung für alle Proben: Nahkämpfer vorn, Fernkämpfer hinten, von der Mitte nach außen – in der Reihenfolge, in der die Helden kommen */
+  function stdSpot(u, used) {
+    for (const r of u.range > 1 ? [6, 5, 4] : [4, 5, 6]) for (const c of [2, 1, 3, 0, 4])
+      if (!used.has(r * COLS + c)) { used.add(r * COLS + c); u.r = r; u.c = c; u.px = c; u.py = r; return u; }
+    return u;
+  }
+
   /* ---------- Bilder ---------- */
   const imgs = {};
   function img(src) {
@@ -410,19 +417,56 @@
       return AG.Sim.makeUnit({ kind: k, side: 'foe', r, c, stats: st, elite: true, size: size * 1.22, cleave: Math.max(0.3, AG.COMBAT[k].cleave || 0) });
     },
 
-    /* Gefahr einschätzen: den Kampf mit der jetzigen Aufstellung ein paar Mal unsichtbar durchspielen */
-    predict(fight, runs = 6) { return seeded(11, () => this._predict(fight, runs)); },
-    _predict(fight, runs) {
-      let wins = 0, left = 0;
-      for (let i = 0; i < runs; i++) {
-        const T = this.makeTeams(fight, true), hs = T.heroes.filter(h => !h.bench);
-        if (!hs.length) return { level: 3, wins: 0 };
-        const sim = new AG.Sim.Sim([...hs, ...T.foes]);
-        while (!sim.over) { sim.step(DT * 2); sim.events.length = 0; }
-        if (sim.over === 'win') { wins++; left += hs.reduce((a, h) => a + Math.max(0, h.hp), 0) / hs.reduce((a, h) => a + h.maxHp, 0); }
+    /* Gefahr einschätzen – für die Gruppe, nicht für die Aufstellung, die vom letzten Kampf noch steht.
+       · Probe: die eigene Gruppe in der Standard-Aufstellung der Vermessung, ein paar unsichtbare Kämpfe bei festen Kraft-Faktoren
+         (probe: gewinnt sie meist auch mit 15 % weniger Kraft – oder erst mit 15 % / 50 % mehr?). Sie zeigt, ob Stärke und
+         Zusammenstellung zu genau diesen Gegnern passen (etwa: kein Beschützer gegen einen Sturmangriff).
+         In Kämpfen ohne Kampfplan und Großangriff holt eine andere Aufstellung wenig heraus – dort entscheidet die Probe allein (free).
+       · Rechnung (Kämpfe mit Kampfplan oder Großangriff): Dort kann eine bessere Aufstellung viel mehr als die Standard-Aufstellung,
+         die Probe allein wäre zu streng oder zu milde. Die Vermessung sagt, das Wievielfache ihrer Kraft die typische Gruppe braucht
+         (fight.need, siehe AG.Expedition.adapt) – umgerechnet auf die Kampfkraft der eigenen Gruppe. Ruhig und verlässlich:
+         Ein späterer Abschnitt verlangt mehr als der jetzige. Das Mittel aus Probe (mid) und Rechnung ergibt die Stufe (cut).
+       Geeicht an durchgespielten Expeditionen (Stufen 3 bis 35) mit einem Dutzend sinnvoller Aufstellungen je Kampf: Bei „Machbar"
+       gewinnt etwa jede zweite davon, bei „Gefährlich" noch etwa jede fünfte, bei „Sehr gefährlich" fast keine.
+       In der Tagesprüfung (feste Werte, keine Vermessung) zählt nur die Probe (alone). */
+    DANGER: { probe: [0.85, 1, 1.15, 1.5], mid: [0.8, 0.93, 1.07, 1.3, 1.7], cut: [0.9, 1.09, 1.25], free: [0, 1, 2, 3, 3], alone: [0, 1, 2, 2, 3] },
+    danger(node) { return seeded(11, () => this._danger(node)); },
+    _danger(node) {
+      const E = AG.Expedition, r = E.run(), f = node.fight, K = this.DANGER, army = E.fieldArmy(r, true);
+      if (!army.length) return null;
+      E.adapt(node);
+      // Probe: stärkste Helden zuerst – dieselbe Reihenfolge wie in der Vermessung
+      const order = army.slice().sort((a, b) => AG.heroPower(b.id) - AG.heroPower(a.id) || b.st - a.st || a.u - b.u), base = order.map(a => E.unitStats(a, army));
+      const team = k => { const used = new Set();
+        return order.map((a, i) => {
+          const st = Object.assign({}, base[i]); st.hp *= k; st.atk *= k;
+          const u = AG.Sim.makeUnit({ kind: a.id, side: 'hero', r: ROWS - 1, c: 0, stats: st, traits: AG.HEROES[a.id].traits, stars: a.st });
+          if (u.maxMana) u.mana = Math.min(u.maxMana - 1, u.mana + E.startMana());
+          return stdSpot(u, used);
+        }); };
+      const aimed = (f.big || []).length ? this.aimedCopy(f, team(1)) : f;
+      const wins = k => {
+        let w = 0;
+        for (let i = 0; i < 6; i++) {
+          const sim = new AG.Sim.Sim([...team(k), ...aimed.foes.map(x => this.foeUnit(aimed, x))]);
+          while (!sim.over && sim.time < 90) { sim.step(DT * 2); sim.events.length = 0; }
+          if (sim.over === 'win') w++;
+        }
+        return w >= 4;
+      };
+      const P = K.probe, b = wins(P[1]) ? (wins(P[0]) ? 0 : 1) : wins(P[2]) ? 2 : wins(P[3]) ? 3 : 4, ns = K.mid[b];
+      if (!(f.plan || f.big)) return { level: K.free[b], ns };
+      // Rechnung: verlangte Kraft × Kampfkraft der typischen Gruppe ÷ Kampfkraft der eigenen
+      let d = null;
+      if (f.need != null && !r.daily) {
+        const ids = (r.trupp || E.trupp()).slice().sort((a, b) => AG.heroPower(b) - AG.heroPower(a)).slice(0, E.teamSize()), sec = node.sec || 0;
+        const typ = E.packOn(r) ? E.packTypical(ids, E.packIndex(node)) : null;
+        const need = ids.reduce((x, id, j) => x + AG.heroPower(id, null, typ ? typ[id] : undefined, j < sec ? 2 : 1), 0) * (typ ? f.fm || 1 : 1) * f.need;
+        d = need / order.reduce((x, a, i) => x + AG.statPower(a.id, base[i]), 0);
       }
-      const w = wins / runs, l = wins ? left / wins : 0;
-      return { level: w >= 0.99 && l >= 0.5 ? 0 : w >= 0.7 ? 1 : w >= 0.3 ? 2 : 3, wins: w };
+      if (d == null) return { level: K.alone[b], ns };
+      const g = Math.sqrt(d * ns);
+      return { level: g <= K.cut[0] ? 0 : g <= K.cut[1] ? 1 : g <= K.cut[2] ? 2 : 3, g, d, ns };
     },
 
     /* Empfohlene Kampfkraft für eine Stufe: Wie stark müsste dieser Trupp sein, um den Schlusskampf meist (≥ 60 %) zu schlagen?
@@ -437,9 +481,7 @@
         return ids.map((id, j) => {
           const st = AG.heroStats(id, j < half ? 2 : 1, null, typ[id]); st.hp *= k * fm; st.atk *= k * fm;
           const u = AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st, traits: AG.HEROES[id].traits, stars: j < half ? 2 : 1 });
-          const rows = u.range > 1 ? [6, 5, 4] : [4, 5, 6], cols = [2, 1, 3, 0, 4];
-          outer: for (const r of rows) for (const c of cols) if (!used.has(r * COLS + c)) { used.add(r * COLS + c); u.r = r; u.c = c; u.px = c; u.py = r; break outer; }
-          return u;
+          return stdSpot(u, used);
         }); };
       const aimed = (fight.big || []).length ? this.aimedCopy(fight, team(1)) : fight;
       const rate = k => {
@@ -473,9 +515,7 @@
         return ids.map((id, j) => {
           const s = j < sec ? 2 : 1, st = AG.heroStats(id, s, null, typ ? typ[id] : undefined); st.hp *= k * fm; st.atk *= k * fm;
           const u = AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st, traits: AG.HEROES[id].traits, stars: s });
-          const rows = u.range > 1 ? [6, 5, 4] : [4, 5, 6], cols = [2, 1, 3, 0, 4];
-          outer: for (const r of rows) for (const c of cols) if (!used.has(r * COLS + c)) { used.add(r * COLS + c); u.r = r; u.c = c; u.px = c; u.py = r; break outer; }
-          return u;
+          return stdSpot(u, used);
         }); };
       // Feld-Angriffe treffen in der Probe die Standard-Aufstellung – so wie sie im echten Kampf auf die Aufstellung des Spielers zielen
       const aimed = (fight.big || []).length ? use(() => this.aimedCopy(fight, team(1))) : fight;

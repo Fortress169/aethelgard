@@ -81,13 +81,15 @@
     assassin: { a: 1.2,  d: 0.85, m: 2 },
     ranger:   { a: 1.15, d: 0.85, m: 2 }
   };
-  AG.heroPower = (id, gear, items, stars = 1) => {
-    const s = AG.heroStats(id, stars, gear, items), W = ROLE_W[AG.HEROES[id].role] || ROLE_W.ranger, P = s.perks;
-    const crit = Math.min(1, s.crit + ((AG.COMBAT[id] || {}).crit || 0));
+  AG.heroPower = (id, gear, items, stars = 1) => AG.statPower(id, AG.heroStats(id, stars, gear, items));
+  /* dieselbe Zahl aus fertigen Kampfwerten (z. B. mit Segen und Rucksack einer laufenden Expedition) */
+  AG.statPower = (id, s) => {
+    const W = ROLE_W[AG.HEROES[id].role] || ROLE_W.ranger, P = s.perks || {};
+    const crit = Math.min(1, (s.crit || 0) + ((AG.COMBAT[id] || {}).crit || 0));
     const dps = s.atk * 4 * (s.spd + 0.3) * (1 + crit * (0.6 + (P.critDmg || 0)));
     const tough = s.hp * 0.35 + s.def * 5;
     let p = dps * W.a + tough * W.d;
-    p += s.ls * dps * 0.8 + s.regen * s.hp * 8 * W.d + s.mana * W.m;
+    p += (s.ls || 0) * dps * 0.8 + (s.regen || 0) * s.hp * 8 * W.d + (s.mana || 0) * W.m;
     p += (P.critHeal || 0) * dps * crit * 1.5 + (P.amp || 0) * dps * 0.6 + (P.manaOnCast || 0) * W.m * 1.5;
     p += ((P.thorns || 0) * 0.6 + (P.lowShield || 0) * 0.5 + (P.revive || 0) * 0.8 + (P.startShield || 0) * 0.5) * s.hp * 0.35 * W.d * 3;
     p += (P.fullMana ? 60 : 0) * W.m;

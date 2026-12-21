@@ -628,6 +628,32 @@ Er tauscht **ein Herz** gegen Macht: einen legendären Gegenstand, einen Segen n
 
 ---
 
+## Gefahr-Anzeige auf der Expeditionskarte (neu geeicht in Version 0.9.95)
+Anlass (Nutzer am 21.12.): Der nächste Kampf stand auf „Sehr gefährlich“, der Elitekampf desselben Abschnitts auf „Leicht“.
+
+**Ursachen**
+- Spätere Kämpfe wurden eingeschätzt, bevor ihre Gegner mitgewachsen waren, der nächste Kampf erst danach.
+- Gerechnet wurde mit der Aufstellung, die vom letzten Kampf zufällig noch stand. Zwei vertauschte Helden machten aus „machbar“ ein „sehr gefährlich“.
+
+**So wird jetzt eingeschätzt** (für die Gruppe, nie für die alte Aufstellung)
+- **Probe:** die eigene Gruppe in einer neutralen Standard-Aufstellung, ein paar unsichtbare Kämpfe mit etwas weniger und etwas mehr Kraft. Sie zeigt, ob Stärke und Zusammenstellung zu genau diesen Gegnern passen.
+- **Rechnung** (Kämpfe mit Kampfplan oder Großangriff): verlangte Stärke des Kampfes gegen die Kampfkraft der eigenen Gruppe. Ein späterer Abschnitt verlangt mehr.
+- Beides zusammen ergibt die Stufe. In Kämpfen ohne Kampfplan (ab Stufe 11) und in der Tagesprüfung entscheidet die Probe allein.
+- Jeder Kampf wird erst gemessen und dann gezeigt, auch wenn er noch nicht erreichbar ist.
+
+**Was die Stufen bedeuten** (gemessen: 12 Durchgänge, Stufen 3 bis 35, je Kampf ein Dutzend sinnvoller Aufstellungen)
+
+| Stufe | mit irgendeiner sinnvollen Aufstellung zu gewinnen | Anteil der Aufstellungen, die gewinnen |
+|---|---|---|
+| Leicht | praktisch immer | drei von vier und mehr |
+| Machbar | in rund 9 von 10 Fällen | etwa jede zweite |
+| Gefährlich | in rund 6 von 10 Fällen | etwa jede fünfte |
+| Sehr gefährlich | in rund 1 von 10 Fällen | fast keine |
+
+**Offen (Befund beim Messen, noch nicht umgesetzt):** Die Gegner wachsen an einer einzigen Standard-Aufstellung mit. Passt diese zufällig gut, wird der Kampf sehr hart; passt sie schlecht (oft bei Champions), wird er leichter als gedacht. Elitekämpfe sind dadurch für einen Spieler, der umstellt, im Schnitt nicht schwerer als einfache Kämpfe. Vorschlag: das Mitwachsen an mehreren sinnvollen Aufstellungen eichen (eigenes Paket, erst nach dem Okay des Nutzers).
+
+---
+
 ## Fahrplan (so lernt man es nach und nach)
 Vom Nutzer am 20.12. bestätigt („ja das passt so“). Er ersetzt den Fahrplan, der alles in den Flüsterwald gelegt hatte (Großangriffe ab Stufe 2, Weg bauen ab 4, Ruine 5, Moor 6, Kreuzweg 7). Mit dem Stufenplan für den Rucksack wäre das zu dicht: Der Flüsterwald bringt heute schon in jeder Stufe von 3 bis 9 einen neuen Kampfplan, dazu Gebäude und Helden.
 

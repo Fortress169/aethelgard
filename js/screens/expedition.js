@@ -140,7 +140,8 @@ AG.Screens.expedition = {
     event: 'Eine unbekannte Begegnung. Oft winkt ein Fund, manchmal ein Handel – du entscheidest vor Ort.',
     shop: 'Ein wandernder Händler: Heiltee, Beutestücke und Segenstränke gegen Sternfunken.'
   },
-  DANGER: [['Leicht', '#4f9e45'], ['Machbar', '#c8902a'], ['Gefährlich', '#d0702c'], ['Sehr gefährlich', '#c0392b']],
+  DANGER: [['Leicht', '#4f9e45', 'Dein Trupp ist diesem Kampf klar überlegen.'], ['Machbar', '#c8902a', 'Stark genug – jetzt kommt es auf die Aufstellung an.'],
+    ['Gefährlich', '#d0702c', 'Stell dich gut auf oder verstärke deinen Trupp vorher.'], ['Sehr gefährlich', '#c0392b', 'Dein Trupp ist dafür zu schwach – verstärke ihn vorher.']],
   /* Rollen der offenen Kämpfe als kleine Plaketten unter dem Knoten */
   roleChips(n) {
     const ro = n.fight ? [...new Set(n.fight.foes.map(f => f[5]).filter(Boolean))] : [];
@@ -149,7 +150,7 @@ AG.Screens.expedition = {
   },
 
   preview(n, open) {
-    if (open) AG.Expedition.adapt(n);
+    AG.Expedition.adapt(n);   // auch spätere Kämpfe erst messen, dann zeigen – sonst stünden hier Gegner und Gefahr von vor dem Mitwachsen
     const E = AG.Expedition, K = E.KINDS[n.t], f = n.fight, dr = E.run().daily;
     const kicker = dr ? `Tagesprüfung · Kampf ${n.f + 1} von ${E.run().floors.length}` : `Abschnitt ${n.sec + 1} · ${K.name}`;
     let body;
@@ -160,7 +161,7 @@ AG.Screens.expedition = {
       const bigs = (f.big || []).filter(id => AG.BIG[id]);
       grp.sort((a, b) => (AG.COMBAT[b.k].boss ? 1 : 0) - (AG.COMBAT[a.k].boss ? 1 : 0) || b.el - a.el);
       const none = !E.run().army.length, w = f.reward;
-      const d = none ? null : AG.Battle.predict(f), D = d && this.DANGER[d.level];
+      const d = none ? null : AG.Battle.danger(n), D = d && this.DANGER[d.level];
       const ec = k => AG.VARIANT[k] && AG.VARIANT[k].type === 'echo';
       body = `
         <div class="np-foes">${grp.map(g => `
@@ -171,7 +172,7 @@ AG.Screens.expedition = {
         ${bigs.length ? `<button class="np-line np-pl" data-a="big"><span class="np-lab">${bigs.length > 1 ? 'Großangriffe' : 'Großangriff'}</span><span class="np-plan np-big">${bigs.map(id => AG.bigIcon(id)).join('')}<b>${bigs.length > 1 ? '×' + bigs.length : AG.BIG[bigs[0]].name}</b><i class="np-more">›</i></span></button>` : ''}
         <div class="np-line"><span class="np-lab">Gefahr</span>
           ${none ? '<span class="np-danger none"><b>–</b></span>' : `<span class="np-danger" style="--d:${D[1]}">${[0, 1, 2, 3].map(i => `<i class="${i <= d.level ? 'on' : ''}"></i>`).join('')}<b>${D[0]}</b></span>`}</div>
-        <p class="np-note">${none ? 'Vor dem Kampf heuerst du deine ersten Helden an.' : !open ? 'Mit deinem jetzigen Trupp – bis dahin wirst du stärker.' : d.level >= 2 ? 'Stell dich gut auf oder verstärke deinen Trupp vorher.' : 'Eingeschätzt mit deinem jetzigen Trupp.'}</p>
+        <p class="np-note">${none ? 'Vor dem Kampf heuerst du deine ersten Helden an.' : dr === 'n' && (!open || d.level >= 2) ? 'Die Truppe steht fest – hier entscheidet die Aufstellung.' : !open ? 'Mit deinem jetzigen Trupp – bis dahin wirst du stärker.' : this.DANGER[d.level][2]}</p>
         ${dr ? `<div class="np-line"><span class="np-lab">Belohnung</span><span class="np-loot"><span><b>${n.f === E.run().floors.length - 1 ? 'Am Ziel' : dr === 'h' ? `${AG.icon('i-star')} ${w.coins}` : 'Am Ziel'}</b></span></span></div>` : `<div class="np-line"><span class="np-lab">Beute</span><span class="np-loot">
           ${w.gold ? `<span>${AG.icon('i-coin')}<b>${w.gold}</b></span>` : ''}
           ${w.coins ? `<span>${AG.icon('i-star')}<b>${w.coins + (E.has('gluecksfund') ? 2 : 0)}</b></span>` : ''}
