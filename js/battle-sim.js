@@ -912,13 +912,13 @@ window.AG = window.AG || {};
   P.sfStart = function (u) {
     const twin = {};
     sfEach(u, (s, f, k) => {
-      if (f.every) s.cd = f.every;
+      if (f.every) s.cd = f.t === 'block' ? f.every - f.dur : f.every;   // Schildwall: every = von Wall zu Wall
       // dasselbe Zählwerk zweimal (ein Stück in jeder Hand): Das zweite läuft versetzt, sonst träfen beide immer denselben Treffer
       if (f.n && AG.STAR.RING[f.t] === 'seg') { const key = f.t + f.n; if (twin[key]) s.n = Math.floor(f.n / 2); twin[key] = 1; }
       if (f.t === 'startHaste') { s.used = 1; u.sfHT = f.dur; u.sfHV = f.v; u.sfHK = k; this.sfFire(u, k, s, sfHaste(f)); }
     });
   };
-  /* Uhren: Schild, Heilung, Mana und Dornenstoß lösen von selbst aus; Abprallen und Gegenstoß warten geladen auf den nächsten Treffer */
+  /* Uhren: Schild, Heilung, Mana, Dornenstoß und Schildwall lösen von selbst aus; der Gegenstoß wartet geladen auf den nächsten Treffer */
   P.sfTick = function (u, dt) {
     sfEach(u, (s, f, k) => {
       if (!f.every) return;
@@ -937,6 +937,10 @@ window.AG = window.AG || {};
         const d0 = u.sDmg || 0;
         es.forEach(e => { this.damage(u, e, u.maxHp * f.v, { raw: true, noCrit: true, back: true, star: k }); this.fx('leaves', e, { h: 0.4, s: 0.8, dur: 0.5 }); });
         s.gd += (u.sDmg || 0) - d0; s.cd += f.every; this.sfFire(u, k, s);
+      } else if (T === 'block') {
+        // Schildwall: f.dur Sekunden lang prallt alles ab (sfBlock)
+        u.sfWT = this.time + f.dur; u.sfWK = k; u.sfWW = 0; s.cd += f.every;
+        this.fx('rune', u, { h: 0.02, s: 1.2, dur: 0.8, flat: true }); this.sfFire(u, k, s, { text: 'Schildwall' });
       } else s.cd = 0;
     });
   };
@@ -947,19 +951,21 @@ window.AG = window.AG || {};
     let mul = 1;
     sfEach(u, (s, f, k) => {
       const T = f.t;
-      if (T === 'nthCrit') { if (++s.n >= f.n) { s.n = 0; o.crit = true; o.star = k; post.push([s, f, k]); } }
+      if (T === 'nthCrit') { if (++s.n >= f.n) { s.n = 0; o.crit = true; mul *= f.x || 1; o.star = k; post.push([s, f, k]); } }
       else if (T === 'nthPower') { if (++s.n >= f.n) { s.n = 0; mul *= f.x; o.star = k; post.push([s, f, k]); } }
-      else if (T === 'lowCrit') { if (t.hp < t.maxHp * f.at) { o.crit = true; o.star = k; post.push([s, f, k]); } }
+      // dasselbe Stück in beiden Händen: Der schwere Krit zählt nur einmal
+      else if (T === 'lowCrit') { if (t.hp < t.maxHp * f.at) { o.crit = true; if (f.x && !o.lowX) { mul *= f.x; o.lowX = 1; } o.star = k; post.push([s, f, k]); } }
       else if (T === 'nthMana' || T === 'nthStun' || T === 'nthBurn' || T === 'nthExtra') { if (++s.n >= f.n) { s.n = f.n; post.push([s, f, k]); } }
       else if (T === 'critHaste') post.push([s, f, k]);
     });
     const d0 = u.sDmg || 0, d = this.damage(u, t, u.atk * mul, o), eff = (u.sDmg || 0) - d0;
     post.forEach(([s, f, k]) => {
       const T = f.t;
-      if (T === 'nthPower') { s.gd += eff * (1 - 1 / mul); this.sfFire(u, k, s); }   // Ertrag: was über einen einfachen Treffer hinausgeht
+      if (T === 'nthPower') { s.gd += eff * (1 - 1 / f.x); this.sfFire(u, k, s); }   // Ertrag: was über einen einfachen Treffer hinausgeht
       else if (T === 'nthCrit' || T === 'lowCrit') {
-        // Ertrag: der Mehrschaden gegenüber einem normalen Treffer, soweit er nicht ohnehin ein Krit geworden wäre
-        s.gd += eff * (1 - 1 / (1.6 + ((u.perks || NOP).critDmg || 0))) * (1 - Math.min(1, u.crit));
+        // Ertrag: der Mehrschaden gegenüber einem normalen Treffer – ganz, wenn er sonst kein Krit geworden wäre, sonst nur das „schwer“
+        const cm = 1.6 + ((u.perks || NOP).critDmg || 0), x = f.x || 1, pc = Math.min(1, u.crit);
+        s.gd += eff * (pc * (1 - 1 / x) + (1 - pc) * (1 - 1 / (x * cm)));
         this.sfFire(u, k, s);
       } else if (T === 'nthMana') {
         if (!u.maxMana) return;
@@ -1006,22 +1012,28 @@ window.AG = window.AG || {};
         let m = 0;
         this.alliesOf(u).forEach(a => { if (a !== u && a.maxMana && a.mana < a.maxMana) { const x = Math.min(f.v, a.maxMana - a.mana); a.mana += x; m += x; } });
         if (m > 0) { s.gm += m; this.sfFire(u, k, s, { v: Math.round(m), kind: 'mana' }); }
-      } else if (T === 'firstMana') {
-        if (s.used) return;
-        s.used = 1; const m = Math.min(f.v, u.maxMana - u.mana); u.mana += m; s.gm += m; this.sfFire(u, k, s, { v: Math.round(m), kind: 'mana' });
+      } else if (T === 'castBack') {
+        const m = Math.min(f.v, u.maxMana - u.mana);
+        if (m > 0) { u.mana += m; s.gm += m; this.sfFire(u, k, s, { v: Math.round(m), kind: 'mana' }); }
       } else if (T === 'castShield') { const s0 = u.shield; this.shieldUp(u, u, u.maxHp * f.v); s.gs += u.shield - s0; this.sfFire(u, k, s, { v: Math.round(u.shield - s0), kind: 'shield' }); }
     });
   };
-  /* Getroffen werden: Der Treffer prallt ab oder geht daneben → true */
+  /* Getroffen werden: Der Treffer prallt am Schildwall ab oder geht daneben → true */
   P.sfBlock = function (src, tgt, base, o) {
+    const W = tgt.sfWT > this.time && tgt.sf[tgt.sfWK];
+    if (W) {
+      W.gb += sfWould(tgt, base, o); tgt.sfMiss = this.time;
+      // Im Wall prallt oft vieles auf einmal ab: Funken höchstens dreimal je Sekunde, das Wort nur beim ersten Treffer je Wall
+      if (!(tgt.sfWS > this.time)) { tgt.sfWS = this.time + 0.3; this.fx('shard', tgt, { h: 0.45, s: 0.7, dur: 0.35 }); }
+      if (!tgt.sfWW) { tgt.sfWW = 1; this.emit({ t: 'star', u: tgt, k: tgt.sfWK, text: 'Abgeprallt' }); }
+      return true;
+    }
     let hit = false;
     sfEach(tgt, (s, f, k) => {
-      const T = f.t;
-      if (hit || !(T === 'block' ? s.cd <= 0 : T === 'nthDodge' && ++s.n >= f.n)) return;
-      if (T === 'block') s.cd = f.every; else s.n = 0;
-      s.gb += sfWould(tgt, base, o); hit = true; tgt.sfMiss = this.time;
+      if (hit || f.t !== 'nthDodge' || ++s.n < f.n) return;
+      s.n = 0; s.gb += sfWould(tgt, base, o); hit = true; tgt.sfMiss = this.time;
       this.fx('shard', tgt, { h: 0.45, s: 0.7, dur: 0.35 });
-      this.sfFire(tgt, k, s, { text: T === 'block' ? 'Abgeprallt' : 'Ausgewichen' });
+      this.sfFire(tgt, k, s, { text: 'Ausgewichen' });
     });
     return hit;
   };
@@ -1029,7 +1041,13 @@ window.AG = window.AG || {};
   P.sfSoften = function (src, tgt, d, o) {
     sfEach(tgt, (s, f, k) => {
       const T = f.t;
-      if (T === 'heavyCut') { if (d > tgt.maxHp * f.at) { const h = Math.max(1, Math.round(d * (1 - f.v))); s.gb += d - h; d = h; o.star = k; this.sfFire(tgt, k, s); } }
+      if (T === 'heavyCut') {
+        if (d > tgt.maxHp * f.at) {
+          const h = Math.max(1, Math.round(d * (1 - f.v))); s.gb += d - h; d = h; o.star = k;
+          // gezählt wird jeder Treffer, das Zeichen dazu gibt es höchstens einmal je Sekunde – sonst leuchtete es ohne Pause
+          if (tgt.sfCS > this.time) s.c++; else { tgt.sfCS = this.time + 1; this.sfFire(tgt, k, s); }
+        }
+      }
       else if (T === 'riposte') {
         if (s.cd > 0 || o.raw || !src.alive || src.side === tgt.side || cheb(src, tgt) > 1) return;
         s.cd = f.every; s.gt += sfStun(src, f.s); this.sfFire(tgt, k, s, { at: src, text: 'Betäubt' });
@@ -1043,7 +1061,10 @@ window.AG = window.AG || {};
       const T = f.t;
       if (s.used) return;
       if (T === 'lowHeal') { s.used = 1; const h0 = u.hp; this.heal(u, u, u.maxHp * f.v, true, true); s.gh += u.hp - h0; this.fx('heal', u, { s: 1, dur: 0.8, rise: true }); this.sfFire(u, k, s, { v: Math.round(u.hp - h0), kind: 'heal' }); }
-      else if (T === 'lowPhase') { s.used = 1; u.phaseT = this.time + f.s; u.sfPK = k; this.fx('rune', u, { h: 0.02, s: 1.2, dur: 0.8, flat: true }); this.sfFire(u, k, s, { text: 'Unverwundbar' }); }
+      else if (T === 'lowPhase') {
+        s.used = 1; u.phaseT = this.time + f.s; u.sfPK = k; this.fx('rune', u, { h: 0.02, s: 1.2, dur: 0.8, flat: true }); this.sfFire(u, k, s, { text: 'Unverwundbar' });
+        if (f.h) { const h0 = u.hp; this.heal(u, u, u.maxHp * f.h, true, true); s.gh += u.hp - h0; this.fx('heal', u, { s: 1, dur: 0.8, rise: true }); }
+      }
     });
   };
   /* Ein Gegner ist besiegt */

@@ -123,10 +123,11 @@
     const gold = Math.round((kind === 'boss' ? 160 : kind === 'elite' ? 90 : 45) * (1 + (danger - 1) * 0.5) + sec * 15);
     const reward = { gold, coins: kind === 'boss' ? 0 : kind === 'elite' ? 7 : 4, amber: guard ? 1 + Math.ceil(danger / 2) : kind === 'boss' ? 2 + danger : kind === 'elite' ? 1 : 0,
       item: kind === 'elite' || kind === 'boss', chance: kind === 'fight' };
-    // Gegner wachsen mit: später hat man meist schon verschmolzene ★★-Helden. Dazu der Ausgleich für den Rucksack (AG.PACK.EASE)
-    // und für die Fundstücke (AG.PACK.FIND; fm merkt sich der Kampf, damit die Probe ihn der Gruppe zurechnen kann)
-    const fm = AG.PACK.finds(st.n, sec), mul = (1 + sec * 0.1) * AG.PACK.ease(st.n, sec) * fm;
-    const out = { name, plan: hasPlan ? plan : undefined, big: big.length ? big : undefined, boss: kind === 'boss', guard, elite: kind === 'elite', scale, mul, fm: fm > 1 ? fm : undefined, foes, reward, aff, call: [...P0.base].sort((a, b) => AG.COMBAT[a].hp - AG.COMBAT[b].hp)[0] };
+    // Gegner wachsen mit: später hat man meist schon verschmolzene ★★-Helden. Dazu der Ausgleich für den Rucksack (AG.PACK.EASE),
+    // für die Fundstücke (AG.PACK.FIND; fm merkt sich der Kampf, damit die Probe ihn der Gruppe zurechnen kann) und der feste
+    // Aufschlag für Sternfelder (AG.PACK.STARS; für alle gleich, sx merkt sich der Kampf)
+    const fm = AG.PACK.finds(st.n, sec), sx = AG.PACK.stars(st.n, sec), mul = (1 + sec * 0.1) * AG.PACK.ease(st.n, sec) * fm * sx;
+    const out = { name, plan: hasPlan ? plan : undefined, big: big.length ? big : undefined, boss: kind === 'boss', guard, elite: kind === 'elite', scale, mul, fm: fm > 1 ? fm : undefined, sx: sx > 1 ? sx : undefined, foes, reward, aff, call: [...P0.base].sort((a, b) => AG.COMBAT[a].hp - AG.COMBAT[b].hp)[0] };
     // Endboss: welche zwei Echos er bei der Verwandlung ruft
     if (kind === 'boss' && P.boss && AG.COMBAT[P.boss].next) out.echoes = echoesFor(st);
     return out;
@@ -436,7 +437,7 @@
     /* Eine Stufe des Pfads als Expedition beginnen */
     start(stage, pots = []) {
       const S = AG.Save.state, trupp = this.trupp(), regionId = AG.stage(stage).region.id;
-      S.run = { v: 2, region: regionId, stage, floors: generate(regionId, stage), at: null, done: [], lost: [], lostHearts: 0,
+      S.run = { v: 2, sx: 1, region: regionId, stage, floors: generate(regionId, stage), at: null, done: [], lost: [], lostHearts: 0,
         hearts: HEARTS, maxHearts: HEARTS, coins: START_COINS, blessings: [], gold: 0, amber: 0, items: [], phase: 'map' };
       // Tränke aus dem Regal: werden beim Aufbruch verbraucht und wirken die ganze Expedition
       const A = AG.ALCH.st(); S.run.pots = [];
@@ -464,7 +465,7 @@
        Gemessen wird im Hintergrund auf der Karte (adaptSoon) – und sofort, wenn ein Kampf vorher angesehen oder betreten wird. */
     adapt(node) {
       const r = this.run(), f = node && node.fight;
-      if (!this.measurable(r, f)) return this.starTune(r, node);
+      if (!this.measurable(r, f)) return;
       // läuft die Probe für diesen Kampf gerade im Hintergrund, wird sie hier zu Ende gerechnet
       const J = this._job && this._job.n === node && this._job.r === r ? this._job : null;
       if (J) this._job = null;
@@ -472,22 +473,21 @@
       let res; while (!(res = g.next()).done);
       this.applyAdapt(f, res.value);
     },
-    /* Sternfelder (ab Stufe 12) machen die Gruppe stärker. Kämpfe, die nicht vermessen werden (alles jenseits des Flüsterwalds), ziehen
-       deshalb einmal nach – um genau so viel, wie die typische Gruppe dieses Trupps aus ihren erfüllten Sternfeldern holt (packTypical).
-       Wer keine Stücke mit Sternfeld besitzt, bekommt also auch keine stärkeren Gegner. fight.sm merkt sich den Faktor.
-       Vermessene Kämpfe brauchen das nicht: Dort kämpft die typische Gruppe schon mit ihren Sternfeldern (sm = 1, siehe applyAdapt). */
-    starTune(r, node) {
-      const f = node && node.fight;
-      if (!r || !f || f.sm != null || !this.packOn(r) || !this.starsOn()) return;
-      const ids = (r.trupp || this.trupp()).slice().sort((a, b) => AG.heroPower(b) - AG.heroPower(a)).slice(0, this.teamSize()), sec = node.sec || 0;
-      f.sm = this.starGain(ids, this.packTypical(ids, this.packIndex(node)), j => j < sec ? 2 : 1);
-      f.mul = (f.mul || 1) * f.sm;
+    /* Expedition aus Version 0.9.97: Dort zogen die Gegner je Spieler nach, um so viel, wie dessen Gruppe aus ihren Sternfeldern holte
+       (fight.sm). Das ist zurückgenommen – wer gut packt, soll es merken. Stattdessen gilt für alle derselbe feste Aufschlag
+       (AG.PACK.STARS), den neue Kämpfe von Haus aus tragen (fight.sx). */
+    starFix(r) {
+      r.sx = 1;
+      if (r.daily || !r.floors) return;
+      r.floors.forEach(fl => fl.forEach(n => {
+        const f = n.fight;
+        if (!f) return;
+        if (f.sm > 0 && f.sm !== 1) f.mul = (f.mul || 1) / f.sm;
+        delete f.sm;
+        const sx = AG.PACK.stars(r.stage, n.sec || 0);
+        if (sx > 1 && f.sx == null) { f.mul = (f.mul || 1) * sx; f.sx = sx; }
+      }));
       AG.Save.write();
-    },
-    /* Um wie viel stärker machen die erfüllten Sternfelder die typische Gruppe? (typ aus packTypical, st(j) = Sterne des j-ten Helden) */
-    starGain(ids, typ, st) {
-      const pow = plain => ids.reduce((x, id, j) => x + AG.heroPower(id, null, plain ? typ[id].map(g => ({ id: g.id, plus: g.plus })) : typ[id], st(j)), 0);
-      return Math.round(pow(false) / pow(true) * 1000) / 1000;
     },
     fightKind(f) { return f.boss ? 'boss' : f.elite ? 'elite' : 'fight'; },
     // noch nie gemessen: neues Verfahren. Schon nachgezogen (ältere Version, need fehlt noch): das alte, damit die Zahl zu ihrer Skala passt
@@ -502,7 +502,7 @@
     applyAdapt(f, hi) {
       if (f.need != null) return;
       const r3 = v => Math.round(v * 1000) / 1000;
-      if (f.adapt == null) { f.adapt = Math.max(1, 1 / hi); f.mul = (f.mul || 1) * f.adapt; f.need = r3(Math.max(1, hi)); f.av = 2; if (f.sm == null) f.sm = 1; }
+      if (f.adapt == null) { f.adapt = Math.max(1, 1 / hi); f.mul = (f.mul || 1) * f.adapt; f.need = r3(Math.max(1, hi)); f.av = 2; }
       else f.need = r3(Math.max(this.adaptGoal(f), hi));
       AG.Save.write();
     },
@@ -538,6 +538,7 @@
     run() {
       const r = AG.Save.state.run;
       if (!r || r.v !== 2) return null;
+      if (!r.sx) this.starFix(r);
       if (!r.army) {   // Expedition aus einer älteren Version: alle Helden der Sammlung mitnehmen
         const f = AG.Save.state.formation || {};
         this.initArmy(r, this.collection().slice(0, this.truppSize()));

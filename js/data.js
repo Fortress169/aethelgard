@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.97';
+AG.VERSION = '0.9.98';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -938,7 +938,20 @@ AG.PACK = {
      einen kleinen Rückstand. */
   FIND: [[1.01, 1.03, 1.04], [1, 1.01, 1.03], [1, 1.005, 1.02], [1, 1, 1.01]],
   finds(stage, sec) { if ((stage || 1) < this.FIND_AT) return 1;
-    return this.FIND[Math.max(0, Math.min(this.FIND.length - 1, Math.floor((stage - 1) / AG.PATH_PER)))][Math.max(0, Math.min(2, sec || 0))]; }
+    return this.FIND[Math.max(0, Math.min(this.FIND.length - 1, Math.floor((stage - 1) / AG.PATH_PER)))][Math.max(0, Math.min(2, sec || 0))]; },
+  /* Fester Aufschlag für Sternfelder (ab Stufe AG.STAR.AT): Um so viel stärker macht sich eine ordentliche Gruppe mit ihnen, je Gebiet
+     und Abschnitt (erste Zeile = Kristallgrotte). Für alle gleich – die Gegner richten sich nicht nach dem einzelnen Spieler: Wer seine
+     Sternfelder erfüllt, ist spürbar stärker als vorgesehen, wer sie liegen lässt, schwächer.
+     Gemessen mit der Mustergruppe je Stufe (typischer Rucksack, 70 % der erreichbaren Sternfelder erfüllt; 2 bis 5 Stufen je Gebiet,
+     je zwei Ausrüstungen). Im ersten Abschnitt liegt noch zu wenig im Rucksack, als dass ein Sternfeld zustande käme. Wer alle
+     erfüllt, liegt im Schlussabschnitt noch einmal 2 bis 4 % darüber. Die Werte steigen mit den Gebieten, weil die Mustergruppe
+     erst seltene, später epische Stücke trägt. Frostpass und Bernsteinfeste: gemessen im Schlussabschnitt 1,14 und 1,16, aber mit
+     großer Streuung (1,07 bis 1,25) – deshalb vorsichtig angesetzt, damit niemand ohne Sternfelder vor einer Wand steht.
+     Ab dem Wolkengipfel steht 1: Dort kauft die Mustergruppe zuerst ihre legendären Talismane (ohne Sternfeld) – das wird mit
+     dem jeweiligen Gebiets-Paket neu gemessen. */
+  STARS: [[1, 1.04, 1.06], [1, 1.04, 1.1], [1, 1.06, 1.08], [1, 1.06, 1.12], [1, 1.06, 1.12], [1, 1, 1]],
+  stars(stage, sec) { if ((stage || 1) < AG.STAR.AT) return 1;
+    return this.STARS[Math.max(0, Math.min(this.STARS.length - 1, Math.floor((stage - 1) / AG.PATH_PER) - 1))][Math.max(0, Math.min(2, sec || 0))]; }
 };
 
 /* ---------- Sternfelder ---------- */
@@ -950,8 +963,10 @@ AG.pieceKind = id => { const I = AG.ITEMS[id]; return I ? (I.type === 'weapon' |
 {
   const ORD = { 2: 'zweite', 3: 'dritte', 4: 'vierte', 5: 'fünfte', 6: 'sechste', 7: 'siebte', 8: 'achte' };
   const pct = v => `${Math.round(v * 100)}\u00a0%`, sec = n => n === 1 ? '1 Sekunde' : `${n} Sekunden`;
+  const TIMES = { 2: 'doppelt', 3: 'dreifach', 4: 'vierfach', 5: 'fünffach', 6: 'sechsfach' }, hit = p => p.shot ? 'Schuss' : 'Treffer';
+  const tempo = v => v === 1 ? 'doppeltes Tempo' : v === 2 ? 'dreifaches Tempo' : `+${pct(v)} Tempo`;
   const grip = [[0, 1, 1, 0], [0, 1, -1, 0]], left = [[0, 0, -1, 0], [0, 0, 1, 0]], bow = [[1, 1, 1, 0], [0, 1, -1, 0]], two = [[1, 2, 1, 0], [0, 2, -1, 0]];
-  const hit6 = { t: 'nthPower', n: 6, x: 2 }, shot5 = { t: 'nthPower', n: 5, x: 2, shot: 1 }, stun6 = { t: 'nthStun', n: 6, s: 1 }, mana4 = { t: 'nthMana', n: 4, v: 10 }, cast1 = { t: 'firstCast', v: 0.6 };
+  const hit4 = { t: 'nthPower', n: 4, x: 3 }, shot4 = { t: 'nthPower', n: 4, x: 4, shot: 1 }, stun5 = { t: 'nthStun', n: 5, s: 2 }, mana4 = { t: 'nthMana', n: 4, v: 30 }, cast1 = { t: 'firstCast', v: 2 };
   AG.STAR = {
     AT: 12,                                                 // ab dieser erreichten Stufe
     /* Lage je Art: [Feld x, Feld y, dx, dy] im ungedrehten Stück – das Feld des Stücks an der Fuge und die Richtung zum gesuchten
@@ -967,78 +982,80 @@ AG.pieceKind = id => { const I = AG.ITEMS[id]; return I ? (I.type === 'weapon' |
     SEEK_ICON: { trinket: 'it-amulet', armor: 'it-armor', weapon: 'it-sword', boots: 'it-boots' },
     SEEK_NAME: { trinket: 'Talisman', armor: 'Rüstung', weapon: 'Waffe', boots: 'Schuhe', free: 'freies Feld' },
     /* Wirkung seltener Stücke nach ihrer Art */
-    RARE: { schwert: hit6, dolch: hit6, axt: hit6, hammer: stun6, zweihammer: stun6, zweiaxt: stun6, bogen: shot5, schleuder: shot5,
-      zauberstab: mana4, stab: mana4, schild: { t: 'tickShield', every: 8, v: 0.03 }, buch: cast1, leuchte: cast1,
-      helm: { t: 'lowHeal', v: 0.12 }, armor: { t: 'tickHeal', every: 5, v: 0.02 }, boots: { t: 'startHaste', dur: 4, v: 0.25 } },
+    RARE: { schwert: hit4, dolch: hit4, axt: hit4, hammer: stun5, zweihammer: stun5, zweiaxt: stun5, bogen: shot4, schleuder: shot4,
+      zauberstab: mana4, stab: mana4, schild: { t: 'tickShield', every: 8, v: 0.1 }, buch: cast1, leuchte: cast1,
+      helm: { t: 'lowHeal', v: 0.35 }, armor: { t: 'tickHeal', every: 5, v: 0.06 }, boots: { t: 'startHaste', dur: 6, v: 0.75 } },
     /* Eigene Wirkung epischer und legendärer Stücke. [a, b]: Wert mit einem · mit beiden Sternfeldern. */
     OWN: {
-      glutklinge:      { t: 'nthCrit', n: 3 },
-      schattenbiss:    { t: 'lowCrit', at: 0.5 },
-      morgenrot:       { t: 'nthBurn', n: [5, 3], v: 0.2, dur: 3 },
-      kriegshammer:    { t: 'nthStun', n: 4, s: 1 },
-      sturmbogen:      { t: 'nthExtra', n: 2, v: 0.8 },
-      sonnenbogen:     { t: 'nthPower', n: 3, x: [2, 3], shot: 1 },
-      sternenstab:     { t: 'castStun', s: 1 },
-      glutzweig:       { t: 'castBurn', v: 0.4, dur: 3 },
-      weltenast:       { t: 'castHealAll', v: [0.02, 0.05] },
-      turmschild:      { t: 'block', every: 6 },
-      drachenwall:     { t: 'block', every: [4, 2] },
-      foliant:         { t: 'nthCast', n: 2, v: 0.6 },
-      sternenbuch:     { t: 'castMana', v: [8, 18] },
-      eulenmaske:      { t: 'firstMana', v: 35 },
-      hornhelm:        { t: 'riposte', every: 5, s: 1 },
-      wolfskopf:       { t: 'killHeal', v: 0.08 },
-      mondkrone:       { t: 'tickMana', every: 4, v: [8, 12] },
-      wurzelpanzer:    { t: 'tickThorns', every: 5, v: 0.03 },
-      mondrobe:        { t: 'castShield', v: 0.08 },
-      waldlaeufer:     { t: 'critHaste', dur: 2, v: 0.3 },
-      himmelsrobe:     { t: 'lowPhase', s: [3, 6] },
-      nachtschatten:   { t: 'nthDodge', n: [8, 5] },
-      drachenschuppen: { t: 'heavyCut', at: 0.05, v: [0.2, 0.4] },
-      windlaeufer:     { t: 'startHaste', dur: 5, v: 0.35 },
-      siebenmeilen:    { t: 'startHaste', dur: [4, 8], v: 0.5 }
+      glutklinge:      { t: 'nthCrit', n: 3, x: 2 },
+      schattenbiss:    { t: 'lowCrit', at: 0.5, x: 2 },
+      morgenrot:       { t: 'nthBurn', n: [5, 3], v: [0.6, 1], dur: 3 },
+      kriegshammer:    { t: 'nthStun', n: 5, s: 3 },
+      sturmbogen:      { t: 'nthExtra', n: 1, v: 1 },
+      sonnenbogen:     { t: 'nthPower', n: [3, 2], x: [5, 6], shot: 1 },
+      sternenstab:     { t: 'castStun', s: 2 },
+      glutzweig:       { t: 'castBurn', v: 1.5, dur: 3 },
+      weltenast:       { t: 'castHealAll', v: [0.07, 0.15] },
+      turmschild:      { t: 'block', every: 6, dur: 2 },
+      drachenwall:     { t: 'block', every: 5, dur: [2, 3] },
+      foliant:         { t: 'nthCast', n: 1, v: 0.6 },
+      sternenbuch:     { t: 'castMana', v: [30, 50] },
+      eulenmaske:      { t: 'castBack', v: 40 },
+      hornhelm:        { t: 'riposte', every: 5, s: 3 },
+      wolfskopf:       { t: 'killHeal', v: 0.4 },
+      mondkrone:       { t: 'tickMana', every: 4, v: [25, 45] },
+      wurzelpanzer:    { t: 'tickThorns', every: 5, v: 0.08 },
+      mondrobe:        { t: 'castShield', v: 0.2 },
+      waldlaeufer:     { t: 'critHaste', dur: 3, v: 1 },
+      himmelsrobe:     { t: 'lowPhase', s: [8, 14] },
+      nachtschatten:   { t: 'nthDodge', n: [3, 2] },
+      drachenschuppen: { t: 'heavyCut', at: 0.03, v: [0.3, 0.6] },
+      windlaeufer:     { t: 'startHaste', dur: 8, v: 1 },
+      siebenmeilen:    { t: 'startHaste', dur: [10, 12], v: [1, 2] }
     },
     /* Die Wirkung in einer Zeile (ohne Punkt, wie die Kniffe) */
     TEXT: {
-      nthCrit:      p => `Jeder ${ORD[p.n]} ${p.shot ? 'Schuss' : 'Treffer'} ist ein Krit`,
+      nthCrit:      p => p.x ? `Jeder ${ORD[p.n]} ${hit(p)}: ${p.x === 2 ? 'doppelter' : 'schwerer'} Krit` : `Jeder ${ORD[p.n]} ${hit(p)} ist ein Krit`,
       nthMana:      p => `Jeder ${ORD[p.n]} Treffer gibt +${p.v} Mana`,
       nthStun:      p => `Jeder ${ORD[p.n]} Treffer betäubt ${sec(p.s)}`,
       nthBurn:      p => `Jeder ${ORD[p.n]} Treffer entzündet das Ziel`,
-      nthExtra:     p => `Jeder ${ORD[p.n]} Schuss trifft ein zweites Ziel`,
-      nthPower:     p => `Jeder ${ORD[p.n]} ${p.shot ? 'Schuss' : 'Treffer'} trifft ${p.x === 3 ? 'dreifach' : 'doppelt'}`,
-      lowCrit:      p => `Ziele unter ${p.at === 0.5 ? 'halbem' : pct(p.at)} Leben: immer Krit`,
+      nthExtra:     p => `Jeder ${p.n > 1 ? ORD[p.n] + ' ' : ''}Schuss trifft ein zweites Ziel`,
+      nthPower:     p => `Jeder ${p.n > 1 ? ORD[p.n] + ' ' : ''}${hit(p)} trifft ${TIMES[p.x]}`,
+      lowCrit:      p => `Ziele unter ${p.at === 0.5 ? 'halbem' : pct(p.at)} Leben: ${p.x ? (p.x === 2 ? 'doppelter' : 'schwerer') : 'immer'} Krit`,
       castStun:     p => `Nach jeder Fähigkeit: Ziel ${p.s}\u00a0s betäubt`,
       castBurn:     p => `Nach jeder Fähigkeit brennt das Ziel ${p.dur}\u00a0s`,
       castHealAll:  p => `Jede Fähigkeit heilt alle um ${pct(p.v)} Leben`,
       castMana:     p => `Jede Fähigkeit gibt Verbündeten +${p.v} Mana`,
       castShield:   p => `Jede Fähigkeit: Schild (${pct(p.v)} Leben)`,
-      firstCast:    p => `Die erste Fähigkeit wirkt ${pct(p.v)} stärker`,
-      nthCast:      p => `Jede ${ORD[p.n]} Fähigkeit wirkt ${pct(p.v)} stärker`,
-      block:        p => `Alle ${sec(p.every)} prallt ein Treffer ab`,
+      firstCast:    p => TIMES[p.v + 1] ? `Die erste Fähigkeit wirkt ${TIMES[p.v + 1]}` : `Die erste Fähigkeit wirkt ${pct(p.v)} stärker`,
+      nthCast:      p => `Jede ${p.n > 1 ? ORD[p.n] + ' ' : ''}Fähigkeit wirkt ${pct(p.v)} stärker`,
+      block:        p => `Alle ${sec(p.every)} prallt ${p.dur}\u00a0s lang alles ab`,
       riposte:      p => `Alle ${sec(p.every)}: Angreifer ${p.s}\u00a0s betäubt`,
       tickShield:   p => `Alle ${sec(p.every)} ein Schild (${pct(p.v)} Leben)`,
       tickHeal:     p => `Alle ${sec(p.every)} ${pct(p.v)} Leben heilen`,
       tickMana:     p => `Alle ${sec(p.every)} +${p.v} Mana`,
       tickThorns:   p => `Alle ${p.every}\u00a0s ein Dornenstoß auf alle daneben`,
       lowHeal:      p => `Unter halbem Leben einmal ${pct(p.v)} heilen`,
-      firstMana:    p => `Nach der ersten Fähigkeit +${p.v} Mana`,
-      lowPhase:     p => `Bei halbem Leben einmal ${p.s}\u00a0s unverwundbar`,
+      castBack:     p => `Nach jeder Fähigkeit +${p.v} Mana`,
+      lowPhase:     p => p.h ? `Halbes Leben: ${p.s}\u00a0s unverwundbar, heilt ${pct(p.h)}` : `Bei halbem Leben einmal ${p.s}\u00a0s unverwundbar`,
       killHeal:     p => `Jeder besiegte Gegner heilt ${pct(p.v)} Leben`,
-      critHaste:    p => `Jeder Krit gibt ${sec(p.dur)} +${pct(p.v)} Tempo`,
+      critHaste:    p => `Jeder Krit gibt ${sec(p.dur)} ${tempo(p.v)}`,
       nthDodge:     p => `Weicht jedem ${ORD[p.n]}n Treffer aus`,
       heavyCut:     p => `Treffer über ${pct(p.at)} Leben: ${pct(p.v)} schwächer`,
-      startHaste:   p => `Zu Kampfbeginn ${sec(p.dur)} +${pct(p.v)} Tempo`
+      startHaste:   p => `Zu Kampfbeginn ${sec(p.dur)} ${tempo(p.v)}`
     },
     /* Wie das Medaillon seine Ladung zeigt: seg = Zählwerk · time = Uhr · mana = füllt sich mit dem Mana · once = einmal je Kampf ·
        start = löst zu Kampfbeginn aus · on = immer bereit */
     RING: { nthCrit: 'seg', nthPower: 'seg', nthMana: 'seg', nthStun: 'seg', nthBurn: 'seg', nthExtra: 'seg', nthCast: 'seg', nthDodge: 'seg',
       tickShield: 'time', tickHeal: 'time', tickMana: 'time', tickThorns: 'time', block: 'time', riposte: 'time',
-      castStun: 'mana', castBurn: 'mana', castHealAll: 'mana', castMana: 'mana', castShield: 'mana',
-      firstCast: 'once', firstMana: 'once', lowHeal: 'once', lowPhase: 'once', startHaste: 'start', lowCrit: 'on', killHeal: 'on', critHaste: 'on', heavyCut: 'on' },
+      castStun: 'mana', castBurn: 'mana', castHealAll: 'mana', castMana: 'mana', castShield: 'mana', castBack: 'mana',
+      firstCast: 'once', lowHeal: 'once', lowPhase: 'once', startHaste: 'start', lowCrit: 'on', killHeal: 'on', critHaste: 'on', heavyCut: 'on' },
     /* Was ein erfülltes Sternfeld im Schnitt wert ist, als Anteil an der Kampfkraft seines Trägers. Gemessen (Stufe 20 und 40, alle
-       Stücke, je Rolle ein Träger): In einer Gruppe aus fünf Helden bringt es rund 0,9 % · 1,5 % · 1,6 % und 3 % der Gruppenstärke –
-       beim passenden Träger mehr, beim unpassenden weniger, und je nach Kampf sehr verschieden. Legendär: [ein Sternfeld, beide]. */
-    POW: { rare: 0.045, epic: 0.075, legendary: [0.08, 0.15] },
+       Stücke, je Rolle ein Träger): In einer Gruppe aus fünf Helden bringt es rund 2,5 % · 4 % · 4 % und 7 % der Gruppenstärke –
+       beim passenden Träger etwa ein Viertel mehr, beim unpassenden deutlich weniger. Legendär: [ein Sternfeld, beide]. */
+    POW: { rare: 0.125, epic: 0.2, legendary: [0.2, 0.35] },
+    /* Zählwerke, die bei jedem Treffer auslösen (n = 1), brauchen keinen Ring aus Stücken: Sie sind immer bereit */
+    ring(f) { const r = this.RING[f.t]; return r === 'seg' && f.n === 1 ? 'on' : r; },
     pow(id, lv) { const v = this.POW[(AG.ITEMS[id] || {}).rarity]; return !v || !lv ? 0 : Array.isArray(v) ? v[lv > 1 ? 1 : 0] : v; },
     /* alle erfüllten Sternfelder eines Helden zusammen (stars aus AG.calcStats). Dasselbe Stück in beiden Händen zählt nur einmal,
        wenn seine Wirkung sich nicht stapelt (Schattenbiss). */

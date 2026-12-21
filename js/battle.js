@@ -519,7 +519,7 @@
       }
       // Rechnung: verlangte Kraft × Kampfkraft der typischen Gruppe ÷ Kampfkraft der eigenen
       const ids = (r.trupp || E.trupp()).slice().sort((a, b) => AG.heroPower(b) - AG.heroPower(a)).slice(0, E.teamSize()), sec = node.sec || 0;
-      const typ = E.packOn(r) ? E.packTypical(ids, E.packIndex(node)) : null, old = f.av !== 2;
+      const typ = E.packOn(r) ? E.packTypical(ids, E.packIndex(node), true) : null, old = f.av !== 2;   // ohne Sternfelder, wie beim Vermessen
       const need = ids.reduce((x, id, j) => x + AG.heroPower(id, null, typ ? typ[id] : undefined, j < sec ? 2 : 1), 0) * (typ ? f.fm || 1 : 1) * f.need / (old ? E.adaptGoal(f) : 1);
       const d = need / order.reduce((x, a, i) => x + AG.statPower(a.id, base[i]), 0);
       // Probe: die eigene Gruppe in n sinnvollen Aufstellungen; die Gegner werden dabei so stark gerechnet, wie es der Stand der Suche verlangt
@@ -541,8 +541,6 @@
       const E = AG.Expedition, ids = trupp.slice().sort((a, b) => AG.heroPower(b) - AG.heroPower(a)).slice(0, E.teamSize());
       const st = AG.stage(stage), fight = E._fight(st.region.id, E.SECTIONS - 1, E.PER - 1, st.kind === 'normal' ? 'elite' : 'boss', stage);
       const half = Math.floor(ids.length / 2), typ = E.packTypical(ids, E.SECTIONS * 3 - 1), fm = fight.fm || 1;   // fm: was Fundstücke typischerweise bringen
-      // Sternfelder: Die typische Gruppe kämpft mit ihren, die Gegner ziehen entsprechend nach (wie im echten Kampf: E.starTune bzw. Mitwachsen)
-      if (E.starsOn()) fight.mul = (fight.mul || 1) * E.starGain(ids, typ, j => j < half ? 2 : 1);
       const team = k => { const used = new Set();
         return ids.map((id, j) => {
           const st = AG.heroStats(id, j < half ? 2 : 1, null, typ[id]); st.hp *= k * fm; st.atk *= k * fm;
@@ -579,7 +577,8 @@
       let x = 13;
       const use = fn => { const real = Math.random; Math.random = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
         try { return fn(); } finally { Math.random = real; } };
-      const typ = pack != null ? E.packTypical(ids, pack) : null, fm = typ ? fight.fm || 1 : 1;   // fm: was Fundstücke typischerweise bringen (AG.PACK.FIND)
+      // Sternfelder zählen hier nicht mit: Die Gegner tragen dafür einen festen Aufschlag, für alle gleich (AG.PACK.STARS) – wer mehr erfüllt als üblich, hat den Vorsprung
+      const typ = pack != null ? E.packTypical(ids, pack, true) : null, fm = typ ? fight.fm || 1 : 1;   // fm: was Fundstücke typischerweise bringen (AG.PACK.FIND)
       const team = (k, form) => formSpots(ids.map((id, j) => {
         const s = j < sec ? 2 : 1, st = AG.heroStats(id, s, null, typ ? typ[id] : undefined); st.hp *= k * fm; st.atk *= k * fm;
         return AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st, traits: AG.HEROES[id].traits, stars: s });
@@ -1038,8 +1037,8 @@
       this.medOff();
       el.className = 'rk' + (D < 40 ? ' s' + D : ''); el.style.gap = gap + 'px'; el.style.height = D + 'px';
       this.packW = n * D + (n - 1) * gap; this.packD = D;
-      el.innerHTML = L.map(m => { const f = AG.STAR.fx(m.id, m.s.lv); return AG.medal({ id: m.id, h: m.u.kind, D, k: m.k, n: AG.STAR.RING[f.t] === 'seg' ? f.n : 0 }); }).join('');
-      this.meds = L.map((m, i) => { const f = AG.STAR.fx(m.id, m.s.lv); return Object.assign(m, { el: el.children[i], f, ring: AG.STAR.RING[f.t], fire: 0 }); });
+      el.innerHTML = L.map(m => { const f = AG.STAR.fx(m.id, m.s.lv); return AG.medal({ id: m.id, h: m.u.kind, D, k: m.k, n: AG.STAR.ring(f) === 'seg' ? f.n : 0 }); }).join('');
+      this.meds = L.map((m, i) => { const f = AG.STAR.fx(m.id, m.s.lv); return Object.assign(m, { el: el.children[i], f, ring: AG.STAR.ring(f), fire: 0 }); });
       this.meds.forEach(m => {
         img(AG.iconSrc(AG.ITEMS[m.id].icon));   // für die Zahl mit Bild
         m.el.addEventListener('pointerdown', () => { m.was = this.medSel === m; });
@@ -1075,7 +1074,12 @@
         const u = m.u, s = m.s, f = m.f;
         let p = 1, st = 'ready';
         if (m.ring === 'seg') { p = Math.min(f.n, s.n); st = p >= f.n ? 'ready' : ''; }
-        else if (m.ring === 'time') { p = sim ? 1 - Math.max(0, s.cd) / f.every : 0; st = sim && s.cd <= 0 ? 'ready' : ''; }
+        else if (m.ring === 'time') {
+          // Schildwall: Solange er steht, läuft der Ring golden ab; danach lädt er neu
+          const wall = f.t === 'block' && u.sfWK === m.k ? u.sfWT - T : 0;
+          if (wall > 0) { p = wall / f.dur; st = 'ready'; }
+          else { p = sim ? 1 - Math.max(0, s.cd) / (f.t === 'block' ? f.every - f.dur : f.every) : 0; st = sim && s.cd <= 0 ? 'ready' : ''; }
+        }
         else if (m.ring === 'mana') { p = u.maxMana ? u.mana / u.maxMana : 0; st = p >= 1 ? 'ready' : ''; }
         else if (m.ring === 'once') { if (s.used) { p = 0; st = 'spent'; } }
         else if (m.ring === 'start' && s.used) { const left = u.sfHK === m.k ? u.sfHT - T : 0; p = left > 0 ? left / f.dur : 0; st = left > 0 ? 'ready' : 'spent'; }

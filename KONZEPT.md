@@ -238,53 +238,53 @@ Die Form hängt nur von der Art ab. Das lernt man einmal und kann dann jeden Ruc
 
 **Was ein erfülltes Sternfeld bringt** (am 21.12. umgestellt: Auslöser statt stiller Prozente, damit man es im Kampf sieht)
 - Ein erfülltes Sternfeld weckt eine Wirkung, die im Kampf als Ereignis auslöst (★). Der Kniff eines Stücks (✦) bleibt wie heute immer wach, das Sternfeld kommt dazu.
-- **Seltene** Stücke bekommen ihre Wirkung nach der Art des Stücks (gebaut und gemessen, Version 0.9.97). Die Elemente kommen erst mit Paket 2d und spielen hier keine Rolle:
+- **Seltene** Stücke bekommen ihre Wirkung nach der Art des Stücks. Die Werte gelten seit Paket A (Version 0.9.98, etwa dreimal so stark wie in 0.9.97):
 
 | Art | Sternfeld erfüllt durch | Wirkung |
 |---|---|---|
-| Schwert, Dolch, Axt | Talisman am Griff | Jeder sechste Treffer trifft doppelt |
-| Hammer, Zweihänder | Talisman am Griff | Jeder sechste Treffer betäubt 1 Sekunde |
-| Bogen, Schleuder | Talisman am Griff | Jeder fünfte Schuss trifft doppelt |
-| Zauberstab, Kampfstab | Talisman an der Spitze | Jeder vierte Treffer gibt +10 Mana |
-| Schild | Rüstung an der Seite | Alle 8 Sekunden ein Schild (3 % Leben) |
-| Foliant, Leuchte | Waffe an der Seite | Die erste Fähigkeit wirkt 60 % stärker |
-| Helm | Rüstung darunter | Unter halbem Leben einmal 12 % heilen |
-| Rüstung | Schuhe darunter | Alle 5 Sekunden 2 % Leben heilen |
-| Schuhe | leeres Feld an der Seite | Zu Kampfbeginn 4 Sekunden +25 % Tempo |
+| Schwert, Dolch, Axt | Talisman am Griff | Jeder vierte Treffer trifft dreifach |
+| Hammer, Zweihänder | Talisman am Griff | Jeder fünfte Treffer betäubt 2 Sekunden |
+| Bogen, Schleuder | Talisman am Griff | Jeder vierte Schuss trifft vierfach |
+| Zauberstab, Kampfstab | Talisman an der Spitze | Jeder vierte Treffer gibt +30 Mana |
+| Schild | Rüstung an der Seite | Alle 8 Sekunden ein Schild (10 % Leben) |
+| Foliant, Leuchte | Waffe an der Seite | Die erste Fähigkeit wirkt dreifach |
+| Helm | Rüstung darunter | Unter halbem Leben einmal 35 % heilen |
+| Rüstung | Schuhe darunter | Alle 5 Sekunden 6 % Leben heilen |
+| Schuhe | leeres Feld an der Seite | Zu Kampfbeginn 6 Sekunden +75 % Tempo |
 
 - **Epische und legendäre** Stücke haben stattdessen eine eigene Wirkung (legendäre in zwei Stufen: ein Sternfeld erfüllt / beide):
 
 | Stück | Wirkung |
 |---|---|
-| Glutklinge | Jeder dritte Treffer ist ein Krit |
-| Schattenbiss | Ziele unter halbem Leben: immer Krit |
+| Glutklinge | Jeder dritte Treffer: doppelter Krit |
+| Schattenbiss | Ziele unter halbem Leben: doppelter Krit |
 | Morgenrot (legendär) | Jeder fünfte / dritte Treffer entzündet das Ziel |
-| Kriegshammer | Jeder vierte Treffer betäubt 1 Sekunde |
-| Sturmbogen | Jeder zweite Schuss trifft ein zweites Ziel |
-| Sonnenbogen (legendär) | Jeder dritte Schuss trifft doppelt / dreifach |
-| Sternenstab | Nach jeder Fähigkeit: Ziel 1 s betäubt |
+| Kriegshammer | Jeder fünfte Treffer betäubt 3 Sekunden |
+| Sturmbogen | Jeder Schuss trifft ein zweites Ziel |
+| Sonnenbogen (legendär) | Jeder dritte Schuss trifft fünffach / jeder zweite sechsfach |
+| Sternenstab | Nach jeder Fähigkeit: Ziel 2 s betäubt |
 | Glutzweig | Nach jeder Fähigkeit brennt das Ziel 3 s |
-| Weltenast (legendär) | Jede Fähigkeit heilt alle um 2 % / 5 % Leben |
-| Turmschild | Alle 6 Sekunden prallt ein Treffer ab |
-| Drachenwall (legendär) | Alle 4 / 2 Sekunden prallt ein Treffer ab |
-| Foliant des Lehrlings | Jede zweite Fähigkeit wirkt 60 % stärker |
-| Buch der Sterne (legendär) | Jede Fähigkeit gibt Verbündeten +8 / +18 Mana |
-| Eulenmaske | Nach der ersten Fähigkeit +35 Mana |
-| Hornhelm | Alle 5 Sekunden: Angreifer 1 s betäubt |
-| Wolfskopfhaube | Jeder besiegte Gegner heilt 8 % Leben |
-| Mondsilberkrone (legendär) | Alle 4 Sekunden +8 / +12 Mana |
+| Weltenast (legendär) | Jede Fähigkeit heilt alle um 7 % / 15 % Leben |
+| Turmschild | Alle 6 Sekunden prallt 2 s lang alles ab |
+| Drachenwall (legendär) | Alle 5 Sekunden prallt 2 s / 3 s lang alles ab |
+| Foliant des Lehrlings | Jede Fähigkeit wirkt 60 % stärker |
+| Buch der Sterne (legendär) | Jede Fähigkeit gibt Verbündeten +30 / +50 Mana |
+| Eulenmaske | Nach jeder Fähigkeit +40 Mana |
+| Hornhelm | Alle 5 Sekunden: Angreifer 3 s betäubt |
+| Wolfskopfhaube | Jeder besiegte Gegner heilt 40 % Leben |
+| Mondsilberkrone (legendär) | Alle 4 Sekunden +25 / +45 Mana |
 | Panzer des Wurzelwächters | Alle 5 s ein Dornenstoß auf alle daneben |
-| Mondrobe | Jede Fähigkeit: Schild (8 % Leben) |
-| Waldläufermantel | Jeder Krit gibt 2 Sekunden +30 % Tempo |
-| Himmelsrobe (legendär) | Bei halbem Leben einmal 3 s / 6 s unverwundbar |
-| Nachtschattenwams (legendär) | Weicht jedem achten / fünften Treffer aus |
-| Drachenschuppenpanzer (legendär) | Treffer über 5 % Leben: 20 % / 40 % schwächer |
-| Windläufer-Stiefel | Zu Kampfbeginn 5 Sekunden +35 % Tempo |
-| Siebenmeilenstiefel (legendär) | Zu Kampfbeginn 4 / 8 Sekunden +50 % Tempo |
+| Mondrobe | Jede Fähigkeit: Schild (20 % Leben) |
+| Waldläufermantel | Jeder Krit gibt 3 Sekunden doppeltes Tempo |
+| Himmelsrobe (legendär) | Bei halbem Leben einmal 8 s / 14 s unverwundbar |
+| Nachtschattenwams (legendär) | Weicht jedem dritten / zweiten Treffer aus |
+| Drachenschuppenpanzer (legendär) | Treffer über 3 % Leben: 30 % / 60 % schwächer |
+| Windläufer-Stiefel | Zu Kampfbeginn 8 Sekunden doppeltes Tempo |
+| Siebenmeilenstiefel (legendär) | Zu Kampfbeginn 10 s doppeltes / 12 s dreifaches Tempo |
 
 - Keine Wirkung hängt an Großangriffen: Die gibt es nur im Flüsterwald (Stufen 1 bis 10), Sternfelder öffnen aber erst in Stufe 12. Die geplanten Beispiele für Turmschild, Sternenstab und Wurzelpanzer sind deshalb durch Wirkungen ersetzt, die in jedem Kampf auslösen.
-- Warum welche Wirkung so geworden ist, steht in „Paket 2c: gebaut und gemessen“.
-- Jede Wirkung passt in eine Zeile (höchstens etwa 38 Zeichen), damit sie im Infofeld und in der Erklärung im Kampf nie umbricht.
+- Warum welche Wirkung so geworden ist, steht in „Paket 2c: gebaut und gemessen“ und in „Paket A: gebaut und gemessen“.
+- Jede Wirkung passt in eine Zeile, damit sie im Infofeld und in der Erklärung im Kampf nie umbricht (nachgemessen: die längste braucht 299 von 299 px im Tipp, im Infofeld 247 von 299 px).
 - Ein legendäres Stück mit zwei Sternfeldern hat eine Wirkung in zwei Stufen, nicht zwei Wirkungen. So bleibt es bei einem Medaillon je Stück.
 
 ### Elemente und Ketten
@@ -546,6 +546,8 @@ Der Rucksack ist von Anfang an im Spiel, aber nicht im allerersten Laden.
 - Laufende Expedition aus Version 0.9.93, Neuladen, neuer Spieler, Tagesprüfung, Kämpfe aller Gebiete.
 
 ### Paket 2c: gebaut und gemessen (Version 0.9.97)
+Stand von Version 0.9.97. Die Stärken und der Ausgleich der Gegner sind seit Paket A (Version 0.9.98) überholt, siehe „Paket A: gebaut und gemessen“. Leiste, Bilanz und Einführung gelten weiter.
+
 **Maßeinheit: Gruppenkraft**
 - Gemessen wird, um wie viel ein erfülltes Sternfeld eine Gruppe aus fünf Helden stärker macht. Maßstab: +3 % Leben und Angriff für alle fünf sind 3 % Gruppenkraft.
 - Je Wirkung ein Träger jeder Rolle (Bram, Kael, Lyra, Elowen, Pippa), 160 Kämpfe je Wert, Stufe 20; Kontrolle in Stufe 40.
@@ -571,7 +573,7 @@ Der Rucksack ist von Anfang an im Spiel, aber nicht im allerersten Laden.
 - Angehoben: Helm 12 % statt 8 %, Foliant und Leuchte 60 % statt 25 %, Schuhe 4 statt 3 Sekunden, Windläufer-Stiefel 5 Sekunden +35 %, Glutklinge jeder dritte statt jeder vierte Treffer. Gesenkt: Schild alle 8 Sekunden 3 % statt alle 6 Sekunden 4 %.
 - **Zwei gleiche Zählwerke auf einem Helden** (dasselbe Stück in beiden Händen) laufen versetzt, damit sie nicht im selben Schlag auslösen.
 
-**Die Gegner ziehen nach, aber nur so weit, wie die Gruppe ihre Sternfelder nutzt**
+**Die Gegner ziehen nach, aber nur so weit, wie die Gruppe ihre Sternfelder nutzt** (mit Paket A gestrichen: Der Nutzer will kein Nachziehen je Spieler, Entscheidung 14)
 - Für jeden Kampf jenseits des Flüsterwalds wird einmal ausgerechnet, was die typische Gruppe dieses Trupps aus ihren Sternfeldern holt: der typische Rucksack des Abschnitts, davon 70 % der erreichbaren Sternfelder erfüllt. Um genau so viel werden die Gegner stärker (gemessen 0 bis 8 %; am Anfang einer Expedition meist nichts, im letzten Abschnitt am meisten, weil sich der Rucksack erst füllt).
 - Wer keine Stücke mit Sternfeld besitzt, bekommt keine stärkeren Gegner. Vor Stufe 12 ändert sich nichts.
 - Im Flüsterwald (vermessene Kämpfe) kämpft die typische Gruppe der Vermessung schon mit ihren Sternfeldern.
@@ -857,9 +859,9 @@ Gemessen im Schlusskampf der Stufen 10, 20 und 30, je 48 Aufstellungen. Die Zahl
 
 ### Was mit dem Gebauten geschieht
 - **Pakete 2a, 2b, 2c bleiben.** Rucksack, Fundstücke, Vereinen, Sternfelder, Leiste und Bilanz sind die Grundregeln der neuen Richtung.
-- **Der Ausgleich aus 2c fällt weg** (Gegner wurden stärker, wenn die Helden Stücke mit Sternfeld tragen).
-- **Sternfelder werden etwa dreimal so stark.** Ein erfülltes Feld macht seinen Träger um rund 15 % stärker (selten), 25 % (episch) oder bis 45 % (legendär mit beiden Feldern).
-- **Die festen Ausgleichstabellen bleiben das Werkzeug** (je Gebiet und Abschnitt, für alle gleich). Sie werden je Paket neu gemessen.
+- **Der Ausgleich aus 2c fällt weg** (Gegner wurden stärker, wenn die Helden Stücke mit Sternfeld tragen). **Erledigt mit Paket A.**
+- **Sternfelder werden etwa dreimal so stark.** Ein erfülltes Feld macht seinen Träger um rund 15 % stärker (selten), 25 % (episch) oder bis 45 % (legendär mit beiden Feldern). **Erledigt mit Paket A**, gemessen etwas darunter: rund 12 %, 20 % und 35 %.
+- **Die festen Ausgleichstabellen bleiben das Werkzeug** (je Gebiet und Abschnitt, für alle gleich). Sie werden je Paket neu gemessen. Mit Paket A ist die Tabelle für Sternfelder dazugekommen.
 - **Das Mitwachsen im Flüsterwald fällt ganz weg (Entscheidung des Nutzers am 21.12.).** Überall gilt feste Stärke, auch beim Wiederholen geschaffter Stufen. Jeder Kampf wird weiter einzeln geeicht, aber an der Mustergruppe der Stufe statt am eigenen Trupp. Mein Vorschlag, die Gegner beim Wiederholen mitwachsen zu lassen, ist abgelehnt: „ne würde ich nicht machen. Wieso willst du das machen? Man soll's ja durchspielen und dann mit diesem Prestige wieder von vorne anfangen oder?“ Folge: Mit einem viel stärkeren Trupp sind alte Stufen leicht. Zum Testen als neuer Spieler: Spielstand als Datei sichern, neues Spiel, später zurückladen.
 - **Fundstücke des Flüsterwalds gibt es später nur noch im Flüsterwald** (Nutzer am 21.12.: „ja“). Bis ein Gebiet seinen eigenen Schatz hat, bleibt es dort wie heute.
 
@@ -883,7 +885,7 @@ Ehrliche Antwort: mit dem Stand oben noch nicht ganz. Vier Quellen der Tiefe feh
 
 | Paket | Inhalt | braucht vom Nutzer |
 |---|---|---|
-| A | Feste Gegner ab Stufe 12: Ausgleich aus 2c raus, Sternfelder dreimal so stark, feste Tabelle für alle | nichts |
+| A | Feste Gegner ab Stufe 12: Ausgleich aus 2c raus, Sternfelder dreimal so stark, feste Tabelle für alle. **Erledigt mit Version 0.9.98.** | nichts |
 | B | Flüsterwald als Muster: Waldschatz, Mustergruppe je Stufe, Boss als Prüfung, Mitwachsen raus | ein Sammelbild |
 | C | Kristallgrotte: Kristallschatz mit dem Kniff „Aufladen“, Boss als Prüfung | ein Sammelbild |
 | D und weiter | je Gebiet ein Paket, in der Reihenfolge des Spiels | je ein Sammelbild |
@@ -897,6 +899,65 @@ Ehrliche Antwort: mit dem Stand oben noch nicht ganz. Vier Quellen der Tiefe feh
 - Stärkere Fundstücke machen Fehler teurer. Ob es einen Rucksack gibt, der alles andere aussticht, prüfe ich je Gebiet mit einem Rechner, der die besten Belegungen sucht.
 - Wer Sternfelder und Fundstücke liegen lässt, hat es schwerer als heute.
 - Die Kniffe der Gebiete ab der Aschewacht sind erste Ideen. Sie können sich beim Ausarbeiten noch ändern.
+
+### Paket A: gebaut und gemessen (Version 0.9.98)
+**Was sich geändert hat**
+- **Kein Nachziehen je Spieler mehr.** Kein Gegner wird stärker, weil die eigenen Helden Stücke mit Sternfeld tragen. Wer zwei Spielstände mit verschiedener Ausrüstung vergleicht, trifft in derselben Stufe auf gleich starke Gegner (geprüft).
+- **Alle 44 Sternfeld-Wirkungen sind neu eingestellt**, im Mittel etwa 2,5-mal so stark wie in 0.9.97, beim passenden Träger rund dreimal.
+- **Eine feste Tabelle ab Stufe 12**, für alle gleich: Die Gegner rechnen damit, dass eine ordentliche Gruppe einen Teil ihrer Sternfelder erfüllt.
+
+**Stärke eines erfüllten Sternfelds** (Gruppenkraft, gleiche Messung wie in Paket 2c: 3 % sind so viel wie +3 % Leben und Angriff für alle fünf Helden)
+
+| Seltenheit | 0.9.97, Stufe 20 | jetzt, Stufe 20 (Mittel aller Träger) | jetzt, Stufe 20 (passender Träger) | jetzt, Stufe 40 (Mittel) |
+|---|---|---|---|---|
+| selten | 0,9 % | 2,4 % | 3,1 % | 2,6 % |
+| episch | 1,5 % | 4,2 % | 5,6 % | 3,9 % |
+| legendär, ein Sternfeld | 1,6 % | 4,3 % | 5,2 % | 3,9 % |
+| legendär, beide | 3,0 % | 7,7 % | 9,1 % | 6,1 % |
+
+- Auf den Träger bezogen sind das rund +12 % (selten), +20 % (episch) und +20 % / +35 % (legendär) seiner Kampfkraft. Mit diesen Werten rechnet auch die Kampfkraft-Anzeige.
+- Zauberer-Gruppe (Bram, Pippa, Selene, Tilda, Lyra) als Gegenprobe: Buch der Sterne 4,4 % / 5,7 %, Mondsilberkrone 3,8 % / 5,7 %, Weltenast 3,5 % / 5,8 %.
+- **Ehrlich:** Geplant war dreimal so stark, gemessen sind es im Mittel das 2,3- bis 2,8-Fache und nur beim passenden Träger das Dreifache. Mehr ging bei einigen Wirkungen nicht, ohne dass sie auf einem einzelnen Helden ausufern (Mana auf Pippa, zwei Träger des Buchs der Sterne).
+- Was ein einzelnes Feld bringt, schwankt weiter stark mit Träger und Kampf (Faktor 2 bis 3 in beide Richtungen). Mana-Stücke sind auf Pippa stark und auf Lyra schwach, Verteidigung zählt spät weniger als früh.
+
+**Neu gebaute Wirkungen**
+- **Schildwall (Turmschild, Drachenwall):** Alle 6 Sekunden (legendär 5) prallt 2 Sekunden lang (legendär bis 3) alles ab. „Ein Treffer prallt ab“ blieb auch öfter ausgelöst bei 3,5 bis 4,6 % hängen, weil der eine Treffer meist ein kleiner war.
+  - Im Kampf: Das Wort „Schildwall“ mit dem Bild des Schilds, das Medaillon zeigt den Wall als ablaufenden Ring. Beim ersten abgeprallten Treffer je Wall steht „Abgeprallt“, danach gibt es nur noch Funken (höchstens drei je Sekunde), damit es über dem Helden ruhig bleibt.
+- **Eulenmaske:** „Nach jeder Fähigkeit +40 Mana“ statt einmal +35 (brachte nur 1 bis 1,6 %). Mit +50 wären es auf Pippa 13,6 % gewesen.
+- **Glutklinge, Schattenbiss:** „doppelter Krit“. Der Treffer ist ein Krit mit doppeltem Krit-Schaden. Zwei Schattenbiss auf einem Helden zählen einmal.
+- **Seltene Waffen:** jeder vierte Treffer trifft dreifach (Bögen und Schleudern vierfach), Hämmer betäuben jeden fünften Treffer 2 Sekunden.
+- **Sturmbogen, Foliant des Lehrlings:** wirken bei jedem Schuss und jeder Fähigkeit. Ihr Medaillon zeigt deshalb einen vollen Ring statt eines Zählwerks.
+- **Buch der Sterne:** +30 / +50 Mana, weiter nur für Verbündete. Mit dem Träger selbst oder höheren Werten könnten zwei Träger einander endlos aufladen.
+- **Tempo:** Schuhe 6 Sekunden +75 %, Windläufer-Stiefel 8 Sekunden doppeltes Tempo, Siebenmeilenstiefel 10 Sekunden doppeltes / 12 Sekunden dreifaches, Waldläufermantel 3 Sekunden doppeltes Tempo je Krit. Die Schlagbewegung der Figur läuft dabei höchstens 1,7-mal so schnell, damit nichts zappelt.
+- **Drachenschuppenpanzer:** Schwelle 3 % statt 5 % Leben, Minderung 30 % / 60 %. Sein Zeichen erscheint höchstens einmal je Sekunde.
+- Alle Texte sind neu nachgemessen (Infofeld, Tipp im Kampf, Heldenblatt, Karte im Dorf): keine Zeile bricht um, nichts ragt heraus.
+
+**Feste Tabelle für Sternfelder** (um so viel sind die Gegner stärker, für alle gleich)
+
+| Gebiet | Abschnitt 1 | Abschnitt 2 | Abschnitt 3 |
+|---|---|---|---|
+| Kristallgrotte (ab Stufe 12) | – | +4 % | +6 % |
+| Aschewacht | – | +4 % | +10 % |
+| Mondruinen | – | +6 % | +8 % |
+| Frostpass | – | +6 % | +12 % |
+| Bernsteinfeste | – | +6 % | +12 % |
+| Wolkengipfel bis Zwielichtburg | – | – | – |
+
+- **So gemessen:** Mustergruppe der Stufe mit typischem Rucksack des Abschnitts, davon 70 % der erreichbaren Sternfelder erfüllt. 19 Stufen von 12 bis 58, je zwei Ausrüstungen, je Wert 704 Kämpfe.
+- Gemessene Mittel (Abschnitt 2 / 3): Kristallgrotte 1,04 / 1,06 · Aschewacht 1,04 / 1,10 · Mondruinen 1,07 / 1,07 · Frostpass 1,07 / 1,14 · Bernsteinfeste 1,07 / 1,16.
+- Im ersten Abschnitt liegt noch so wenig im Rucksack, dass kein Sternfeld zustande kommt. Die Werte steigen mit den Gebieten, weil die Mustergruppe erst seltene, später epische Stücke trägt.
+- **Kontrolle:** Die ordentliche Gruppe braucht gegenüber früher das 0,88- bis 1,06-Fache der Kraft, im Mittel das 1,00-Fache. 61 von 76 Messungen liegen innerhalb von 5 %. Das Spiel wird für sie weder leichter noch schwerer.
+- **Wer keine Sternfelder erfüllt,** hat es in den Abschnitten 2 und 3 um den Tabellenwert schwerer als bisher. **Wer alle erreichbaren erfüllt,** ist dort im Mittel 3,5 % stärker als vorgesehen (einzelne Kämpfe bis 15 %).
+- Die Gefahr-Anzeige vergleicht weiter die eigene Gruppe mit dem, was der Kampf verlangt. Erfüllte Sternfelder zählen dabei über die Kampfkraft der eigenen Helden.
+- Eine laufende Expedition aus Version 0.9.97 wird beim ersten Öffnen einmal umgestellt: Der Ausgleich je Spieler geht raus, der feste Aufschlag kommt rein (geprüft für Stufe 20 und 34, danach genau so stark wie neu erzeugt).
+- Tagesprüfung und Flüsterwald sind nicht betroffen. Das Mitwachsen im Flüsterwald bleibt bis Paket B; es misst jetzt ohne Sternfelder, damit sie beim Wiederholen alter Stufen ein echter Vorteil sind.
+
+**Ehrliche Grenzen von Paket A**
+- **Zwischen „ordentlich gepackt“ und „alle Sternfelder erfüllt“ liegen nur 2 bis 4 %.** Im typischen Rucksack sind im Schlussabschnitt 3 bis 8 Sternfelder erreichbar, die ordentliche Gruppe erfüllt davon schon 2 bis 6. Zwischen „gar keine“ und „ordentlich“ liegen je nach Gebiet im Mittel 4 bis 16 %. Das allein entscheidet noch keinen Lauf.
+- Den großen Hebel bringen erst die Gebietsschätze (Paket B und folgende): stärkere Fundstücke, Kombistücke und die Wahl, welche Stücke man einpackt, damit mehr Sternfelder erreichbar werden.
+- Frostpass und Bernsteinfeste streuen stark (im Schlussabschnitt 1,07 bis 1,25 je nach Kampf und Ausrüstung). Die Tabelle ist dort mit +12 % bewusst vorsichtig angesetzt, damit niemand ohne Sternfelder vor einer Wand steht. Eine Nachmessung in Stufe 58 zeigt dieselbe Streuung: Ein einzelnes episches Feld bringt dort für sich 1 bis 3 %, vier zusammen in der Gruppe 13 bis 24 %.
+- Ab dem Wolkengipfel steht in der Tabelle nichts: Die Mustergruppe kauft dort zuerst ihre legendären Talismane, die kein Sternfeld haben. Wer dort gezielt Sternfelder erfüllt, hat einen Vorsprung. Das wird mit dem Paket des jeweiligen Gebiets neu gemessen.
+- Gemessen ist mit einer angenommenen Mustergruppe je Stufe. Wie stark man an einer Stufe wirklich ankommt, legt erst Paket B fest (Mustergruppe aus Gold-Einkommen und Trainingskosten).
 
 ---
 
@@ -1111,6 +1172,7 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
    - **2a Kern:** Rucksack-Seite im Laden, Träger und Formen, einpacken, kaufen, zurückgeben, umräumen, drehen, Grundausrüstung, Sattlerei, Einführung für Neulinge. Alle Stufen werden neu vermessen. Dafür brauche ich zwei Bilder: die Grundausrüstung als Sammelbild und die Sattlerei. **Erledigt mit Version 0.9.93.**
    - **2b Fundstücke und Kombinationen** für den Flüsterwald, mit Kodex-Seite. Dafür brauche ich ein Sammelbild. **Erledigt mit Version 0.9.94.**
    - **2c Sternfelder** mit den 25 besonderen Wirkungen, Rucksack-Leiste im Kampf und Bilanz. **Erledigt mit Version 0.9.97.**
+   - **Paket A** (neue Richtung „Der Rucksack entscheidet den Lauf“): Sternfelder etwa dreimal so stark, kein Nachziehen je Spieler, feste Tabelle. **Erledigt mit Version 0.9.98.** Weiter geht es mit Paket B (Flüsterwald als Muster), 2d und 2e sind dadurch ersetzt.
    - **2d Elemente und Ketten** (Kristallgrotte).
    - **2e Gürteltasche und große Ketten** (Aschewacht).
    - Nach jedem Teilpaket ist das Spiel rund und spielbar, und die Gegnerstärke wird neu gemessen.
@@ -1146,9 +1208,9 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 
 14. **Kein Nachziehen je Spieler, Stärke soll deutlich merkbar sein** (Nutzer am 21.12. nach dem Test von 0.9.97): „Also dass die Gegner grundsätzlich nachziehen finde ich nicht gut. Im Endeffekt hat man ja dann dadurch keinen Vorteil seine Gruppe stärker zu machen? Es sollte fordernd sein aber wenn man z.B. einen guten Run hat und gute Sachen bekommt sollte das auch deutlich merkbar sein. Und sind 1%/2%/3% stärker überhaupt merkbar?“
    - Betrifft den Ausgleich aus Paket 2c (Gegner werden stärker, wenn die Helden Stücke mit Sternfeld tragen) und die Größe der Sternfeld-Wirkungen (1 bis 3 % Gruppenkraft je Feld).
-   - Mein Vorschlag (wartet auf das Okay): Ausgleich je Spieler streichen; Sternfelder etwa dreimal so stark; die Stufen ab 12 bekommen eine feste Stärke, die für alle gleich mit einem ordentlich gepackten Rucksack rechnet.
+   - Umgesetzt mit Paket A in Version 0.9.98: Ausgleich je Spieler gestrichen; Sternfelder etwa dreimal so stark; die Stufen ab 12 haben eine feste Stärke, die für alle gleich mit einem ordentlich gepackten Rucksack rechnet. Siehe „Paket A: gebaut und gemessen“.
    - Offen: ob das Mitwachsen im Flüsterwald (reagiert auf die Stärke des Trupps aus dem Dorf, nie auf den Lauf) ebenfalls geändert wird.
 15. **Der Rucksack entscheidet den Lauf** (Nutzer am 21.12.: „Ja in diese Richtung soll es gehen. Die Helden + Rüstung sind die Grundlage (die muss natürlich auch passen) aber der Rucksack im run soll entscheidend sein ob man den run schafft. Passt so“). Das Konzept steht im Abschnitt „Neue Richtung: Der Rucksack entscheidet den Lauf“ und wartet auf das Okay je Paket.
-16. **Antworten des Nutzers auf das Konzept (21.12.):** „Grundsätzlich ja. Aber bekommen wir auf diese Weise eine solche spieltiefe wie Backpack Battle?“ (Antwort und Vorschlag im Abschnitt „Reicht das für die Tiefe von Backpack Battles?“). Mitwachsen beim Wiederholen: abgelehnt, überall feste Stärke. Jedes Gebiet nur mit eigenem Schatz: „ja“. Paket A wird gebaut.
+16. **Antworten des Nutzers auf das Konzept (21.12.):** „Grundsätzlich ja. Aber bekommen wir auf diese Weise eine solche spieltiefe wie Backpack Battle?“ (Antwort und Vorschlag im Abschnitt „Reicht das für die Tiefe von Backpack Battles?“). Mitwachsen beim Wiederholen: abgelehnt, überall feste Stärke. Jedes Gebiet nur mit eigenem Schatz: „ja“. Paket A ist gebaut (Version 0.9.98). Offen ist die Antwort auf die vier Bausteine für mehr Tiefe.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.
