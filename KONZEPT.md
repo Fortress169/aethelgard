@@ -993,4 +993,9 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 12. **Rucksack im Kampf sichtbar** (Nutzer am 21.12.): Die Waffen kämpfen nicht selbst, aber eine Rucksack-Leiste zeigt, was das Packen im Kampf bringt („ja hört sich schon gut an. gehen wir mal in die richtung“). Das Feinkonzept steht in „Paket 2c im Feinen“.
 13. **Paket 2c bauen** (Nutzer am 21.12.: „ja“). Umgesetzt in Version 0.9.97, siehe „Paket 2c: gebaut und gemessen“.
 
+14. **Kein Nachziehen je Spieler, Stärke soll deutlich merkbar sein** (Nutzer am 21.12. nach dem Test von 0.9.97): „Also dass die Gegner grundsätzlich nachziehen finde ich nicht gut. Im Endeffekt hat man ja dann dadurch keinen Vorteil seine Gruppe stärker zu machen? Es sollte fordernd sein aber wenn man z.B. einen guten Run hat und gute Sachen bekommt sollte das auch deutlich merkbar sein. Und sind 1%/2%/3% stärker überhaupt merkbar?“
+   - Betrifft den Ausgleich aus Paket 2c (Gegner werden stärker, wenn die Helden Stücke mit Sternfeld tragen) und die Größe der Sternfeld-Wirkungen (1 bis 3 % Gruppenkraft je Feld).
+   - Mein Vorschlag (wartet auf das Okay): Ausgleich je Spieler streichen; Sternfelder etwa dreimal so stark; die Stufen ab 12 bekommen eine feste Stärke, die für alle gleich mit einem ordentlich gepackten Rucksack rechnet.
+   - Offen: ob das Mitwachsen im Flüsterwald (reagiert auf die Stärke des Trupps aus dem Dorf, nie auf den Lauf) ebenfalls geändert wird.
+
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.
