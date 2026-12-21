@@ -628,29 +628,77 @@ Er tauscht **ein Herz** gegen Macht: einen legendären Gegenstand, einen Segen n
 
 ---
 
-## Gefahr-Anzeige auf der Expeditionskarte (neu geeicht in Version 0.9.95)
+## Gefahr-Anzeige auf der Expeditionskarte (0.9.95, mit dem neuen Mitwachsen in 0.9.96 neu geeicht)
 Anlass (Nutzer am 21.12.): Der nächste Kampf stand auf „Sehr gefährlich“, der Elitekampf desselben Abschnitts auf „Leicht“.
 
 **Ursachen**
 - Spätere Kämpfe wurden eingeschätzt, bevor ihre Gegner mitgewachsen waren, der nächste Kampf erst danach.
 - Gerechnet wurde mit der Aufstellung, die vom letzten Kampf zufällig noch stand. Zwei vertauschte Helden machten aus „machbar“ ein „sehr gefährlich“.
+- Dahinter lag ein Fehler im Mitwachsen selbst (nächster Abschnitt): Elitekämpfe waren oft wirklich leichter als normale.
 
 **So wird jetzt eingeschätzt** (für die Gruppe, nie für die alte Aufstellung)
-- **Probe:** die eigene Gruppe in einer neutralen Standard-Aufstellung, ein paar unsichtbare Kämpfe mit etwas weniger und etwas mehr Kraft. Sie zeigt, ob Stärke und Zusammenstellung zu genau diesen Gegnern passen.
-- **Rechnung** (Kämpfe mit Kampfplan oder Großangriff): verlangte Stärke des Kampfes gegen die Kampfkraft der eigenen Gruppe. Ein späterer Abschnitt verlangt mehr.
-- Beides zusammen ergibt die Stufe. In Kämpfen ohne Kampfplan (ab Stufe 11) und in der Tagesprüfung entscheidet die Probe allein.
+- Die Frage ist dieselbe wie beim Mitwachsen, nur für die eigene Gruppe: Wie viel Luft hat sie, bis nur noch jede dritte sinnvolle Aufstellung gewinnt?
+- **Rechnung:** was der Kampf verlangt, gegen die Kampfkraft der eigenen Gruppe. Das ist die erste Erwartung.
+- **Probe:** bis zu 20 unsichtbare Kämpfe in 20 verschiedenen sinnvollen Aufstellungen der eigenen Gruppe prüfen und berichtigen die Erwartung (zum Beispiel: kein Beschützer gegen einen Sturmangriff). Ist die Lage früh eindeutig, hört die Probe auf.
+- Dieselbe Gruppe gegen denselben Kampf wird nur einmal gerechnet; erneutes Antippen kostet nichts.
+- In Kämpfen ohne Kampfplan (ab Stufe 11) und in der Tagesprüfung bleibt es bei der Probe in Standard-Aufstellung (unverändert seit 0.9.95, nachgeprüft: dieselben Stufen).
 - Jeder Kampf wird erst gemessen und dann gezeigt, auch wenn er noch nicht erreichbar ist.
 
-**Was die Stufen bedeuten** (gemessen: 12 Durchgänge, Stufen 3 bis 35, je Kampf ein Dutzend sinnvoller Aufstellungen)
+**Was die Stufen bedeuten** (gemessen in 0.9.96: 16 durchgespielte Expeditionen auf den Stufen 2 bis 10, 1206 Paare aus Gruppe und Kampf, je 20 sinnvolle Aufstellungen)
 
-| Stufe | mit irgendeiner sinnvollen Aufstellung zu gewinnen | Anteil der Aufstellungen, die gewinnen |
+| Stufe | mit einer sinnvollen Aufstellung zu gewinnen | Anteil der Aufstellungen, die gewinnen |
 |---|---|---|
-| Leicht | praktisch immer | drei von vier und mehr |
-| Machbar | in rund 9 von 10 Fällen | etwa jede zweite |
-| Gefährlich | in rund 6 von 10 Fällen | etwa jede fünfte |
-| Sehr gefährlich | in rund 1 von 10 Fällen | fast keine |
+| Leicht | praktisch immer | etwa drei von vier |
+| Machbar | in 19 von 20 Fällen | etwa jede dritte |
+| Gefährlich | in rund 6 von 10 Fällen | etwa jede neunte |
+| Sehr gefährlich | in 1 von 25 Fällen | fast keine |
 
-**Offen (Befund beim Messen, noch nicht umgesetzt):** Die Gegner wachsen an einer einzigen Standard-Aufstellung mit. Passt diese zufällig gut, wird der Kampf sehr hart; passt sie schlecht (oft bei Champions), wird er leichter als gedacht. Elitekämpfe sind dadurch für einen Spieler, der umstellt, im Schnitt nicht schwerer als einfache Kämpfe. Vorschlag: das Mitwachsen an mehreren sinnvollen Aufstellungen eichen (eigenes Paket, erst nach dem Okay des Nutzers).
+- Ein typischer Trupp sieht den nächsten normalen Kampf meist als „Machbar“ und den Elitekampf, wenn er davorsteht, meist als „Gefährlich“. Weiter entfernte Kämpfe stehen höher, weil der Trupp bis dahin noch wächst.
+- Elite oder Boss gegen den nächsten normalen Kampf desselben Abschnitts (vom selben Standpunkt aus): höhere Stufe 18-mal, gleiche 36-mal, niedrigere 0-mal von 54. In 0.9.95 war es 7-mal von 58 die niedrigere.
+- Zeit je Antippen: 31 bis 55 ms im Mittel (höchstens 85 ms), auf einem dreimal langsameren Gerät etwa 100 bis 170 ms. Wiederholtes Antippen: 0 ms.
+
+---
+
+## Mitwachsen der Gegner (neu in Version 0.9.96)
+Entscheidung des Nutzers am 21.12.: „Ja“, „Jetzt darfst du das Mitwachsen machen“.
+
+**Was vorher falsch war**
+- Jeder Kampf wurde an einer einzigen Standard-Aufstellung geeicht. Passte sie zufällig gut, wurde der Kampf brutal; passte sie schlecht, wurde er leicht.
+- Gemessen an 66 Kämpfen: Bei normalen Kämpfen gewann im Mittel jede dritte sinnvolle Aufstellung, aber mit einer Spanne von 0 % bis 98 %. 5 Kämpfe waren kaum zu gewinnen, 11 gewann fast jede Aufstellung.
+- Ein Elitekampf war nur in 56 % der Vergleiche schwerer als ein normaler Kampf desselben Abschnitts.
+
+**Wie jetzt geeicht wird**
+- Gemessen wird an 64 verschiedenen sinnvollen Aufstellungen der typischen Gruppe: Beschützer vorn, Nahkämpfer meist vorn, Fernkämpfer meist hinten, die Gruppe steht beisammen. Jeder Kampf hat seine eigenen 64.
+- Die Gegner werden so stark gemacht, dass davon ein fester Anteil gewinnt:
+
+| Kampf | Anteil der Aufstellungen, die gewinnen |
+|---|---|
+| normaler Kampf | jede dritte |
+| Elitekampf | jede achte |
+| Boss | jede zehnte |
+
+- Jede der 64 Proben läuft bei der Gegnerstärke, die nach allen bisherigen am wahrscheinlichsten die gesuchte ist. So trifft das Verfahren die Stärke auf etwa 2 % genau (vorher schwankte sie um gut 10 %).
+- Wie bisher gilt: Die Gegner ziehen nur nach, nie zurück. Ein Kampf, der von Haus aus schwerer ist, bleibt, wie er ist.
+- Gemessen wird weiter im Hintergrund auf der Karte, nie während eines Kampfes.
+
+**Gemessen** (66 Kämpfe aus vier Expeditionen, Stufen 2, 4, 5 und 7, je 100 Probekämpfe in frischen Aufstellungen)
+
+| | vorher | jetzt |
+|---|---|---|
+| normaler Kampf: Anteil gewinnender Aufstellungen | 35 %, Spanne 0 bis 98 % | 30 %, Spanne 8 bis 55 % |
+| normale Kämpfe, die kaum zu gewinnen sind (unter 3 %) | 5 von 54 | 0 |
+| normale Kämpfe, die fast jede Aufstellung gewinnt (über 60 %) | 11 von 54 | 0 |
+| Elitekampf: Anteil gewinnender Aufstellungen | 24 %, Spanne 1 bis 66 % | 10 %, Spanne 0 bis 19 % |
+| Elite oder Boss schwerer als ein normaler Kampf desselben Abschnitts | 56 % | 96 % |
+| Gegnerstärke im Mittel | – | normale Kämpfe +2 %, Elite und Boss +4 % |
+
+- Eine sinnvolle Aufstellung gewinnt oder verliert schon bei 5 % mehr oder weniger Gegnerstärke deutlich öfter (bei +5 % nur noch jede achte statt jede dritte). Deshalb reichen wenige Prozent Unterschied, damit sich ein Elitekampf klar schwerer anfühlt.
+- Aufwand: 64 statt 42 Probekämpfe je Kampf, im Mittel 105 bis 145 ms (höchstens 210 ms), verteilt auf kleine Häppchen im Hintergrund. Die erste Etage ist nach etwa 2 Sekunden vermessen, eine ganze Expedition nach 8 bis 10 Sekunden. Das Bild bleibt dabei flüssig: Der längste Abstand zwischen zwei Bildern war 21 bis 26 ms, auch auf einem dreimal langsameren Gerät.
+- Die Einschätzung auf der Gebietskarte („Gut machbar“, „Fordernd“, „Sehr schwer“) habe ich mit dem neuen Maß gegengerechnet: auf allen 17 geprüften Stufen dasselbe Urteil. Sie bleibt unverändert.
+
+**Laufende Expeditionen aus 0.9.95:** Schon gemessene Kämpfe behalten Gegnerstärke und Einschätzung. Nur Kämpfe, die noch nicht gemessen waren, bekommen das neue Verfahren.
+
+**Offen:** Der Boss der Stufe 10 ist für einen typischen Trupp von Haus aus etwa 20 bis 35 % schwerer als das Ziel (er wird also nie nachgezogen). Das ist der bisherige Stand und war nicht Teil dieses Umbaus.
 
 ---
 
@@ -726,5 +774,7 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 7. **Grundausrüstung:** ein graues Stück je Held, fest zum Helden gehörig. Der Rucksack öffnet in Stufe 1 nach dem ersten Elitekampf (Nutzer am 20.12.: „ja ich denke schon“).
 8. **Sattlerei:** Das neue Dorfgebäude bestimmt nur die Größe des Rucksacks, die Regeln kommen mit der erreichten Stufe (Nutzer am 20.12.: „ja ich denke schon“).
 9. **Keine Beute im Lauf:** Im Rucksack liegt nur, was die Helden vor dem Aufbruch angelegt hatten, dazu Fundstücke (Entscheidung des Nutzers am 20.12.).
+10. **Rucksack weiter ausbauen** (Wunsch des Nutzers am 21.12.): „Ich will wirklich so eine Spieltiefe wie bei Backpack Battle.“ Nach dem neuen Mitwachsen lege ich einen Ausbauplan vor (erst besprechen, dann bauen).
+11. **Mitwachsen an mehreren Aufstellungen eichen** (Nutzer am 21.12.: „Ja“, „Jetzt darfst du das Mitwachsen machen“). Umgesetzt in Version 0.9.96, siehe „Mitwachsen der Gegner“.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.

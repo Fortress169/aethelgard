@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.95';
+AG.VERSION = '0.9.96';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -428,7 +428,12 @@ AG.PLANS = {
     text: 'Meuchler, Rammbock und Fallen zugleich: Vorne, hinten und dazwischen wird es eng.',
     tip: 'Es gibt keinen Platz, der überall sicher ist. Entscheide, was dein Verteidiger aufhält.' }
 };
-AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total: 1.12, bossTotal: 0.8, adapt: { fight: 1.06, elite: 1.08, boss: 1.1 } };
+/* Mitwachsen (AG.Expedition.adapt): Jeder Kampf wird an forms sinnvollen Aufstellungen der typischen Gruppe geeicht – so stark, dass
+   davon nur der Anteil share gewinnt (normaler Kampf jede dritte, Elite jede achte, Boss jede zehnte). slope: wie steil die
+   Siegchance mit der Gegnerstärke kippt (Annahme des Messverfahrens). adapt: die Ziele des alten Verfahrens (eine einzige
+   Aufstellung) – nur noch für Expeditionen, die vor Version 0.9.96 begonnen wurden. */
+AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total: 1.12, bossTotal: 0.8,
+  forms: 64, slope: 0.08, share: { fight: 0.333, elite: 0.125, boss: 0.1 }, adapt: { fight: 1.06, elite: 1.08, boss: 1.1 } };
 /* Wirkung der Rollen in einem Kampfplan (sonst: Meuchler 40 %, Rammbock 45 % + 2,5 s, Falle 12 % + 3 s) */
 AG.PLAN_FX = { ambush: 0.65, ambushStun: 1.5, ram: 0.6, ramStun: 3.5, trap: 0.2, trapStun: 4, shade: 2.5 };
 /* Ab welcher Stufe eine Rolle zuerst auftaucht: allein oder in einem Kampfplan */

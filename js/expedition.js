@@ -451,13 +451,16 @@
       this.adaptSoon();
     },
 
-    /* Vermessung (Kämpfe mit Kampfplan oder Großangriff): Jeder dieser Kämpfe wird einmal gemessen – das Wievielfache ihrer Kraft
-       bräuchte die typische Gruppe dieses Trupps (die stärksten Helden, je Abschnitt ein ★★ mehr, mit dem, was bis zu diesem Kampf
-       typischerweise im Rucksack liegt) in Standard-Aufstellung für 60 % Siege? Das Ergebnis dient zweierlei:
-       · Mitwachsen (nie leichter als vorgesehen): Ist der Trupp dem Kampf davongelaufen, ziehen die Gegner nach. Mit der
-         Standard-Aufstellung soll jeder Kampf etwas mehr Kraft verlangen, als der Trupp hat (PLAN_K.adapt) – mit der passenden
-         Taktik ist er zu schaffen.
-       · Gefahr-Anzeige (AG.Battle.danger): Was der Kampf danach verlangt, steht in fight.need.
+    /* Vermessung (Kämpfe mit Kampfplan oder Großangriff): Jeder dieser Kämpfe wird einmal gemessen – an vielen sinnvollen
+       Aufstellungen der typischen Gruppe dieses Trupps (die stärksten Helden, je Abschnitt ein ★★ mehr, mit dem, was bis zu diesem
+       Kampf typischerweise im Rucksack liegt): Um welchen Faktor müssten die Gegner schwächer sein, damit der vorgesehene Anteil
+       dieser Aufstellungen gewinnt (PLAN_K.share)? Das Ergebnis dient zweierlei:
+       · Mitwachsen (nie leichter als vorgesehen): Ist der Trupp dem Kampf davongelaufen (Faktor unter 1), ziehen die Gegner genau
+         so weit nach. Eine beliebige Aufstellung reicht dann nicht mehr – die passende schon.
+       · Gefahr-Anzeige (AG.Battle.danger): Was der Kampf danach verlangt, steht in fight.need (1 = genau wie vorgesehen,
+         darüber = von Haus aus schwerer). fight.av = 2 kennzeichnet dieses Verfahren.
+       Expeditionen aus älteren Versionen behalten ihre Werte: Dort wurde an einer einzigen Aufstellung gemessen, need steht in
+       der alten Skala (PLAN_K.adapt), av fehlt.
        Gemessen wird im Hintergrund auf der Karte (adaptSoon) – und sofort, wenn ein Kampf vorher angesehen oder betreten wird. */
     adapt(node) {
       const r = this.run(), f = node && node.fight;
@@ -469,19 +472,21 @@
       let res; while (!(res = g.next()).done);
       this.applyAdapt(f, res.value);
     },
-    measure(r, n) { return AG.Battle.neededSteps(n.fight, r.trupp || this.trupp(), n.sec || 0, this.packOn(r) ? this.packIndex(n) : null); },
-    adaptGoal(f) { return AG.PLAN_K.adapt[f.boss ? 'boss' : f.elite ? 'elite' : 'fight']; },
+    fightKind(f) { return f.boss ? 'boss' : f.elite ? 'elite' : 'fight'; },
+    // noch nie gemessen: neues Verfahren. Schon nachgezogen (ältere Version, need fehlt noch): das alte, damit die Zahl zu ihrer Skala passt
+    measure(r, n) { const f = n.fight; return AG.Battle.neededSteps(f, r.trupp || this.trupp(), n.sec || 0, this.packOn(r) ? this.packIndex(n) : null, f.adapt == null ? AG.PLAN_K.share[this.fightKind(f)] : undefined); },
+    adaptGoal(f) { return AG.PLAN_K.adapt[this.fightKind(f)]; },
     measurable(r, f) {
       if (!r || !f || r.daily || !(f.plan || f.big) || f.need != null) return false;
-      // Expedition aus einer älteren Version: Ein schon nachgezogener Kampf verlangt genau das Ziel – neu messen muss man ihn nicht
+      // Expedition aus einer älteren Version: Ein schon nachgezogener Kampf verlangt genau das damalige Ziel – neu messen muss man ihn nicht
       if (f.adapt > 1) { f.need = this.adaptGoal(f); return false; }
       return true;
     },
     applyAdapt(f, hi) {
       if (f.need != null) return;
-      const goal = this.adaptGoal(f);
-      if (f.adapt == null) { f.adapt = Math.max(1, goal / hi); f.mul = (f.mul || 1) * f.adapt; }
-      f.need = Math.round(Math.max(goal, hi) * 1000) / 1000;
+      const r3 = v => Math.round(v * 1000) / 1000;
+      if (f.adapt == null) { f.adapt = Math.max(1, 1 / hi); f.mul = (f.mul || 1) * f.adapt; f.need = r3(Math.max(1, hi)); f.av = 2; }
+      else f.need = r3(Math.max(this.adaptGoal(f), hi));
       AG.Save.write();
     },
     /* Hintergrund: alle Kämpfe mit Kampfplan oder Großangriff, die noch kommen, vorab messen – pro Bild höchstens ein paar Millisekunden, nie während eines Kampfes */
