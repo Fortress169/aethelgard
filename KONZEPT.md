@@ -569,6 +569,39 @@ Wunsch des Nutzers am 21.12.: „Ich will wirklich so eine Spieltiefe wie bei Ba
 - Jeder Baustein bringt Kraft in den Rucksack. Die Gegner werden jedes Mal neu vermessen, das Spiel wird dadurch nicht leichter.
 - Zu jedem gewählten Baustein gibt es vor dem Bau eine saubere Skizze.
 
+### Der Rucksack im Kampf sichtbar (Wunsch des Nutzers am 21.12., Vorschlag, noch nicht entschieden)
+Wunsch des Nutzers: Die Waffen sollen nicht selbst kämpfen („das wären zwei Kämpfe gleichzeitig“), aber im Kampf muss sichtbar sein, was die Kombinationen im Rucksack bringen, „optisch so eingebaut, dass es übersichtlich bleibt“. Skizzen 12 und 13 zeigen den Vorschlag im echten Kampfbild.
+
+**Grundsatz: Die Ausrüstung kämpft durch ihren Helden.**
+- Alles, was aus klugem Packen kommt (Sternfelder, Ketten, große Fundstücke, Signaturstücke und die heutigen Kniffe), ist im Kampf ein Ereignis: „Jeder vierte Treffer ist ein Krit“, „Der erste Großangriff prallt ab“. Stille Prozente bleiben den Grundwerten der Stücke.
+- Folge für den Ausbauplan: Die einfachen Sternfeld-Boni seltener Stücke und die Ketten-Boni (bisher „+5 % Krit“, „+15 Startmana“) werden zu kleinen Auslösern umgeschrieben und neu gemessen.
+
+**Die Rucksack-Leiste**
+- Sie liegt zu Füßen der eigenen Seite, im freien Streifen zwischen Bank und Synergie-Schildern (Medaillons 40 px, Abstand 7 px, mittig, Platz für acht).
+- Ein Medaillon je Stück mit besonderer Wirkung. Der Ring hat die Signaturfarbe des Trägers und zeigt die Ladung: als Zählwerk in Stücken („jeder vierte Treffer“) oder als Bogen (Zeit, Mana).
+- Zustände: lädt · bereit (voller Ring, leichtes Leuchten) · löst aus (goldener Schein) · verbraucht (grau). Unten rechts steht, wie oft es in diesem Kampf ausgelöst hat.
+- Vor dem Kampf sieht man die Leiste schon, damit klar ist, welche Wirkungen wach sind.
+
+**Wenn ein Stück auslöst: drei Zeichen im selben Moment, alle golden**
+- Das Medaillon blitzt golden.
+- Unter dem Träger leuchtet kurz ein goldener Ring.
+- Die Zahl am Ziel trägt das kleine Bild des Stücks (bei Schild oder Heilung steht es am Helden selbst).
+- Gold heißt damit im ganzen Kampf: Dein Rucksack wirkt gerade.
+
+**Pause und Antippen**
+- In der Pause erklärt ein Tipp auf ein Medaillon: Name, Träger, Ursache im Rucksack („★ Talisman am Griff“), Wirkung und die Bilanz in diesem Kampf. Der Träger ist auf dem Brett golden markiert.
+- Das ist nur Auskunft, kein Befehl (Befehle im Kampf sind abgelehnt).
+
+**Regeln für die Übersicht**
+- Keine Linien oder Geschosse von der Leiste zum Brett, nichts Neues in der Brettmitte.
+- Je Held höchstens ein Zeichen gleichzeitig. Wirkungen lösen in spürbarem Takt aus, nicht bei jedem Treffer.
+- Nach dem Kampf zeigt die Rucksack-Bilanz (Baustein 8) dieselben Medaillons mit ihrem Ertrag.
+
+**Offen**
+- Die Farben mancher Helden liegen nah beieinander (Borin kupfer, Kael orange). Der goldene Ring unter dem Träger und der Tipp in der Pause lösen das, die Ringfarbe allein nicht immer.
+- Die heutigen Fundstücke geben stille Werte und stünden nicht in der Leiste. Mit „Reichweite“ und „große Fundstücke“ bekommen sie eigene Auslöser.
+- Einbau zusammen mit 2c (Sternfelder), weil erst die Sternfelder genug Auslöser bringen.
+
 ### Bedenken und wie ich sie löse
 | Bedenken | Lösung |
 |---|---|
