@@ -600,7 +600,7 @@ Der Rucksack ist von Anfang an im Spiel, aber nicht im allerersten Laden.
 - Heldenblatt im Kampf: Stücke mit Sternfeld tragen ihre Marke (golden = erfüllt, blass = wartet), der Tipp nennt die Wirkung.
 - Laden: Die Hinweiszeilen sind gekürzt, damit jede in eine Zeile passt (nachgemessen, auch die Tipps aller 44 Stücke mit Sternfeld).
 
-### Ausbauplan: Spieltiefe wie Backpack Battles (Vorschlag vom 21.12.; 2c ist gebaut, der Rest noch nicht entschieden)
+### Ausbauplan: Spieltiefe wie Backpack Battles (Vorschlag vom 21.12.; 2c ist gebaut, 2d bis 2i sind durch „Neue Richtung: Der Rucksack entscheidet den Lauf“ ersetzt)
 Wunsch des Nutzers am 21.12.: „Ich will wirklich so eine Spieltiefe wie bei Backpack Battle.“ Dieser Abschnitt ist ein Vorschlag zum Besprechen. Gebaut wird erst nach dem Okay je Baustein.
 
 **Woher die Tiefe dort kommt und wo wir stehen**
@@ -746,6 +746,141 @@ Ein Beispiel zieht sich durch alle vier Skizzen: Kaels Glutklinge mit dem Runenr
 
 ### Entschieden
 Angelegte Ausrüstung wirkt **nur im Rucksack** (Weg A, vom Nutzer gewählt). Die Helden starten jede Expedition ohne Ausrüstungswirkung und werden im Lauf stärker.
+
+---
+
+## Neue Richtung: Der Rucksack entscheidet den Lauf (Nutzer am 21.12., Konzept wartet auf das Okay)
+
+**Was der Nutzer will (wörtlich, 21.12.)**
+- „Also ich finde es gut wenn man quasi einen Run nur mit gut gepackten Rucksack schafft. Also wo dann gute Kombis entstehen. Vor allem bei den Endbossen eines Gebietes. Viele Kombinationsmöglichkeiten muss es geben. Damit man viel rumprobieren kann und viele Wege zum Ziel führen. Jedes Gebiet hat seine eigenen Sachen die man in den Rucksack packen kann wodurch es in jedem Gebiet anders zu spielen ist.“
+- „Die Helden + Rüstung sind die Grundlage (die muss natürlich auch passen) aber der Rucksack im Run soll entscheidend sein ob man den Run schafft.“
+- Dazu vom selben Tag: Die Gegner sollen nicht grundsätzlich nachziehen, und Stärke soll deutlich merkbar sein (Entscheidung 14).
+
+Dieser Abschnitt ersetzt den „Ausbauplan: Spieltiefe wie Backpack Battles“ (Pakete 2d bis 2i). Dessen Ideen wandern als Kniffe in einzelne Gebiete. Gebaut wird erst nach dem Okay je Paket.
+
+### Wo wir heute stehen (gemessen)
+Gemessen im Schlusskampf der Stufen 10, 20 und 30, je 48 Aufstellungen. Die Zahl sagt, um wie viel stärker die Gruppe gegenüber einem leeren Rucksack ist.
+
+| Rucksack | Stufe 10 (Flüsterwald) | Stufe 20 (Kristallgrotte) | Stufe 30 (Aschewacht) |
+|---|---|---|---|
+| leer | 0 | 0 | 0 |
+| Ausrüstung gepackt, Fundstücke und Sternfelder liegen gelassen | +10 % | +23 % | +20 % |
+| ordentlich (typisch) | +14 % | +32 % | +24 % |
+| sehr gut (fünf Fundstücke, jeder Held drei Wirkungen) | +18 % | etwa +45 % | etwa +40 % |
+
+- **Gut packen bringt heute 4 bis 15 % gegenüber ordentlich.** Das entscheidet keinen Lauf.
+- Im Flüsterwald trägt der ganze Rucksack vom leeren bis zum sehr guten nur 18 %. Die Stufe der Helden zählt dort viel mehr.
+- Der Boss der Stufe 10 ist heute eine Wand, über die man mit Heldenstufen kommt, nicht mit dem Rucksack: Bei einer Gruppe, die auf der Kippe steht, gewinnt der leere Rucksack 18 % der Kämpfe, der ordentliche 52 %, der sehr gute nicht messbar mehr (um 50 %).
+- Ehrlich: Die Messung nimmt Helden zwei Stufen über der Spielstufe an. Wie stark man an einem Boss üblicherweise ankommt, lege ich in Paket B als Mustergruppe fest (siehe „Feste Gegner“). Die Abstände zwischen den Zeilen gelten unabhängig davon.
+
+### Grundsätze
+1. **Grundlage und Entscheidung.** Helden und Ausrüstung aus dem Dorf sind die Grundlage. Was man im Lauf daraus im Rucksack baut, entscheidet, ob man den Lauf schafft.
+2. **Feste Gegner.** Jede Stufe hat eine feste Stärke, für alle gleich. Sie rechnet mit einer Mustergruppe (so stark, wie man dort üblicherweise ankommt, abgeleitet aus Gold-Einkommen und Trainingskosten) und einem ordentlich gepackten Rucksack. Nichts reagiert mehr auf die Ausrüstung oder den Lauf des Spielers.
+3. **Der Endboss ist die Prüfung.** Normale Kämpfe schafft ein ordentlicher Rucksack. Der Endboss eines Gebiets verlangt einen guten. Nach einer Niederlage kann man umpacken und es mit dem nächsten Herz noch einmal versuchen.
+4. **Der Rucksack wiegt etwa dreimal so viel wie heute.** Fundstücke und Sternfelder werden entsprechend stärker. Ein guter Rucksack macht die Gruppe dann etwa 70 % stärker als ein leerer, ein schlampiger nur 20 %.
+5. **Viele Wege.** Jedes Gebiet bietet mindestens drei verschiedene Rucksäcke, die den Boss schlagen. Das weise ich je Gebiet per Simulation nach, ebenso, dass ein schlampiger es nicht schafft.
+6. **Jedes Gebiet hat seinen eigenen Schatz.** In einem Gebiet gibt es nur dessen Fundstücke. Sie folgen einem Thema und einem Kniff, der das gute Packen dort anders macht.
+7. **Die Grundregeln bleiben überall gleich:** Nur was im Rucksack liegt, wirkt. Fundstücke wirken über Berührung. Sternfelder suchen einen Nachbarn. Fundstück und passendes Stück lassen sich vereinen.
+8. **Pech darf nicht entscheiden.** Jeder Weg hat mehrere Stücke, die ihn tragen. Der Laden bietet bevorzugt Passendes an, Neu-Würfeln bleibt billig.
+9. **Gleiche Fundstücke stapeln nicht.** Jede Sorte wirkt je Held einmal. Das belohnt verschiedene Stücke statt fünfmal dasselbe.
+
+### Zielwerte (werden je Gebiet gemessen)
+
+| Rucksack | Stärke gegenüber leer | normaler Kampf | Schlusskampf einer Stufe | Endboss des Gebiets (je Versuch) |
+|---|---|---|---|---|
+| schlampig | +20 % | knapp | selten | fast nie |
+| ordentlich | +45 % | sicher | meist | etwa jeder dritte Versuch |
+| gut | +70 % | deutlich | sicher | etwa drei von vier |
+| meisterhaft | +100 % und mehr | überlegen | überlegen | fast immer |
+
+- Ein Kampf kippt schon bei 5 % mehr oder weniger Stärke deutlich (gemessen beim Mitwachsen). 15 bis 20 % Abstand zwischen den Zeilen reichen deshalb für eine klare Prüfung.
+- Der erste Endboss (Stufe 10) prüft milder: Dort soll ein ordentlicher Rucksack etwa jeden zweiten Versuch gewinnen. Ab der Kristallgrotte gilt die Tabelle.
+- Wer mehr Heldenstufen hat als die Mustergruppe, kommt auch mit weniger Rucksack durch. Das ist gewollt: Stärke aus dem Dorf soll sich lohnen.
+
+### Aufbau eines Gebietsschatzes
+- **Grundstücke (3 bis 7):** einfache Wirkung für die Träger der berührten Stücke.
+- **Kombistücke (3 bis 4):** lohnen sich nur mit dem passenden Drumherum. Sie tragen die drei Wege des Gebiets.
+- **Glanzstück (1 bis 2):** selten und teurer (3 Sternfunken). Es macht aus einem guten Rucksack einen meisterhaften.
+- **Kombinationen:** Jedes Gebiet hat eigene Paare zum Vereinen.
+- Die Stücke kommen über die Stufen des Gebiets nach und nach ins Angebot. Eine Kodex-Seite „Schatz des Gebiets“ zeigt sie und die entdeckten Kombinationen.
+- Wirkungen, die im Kampf auslösen, bekommen ein Medaillon in der Rucksack-Leiste (wie die Sternfelder). So sieht man, was die Kombi tut.
+
+### Die zehn Gebiete (Entwurf, jedes wird vor dem Bau einzeln ausgearbeitet und gezeigt)
+
+| Gebiet | Thema | Kniff: So packt man dort gut |
+|---|---|---|
+| Flüsterwald (1 bis 10) | Wald: Heilung, Dornen, Wachsen | **Berühren.** Ein Fundstück in der Mitte stärkt bis zu vier Helden. Hier lernt man die Grundregeln. |
+| Kristallgrotte (11 bis 20) | Kristall: Mana, Auslöser | **Aufladen.** Kristalle lassen die Sternfelder der berührten Stücke öfter oder stärker auslösen. |
+| Aschewacht (21 bis 30) | Glut: Brand, Tempo | **Hitze.** Glutstücke werden stärker, je länger der Kampf dauert. Die Gruppe muss den Anfang überstehen. |
+| Mondruinen (31 bis 40) | Mond: Krit, Ausweichen | **Linien.** Mondrunen wirken auf ihre ganze Reihe oder Spalte statt auf Nachbarn. |
+| Frostpass (41 bis 50) | Frost: Schild, Verlangsamen | **Lücken.** Eisstücke werden stärker, je mehr freie Felder neben ihnen bleiben. |
+| Bernsteinfeste (51 bis 60) | Hort: Reichtum | **Sparen.** Hortstücke werden stärker, je mehr Sternfunken man zurückhält. Man kann Platz dazukaufen. |
+| Wolkengipfel (61 bis 70) | Sturm: Tempo, Blitz | **Ketten.** Der Blitz springt durch eine Kette sich berührender Sturmstücke. Je länger, desto stärker. |
+| Versunkene Tiefe (71 bis 80) | Tiefe: Schild, Heilung | **Einschließen.** Eine Perle wirkt erst, wenn sie rundum eingeschlossen ist. |
+| Nebelmoor (81 bis 90) | Moor: Gift, Risiko | **Preis.** Moorstücke sind sehr stark, kosten ihre Nachbarn aber etwas. |
+| Zwielichtburg (91 bis 100) | Zwielicht | **Mischen.** Jeder Lauf bringt die Schätze zweier zufälliger Gebiete. Die Meisterprüfung. |
+
+- Die Ideen des alten Ausbauplans stecken darin: Ketten (Wolkengipfel), Reichweite (Mondruinen), besondere Felder (Frostpass), mehr Platz (Bernsteinfeste), Rezepte (Kombinationen je Gebiet), Signaturstücke (Glanzstücke).
+- Die Elemente als Regel für alle 68 Ausrüstungsstücke entfallen. Die Familien entstehen jetzt aus den Schätzen der Gebiete.
+
+### Der Flüsterwald als Muster (Entwurf)
+**Der Waldschatz: 12 Fundstücke.** Sieben gibt es schon, fünf kommen dazu. Alle Zahlen sind Zielwerte.
+
+| Fundstück | Art | Wirkung für die Träger der berührten Stücke | heute |
+|---|---|---|---|
+| Wetzstein | Grundstück | +25 % Angriff | +10 % |
+| Eschenzweig | Grundstück | +25 % Krit | +10 % |
+| Glühwürmchenglas | Grundstück | +25 % Tempo | +10 % |
+| Runenstein | Grundstück | +25 % Leben | +10 % |
+| Rindenstück | Grundstück | +20 Rüstung | +8 |
+| Mondsplitter | Grundstück | +30 Startmana | +12 |
+| Leuchtpilz | Grundstück | heilt 1,5 % Leben je Sekunde | 0,5 % |
+| Wolfsfährte (neu) | Kombistück | +8 % Angriff je Held, dessen Stück sie berührt | – |
+| Dornenranke (neu) | Kombistück | Dornen: 15 % des erlittenen Schadens zurück | – |
+| Honigwabe (neu) | Kombistück | Heilung wirkt 50 % stärker | – |
+| Keimling (neu) | Kombistück | wächst: +3 % Leben nach jedem Sieg, solange er im Rucksack liegt | – |
+| Feenstaub (neu) | Glanzstück | Die Fundstücke, die er berührt, wirken doppelt | – |
+
+**Drei Wege durch den Flüsterwald**
+
+| Weg | Idee | trägt sich mit |
+|---|---|---|
+| Rudel | Viele Helden auf einmal stärken: Fundstücke in die Mitte | Wolfsfährte, Wetzstein, Eschenzweig, Glühwürmchenglas |
+| Bollwerk | Die Beschützer halten alles aus und schlagen zurück | Dornenranke, Runenstein, Rindenstück, Leuchtpilz, Honigwabe |
+| Wachstum | Früh säen, spät ernten | Keimling, Vereinen (Heldenklinge und Co. mit Fassung), Leuchtpilz, Honigwabe |
+
+- Der Feenstaub passt zu jedem Weg. Er macht die Mitte des Rucksacks noch wertvoller.
+- Keine neue Regel: Alle neuen Stücke wirken über Berührung. Nur der Feenstaub berührt Fundstücke statt Ausrüstung.
+- Einführung: Grundstücke ab Stufe 5 und Vereinen ab Stufe 7 wie heute. Die Kombistücke kommen einzeln ab Stufe 6 ins Angebot, der Feenstaub ab Stufe 9. Jedes neue Stück trägt beim ersten Mal die Marke „Neu“.
+- **Der Bernsteinwächter (Stufe 10) wird die erste Prüfung.** Seine feste Stärke rechnet mit der Mustergruppe und einem ordentlichen Rucksack.
+- Dafür brauche ich ein Sammelbild mit den fünf neuen Fundstücken.
+
+### Was mit dem Gebauten geschieht
+- **Pakete 2a, 2b, 2c bleiben.** Rucksack, Fundstücke, Vereinen, Sternfelder, Leiste und Bilanz sind die Grundregeln der neuen Richtung.
+- **Der Ausgleich aus 2c fällt weg** (Gegner wurden stärker, wenn die Helden Stücke mit Sternfeld tragen).
+- **Sternfelder werden etwa dreimal so stark.** Ein erfülltes Feld macht seinen Träger um rund 15 % stärker (selten), 25 % (episch) oder bis 45 % (legendär mit beiden Feldern).
+- **Die festen Ausgleichstabellen bleiben das Werkzeug** (je Gebiet und Abschnitt, für alle gleich). Sie werden je Paket neu gemessen.
+- **Mitwachsen im Flüsterwald (Vorschlag, Entscheidung offen):** Auf einer Stufe, die man noch nicht geschafft hat, gilt feste Stärke. Jeder Kampf wird weiter einzeln geeicht, aber an der Mustergruppe der Stufe statt am eigenen Trupp. Beim Wiederholen geschaffter Stufen wachsen die Gegner weiter mit dem Trupp mit, damit auch dort der Rucksack entscheidet und Kampfpläne etwas bedeuten.
+- **Fundstücke des Flüsterwalds gibt es später nur noch im Flüsterwald.** Bis ein Gebiet seinen eigenen Schatz hat, bleibt es dort wie heute.
+
+### Reihenfolge (jedes Paket einzeln fertig, geprüft, hochgeladen)
+
+| Paket | Inhalt | braucht vom Nutzer |
+|---|---|---|
+| A | Feste Gegner ab Stufe 12: Ausgleich aus 2c raus, Sternfelder dreimal so stark, feste Tabelle für alle | nichts |
+| B | Flüsterwald als Muster: Waldschatz mit 12 Fundstücken, Mustergruppe je Stufe, Boss als Prüfung, Mitwachsen wie entschieden | ein Sammelbild (5 Fundstücke) |
+| C | Kristallgrotte: Kristallschatz mit dem Kniff „Aufladen“, Boss als Prüfung | ein Sammelbild |
+| D und weiter | je Gebiet ein Paket, in der Reihenfolge des Spiels | je ein Sammelbild |
+
+- Vor jedem Gebietspaket gibt es das Feinkonzept mit Skizze und dem Nachweis der drei Wege.
+- Nach Paket B testet der Nutzer, bevor weitere Gebiete folgen.
+
+### Ehrliche Grenzen
+- Es ist ein Umbau der Stärke im ganzen Spiel, Gebiet für Gebiet. Bis ein Gebiet an der Reihe ist, spielt es sich wie heute.
+- Im Rucksack ist wenig Platz (16 bis 25 Felder). Mehr als vier bis sechs Fundstücke passen selten neben die Ausrüstung. Die Tiefe kommt aus der Wahl und der Lage, nicht aus der Menge.
+- Stärkere Fundstücke machen Fehler teurer. Ob es einen Rucksack gibt, der alles andere aussticht, prüfe ich je Gebiet mit einem Rechner, der die besten Belegungen sucht.
+- Wer Sternfelder und Fundstücke liegen lässt, hat es schwerer als heute.
+- Die Kniffe der Gebiete ab der Aschewacht sind erste Ideen. Sie können sich beim Ausarbeiten noch ändern.
 
 ---
 
@@ -997,5 +1132,6 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
    - Betrifft den Ausgleich aus Paket 2c (Gegner werden stärker, wenn die Helden Stücke mit Sternfeld tragen) und die Größe der Sternfeld-Wirkungen (1 bis 3 % Gruppenkraft je Feld).
    - Mein Vorschlag (wartet auf das Okay): Ausgleich je Spieler streichen; Sternfelder etwa dreimal so stark; die Stufen ab 12 bekommen eine feste Stärke, die für alle gleich mit einem ordentlich gepackten Rucksack rechnet.
    - Offen: ob das Mitwachsen im Flüsterwald (reagiert auf die Stärke des Trupps aus dem Dorf, nie auf den Lauf) ebenfalls geändert wird.
+15. **Der Rucksack entscheidet den Lauf** (Nutzer am 21.12.: „Ja in diese Richtung soll es gehen. Die Helden + Rüstung sind die Grundlage (die muss natürlich auch passen) aber der Rucksack im run soll entscheidend sein ob man den run schafft. Passt so“). Das Konzept steht im Abschnitt „Neue Richtung: Der Rucksack entscheidet den Lauf“ und wartet auf das Okay je Paket.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.
