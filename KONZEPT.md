@@ -860,15 +860,31 @@ Gemessen im Schlusskampf der Stufen 10, 20 und 30, je 48 Aufstellungen. Die Zahl
 - **Der Ausgleich aus 2c fällt weg** (Gegner wurden stärker, wenn die Helden Stücke mit Sternfeld tragen).
 - **Sternfelder werden etwa dreimal so stark.** Ein erfülltes Feld macht seinen Träger um rund 15 % stärker (selten), 25 % (episch) oder bis 45 % (legendär mit beiden Feldern).
 - **Die festen Ausgleichstabellen bleiben das Werkzeug** (je Gebiet und Abschnitt, für alle gleich). Sie werden je Paket neu gemessen.
-- **Mitwachsen im Flüsterwald (Vorschlag, Entscheidung offen):** Auf einer Stufe, die man noch nicht geschafft hat, gilt feste Stärke. Jeder Kampf wird weiter einzeln geeicht, aber an der Mustergruppe der Stufe statt am eigenen Trupp. Beim Wiederholen geschaffter Stufen wachsen die Gegner weiter mit dem Trupp mit, damit auch dort der Rucksack entscheidet und Kampfpläne etwas bedeuten.
-- **Fundstücke des Flüsterwalds gibt es später nur noch im Flüsterwald.** Bis ein Gebiet seinen eigenen Schatz hat, bleibt es dort wie heute.
+- **Das Mitwachsen im Flüsterwald fällt ganz weg (Entscheidung des Nutzers am 21.12.).** Überall gilt feste Stärke, auch beim Wiederholen geschaffter Stufen. Jeder Kampf wird weiter einzeln geeicht, aber an der Mustergruppe der Stufe statt am eigenen Trupp. Mein Vorschlag, die Gegner beim Wiederholen mitwachsen zu lassen, ist abgelehnt: „ne würde ich nicht machen. Wieso willst du das machen? Man soll's ja durchspielen und dann mit diesem Prestige wieder von vorne anfangen oder?“ Folge: Mit einem viel stärkeren Trupp sind alte Stufen leicht. Zum Testen als neuer Spieler: Spielstand als Datei sichern, neues Spiel, später zurückladen.
+- **Fundstücke des Flüsterwalds gibt es später nur noch im Flüsterwald** (Nutzer am 21.12.: „ja“). Bis ein Gebiet seinen eigenen Schatz hat, bleibt es dort wie heute.
+
+### Reicht das für die Tiefe von Backpack Battles? (Frage des Nutzers am 21.12., Vorschlag wartet auf das Okay)
+Ehrliche Antwort: mit dem Stand oben noch nicht ganz. Vier Quellen der Tiefe fehlen. Vorschlag, sie als feste Bausteine aufzunehmen:
+
+| Baustein | Was es ist | ab |
+|---|---|---|
+| Auslöser-Stücke | Fundstücke reagieren auf Ereignisse im Kampf (Treffer, Krit, Fähigkeit, Heilung, besiegter Gegner) und über gemeinsame Zustände aufeinander (Brand, Gift, Dornen, Schild, Tempo, Mana). Jedes zeigt sich als Medaillon in der Rucksack-Leiste. | Flüsterwald (wenige), Kristallgrotte (voll) |
+| Verschmelzen und Rezepte | Zwei gleiche Fundstücke nebeneinander verschmelzen wie Helden zu einem stärkeren (★★) und geben ein Feld frei. Dazu Rezepte aus zwei verschiedenen Fundstücken. Alles Entdeckte steht im Kodex. | Flüsterwald |
+| Glanzstück-Wahl | Nach dem ersten Elitekampf wählt man eins von drei Glanzstücken des Gebiets. Es prägt den Lauf (wie die Unterklasse in Backpack Battles). | Kristallgrotte |
+| Taschen im Lauf | Für Sternfunken kauft man Felder dazu, bis 6×6. Platz oder Stücke: Beides zugleich geht nicht. | Aschewacht |
+
+- Der Schatz je Gebiet wächst damit von 12 auf etwa 20 Fundstücke (rund 8 Grundstücke, 8 Kombi- und Auslöser-Stücke, 4 Glanzstücke).
+- „Gleiche Fundstücke stapeln nicht“ (Grundsatz 9) bekommt so seinen Sinn: Das zweite gleiche Stück ist nicht nutzlos, es verschmilzt.
+- Ab den Mondruinen kommen keine neuen Regeln mehr, nur der Schatz und der Kniff des Gebiets.
+- **Was auch dann anders bleibt:** Backpack Battles hat mehrere hundert Gegenstände, wir kämen je Lauf auf etwa 30 verschiedene Dinge plus die eigene Ausrüstung. Bei uns kämpfen die Helden, der Rucksack verstärkt sie (Entscheidung 12); dafür gibt es Aufstellung, Synergien und ★★-Helden. Mehr als 36 Felder gehen auf dem iPhone nicht sauber (6×6 bei 44 px je Feld, muss per Skizze geprüft werden).
+- Aufwand: je Gebiet etwa 20 Bilder (ein bis zwei Sammelbilder).
 
 ### Reihenfolge (jedes Paket einzeln fertig, geprüft, hochgeladen)
 
 | Paket | Inhalt | braucht vom Nutzer |
 |---|---|---|
 | A | Feste Gegner ab Stufe 12: Ausgleich aus 2c raus, Sternfelder dreimal so stark, feste Tabelle für alle | nichts |
-| B | Flüsterwald als Muster: Waldschatz mit 12 Fundstücken, Mustergruppe je Stufe, Boss als Prüfung, Mitwachsen wie entschieden | ein Sammelbild (5 Fundstücke) |
+| B | Flüsterwald als Muster: Waldschatz, Mustergruppe je Stufe, Boss als Prüfung, Mitwachsen raus | ein Sammelbild |
 | C | Kristallgrotte: Kristallschatz mit dem Kniff „Aufladen“, Boss als Prüfung | ein Sammelbild |
 | D und weiter | je Gebiet ein Paket, in der Reihenfolge des Spiels | je ein Sammelbild |
 
@@ -1133,5 +1149,6 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
    - Mein Vorschlag (wartet auf das Okay): Ausgleich je Spieler streichen; Sternfelder etwa dreimal so stark; die Stufen ab 12 bekommen eine feste Stärke, die für alle gleich mit einem ordentlich gepackten Rucksack rechnet.
    - Offen: ob das Mitwachsen im Flüsterwald (reagiert auf die Stärke des Trupps aus dem Dorf, nie auf den Lauf) ebenfalls geändert wird.
 15. **Der Rucksack entscheidet den Lauf** (Nutzer am 21.12.: „Ja in diese Richtung soll es gehen. Die Helden + Rüstung sind die Grundlage (die muss natürlich auch passen) aber der Rucksack im run soll entscheidend sein ob man den run schafft. Passt so“). Das Konzept steht im Abschnitt „Neue Richtung: Der Rucksack entscheidet den Lauf“ und wartet auf das Okay je Paket.
+16. **Antworten des Nutzers auf das Konzept (21.12.):** „Grundsätzlich ja. Aber bekommen wir auf diese Weise eine solche spieltiefe wie Backpack Battle?“ (Antwort und Vorschlag im Abschnitt „Reicht das für die Tiefe von Backpack Battles?“). Mitwachsen beim Wiederholen: abgelehnt, überall feste Stärke. Jedes Gebiet nur mit eigenem Schatz: „ja“. Paket A wird gebaut.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.
