@@ -30,19 +30,27 @@ SHEETS = {
     # Grundausrüstung der zehn Helden (Raster 5×2)
     'items_g': ['g_holzschild', 'g_rezeptheft', 'g_lehrstab', 'g_wurfdolch', 'g_schmiedehammer',
                 'g_jagdbogen', 'g_zahnrad', 'g_gloeckchen', 'g_mondband', 'g_leisetreter'],
+    # Fundstücke des Flüsterwalds und drei neue Waffen (Raster 4×3). Feld 8 (Gürteltasche) und Feld 9 (Wächterauge)
+    # sind schon gemalt, kommen aber erst mit Paket 2e und Paket 3 ins Spiel.
+    'items_f': ['f_wetzstein', 'f_rindenstueck', 'f_mondsplitter', 'f_eschenzweig',
+                'f_leuchtpilz', 'f_gluehglas', 'f_runenstein', None,
+                None, 'heldenklinge', 'gluehstab', 'jagdmesser'],
 }
 # Raster je Bogen (Spalten, Zeilen); ohne Angabe 3×3
-GRID = {'items_g': (5, 2)}
+GRID = {'items_g': (5, 2), 'items_f': (4, 3)}
 
 
 # Eingeschlossener Hintergrund (Loch im Ring, Mitte vom Kranz): wie streng, und nur das größte Loch?
 HOLES = {'blutstein': (6.5, True, 600), 'dornenkranz': (24.0, False, 30), 'gluecksmuenze': (0, False, 0), 'kraeuterbeutel': (0, False, 0),
          'g_rezeptheft': (0, False, 0), 'g_holzschild': (0, False, 0), 'g_wurfdolch': (0, False, 0), 'g_schmiedehammer': (0, False, 0),
-         'g_lehrstab': (0, False, 0), 'g_leisetreter': (0, False, 0)}
+         'g_lehrstab': (0, False, 0), 'g_leisetreter': (0, False, 0),
+         # Fundstücke: Lücken zwischen Schnur und Stein, in der Schleife am Glas, zwischen den Zweigen am Stab – helle Glanzlichter bleiben
+         'f_gluehglas': (12.0, True, 100), 'f_mondsplitter': (0, False, 0)}
 # Löcher mit weichem Rand (Zahnrad, Schleife, Stirnband, Bogen): (wie nah am Hintergrund der Kern sein muss, Mindestgröße des Kerns,
 # bis zu welchem Farbabstand der Rand dazugehört). Das Loch wächst vom Kern aus, solange die Farbe hintergrundnah bleibt –
 # so verschwinden auch die hellen Säume in den Ecken, ohne dass helle Teile des Stücks angefressen werden.
-SOFT = {'g_zahnrad': (9.0, 60, 44.0), 'g_gloeckchen': (9.0, 60, 44.0), 'g_jagdbogen': (9.0, 200, 44.0), 'g_mondband': (7.0, 600, 30.0)}
+SOFT = {'g_zahnrad': (9.0, 60, 44.0), 'g_gloeckchen': (9.0, 60, 44.0), 'g_jagdbogen': (9.0, 200, 44.0), 'g_mondband': (7.0, 600, 30.0),
+        'f_wetzstein': (12.0, 40, 44.0), 'gluehstab': (12.0, 25, 44.0)}
 
 
 def soft_holes(cell_dist, region_a, iid):

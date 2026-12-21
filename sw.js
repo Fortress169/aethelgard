@@ -2,7 +2,7 @@
    Programmcode (HTML/JS/CSS): Netz zuerst, damit Updates sofort da sind; bei langsamem Netz nach kurzer Zeit aus dem Speicher.
    Bilder & Schriften: immer sofort aus dem Speicher. Jede Datei hat einen Fingerabdruck – nur Geändertes wird neu geladen.
    Bei jeder Veröffentlichung CACHE-Version erhöhen; nach Änderungen an assets/ zusätzlich: python3 tools/build_sw.py */
-const CACHE = 'aethelgard-v0.9.93';
+const CACHE = 'aethelgard-v0.9.94';
 const ASSET_CACHE = 'aethelgard-assets';
 const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "css/pack.css", "js/data.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/heroes.js", "js/screens/sternwarte.js", "js/screens/loot.js", "js/combat-data.js", "js/battle-sim.js", "js/expedition.js", "js/pack.js", "js/fit.js", "js/screens/shop.js", "js/challenges.js", "js/challenge.js", "js/battle.js", "js/tutorial.js", "js/unlock.js", "js/screens/expedition.js"];
 /* ASSETS-BEGIN */
@@ -113,6 +113,13 @@ const ASSETS = {
   "assets/items/eisenstiefel.webp": "3508620e79",
   "assets/items/eschenbogen.webp": "c4aa46d7ac",
   "assets/items/eulenmaske.webp": "fa5f6554fb",
+  "assets/items/f_eschenzweig.webp": "151c8d3e8b",
+  "assets/items/f_gluehglas.webp": "c5253b4ec0",
+  "assets/items/f_leuchtpilz.webp": "b3453c985f",
+  "assets/items/f_mondsplitter.webp": "cb8745323a",
+  "assets/items/f_rindenstueck.webp": "b03d8b0549",
+  "assets/items/f_runenstein.webp": "f3f6e4f952",
+  "assets/items/f_wetzstein.webp": "59fc1d0a40",
   "assets/items/federhut.webp": "3e86e7866e",
   "assets/items/foliant.webp": "6a695dd76c",
   "assets/items/funkenschleuder.webp": "52f3b1f697",
@@ -127,12 +134,15 @@ const ASSETS = {
   "assets/items/g_wurfdolch.webp": "0831cf595c",
   "assets/items/g_zahnrad.webp": "eed5cada89",
   "assets/items/gluecksmuenze.webp": "48fae4b5e5",
+  "assets/items/gluehstab.webp": "19e31a4428",
   "assets/items/glutherz.webp": "b508cf473d",
   "assets/items/glutklinge.webp": "fce21a8d14",
   "assets/items/glutzweig.webp": "70076e0cc2",
   "assets/items/handaxt.webp": "1cd6f4f7e9",
+  "assets/items/heldenklinge.webp": "a3008bc2e7",
   "assets/items/himmelsrobe.webp": "658ad8e110",
   "assets/items/hornhelm.webp": "9ec0739b4e",
+  "assets/items/jagdmesser.webp": "5c074c2062",
   "assets/items/kettenhemd.webp": "8636e62584",
   "assets/items/klanhammer.webp": "edb3f7d0c0",
   "assets/items/klanhelm.webp": "89fddfe0f9",
