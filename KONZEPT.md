@@ -1034,7 +1034,9 @@ Alle Fundstücke sind 1×1 und wirken wie bisher für die Träger der Stücke, d
 #### Fundstücke, die im Kampf auslösen (Skizze 18)
 - Moosherz, Jagdhorn, Wächterauge und Bernsteintropfen bekommen ein **Medaillon in der Rucksack-Leiste**, genau wie die Sternfelder. Die Leiste gibt es damit schon ab Stufe 8 statt ab Stufe 12.
 - **Ein Fundstück, ein Medaillon,** auch wenn es mehrere Helden stärkt. Der Ring des Medaillons ist in die Farben dieser Helden geteilt. So sieht man, für wen es wirkt, und die Leiste bleibt kurz.
-- Löst es aus, leuchtet das Medaillon, und über dem Helden steht das goldene Zeichen mit dem Bild des Fundstücks („+50 % Tempo“, „Schild“, „Verfehlt“, „Steht wieder auf“). Beim Jagdhorn läuft der Ring fünf Sekunden lang ab, wie beim Schildwall.
+- **Jedes Ringstück gehört einem Helden.** Leuchtet es, ist die Wirkung für ihn bereit oder läuft gerade. Ist es dunkel, ist sie für ihn verbraucht. Sind alle dunkel, wird das ganze Medaillon blass.
+- Die Scheibe ist grün wie die Fundstücke im Laden, bei Glanzstücken golden. So unterscheidet man sie später auf einen Blick von den Sternfeldern.
+- Löst es aus, leuchtet das Medaillon, und über dem Helden steht das goldene Zeichen mit dem Bild des Fundstücks („+50 % Tempo“, „Schild“, „Verfehlt“, „Steht wieder auf“). Beim Jagdhorn laufen die Ringstücke fünf Sekunden lang ab, wie beim Schildwall. Lange Zeichen bleiben auch am Brettrand ganz im Bild.
 - Verbrauchte Medaillons (Moosherz, Bernsteintropfen, Wächterauge) werden blass.
 - **Die Bilanz** nach dem Kampf nennt für jedes Fundstück, was es gebracht hat: wie oft ausgelöst, wie viel Schaden zurückgeworfen, wie viel geheilt oder geschützt. Reine Werte-Stücke stehen mit ihrem Wert und ihren Helden da.
 - Tippen auf ein Medaillon in der Pause erklärt es, wie heute.
@@ -1044,7 +1046,7 @@ Alle Fundstücke sind 1×1 und wirken wie bisher für die Träger der Stücke, d
 - **Neu:** Ein Fundstück, das der Spielstand noch nie gesehen hat, trägt im Angebot einmal die Marke „Neu“.
 - **Infofeld:** Bei der Wolfsfährte steht der aktuelle Wert („+36 % Angriff für“ und drei Gesichter), beim Keimling Wert und Siege, beim Feenstaub die Fundstücke, die er hebt.
 - **Feenstaub** berührt Fundstücke statt Ausrüstung. Seine Punkte auf den Fugen sind golden statt grün.
-- **Kodex, neue Seite „Schatz des Flüsterwalds“ (Skizze 19):** alle 16 Fundstücke. Was man noch nie gesehen hat, ist ein Schattenriss. Tippen zeigt Wirkung und Sternstufen. Mit B2 kommen die Rezepte dazu.
+- **Kodex, Reiter „Funde“ wird zum Sammelalbum „Schatz des Flüsterwalds“ (Skizze 19):** alle 16 Fundstücke als Kacheln in vier Reihen, Glanzstücke golden. Was man noch nie gesehen hat, ist ein Schattenriss. Tippen zeigt im Feld darunter Wirkung, Sternstufen und womit es sich vereinen lässt. Oben steht, wie viele entdeckt sind. Mit B2 kommen die Rezepte dazu, spätere Gebiete bekommen je eine eigene Seite.
 
 #### Einführung über die Stufen (erstes Durchspielen)
 
@@ -1152,9 +1154,9 @@ Ein Sammelbild mit 12 Bildern (4×3 auf Weiß): Wolfsfährte, Dornenranke, Keiml
 | Nr. | Zeigt |
 |---|---|
 | 16 | Laden, Rucksack-Seite: zwei gleiche Wetzsteine mit goldener Marke, Infofeld „Wetzstein ★★“, Knopf „Verschmelzen“ |
-| 17 | Laden nach dem Verschmelzen: Sterne am Stück, Keimling mit Zahl, Feenstaub mit goldenen Punkten, Glanzstück und „Neu“ im Angebot |
-| 18 | Kampf: Rucksack-Leiste mit Fundstück-Medaillons, geteilter Ring, goldenes Zeichen über dem Helden |
-| 19 | Kodex: „Schatz des Flüsterwalds“ |
+| 17 | Laden nach dem Verschmelzen: Sterne am Stück, Keimling mit Zahl, im Angebot die Marke „Neu“ und ein Glanzstück |
+| 18 | Kampf: Rucksack-Leiste mit drei Fundstück-Medaillons, geteilter Ring, goldenes Zeichen über den Helden; dazu die Leiste etwas später (Ring läuft ab, ein Ringstück verbraucht) |
+| 19 | Kodex, Reiter „Funde“: Sammelalbum „Schatz des Flüsterwalds“ mit Infofeld |
 
 In den Skizzen stehen für die neuen Fundstücke vorhandene Bilder als Platzhalter. Die echten kommen mit dem Sammelbild.
 
