@@ -826,6 +826,8 @@ Gemessen im Schlusskampf der Stufen 10, 20 und 30, je 48 Aufstellungen. Die Zahl
 - Die Elemente als Regel für alle 68 Ausrüstungsstücke entfallen. Die Familien entstehen jetzt aus den Schätzen der Gebiete.
 
 ### Der Flüsterwald als Muster (Entwurf)
+*Ausgearbeitet und gemessen in „Paket B im Feinen: Der Flüsterwald als Muster“ weiter unten. Wo beide voneinander abweichen, gilt das Feinkonzept.*
+
 **Der Waldschatz: 12 Fundstücke.** Sieben gibt es schon, fünf kommen dazu. Alle Zahlen sind Zielwerte.
 
 | Fundstück | Art | Wirkung für die Träger der berührten Stücke | heute |
@@ -886,7 +888,7 @@ Ehrliche Antwort: mit dem Stand oben noch nicht ganz. Vier Quellen der Tiefe feh
 | Paket | Inhalt | braucht vom Nutzer |
 |---|---|---|
 | A | Feste Gegner ab Stufe 12: Ausgleich aus 2c raus, Sternfelder dreimal so stark, feste Tabelle für alle. **Erledigt mit Version 0.9.98.** | nichts |
-| B | Flüsterwald als Muster: Waldschatz, Mustergruppe je Stufe, Boss als Prüfung, Mitwachsen raus | ein Sammelbild |
+| B | Flüsterwald als Muster: Waldschatz, Verschmelzen, Mustergruppe je Stufe, Boss als Prüfung, Mitwachsen raus. **Feinkonzept mit Skizzen 16 bis 19 liegt vor, wartet auf das Okay.** | ein Sammelbild |
 | C | Kristallgrotte: Kristallschatz mit dem Kniff „Aufladen“, Boss als Prüfung | ein Sammelbild |
 | D und weiter | je Gebiet ein Paket, in der Reihenfolge des Spiels | je ein Sammelbild |
 
@@ -958,6 +960,203 @@ Ehrliche Antwort: mit dem Stand oben noch nicht ganz. Vier Quellen der Tiefe feh
 - Frostpass und Bernsteinfeste streuen stark (im Schlussabschnitt 1,07 bis 1,25 je nach Kampf und Ausrüstung). Die Tabelle ist dort mit +12 % bewusst vorsichtig angesetzt, damit niemand ohne Sternfelder vor einer Wand steht. Eine Nachmessung in Stufe 58 zeigt dieselbe Streuung: Ein einzelnes episches Feld bringt dort für sich 1 bis 3 %, vier zusammen in der Gruppe 13 bis 24 %.
 - Ab dem Wolkengipfel steht in der Tabelle nichts: Die Mustergruppe kauft dort zuerst ihre legendären Talismane, die kein Sternfeld haben. Wer dort gezielt Sternfelder erfüllt, hat einen Vorsprung. Das wird mit dem Paket des jeweiligen Gebiets neu gemessen.
 - Gemessen ist mit einer angenommenen Mustergruppe je Stufe. Wie stark man an einer Stufe wirklich ankommt, legt erst Paket B fest (Mustergruppe aus Gold-Einkommen und Trainingskosten).
+
+### Paket B im Feinen: Der Flüsterwald als Muster (Skizzen 16 bis 19, wartet auf das Okay)
+Stand 21.12. Nichts davon ist gebaut. Die Zahlen stammen aus einer Probe-Messung: Die neuen Fundstücke habe ich nur im Testlauf nachgebaut und gegen den echten Boss kämpfen lassen.
+
+**Paket B in fünf Sätzen**
+1. Der Flüsterwald bekommt seinen Schatz: 16 Fundstücke statt 7, die alten etwa dreimal so stark.
+2. Zwei gleiche Fundstücke nebeneinander verschmelzen zu einem stärkeren (★★, später ★★★).
+3. Einige Fundstücke lösen im Kampf aus und zeigen sich als Medaillon in der Rucksack-Leiste.
+4. Die Gegner haben eine feste Stärke, für alle gleich. Das Mitwachsen fällt weg.
+5. Der Bernsteinwächter (Stufe 10) wird die erste Prüfung: Ein schlampiger Rucksack schafft ihn fast nie, ein durchgezogener Weg meist.
+
+#### Der Waldschatz
+Alle Fundstücke sind 1×1 und wirken wie bisher für die Träger der Stücke, die sie berühren. Jede Sorte wirkt je Held einmal; liegt sie mehrfach an, zählt die mit den meisten Sternen.
+
+| Fundstück | ab Stufe | Wirkung für die Träger der berührten Stücke | ★★ | ★★★ | heute |
+|---|---|---|---|---|---|
+| Wetzstein | 5 | +30 % Angriff | +60 % | +90 % | +10 % |
+| Eschenzweig | 5 | +35 % Krit | +70 % | +100 % | +10 % |
+| Glühwürmchenglas | 5 | +30 % Tempo | +60 % | +90 % | +10 % |
+| Runenstein | 5 | +18 % Leben | +36 % | +54 % | +10 % |
+| Rindenstück | 5 | +13 Rüstung | +26 | +39 | +8 |
+| Mondsplitter | 5 | +25 Mana zu Kampfbeginn und nach jeder Fähigkeit | +50 | +75 | +12 nur am Anfang |
+| Leuchtpilz | 5 | heilt 1,2 % Leben je Sekunde | 2,4 % | 3,6 % | 0,5 % |
+| Wolfsfährte (neu) | 6 | +12 % Angriff je Held, den sie stärkt (bei vier Helden +48 %) | doppelt | dreifach | – |
+| Dornenranke (neu) | 6 | wirft 20 % des erlittenen Schadens zurück | 40 % | 60 % | – |
+| Keimling (neu) | 7 | wächst: nach jedem Sieg +3 % Angriff und Leben | +6 % je Sieg | +9 % je Sieg | – |
+| Honigwabe (neu) | 8 | Heilung wirkt 50 % stärker | 100 % | 150 % | – |
+| Moosherz (neu, löst aus) | 8 | unter 30 % Leben: einmal je Kampf ein Schild in Höhe von 20 % des Lebens | 40 % | 60 % | – |
+| Jagdhorn (neu, löst aus) | 8 | zu Kampfbeginn und nach jedem besiegten Gegner: 5 Sekunden lang +50 % Tempo | +100 % | +150 % | – |
+| Wächterauge (neu, löst aus) | 9 | der erste Großangriff jedes Kampfes trifft die Träger nicht | die ersten zwei | die ersten drei | – |
+| Feenstaub (neu, Glanzstück) | 10 | die Fundstücke, die er berührt, zählen einen Stern höher | – | – | – |
+| Bernsteintropfen (neu, Glanzstück) | 10 | wer fallen würde, steht einmal je Kampf mit 40 % Leben wieder auf | – | – | – |
+
+- **Preise:** Fundstücke 2 Sternfunken wie heute, Glanzstücke 3.
+- **Glanzstücke** gibt es je Expedition einmal. Sie haben keine Sterne und verschmelzen nicht.
+- **Für den Spieler gibt es nur zwei Wörter:** „Fundstück“ und „Glanzstück“. Die Einteilung in Grundstücke, Kombistücke und Auslöser ist nur meine Planung.
+- **Der Mondsplitter ändert sich:** Bisher gab er nur Startmana, und ein zweiter Stern hätte kaum etwas gebracht. Jetzt bleibt nach jeder Fähigkeit Mana stehen. Fähigkeiten kommen öfter, und jede wirft die Uhr eines Großangriffs zurück.
+- **Der Keimling** zeigt sein Wachstum als Zahl auf dem Stück. Verschmelzen zwei Keimlinge, zählt ihr Wachstum zusammen. Früh kaufen lohnt, spät kaufen bringt wenig.
+- **Vereinen bleibt, wie es ist:** Die sieben alten Fundstücke lassen sich weiter mit dem passenden grauen oder gewöhnlichen Stück vereinen. Die Fassung behält die Sterne des Fundstücks.
+- Das Wächterauge ist schon gemalt. Die Gürteltasche kommt mit den Taschen im Lauf (Aschewacht).
+
+#### Verschmelzen (neue Regel ab Stufe 9, Skizze 16)
+**Die Regel in einem Satz:** Liegen zwei gleiche Fundstücke nebeneinander, kannst du sie zu einem stärkeren verschmelzen.
+
+1. Zwischen den beiden erscheint dieselbe goldene Marke wie beim Vereinen. Beide Felder bekommen den goldenen Rahmen.
+2. Tippst du die Marke an, zeigt das Infofeld, was entsteht: „Wetzstein ★★ · +60 % Angriff“.
+3. Der Knopf „Verschmelzen“ führt es aus. Das stärkere Fundstück bleibt auf dem Feld des zuerst gepackten, das andere Feld wird frei.
+
+- **Zwei ★ ergeben ★★, zwei ★★ ergeben ★★★.** Mehr geht nicht. ★★ wirkt doppelt, ★★★ dreifach. Die Sterne stehen klein und golden am unteren Rand des Stücks.
+- **Nicht von selbst,** wie beim Vereinen. Zwei einzelne Wetzsteine an zwei Stellen stärken bis zu acht Helden-Plätze einfach, ein ★★ stärkt bis zu vier doppelt. Das ist eine echte Wahl zwischen breit und hoch.
+- **Warum zwei und nicht drei wie bei den Helden:** Fundstücke sind seltener im Angebot als Helden. Zwei Dinge, die sich berühren und eins werden, versteht man außerdem ohne Erklärung.
+- **Der Laden hilft:** Ab Stufe 9 liegt ein Fundstück, das du schon im Rucksack hast, doppelt so oft aus. Sind alle Stücke der Gruppe gekauft, füllen Fundstücke wie heute auch die vorderen Plätze. In einem groben Modell (20.000 Läufe) sieht man je Expedition rund 35 Fundstück-Karten. Ein ★★ gelingt praktisch immer, meist auch ein zweites. Ein ★★★ braucht vier gleiche und bleibt selten (etwa jeder zwanzigste Lauf, wenn man nicht gezielt darauf spielt).
+- **Geld wird wieder knapp.** Am Boss sind neben Helden und Ausrüstung rund 18 Sternfunken für Fundstücke übrig, im 4×4-Rucksack der Mustergruppe aber nur 3 bis 6 Felder frei. Verschmelzen ist der Weg, mehr Geld in denselben Platz zu stecken.
+- Zurückgeben bringt wie heute die Hälfte dessen, was drinsteckt.
+
+#### Rezepte (ab Stufe 14, mein Vorschlag: als Paket B2 gleich nach B1)
+**Die Regel in einem Satz:** Manche Paare verschiedener Fundstücke verschmelzen zu einem neuen Fundstück, das beides kann.
+
+| Paar | wird zu | kann |
+|---|---|---|
+| Wetzstein + Wolfsfährte | Reißzahn | +30 % Angriff und +12 % Angriff je Held |
+| Rindenstück + Dornenranke | Dornenrinde | +13 Rüstung und 20 % Schaden zurück |
+| Leuchtpilz + Honigwabe | Honigpilz | heilt 1,2 % je Sekunde, Heilung wirkt 50 % stärker |
+| Mondsplitter + Glühwürmchenglas | Mondlaterne | +25 Mana und +30 % Tempo |
+
+- Gleiche Marke, gleicher Knopf wie beim Verschmelzen. Beide Teile müssen gleich viele Sterne haben, das Ergebnis hat dieselben.
+- Der Gewinn ist ein freies Feld. Bei 3 bis 6 freien Feldern ist das viel.
+- Rezept-Fundstücke kann man nicht kaufen. Im Kodex stehen sie als „? + ? = ?“, bis man sie entdeckt hat. Welche Paare passen, findet der Spieler selbst heraus: Die Marke erscheint, sobald zwei passende sich berühren.
+- **Warum erst ab Stufe 14 und nicht im Flüsterwald:** Die Stufen 2 bis 9 sind mit je einer neuen Regel belegt, Stufe 10 ist die Prüfung. Zwei Regeln in einer Stufe wären gegen den Stufenplan. Beim ersten Durchspielen kommt der Flüsterwald deshalb ohne Rezepte aus; der Nachweis unten gilt ohne sie. Wer die Stufe 14 erreicht hat, hat sie überall.
+- **Warum als eigenes Paket B2:** B1 ist schon groß. Getrennt kann ich jedes sauber prüfen, und du kannst B1 früher testen.
+
+#### Fundstücke, die im Kampf auslösen (Skizze 18)
+- Moosherz, Jagdhorn, Wächterauge und Bernsteintropfen bekommen ein **Medaillon in der Rucksack-Leiste**, genau wie die Sternfelder. Die Leiste gibt es damit schon ab Stufe 8 statt ab Stufe 12.
+- **Ein Fundstück, ein Medaillon,** auch wenn es mehrere Helden stärkt. Der Ring des Medaillons ist in die Farben dieser Helden geteilt. So sieht man, für wen es wirkt, und die Leiste bleibt kurz.
+- Löst es aus, leuchtet das Medaillon, und über dem Helden steht das goldene Zeichen mit dem Bild des Fundstücks („+50 % Tempo“, „Schild“, „Verfehlt“, „Steht wieder auf“). Beim Jagdhorn läuft der Ring fünf Sekunden lang ab, wie beim Schildwall.
+- Verbrauchte Medaillons (Moosherz, Bernsteintropfen, Wächterauge) werden blass.
+- **Die Bilanz** nach dem Kampf nennt für jedes Fundstück, was es gebracht hat: wie oft ausgelöst, wie viel Schaden zurückgeworfen, wie viel geheilt oder geschützt. Reine Werte-Stücke stehen mit ihrem Wert und ihren Helden da.
+- Tippen auf ein Medaillon in der Pause erklärt es, wie heute.
+
+#### Der Laden (Skizzen 16 und 17)
+- Karten, Ziehen, Infofeld und grüne Punkte bleiben. Neu sind nur: Sterne am Stück, die Zahl am Keimling, der goldene Rahmen der Glanzstücke und die Marke „Neu“.
+- **Neu:** Ein Fundstück, das der Spielstand noch nie gesehen hat, trägt im Angebot einmal die Marke „Neu“.
+- **Infofeld:** Bei der Wolfsfährte steht der aktuelle Wert („+36 % Angriff für“ und drei Gesichter), beim Keimling Wert und Siege, beim Feenstaub die Fundstücke, die er hebt.
+- **Feenstaub** berührt Fundstücke statt Ausrüstung. Seine Punkte auf den Fugen sind golden statt grün.
+- **Kodex, neue Seite „Schatz des Flüsterwalds“ (Skizze 19):** alle 16 Fundstücke. Was man noch nie gesehen hat, ist ein Schattenriss. Tippen zeigt Wirkung und Sternstufen. Mit B2 kommen die Rezepte dazu.
+
+#### Einführung über die Stufen (erstes Durchspielen)
+
+| Stufe | Neue Regel (höchstens eine) | Neu im Angebot |
+|---|---|---|
+| 5 | Fundstücke (wie heute) | die sieben alten, mit den neuen Werten |
+| 6 | – (Dorf: Alchemiehütte) | Wolfsfährte, Dornenranke |
+| 7 | Vereinen (wie heute) | Keimling |
+| 8 | – (Dorf: Dorfkasse) | Honigwabe, Moosherz, Jagdhorn; die Rucksack-Leiste erscheint mit dem ersten Medaillon |
+| 9 | **Verschmelzen** | Wächterauge |
+| 10 | – (die Prüfung) | Feenstaub, Bernsteintropfen |
+| 14 | Rezepte (Paket B2) | – |
+
+- Verschmelzen bekommt wie jede Regel eine Karte mit Bild und einem Satz. Zwischen Vereinen (7) und Verschmelzen (9) liegen die geforderten zwei Stufen.
+- Neue Fundstücke sind Inhalt, keine Regel. Sie erklären sich über ihre Karte.
+- Bestehende Spielstände haben sofort alles, was zu ihrer erreichten Stufe gehört. Die Karte „Verschmelzen“ sehen sie beim ersten passenden Paar.
+
+#### Feste Gegner: die Mustergruppe
+**So stark kommt man beim ersten Durchspielen an.** Gerechnet aus dem, was man verdient und was Ausbau und Training kosten:
+- Eine saubere Expedition im Flüsterwald bringt 675 Gold (Stufe 10 mit Boss 745). Dazu kommen Startgold (450), Tagesaufgaben, verkaufte Beute und ab Stufe 8 die Dorfkasse. Mit gelegentlich einem zweiten Anlauf sind das rund 950 Gold je Stufe.
+- Bis zum Boss hat man so etwa 9.500 Gold. Gildenhalle, Schmiede, Alchemiehütte und Sattlerei kosten bis dahin 2.200, der Rest reicht für fünf Helden auf Stufe 4 bis 5.
+
+| Stufe | Helden auf dem Feld | Heldenstufen | Gildenhalle | Schmiede | Alchemie | Rucksack |
+|---|---|---|---|---|---|---|
+| 1 | 4 | 1 | 1 | 1 | 1 | 3×3 |
+| 2 | 4 | 2 | 2 | 1 | 1 | 3×3 |
+| 3 | 4 | 3 | 2 | 2 | 1 | 3×3 |
+| 4 | 4 | 4, 4, 3, 3 | 2 | 2 | 1 | 4×3 |
+| 5 | 5 | 4, 4, 4, 4, 2 | 3 | 2 | 1 | 4×3 |
+| 6 | 5 | 4 | 3 | 2 | 2 | 4×3 |
+| 7 | 5 | 4 | 3 | 3 | 2 | 4×4 |
+| 8 | 5 | 5, 4, 4, 4, 4 | 3 | 3 | 3 | 4×4 |
+| 9 | 5 | 5, 5, 4, 4, 4 | 3 | 3 | 3 | 4×4 |
+| 10 | 5 | 5, 5, 5, 4, 4 | 3 | 3 | 3 | 4×4 |
+
+- Die Mustergruppe trägt ihre graue Grundausrüstung. Im Kampf sind es Bram, Kael, Lyra, Pippa und ab Stufe 5 Elowen; je Abschnitt ist ein Held mehr ★★.
+- **Gemessen:** Die heutigen Gegner passen schon zu dieser Gruppe. Die Schlusskämpfe der Stufen 1 bis 9 stehen für sie auf der Kippe (nötige Stärke 0,89 bis 1,15; 1 heißt genau passend). Die frühere Annahme „Heldenstufe = Spielstufe + 2“ war für den Flüsterwald zu hoch, an der Kurve muss ich trotzdem kaum drehen.
+- Normale Kämpfe wären für die Mustergruppe ohne Mitwachsen zu leicht (meist um 0,6, in den Stufen 9 und 10 bis 0,98). Das war die Klage „extra schlecht aufgestellt und trotzdem gewonnen“.
+
+**So wird geeicht**
+- Jeder Kampf wird wie heute einmal im Hintergrund gemessen, aber an der Mustergruppe seiner Stufe mit ordentlich gepacktem Rucksack statt am eigenen Trupp. Das Ergebnis ist für alle Spieler gleich.
+- Ziel je Kampf, wie seit 0.9.96: Mit einem Drittel der 64 sinnvollen Aufstellungen gewinnt die Mustergruppe einen normalen Kampf, mit einem Achtel einen Elitekampf. Geeicht wird in beide Richtungen, also auch leichter, wenn ein Kampf zufällig zu schwer gewürfelt ist.
+- Wer stärker ist als die Mustergruppe oder besser packt, hat es leichter. Wer schwächer ist, sieht es an der Gefahr-Anzeige und kann trainieren oder besser packen.
+- **Das Mitwachsen entfällt ganz** (Entscheidung des Nutzers). Laufende Expeditionen behalten ihre Kämpfe.
+- **Gebiete ab der Kristallgrotte:** Bis sie ihren eigenen Schatz haben, liegt dort der Waldschatz mit den neuen Werten aus, und Verschmelzen gilt auch dort. Die feste Tabelle für Fundstücke messe ich für diese Gebiete neu, wie bei Paket A. Sonst ändert sich dort nichts.
+
+#### Der Boss als Prüfung (Probe-Messung)
+Mustergruppe der Stufe 10 gegen den Bernsteinwächter in seiner heutigen Stärke. Gemessen mit dem Verfahren des Spiels: 64 sinnvolle Aufstellungen, der Boss zielt wie im echten Kampf. Im Rucksack liegen die fünf Grundstücke der Helden (13 von 16 Feldern) und drei Fundstücke.
+
+| Rucksack | Fundstücke | Sternfunken | stärker als leer | gewinnt mit … der 64 Aufstellungen |
+|---|---|---|---|---|
+| leer | – | 0 | 0 | 0 % |
+| nur Ausrüstung | – | 5 | +6 % | 0 % |
+| schlampig | drei, die nicht zum Helden passen, achtlos gelegt | 6 | +18 % | 13 % |
+| ordentlich | Wetzstein, Runenstein, Glühwürmchenglas, je ★ | 6 | +29 % | 33 % |
+| gemischt, ohne Plan | Wetzstein ★★, Dornenranke ★★, Mondsplitter | 10 | +33 % | 39 % |
+| **Rudel** | Wolfsfährte ★★ (stärkt vier), Jagdhorn, dazu Wetzstein ★★ oder Glühwürmchenglas ★★ | 10 | +45 bis +54 % | 55 bis 64 % |
+| Rudel, schlecht gelegt | dieselben Stücke, jedes stärkt nur einen oder zwei | 10 | +18 % | 16 % |
+| **Bollwerk** | Dornenranke ★★, Runenstein ★★, Moosherz – oder Rindenstück ★★, Leuchtpilz ★★, Honigwabe | 10 | +44 bis +48 % | 59 bis 86 % |
+| **Wachstum** | Keimling ★★ (früh gekauft), dazu Runenstein ★★ oder Wetzstein ★★, vom Feenstaub auf ★★★ gehoben | 11 | +50 bis +58 % | 53 bis 63 % |
+| **Zauber** | Mondsplitter ★★, Glühwürmchenglas ★★, Wetzstein | 10 | +48 % | 70 % |
+| meisterhaft | ein Weg mit ★★★ oder Glanzstück | 11 bis 16 | +56 bis +72 % | 70 bis 100 % |
+
+**Was die Messung zeigt**
+- **Die Prüfung steht mit der heutigen Boss-Stärke.** Schlampig 13 %, ordentlich ein Drittel, ein durchgezogener Weg mehr als die Hälfte, meisterhaft bis alle. Der Boss muss dafür nicht stärker werden.
+- **Vier Wege statt drei, alle etwa gleich stark** (+44 bis +58 %). Der vierte, „Zauber“, entsteht allein aus den alten Fundstücken, sobald man sie verschmilzt.
+- **Ein Weg schlägt das Sammelsurium:** Dieselben 10 Sternfunken ohne Plan bringen +33 %, mit Plan +44 bis +58 %.
+- **Das Legen entscheidet:** Dieselben Rudel-Stücke bringen gut gelegt +45 %, schlecht gelegt +18 %.
+- **Stärke ist deutlich merkbar:** Vom leeren zum guten Rucksack sind es rund 50 % statt heute 18 %.
+- Ehrlich: Die Zielwerte der Tabelle weiter oben (ordentlich +45 %, gut +70 %) erreicht der Flüsterwald nicht. Neben der Grundausrüstung der Mustergruppe bleiben nur 3 bis 6 Felder frei. Für das erste Gebiet halte ich das für richtig. Die größeren Rucksäcke der späteren Gebiete tragen mehr.
+
+**Die Wege in einem Satz**
+- **Rudel (breit):** Fundstücke dorthin, wo sie möglichst viele Helden berühren. Die Wolfsfährte belohnt genau das.
+- **Bollwerk (gebündelt):** alles um die Stücke der Beschützer. Bram hält, wirft Schaden zurück und steht wieder auf.
+- **Wachstum (hoch):** wenige Sorten, früh gekauft, hoch verschmolzen, der Feenstaub mittendrin.
+- **Zauber:** Mana und Tempo. Fähigkeiten kommen so oft, dass der Großangriff des Bosses kaum noch durchkommt.
+
+**Auch das gehört zum Packen**
+- Großes Stück oder Platz: Brams Schild und Elowens Bogen belegen je vier Felder. Sie haben aber auch den längsten Rand, an dem Fundstücke anliegen können.
+- Wer Helden mit kleinen Grundstücken mitnimmt (Tilda, Lumi), hat mehr Platz für Fundstücke.
+- Ein Stück wegzulassen kann sich lohnen. Der Held bekommt dann aber gar nichts mehr aus dem Rucksack.
+
+#### Zum Testen: ein Probe-Spielstand (Vorschlag)
+Dein Spielstand ist dem Flüsterwald längst entwachsen. Mit festen Gegnern ist der Boss der Stufe 10 für dich leicht, die Prüfung würdest du nie sehen. Mein Vorschlag: eine Test-Adresse, die deinen Spielstand sichert und einen Probe-Spielstand lädt (Mustergruppe, Stufe 9 geschafft). Eine zweite Adresse holt deinen Spielstand zurück. Das Werkzeug nützt bei jedem weiteren Gebiet wieder.
+
+#### Bedenken und ehrliche Grenzen
+- **Es ist eine Probe-Messung.** Die Wirkungen sind im Test nachgebaut. Beim Bau messe ich alles mit dem echten Code neu, auch die normalen Kämpfe der Stufen 5 bis 9. Die Werte in der Tabelle können sich dabei noch um ein paar Punkte verschieben.
+- **Schutz wiegt gegen den Boss mehr als Angriff.** In der ersten Runde war das Bollwerk fast doppelt so stark wie das Rudel. Deshalb stehen in der Tabelle jetzt +30 % Angriff neben +18 % Leben. Zwischen den Wegen bleibt eine Spanne (53 bis 86 %), die ich beim Bau weiter angleiche.
+- **Noch nicht gemessen:** das Wächterauge. Der Mondsplitter mit ★★★ (75 Mana nach jeder Fähigkeit) könnte zu stark sein; wenn ja, bekommt er eine Obergrenze.
+- **Die Mustergruppe ist eine Rechnung, kein Messwert.** Ob man wirklich mit Stufe 4 bis 5 am Boss ankommt, zeigt erst dein Test mit einem frischen Spielstand. Die Tabelle ist dann die eine Stellschraube.
+- **Pech im Angebot:** Jeder Weg hat vier bis fünf Stücke, die ihn tragen, und braucht davon drei. Neu-Würfeln kostet weiter 1 Sternfunken.
+- **16 statt 20 Fundstücke:** Für das Gebiet, in dem man alles lernt, halte ich 16 für die bessere Zahl. Ab der Kristallgrotte kommen 20 und die Glanzstück-Wahl.
+- **Wer Fundstücke liegen lässt, hat es schwerer als heute.** Das ist gewollt, muss aber in den Stufen 5 und 6 sanft anfangen. Deshalb eiche ich jede Stufe einzeln mit dem, was dort schon im Angebot liegt.
+
+#### Was ich dafür brauche
+Ein Sammelbild mit 12 Bildern (4×3 auf Weiß): Wolfsfährte, Dornenranke, Keimling, Honigwabe, Moosherz, Jagdhorn, Feenstaub, Bernsteintropfen und die vier Rezept-Fundstücke Reißzahn, Dornenrinde, Honigpilz, Mondlaterne. Den Prompt schicke ich, sobald die Liste steht.
+
+#### Aufteilung
+| Paket | Inhalt | Version |
+|---|---|---|
+| B1 | Waldschatz (16 Fundstücke, neue Werte), Verschmelzen, Medaillons und Bilanz für Fundstücke, Kodex-Seite, feste Gegner mit Mustergruppe, Mitwachsen raus, Boss als Prüfung, Tabellen der späteren Gebiete neu gemessen, Probe-Spielstand | 0.9.99 |
+| B2 | Rezepte (vier Paare), Kodex-Einträge dazu, Freischaltung ab Stufe 14 | danach |
+
+#### Skizzen
+| Nr. | Zeigt |
+|---|---|
+| 16 | Laden, Rucksack-Seite: zwei gleiche Wetzsteine mit goldener Marke, Infofeld „Wetzstein ★★“, Knopf „Verschmelzen“ |
+| 17 | Laden nach dem Verschmelzen: Sterne am Stück, Keimling mit Zahl, Feenstaub mit goldenen Punkten, Glanzstück und „Neu“ im Angebot |
+| 18 | Kampf: Rucksack-Leiste mit Fundstück-Medaillons, geteilter Ring, goldenes Zeichen über dem Helden |
+| 19 | Kodex: „Schatz des Flüsterwalds“ |
+
+In den Skizzen stehen für die neuen Fundstücke vorhandene Bilder als Platzhalter. Die echten kommen mit dem Sammelbild.
 
 ---
 
