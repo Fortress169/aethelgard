@@ -865,8 +865,8 @@ Gemessen im Schlusskampf der Stufen 10, 20 und 30, je 48 Aufstellungen. Die Zahl
 - **Das Mitwachsen im Flüsterwald fällt ganz weg (Entscheidung des Nutzers am 21.12.).** Überall gilt feste Stärke, auch beim Wiederholen geschaffter Stufen. Jeder Kampf wird weiter einzeln geeicht, aber an der Mustergruppe der Stufe statt am eigenen Trupp. Mein Vorschlag, die Gegner beim Wiederholen mitwachsen zu lassen, ist abgelehnt: „ne würde ich nicht machen. Wieso willst du das machen? Man soll's ja durchspielen und dann mit diesem Prestige wieder von vorne anfangen oder?“ Folge: Mit einem viel stärkeren Trupp sind alte Stufen leicht. Zum Testen als neuer Spieler: Spielstand als Datei sichern, neues Spiel, später zurückladen.
 - **Fundstücke des Flüsterwalds gibt es später nur noch im Flüsterwald** (Nutzer am 21.12.: „ja“). Bis ein Gebiet seinen eigenen Schatz hat, bleibt es dort wie heute.
 
-### Reicht das für die Tiefe von Backpack Battles? (Frage des Nutzers am 21.12., Vorschlag wartet auf das Okay)
-Ehrliche Antwort: mit dem Stand oben noch nicht ganz. Vier Quellen der Tiefe fehlen. Vorschlag, sie als feste Bausteine aufzunehmen:
+### Reicht das für die Tiefe von Backpack Battles? (Frage des Nutzers am 21.12.; die vier Bausteine sind am 21.12. angenommen: „Ja“)
+Ehrliche Antwort: mit dem Stand oben noch nicht ganz. Vier Quellen der Tiefe fehlten. Sie sind jetzt feste Bausteine des Konzepts:
 
 | Baustein | Was es ist | ab |
 |---|---|---|
@@ -1211,6 +1211,7 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
    - Umgesetzt mit Paket A in Version 0.9.98: Ausgleich je Spieler gestrichen; Sternfelder etwa dreimal so stark; die Stufen ab 12 haben eine feste Stärke, die für alle gleich mit einem ordentlich gepackten Rucksack rechnet. Siehe „Paket A: gebaut und gemessen“.
    - Offen: ob das Mitwachsen im Flüsterwald (reagiert auf die Stärke des Trupps aus dem Dorf, nie auf den Lauf) ebenfalls geändert wird.
 15. **Der Rucksack entscheidet den Lauf** (Nutzer am 21.12.: „Ja in diese Richtung soll es gehen. Die Helden + Rüstung sind die Grundlage (die muss natürlich auch passen) aber der Rucksack im run soll entscheidend sein ob man den run schafft. Passt so“). Das Konzept steht im Abschnitt „Neue Richtung: Der Rucksack entscheidet den Lauf“ und wartet auf das Okay je Paket.
-16. **Antworten des Nutzers auf das Konzept (21.12.):** „Grundsätzlich ja. Aber bekommen wir auf diese Weise eine solche spieltiefe wie Backpack Battle?“ (Antwort und Vorschlag im Abschnitt „Reicht das für die Tiefe von Backpack Battles?“). Mitwachsen beim Wiederholen: abgelehnt, überall feste Stärke. Jedes Gebiet nur mit eigenem Schatz: „ja“. Paket A ist gebaut (Version 0.9.98). Offen ist die Antwort auf die vier Bausteine für mehr Tiefe.
+16. **Antworten des Nutzers auf das Konzept (21.12.):** „Grundsätzlich ja. Aber bekommen wir auf diese Weise eine solche spieltiefe wie Backpack Battle?“ (Antwort und Vorschlag im Abschnitt „Reicht das für die Tiefe von Backpack Battles?“). Mitwachsen beim Wiederholen: abgelehnt, überall feste Stärke. Jedes Gebiet nur mit eigenem Schatz: „ja“. Paket A ist gebaut (Version 0.9.98).
+17. **Vier Bausteine für mehr Tiefe** (Nutzer am 21.12.: „Ja“): Auslöser-Stücke, Verschmelzen und Rezepte, Glanzstück-Wahl, Taschen im Lauf gehören fest zum Konzept. Als Nächstes kommt das Feinkonzept für Paket B (Flüsterwald als Muster) mit Skizzen; gebaut wird nach dem Okay.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.
