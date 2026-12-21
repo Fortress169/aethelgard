@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.96';
+AG.VERSION = '0.9.97';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -537,6 +537,8 @@ AG.UNLOCKS = [
     text: 'Mit Sternsplittern steigen Helden im Rang auf – für immer. Der Boss hat dir deine ersten geschenkt.' },
   { id: 'werkstatt',  at: 11, name: 'Schmiede-Werkstatt', kicker: 'Neu in der Schmiede', img: 'int_schmiede', go: 'schmiede',
     text: 'Verbessere einzelne Ausrüstungsteile. Jede Stufe gibt +12 % auf ihre Werte.' },
+  { id: 'sternfelder', at: 12, name: 'Sternfelder',    kicker: 'Neu im Rucksack', scene: 'star',
+    text: 'Seltene Stücke tragen jetzt eine Sternmarke. Liegt dort der gesuchte Nachbar, wird sie golden und das Stück bekommt im Kampf eine zweite Wirkung.' },
   { id: 'pruefung',   at: 16, name: 'Tagesprüfung',    kicker: 'Neu auf der Karte', img: 'trial', go: 'pruefung',
     text: 'Jeden Tag zwei Prüfungen mit vorgegebenen Helden. Wer besteht, bekommt Sternsplitter.' },
   { id: 'brauen',     at: 21, name: 'Braukessel',      kicker: 'Neu in der Alchemiehütte', img: 'int_alchemie', go: 'alchemie',
@@ -865,7 +867,7 @@ AG.wornBy = (h, gear) => {
 };
 
 /* Kurznamen für die schmalen Karten im Laden (der volle Name steht im Infofeld) */
-Object.entries({ wurzelpanzer: 'Wurzel\u00ADpanzer', drachenschuppen: 'Drachen\u00ADpanzer', eisenstiefel: 'Eisen\u00ADstiefel', schattensohlen: 'Schatten\u00ADsohlen', nachtschatten: 'Nachtwams', gluehstab: 'Glühwurm\u00ADstab', wanderschuhe: 'Wander\u00ADschuhe' })
+Object.entries({ wurzelpanzer: 'Wurzel\u00ADpanzer', drachenschuppen: 'Drachen\u00ADpanzer', eisenstiefel: 'Eisen\u00ADstiefel', schattensohlen: 'Schatten\u00ADsohlen', nachtschatten: 'Nachtwams', gluehstab: 'Glühwurm\u00ADstab', wanderschuhe: 'Wander\u00ADschuhe', glutherz: 'Glutherz' })
   .forEach(([id, n]) => { AG.ITEMS[id].short = n; });
 
 /* ---------- Fundstücke ---------- */
@@ -938,6 +940,132 @@ AG.PACK = {
   finds(stage, sec) { if ((stage || 1) < this.FIND_AT) return 1;
     return this.FIND[Math.max(0, Math.min(this.FIND.length - 1, Math.floor((stage - 1) / AG.PATH_PER)))][Math.max(0, Math.min(2, sec || 0))]; }
 };
+
+/* ---------- Sternfelder ---------- */
+/* Seltene und epische Stücke haben ein Sternfeld, legendäre zwei: eine bestimmte Fuge am Rand des Stücks, hinter der ein bestimmter
+   Nachbar liegen soll (Schuhe: ein freies Feld). Liegt er dort, wird eine zweite Wirkung wach (★), die im Kampf als Ereignis auslöst
+   und in der Rucksack-Leiste ein Medaillon bekommt. Der Kniff (✦) eines Stücks bleibt davon unberührt.
+   Zwei Sternfelder sind eine Wirkung in zwei Stufen. */
+AG.pieceKind = id => { const I = AG.ITEMS[id]; return I ? (I.type === 'weapon' || I.type === 'offhand' ? I.kind : I.type) : null; };
+{
+  const ORD = { 2: 'zweite', 3: 'dritte', 4: 'vierte', 5: 'fünfte', 6: 'sechste', 7: 'siebte', 8: 'achte' };
+  const pct = v => `${Math.round(v * 100)}\u00a0%`, sec = n => n === 1 ? '1 Sekunde' : `${n} Sekunden`;
+  const grip = [[0, 1, 1, 0], [0, 1, -1, 0]], left = [[0, 0, -1, 0], [0, 0, 1, 0]], bow = [[1, 1, 1, 0], [0, 1, -1, 0]], two = [[1, 2, 1, 0], [0, 2, -1, 0]];
+  const hit6 = { t: 'nthPower', n: 6, x: 2 }, shot5 = { t: 'nthPower', n: 5, x: 2, shot: 1 }, stun6 = { t: 'nthStun', n: 6, s: 1 }, mana4 = { t: 'nthMana', n: 4, v: 10 }, cast1 = { t: 'firstCast', v: 0.6 };
+  AG.STAR = {
+    AT: 12,                                                 // ab dieser erreichten Stufe
+    /* Lage je Art: [Feld x, Feld y, dx, dy] im ungedrehten Stück – das Feld des Stücks an der Fuge und die Richtung zum gesuchten
+       Nachbarfeld. Der zweite Eintrag ist das zweite Sternfeld legendärer Stücke. Gedreht wandert die Fuge im Uhrzeigersinn mit. */
+    SPOT: { schwert: grip, dolch: grip, axt: grip, hammer: grip, zauberstab: left, stab: left, bogen: bow, schleuder: bow, zweihammer: two, zweiaxt: two,
+      schild: [[0, 0, -1, 0], [0, 1, -1, 0]], buch: left, leuchte: left, helm: [[0, 0, 0, 1], [0, 0, -1, 0]], armor: [[0, 1, 0, 1], [1, 1, 0, 1]], boots: [[0, 0, 1, 0], [0, 0, -1, 0]] },
+    /* Was hinter der Fuge liegen soll (Platz des Nachbarn; free = ein freies Feld) und wie man es nennt */
+    SEEK: { schwert: 'trinket', dolch: 'trinket', axt: 'trinket', hammer: 'trinket', zauberstab: 'trinket', stab: 'trinket', bogen: 'trinket', schleuder: 'trinket',
+      zweihammer: 'trinket', zweiaxt: 'trinket', schild: 'armor', buch: 'weapon', leuchte: 'weapon', helm: 'armor', armor: 'boots', boots: 'free' },
+    WHERE: { schwert: 'Talisman am Griff', dolch: 'Talisman am Griff', axt: 'Talisman am Griff', hammer: 'Talisman am Griff', bogen: 'Talisman an der Sehne', schleuder: 'Talisman an der Schlinge',
+      zweihammer: 'Talisman am Griff', zweiaxt: 'Talisman am Griff', zauberstab: 'Talisman an der Spitze', stab: 'Talisman an der Spitze',
+      schild: 'Rüstung an der Seite', buch: 'Waffe an der Seite', leuchte: 'Waffe an der Seite', helm: 'Rüstung darunter', armor: 'Schuhe darunter', boots: 'freies Feld daneben' },
+    SEEK_ICON: { trinket: 'it-amulet', armor: 'it-armor', weapon: 'it-sword', boots: 'it-boots' },
+    SEEK_NAME: { trinket: 'Talisman', armor: 'Rüstung', weapon: 'Waffe', boots: 'Schuhe', free: 'freies Feld' },
+    /* Wirkung seltener Stücke nach ihrer Art */
+    RARE: { schwert: hit6, dolch: hit6, axt: hit6, hammer: stun6, zweihammer: stun6, zweiaxt: stun6, bogen: shot5, schleuder: shot5,
+      zauberstab: mana4, stab: mana4, schild: { t: 'tickShield', every: 8, v: 0.03 }, buch: cast1, leuchte: cast1,
+      helm: { t: 'lowHeal', v: 0.12 }, armor: { t: 'tickHeal', every: 5, v: 0.02 }, boots: { t: 'startHaste', dur: 4, v: 0.25 } },
+    /* Eigene Wirkung epischer und legendärer Stücke. [a, b]: Wert mit einem · mit beiden Sternfeldern. */
+    OWN: {
+      glutklinge:      { t: 'nthCrit', n: 3 },
+      schattenbiss:    { t: 'lowCrit', at: 0.5 },
+      morgenrot:       { t: 'nthBurn', n: [5, 3], v: 0.2, dur: 3 },
+      kriegshammer:    { t: 'nthStun', n: 4, s: 1 },
+      sturmbogen:      { t: 'nthExtra', n: 2, v: 0.8 },
+      sonnenbogen:     { t: 'nthPower', n: 3, x: [2, 3], shot: 1 },
+      sternenstab:     { t: 'castStun', s: 1 },
+      glutzweig:       { t: 'castBurn', v: 0.4, dur: 3 },
+      weltenast:       { t: 'castHealAll', v: [0.02, 0.05] },
+      turmschild:      { t: 'block', every: 6 },
+      drachenwall:     { t: 'block', every: [4, 2] },
+      foliant:         { t: 'nthCast', n: 2, v: 0.6 },
+      sternenbuch:     { t: 'castMana', v: [8, 18] },
+      eulenmaske:      { t: 'firstMana', v: 35 },
+      hornhelm:        { t: 'riposte', every: 5, s: 1 },
+      wolfskopf:       { t: 'killHeal', v: 0.08 },
+      mondkrone:       { t: 'tickMana', every: 4, v: [8, 12] },
+      wurzelpanzer:    { t: 'tickThorns', every: 5, v: 0.03 },
+      mondrobe:        { t: 'castShield', v: 0.08 },
+      waldlaeufer:     { t: 'critHaste', dur: 2, v: 0.3 },
+      himmelsrobe:     { t: 'lowPhase', s: [3, 6] },
+      nachtschatten:   { t: 'nthDodge', n: [8, 5] },
+      drachenschuppen: { t: 'heavyCut', at: 0.05, v: [0.2, 0.4] },
+      windlaeufer:     { t: 'startHaste', dur: 5, v: 0.35 },
+      siebenmeilen:    { t: 'startHaste', dur: [4, 8], v: 0.5 }
+    },
+    /* Die Wirkung in einer Zeile (ohne Punkt, wie die Kniffe) */
+    TEXT: {
+      nthCrit:      p => `Jeder ${ORD[p.n]} ${p.shot ? 'Schuss' : 'Treffer'} ist ein Krit`,
+      nthMana:      p => `Jeder ${ORD[p.n]} Treffer gibt +${p.v} Mana`,
+      nthStun:      p => `Jeder ${ORD[p.n]} Treffer betäubt ${sec(p.s)}`,
+      nthBurn:      p => `Jeder ${ORD[p.n]} Treffer entzündet das Ziel`,
+      nthExtra:     p => `Jeder ${ORD[p.n]} Schuss trifft ein zweites Ziel`,
+      nthPower:     p => `Jeder ${ORD[p.n]} ${p.shot ? 'Schuss' : 'Treffer'} trifft ${p.x === 3 ? 'dreifach' : 'doppelt'}`,
+      lowCrit:      p => `Ziele unter ${p.at === 0.5 ? 'halbem' : pct(p.at)} Leben: immer Krit`,
+      castStun:     p => `Nach jeder Fähigkeit: Ziel ${p.s}\u00a0s betäubt`,
+      castBurn:     p => `Nach jeder Fähigkeit brennt das Ziel ${p.dur}\u00a0s`,
+      castHealAll:  p => `Jede Fähigkeit heilt alle um ${pct(p.v)} Leben`,
+      castMana:     p => `Jede Fähigkeit gibt Verbündeten +${p.v} Mana`,
+      castShield:   p => `Jede Fähigkeit: Schild (${pct(p.v)} Leben)`,
+      firstCast:    p => `Die erste Fähigkeit wirkt ${pct(p.v)} stärker`,
+      nthCast:      p => `Jede ${ORD[p.n]} Fähigkeit wirkt ${pct(p.v)} stärker`,
+      block:        p => `Alle ${sec(p.every)} prallt ein Treffer ab`,
+      riposte:      p => `Alle ${sec(p.every)}: Angreifer ${p.s}\u00a0s betäubt`,
+      tickShield:   p => `Alle ${sec(p.every)} ein Schild (${pct(p.v)} Leben)`,
+      tickHeal:     p => `Alle ${sec(p.every)} ${pct(p.v)} Leben heilen`,
+      tickMana:     p => `Alle ${sec(p.every)} +${p.v} Mana`,
+      tickThorns:   p => `Alle ${p.every}\u00a0s ein Dornenstoß auf alle daneben`,
+      lowHeal:      p => `Unter halbem Leben einmal ${pct(p.v)} heilen`,
+      firstMana:    p => `Nach der ersten Fähigkeit +${p.v} Mana`,
+      lowPhase:     p => `Bei halbem Leben einmal ${p.s}\u00a0s unverwundbar`,
+      killHeal:     p => `Jeder besiegte Gegner heilt ${pct(p.v)} Leben`,
+      critHaste:    p => `Jeder Krit gibt ${sec(p.dur)} +${pct(p.v)} Tempo`,
+      nthDodge:     p => `Weicht jedem ${ORD[p.n]}n Treffer aus`,
+      heavyCut:     p => `Treffer über ${pct(p.at)} Leben: ${pct(p.v)} schwächer`,
+      startHaste:   p => `Zu Kampfbeginn ${sec(p.dur)} +${pct(p.v)} Tempo`
+    },
+    /* Wie das Medaillon seine Ladung zeigt: seg = Zählwerk · time = Uhr · mana = füllt sich mit dem Mana · once = einmal je Kampf ·
+       start = löst zu Kampfbeginn aus · on = immer bereit */
+    RING: { nthCrit: 'seg', nthPower: 'seg', nthMana: 'seg', nthStun: 'seg', nthBurn: 'seg', nthExtra: 'seg', nthCast: 'seg', nthDodge: 'seg',
+      tickShield: 'time', tickHeal: 'time', tickMana: 'time', tickThorns: 'time', block: 'time', riposte: 'time',
+      castStun: 'mana', castBurn: 'mana', castHealAll: 'mana', castMana: 'mana', castShield: 'mana',
+      firstCast: 'once', firstMana: 'once', lowHeal: 'once', lowPhase: 'once', startHaste: 'start', lowCrit: 'on', killHeal: 'on', critHaste: 'on', heavyCut: 'on' },
+    /* Was ein erfülltes Sternfeld im Schnitt wert ist, als Anteil an der Kampfkraft seines Trägers. Gemessen (Stufe 20 und 40, alle
+       Stücke, je Rolle ein Träger): In einer Gruppe aus fünf Helden bringt es rund 0,9 % · 1,5 % · 1,6 % und 3 % der Gruppenstärke –
+       beim passenden Träger mehr, beim unpassenden weniger, und je nach Kampf sehr verschieden. Legendär: [ein Sternfeld, beide]. */
+    POW: { rare: 0.045, epic: 0.075, legendary: [0.08, 0.15] },
+    pow(id, lv) { const v = this.POW[(AG.ITEMS[id] || {}).rarity]; return !v || !lv ? 0 : Array.isArray(v) ? v[lv > 1 ? 1 : 0] : v; },
+    /* alle erfüllten Sternfelder eines Helden zusammen (stars aus AG.calcStats). Dasselbe Stück in beiden Händen zählt nur einmal,
+       wenn seine Wirkung sich nicht stapelt (Schattenbiss). */
+    powSum(stars) { const seen = {}; return (stars || []).reduce((a, x) => { if (this.fx(x.id, 1).t === 'lowCrit') { if (seen[x.id]) return a; seen[x.id] = 1; } return a + this.pow(x.id, x.lv); }, 0); },
+    /* Ertrag in der Bilanz: g + Kürzel im Kampfstand → Wort */
+    GAIN: { d: 'Schaden', h: 'Heilung', s: 'Schild', b: 'abgewehrt', m: 'Mana', t: 's betäubt' },
+    /* Wie viele Sternfelder hat das Stück? (Grundausrüstung, Gewöhnliches und Talismane: keins) */
+    count(id) { const I = AG.ITEMS[id], k = AG.pieceKind(id); return !I || !this.SPOT[k] ? 0 : I.rarity === 'legendary' ? 2 : I.rarity === 'rare' || I.rarity === 'epic' ? 1 : 0; },
+    /* Wirkung des Stücks auf Stufe lv (1 oder 2; 0 = wartet, gezeigt wird dann Stufe 1) → { t, … } */
+    fx(id, lv) {
+      const key = id + (lv > 1 ? '2' : ''), C = this._fx || (this._fx = {});
+      if (C[key]) return C[key];
+      const src = this.OWN[id] || this.RARE[AG.pieceKind(id)], out = {};
+      for (const k in src) out[k] = Array.isArray(src[k]) ? src[k][lv > 1 ? 1 : 0] : src[k];
+      return (C[key] = out);
+    },
+    text(id, lv) { const f = this.fx(id, lv); return this.TEXT[f.t](f); },
+    /* Ertrag eines Stücks im Kampf (Zählwerk s aus dem Kampfstand) in Worten: „+429 Schaden“ – der größte Posten, leer ohne Ertrag */
+    gain(s) {
+      const hp = ['d', 'h', 's', 'b'].map(k => [k, Math.round(s['g' + k] || 0)]).sort((a, b) => b[1] - a[1])[0];
+      const [k, v] = hp[1] > 0 ? hp : s.gm >= 0.5 ? ['m', Math.round(s.gm)] : s.gt > 0 ? ['t', Math.round(s.gt * 10) / 10] : ['', 0];
+      return k ? `+${String(k === 't' ? v : AG.fmt(v)).replace('.', ',')}\u00a0${this.GAIN[k]}` : '';
+    },
+    /* Ursache in Worten: „Talisman am Griff“ – bei zwei Sternfeldern mit Stand */
+    where(id, lv) { const k = AG.pieceKind(id), n = this.count(id); return n > 1 ? `${k === 'helm' ? 'Rüstung darunter und daneben' : this.WHERE[k]} (${lv || 0} von 2)` : this.WHERE[k]; }
+  };
+}
 
 /* Werte und Kniffe: Anzeige */
 AG.STATS = {

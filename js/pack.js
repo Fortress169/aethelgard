@@ -265,20 +265,30 @@
        meisten Kampfkraft bringt, solange Geld und Platz reichen – mit einem kleinen Abschlag (luck), weil nicht immer das
        Wunschstück ausliegt. In der allerersten Expedition ist der Rucksack im ersten Abschnitt noch zu.
        Fundstücke stehen hier nicht drin: Was sie typischerweise bringen, steckt als Faktor im Kampf (fight.fm, AG.PACK.FIND).
-       → { held: [{ id, plus }] } (für die Empfehlung auf der Karte und das Mitwachsen der Gegner) */
-    TYP: { perFight: 3.4, late: [0, 1.5, 5.5, 10.5], luck: 0.9, room: 0.95 },
-    packTypical(ids, i) {
+       Sternfelder (ab Stufe 12): Erreichbar ist ein Sternfeld, wenn die gesuchte Art mit im Rucksack liegt (Schuhe: wenn ein Feld
+       frei bleibt). Davon erfüllt eine ordentliche Gruppe gut zwei Drittel (star) – die der stärksten Stücke zuerst.
+       → { held: [{ id, plus, k, star }] } (für die Empfehlung auf der Karte und das Mitwachsen der Gegner; star = erfüllte Sternfelder) */
+    TYP: { perFight: 3.4, late: [0, 1.5, 5.5, 10.5], luck: 0.9, room: 0.95, star: 0.7 },
+    packTypical(ids, i, noStars) {
       const out = {}; ids.forEach(h => { out[h] = []; });
       if (!this.packKnown() && i < 3) return out;
       const T = this.TYP, [W, H] = this.packSize(), cells = g => AG.shapeOf(g.id).reduce((a, b) => a * b);
       let coins = Math.round(Math.max(0, T.perFight * (i + 1) - T.late[Math.max(0, Math.min(3, ids.length - 3))]) * T.luck), room = Math.floor(W * H * T.room);
       const all = ids.flatMap(h => { const bare = AG.heroPower(h, null, []);
         return AG.wornBy(h).map(w => { const g = { h, id: w.id, plus: w.plus || 0 }; g.gain = AG.heroPower(h, null, [g]) / bare; return g; }); });
+      const got = [];
       all.sort((a, b) => b.gain - a.gain || cells(a) - cells(b)).forEach(g => {
         const p = P.price(g.id), c = cells(g);
         if (p > coins || c > room) return;
-        coins -= p; room -= c; out[g.h].push({ id: g.id, plus: g.plus });
+        coins -= p; room -= c; const e = { id: g.id, plus: g.plus, k: out[g.h].length + 1 }; out[g.h].push(e); got.push(e);
       });
+      if (noStars || !this.starsOn()) return out;
+      // erreichbare Sternfelder je Stück, dann reihum vergeben: erst je eins (stärkste Stücke zuerst), dann die zweiten der legendären
+      const free = W * H - got.reduce((a, g) => a + cells(g), 0), type = g => AG.ITEMS[g.id].type;
+      const can = got.map(g => { const n = AG.STAR.count(g.id); if (!n) return 0; const want = AG.STAR.SEEK[AG.pieceKind(g.id)];
+        return Math.min(n, want === 'free' ? free : got.filter(x => x !== g && type(x) === want).length); });
+      let left = Math.round(can.reduce((a, b) => a + b, 0) * T.star);
+      for (let lv = 1; lv <= 2 && left > 0; lv++) got.forEach((g, j) => { if (left > 0 && can[j] >= lv) { g.star = lv; left--; } });
       return out;
     },
 
@@ -300,7 +310,48 @@
     packItems(a, field, r = this.run()) {
       const f = field || this.fieldArmy(r);
       if (!this.packOn(r) || this.wearer(a.id, f) !== a) return [];
-      return [...this.packOf(a.id, r).map(g => ({ id: g.id, plus: g.p })), ...this.packBoosts(a, f, r).map(g => ({ id: g.id, plus: 0 }))];
+      const lv = this.starLevels(r);
+      return [...this.packOf(a.id, r).map(g => ({ id: g.id, plus: g.p, k: g.k, star: lv.get(g.k) || 0 })), ...this.packBoosts(a, f, r).map(g => ({ id: g.id, plus: 0 }))];
+    },
+
+    /* ---------- Sternfelder ---------- */
+    /* Seltene und bessere Stücke suchen an einer festen Fuge einen bestimmten Nachbarn (AG.STAR). Offen ab Stufe 12. */
+    starsOn() { return AG.Save.state.path.reached >= AG.STAR.AT; },
+    /* Die Sternfelder von Stück id, läge es bei (x, y, rot): [{ x, y, dx, dy, nx, ny }] – x/y = sein Feld an der Fuge, nx/ny = das Feld dahinter.
+       Gedreht wird im Uhrzeigersinn (wie das Bild): Feld (cx, cy) → (h − 1 − cy, cx), Richtung (dx, dy) → (−dy, dx). */
+    starSpots(id, x, y, rot) {
+      const n = AG.STAR.count(id);
+      if (!n) return [];
+      const h = AG.shapeOf(id)[1];
+      return AG.STAR.SPOT[AG.pieceKind(id)].slice(0, n).map(([cx, cy, dx, dy]) => {
+        const [px, py, ex, ey] = rot ? [h - 1 - cy, cx, -dy, dx] : [cx, cy, dx, dy];
+        return { x: x + px, y: y + py, dx: ex, dy: ey, nx: x + px + ex, ny: y + py + ey };
+      });
+    },
+    /* Liegt hinter der Fuge, was das Stück sucht? grid = Belegung (packGrid). Der Rand des Rucksacks zählt nicht als freies Feld;
+       ein Fundstück ist weder Ausrüstung noch frei. Ruhende Stücke zählen als Nachbar mit. */
+    starOk(id, sp, grid, r = this.run()) {
+      const [W, H] = this.packSize();
+      if (sp.nx < 0 || sp.ny < 0 || sp.nx >= W || sp.ny >= H) return false;
+      const want = AG.STAR.SEEK[AG.pieceKind(id)], o = grid.get(sp.ny * W + sp.nx);
+      if (want === 'free') return !o;
+      const I = o && AG.ITEMS[this.piece(o, r).id];
+      return !!I && I.type === want;
+    },
+    /* Sternfelder eines gepackten Stücks mit ihrem Stand: [{ …, ok }] (leer vor Stufe 12 und für Stücke ohne Sternfeld) */
+    starsOf(k, r = this.run(), grid) {
+      const me = this.packHas(k, r), g = this.piece(k, r);
+      if (!me || !g || !g.h || !this.starsOn()) return [];
+      const G = grid || this.packGrid(r);
+      return this.starSpots(g.id, me.x, me.y, me.r).map(sp => Object.assign(sp, { ok: this.starOk(g.id, sp, G, r) }));
+    },
+    /* Stufe der Sternfeld-Wirkung je gepacktem Stück: Stück → 1 (oder 2, wenn beide Sternfelder eines legendären Stücks erfüllt sind) */
+    starLevels(r = this.run()) {
+      const out = new Map();
+      if (!r || !r.pack || !this.starsOn()) return out;
+      const G = this.packGrid(r);
+      r.pack.it.forEach(it => { const n = this.starsOf(it.k, r, G).filter(s => s.ok).length; if (n) out.set(it.k, n); });
+      return out;
     },
     /* Ruht das Stück? (Träger nicht in der Gruppe oder sicher nicht auf dem Feld) – ein Fundstück ruht, solange es niemanden stärkt */
     packRests(k, r = this.run(), field) {

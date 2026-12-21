@@ -24,6 +24,33 @@
   /* Großes Porträt */
   AG.portrait = (id, cls = '') => `<img class="${cls}" src="assets/heroes/${AG.picSkin(id)}_portrait.webp" alt="">`;
   AG.$ = $; AG.icon = icon; AG.fmt = fmt;
+  /* Bildquelle eines gemalten Symbols (für Zeichnungen auf der Kampffläche) */
+  AG.iconSrc = id => id.startsWith('itm-') ? `assets/items/${id.slice(4)}.webp` : id.startsWith('tal-') ? `assets/ui/tal_${id.slice(4)}.webp` : PAINTED[id] ? `assets/ui/${PAINTED[id]}.webp` : '';
+  /* Medaillon eines Stücks mit erfülltem Sternfeld (Rucksack-Leiste im Kampf, Bilanz): das Bild des Stücks in einem Ring in der Farbe
+     seines Trägers. o = { id, h, D, n, p, cls, k } – D = Durchmesser, n = Zählwerk mit n Stücken (ohne n ein Bogen),
+     p = Stand (gefüllte Stücke bzw. Anteil 0…1), cls = Zustand (ready · spent · fire · flat). Das Motiv liegt mit seinem kleinsten
+     Umkreis (AG.FITC) mittig in der Scheibe, damit kein Bild über den Rand ragt. */
+  AG.medal = o => {
+    const D = o.D || 40, k = D / 40, rw = 3.4 * k, r = D / 2 - rw / 2 - 0.2 * k, C = 2 * Math.PI * r, c = D / 2, I = AG.ITEMS[o.id];
+    const circ = (cls, extra = '') => `<circle class="${cls}" cx="${c}" cy="${c}" r="${r.toFixed(2)}" fill="none" stroke-width="${rw.toFixed(2)}" ${extra}/>`;
+    let ring = circ('r0');
+    if (o.n) { const gap = 3.2 * k, seg = C / o.n - gap;
+      for (let i = 0; i < o.n; i++) ring += circ(i < o.p ? 'sg on' : 'sg', `stroke-dasharray="${seg.toFixed(2)} ${(C - seg).toFixed(2)}" stroke-dashoffset="${(-(i * (seg + gap) + gap / 2)).toFixed(2)}" transform="rotate(-90 ${c} ${c})"`);
+    } else ring += circ('tr') + circ('ar', `stroke-dasharray="${(C * Math.max(0, Math.min(1, o.p || 0))).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 ${c} ${c})"`);
+    // Scheibe und Bild auf ganzen Pixeln
+    const dd = 2 * Math.round((D - 2 * (rw + 1.1 * k)) / 2), off = (D - dd) / 2, F = (AG.FITC && AG.FITC[I.icon]) || [0, 0, 0.5], S = (dd / 2 - 1.5 - 1.5 * k) / F[2];
+    return `<span class="rk-m ${o.cls || ''}"${o.k != null ? ` data-k="${o.k}"` : ''} style="--D:${D}px;--hc:${AG.HEROES[o.h].color}" data-c="${C.toFixed(2)}"><svg viewBox="0 0 ${D} ${D}">${ring}</svg>`
+      + `<i class="rk-d" style="left:${off}px;top:${off}px;width:${dd}px;height:${dd}px"></i>`
+      + `<img src="${AG.iconSrc(I.icon)}" alt="" draggable="false" style="width:${S.toFixed(2)}px;height:${S.toFixed(2)}px;left:${(c - (0.5 + F[0]) * S).toFixed(2)}px;top:${(c - (0.5 + F[1]) * S).toFixed(2)}px"><b class="rk-n" hidden></b></span>`;
+  };
+  /* Stand eines Medaillons nachführen (nur was sich geändert hat): p = Stücke bzw. Anteil, cls = Zustand, n = wie oft ausgelöst */
+  AG.medalSet = (el, p, cls, n) => {
+    const m = el._m || (el._m = { p: null, cls: '', n: 0, sg: el.querySelectorAll('.sg'), ar: el.querySelector('.ar'), nb: el.querySelector('.rk-n'), C: +el.dataset.c });
+    if (m.sg.length) { if (p !== m.p) { m.sg.forEach((s, i) => s.classList.toggle('on', i < p)); m.p = p; } }
+    else { const q = Math.round(Math.max(0, Math.min(1, p)) * 90); if (q !== m.p) { m.ar.setAttribute('stroke-dasharray', `${(m.C * q / 90).toFixed(2)} ${m.C.toFixed(2)}`); m.p = q; } }
+    if (cls !== m.cls) { if (m.cls) el.classList.remove(...m.cls.split(' ')); if (cls) el.classList.add(...cls.split(' ')); m.cls = cls; }
+    if (n !== m.n) { m.nb.hidden = !n; m.nb.textContent = n > 99 ? '99' : n || ''; m.n = n; }
+  };
   /* Alle Bildquellen der Symbole (zum Vorladen) */
   AG.iconSources = () => [...new Set([...Object.values(PAINTED).map(n => `assets/ui/${n}.webp`),
     ...[...Object.values(AG.ITEMS), ...Object.values(AG.FINDS)].filter(I => I.icon.startsWith('itm-')).map(I => `assets/items/${I.icon.slice(4)}.webp`)])];
@@ -53,6 +80,8 @@
       const I = AG.ITEMS[it.id]; if (!I) return;
       const IS = AG.itemStats(it); for (const k in IS) st[k] += IS[k];
       for (const k in I.perk || {}) st.perks[k] = (st.perks[k] || 0) + I.perk[k];
+      // erfülltes Sternfeld (nur im Rucksack): die Wirkung weckt der Kampf (u.sf)
+      if (it.star) (st.stars = st.stars || []).push({ k: it.k, id: it.id, lv: it.star });
     });
     st.atk *= 1 + atkP; st.hp *= 1 + hpP;
     st.hp = Math.max(1, st.hp); st.atk = Math.max(1, st.atk); st.spd = Math.max(0.2, st.spd);
@@ -60,7 +89,8 @@
   };
   /* gear: wahlweise eine andere Belegung { weapon: uid, … } – für Vergleiche „was wäre, wenn“.
      Wo der Platz leer ist, zählt das Grundstück des Helden mit.
-     items: stattdessen eine feste Liste [{ id, plus }] – in der Expedition das, was im Rucksack liegt (auch Fundstücke, die für ihn wirken). */
+     items: stattdessen eine feste Liste [{ id, plus }] – in der Expedition das, was im Rucksack liegt (auch Fundstücke, die für ihn wirken;
+     star = Stufe eines erfüllten Sternfelds, k = Nummer des Stücks). */
   AG.heroStats = function (id, stars = 1, gear, items) {
     const S = AG.Save.state, h = S.heroes[id];
     const st = AG.calcStats(id, h.level, stars, items || AG.wornBy(id, gear || h.gear));
@@ -93,6 +123,8 @@
     p += (P.critHeal || 0) * dps * crit * 1.5 + (P.amp || 0) * dps * 0.6 + (P.manaOnCast || 0) * W.m * 1.5;
     p += ((P.thorns || 0) * 0.6 + (P.lowShield || 0) * 0.5 + (P.revive || 0) * 0.8 + (P.startShield || 0) * 0.5) * s.hp * 0.35 * W.d * 3;
     p += (P.fullMana ? 60 : 0) * W.m;
+    // erfüllte Sternfelder aus dem Rucksack
+    if (s.stars) p *= 1 + AG.STAR.powSum(s.stars);
     // Talent (Rang III) und Meisterstück (Rang V) machen den Helden spürbar stärker
     return p * (1 + (s.rank >= 3 ? 0.06 : 0) + (s.rank >= 5 ? 0.08 : 0));
   };
@@ -277,9 +309,9 @@
     },
 
     /* ---------- Erklär-Blase: kurz antippen, erscheint direkt am Element, nächster Tipp schließt sie ---------- */
-    tip(el, html) {
+    tip(el, html, cls) {
       this.untip();
-      const t = document.createElement('div'); t.className = 'tipbox'; t.innerHTML = html;
+      const t = document.createElement('div'); t.className = 'tipbox' + (cls ? ' ' + cls : ''); t.innerHTML = html;
       document.body.appendChild(t);
       const r = el.getBoundingClientRect(), W = t.offsetWidth, H = t.offsetHeight, m = 10;
       const x = Math.min(innerWidth - W - m, Math.max(m, r.left + r.width / 2 - W / 2));
@@ -340,19 +372,25 @@
       const L = AG.Screens.loot;
       const row = (ic, t, d) => `<div class="cx-row">${ic}<div><b>${t}</b><p>${d}</p></div></div>`;
       const pages = {
-        // Ablauf: mit dem Rucksack sind es acht Zeilen – dann auf zwei Seiten zu je vier
-        run: () => { const rows = [
-          row(icon('i-map'), 'Expedition', 'Jede Stufe der Karte ist eine Expedition. In jedem Gebiet ist Stufe 5 eine harte Stelle, Stufe 10 der Boss.'),
-          row(icon('i-star'), 'Sternfunken', 'Damit heuerst du Helden an. Was du sparst, bringt nach jedem Kampf Zinsen.'),
-          row('<span class="cx-stars">★★</span>', 'Verschmelzen', 'Drei gleiche Helden werden zu einem stärkeren ★★-Helden.'),
-          row(icon('i-swords'), 'Aufstellung', 'Zieh Helden aufs Feld. Verteidiger nach vorn, Fernkämpfer nach hinten.'),
+        // Ablauf: mit dem Rucksack sind es acht Zeilen – dann auf zwei Seiten zu je vier.
+        // Mit den Sternfeldern (ab Stufe 12) zwei Seiten zu je fünf: erst der große Kreislauf, dann alles, was den Kampf entscheidet.
+        run: () => { const E = AG.Expedition, pack = E.packKnown(), stars = pack && E.starsOn(), R = {
+          exp: row(icon('i-map'), 'Expedition', 'Jede Stufe der Karte ist eine Expedition. In jedem Gebiet ist Stufe 5 eine harte Stelle, Stufe 10 der Boss.'),
+          coin: row(icon('i-star'), 'Sternfunken', 'Damit heuerst du Helden an. Was du sparst, bringt nach jedem Kampf Zinsen.'),
+          merge: row('<span class="cx-stars">★★</span>', 'Verschmelzen', 'Drei gleiche Helden werden zu einem stärkeren ★★-Helden.'),
+          pos: row(icon('i-swords'), 'Aufstellung', 'Zieh Helden aufs Feld. Verteidiger nach vorn, Fernkämpfer nach hinten.'),
           // der Rucksack steht hier erst, wenn der Spielstand ihn kennt
-          AG.Expedition.packKnown() ? row('<span class="cx-bag"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M9 2h6a2 2 0 0 1 2 2v1.2A6 6 0 0 1 21 11v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-8a6 6 0 0 1 4-5.8V4a2 2 0 0 1 2-2zm0 2v1h6V4zM7 13v2h10v-2zm1 4v3h8v-3z"/></svg></span>',
-            'Rucksack', 'Im Laden packst du die Ausrüstung deiner Helden ein. Im Kampf wirkt nur, was im Rucksack liegt.') : '',
-          AG.Expedition.packKnown() ? row(icon('i-heroes'), 'Träger', 'Jedes Stück wirkt für den Helden, der es im Dorf trägt. Steht er nicht auf dem Feld, ruht es.') : '',
-          row(icon('i-heart'), 'Herzen und Sterne', 'Eine Niederlage kostet ein Herz. Ohne verlorenes Herz gibt es 3 Sterne – sie öffnen die Sternentruhen.'),
-          row(icon('i-village'), 'Dorf', 'Baue Gebäude aus, trainiere Helden und lege Ausrüstung an.')
-        ].filter(Boolean), N = rows.length > 6 ? 4 : 6, np = Math.ceil(rows.length / N); pg.run = Math.min(pg.run, np - 1);
+          bag: row('<span class="cx-bag"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M9 2h6a2 2 0 0 1 2 2v1.2A6 6 0 0 1 21 11v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-8a6 6 0 0 1 4-5.8V4a2 2 0 0 1 2-2zm0 2v1h6V4zM7 13v2h10v-2zm1 4v3h8v-3z"/></svg></span>',
+            'Rucksack', 'Im Laden packst du die Ausrüstung deiner Helden ein. Im Kampf wirkt nur, was im Rucksack liegt.'),
+          who: row(icon('i-heroes'), 'Träger', 'Jedes Stück wirkt für den Helden, der es im Dorf trägt. Steht er nicht auf dem Feld, ruht es.'),
+          star: row('<span class="cx-sm"><svg viewBox="0 0 24 24"><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8 5.9 21.1l1.2-6.9-5-4.8 6.9-.9z"/></svg></span>',
+            'Sternfelder', 'Seltene Stücke tragen eine Sternmarke. Liegt dort der gesuchte Nachbar, erwacht eine zweite Wirkung (★).'),
+          med: stars ? row(`<span class="cx-md">${AG.medal({ id: 'glutklinge', h: 'kael', D: 30, p: 1, cls: 'flat' })}</span>`,
+            'Medaillons', 'Jedes erfüllte Sternfeld liegt im Kampf als Medaillon unter dem Brett. Antippen erklärt es.') : '',
+          life: row(icon('i-heart'), 'Herzen und Sterne', 'Eine Niederlage kostet ein Herz. Ohne verlorenes Herz gibt es 3 Sterne – sie öffnen die Sternentruhen.'),
+          town: row(icon('i-village'), 'Dorf', 'Baue Gebäude aus, trainiere Helden und lege Ausrüstung an.') };
+          const rows = (stars ? ['exp', 'coin', 'merge', 'life', 'town', 'pos', 'bag', 'who', 'star', 'med'] : pack ? ['exp', 'coin', 'merge', 'pos', 'bag', 'who', 'life', 'town'] : ['exp', 'coin', 'merge', 'pos', 'life', 'town']).map(k => R[k]);
+          const N = stars ? 5 : rows.length > 6 ? 4 : 6, np = Math.ceil(rows.length / N); pg.run = Math.min(pg.run, np - 1);
           return rows.slice(pg.run * N, pg.run * N + N).join('') + pager(np, pg.run); },
         stats: () => [
           ['hp', 'Wie viel Schaden ein Held aushält.'], ['atk', 'Schaden pro Treffer – stärkt auch die Fähigkeit.'],

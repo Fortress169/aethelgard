@@ -3,7 +3,9 @@ Aufruf nach neuen oder geänderten Bildern in assets/items/ oder assets/ui/it_*:
 Je Bild: [b, h, mx, my,  winkel, b2, h2, mx2, my2]
   b, h, mx, my   Umriss des Motivs, wie es gemalt ist (Anteil der Bildkante; Mitte gegen die Bildmitte)
   winkel         Grad, um die das Bild gedreht wird, damit ein schräg gemaltes, langes Motiv aufrecht steht (0 = nicht lang)
-  b2 … my2       Umriss nach dieser Drehung"""
+  b2 … my2       Umriss nach dieser Drehung
+Dazu je Bild der kleinste Kreis um das Motiv (für die runden Medaillons der Rucksack-Leiste): [mx, my, r]
+  mx, my         Mitte des Kreises gegen die Bildmitte, r = Halbmesser (alles als Anteil der Bildkante)"""
 import glob, json, math, os
 import numpy as np
 from PIL import Image
@@ -48,15 +50,37 @@ def fit(path):
     return out
 
 
-res = {}
+def circle(path):
+    """Kleinster Kreis um alle deckenden Punkte des Motivs (Näherung nach Bădoiu und Clarkson, auf 0,1 % der Bildkante genau)"""
+    im = Image.open(path).convert('RGBA')
+    im.thumbnail((N, N), Image.LANCZOS)
+    sq = Image.new('RGBA', (N, N), (0, 0, 0, 0))
+    sq.paste(im, ((N - im.width) // 2, (N - im.height) // 2))
+    a = np.asarray(sq)[:, :, 3] > 40
+    pts = []                                                    # nur der Rand zählt: je Zeile der erste und der letzte deckende Punkt
+    for y in np.nonzero(a.any(axis=1))[0]:
+        xs = np.nonzero(a[y])[0]
+        pts += [(xs[0], y), (xs[0], y + 1), (xs[-1] + 1, y), (xs[-1] + 1, y + 1)]
+    pts = np.array(pts, dtype=float)
+    c = pts.mean(axis=0)
+    for i in range(1, 3000):
+        far = pts[np.argmax(((pts - c) ** 2).sum(axis=1))]
+        c = c + (far - c) / (i + 1)
+    r = math.sqrt(((pts - c) ** 2).sum(axis=1).max())
+    return [round(float((c[0] - N / 2) / N), 3), round(float((c[1] - N / 2) / N), 3), round(float(r / N), 3)]
+
+
+res, rund = {}, {}
 for p in sorted(glob.glob(os.path.join(ROOT, 'assets/items/*.webp'))):
     n = os.path.basename(p)[:-5]
-    if not n.startswith('tr_'): res['itm-' + n] = fit(p)
+    if not n.startswith('tr_'): res['itm-' + n] = fit(p); rund['itm-' + n] = circle(p)
 for p in sorted(glob.glob(os.path.join(ROOT, 'assets/ui/it_*.webp'))):
-    res['it-' + os.path.basename(p)[3:-5].replace('_', '-')] = fit(p)
-body = ',\n'.join(f"  '{k}': {json.dumps(v, separators=(',', ':'))}" for k, v in res.items())
+    k = 'it-' + os.path.basename(p)[3:-5].replace('_', '-')
+    res[k] = fit(p); rund[k] = circle(p)
+rows = lambda d: ',\n'.join(f"  '{k}': {json.dumps(v, separators=(',', ':'))}" for k, v in d.items())
 open(os.path.join(ROOT, 'js/fit.js'), 'w', encoding='utf-8').write(
-    '/* Lage der Ausrüstungsbilder im Rucksackfeld – erzeugt von tools/build_fit.py, nicht von Hand ändern */\nAG.FIT = {\n' + body + '\n};\n')
+    '/* Lage der Ausrüstungsbilder im Rucksackfeld – erzeugt von tools/build_fit.py, nicht von Hand ändern */\nAG.FIT = {\n' + rows(res) + '\n};\n'
+    + '/* Kleinster Kreis um jedes Motiv (Medaillons der Rucksack-Leiste): [mx, my, r] */\nAG.FITC = {\n' + rows(rund) + '\n};\n')
 print(len(res), 'Bilder;', sum(1 for v in res.values() if v[4]), 'davon aufgerichtet')
 for k, v in res.items():
     if v[4]: print(' ', k.ljust(22), v[4:])

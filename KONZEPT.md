@@ -107,7 +107,7 @@ Belagerer, Priester, Sturmrufer und Strudel handeln heute auch „alle paar Seku
 Stand: dritter Entwurf. Die Regeln sind ausgearbeitet, der Laden hat zwei Reiter (Skizzen 7 bis 9).
 Neu seit 20.12.: der Stufenplan, mit dem der Rucksack klein anfängt und mit dem Fortschritt wächst (Abschnitt „So wächst der Rucksack ins Spiel“), dazu Grundausrüstung und Sattlerei. Der Nutzer hat alles am 20.12. bestätigt.
 Der erste Entwurf (Rucksack im Dorf statt Ausrüstungsplätzen) ist verworfen, weil das Rätsel dort nach einmal Packen gelöst wäre.
-**Paket 2a (der Kern) ist gebaut und veröffentlicht (Version 0.9.93), Paket 2b (Fundstücke und Kombinationen) ebenso (Version 0.9.94).** Was dabei gemessen und entschieden wurde, steht in den Abschnitten „Paket 2a: gebaut und gemessen“ und „Paket 2b: gebaut und gemessen“.
+**Paket 2a (der Kern) ist gebaut und veröffentlicht (Version 0.9.93), Paket 2b (Fundstücke und Kombinationen) ebenso (Version 0.9.94), Paket 2c (Sternfelder, Rucksack-Leiste im Kampf, Bilanz) ebenso (Version 0.9.97).** Was dabei gemessen und entschieden wurde, steht in den Abschnitten „Paket 2a: gebaut und gemessen“, „Paket 2b: gebaut und gemessen“ und „Paket 2c: gebaut und gemessen“.
 
 ### Spielidee in drei Sätzen
 - **Im Dorf** rüstest du deine Helden aus wie heute. Das ist dein **Vorrat**.
@@ -238,30 +238,52 @@ Die Form hängt nur von der Art ab. Das lernt man einmal und kann dann jeden Ruc
 
 **Was ein erfülltes Sternfeld bringt** (am 21.12. umgestellt: Auslöser statt stiller Prozente, damit man es im Kampf sieht)
 - Ein erfülltes Sternfeld weckt eine Wirkung, die im Kampf als Ereignis auslöst (★). Der Kniff eines Stücks (✦) bleibt wie heute immer wach, das Sternfeld kommt dazu.
-- **Seltene** Stücke bekommen ihre Wirkung nach der Art des Stücks (Startwerte, werden gemessen). Die Elemente kommen erst mit Paket 2d und spielen hier keine Rolle mehr:
+- **Seltene** Stücke bekommen ihre Wirkung nach der Art des Stücks (gebaut und gemessen, Version 0.9.97). Die Elemente kommen erst mit Paket 2d und spielen hier keine Rolle:
 
 | Art | Sternfeld erfüllt durch | Wirkung |
 |---|---|---|
-| Schwert, Dolch, Axt, Hammer, Zweihänder, Bogen, Schleuder | Talisman am Griff | Jeder fünfte Treffer ist ein Krit |
+| Schwert, Dolch, Axt | Talisman am Griff | Jeder sechste Treffer trifft doppelt |
+| Hammer, Zweihänder | Talisman am Griff | Jeder sechste Treffer betäubt 1 Sekunde |
+| Bogen, Schleuder | Talisman am Griff | Jeder fünfte Schuss trifft doppelt |
 | Zauberstab, Kampfstab | Talisman an der Spitze | Jeder vierte Treffer gibt +10 Mana |
-| Schild | Rüstung an der Seite | Alle 6 Sekunden ein kleiner Schild (4 % Leben) |
-| Foliant, Leuchte | Waffe an der Seite | Die erste Fähigkeit im Kampf wirkt 25 % stärker |
-| Helm | Rüstung darunter | Unter halbem Leben einmal 8 % Leben heilen |
+| Schild | Rüstung an der Seite | Alle 8 Sekunden ein Schild (3 % Leben) |
+| Foliant, Leuchte | Waffe an der Seite | Die erste Fähigkeit wirkt 60 % stärker |
+| Helm | Rüstung darunter | Unter halbem Leben einmal 12 % heilen |
 | Rüstung | Schuhe darunter | Alle 5 Sekunden 2 % Leben heilen |
-| Schuhe | leeres Feld an der Seite | Zu Kampfbeginn 3 Sekunden +25 % Tempo |
+| Schuhe | leeres Feld an der Seite | Zu Kampfbeginn 4 Sekunden +25 % Tempo |
 
-- **Epische und legendäre** Stücke bekommen stattdessen eine eigene, besondere Wirkung. Beispiele:
+- **Epische und legendäre** Stücke haben stattdessen eine eigene Wirkung (legendäre in zwei Stufen: ein Sternfeld erfüllt / beide):
 
-| Stück | Sternfeld | Wirkung |
-|---|---|---|
-| Glutklinge | Talisman am Griff | Jeder vierte Treffer ist ein Krit |
-| Turmschild | Rüstung an der Seite | Der erste Großangriff auf den Träger prallt ab |
-| Sternenstab | Talisman an der Spitze | Fähigkeit wirft Großangriffe 4 s zurück (statt 2) |
-| Panzer des Wurzelwächters | Schuhe darunter | Die Dornen treffen auch Fernkämpfer |
-| Windläufer-Stiefel | leeres Feld daneben | Zu Kampfbeginn 3 Sekunden +30 % Tempo |
-| Sonnenbogen (zwei Sternfelder) | je ein Talisman | Mit einem: jeder vierte Schuss ist ein Krit. Mit beiden: jeder dritte |
+| Stück | Wirkung |
+|---|---|
+| Glutklinge | Jeder dritte Treffer ist ein Krit |
+| Schattenbiss | Ziele unter halbem Leben: immer Krit |
+| Morgenrot (legendär) | Jeder fünfte / dritte Treffer entzündet das Ziel |
+| Kriegshammer | Jeder vierte Treffer betäubt 1 Sekunde |
+| Sturmbogen | Jeder zweite Schuss trifft ein zweites Ziel |
+| Sonnenbogen (legendär) | Jeder dritte Schuss trifft doppelt / dreifach |
+| Sternenstab | Nach jeder Fähigkeit: Ziel 1 s betäubt |
+| Glutzweig | Nach jeder Fähigkeit brennt das Ziel 3 s |
+| Weltenast (legendär) | Jede Fähigkeit heilt alle um 2 % / 5 % Leben |
+| Turmschild | Alle 6 Sekunden prallt ein Treffer ab |
+| Drachenwall (legendär) | Alle 4 / 2 Sekunden prallt ein Treffer ab |
+| Foliant des Lehrlings | Jede zweite Fähigkeit wirkt 60 % stärker |
+| Buch der Sterne (legendär) | Jede Fähigkeit gibt Verbündeten +8 / +18 Mana |
+| Eulenmaske | Nach der ersten Fähigkeit +35 Mana |
+| Hornhelm | Alle 5 Sekunden: Angreifer 1 s betäubt |
+| Wolfskopfhaube | Jeder besiegte Gegner heilt 8 % Leben |
+| Mondsilberkrone (legendär) | Alle 4 Sekunden +8 / +12 Mana |
+| Panzer des Wurzelwächters | Alle 5 s ein Dornenstoß auf alle daneben |
+| Mondrobe | Jede Fähigkeit: Schild (8 % Leben) |
+| Waldläufermantel | Jeder Krit gibt 2 Sekunden +30 % Tempo |
+| Himmelsrobe (legendär) | Bei halbem Leben einmal 3 s / 6 s unverwundbar |
+| Nachtschattenwams (legendär) | Weicht jedem achten / fünften Treffer aus |
+| Drachenschuppenpanzer (legendär) | Treffer über 5 % Leben: 20 % / 40 % schwächer |
+| Windläufer-Stiefel | Zu Kampfbeginn 5 Sekunden +35 % Tempo |
+| Siebenmeilenstiefel (legendär) | Zu Kampfbeginn 4 / 8 Sekunden +50 % Tempo |
 
-- Diese besonderen Wirkungen (rund 25 Stück) schreibe und messe ich bei der Umsetzung. Einige stören bewusst Großangriffe, damit die Systeme ineinandergreifen.
+- Keine Wirkung hängt an Großangriffen: Die gibt es nur im Flüsterwald (Stufen 1 bis 10), Sternfelder öffnen aber erst in Stufe 12. Die geplanten Beispiele für Turmschild, Sternenstab und Wurzelpanzer sind deshalb durch Wirkungen ersetzt, die in jedem Kampf auslösen.
+- Warum welche Wirkung so geworden ist, steht in „Paket 2c: gebaut und gemessen“.
 - Jede Wirkung passt in eine Zeile (höchstens etwa 38 Zeichen), damit sie im Infofeld und in der Erklärung im Kampf nie umbricht.
 - Ein legendäres Stück mit zwei Sternfeldern hat eine Wirkung in zwei Stufen, nicht zwei Wirkungen. So bleibt es bei einem Medaillon je Stück.
 
@@ -472,7 +494,7 @@ Der Rucksack ist von Anfang an im Spiel, aber nicht im allerersten Laden.
 - Nachgemessen: Mit Rucksack und Ausgleich verlangt jede Stufe wieder so viel Kampfkraft wie vorher (Abweichung meist unter 10 %, die Einschätzung auf der Karte bleibt bis Stufe 70 auf 4 % gleich).
 - Im Flüsterwald braucht es keinen Ausgleich: Dort ist wenig Ausrüstung im Spiel, und die neue Grundausrüstung gleicht den kleinen Unterschied aus.
 - Der Ausgleich ist fest und hängt nicht am Spielstand. Es gilt also wirklich: Was nicht im Rucksack liegt, hat keine Wirkung, auch keine versteckte.
-- Angenommen ist die Ausrüstung, die man im jeweiligen Gebiet etwa trägt. **Mit 2c bis 2e kommt mehr Kraft aus dem Rucksack; dann wird neu gemessen.** Für die Fundstücke (2b) gibt es einen eigenen Ausgleich, siehe unten.
+- Angenommen ist die Ausrüstung, die man im jeweiligen Gebiet etwa trägt. **Mit 2c bis 2e kommt mehr Kraft aus dem Rucksack; dann wird neu gemessen** (für 2c erledigt, siehe „Paket 2c: gebaut und gemessen“). Für die Fundstücke (2b) gibt es einen eigenen Ausgleich, siehe unten.
 
 **Geprüft**
 - Regeln im Zufallstest (20.000 Züge über alle Rucksackgrößen): nichts überlappt, nichts liegt draußen, Geld und Auslage stimmen.
@@ -523,7 +545,62 @@ Der Rucksack ist von Anfang an im Spiel, aber nicht im allerersten Laden.
 - Einführungskarten „Fundstücke“ und „Vereinen“ (gleich groß), Kodex-Seite „Funde“, Heldenblatt auch mit 11 Bildern in einer Reihe.
 - Laufende Expedition aus Version 0.9.93, Neuladen, neuer Spieler, Tagesprüfung, Kämpfe aller Gebiete.
 
-### Ausbauplan: Spieltiefe wie Backpack Battles (Vorschlag vom 21.12., noch nicht entschieden)
+### Paket 2c: gebaut und gemessen (Version 0.9.97)
+**Maßeinheit: Gruppenkraft**
+- Gemessen wird, um wie viel ein erfülltes Sternfeld eine Gruppe aus fünf Helden stärker macht. Maßstab: +3 % Leben und Angriff für alle fünf sind 3 % Gruppenkraft.
+- Je Wirkung ein Träger jeder Rolle (Bram, Kael, Lyra, Elowen, Pippa), 160 Kämpfe je Wert, Stufe 20; Kontrolle in Stufe 40.
+
+| Seltenheit | bester Träger | Mittel über alle Träger (Stufe 20) | Mittel (Stufe 40) |
+|---|---|---|---|
+| selten | 0,7 bis 1,5 % | 0,7 % | 0,9 % |
+| episch | 1,3 bis 2,2 % | 1,2 % | 1,3 % |
+| legendär, ein Sternfeld | 1,3 bis 1,8 % | 1,2 % | 1,7 % |
+| legendär, beide | 2,5 bis 4,0 % | 2,6 % | 2,9 % |
+
+- Der Wert hängt stark vom Träger und vom einzelnen Kampf ab (zwischen Stufe 20 und 40 schwankt dieselbe Wirkung um das 0,3- bis 3-Fache). Deshalb rechnet die Kampfkraft-Anzeige mit einem festen Wert je Seltenheit: 4,5 % / 7,5 % / 8 % (beide: 15 %) der Kampfkraft des Trägers.
+
+**Was anders gebaut ist als geplant, und warum**
+- **Seltene Waffen kritten nicht mehr.** „Jeder fünfte Treffer ist ein Krit“ brachte 0,1 bis 0,5 % und war auf Kriegern fast wertlos. Jetzt: Klingen „Jeder sechste Treffer trifft doppelt“, Bögen und Schleudern „Jeder fünfte Schuss trifft doppelt“, Hämmer und Zweihänder „Jeder sechste Treffer betäubt 1 Sekunde“.
+- **Betäubung durch einen Treffer kostet die volle Zeit** (Hämmer, Hornhelm): Auch der nächste Schlag des Betäubten wartet so lange. Sonst verpufft sie, wenn er ohnehin gerade ausholt. Die Betäubung nach einer Fähigkeit (Sternenstab) bleibt eine gewöhnliche: Mit der vollen Fassung brachte sie auf Pippa 4,1 %.
+- **Turmschild, Sternenstab, Wurzelpanzer:** Die geplanten Wirkungen hingen an Großangriffen, die es nur im Flüsterwald gibt. Neu: „Alle 6 Sekunden prallt ein Treffer ab“, „Nach jeder Fähigkeit: Ziel 1 s betäubt“, „Alle 5 s ein Dornenstoß auf alle daneben“.
+- **Schattenbiss:** „Ziele unter halbem Leben: immer Krit“ statt „Erster Treffer je Gegner ist ein Krit“ (0,3 %).
+- **Drachenschuppenpanzer:** eine Schwelle (Treffer über 5 % Leben), die Minderung wächst mit der Stufe (20 % / 40 %). Vorher lagen die beiden Stufen bei 0,75 % und 4,2 %.
+- **Eulenmaske:** „Nach der ersten Fähigkeit +35 Mana“ statt Mana unter halbem Leben.
+- **Nachtschattenwams:** jeder achte / fünfte Treffer statt öfter (vorher bis 6,3 %).
+- **Sonnenbogen:** jeder dritte Schuss trifft doppelt / dreifach statt Krit (wie die seltenen Bögen, nur stärker).
+- Angehoben: Helm 12 % statt 8 %, Foliant und Leuchte 60 % statt 25 %, Schuhe 4 statt 3 Sekunden, Windläufer-Stiefel 5 Sekunden +35 %, Glutklinge jeder dritte statt jeder vierte Treffer. Gesenkt: Schild alle 8 Sekunden 3 % statt alle 6 Sekunden 4 %.
+- **Zwei gleiche Zählwerke auf einem Helden** (dasselbe Stück in beiden Händen) laufen versetzt, damit sie nicht im selben Schlag auslösen.
+
+**Die Gegner ziehen nach, aber nur so weit, wie die Gruppe ihre Sternfelder nutzt**
+- Für jeden Kampf jenseits des Flüsterwalds wird einmal ausgerechnet, was die typische Gruppe dieses Trupps aus ihren Sternfeldern holt: der typische Rucksack des Abschnitts, davon 70 % der erreichbaren Sternfelder erfüllt. Um genau so viel werden die Gegner stärker (gemessen 0 bis 8 %; am Anfang einer Expedition meist nichts, im letzten Abschnitt am meisten, weil sich der Rucksack erst füllt).
+- Wer keine Stücke mit Sternfeld besitzt, bekommt keine stärkeren Gegner. Vor Stufe 12 ändert sich nichts.
+- Im Flüsterwald (vermessene Kämpfe) kämpft die typische Gruppe der Vermessung schon mit ihren Sternfeldern.
+- Auch die empfohlene Kampfkraft und die Gefahr-Anzeige rechnen damit.
+- **Kontrolle über zehn Stufen (12 bis 82), je drei Kämpfe:** Die typische Gruppe braucht jetzt das 0,99- bis 1,05-Fache der früheren Kraft, im Mittel das 1,01-Fache. Das Spiel wird nicht leichter.
+- Alle Kämpfe einer Expedition (bis zu 19) sind zusammen in unter 10 ms nachgezogen, nichts ruckelt. Laufende Expeditionen aus der Vorversion ziehen beim ersten Öffnen eines Kampfes genau einmal nach.
+- **Ehrliche Grenze:** In sehr späten Stufen (etwa ab 65) liegen im typischen Rucksack wenige Stücke ohne erreichbares Sternfeld, dort gibt es keinen Ausgleich. Wer dort gezielt Sternfelder erfüllt, gewinnt ein paar Prozent.
+
+**Rucksack-Leiste**
+- Bis acht Medaillons 40 px, bis zehn 32 px, bis zwölf 28 px, bis vierzehn 24 px, darüber 22, 20 und 18 px. Immer eine Reihe, mittig, auf ganzen Pixeln, gleiche Abstände. Unter 24 px steht die Zahl der Auslösungen nur noch im Tipp.
+- Gesucht per Rechner: Im größten Rucksack (5×5) lassen sich höchstens 14 bis 15 Sternfeld-Stücke erfüllen, denkbar sind etwa 17. Geprüft ist die Leiste mit 1 bis 20.
+- Der Ring zeigt je nach Wirkung ein Zählwerk (bis acht Abschnitte), eine Uhr, das Mana oder „einmal je Kampf“.
+- Löst ein Sternfeld aus, blitzt das Medaillon, unter dem Träger leuchtet ein goldener Ring, und am Ziel steht die Zahl oder ein Wort mit dem Bild des Stücks. Solange der Schriftzug „Kampf!“ über dem Brett liegt, warten die Zeichen.
+- In der Tagesprüfung gibt es keine Leiste (dort gibt es keinen Rucksack).
+
+**Bilanz nach dem Kampf**
+- Vier gleich breite Reiter (je 76 px). Zwei Spalten, Zellen 155×30 px. Die Liste wächst mit der Zahl der Einträge; geprüft mit 0, 5, 10 und 17 Einträgen, langen Namen und großen Zahlen: nichts abgeschnitten, beim Umschalten springt nichts, das Fenster bleibt auf dem Bildschirm.
+
+**Einführung ohne Zwang**
+- Statt des geführten Zieh-Schritts: Die Karte „Sternfelder“ kommt im Laden, sobald das erste Stück mit Sternmarke im Rucksack oder im Angebot liegt. Solange alle Sternfelder warten, steht im Infofeld die Zeile „Blasse Sternmarke: Antippen zeigt, was fehlt.“ Im ersten Kampf mit Medaillon erklärt ein Tipp die Leiste, danach nie wieder.
+- Grund: Der Zieh-Schritt hätte ein bestimmtes Stück und einen freien Platz verlangt, die nicht jeder Spieler gerade hat.
+
+**Außerdem**
+- Kodex: ab Stufe 12 hat der Rucksack zwei Seiten (Sternfelder und Medaillons kommen dazu).
+- Dorf: Die Karte eines Stücks zeigt seine Sternfeld-Wirkung in einer eigenen Zeile (★).
+- Heldenblatt im Kampf: Stücke mit Sternfeld tragen ihre Marke (golden = erfüllt, blass = wartet), der Tipp nennt die Wirkung.
+- Laden: Die Hinweiszeilen sind gekürzt, damit jede in eine Zeile passt (nachgemessen, auch die Tipps aller 44 Stücke mit Sternfeld).
+
+### Ausbauplan: Spieltiefe wie Backpack Battles (Vorschlag vom 21.12.; 2c ist gebaut, der Rest noch nicht entschieden)
 Wunsch des Nutzers am 21.12.: „Ich will wirklich so eine Spieltiefe wie bei Backpack Battle.“ Dieser Abschnitt ist ein Vorschlag zum Besprechen. Gebaut wird erst nach dem Okay je Baustein.
 
 **Woher die Tiefe dort kommt und wo wir stehen**
@@ -562,7 +639,7 @@ Wunsch des Nutzers am 21.12.: „Ich will wirklich so eine Spieltiefe wie bei Ba
 
 | Paket | Inhalt | ab Stufe |
 |---|---|---|
-| 2c | Sternfelder, Rucksack-Leiste im Kampf, Rucksack-Bilanz | 12 |
+| 2c | Sternfelder, Rucksack-Leiste im Kampf, Rucksack-Bilanz (**gebaut, Version 0.9.97**) | 12 |
 | 2d | Elemente und Ketten | 16 |
 | 2e | Reichweite | 18 |
 | 2f | Gürteltasche, große Ketten, große Fundstücke | 21 |
@@ -612,7 +689,7 @@ Wunsch des Nutzers: Die Waffen sollen nicht selbst kämpfen („das wären zwei 
 - Die heutigen Fundstücke geben stille Werte und stehen nicht in der Leiste. Mit „Reichweite“ und „große Fundstücke“ bekommen sie eigene Auslöser.
 - Spätere Pakete bringen weitere Auslöser (eine Kette als ein Medaillon, das Signaturstück). Ob die Leiste dann reicht, entscheide ich beim jeweiligen Paket mit einer Skizze.
 
-### Paket 2c im Feinen: Sternfelder, Rucksack-Leiste, Bilanz (Skizzen 12 bis 15, wartet auf das Okay)
+### Paket 2c im Feinen: Sternfelder, Rucksack-Leiste, Bilanz (Skizzen 12 bis 15, vom Nutzer am 21.12. freigegeben, gebaut in Version 0.9.97)
 Ein Beispiel zieht sich durch alle vier Skizzen: Kaels Glutklinge mit dem Runenring am Griff, dazu Brams Helm, Panzer und Stiefel übereinander und Borins Turmschild neben dem Panzer. Lyras Sternenstab wartet noch auf einen Talisman an der Spitze.
 
 | Skizze | zeigt |
@@ -646,10 +723,10 @@ Ein Beispiel zieht sich durch alle vier Skizzen: Kaels Glutklinge mit dem Runenr
 - Den Reiter gibt es, sobald Sternfelder offen sind (Stufe 12 erreicht). Ist kein Sternfeld erfüllt, steht dort ein Satz statt einer leeren Fläche.
 
 **Einführung**
-- Wie im Stufenplan: ein geführter Schritt im ersten Laden nach Stufe 12 (Marke, gesuchter Nachbar, Marke wird golden), ein Hinweis im ersten Kampf mit Medaillon, ein Eintrag im Kodex.
+- Geplant war ein geführter Schritt im ersten Laden nach Stufe 12. Gebaut ist es ohne Zwang: eine Karte im passenden Moment, eine Hinweiszeile und ein Tipp im ersten Kampf mit Medaillon (siehe „Paket 2c: gebaut und gemessen“).
 
 **Stärke**
-- Alle Wirkungen sind Startwerte. Ich messe sie mit einem typischen Rucksack je Abschnitt und ziehe die Gegner nach, damit das Spiel nicht leichter wird.
+- Alle Wirkungen sind gemessen und die Gegner ziehen nach, damit das Spiel nicht leichter wird (Zahlen in „Paket 2c: gebaut und gemessen“).
 
 **Ehrliche Grenzen**
 - Vor Stufe 12 ändert sich nichts. Auch danach ist die Leiste leer, solange kein Sternfeld erfüllt ist.
@@ -882,7 +959,7 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 2. **Expeditionsrucksack.** Er ist der größte Umbau und verändert die Stärke der Helden im Lauf. Deshalb kommt er vor der Karte, damit Truhen und Händler gleich die richtigen Belohnungen haben. Er kommt in fünf Teilpaketen, die den Schritten des Stufenplans folgen:
    - **2a Kern:** Rucksack-Seite im Laden, Träger und Formen, einpacken, kaufen, zurückgeben, umräumen, drehen, Grundausrüstung, Sattlerei, Einführung für Neulinge. Alle Stufen werden neu vermessen. Dafür brauche ich zwei Bilder: die Grundausrüstung als Sammelbild und die Sattlerei. **Erledigt mit Version 0.9.93.**
    - **2b Fundstücke und Kombinationen** für den Flüsterwald, mit Kodex-Seite. Dafür brauche ich ein Sammelbild. **Erledigt mit Version 0.9.94.**
-   - **2c Sternfelder** mit den rund 25 besonderen Wirkungen.
+   - **2c Sternfelder** mit den 25 besonderen Wirkungen, Rucksack-Leiste im Kampf und Bilanz. **Erledigt mit Version 0.9.97.**
    - **2d Elemente und Ketten** (Kristallgrotte).
    - **2e Gürteltasche und große Ketten** (Aschewacht).
    - Nach jedem Teilpaket ist das Spiel rund und spielbar, und die Gegnerstärke wird neu gemessen.
@@ -913,6 +990,7 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 9. **Keine Beute im Lauf:** Im Rucksack liegt nur, was die Helden vor dem Aufbruch angelegt hatten, dazu Fundstücke (Entscheidung des Nutzers am 20.12.).
 10. **Rucksack weiter ausbauen** (Wunsch des Nutzers am 21.12.): „Ich will wirklich so eine Spieltiefe wie bei Backpack Battle.“ Der Ausbauplan steht im Abschnitt „Ausbauplan: Spieltiefe wie Backpack Battles“ und wartet auf die Entscheidung des Nutzers.
 11. **Mitwachsen an mehreren Aufstellungen eichen** (Nutzer am 21.12.: „Ja“, „Jetzt darfst du das Mitwachsen machen“). Umgesetzt in Version 0.9.96, siehe „Mitwachsen der Gegner“.
-12. **Rucksack im Kampf sichtbar** (Nutzer am 21.12.): Die Waffen kämpfen nicht selbst, aber eine Rucksack-Leiste zeigt, was das Packen im Kampf bringt („ja hört sich schon gut an. gehen wir mal in die richtung“). Das Feinkonzept steht in „Paket 2c im Feinen“ und wartet auf das Okay zum Bauen.
+12. **Rucksack im Kampf sichtbar** (Nutzer am 21.12.): Die Waffen kämpfen nicht selbst, aber eine Rucksack-Leiste zeigt, was das Packen im Kampf bringt („ja hört sich schon gut an. gehen wir mal in die richtung“). Das Feinkonzept steht in „Paket 2c im Feinen“.
+13. **Paket 2c bauen** (Nutzer am 21.12.: „ja“). Umgesetzt in Version 0.9.97, siehe „Paket 2c: gebaut und gemessen“.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.

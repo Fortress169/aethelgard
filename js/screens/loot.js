@@ -136,6 +136,16 @@ AG.Screens.loot = {
   },
   best(b) { return AG.ITEMS[b.id].type === 'material' ? -1 : Math.max(-1, ...this.ranking(b.uid).map(x => x.d)); },
 
+  /* Sternfeld eines Stücks auf der Karte (ab Stufe 12): ein Stern je Sternfeld und die Wirkung, die im Rucksack erwacht.
+     Antippen sagt, welchen Nachbarn es dort sucht. */
+  starLine(id) {
+    const n = AG.Expedition.starsOn() ? AG.STAR.count(id) : 0;
+    return n ? `<button class="mx-star" data-star="${id}"><i>${'★'.repeat(n)}</i>${AG.STAR.text(id, 1)}</button>` : '';
+  },
+  starTip(el) {
+    const id = el.dataset.star, n = AG.STAR.count(id), k = AG.pieceKind(id);
+    AG.UI.tip(el, `<b>${n > 1 ? 'Zwei Sternfelder' : 'Sternfeld'}</b><br>Gesucht im Rucksack: ${k === 'helm' && n > 1 ? 'Rüstung darunter und daneben' : AG.STAR.WHERE[k]}${n > 1 ? `<br>Mit beiden: ${AG.STAR.text(id, 2)}` : ''}`, 'mx-star-tip');
+  },
   /* Gegenstand als Karte mit fester Höhe */
   card(b) {
     const I = AG.ITEMS[b.id], R = AG.RARITY[I.rarity], perk = this.perkText(I), IS = AG.itemStats(b);
@@ -145,7 +155,7 @@ AG.Screens.loot = {
         <div><h4>${AG.itemName(b)}${b.qty > 1 ? ` <small>×${b.qty}</small>` : ''}</h4><div class="mx-k">${R.name} · ${AG.kindLine(I)}</div>
         <div class="mx-vs">${I.boss ? `Beute vom ${AG.ENEMIES[I.boss].name}` : I.base ? `Gehört fest zu ${AG.HEROES[I.base].name}` : ''}</div></div></div>
       <div class="mx-lines">${lines || '<div class="mx-ln mat">Zum Handwerken im Dorf</div>'}</div>
-      <div class="mx-perk">${perk ? `✦ ${perk}` : ''}</div>
+      <div class="mx-perk">${perk ? `<span>✦ ${perk}</span>` : ''}${this.starLine(b.id)}</div>
       <div class="mx-flav">„${I.desc}“</div>
     </div>`;
   },
@@ -272,3 +282,5 @@ AG.Screens.loot = {
     S.heroes[heroId].gear = AG.gearWith(heroId, uid, slot); delete b.isNew;
   }
 };
+// Sternfeld auf einer Itemkarte antippen (die Karte steckt in mehreren Popups, deshalb einmal für alle)
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('.mx-star[data-star]'); if (t) AG.Screens.loot.starTip(t); });

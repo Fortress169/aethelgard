@@ -124,6 +124,7 @@
 .sp-bag .sp-set::after { content: ''; position: absolute; inset: -6px; }   /* größere Tippfläche */
 .sp-set.on { box-shadow: 0 0 0 1.5px #5f9a3a, 0 0 0 3.5px #ffd24a, 0 0 7px 2px rgba(255,180,60,.9); }
 .sp-set.tr { right: 3px; top: 3px; }
+.sp-set.tm { right: 26px; top: 3px; }
 .sp-set.bl { left: 3px; bottom: 3px; }
 .sp-set.br { right: 3px; bottom: 3px; }
 .sp-card .art .sp-set { left: 4px; top: 4px; }
@@ -140,7 +141,8 @@
 .sp-mark.bad { background: rgba(230,80,60,.3); border: 2px solid #f08a78; }
 /* was am Finger hängt */
 .sp-fly { position: fixed; z-index: 9500; margin: 0; pointer-events: none; }
-.sp-it.sp-fly { transform: rotate(-3deg); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--el) 70%, #fff8e6), 0 10px 14px rgba(0,0,0,.5); }
+.sp-ghost { transform: rotate(-3deg); }
+.sp-ghost > .sp-it { cursor: default; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--el) 70%, #fff8e6), 0 10px 14px rgba(0,0,0,.5); }
 .sp-slot.sp-fly { box-shadow: 0 8px 12px rgba(0,0,0,.45); }
 .sp-fly.home { transition: left .15s ease-out, top .15s ease-out; }
 
@@ -148,10 +150,10 @@
 /* Fundstücke gehören keinem Helden: grünes Feld ohne Gesicht. Ein grüner Punkt auf der Fuge zeigt, wessen Stück sie stärken. */
 .sp-card.find .for { font-weight: 800; letter-spacing: .03em; color: #3d7a1e; }
 .sp-it.find { background: linear-gradient(165deg, #f6f9de, #cde0a0); }
-.sp-link { position: absolute; z-index: 3; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; box-sizing: border-box; pointer-events: none;
+.sp-link { position: absolute; z-index: 6; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; box-sizing: border-box; pointer-events: none;
   background: radial-gradient(circle at 40% 35%, #f6ffdc, #8ed45a); border: 1.5px solid #2f5a16; box-shadow: 0 0 5px 1px rgba(160,235,110,.9); }
 /* Goldene Marke: hier lassen sich Fundstück und Stück vereinen */
-.sp-plus { position: absolute; z-index: 4; width: 22px; height: 22px; margin: -11px 0 0 -11px; padding: 0; border-radius: 50%; box-sizing: border-box; display: grid; place-items: center; cursor: pointer;
+.sp-plus { position: absolute; z-index: 6; width: 22px; height: 22px; margin: -11px 0 0 -11px; padding: 0; border-radius: 50%; box-sizing: border-box; display: grid; place-items: center; cursor: pointer;
   background: radial-gradient(circle at 40% 32%, #fff6c4, #f2b02e); border: 1.5px solid #6b3d00; box-shadow: 0 0 0 1.5px rgba(255,244,220,.9), 0 0 8px 2px rgba(255,190,70,.85); animation: spGlow 1.6s ease-in-out infinite; }
 .sp-plus::before { content: ''; position: absolute; inset: -9px; border-radius: 50%; }
 .sp-plus svg { width: 13px; height: 13px; fill: #5a3200; pointer-events: none; }
@@ -165,6 +167,36 @@
 .drag-piece .sp-link, .drag-piece .sp-plus, .drag-offer .sp-link, .drag-offer .sp-plus { display: none; }
 @keyframes spBorn { 0% { filter: brightness(2.2); scale: 1.12; } 100% { filter: none; scale: 1; } }
 .sp-it.born { z-index: 5; animation: spBorn .45s ease-out; }
+
+/* ---------- Sternfelder (ab Stufe 12) ---------- */
+/* Sternmarke auf der Fuge: blass mit hohlem Stern = wartet, golden mit dunklem Stern = erfüllt */
+.sp-star { position: absolute; z-index: 6; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 50%; box-sizing: border-box; display: grid; place-items: center; pointer-events: none;
+  background: #eadfc6; border: 1.5px solid #8a6f48; box-shadow: 0 0 0 1px rgba(60,35,10,.25); }
+.sp-star svg { width: 9px; height: 9px; display: block; fill: none; stroke: #8a6f48; stroke-width: 2.2; stroke-linejoin: round; }
+.sp-star.on { background: radial-gradient(circle at 40% 32%, #fff6c4, #f2b02e); border-color: #6b3d00; box-shadow: 0 0 5px 1px rgba(255,200,80,.9); }
+.sp-star.on > svg, .sp-star b.on svg { fill: #5a3200; stroke: none; }
+/* zwei Stücke zeigen auf dieselbe Fuge: Die zweite Hälfte der Marke gehört dem Stück rechts bzw. unten */
+.sp-star b { position: absolute; inset: -1.5px; border-radius: 50%; box-sizing: border-box; display: grid; place-items: center; background: #eadfc6; border: 1.5px solid #8a6f48; }
+.sp-star b.on { background: radial-gradient(circle at 40% 32%, #fff6c4, #f2b02e); border-color: #6b3d00; }
+.sp-star.v b { clip-path: inset(0 0 0 50%); }
+.sp-star.h b { clip-path: inset(50% 0 0 0); }
+.sp-star.rest, .sp-star b.rest { filter: grayscale(.85) brightness(.9); }
+/* der Partner eines erfüllten Sternfelds leuchtet, wenn das Stück angetippt ist */
+.sp-it.mate { z-index: 3; box-shadow: inset 0 0 0 1.5px #e9a92c, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
+.sp-cell.mate { box-shadow: inset 0 0 0 2px #ffd24a, inset 0 0 8px 1px rgba(255,190,70,.55), 0 0 7px 1px rgba(255,180,60,.75); }
+#sheet-layer .sheet.shop.stars { height: 718px; }
+.sheet.shop.stars .sp-info { height: 84px; }
+.sp-info.det.four .sp-l1 { height: 16px; }
+.sp-info.det.four .sp-l1 b, .sp-info.det.four .sp-l1 small { line-height: 16px; }
+.sp-info.det.four .sp-l2 { height: 15px; line-height: 15px; }
+.sp-l4 { gap: 4px; }
+.sp-l4 .gl { flex: none; display: flex; gap: 1px; }
+.sp-l4 .sg { width: 12px; height: 12px; display: block; fill: none; stroke: #8a7350; stroke-width: 2.2; stroke-linejoin: round; }
+.sp-l4 .sg.on { fill: #8a5600; stroke: #8a5600; stroke-width: 1; }
+.sp-l4 .sk { flex: none; width: 14px; height: 14px; object-fit: contain; }
+.sp-l4 i.sk.free { width: 10px; height: 10px; margin: 0 2px; border-radius: 2.5px; box-sizing: border-box; border: 1.5px dashed #8a7350; }
+.sp-l4 .tx { min-width: 0; font-weight: 800; color: #8a5600; }
+.sp-l4.wait .tx { font-weight: 600; color: #8a7350; }
 
 /* ---------- Infofeld ---------- */
 .sp-info { height: 68px; margin: 0; padding: 0 10px; box-sizing: border-box; border-radius: 12px; background: rgba(110,67,29,.09); box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.2);
@@ -218,6 +250,8 @@
 .sp-fx .g.gold { background: radial-gradient(circle at 40% 35%, #fff3b8, #f0ae2c); box-shadow: 0 0 0 1.5px #6b3d00; }
 .sp-fx .g.gold svg { fill: #5a3200; }
 .sp-fx .g.find { background: #4f9a2c; }
+.sp-fx .g.sm { background: #eadfc6; box-shadow: 0 0 0 1.5px #8a6f48; }
+.sp-fx .g.sm svg { fill: none; stroke: #8a6f48; stroke-width: 2.2; stroke-linejoin: round; }
 
 /* Einführung: im Infofeld steht vor dem ersten Kauf, was das erste Stück bringt (mit dem Gesicht des Trägers) */
 .sp-fx > .sp-who { position: static; flex: none; width: 20px; height: 20px; box-shadow: 0 0 0 1.5px rgba(255,255,255,.7); border: 1.5px solid var(--c); }
@@ -281,3 +315,62 @@
 .cx-row > .cx-bag { flex: none; width: 30px; height: 30px; border-radius: 8px; box-sizing: border-box; display: grid; place-items: center;
   background: linear-gradient(180deg, #94633a, #6b4426); box-shadow: inset 0 0 0 1.5px #3d2410, inset 0 0 0 3px rgba(255,226,170,.22); }
 .cx-bag svg { width: 17px; height: 17px; fill: #ffe9b8; }
+/* Kodex: Sternmarke und Medaillon als Zeichen ihrer Zeilen (beide im 30-px-Feld wie die übrigen) */
+.cx-row > .cx-sm { flex: none; width: 30px; height: 30px; display: grid; place-items: center; }
+.cx-sm svg { box-sizing: border-box; width: 24px; height: 24px; padding: 5px; border-radius: 50%; background: radial-gradient(circle at 40% 32%, #fff6c4, #f2b02e); border: 1.5px solid #6b3d00; fill: #5a3200; box-shadow: 0 0 5px 1px rgba(255,200,80,.7); }
+.cx-row > .cx-md { flex: none; width: 30px; height: 30px; display: block; }
+.cx-md .rk-n { display: none; }
+
+/* ---------- Rucksack-Leiste im Kampf: je erfülltem Sternfeld ein Medaillon ---------- */
+.rk { position: absolute; left: 0; top: 700px; height: 40px; z-index: 9; display: flex; }
+.rk:empty, .rk[hidden] { display: none; }
+.rk-m { position: relative; flex: none; display: block; width: var(--D); height: var(--D); border-radius: 50%; background: #20140c;
+  box-shadow: 0 3px 0 #1a0f07, 0 5px 9px rgba(0,0,0,.55); transition: box-shadow .25s, filter .3s, opacity .3s; }
+.rk .rk-m { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rk-m svg { position: absolute; left: 0; top: 0; width: var(--D); height: var(--D); display: block; }
+.rk-m .r0 { stroke: #0e0805; }
+.rk-m .tr, .rk-m .sg { stroke: #4a3524; }
+.rk-m .ar, .rk-m .sg.on { stroke: var(--hc); }
+.rk-d { position: absolute; border-radius: 50%; box-sizing: border-box; background: radial-gradient(circle at 50% 32%, #fff8e6, #efdfbb 62%, #cfb98b); border: 1.5px solid #5e3a18; }
+.rk-m img { position: absolute; max-width: none; object-fit: contain; pointer-events: none; filter: drop-shadow(0 1px 0 rgba(60,35,10,.4)); }
+/* wie oft es in diesem Kampf ausgelöst hat */
+.rk-n { position: absolute; right: -4px; bottom: -4px; box-sizing: border-box; min-width: 17px; height: 17px; padding: 0 3px; border-radius: 9px;
+  background: #3a2414; border: 1.5px solid #c99a4a; color: #ffe9bd; font: 800 10px/14px var(--head); text-align: center; }
+.rk-n[hidden] { display: none; }
+.rk.s32 .rk-n { right: -3px; bottom: -4px; min-width: 15px; height: 15px; padding: 0 2px; font: 800 9px/12px var(--head); }
+.rk.s28 .rk-n, .rk.s24 .rk-n { right: -1px; bottom: -4px; min-width: 14px; height: 14px; padding: 0 2px; font: 800 8.5px/11px var(--head); }
+.rk.s22 .rk-n, .rk.s20 .rk-n, .rk.s18 .rk-n { display: none; }   /* mehr als 14 Medaillons: die Zahl steht nur noch im Tipp */
+/* Zustände: bereit leuchtet in der Farbe des Trägers · verbraucht ist grau · beim Auslösen blitzt es golden */
+.rk-m.ready { box-shadow: 0 3px 0 #1a0f07, 0 5px 9px rgba(0,0,0,.55), 0 0 9px 1px var(--hc); }
+.rk-m.spent { opacity: .7; filter: grayscale(1) brightness(.78); }
+.rk-m.fire { z-index: 2; box-shadow: 0 3px 0 #1a0f07, 0 0 0 2px #fff0bd, 0 0 15px 5px rgba(255,208,96,.95); transition: none; }
+.rk-m.fire .rk-d { background: radial-gradient(circle at 50% 40%, #ffffff, #fff1c4 60%, #f2d489); }
+.rk-m.sel { z-index: 3; box-shadow: 0 3px 0 #1a0f07, 0 0 0 2px #fff0bd, 0 5px 9px rgba(0,0,0,.55); }
+.rk-m.flat { box-shadow: 0 1.5px 0 #1a0f07, 0 2px 4px rgba(0,0,0,.35); }
+/* der Träger des angetippten Medaillons: goldener Ring zu seinen Füßen. In der Pause liegt er als eigene kleine Fläche über der
+   abgedunkelten Kampffläche (battle.js drawHl), sonst zeichnet ihn die Kampffläche selbst. */
+.rk-hl { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
+.rk-hl[hidden] { display: none; }
+/* Erklärung eines Medaillons: vier Zeilen, keine bricht um (der Kasten wird so breit wie die längste) */
+.tipbox.rk-tip { max-width: 373px; white-space: nowrap; }
+.tipbox .rk-t2 { display: block; }
+.tipbox .rk-t2 i { display: inline-block; width: 16px; font-style: normal; font-weight: 800; color: #9a6a12; }
+.tipbox .rk-t3 { display: block; padding-left: 16px; font-size: 12px; color: #8a7350; }
+.tipbox .rk-t4 { display: block; }
+.tipbox .rk-t2.wait, .tipbox .rk-t2.wait i { color: #8a7350; }
+/* Heldenblatt im Kampf: Tipp zu einem Stück mit Sternfeld (breiter, damit die Wirkung in einer Zeile bleibt) */
+.tipbox.hc-tip { max-width: 330px; }
+.tipbox.hc-tip .rk-t2, .tipbox.hc-tip .rk-t3 { white-space: nowrap; }
+/* … und die Sternmarke an seinem Bild */
+.hc-pack .pics button { position: relative; }
+.hc-sm { position: absolute; right: -3px; bottom: -3px; width: 13px; height: 13px; border-radius: 50%; box-sizing: border-box; display: grid; place-items: center; background: #eadfc6; border: 1.5px solid #8a6f48; }
+.hc-sm svg { width: 7px; height: 7px; display: block; fill: none; stroke: #8a6f48; stroke-width: 2.6; stroke-linejoin: round; }
+.hc-sm.on { background: radial-gradient(circle at 40% 32%, #fff6c4, #f2b02e); border-color: #6b3d00; }
+.hc-sm.on svg { fill: #5a3200; stroke: none; }
+.hc-pack .pics.many .hc-sm { right: -1px; bottom: -2px; }
+
+/* ---------- Itemkarte im Dorf: Zeile zum Sternfeld (unter dem Kniff, gleiche Schrift, Sterne golden) ---------- */
+.mx-perk > span { display: block; }
+.mx-star { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-star i { font-style: normal; color: #d9951c; text-shadow: 0 1px 0 rgba(90,50,0,.35); margin-right: 4px; }
+.tipbox.mx-star-tip { max-width: 330px; }

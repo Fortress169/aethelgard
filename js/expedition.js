@@ -464,13 +464,30 @@
        Gemessen wird im Hintergrund auf der Karte (adaptSoon) – und sofort, wenn ein Kampf vorher angesehen oder betreten wird. */
     adapt(node) {
       const r = this.run(), f = node && node.fight;
-      if (!this.measurable(r, f)) return;
+      if (!this.measurable(r, f)) return this.starTune(r, node);
       // läuft die Probe für diesen Kampf gerade im Hintergrund, wird sie hier zu Ende gerechnet
       const J = this._job && this._job.n === node && this._job.r === r ? this._job : null;
       if (J) this._job = null;
       const g = J ? J.g : this.measure(r, node);
       let res; while (!(res = g.next()).done);
       this.applyAdapt(f, res.value);
+    },
+    /* Sternfelder (ab Stufe 12) machen die Gruppe stärker. Kämpfe, die nicht vermessen werden (alles jenseits des Flüsterwalds), ziehen
+       deshalb einmal nach – um genau so viel, wie die typische Gruppe dieses Trupps aus ihren erfüllten Sternfeldern holt (packTypical).
+       Wer keine Stücke mit Sternfeld besitzt, bekommt also auch keine stärkeren Gegner. fight.sm merkt sich den Faktor.
+       Vermessene Kämpfe brauchen das nicht: Dort kämpft die typische Gruppe schon mit ihren Sternfeldern (sm = 1, siehe applyAdapt). */
+    starTune(r, node) {
+      const f = node && node.fight;
+      if (!r || !f || f.sm != null || !this.packOn(r) || !this.starsOn()) return;
+      const ids = (r.trupp || this.trupp()).slice().sort((a, b) => AG.heroPower(b) - AG.heroPower(a)).slice(0, this.teamSize()), sec = node.sec || 0;
+      f.sm = this.starGain(ids, this.packTypical(ids, this.packIndex(node)), j => j < sec ? 2 : 1);
+      f.mul = (f.mul || 1) * f.sm;
+      AG.Save.write();
+    },
+    /* Um wie viel stärker machen die erfüllten Sternfelder die typische Gruppe? (typ aus packTypical, st(j) = Sterne des j-ten Helden) */
+    starGain(ids, typ, st) {
+      const pow = plain => ids.reduce((x, id, j) => x + AG.heroPower(id, null, plain ? typ[id].map(g => ({ id: g.id, plus: g.plus })) : typ[id], st(j)), 0);
+      return Math.round(pow(false) / pow(true) * 1000) / 1000;
     },
     fightKind(f) { return f.boss ? 'boss' : f.elite ? 'elite' : 'fight'; },
     // noch nie gemessen: neues Verfahren. Schon nachgezogen (ältere Version, need fehlt noch): das alte, damit die Zahl zu ihrer Skala passt
@@ -485,7 +502,7 @@
     applyAdapt(f, hi) {
       if (f.need != null) return;
       const r3 = v => Math.round(v * 1000) / 1000;
-      if (f.adapt == null) { f.adapt = Math.max(1, 1 / hi); f.mul = (f.mul || 1) * f.adapt; f.need = r3(Math.max(1, hi)); f.av = 2; }
+      if (f.adapt == null) { f.adapt = Math.max(1, 1 / hi); f.mul = (f.mul || 1) * f.adapt; f.need = r3(Math.max(1, hi)); f.av = 2; if (f.sm == null) f.sm = 1; }
       else f.need = r3(Math.max(this.adaptGoal(f), hi));
       AG.Save.write();
     },
