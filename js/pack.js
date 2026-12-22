@@ -318,6 +318,24 @@
       return out;
     },
 
+    /* Die Mustergruppe einer Stufe (AG.MUSTER) vor ihrem i-ten Kampf (ab 0) im Abschnitt sec, ordentlich gepackt:
+       → [{ id, st: Sterne, stats: Kampfwerte, n: Fundstücke im Rucksack }]. Hängt nicht am Spielstand – für alle gleich.
+       bare: ohne Fundstücke (für den Vergleich mit dem eigenen Trupp auf der Gebietskarte). */
+    musterTeam(stage, sec, i, bare) {
+      const M = AG.MUSTER, [lv, schm, alch, sat] = M.at(stage), ids = M.ids.slice(0, lv.length), T = this.TYP;
+      const cells = id => AG.shapeOf(id).reduce((a, b) => a * b), items = {}; ids.forEach(h => { items[h] = []; });
+      let n = 0;
+      // in der allerersten Expedition ist der Rucksack im ersten Abschnitt noch zu
+      if ((stage || 1) > 1 || i >= 3) {
+        let coins = Math.round(Math.max(0, T.perFight * (i + 1) - T.late[Math.max(0, Math.min(3, ids.length - 3))]) * T.luck), room = P.size(sat).reduce((a, b) => a * b);
+        M.gear.filter(h => ids.includes(h)).forEach(h => { const id = AG.BASE_GEAR[h], p = P.price(id), c = cells(id);
+          if (p > coins || c > room) return; coins -= p; room -= c; items[h].push({ id, plus: 0 }); });
+        if (stage >= P.FIND_AT && !bare) M.finds.slice(0, M.maxFinds(stage)).forEach(([f, hs]) => { const p = P.price(f);
+          if (p > coins || room < 1) return; coins -= p; room--; n++; hs.forEach(h => { if (items[h] && items[h].length) items[h].push({ id: f, s: 1 }); }); });
+      }
+      return ids.map((id, j) => { const st = j < sec ? 2 : 1; return { id, st, n, stats: AG.villageStats(AG.calcStats(id, lv[j], st, items[id]), schm, alch, 1) }; });
+    },
+
     /* ---------- Wirkung ---------- */
     /* Wer steht (voraussichtlich) auf dem Feld? Im Laden sind neue Helden noch nicht aufgestellt:
        solange Plätze frei sind, zählen auch sie – ein Stück „ruht“ nur, wenn sein Träger sicher draußen bleibt. */

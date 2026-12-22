@@ -142,7 +142,7 @@
   AG.Battle = {
     /* Kampf-Station der Expedition öffnen */
     openNode(node) {
-      AG.Expedition.adapt(node);
+      AG.Expedition.calibrate(node);
       this.run = AG.Save.state.run; this.node = node; this.fight = node.fight;
       this.build();
       this.setupFight();
@@ -473,24 +473,24 @@
     },
 
     /* Gefahr einschätzen – für die Gruppe, nicht für die Aufstellung, die vom letzten Kampf noch steht.
-       · Vermessene Kämpfe (Kampfplan oder Großangriff): Gefragt ist dasselbe wie bei der Vermessung, nur für die eigene Gruppe –
-         um wie viel müssten die Gegner schwächer sein, damit jede dritte sinnvolle Aufstellung gewinnt (unter 1: sie dürften
-         sogar stärker sein)? Erst die Rechnung: was der Kampf von der typischen Gruppe verlangt (fight.need, siehe
-         AG.Expedition.adapt), umgerechnet auf die Kampfkraft der eigenen; Elite und Boss sind auf einen kleineren Anteil geeicht,
-         ihre Drittel-Grenze liegt entsprechend höher (gap). Dann n unsichtbare Kämpfe in n verschiedenen Aufstellungen, die
-         diese Erwartung prüfen und berichtigen (etwa: kein Beschützer gegen einen Sturmangriff). cut: ab welchem Abstand
+       · Geeichte Kämpfe (Flüsterwald, Kampfplan oder Großangriff): Gefragt ist dasselbe wie bei der Eichung, nur für die eigene
+         Gruppe – um wie viel müssten die Gegner schwächer sein, damit jede dritte sinnvolle Aufstellung gewinnt (unter 1: sie
+         dürften sogar stärker sein)? Erst die Rechnung: Kampfkraft der Mustergruppe (für die der Kampf geeicht ist; fight.need,
+         siehe AG.Expedition.calibrate) gegen die Kampfkraft der eigenen. Geeicht ist jeder Kampf auf seinen eigenen Anteil
+         (AG.Expedition.shareFor); die Drittel-Grenze liegt entsprechend tiefer oder höher (gapK je Schritt auf der Logit-Skala,
+         gemessen). Dann n unsichtbare Kämpfe in n verschiedenen Aufstellungen,
+         die diese Erwartung prüfen und berichtigen (etwa: kein Beschützer gegen einen Sturmangriff). cut: ab welchem Abstand
          „Leicht", „Machbar", „Gefährlich" endet. Liegt der Kampf nach min Proben klar in einer Stufe (sure), ist Schluss.
-         Expeditionen aus älteren Versionen (fight.av fehlt): need steht in der alten Skala und war ungenauer – größere Unsicherheit.
-       · Kämpfe ohne Kampfplan und Großangriff werden nicht vermessen; dort holt eine andere Aufstellung wenig heraus. Es
-         entscheidet eine Probe in Standard-Aufstellung bei festen Kraft-Faktoren (probe: gewinnt die Gruppe meist auch mit 15 %
-         weniger Kraft – oder erst mit 15 % / 50 % mehr?) → free. Ebenso in der Tagesprüfung (feste Werte, keine Vermessung) → alone.
+       · Alle anderen Kämpfe (ohne Kampfplan und Großangriff, spätere Gebiete, Kämpfe aus Expeditionen vor Version 0.9.99):
+         Es entscheidet eine Probe in Standard-Aufstellung bei festen Kraft-Faktoren (probe: gewinnt die Gruppe meist auch mit
+         15 % weniger Kraft – oder erst mit 15 % / 50 % mehr?) → free bzw. mit Kampfplan alone. Ebenso in der Tagesprüfung.
        Geeicht an durchgespielten Expeditionen mit sinnvollen Aufstellungen je Kampf (Zahlen in KONZEPT.md). */
-    DANGER: { n: 20, min: 8, sure: 2.5, sd: 0.2, sdOld: 0.25, gap: { fight: 0, elite: 0.06, boss: 0.07 }, cut: [-0.1, 0.05, 0.14],
+    DANGER: { n: 20, min: 8, sure: 2.5, sd: 0.2, gapK: 0.05, cut: [-0.1, 0.05, 0.14],
       probe: [0.85, 1, 1.15, 1.5], free: [0, 1, 2, 3, 3], alone: [0, 1, 2, 2, 3] },
     danger(node) {
       const E = AG.Expedition, r = E.run(), f = node.fight, army = E.fieldArmy(r, true);
       if (!army.length) return null;
-      E.adapt(node);
+      E.calibrate(node);
       // stärkste Helden zuerst – dieselbe Reihenfolge wie in der Vermessung
       const order = army.slice().sort((a, b) => AG.heroPower(b.id) - AG.heroPower(a.id) || b.st - a.st || a.u - b.u), base = order.map(a => E.unitStats(a, army));
       // Dieselbe Gruppe gegen denselben Kampf ergibt dasselbe – beim nächsten Antippen wird nicht noch einmal gerechnet
@@ -517,15 +517,13 @@
         const P = K.probe, b = wins(P[1]) ? (wins(P[0]) ? 0 : 1) : wins(P[2]) ? 2 : wins(P[3]) ? 3 : 4;
         return { level: (f.plan || f.big ? K.alone : K.free)[b] };
       }
-      // Rechnung: verlangte Kraft × Kampfkraft der typischen Gruppe ÷ Kampfkraft der eigenen
-      const ids = (r.trupp || E.trupp()).slice().sort((a, b) => AG.heroPower(b) - AG.heroPower(a)).slice(0, E.teamSize()), sec = node.sec || 0;
-      const typ = E.packOn(r) ? E.packTypical(ids, E.packIndex(node), true) : null, old = f.av !== 2;   // ohne Sternfelder, wie beim Vermessen
-      const need = ids.reduce((x, id, j) => x + AG.heroPower(id, null, typ ? typ[id] : undefined, j < sec ? 2 : 1), 0) * (typ ? f.fm || 1 : 1) * f.need / (old ? E.adaptGoal(f) : 1);
-      const d = need / order.reduce((x, a, i) => x + AG.statPower(a.id, base[i]), 0);
+      // Rechnung: Kampfkraft der Mustergruppe × was der Kampf von ihr verlangt ÷ Kampfkraft der eigenen Gruppe
+      const mt = E.musterTeam(r.stage, node.sec || 0, E.packIndex(node)), share = E.shareFor(f, node.sec, r.stage);
+      const d = mt.reduce((x, m) => x + AG.statPower(m.id, m.stats), 0) * f.need / order.reduce((x, a, i) => x + AG.statPower(a.id, base[i]), 0);
       // Probe: die eigene Gruppe in n sinnvollen Aufstellungen; die Gegner werden dabei so stark gerechnet, wie es der Stand der Suche verlangt
       const own = formBase(f);
       const g = seek(function* (k, n) { return run(formSpots(units(1), own + n), Object.assign({}, aimed, { mul: (aimed.mul || 1) / k })); }, 1 / 3, K.n,
-        { at: d * Math.exp(old ? 0 : K.gap[E.fightKind(f)]), sd: old ? K.sdOld : K.sd },
+        { at: d * Math.exp(K.gapK * (Math.log(0.5) - Math.log(share / (1 - share)))), sd: K.sd },
         // genug, sobald klar ist, in welcher Stufe der Kampf liegt – die meisten sind weit von jeder Grenze entfernt
         (x, wide, n) => n >= K.min && K.cut.every(c => Math.abs(x - c) > K.sure * wide));
       let res; while (!(res = g.next()).done);
@@ -533,12 +531,23 @@
       return { level: m <= K.cut[0] ? 0 : m <= K.cut[1] ? 1 : m <= K.cut[2] ? 2 : 3, m, d };
     },
 
-    /* Empfohlene Kampfkraft für eine Stufe: Wie stark müsste dieser Trupp sein, um den Schlusskampf meist (≥ 60 %) zu schlagen?
-       Angenommen wird eine typische Gruppe am Ende: die stärksten Helden des Trupps, die Hälfte davon ★★ – und von ihrer
-       Ausrüstung das, was bis dahin typischerweise im Rucksack liegt (E.packTypical). */
+    /* Einschätzung einer Stufe auf der Gebietskarte → { lv: 0 „Gut machbar", 1 „Fordernd", 2 „Sehr schwer", rec, own }.
+       · Flüsterwald ab Stufe 3 (feste, an der Mustergruppe geeichte Gegner): Vergleich der Kampfkraft am Ende der Expedition –
+         die typische eigene Gruppe (stärkste Helden des Trupps, zwei davon ★★, von ihrer Ausrüstung das, was bis dahin
+         typischerweise im Rucksack liegt, E.packTypical) gegen die Mustergruppe der Stufe, beide ohne Fundstücke.
+         REC: ab welchem Verhältnis es „Gut machbar" bzw. „Fordernd" heißt (gemessen an durchgespielten Expeditionen, KONZEPT.md).
+       · sonst eine Probe: Wie stark müsste dieser Trupp sein, um den Schlusskampf meist (≥ 60 %) zu schlagen? Angenommen wird
+         dieselbe typische Gruppe, die Hälfte davon ★★. */
+    REC: { ok: 1.045, mid: 0.965 },
     recPower(stage, trupp) { return seeded(7, () => this._recPower(stage, trupp)); },
     _recPower(stage, trupp) {
       const E = AG.Expedition, ids = trupp.slice().sort((a, b) => AG.heroPower(b) - AG.heroPower(a)).slice(0, E.teamSize());
+      const all = trupp.reduce((a, k) => a + AG.heroPower(k), 0), last = E.SECTIONS * 3 - 1;
+      if (E.fixedOn(stage)) {
+        const typ = E.packTypical(ids, last), mine = ids.reduce((x, id, j) => x + AG.heroPower(id, null, typ[id], j < E.SECTIONS - 1 ? 2 : 1), 0);
+        const q = mine / E.musterTeam(stage, E.SECTIONS - 1, last, true).reduce((x, m) => x + AG.statPower(m.id, m.stats), 0);
+        return { lv: q >= this.REC.ok ? 0 : q >= this.REC.mid ? 1 : 2, rec: Math.round(all / q / 50) * 50, own: Math.round(all), q };
+      }
       const st = AG.stage(stage), fight = E._fight(st.region.id, E.SECTIONS - 1, E.PER - 1, st.kind === 'normal' ? 'elite' : 'boss', stage);
       const half = Math.floor(ids.length / 2), typ = E.packTypical(ids, E.SECTIONS * 3 - 1), fm = fight.fm || 1;   // fm: was Fundstücke typischerweise bringen
       const team = k => { const used = new Set();
@@ -561,51 +570,37 @@
       };
       let lo = 0.2, hi = 6;
       for (let i = 0; i < 8; i++) { const m = Math.sqrt(lo * hi); if (rate(m) >= 0.6) hi = m; else lo = m; }
-      const own = trupp.reduce((a, k) => a + AG.heroPower(k), 0);
-      return { rec: Math.round(own * hi / 50) * 50, own: Math.round(own) };
+      const rec = Math.round(all * hi / 50) * 50, q = rec ? all / rec : 1;
+      return { lv: q >= 0.75 ? 0 : q >= 0.55 ? 1 : 2, rec, own: Math.round(all) };
     },
-    /* Welchen Kraft-Faktor bräuchte die typische Gruppe des Trupps (stärkste Helden, je Abschnitt ein ★★ mehr) für diesen Kampf?
-       pack: der wievielte Kampf es ist – dann zählt von der Ausrüstung nur, was bis dahin typischerweise im Rucksack liegt
-       (ohne Angabe: alles, was die Helden tragen – für Expeditionen aus der Zeit vor dem Rucksack).
-       share: Gemessen wird an PLAN_K.forms sinnvollen Aufstellungen (formSpots) – gesucht ist der Faktor, bei dem dieser Anteil von
-       ihnen gewinnt. So hängt das Ergebnis nicht am Glück einer einzelnen Aufstellung.
-       Ohne share (Expeditionen aus älteren Versionen): wie früher die Standard-Aufstellung allein, 60 % Siege.
+    /* Eichung: Um welchen Faktor müssten die Gegner dieses Kampfes schwächer sein, damit die Mustergruppe der Stufe (AG.MUSTER,
+       ordentlich gepackt, vor ihrem i-ten Kampf im Abschnitt sec) mit dem Anteil share ihrer PLAN_K.forms sinnvollen Aufstellungen
+       (formSpots) gewinnt? Unter 1: Sie dürften sogar stärker sein. So hängt das Ergebnis nicht am Glück einer einzelnen
+       Aufstellung – und nicht am Spieler.
        Als Generator in kleinen Häppchen (gibt nach je 120 Rechenschritten ab), damit die Probe im Hintergrund laufen kann, ohne zu ruckeln. */
-    *neededSteps(fight, trupp, sec, pack, share) {
-      const E = AG.Expedition, ids = trupp.slice().sort((a, b) => AG.heroPower(b) - AG.heroPower(a)).slice(0, E.teamSize());
+    *calSteps(fight, stage, sec, i, share) {
+      const mt = AG.Expedition.musterTeam(stage, sec, i);
       // eigener fester Zufall, der über die Häppchen hinweg weiterläuft
       let x = 13;
       const use = fn => { const real = Math.random; Math.random = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
         try { return fn(); } finally { Math.random = real; } };
-      // Sternfelder zählen hier nicht mit: Die Gegner tragen dafür einen festen Aufschlag, für alle gleich (AG.PACK.STARS) – wer mehr erfüllt als üblich, hat den Vorsprung
-      const typ = pack != null ? E.packTypical(ids, pack, true) : null, fm = typ ? fight.fm || 1 : 1;   // fm: was Fundstücke typischerweise bringen (AG.PACK.FIND)
-      const team = (k, form) => formSpots(ids.map((id, j) => {
-        const s = j < sec ? 2 : 1, st = AG.heroStats(id, s, null, typ ? typ[id] : undefined); st.hp *= k * fm; st.atk *= k * fm;
-        return AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st, traits: AG.HEROES[id].traits, stars: s });
-      }), form || 0);
+      const team = form => formSpots(mt.map(m => AG.Sim.makeUnit({ kind: m.id, side: 'hero', r: ROWS - 1, c: 0, stats: Object.assign({}, m.stats), traits: AG.HEROES[m.id].traits, stars: m.st })), form || 0);
       // Feld-Angriffe zielen auf die Standard-Aufstellung – so wie sie im echten Kampf auf die Aufstellung zielen, die beim Öffnen steht
-      const aimed = (fight.big || []).length ? use(() => this.aimedCopy(fight, team(1))) : fight;
+      const aimed = (fight.big || []).length ? use(() => this.aimedCopy(fight, team())) : fight;
       const self = this;
       function* won(k, form) {
-        // share: statt die Helden um k zu stärken, werden die Gegner um k geschwächt – genau das, was das Mitwachsen danach mit ihnen macht
-        const fo = share ? Object.assign({}, aimed, { mul: (aimed.mul || 1) / k }) : aimed;
-        const sim = use(() => new AG.Sim.Sim([...team(share ? 1 : k, form), ...fo.foes.map(f => self.foeUnit(fo, f))]));
+        const fo = Object.assign({}, aimed, { mul: (aimed.mul || 1) / k });
+        const sim = use(() => new AG.Sim.Sim([...team(form), ...fo.foes.map(f => self.foeUnit(fo, f))]));
         while (!sim.over && sim.time < 90) {
           use(() => { for (let n = 0; n < 120 && !sim.over && sim.time < 90; n++) { sim.step(DT * 2); sim.events.length = 0; } });
           yield;
         }
         return sim.over === 'win';
       }
-      if (share) { const own = formBase(fight); return yield* seek((k, n) => won(k, own + n), share, AG.PLAN_K.forms); }
-      let lo = 0.2, hi = 6;
-      for (let it = 0; it < 7; it++) {
-        const k = Math.sqrt(lo * hi); let wins = 0;
-        for (let i = 0; i < 6; i++) if (yield* won(k, 0)) wins++;
-        if (wins / 6 >= 0.6) hi = k; else lo = k;
-      }
-      return hi;
+      const own = formBase(fight);
+      return yield* seek((k, n) => won(k, own + n), share, AG.PLAN_K.forms);
     },
-    needed(fight, trupp, sec, pack, share) { const g = this.neededSteps(fight, trupp, sec, pack, share); let r; while (!(r = g.next()).done); return r.value; },
+    calNeed(fight, stage, sec, i, share) { const g = this.calSteps(fight, stage, sec, i, share); let r; while (!(r = g.next()).done); return r.value; },
 
     setupFight(quiet) {
       const S = AG.Save.state, run = this.run, fight = this.fight;

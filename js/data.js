@@ -428,12 +428,34 @@ AG.PLANS = {
     text: 'Meuchler, Rammbock und Fallen zugleich: Vorne, hinten und dazwischen wird es eng.',
     tip: 'Es gibt keinen Platz, der überall sicher ist. Entscheide, was dein Verteidiger aufhält.' }
 };
-/* Mitwachsen (AG.Expedition.adapt): Jeder Kampf wird an forms sinnvollen Aufstellungen der typischen Gruppe geeicht – so stark, dass
-   davon nur der Anteil share gewinnt (normaler Kampf jede dritte, Elite jede achte, Boss jede zehnte). slope: wie steil die
-   Siegchance mit der Gegnerstärke kippt (Annahme des Messverfahrens). adapt: die Ziele des alten Verfahrens (eine einzige
-   Aufstellung) – nur noch für Expeditionen, die vor Version 0.9.96 begonnen wurden. */
+/* Eichung (AG.Expedition.calibrate): Jeder Kampf mit Kampfplan oder Großangriff wird einmal an forms sinnvollen Aufstellungen der
+   Mustergruppe seiner Stufe geeicht (AG.MUSTER) – so stark, dass davon nur der Anteil share gewinnt (normaler Kampf und Boss jede
+   dritte, Elite jede achte, der Wächter der harten Stelle jede fünfte). In beide Richtungen, höchstens um cal. Das Ergebnis hängt
+   nur am Kampf, nicht am Spieler: Die Gegner sind für alle gleich stark. slope: wie steil die Siegchance mit der Gegnerstärke kippt
+   (Annahme des Messverfahrens). */
 AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total: 1.12, bossTotal: 0.8,
-  forms: 64, slope: 0.08, share: { fight: 0.333, elite: 0.125, boss: 0.1 }, adapt: { fight: 1.06, elite: 1.08, boss: 1.1 } };
+  forms: 64, slope: 0.08, share: { fight: [0.5, 0.4, 0.333], elite: [0.25, 0.2, 0.167], guard: 0.167, boss: 0.125 }, cal: [0.5, 2.5] };
+/* Mustergruppe: So stark kommt man beim ersten Durchspielen an einer Stufe des Flüsterwalds üblicherweise an (gerechnet aus dem,
+   was man bis dahin verdient und was Ausbau und Training kosten). An ihr werden die Kämpfe geeicht, und an ihr misst sich die
+   Einschätzung auf der Karte: Wer stärker ist oder besser packt, hat es leichter, wer schwächer ist, schwerer.
+   ST: Stufe → [Heldenstufen in der Reihenfolge von ids, Schmiede, Alchemiehütte, Sattlerei (Größe des Rucksacks)].
+   Je Abschnitt ist ein Held mehr ★★ (in der Reihenfolge von ids).
+   Ordentlich gepackt (AG.Expedition.musterTeam): erst die graue Grundausrüstung (Reihenfolge gear, solange Platz ist), dann in die
+   freien Felder Fundstücke (finds: Fundstück und wessen Stücke es berührt) – jeweils, sobald die Sternfunken reichen.
+   Im 4×3-Rucksack bleibt damit ein Stück draußen und ein Feld für ein Fundstück frei, im 4×4 sind es drei.
+   findN: So viele Fundstücke trägt die Mustergruppe höchstens. Sie fangen sanft an: in Stufe 5, wo man sie kennenlernt, noch
+   keins (jedes eigene ist dort ein Vorsprung), dann je Stufe eins mehr, ab Stufe 8 drei. */
+AG.MUSTER = {
+  ids: ['bram', 'kael', 'lyra', 'pippa', 'elowen'],
+  ST: { 1: [[1, 1, 1, 1], 1, 1, 0], 2: [[2, 2, 2, 2], 1, 1, 0], 3: [[3, 3, 3, 3], 2, 1, 0], 4: [[4, 4, 3, 3], 2, 1, 1], 5: [[4, 4, 4, 4, 2], 2, 1, 1],
+    6: [[4, 4, 4, 4, 4], 2, 2, 1], 7: [[4, 4, 4, 4, 4], 3, 2, 2], 8: [[5, 4, 4, 4, 4], 3, 3, 2], 9: [[5, 5, 4, 4, 4], 3, 3, 2], 10: [[5, 5, 5, 4, 4], 3, 3, 2] },
+  gear: ['elowen', 'pippa', 'bram', 'kael', 'lyra'],
+  finds: [['f_wetzstein', ['kael', 'bram']], ['f_runenstein', ['bram', 'elowen']], ['f_gluehglas', ['lyra', 'kael', 'elowen']]],
+  findN: { 5: 0, 6: 1, 7: 2 },
+  maxFinds(stage) { const n = this.findN[stage]; return n == null ? this.finds.length : n; },
+  at(stage) { return this.ST[Math.max(1, Math.min(10, stage || 1))]; },
+  on(stage) { return (stage || 1) <= 10; }
+};
 /* Wirkung der Rollen in einem Kampfplan (sonst: Meuchler 40 %, Rammbock 45 % + 2,5 s, Falle 12 % + 3 s) */
 AG.PLAN_FX = { ambush: 0.65, ambushStun: 1.5, ram: 0.6, ramStun: 3.5, trap: 0.2, trapStun: 4, shade: 2.5 };
 /* Ab welcher Stufe eine Rolle zuerst auftaucht: allein oder in einem Kampfplan */
@@ -1011,7 +1033,7 @@ AG.PACK = {
      Sternfunken bleiben übrig (bis +6 %), später sind sie knapp. Die Gegner sind um diesen Faktor stärker, und die Probe für Empfehlung
      und Mitwachsen rechnet ihn der Gruppe wieder zu (fight.fm): Wer Fundstücke klug legt, hat einen kleinen Vorsprung, wer sie liegen lässt,
      einen kleinen Rückstand. */
-  FIND: [[1.01, 1.03, 1.04], [1, 1.01, 1.03], [1, 1.005, 1.02], [1, 1, 1.01]],
+  FIND: [[1, 1, 1], [1, 1.01, 1.03], [1, 1.005, 1.02], [1, 1, 1.01]],
   finds(stage, sec) { if ((stage || 1) < this.FIND_AT) return 1;
     return this.FIND[Math.max(0, Math.min(this.FIND.length - 1, Math.floor((stage - 1) / AG.PATH_PER)))][Math.max(0, Math.min(2, sec || 0))]; },
   /* Fester Aufschlag für Sternfelder (ab Stufe AG.STAR.AT): Um so viel stärker macht sich eine ordentliche Gruppe mit ihnen, je Gebiet

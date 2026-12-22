@@ -112,11 +112,14 @@
      star = Stufe eines erfüllten Sternfelds, k = Nummer des Stücks). */
   AG.heroStats = function (id, stars = 1, gear, items) {
     const S = AG.Save.state, h = S.heroes[id];
-    const st = AG.calcStats(id, h.level, stars, items || AG.wornBy(id, gear || h.gear));
-    st.atk *= 1 + Math.min(5, S.buildings.schmiede) * 0.06;
-    st.hp *= 1 + Math.min(5, S.buildings.alchemie) * 0.08;
+    return AG.villageStats(AG.calcStats(id, h.level, stars, items || AG.wornBy(id, gear || h.gear)), S.buildings.schmiede, S.buildings.alchemie, h.rank);
+  };
+  /* Was das Dorf auf die Werte eines Helden legt: Schmiede (Angriff), Alchemiehütte (Leben) und sein Rang */
+  AG.villageStats = function (st, schmiede, alchemie, rank) {
+    st.atk *= 1 + Math.min(5, schmiede) * 0.06;
+    st.hp *= 1 + Math.min(5, alchemie) * 0.08;
     // Aufstieg: +8 % Leben und Angriff je Rang über I
-    st.rank = h.rank || 1;
+    st.rank = rank || 1;
     const rk = 1 + (st.rank - 1) * AG.RANK_K; st.hp *= rk; st.atk *= rk;
     st.hp = Math.max(1, st.hp); st.atk = Math.max(1, st.atk); st.spd = Math.max(0.2, st.spd);
     return st;

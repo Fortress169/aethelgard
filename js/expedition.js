@@ -437,7 +437,7 @@
     /* Eine Stufe des Pfads als Expedition beginnen */
     start(stage, pots = []) {
       const S = AG.Save.state, trupp = this.trupp(), regionId = AG.stage(stage).region.id;
-      S.run = { v: 2, sx: 1, region: regionId, stage, floors: generate(regionId, stage), at: null, done: [], lost: [], lostHearts: 0,
+      S.run = { v: 2, sx: 1, mg: 1, region: regionId, stage, floors: generate(regionId, stage), at: null, done: [], lost: [], lostHearts: 0,
         hearts: HEARTS, maxHearts: HEARTS, coins: START_COINS, blessings: [], gold: 0, amber: 0, items: [], phase: 'map' };
       // Tränke aus dem Regal: werden beim Aufbruch verbraucht und wirken die ganze Expedition
       const A = AG.ALCH.st(); S.run.pots = [];
@@ -449,21 +449,19 @@
       this.initPack(S.run);
       AG.Save.write();
       AG.UI.view('expedition');
-      this.adaptSoon();
+      this.calSoon();
     },
 
-    /* Vermessung (Kämpfe mit Kampfplan oder Großangriff): Jeder dieser Kämpfe wird einmal gemessen – an vielen sinnvollen
-       Aufstellungen der typischen Gruppe dieses Trupps (die stärksten Helden, je Abschnitt ein ★★ mehr, mit dem, was bis zu diesem
-       Kampf typischerweise im Rucksack liegt): Um welchen Faktor müssten die Gegner schwächer sein, damit der vorgesehene Anteil
-       dieser Aufstellungen gewinnt (PLAN_K.share)? Das Ergebnis dient zweierlei:
-       · Mitwachsen (nie leichter als vorgesehen): Ist der Trupp dem Kampf davongelaufen (Faktor unter 1), ziehen die Gegner genau
-         so weit nach. Eine beliebige Aufstellung reicht dann nicht mehr – die passende schon.
-       · Gefahr-Anzeige (AG.Battle.danger): Was der Kampf danach verlangt, steht in fight.need (1 = genau wie vorgesehen,
-         darüber = von Haus aus schwerer). fight.av = 2 kennzeichnet dieses Verfahren.
-       Expeditionen aus älteren Versionen behalten ihre Werte: Dort wurde an einer einzigen Aufstellung gemessen, need steht in
-       der alten Skala (PLAN_K.adapt), av fehlt.
-       Gemessen wird im Hintergrund auf der Karte (adaptSoon) – und sofort, wenn ein Kampf vorher angesehen oder betreten wird. */
-    adapt(node) {
+    /* Eichung (Flüsterwald, Kämpfe mit Kampfplan oder Großangriff): Jeder dieser Kämpfe wird einmal gemessen – an vielen sinnvollen
+       Aufstellungen der Mustergruppe seiner Stufe (AG.MUSTER: so stark, wie man dort üblicherweise ankommt, ordentlich gepackt):
+       Um welchen Faktor müssten die Gegner schwächer sein, damit der vorgesehene Anteil dieser Aufstellungen gewinnt (PLAN_K.share)?
+       Um genau diesen Faktor werden sie stärker oder schwächer (fight.cal, höchstens PLAN_K.cal). Das Ergebnis hängt nur am Kampf,
+       nicht am Spieler: Die Gegner sind für alle gleich stark. Wer stärker ist als die Mustergruppe oder besser packt, hat es
+       leichter, wer schwächer ist, schwerer – das zeigt die Gefahr-Anzeige (AG.Battle.danger).
+       fight.need: was der Kampf danach von der Mustergruppe verlangt (1 = genau wie vorgesehen; nur wenn die Grenze griff, etwas
+       anderes). fight.av = 3 kennzeichnet dieses Verfahren.
+       Gemessen wird im Hintergrund auf der Karte (calSoon) – und sofort, wenn ein Kampf vorher angesehen oder betreten wird. */
+    calibrate(node) {
       const r = this.run(), f = node && node.fight;
       if (!this.measurable(r, f)) return;
       // läuft die Probe für diesen Kampf gerade im Hintergrund, wird sie hier zu Ende gerechnet
@@ -471,7 +469,14 @@
       if (J) this._job = null;
       const g = J ? J.g : this.measure(r, node);
       let res; while (!(res = g.next()).done);
-      this.applyAdapt(f, res.value);
+      this.applyCal(f, res.value);
+    },
+    /* Expedition aus einer Version vor 0.9.99: Dort zogen die Gegner dem eigenen Trupp nach. Schon vermessene Kämpfe bleiben, wie
+       sie sind (fight.old) – ihre Gefahr schätzt eine einfache Probe. Was noch nicht vermessen war, wird wie jeder neue Kampf geeicht. */
+    oldFights(r) {
+      r.mg = 1;
+      (r.floors || []).forEach(fl => fl.forEach(n => { const f = n.fight; if (f && (f.need != null || f.adapt != null)) { f.old = 1; delete f.need; delete f.av; } }));
+      AG.Save.write();
     },
     /* Expedition aus Version 0.9.97: Dort zogen die Gegner je Spieler nach, um so viel, wie dessen Gruppe aus ihren Sternfeldern holte
        (fight.sm). Das ist zurückgenommen – wer gut packt, soll es merken. Stattdessen gilt für alle derselbe feste Aufschlag
@@ -489,25 +494,23 @@
       }));
       AG.Save.write();
     },
-    fightKind(f) { return f.boss ? 'boss' : f.elite ? 'elite' : 'fight'; },
-    // noch nie gemessen: neues Verfahren. Schon nachgezogen (ältere Version, need fehlt noch): das alte, damit die Zahl zu ihrer Skala passt
-    measure(r, n) { const f = n.fight; return AG.Battle.neededSteps(f, r.trupp || this.trupp(), n.sec || 0, this.packOn(r) ? this.packIndex(n) : null, f.adapt == null ? AG.PLAN_K.share[this.fightKind(f)] : undefined); },
-    adaptGoal(f) { return AG.PLAN_K.adapt[this.fightKind(f)]; },
-    measurable(r, f) {
-      if (!r || !f || r.daily || !(f.plan || f.big) || f.need != null) return false;
-      // Expedition aus einer älteren Version: Ein schon nachgezogener Kampf verlangt genau das damalige Ziel – neu messen muss man ihn nicht
-      if (f.adapt > 1) { f.need = this.adaptGoal(f); return false; }
-      return true;
-    },
-    applyAdapt(f, hi) {
+    fightKind(f) { return f.boss ? (f.guard ? 'guard' : 'boss') : f.elite ? 'elite' : 'fight'; },
+    /* Mit welchem Anteil ihrer Aufstellungen soll die Mustergruppe diesen Kampf gewinnen? Von Abschnitt zu Abschnitt weniger, denn
+       mit dem Rucksack wächst, was man selbst dazutun kann. Vor den Fundstücken (Stufen 3 und 4) bleibt es beim ersten Abschnitt. */
+    shareFor(f, sec, stage) { const v = AG.PLAN_K.share[this.fightKind(f)];
+      return Array.isArray(v) ? v[(stage || 1) < AG.PACK.FIND_AT ? 0 : Math.max(0, Math.min(v.length - 1, sec || 0))] : v; },
+    measure(r, n) { return AG.Battle.calSteps(n.fight, r.stage, n.sec || 0, this.packIndex(n), this.shareFor(n.fight, n.sec, r.stage)); },
+    /* Feste, geeichte Gegner: überall, wo es die Mustergruppe gibt und die Kämpfe Kampfplan oder Großangriff haben (Flüsterwald ab Stufe 3) */
+    fixedOn(stage) { const R = AG.MUSTER.on(stage) && AG.stage(stage).region; return !!(R && ((R.plans || {})[AG.stage(stage).k] || AG.stage(stage).kind !== 'normal' && R.bossPlan)); },
+    measurable(r, f) { return !!(r && f && !r.daily && AG.MUSTER.on(r.stage) && (f.plan || f.big) && f.need == null && !f.old); },
+    applyCal(f, hi) {
       if (f.need != null) return;
-      const r3 = v => Math.round(v * 1000) / 1000;
-      if (f.adapt == null) { f.adapt = Math.max(1, 1 / hi); f.mul = (f.mul || 1) * f.adapt; f.need = r3(Math.max(1, hi)); f.av = 2; }
-      else f.need = r3(Math.max(this.adaptGoal(f), hi));
+      const r3 = v => Math.round(v * 1000) / 1000, [lo, up] = AG.PLAN_K.cal, c = Math.max(lo, Math.min(up, 1 / hi));
+      f.cal = r3(c); f.mul = (f.mul || 1) * c; f.need = r3(hi * c); f.av = 3;
       AG.Save.write();
     },
-    /* Hintergrund: alle Kämpfe mit Kampfplan oder Großangriff, die noch kommen, vorab messen – pro Bild höchstens ein paar Millisekunden, nie während eines Kampfes */
-    adaptSoon() {
+    /* Hintergrund: alle Kämpfe, die noch kommen, vorab eichen – pro Bild höchstens ein paar Millisekunden, nie während eines Kampfes */
+    calSoon() {
       if (this._aq) return;
       const tick = () => {
         this._aq = null;
@@ -522,7 +525,7 @@
             this._job = { n, r, g: this.measure(r, n) };
           }
           const res = this._job.g.next();
-          if (res.done) { const J = this._job; this._job = null; this.applyAdapt(J.n.fight, res.value); }
+          if (res.done) { const J = this._job; this._job = null; this.applyCal(J.n.fight, res.value); }
         }
         this._aq = setTimeout(tick, 16);
       };
@@ -539,6 +542,7 @@
       const r = AG.Save.state.run;
       if (!r || r.v !== 2) return null;
       if (!r.sx) this.starFix(r);
+      if (!r.mg) this.oldFights(r);
       if (!r.army) {   // Expedition aus einer älteren Version: alle Helden der Sammlung mitnehmen
         const f = AG.Save.state.formation || {};
         this.initArmy(r, this.collection().slice(0, this.truppSize()));

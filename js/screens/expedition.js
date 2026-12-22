@@ -5,7 +5,7 @@ AG.Screens.expedition = {
   DIM: { mondruinen: 0.3, frostpass: 0.5, bernsteinfeste: 0.42, wolkengipfel: 0.42, tiefe: 0.4, nebelmoor: 0.15, zwielichtburg: 0.25 },   // helle Karten stärker abdunkeln, damit Wege und Punkte lesbar bleiben
 
   render(root) {
-    AG.Expedition.adaptSoon();
+    AG.Expedition.calSoon();
     const E = AG.Expedition, r = E.run();
     if (!r) { setTimeout(() => AG.UI.go('map', true)); return; }
     const reg = AG.REGIONS.find(x => x.id === r.region);
@@ -150,7 +150,7 @@ AG.Screens.expedition = {
   },
 
   preview(n, open) {
-    AG.Expedition.adapt(n);   // auch spätere Kämpfe erst messen, dann zeigen – sonst stünden hier Gegner und Gefahr von vor dem Mitwachsen
+    AG.Expedition.calibrate(n);   // auch spätere Kämpfe erst eichen, dann zeigen – sonst stünden hier Gegner und Gefahr von vor der Eichung
     const E = AG.Expedition, K = E.KINDS[n.t], f = n.fight, dr = E.run().daily;
     const kicker = dr ? `Tagesprüfung · Kampf ${n.f + 1} von ${E.run().floors.length}` : `Abschnitt ${n.sec + 1} · ${K.name}`;
     let body;
