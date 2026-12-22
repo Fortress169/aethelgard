@@ -198,6 +198,26 @@
   }
   fit(); window.addEventListener('resize', fit); window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
 })();
+/* Bildschirmtastatur: iOS schiebt beim Tippen die ganze Seite nach oben und lässt sie danach dort stehen (oben fehlt die Leiste, unten bleibt
+   ein leerer Streifen). Das Spiel selbst scrollt nie als Ganzes – sobald kein Textfeld mehr offen ist, rückt die Seite wieder an ihren Platz. */
+(function () {
+  var vv = window.visualViewport;
+  function typing() { var a = document.activeElement; return !!a && !a.readOnly && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'file')); }
+  function home() {
+    if (typing()) return;
+    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+    [document.documentElement, document.body, document.getElementById('app'), document.getElementById('stage')].forEach(function (e) {
+      if (e && e.scrollTop) e.scrollTop = 0; if (e && e.scrollLeft) e.scrollLeft = 0; });
+  }
+  // iOS meldet die Seite manchmal als „oben“, obwohl das Bild noch verschoben ist: einmal anstoßen
+  function nudge() { home(); if (!typing() && vv && vv.scale === 1 && vv.offsetTop > 0) { window.scrollTo(0, 1); window.scrollTo(0, 0); } }
+  function settle() { home(); [60, 300, 700].forEach(function (t) { setTimeout(nudge, t); }); }   // die Tastatur fährt erst noch ein
+  window.addEventListener('scroll', home, { passive: true });
+  document.addEventListener('focusout', settle);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) settle(); });
+  window.addEventListener('pageshow', settle); window.addEventListener('orientationchange', settle);
+  if (vv) vv.addEventListener('resize', settle);
+})();
 </script>
 </body>
 </html>

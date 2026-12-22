@@ -317,6 +317,7 @@ button.mx-slot.empty { cursor: pointer; }
 #sheet-layer .bt-loot b { color: var(--ink); }
 #sheet-layer .sum-hero small { color: var(--p-muted); } #sheet-layer .sum-hero b { color: var(--ink); }
 #sheet-layer .code-box { color: var(--ink); background: rgba(255,250,235,.8); border: 1.5px solid var(--p-line-2); }
+#sheet-layer .code-box:focus { outline: none; border-color: #c8902a; box-shadow: 0 0 0 2px rgba(226,176,74,.45); }
 #sheet-layer .tiny.muted { color: #8a6c48; }
 #sheet-layer .sheet .kicker { display: block; margin: 0 0 6px; font-size: 11px; line-height: 1.2; }
 #app #sheet-layer .sheet:not(.mx-pop) .sheet-title { font-size: 23px; line-height: 1.1; margin-bottom: 8px; }
@@ -486,7 +487,7 @@ button.mx-slot.empty { cursor: pointer; }
 /* Schwierigkeit im Gebiet: ruhige Farbe statt roter Zahl */
 
 .mx-loot .mx-hint { margin-bottom: 36px; }  /* über der Zierleiste des Pergaments */
-.mx-up-i { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 4px; border-radius: 50%; vertical-align: -3px; font: 900 9px var(--body); font-style: normal; color: #fff; background: var(--p-badge); }
+.mx-up-i { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 4px; border-radius: 50%; vertical-align: middle; position: relative; top: -1px; font: 900 9px var(--body); font-style: normal; color: #fff; background: var(--p-badge); }
 /* ---------- Kodex ---------- */
 .mx-pop-in.cx { gap: 0; }
 .cx-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; flex: none; }

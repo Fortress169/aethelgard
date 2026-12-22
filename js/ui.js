@@ -369,6 +369,7 @@
       layer.appendChild(wrap);
       requestAnimationFrame(() => wrap.classList.add('open'));
       const close = () => {
+        this.blurIn(wrap);
         wrap.classList.remove('open');
         setTimeout(() => wrap.remove(), 260);
         opts.onClose && opts.onClose();
@@ -380,7 +381,9 @@
       return { el: wrap.querySelector('.sheet'), close };
     },
 
-    closeSheets() { document.querySelectorAll('.sheet-wrap').forEach(w => w.remove()); },
+    closeSheets() { document.querySelectorAll('.sheet-wrap').forEach(w => { this.blurIn(w); w.remove(); }); },
+    /* Textfeld erst verlassen, dann verschwindet das Fenster: So schließt iOS die Tastatur sauber */
+    blurIn(w) { const a = document.activeElement; if (a && a !== document.body && w.contains(a)) a.blur(); },
 
     confirm(title, text, okLabel, onOk) {
       const s = this.sheet(`
@@ -546,9 +549,10 @@
       const s = this.sheet(`
         <h2 class="sheet-title">Spielstand laden</h2>
         <p class="muted center">Füge einen Spielstand-Code ein oder wähle eine gesicherte Datei.</p>
-        <textarea class="code-box" placeholder="Code hier einfügen …"></textarea>
-        <div class="btn-row"><button class="btn ghost" data-a="file">Datei wählen</button>
+        <textarea class="code-box type" placeholder="Code hier einfügen …" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+        <div class="btn-row"><button class="btn ghost" data-a="file">Aus Datei</button>
         <button class="btn primary" data-a="ok">Laden</button></div>`, { center: true, cls: 'narrow' });
+      s.el.parentNode.classList.add('typing');   // sitzt oben, damit die Tastatur weder Feld noch Knöpfe verdeckt
       s.el.querySelector('[data-a=file]').onclick = () => { s.close(); file.click(); };
       s.el.querySelector('[data-a=ok]').onclick = () => { const v = s.el.querySelector('textarea').value; if (v.trim()) { s.close(); this.doImport(v); } };
     },
