@@ -72,18 +72,28 @@
     const base = AG.HEROES[id].stats, lv = 1 + (level - 1) * 0.08, sm = 1 + (stars - 1) * STAR_K;   // Sterne: mehr Leben und Angriff, Rüstung bleibt
     const st = { hp: base.hp * lv * sm, atk: base.atk * lv * sm, def: base.def * lv, spd: base.spd,
       crit: 0, ls: 0, mana: 0, regen: 0, perks: {} };
-    let atkP = 0, hpP = 0;
+    let atkP = 0, hpP = 0, spdP = 0;
     items.forEach(it => {
-      // Fundstück aus dem Rucksack: seine Wirkung, anteilige Werte zählen am Ende auf alles
-      const F = AG.FINDS[it.id];
-      if (F) { for (const k in F.fx) { if (k === 'atkP') atkP += F.fx[k]; else if (k === 'hpP') hpP += F.fx[k]; else st[k] += F.fx[k]; } return; }
+      if (AG.FINDS[it.id]) return;
       const I = AG.ITEMS[it.id]; if (!I) return;
       const IS = AG.itemStats(it); for (const k in IS) st[k] += IS[k];
       for (const k in I.perk || {}) st.perks[k] = (st.perks[k] || 0) + I.perk[k];
       // erfülltes Sternfeld (nur im Rucksack): die Wirkung weckt der Kampf (u.sf)
       if (it.star) (st.stars = st.stars || []).push({ k: it.k, id: it.id, lv: it.star });
     });
-    st.atk *= 1 + atkP; st.hp *= 1 + hpP;
+    // Fundstücke aus dem Rucksack ({ id, s, n, gr, k }): jede Sorte einmal, die stärkste. Anteilige Werte zählen am Ende auf alles;
+    // was im Kampf geschieht (zurückwerfen, Schild, Tempo, Wiederaufstehen …), weckt der Kampf (u.fd)
+    AG.findBest(items.filter(it => AG.FINDS[it.id])).forEach(f => {
+      const e = AG.findFx(f); let live = null;
+      for (const k in e) {
+        if (k === 'atkP') atkP += e[k]; else if (k === 'hpP') hpP += e[k]; else if (k === 'spdP') spdP += e[k];
+        else if (k === 'cast') st.perks.manaOnCast = (st.perks.manaOnCast || 0) + e[k];
+        else if (k in st) st[k] += e[k];
+        else (live = live || { id: f.id, k: f.k || 0, s: AG.findStars(f) })[k] = e[k];
+      }
+      if (live) (st.finds = st.finds || []).push(live);
+    });
+    st.atk *= 1 + atkP; st.hp *= 1 + hpP; st.spd *= 1 + spdP;
     st.hp = Math.max(1, st.hp); st.atk = Math.max(1, st.atk); st.spd = Math.max(0.2, st.spd);
     return st;
   };
@@ -123,6 +133,11 @@
     p += (P.critHeal || 0) * dps * crit * 1.5 + (P.amp || 0) * dps * 0.6 + (P.manaOnCast || 0) * W.m * 1.5;
     p += ((P.thorns || 0) * 0.6 + (P.lowShield || 0) * 0.5 + (P.revive || 0) * 0.8 + (P.startShield || 0) * 0.5) * s.hp * 0.35 * W.d * 3;
     p += (P.fullMana ? 60 : 0) * W.m;
+    // Fundstücke aus dem Rucksack, die im Kampf wirken (grob geschätzt: Tempo wirkt etwa ein Drittel der Zeit)
+    (s.finds || []).forEach(f => {
+      p += ((f.thorns || 0) * 0.6 + (f.lowShield || 0) * 0.5 + (f.rise || 0) * 0.8 + (f.healUp || 0) * 0.15 + (f.ward || 0) * 0.1) * s.hp * 0.35 * W.d * 3;
+      p += (f.horn || 0) * 0.35 * dps * W.a;
+    });
     // erfüllte Sternfelder aus dem Rucksack
     if (s.stars) p *= 1 + AG.STAR.powSum(s.stars);
     // Talent (Rang III) und Meisterstück (Rang V) machen den Helden spürbar stärker

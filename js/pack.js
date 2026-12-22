@@ -4,7 +4,9 @@
      run.gear  = [{ k, h, id, p }]   alles, was die Helden des Trupps beim Aufbruch trugen (k = Nummer, h = Held, p = Schmiedestufe)
                                      dazu Fundstücke aus dem Laden (h = null, id aus AG.FINDS) – nur solange sie ausliegen oder gepackt sind
                                      c = was das Stück war, bevor es mit einem Fundstück vereint wurde (nur einmal je Expedition)
-                                     f = das Fundstück, das seitdem in ihm steckt und für seinen Träger weiter wirkt
+                                     f = das Fundstück, das seitdem in ihm steckt und für seinen Träger weiter wirkt (fs = dessen Sterne)
+                                     Fundstücke: s = Sterne nach dem Verschmelzen (fehlt = einer), gr = Wachstum des Keimlings in Prozent,
+                                     nw = lag als „Neu“ im Angebot (der Spielstand hatte es noch nie gesehen)
      run.pack  = { it: [{ k, x, y, r }] }   gepackte Stücke (x/y = linkes oberes Feld, r = 1 gedreht)
      run.gshop = [k | 0 | -1, …]     Angebot: Stück, 0 = noch nie belegt (füllt sich, sobald es etwas gibt), -1 = gekauft
                                      Ab Stufe 5 gehört der letzte Platz einem Fundstück.
@@ -24,6 +26,7 @@
     /* Fundstücke im Angebot (ab Stufe 5) und Vereinen (ab Stufe 7) hängen an der erreichten Stufe, nicht an der gespielten */
     findsOn() { return AG.Save.state.path.reached >= P.FIND_AT; },
     fuseOn() { return AG.Save.state.path.reached >= P.FUSE_AT; },
+    mergeOn() { return AG.Save.state.path.reached >= P.MERGE_AT; },
     isFind(k, r = this.run()) { const g = this.piece(k, r); return !!(g && AG.FINDS[g.id]); },
 
     /* Beim Aufbruch: festhalten, was die Helden des Trupps tragen. Was später im Dorf geändert wird, gilt ab der nächsten Expedition. */
@@ -54,13 +57,34 @@
       const F = AG.FINDS[id], have = new Set(r.army.map(a => a.id));
       return F && F.to ? r.gear.filter(g => g.h && have.has(g.h) && this.fusable(F, g)) : [];
     },
-    /* Ein neues Fundstück fürs Angebot: keins doppelt in der Auslage; was zu einem Stück der Gruppe passt, liegt öfter aus */
+    /* Welche Fundstücke kennt das Angebot schon? (jede Sorte hat ihre Stufe, AG.FINDS[id].at) */
+    findIds() { const at = AG.Save.state.path.reached; return Object.keys(AG.FINDS).filter(id => AG.FINDS[id].at <= at); },
+    /* Wie oft liegt Sorte id aus (Gewicht)? Keins doppelt in der Auslage. Öfter: was sich mit einem Stück der Gruppe vereinen ließe,
+       und ab Stufe 9, was schon im Rucksack liegt und noch verschmelzen kann. Glanzstücke sind seltener, und es gibt jedes nur
+       einmal: Liegt eins im Rucksack, kommt es nicht wieder. */
+    findWeight(id, r = this.run()) {
+      const F = AG.FINDS[id], mine = r.pack.it.map(x => this.piece(x.k, r)).filter(g => g && g.id === id);
+      if (r.gshop.some(k => k > 0 && this.piece(k, r).id === id)) return 0;
+      if (F.glanz) return mine.length ? 0 : P.GLANZ_W;
+      return Math.max(1, this.fuseOn() && this.fuseFits(id, r).length ? P.FIT_W : 1, this.mergeOn() && mine.some(g => (g.s || 1) < AG.FIND.MAX) ? P.OWN_W : 1);
+    },
+    /* Ein neues Fundstück fürs Angebot */
     newFind(r) {
-      const out = new Set(r.gshop.filter(k => k > 0).map(k => this.piece(k, r).id)), ids = Object.keys(AG.FINDS).filter(id => !out.has(id));
-      const bag = ids.flatMap(id => Array(this.fuseOn() && this.fuseFits(id, r).length ? P.FIT_W : 1).fill(id));
-      const g = { k: this.nextK(r), h: null, id: pick(bag), p: 0 };
+      const ids = this.findIds(), w = ids.map(id => this.findWeight(id, r)), sum = w.reduce((a, b) => a + b, 0);
+      let x = Math.random() * sum, i = 0;
+      while (i < ids.length - 1 && (x -= w[i]) >= 0) i++;
+      while (i > 0 && !w[i]) i--;   // Rundung: nie eine Sorte, die gerade nicht ausliegen darf
+      const g = { k: this.nextK(r), h: null, id: ids[i], p: 0 };
       r.gear.push(g);
       return g;
+    },
+    /* Der Laden zeigt ein Fundstück: Hat der Spielstand die Sorte noch nie gesehen, trägt diese Karte die Marke „Neu“,
+       solange sie ausliegt. Ab jetzt kennt sie auch das Sammelalbum im Kodex. → true, wenn sich etwas geändert hat */
+    findSeen(k, r = this.run()) {
+      const g = this.piece(k, r), K = AG.Save.state.pk = AG.Save.state.pk || {}, seen = K.fs = K.fs || {};
+      if (!g || !AG.FINDS[g.id] || seen[g.id]) return false;
+      seen[g.id] = 1; g.nw = 1;
+      return true;
     },
     /* Freie Plätze füllen. all: alles neu auslegen (Neu-Würfeln, frischer Laden); sonst nur Plätze, die noch nie belegt waren.
        Mit Fundstücken: vorn Ausrüstung, der letzte Platz ein Fundstück. Ist bei einem frischen Angebot keine Ausrüstung mehr
@@ -146,7 +170,8 @@
     },
 
     /* ---------- Kaufen, Umräumen, Drehen, Zurückgeben ---------- */
-    packPrice(k, r = this.run()) { return P.price(this.piece(k, r).id); },
+    packPrice(k, r = this.run()) { const g = this.piece(k, r); return P.price(g.id, g.s); },
+    packRefund(k, r = this.run()) { const g = this.piece(k, r); return P.refund(g.id, g.s); },
     /* Warum geht der Kauf nicht? 'coins' | 'room' | null */
     packBlock(i, r = this.run()) {
       const k = r.gshop[i];
@@ -191,13 +216,13 @@
       AG.Save.write();
       return true;
     },
-    /* Zurückgeben: halber Preis (aufgerundet). Das Stück liegt danach wieder in der Auslage (auf Platz slot, sonst dem ersten leeren),
+    /* Zurückgeben: halber Preis (aufgerundet; bei verschmolzenen Fundstücken die Hälfte dessen, was in ihnen steckt). Das Stück liegt danach wieder in der Auslage (auf Platz slot, sonst dem ersten leeren),
        solange sein Held zur Gruppe gehört und ein Platz frei ist – sonst kommt es mit einem späteren Angebot wieder.
        Ein Fundstück, für das kein Platz frei ist, ist weg. */
     packReturn(k, slot) {
       const r = this.run(), me = this.packHas(k, r);
       if (!me) return -1;
-      const g = this.piece(k, r), v = P.refund(g.id);
+      const g = this.piece(k, r), v = P.refund(g.id, g.s);
       r.pack.it = r.pack.it.filter(x => x !== me);
       r.coins += v;
       if (!g.h || r.army.some(a => a.id === g.h)) {
@@ -311,7 +336,7 @@
       const f = field || this.fieldArmy(r);
       if (!this.packOn(r) || this.wearer(a.id, f) !== a) return [];
       const lv = this.starLevels(r);
-      return [...this.packOf(a.id, r).map(g => ({ id: g.id, plus: g.p, k: g.k, star: lv.get(g.k) || 0 })), ...this.packBoosts(a, f, r).map(g => ({ id: g.id, plus: 0 }))];
+      return [...this.packOf(a.id, r).map(g => ({ id: g.id, plus: g.p, k: g.k, star: lv.get(g.k) || 0 })), ...this.packBoosts(a, f, r)];
     },
 
     /* ---------- Sternfelder ---------- */
@@ -353,10 +378,11 @@
       r.pack.it.forEach(it => { const n = this.starsOf(it.k, r, G).filter(s => s.ok).length; if (n) out.set(it.k, n); });
       return out;
     },
-    /* Ruht das Stück? (Träger nicht in der Gruppe oder sicher nicht auf dem Feld) – ein Fundstück ruht, solange es niemanden stärkt */
+    /* Ruht das Stück? (Träger nicht in der Gruppe oder sicher nicht auf dem Feld) – ein Fundstück ruht, solange es niemanden stärkt,
+       der Feenstaub, solange er kein Fundstück hebt */
     packRests(k, r = this.run(), field) {
       const g = this.piece(k, r), f = field || this.fieldArmy(r, true);
-      return g.h ? !this.wearer(g.h, f) : !this.findFor(k, r, f).length;
+      return g.h ? !this.wearer(g.h, f) : this.lifts(k, r) ? !this.liftFor(k, r).length : !this.findFor(k, r, f).length;
     },
 
     /* ---------- Fundstücke: Berührung und Vereinen ---------- */
@@ -373,11 +399,27 @@
       }));
       return out;
     },
-    /* Wen stärkt Fundstück k? Die Träger der Stücke, die es berührt (jeden einmal). */
+    /* Wen stärkt Fundstück k? Die Träger der Stücke, die es berührt (jeden einmal). Der Feenstaub stärkt keinen Helden, sondern Fundstücke. */
     findFor(k, r = this.run(), field) {
       const f = field || this.fieldArmy(r), out = [];
+      if (this.lifts(k, r)) return out;
       this.packTouch(k, r).forEach(o => { const g = this.piece(o, r), w = g.h && this.wearer(g.h, f); if (w && !out.includes(w)) out.push(w); });
       return out;
+    },
+    /* Ist Stück k der Feenstaub (hebt berührte Fundstücke um einen Stern)? */
+    lifts(k, r = this.run()) { const g = this.piece(k, r), F = g && AG.FINDS[g.id]; return !!(F && F.fx.lift); },
+    /* Die Fundstücke, die Feenstaub k gerade hebt: berührte Fundstücke mit Sternen, die noch nicht drei haben */
+    liftFor(k, r = this.run()) {
+      return this.lifts(k, r) ? this.packTouch(k, r).filter(o => { const g = this.piece(o, r), F = AG.FINDS[g.id]; return F && !F.glanz && (g.s || 1) < AG.FIND.MAX; }) : [];
+    },
+    /* Hebt ein Feenstaub Fundstück k? */
+    lifted(k, r = this.run()) { const g = this.piece(k, r), F = g && AG.FINDS[g.id]; return !!(F && !F.glanz && (g.s || 1) < AG.FIND.MAX && this.packHas(k, r) && this.packTouch(k, r).some(o => this.lifts(o, r))); },
+    /* Sterne, mit denen Fundstück k zählt: seine eigenen, neben dem Feenstaub einer mehr (höchstens drei) */
+    findStars(k, r = this.run()) { const g = this.piece(k, r); return AG.FINDS[g.id].glanz ? 1 : (g.s || 1) + (this.lifted(k, r) ? 1 : 0); },
+    /* Fundstück k mit seinem Stand von jetzt, so wie es für einen Helden zählt: { id, k, s, n, gr } (n = wie viele Helden es stärkt) */
+    findState(k, r = this.run(), field) {
+      const g = this.piece(k, r);
+      return { id: g.id, k, s: this.packHas(k, r) ? this.findStars(k, r) : g.s || 1, n: this.findFor(k, r, field || this.fieldArmy(r)).length, gr: g.gr || 0 };
     },
     /* Gepackte Fundstücke, die für Gruppenmitglied a wirken (die liegenden) */
     packFinds(a, field, r = this.run()) {
@@ -386,11 +428,12 @@
       return r.pack.it.filter(it => this.isFind(it.k, r) && this.findFor(it.k, r, f).includes(a)).map(it => this.piece(it.k, r));
     },
     /* Fundstücke, die in den gepackten, vereinten Stücken von Held id stecken: [{ id: Fundstück, k: das Stück }] */
-    packSets(id, r = this.run()) { return this.packOf(id, r).filter(g => g.f).map(g => ({ id: g.f, k: g.k, set: 1 })); },
-    /* Alles, was a an Fundstücken stärkt: liegende und eingefasste (nur für den Träger) */
+    packSets(id, r = this.run()) { return this.packOf(id, r).filter(g => g.f).map(g => ({ id: g.f, k: g.k, s: g.fs || 1, set: 1 })); },
+    /* Alles, was a an Fundstücken stärkt: liegende und eingefasste (nur für den Träger), jede Sorte einmal – die stärkste.
+       → [{ id, k, s, n, gr, set }] (k = das Fundstück, bei einer Fassung das Stück, in dem es steckt) */
     packBoosts(a, field, r = this.run()) {
       const f = field || this.fieldArmy(r);
-      return this.wearer(a.id, f) === a ? [...this.packSets(a.id, r), ...this.packFinds(a, f, r)] : [];
+      return this.wearer(a.id, f) === a ? AG.findBest([...this.packSets(a.id, r), ...this.packFinds(a, f, r).map(g => this.findState(g.k, r, f))]) : [];
     },
     /* Lässt sich Stück g mit Fundstück F vereinen? Nur graue und gewöhnliche Stücke der passenden Art, jedes einmal je Expedition. */
     fusable(F, g) { const I = AG.ITEMS[g.id]; return !!(F.to && I && g.h && !g.c && F.fits.includes(I.kind) && (I.rarity === 'base' || I.rarity === 'common')); },
@@ -413,12 +456,48 @@
       const r = this.run(), to = r && r.pack && this.packHas(f, r) && this.packHas(k, r) && this.packTouch(f, r).includes(k) ? this.fuseTo(f, k, r) : null;
       if (!to) return null;
       const g = this.piece(k, r), fid = this.piece(f, r).id, K = AG.Save.state.pk = AG.Save.state.pk || {};
-      g.c = g.id; g.id = to; g.f = fid;
+      g.c = g.id; g.id = to; g.f = fid; g.fs = this.piece(f, r).s || 1;
       r.pack.it = r.pack.it.filter(x => x.k !== f);
       r.gear = r.gear.filter(x => x.k !== f);
       (K.fuse = K.fuse || {})[fid] = 1;
       AG.Save.write();
       return to;
+    },
+
+    /* ---------- Fundstücke: Verschmelzen (ab Stufe 9) ---------- */
+    /* Was entsteht, wenn die Fundstücke a und b verschmelzen? Zwei gleiche mit gleich vielen Sternen ergeben eins mit einem Stern mehr
+       (höchstens drei). Glanzstücke verschmelzen nicht. Zwei Keimlinge zählen ihr Wachstum zusammen. → { id, s, gr } oder null */
+    mergeTo(a, b, r = this.run()) {
+      const ga = this.piece(a, r), gb = this.piece(b, r), F = ga && AG.FINDS[ga.id];
+      if (!this.mergeOn() || !F || !gb || a === b || F.glanz || ga.id !== gb.id || (ga.s || 1) !== (gb.s || 1) || (ga.s || 1) >= AG.FIND.MAX) return null;
+      return { id: ga.id, s: (ga.s || 1) + 1, gr: (ga.gr || 0) + (gb.gr || 0) };
+    },
+    /* Alle Paare, die im Rucksack nebeneinander liegen und verschmelzen können: [{ a, b }] – a ist das zuerst gepackte, es bleibt liegen */
+    packMerges(r = this.run()) {
+      const out = [];
+      if (!r.pack || !this.mergeOn()) return out;
+      r.pack.it.forEach((it, i) => { if (!this.isFind(it.k, r)) return;
+        this.packTouch(it.k, r).forEach(o => { if (r.pack.it.findIndex(x => x.k === o) > i && this.mergeTo(it.k, o, r)) out.push({ a: it.k, b: o }); }); });
+      return out;
+    },
+    /* Verschmelzen: Das stärkere Fundstück bleibt auf dem Feld des zuerst gepackten, das andere Feld wird frei. → { id, s, gr, k } oder null */
+    packMerge(a, b) {
+      const r = this.run();
+      if (!r || !r.pack || !this.packHas(a, r) || !this.packHas(b, r) || !this.packTouch(a, r).includes(b)) return null;
+      const ia = r.pack.it.findIndex(x => x.k === a), ib = r.pack.it.findIndex(x => x.k === b), [keep, gone] = ia < ib ? [a, b] : [b, a], to = this.mergeTo(keep, gone, r);
+      if (!to) return null;
+      const g = this.piece(keep, r), K = AG.Save.state.pk = AG.Save.state.pk || {};
+      g.s = to.s; if (to.gr) g.gr = to.gr; delete g.nw;
+      r.pack.it = r.pack.it.filter(x => x.k !== gone);
+      r.gear = r.gear.filter(x => x.k !== gone);
+      K.merge = 1;
+      AG.Save.write();
+      return Object.assign(to, { k: keep });
+    },
+    /* Nach einem Sieg wächst jeder Keimling im Rucksack: je Stern um seinen Wert (neben dem Feenstaub zählt ein Stern mehr) */
+    packWin(r = this.run()) {
+      if (!r || !r.pack || r.daily) return;
+      r.pack.it.forEach(it => { const g = this.piece(it.k, r), F = g && AG.FINDS[g.id]; if (F && F.fx.grow) g.gr = (g.gr || 0) + F.fx.grow * this.findStars(it.k, r); });
     }
   });
 })();

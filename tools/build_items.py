@@ -34,10 +34,15 @@ SHEETS = {
     # sind schon gemalt, kommen aber erst mit Paket 2e und Paket 3 ins Spiel.
     'items_f': ['f_wetzstein', 'f_rindenstueck', 'f_mondsplitter', 'f_eschenzweig',
                 'f_leuchtpilz', 'f_gluehglas', 'f_runenstein', None,
-                None, 'heldenklinge', 'gluehstab', 'jagdmesser'],
+                'f_waechterauge', 'heldenklinge', 'gluehstab', 'jagdmesser'],
+    # Schatz des Flüsterwalds (Paket B, Raster 4×3). Die untere Reihe sind die vier Rezept-Fundstücke (Reißzahn, Dornenrinde,
+    # Honigpilz, Mondlaterne): schon gemalt, kommen mit Paket B2 ins Spiel.
+    'items_h': ['f_wolfsfaehrte', 'f_dornenranke', 'f_keimling', 'f_honigwabe',
+                'f_moosherz', 'f_jagdhorn', 'f_feenstaub', 'f_bernsteintropfen',
+                None, None, None, None],
 }
 # Raster je Bogen (Spalten, Zeilen); ohne Angabe 3×3
-GRID = {'items_g': (5, 2), 'items_f': (4, 3)}
+GRID = {'items_g': (5, 2), 'items_f': (4, 3), 'items_h': (4, 3)}
 
 
 # Eingeschlossener Hintergrund (Loch im Ring, Mitte vom Kranz): wie streng, und nur das größte Loch?
@@ -45,12 +50,20 @@ HOLES = {'blutstein': (6.5, True, 600), 'dornenkranz': (24.0, False, 30), 'gluec
          'g_rezeptheft': (0, False, 0), 'g_holzschild': (0, False, 0), 'g_wurfdolch': (0, False, 0), 'g_schmiedehammer': (0, False, 0),
          'g_lehrstab': (0, False, 0), 'g_leisetreter': (0, False, 0),
          # Fundstücke: Lücken zwischen Schnur und Stein, in der Schleife am Glas, zwischen den Zweigen am Stab – helle Glanzlichter bleiben
-         'f_gluehglas': (12.0, True, 100), 'f_mondsplitter': (0, False, 0)}
+         'f_gluehglas': (12.0, True, 100), 'f_mondsplitter': (0, False, 0),
+         # Schatz des Flüsterwalds: die weiße Blüte am Moosherz, helle Glanzlichter an Wabe, Dose und Fährte bleiben
+         'f_moosherz': (0, False, 0), 'f_honigwabe': (0, False, 0), 'f_feenstaub': (0, False, 0), 'f_wolfsfaehrte': (0, False, 0),
+         'f_keimling': (0, False, 0)}
 # Löcher mit weichem Rand (Zahnrad, Schleife, Stirnband, Bogen): (wie nah am Hintergrund der Kern sein muss, Mindestgröße des Kerns,
 # bis zu welchem Farbabstand der Rand dazugehört). Das Loch wächst vom Kern aus, solange die Farbe hintergrundnah bleibt –
 # so verschwinden auch die hellen Säume in den Ecken, ohne dass helle Teile des Stücks angefressen werden.
 SOFT = {'g_zahnrad': (9.0, 60, 44.0), 'g_gloeckchen': (9.0, 60, 44.0), 'g_jagdbogen': (9.0, 200, 44.0), 'g_mondband': (7.0, 600, 30.0),
-        'f_wetzstein': (12.0, 40, 44.0), 'gluehstab': (12.0, 25, 44.0)}
+        'f_wetzstein': (12.0, 40, 44.0), 'gluehstab': (12.0, 25, 44.0),
+        # Lücken zwischen Ranke und Blättern, in der Schlaufe des Horns, in der Öse des Tropfens
+        'f_dornenranke': (16.0, 12, 38.0), 'f_jagdhorn': (9.0, 40, 26.0), 'f_bernsteintropfen': (20.0, 3, 44.0)}
+# Blasser Schein neben dem Stück (gemalter Schimmer auf dem Weiß): alles, was von außen her heller ist als (ab hier ganz weg, bis hier
+# weich auslaufend) – der dunkle Umriss des Stücks hält die Grenze
+HALO = {'f_feenstaub': (40.0, 70.0)}
 
 
 def soft_holes(cell_dist, region_a, iid):
@@ -123,6 +136,14 @@ def main():
                     cell_rgb = np.where(m[..., None], np.clip((px[y0:y1, x0:x1] - (1 - aa) * bg) / aa, 0, 255), cell_rgb)
             else:
                 a = holes(px, dist[y0:y1, x0:x1], alpha[y0:y1, x0:x1], iid)
+            if iid in HALO:
+                lo, hi = HALO[iid]
+                cd = dist[y0:y1, x0:x1]
+                lab, n = ndimage.label(cd < hi)
+                out = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+                hm = np.isin(lab, list(out))
+                a = a.copy()
+                a[hm] = np.minimum(a[hm], np.clip((cd[hm] - lo) / (hi - lo), 0, 1))
             # nur das Hauptstück und was dicht daran hängt (Funken, Glühen) – keine Krümel vom Nachbarfeld
             lab, n = ndimage.label(ndimage.binary_dilation(a > 0.05, iterations=18))
             if n > 1:

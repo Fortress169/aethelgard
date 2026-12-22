@@ -533,6 +533,8 @@ AG.UNLOCKS = [
     text: 'Zeigt ein Fundstück eine goldene Marke, tippe sie an: Das Stück daneben wird für diese Expedition besser und behält die Wirkung des Fundstücks.' },
   { id: 'kasse',      at: 8,  name: 'Dorfkasse',       kicker: 'Neu in Mooswinkel', img: 'village', go: 'village',
     text: 'Mooswinkel zahlt dir Gold, auch wenn du nicht spielst. Dazu gibt es jeden Tag drei Aufgaben mit Belohnung.' },
+  { id: 'verschmelzen', at: 9, name: 'Verschmelzen',   kicker: 'Neu im Rucksack', scene: 'merge',
+    text: 'Liegen zwei gleiche Fundstücke nebeneinander, zeigt eine goldene Marke: Sie lassen sich zu einem stärkeren verschmelzen.' },
   { id: 'sternwarte', at: 11, name: 'Sternwarte',      kicker: 'Neues Gebäude',  img: 'int_sternwarte', go: 'sternwarte',
     text: 'Mit Sternsplittern steigen Helden im Rang auf – für immer. Der Boss hat dir deine ersten geschenkt.' },
   { id: 'werkstatt',  at: 11, name: 'Schmiede-Werkstatt', kicker: 'Neu in der Schmiede', img: 'int_schmiede', go: 'schmiede',
@@ -872,41 +874,106 @@ Object.entries({ wurzelpanzer: 'Wurzel\u00ADpanzer', drachenschuppen: 'Drachen\u
 
 /* ---------- Fundstücke ---------- */
 /* Kleine Teile aus dem Gebiet, die der Laden auf Expeditionen anbietet. Sie gehören keinem Helden und belegen ein Feld im Rucksack.
-   fx: Wirkung für die Träger aller Stücke, die das Fundstück berührt – Werte wie bei Ausrüstung, dazu atkP und hpP (Anteil auf Angriff bzw. Leben).
+   Sie wirken für die Träger aller Stücke, die sie berühren. Jede Sorte zählt je Held einmal (die stärkste).
+   at: ab dieser erreichten Stufe im Angebot.
+   fx: Wirkung mit einem Stern – eine Zahl gilt je Stern (★★ doppelt, ★★★ dreifach), eine Liste nennt die drei Stufen einzeln.
+     Werte:  atkP · hpP · spdP (Anteil auf Angriff, Leben, Tempo) · crit · def · mana · regen
+     cast:   Mana, das nach jeder Fähigkeit stehen bleibt
+     pack:   Angriff je Held, den das Fundstück stärkt (Wolfsfährte)
+     grow:   wächst nach jedem Sieg um so viel Angriff und Leben (Keimling; der Stand steht am Stück: gr, in Prozent)
+     thorns: wirft so viel des erlittenen Schadens zurück · healUp: Heilung wirkt um so viel stärker
+     lowShield: unter 30 % Leben einmal je Kampf ein Schild (Anteil des Lebens) · horn: Tempo zu Kampfbeginn und nach jedem
+     besiegten Gegner (HORN_T Sekunden) · ward: so viele Großangriffe verfehlen den Träger · rise: steht einmal je Kampf wieder auf
+     lift:   Glanzstück – die Fundstücke, die es berührt, zählen einen Stern höher
    fits + to: Vereinen – berührt es ein graues oder gewöhnliches Stück dieser Art, wird daraus für die Expedition das Stück `to`.
-   Das Fundstück steckt danach im Stück: Seine Wirkung behält der Träger, die anderen Nachbarn verlieren sie.
-   Werte (gemessen, Stufe 6): Ein Fundstück bringt einem passenden Helden 4 bis 7 % Kampfkraft, einem unpassenden 1 bis 2 % –
-   so viel wie der Schritt von gewöhnlich zu selten. Alle kosten 2 Sternfunken. */
-AG.FIND = { name: 'Fundstück', color: '#86c25c' };
-const mkFind = (name, price, fx, fits, to, desc) => ({ name, price, fx, fits, to, desc });
-AG.FINDS = {
-  f_wetzstein:    mkFind('Wetzstein', 2, { atkP: 0.10 }, ['schwert', 'axt'], 'heldenklinge', 'Drei Züge, und selbst ein Buttermesser macht Eindruck.'),
-  f_rindenstueck: mkFind('Rindenstück', 2, { def: 8 }, ['schild'], 'rindenschild', 'Von einer Eiche, die nichts dagegen hatte.'),
-  f_mondsplitter: mkFind('Mondsplitter', 2, { mana: 12 }, ['dolch'], 'mondsichel', 'Fällt nur in klaren Nächten vom Himmel.'),
-  f_eschenzweig:  mkFind('Eschenzweig', 2, { crit: 0.10 }, ['bogen'], 'eschenbogen', 'Biegsam und zäh. Daraus macht man die besten Bögen.'),
-  f_leuchtpilz:   mkFind('Leuchtpilz', 2, { regen: 0.005 }, ['stab'], 'pilzstab', 'Sein Licht heilt kleine Kratzer. Essen sollte man ihn nicht.'),
-  f_gluehglas:    mkFind('Glühwürmchen\u00ADglas', 2, { spd: 0.10 }, ['zauberstab'], 'gluehstab', 'Wer es schüttelt, hat es eilig.'),
-  f_runenstein:   mkFind('Runenstein', 2, { hpP: 0.10 }, ['hammer'], 'klanhammer', 'Die Rune bedeutet „standhaft“. Oder „Suppe“.')
-};
-for (const k in AG.FINDS) AG.FINDS[k].icon = 'itm-' + k;
-AG.FINDS.f_gluehglas.short = 'Glühwürm\u00ADchenglas';
-/* Wirkung in Worten: „+10 % Angriff“ */
-AG.fxParts = fx => Object.keys(fx).map(k => k === 'atkP' ? `+${Math.round(fx[k] * 100)} % Angriff` : k === 'hpP' ? `+${Math.round(fx[k] * 100)} % Leben`
-  : `${AG.Screens.loot.fmt(k, fx[k])} ${AG.STATS[k].name}`);
-AG.fxText = fx => AG.fxParts(fx).join(' · ');
-/* Werte mehrerer Stücke ([{ id, p | plus }]) und Fundstücke ([{ id }]) zusammengezählt, als Teile einer Zeile: [{ t, neg }] */
+     Das Fundstück steckt danach im Stück (mit seinen Sternen): Seine Wirkung behält der Träger, die anderen Nachbarn verlieren sie.
+   glanz: Glanzstück – ohne Sterne, verschmilzt nicht, je Expedition höchstens eins im Rucksack.
+   med: löst im Kampf aus und liegt als Medaillon in der Rucksack-Leiste.
+   txt(s): die Wirkung in Worten bei s Sternen („|“ = hier darf die Zeile umbrechen) · step(s): kurz für die Sternleiter im Kodex.
+   Werte gemessen mit der Mustergruppe am Boss der Stufe 10 (KONZEPT.md, Paket B). */
+AG.FIND = { name: 'Fundstück', color: '#86c25c', gname: 'Glanzstück', gcolor: '#e9b23c', MAX: 3, HORN_T: 5, LOW: 0.3 };
+{
+  const pct = v => `${String(Math.round(v * 1000) / 10).replace('.', ',')}\u00a0%`, lv = (v, s) => Array.isArray(v) ? v[s - 1] : v * s;
+  const mk = (name, at, fx, o, desc) => Object.assign({ name, at, fx, desc, price: 2 }, o);
+  const val = (key, word) => ({ txt(s) { return `+${pct(lv(this.fx[key], s))} ${word}`; }, step(s) { return `+${pct(lv(this.fx[key], s))}`; } });
+  AG.FINDS = {
+    f_wetzstein:    mk('Wetzstein', 5, { atkP: 0.30 }, Object.assign({ fits: ['schwert', 'axt'], to: 'heldenklinge' }, val('atkP', 'Angriff')), 'Drei Züge, und selbst ein Buttermesser macht Eindruck.'),
+    f_eschenzweig:  mk('Eschenzweig', 5, { crit: [0.35, 0.70, 1] }, Object.assign({ fits: ['bogen'], to: 'eschenbogen' }, val('crit', 'Krit')), 'Biegsam und zäh. Daraus macht man die besten Bögen.'),
+    f_gluehglas:    mk('Glühwürmchen\u00ADglas', 5, { spdP: 0.30 }, Object.assign({ fits: ['zauberstab'], to: 'gluehstab', short: 'Glühwürm\u00ADchenglas' }, val('spdP', 'Tempo')), 'Wer es schüttelt, hat es eilig.'),
+    f_runenstein:   mk('Runenstein', 5, { hpP: 0.18 }, Object.assign({ fits: ['hammer'], to: 'klanhammer' }, val('hpP', 'Leben')), 'Die Rune bedeutet „standhaft“. Oder „Suppe“.'),
+    f_rindenstueck: mk('Rindenstück', 5, { def: 13 }, { fits: ['schild'], to: 'rindenschild',
+      txt(s) { return `+${this.fx.def * s} Rüstung`; }, step(s) { return `+${this.fx.def * s}`; } }, 'Von einer Eiche, die nichts dagegen hatte.'),
+    f_mondsplitter: mk('Mondsplitter', 5, { mana: 25, cast: 25 }, { fits: ['dolch'], to: 'mondsichel',
+      txt(s) { return `+${this.fx.mana * s} Mana zu Kampfbeginn|und nach jeder Fähigkeit`; }, step(s) { return `+${this.fx.mana * s}`; } }, 'Fällt nur in klaren Nächten vom Himmel.'),
+    f_leuchtpilz:   mk('Leuchtpilz', 5, { regen: 0.012 }, { fits: ['stab'], to: 'pilzstab',
+      txt(s) { return `heilt ${pct(this.fx.regen * s)} Leben je Sekunde`; }, step(s) { return pct(this.fx.regen * s); } }, 'Sein Licht heilt kleine Kratzer. Essen sollte man ihn nicht.'),
+    f_wolfsfaehrte: mk('Wolfsfährte', 6, { pack: 0.12 }, { short: 'Wolfs\u00ADfährte',
+      txt(s) { return `+${pct(this.fx.pack * s)} Angriff je Held,|den sie stärkt`; }, step(s) { return `+${pct(this.fx.pack * s)}`; } }, 'Wo einer läuft, laufen bald alle.'),
+    f_dornenranke:  mk('Dornenranke', 6, { thorns: 0.20 }, { short: 'Dornen\u00ADranke',
+      txt(s) { return `wirft ${pct(this.fx.thorns * s)} des|erlittenen Schadens zurück`; }, step(s) { return pct(this.fx.thorns * s); } }, 'Wer hineingreift, merkt es sich.'),
+    f_keimling:     mk('Keimling', 7, { grow: 3 }, {
+      txt(s) { return `wächst: nach jedem Sieg|+${this.fx.grow * s}\u00a0% Angriff und Leben`; }, step(s) { return `+${this.fx.grow * s}\u00a0%`; } }, 'Braucht nur Zeit. Und ein paar Siege.'),
+    f_honigwabe:    mk('Honigwabe', 8, { healUp: 0.5 }, {
+      txt(s) { return `Heilung wirkt ${pct(this.fx.healUp * s)} stärker`; }, step(s) { return pct(this.fx.healUp * s); } }, 'Klebt an den Fingern und heilt fast alles.'),
+    f_moosherz:     mk('Moosherz', 8, { lowShield: 0.2 }, { med: 1, word: 'Schild',
+      txt(s) { return `unter ${pct(AG.FIND.LOW)} Leben einmal je Kampf:|Schild in Höhe von ${pct(this.fx.lowShield * s)} des Lebens`; }, step(s) { return pct(this.fx.lowShield * s); } }, 'Weich, grün und erstaunlich stur.'),
+    f_jagdhorn:     mk('Jagdhorn', 8, { horn: 0.5 }, { med: 1, count: 'max',
+      txt(s) { return `zu Kampfbeginn und je besiegtem Gegner:|${AG.FIND.HORN_T} Sekunden +${pct(this.fx.horn * s)} Tempo`; }, step(s) { return `+${pct(this.fx.horn * s)}`; } }, 'Ein Stoß, und alle Beine werden schneller.'),
+    f_waechterauge: mk('Wächterauge', 9, { ward: 1 }, { med: 1, word: 'Verfehlt', short: 'Wächter\u00ADauge',
+      txt(s) { return s > 1 ? `die ersten ${s === 2 ? 'zwei' : 'drei'} Großangriffe|jedes Kampfes verfehlen die Träger` : 'der erste Großangriff jedes|Kampfes verfehlt die Träger'; },
+      step(s) { return s === 2 ? 'die ersten zwei' : 'die ersten drei'; } }, 'Es blinzelt nie. Wer hier wen bewacht, bleibt offen.'),
+    f_feenstaub:    mk('Feenstaub', 10, { lift: 1 }, { glanz: 1, price: 3,
+      txt() { return 'Fundstücke, die er berührt,|zählen einen Stern höher'; } }, 'Eine Prise macht aus Gut noch Besser.'),
+    f_bernsteintropfen: mk('Bernsteintropfen', 10, { rise: 0.4 }, { glanz: 1, price: 3, med: 1, word: 'Steht wieder auf', short: 'Bernstein\u00ADtropfen',
+      txt() { return `wer fallen würde, steht einmal je|Kampf mit ${pct(this.fx.rise)} Leben wieder auf`; } }, 'Darin schläft ein zweiter Atemzug.')
+  };
+  for (const k in AG.FINDS) AG.FINDS[k].icon = 'itm-' + k;
+  /* Sterne eines Fundstücks, wie sie zählen (Glanzstücke haben keine) */
+  const stars = f => AG.FINDS[f.id].glanz ? 1 : Math.max(1, Math.min(AG.FIND.MAX, f.s || 1));
+  /* Was ein Fundstück einem Helden bringt. f = { id, s, n, gr }: s = Sterne, n = wie viele Helden es stärkt (Wolfsfährte),
+     gr = Wachstum in Prozent (Keimling) → { atkP, hpP, spdP, crit, def, mana, regen, cast, thorns, healUp, lowShield, horn, ward, rise } */
+  AG.findFx = f => {
+    const fx = AG.FINDS[f.id].fx, s = stars(f), e = {}, add = (k, v) => { e[k] = (e[k] || 0) + v; };
+    for (const k in fx) {
+      if (k === 'pack') add('atkP', fx.pack * s * Math.max(1, f.n || 1));
+      else if (k === 'grow') { add('atkP', (f.gr || 0) / 100); add('hpP', (f.gr || 0) / 100); }
+      else if (k === 'rise') e.rise = fx.rise;
+      else if (k !== 'lift') add(k, lv(fx[k], s));
+    }
+    return e;
+  };
+  /* Jede Sorte zählt je Held einmal – die stärkste: meiste Sterne, bei der Wolfsfährte der höchste Wert, beim Keimling das meiste Wachstum */
+  AG.findRank = f => { const fx = AG.FINDS[f.id].fx, s = stars(f); return fx.pack ? s * Math.max(1, f.n || 1) : fx.grow ? (f.gr || 0) + s / 100 : s; };
+  AG.findBest = list => { const by = {}; list.forEach(f => { if (!by[f.id] || AG.findRank(f) > AG.findRank(by[f.id])) by[f.id] = f; }); return list.filter(f => by[f.id] === f); };
+  /* Wirkung in Worten. f = Sorte (dann mit einem Stern) oder { id, s, n, gr } mit dem Stand im Rucksack:
+     Wolfsfährte und Keimling nennen dann ihren Wert von jetzt. one: in einer Zeile */
+  AG.findText = (f, one) => {
+    const o = typeof f === 'string' ? { id: f } : f, F = AG.FINDS[o.id], s = stars(o);
+    const t = F.fx.pack && o.n ? `+${pct(F.fx.pack * s * o.n)} Angriff` : F.fx.grow && o.gr != null ? `+${o.gr}\u00a0% Angriff und Leben` : F.txt(s);
+    return one ? t.replace(/\|/g, ' ') : t;
+  };
+  /* Die Werte-Anteile einer Liste von Fundstücken (für Summenzeilen): [{ t }] */
+  AG.findSum = finds => {
+    const sum = {}; AG.findBest(finds).forEach(f => { const e = AG.findFx(f); for (const k in e) sum[k] = (sum[k] || 0) + e[k]; });
+    return sum;
+  };
+  AG.findStars = stars;
+  AG.starStr = s => '★'.repeat(s);
+}
+/* Werte mehrerer Stücke ([{ id, p | plus }]) und Fundstücke ([{ id, s, n, gr }]) zusammengezählt, als Teile einer Zeile: [{ t, neg }] */
 AG.sumParts = (items, finds) => {
-  const L = AG.Screens.loot, sum = {}; let aP = 0, hP = 0;
+  const L = AG.Screens.loot, sum = {}, F = AG.findSum(finds || []), pc = v => `${Math.round(v * 100)}\u00a0%`;
   items.forEach(g => { const IS = AG.itemStats({ id: g.id, plus: g.p || g.plus || 0 }); for (const k in IS) sum[k] = (sum[k] || 0) + IS[k]; });
-  (finds || []).forEach(g => { const fx = AG.FINDS[g.id].fx; for (const k in fx) { if (k === 'atkP') aP += fx[k]; else if (k === 'hpP') hP += fx[k]; else sum[k] = (sum[k] || 0) + fx[k]; } });
+  ['def', 'crit', 'mana', 'regen'].forEach(k => { if (F[k]) sum[k] = (sum[k] || 0) + F[k]; });
   const out = L.ORDER.filter(k => sum[k]).map(k => ({ t: `${L.fmt(k, sum[k])} ${AG.STATS[k].name}`, neg: sum[k] < 0 }));
-  if (hP) out.push({ t: `+${Math.round(hP * 100)} % Leben` });
-  if (aP) out.push({ t: `+${Math.round(aP * 100)} % Angriff` });
+  if (F.hpP) out.push({ t: `+${pc(F.hpP)} Leben` });
+  if (F.atkP) out.push({ t: `+${pc(F.atkP)} Angriff` });
+  if (F.spdP) out.push({ t: `+${pc(F.spdP)} Tempo` });
   return out;
 };
 /* Stück oder Fundstück: Name, Bild, Farbe */
 AG.pdef = id => AG.ITEMS[id] || AG.FINDS[id];
-AG.pcolor = id => AG.FINDS[id] ? AG.FIND.color : AG.RARITY[AG.ITEMS[id].rarity].color;
+AG.pcolor = id => AG.FINDS[id] ? (AG.FINDS[id].glanz ? AG.FIND.gcolor : AG.FIND.color) : AG.RARITY[AG.ITEMS[id].rarity].color;
 
 /* ---------- Expeditionsrucksack ---------- */
 /* Form eines Stücks [Breite, Höhe] – hängt nur von der Art ab */
@@ -922,8 +989,12 @@ AG.PACK = {
   size(lv) { return this.SIZES[Math.max(0, Math.min(this.SIZES.length - 1, lv || 0))]; },
   FIND_AT: 5, FUSE_AT: 7,                                 // ab dieser erreichten Stufe: Fundstücke im Angebot · Vereinen
   FIT_W: 3,                                               // so viel öfter liegt ein Fundstück aus, das zu einem Stück der Gruppe passt
-  price(itemId) { return AG.FINDS[itemId] ? AG.FINDS[itemId].price : this.PRICE[AG.ITEMS[itemId].rarity] || 1; },
-  refund(itemId) { return Math.ceil(this.price(itemId) / 2); },  // die Hälfte, aufgerundet: ein Stück für 1 gibt man ohne Verlust zurück
+  MERGE_AT: 9,                                            // ab dieser erreichten Stufe: zwei gleiche Fundstücke verschmelzen
+  OWN_W: 2,                                               // ab dann liegt ein Fundstück, das schon im Rucksack ist, so viel öfter aus
+  GLANZ_W: 0.5,                                           // Glanzstücke liegen seltener aus
+  /* s: Sterne eines verschmolzenen Fundstücks – darin steckt, was seine Teile gekostet haben */
+  price(itemId, s) { return AG.FINDS[itemId] ? AG.FINDS[itemId].price * Math.pow(2, (s || 1) - 1) : this.PRICE[AG.ITEMS[itemId].rarity] || 1; },
+  refund(itemId, s) { return Math.ceil(this.price(itemId, s) / 2); },  // die Hälfte, aufgerundet: ein Stück für 1 gibt man ohne Verlust zurück
   /* Ausgleich: Helden starten ohne Ausrüstung und packen im Lauf nur einen Teil davon ein. Die Gegner sind deshalb je Gebiet und
      Abschnitt um so viel schwächer, wie eine Gruppe mit typischer Ausrüstung und typischem Rucksack gegenüber „alles wirkt“ verliert.
      Gemessen je Gebiet (nötige Kraft mit Rucksack ÷ nötige Kraft mit voller Ausrüstung, Mittel über alle Kämpfe eines Abschnitts).

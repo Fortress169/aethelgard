@@ -44,6 +44,7 @@ window.AG = window.AG || {};
     }).sort((a, b) => (b.tier - a.tier) || (b.n - a.n));
   }
 
+  const FD_KEYS = ['thorns', 'healUp', 'lowShield', 'horn', 'ward', 'rise'];
   function makeUnit(o) {
     const cb = AG.COMBAT[o.kind] || {};
     const u = Object.assign({
@@ -66,6 +67,10 @@ window.AG = window.AG || {};
     // erfüllte Sternfelder aus dem Rucksack: je Stück ein Zählwerk (siehe „Sternfelder“ weiter unten)
     u.sf = null;
     if (st.stars && st.stars.length) { u.sf = {}; st.stars.forEach(x => { u.sf[x.k] = { id: x.id, lv: x.lv, n: 0, cd: 0, used: 0, c: 0, gd: 0, gh: 0, gs: 0, gb: 0, gm: 0, gt: 0 }; }); }
+    // Fundstücke aus dem Rucksack, die im Kampf wirken: je Fundstück ein Stand (siehe „Fundstücke“ weiter unten)
+    u.fd = null; u.fdK = null;
+    if (st.finds && st.finds.length) { u.fd = {}; u.fdK = {};
+      st.finds.forEach(x => { u.fd[x.k] = Object.assign({ c: 0, used: 0, gd: 0, gh: 0, gs: 0, gb: 0 }, x); FD_KEYS.forEach(key => { if (x[key]) u.fdK[key] = x.k; }); }); }
     // Aufstieg: ab Rang III das Talent des Helden, auf Rang V das Meisterstück
     u.rank = st.rank || 1; u.tal = u.side === 'hero' && u.rank >= 3 ? u.kind : null; u.master = u.side === 'hero' && u.rank >= 5;
     if (u.tal === 'elowen') { u.range += 1; u.firstCrit = 1; }
@@ -252,7 +257,7 @@ window.AG = window.AG || {};
     });
     this.abilStart();
     this.talentsStart(heroes);
-    heroes.forEach(h => { if (h.sf) this.sfStart(h); });
+    heroes.forEach(h => { if (h.sf) this.sfStart(h); if (h.fd) this.fdHorn(h); });
   }
   const has = (u, a) => !!(u.aff && u.aff.includes(a));
   const ABIL_T = { mend: 4, bulwark: 6, lure: 7, weave: 6, clock: 8 };   // Takt der wiederkehrenden Fähigkeiten (Sekunden)
@@ -522,6 +527,15 @@ window.AG = window.AG || {};
     // nur wer in der Aufstellung stand (r0), kann getroffen werden
     const hs = this.enemiesOf(u).filter(h => !h.bench && h.r0 != null && !(h.riseT > this.time));
     const col = AG.BIG_KIND[B.kind].color, p = bigPlan(u, hs);
+    // Wächterauge: Wen es schützt, den verfehlt der Großangriff – so oft, wie es Sterne hat
+    const ward = h => {
+      const s = fdOf(h, 'ward');
+      if (!s || s.used >= s.ward) return false;
+      s.used++; if (B.dmg) s.gb += h.maxHp * B.dmg;
+      this.fx('shard', h, { h: 0.45, s: 0.8, dur: 0.4 }); this.fdFire(h, s, { text: AG.FINDS[s.id].word });
+      return true;
+    };
+    if (p && p.hit) p.hit = p.hit.filter(h => !ward(h));
     if (u.bigRows) {
       // Bernsteinflut: wer in der angesagten Reihe aufgestellt war, erstarrt; danach ist die andere dran
       u.bigI++;
@@ -542,6 +556,7 @@ window.AG = window.AG || {};
     } else if (B.kind === 'ziel') {
       const t = bigTarget(u, hs);
       if (!t) return;
+      if (ward(t)) { this.emit({ t: 'bighit', u, hit: [] }); return; }
       // Aschenmal: der Gezeichnete zieht alle Gegner auf sich (pickTarget), bis das Mal verblasst
       t.markT = this.time + B.mark;
       this.alliesOf(u).forEach(a => { a.retarget = 0; });
@@ -815,6 +830,11 @@ window.AG = window.AG || {};
       tgt.lowUsed = 1; this.shieldUp(tgt, tgt, tgt.maxHp * TP.lowShield);
       this.fx('rune', tgt, { h: 0.02, s: 1.3, dur: 0.8, flat: true });
     }
+    const fL = fdOf(tgt, 'lowShield');   // Moosherz
+    if (fL && !fL.used && tgt.hp > 0 && tgt.hp < tgt.maxHp * AG.FIND.LOW) {
+      fL.used = 1; const s0 = tgt.shield; this.shieldUp(tgt, tgt, tgt.maxHp * fL.lowShield); fL.gs += tgt.shield - s0;
+      this.fx('rune', tgt, { h: 0.02, s: 1.3, dur: 0.8, flat: true }); this.fdFire(tgt, fL, { text: AG.FINDS[fL.id].word });
+    }
     if (tgt.sf && tgt.hp > 0 && tgt.hp < tgt.maxHp * 0.5) this.sfLow(tgt);
     if (tgt.tal === 'borin' && !tgt.standUsed && tgt.hp > 0 && tgt.hp < tgt.maxHp * 0.3) {
       tgt.standUsed = 1; this.shieldUp(tgt, tgt, tgt.maxHp * 0.35);
@@ -846,6 +866,11 @@ window.AG = window.AG || {};
         tgt.revived = 1; tgt.hp = tgt.maxHp * TP.revive; tgt.stun = 0;
         this.fx('levelup', tgt, { s: 1.4, dur: 0.7 });
         this.emit({ t: 'shout', u: tgt, text: 'Bernsteinglanz' });
+      } else if (fdOf(tgt, 'rise') && !fdOf(tgt, 'rise').used) {
+        // Bernsteintropfen: wer fallen würde, steht einmal je Kampf wieder auf
+        const fR = fdOf(tgt, 'rise');
+        fR.used = 1; tgt.hp = tgt.maxHp * fR.rise; tgt.stun = 0; fR.gh += tgt.hp;
+        this.fx('levelup', tgt, { s: 1.4, dur: 0.7 }); this.fdFire(tgt, fR, { text: AG.FINDS[fR.id].word });
       } else if (this.downRole(tgt)) return d;
       else { this.kill(tgt); if (tgt.ab === 'split') this.split(tgt); }
     }
@@ -890,9 +915,32 @@ window.AG = window.AG || {};
       if (src.lsAcc >= 8) { this.heal(src, src, src.lsAcc, true); src.lsAcc = 0; }
     }
     // Dornen: ein Teil kommt ungebremst zurück
-    if (TP.thorns && src.alive && src !== tgt && eff > 0) this.damage(tgt, src, Math.max(1, Math.round(eff * TP.thorns)), { raw: true, noCrit: true, back: true });
+    const fT = fdOf(tgt, 'thorns'), th = (TP.thorns || 0) + (fT ? fT.thorns : 0);   // Kniff der Ausrüstung und Dornenranke zusammen
+    if (th && src.alive && src !== tgt && eff > 0) {
+      const d0 = tgt.sDmg || 0;
+      this.damage(tgt, src, Math.max(1, Math.round(eff * th)), { raw: true, noCrit: true, back: true });
+      if (fT) fT.gd += ((tgt.sDmg || 0) - d0) * fT.thorns / th;
+    }
     if (has(tgt, 'dornen') && src.alive && src !== tgt && eff > 0 && cheb(src, tgt) <= 1) this.damage(tgt, src, Math.max(1, Math.round(eff * 0.2)), { raw: true, noCrit: true, back: true });
     return d;
+  };
+
+  /* ---------- Fundstücke: Wirkungen aus dem Rucksack, die im Kampf geschehen (AG.FINDS) ---------- */
+  /* u.fd = { Fundstück: { id, k, s, <Wirkung: Wert>, c, used, gd, gh, gs, gb } } – c = wie oft ausgelöst, used = verbraucht,
+     gd/gh/gs/gb = Ertrag (Schaden, Heilung, Schild, abgewehrt). u.fdK = { Wirkung: Fundstück }: Jede Sorte zählt je Held einmal.
+     Am Helden selbst: fdHT/fdHV = Tempo des Jagdhorns bis · wie viel. Nur Zahlen, damit der Stand das Speichern übersteht.
+     Dornenranke, Honigwabe, Moosherz und Bernsteintropfen wirken in damage() und heal(), das Wächterauge in bigHit(). */
+  function fdOf(u, key) { return u.fd && u.fdK && u.fdK[key] != null ? u.fd[u.fdK[key]] : null; }
+  /* Auslösen: zählt mit und meldet es der Anzeige (text = das Wort über dem Helden; quiet = nur das Medaillon leuchtet) */
+  P.fdFire = function (u, s, o) { s.c++; this.emit(Object.assign({ t: 'find', u, k: s.k }, o)); };
+  /* Jagdhorn: zu Kampfbeginn und nach jedem besiegten Gegner eine Weile mehr Tempo. Das Wort steht nur da, wenn das Tempo neu
+     einsetzt – läuft es noch, wird es verlängert und nur das Medaillon leuchtet. */
+  P.fdHorn = function (u) {
+    const s = fdOf(u, 'horn');
+    if (!s || !u.alive) return;
+    const was = u.fdHT > this.time;
+    u.fdHT = this.time + AG.FIND.HORN_T; u.fdHV = s.horn;
+    this.fdFire(u, s, was ? { quiet: 1 } : { text: `+${Math.round(s.horn * 100)}\u00a0% Tempo` });
   };
 
   /* ---------- Sternfelder: Wirkungen aus dem Rucksack, die im Kampf als Ereignis auslösen (AG.STAR) ---------- */
@@ -946,7 +994,7 @@ window.AG = window.AG || {};
   };
   /* Ein normaler Treffer des Helden (Nahkampf oder Geschoss): Zählwerke laufen mit */
   P.basic = function (u, t) {
-    if (!u.sf) return this.damage(u, t, u.atk);
+    if (!u.sf) { const d0 = u.sDmg || 0, d = this.damage(u, t, u.atk); this.hasteGain(u, (u.sDmg || 0) - d0); return d; }
     const o = {}, post = [];
     let mul = 1;
     sfEach(u, (s, f, k) => {
@@ -984,9 +1032,15 @@ window.AG = window.AG || {};
         if (o.didCrit && d > 0 && !(u.sfHT > this.time)) { u.sfHT = this.time + f.dur; u.sfHV = f.v; u.sfHK = k; this.sfFire(u, k, s, sfHaste(f)); }
       }
     });
-    // Tempo aus einem Sternfeld: der Anteil der zusätzlichen Treffer zählt als sein Ertrag
-    if (u.sfHT > this.time && u.sf[u.sfHK]) u.sf[u.sfHK].gd += eff * u.sfHV / (1 + u.sfHV);
+    this.hasteGain(u, eff);
     return d;
+  };
+  /* Tempo aus dem Rucksack (Sternfeld und Jagdhorn zählen zusammen): der Anteil der zusätzlichen Treffer zählt als Ertrag */
+  const hasteOf = (sim, u) => 1 + (u.sfHT > sim.time ? u.sfHV : 0) + (u.fdHT > sim.time ? u.fdHV : 0);
+  P.hasteGain = function (u, eff) {
+    const a = u.sfHT > this.time && u.sf && u.sf[u.sfHK] ? u.sfHV : 0, h = u.fdHT > this.time ? fdOf(u, 'horn') : null, b = h ? u.fdHV : 0;
+    if (a) u.sf[u.sfHK].gd += eff * a / (1 + a + b);
+    if (b) h.gd += eff * b / (1 + a + b);
   };
   /* Fähigkeit: vorher (verstärken) … */
   P.sfCast = function (u) {
@@ -1145,8 +1199,11 @@ window.AG = window.AG || {};
     const amped = !plain && this.casting === src && src.sfAT > this.time;   // Sternfeld: die verstärkte Fähigkeit
     amt = Math.round(amt * (amped ? 1 + src.sfAV : 1) * (src.side === 'hero' && !plain ? 1 + tv(this.on, 'alchemie') : 1) * (src.nearHand && !plain && src !== tgt && cheb(src, tgt) === 1 ? 1.3 : 1));
     if (tgt.curseT > this.time) amt = Math.round(amt * 0.5);   // Sumpffluch
+    const hu = fdOf(tgt, 'healUp');                            // Honigwabe: Heilung wirkt stärker
+    if (hu) amt = Math.round(amt * (1 + hu.healUp));
     const real = Math.min(amt, tgt.maxHp - tgt.hp);
     tgt.hp += real;
+    if (hu) hu.gh += real * hu.healUp / (1 + hu.healUp);
     src.sHeal = (src.sHeal || 0) + real;
     if (amped && src.sf && src.sf[src.sfAK]) src.sf[src.sfAK].gh += real * src.sfAV / (1 + src.sfAV);
     if (real >= 1 && !quiet) this.emit({ t: 'heal', u: tgt, v: Math.round(real) });
@@ -1186,14 +1243,14 @@ window.AG = window.AG || {};
     u.alive = false; u.hp = 0; u.shield = 0; u.wind = null; u.stun = 0;
     this.anim(u, 'ko', 99); u.koT = 0;
     this.emit({ t: 'ko', u });
-    if (u.side === 'foe') for (const h of this.units) if (h.sf && h.alive && h.side === 'hero') this.sfKill(h);
+    if (u.side === 'foe') for (const h of this.units) if (h.alive && h.side === 'hero') { if (h.sf) this.sfKill(h); if (h.fd) this.fdHorn(h); }
   };
 
   P.attack = function (u) {
     const t = u.target;
     // Raserei ab halbem Leben, Frost bremst
     if (has(u, 'raserei') && !u.raged && u.hp < u.maxHp * 0.5) { u.raged = 1; this.emit({ t: 'shout', u, text: 'Raserei!', col: AG.AFFIX.raserei.color }); }
-    const spd = u.spd * (u.raged ? 1.5 : 1) * (u.hasteT > this.time ? 1.4 : 1) * (u.sfHT > this.time ? 1 + u.sfHV : 1) / (u.slowT > this.time ? 1.35 : 1) / (this.iced(u) ? 1.7 : 1), rate = Math.min(1.7, Math.max(0.6, spd));
+    const spd = u.spd * (u.raged ? 1.5 : 1) * (u.hasteT > this.time ? 1.4 : 1) * hasteOf(this, u) / (u.slowT > this.time ? 1.35 : 1) / (this.iced(u) ? 1.7 : 1), rate = Math.min(1.7, Math.max(0.6, spd));
     this.anim(u, 'attack', 0.42 / rate);
     u.wind = { t: 0.17 / rate, act: 'attack', tgt: t };
     u.cd = 1 / spd;
@@ -1515,7 +1572,7 @@ window.AG = window.AG || {};
       const dx = u.c - u.px, dy = u.r - u.py, dist = Math.hypot(dx, dy);
       u.moving = dist > 0.001;
       if (u.moving) {
-        const s = Math.min(dist, 2.6 * (u.fast || 1) * (u.sfHT > this.time ? 1 + u.sfHV : 1) / (u.slowT > this.time ? 1.3 : 1) / (!u.dash && this.iced(u) ? 1.6 : 1) * dt);
+        const s = Math.min(dist, 2.6 * (u.fast || 1) * hasteOf(this, u) / (u.slowT > this.time ? 1.3 : 1) / (!u.dash && this.iced(u) ? 1.6 : 1) * dt);
         u.px += dx / dist * s; u.py += dy / dist * s;
         u.movedAt = this.time;
         if (Math.abs(dx) > 0.05) u.face = Math.sign(dx);
