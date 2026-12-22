@@ -157,8 +157,9 @@
     /* Zwischen den Runden: Laden als Popup, danach aufstellen */
     maybeShop() {
       const r = AG.Expedition.run();
-      if (r && r.recruit && this.phase === 'prep') setTimeout(() => AG.Screens.expedition.recruit(() => { if (this.phase === 'prep') this.setupFight(true); }), 350);
+      if (r && r.recruit && this.phase === 'prep') setTimeout(() => this.openShop(), 350);
     },
+    openShop(tab) { AG.Screens.expedition.recruit(() => { if (this.phase === 'prep') this.setupFight(true); }, tab); },
 
     /* Nach dem Neuladen genau dort weitermachen, wo man war */
     resume() {
@@ -188,6 +189,7 @@
         : `${run.stage ? `Stufe ${run.stage}` : region.name} · ${tag}`;
       this.q('dots').hidden = run.daily === 'n';
       this.q('coins').parentNode.style.visibility = run.daily === 'n' ? 'hidden' : '';
+      this.q('shop').hidden = run.daily === 'n';   // Anspruchsvoll: feste Truppe, kein Laden
       this.q('name').textContent = fight.name;
       this.q('dots').innerHTML = Array.from({ length: run.maxHearts }, (_, i) => AG.icon('i-heart', i < run.hearts ? 'on' : 'off')).join('');
       this.q('dots').classList.add('bt-hearts');
@@ -246,6 +248,7 @@
         <div class="bx-bottom">
           <div class="bx-traits" data-b="bottom"></div>
           <div class="bx-act">
+            <button class="bx-shop" data-b="shop">${AG.icon('i-shop')}<span>Laden</span></button>
             <button class="bx-go" data-b="go">${AG.icon('i-swords')}<span>Kampf!</span><small data-b="count"></small></button>
             <button class="bx-ib bt-speed" data-b="speed" aria-label="Tempo">1×</button>
             <button class="bx-ib" data-b="pause" aria-label="Pause">${AG.icon('i-pause')}</button>
@@ -288,6 +291,8 @@
       sp.onclick = () => { this.speed = this.speed === 1 ? 2 : 1; S.settings.tempo = this.speed; AG.Save.write(); showSp(); };
       this.q('go').onclick = () => this.start();
       this.q('retreat').onclick = () => { if (this.phase === 'prep') this.back(); };
+      // Laden mitten aus der Aufstellung: noch einmal umpacken, nachdem man die Gegner gesehen hat
+      this.q('shop').onclick = () => { if (this.phase === 'prep') this.openShop(AG.Screens.expedition.lastTab); };
       this.bindDrag();
       this.last = 0; this.acc = 0; this.clock = 0; this.shake = 0;
       const loop = t => {
@@ -829,18 +834,24 @@
       }
       for (let i = 0; i < BENCH_N; i++) {
         const s = this.benchSlot(i), d = Math.hypot(s.x - x, s.y - y);
-        if (d < bd && d < s.tw * 0.9) { bd = d; best = { bench: true }; }
+        if (d < bd && d < s.tw * 0.9) { bd = d; best = { bench: true, i }; }
       }
       return best;
     },
 
     benchList() { return this.heroes.filter(h => h.bench); },
+    /* Ein Held vom Feld (u) über einer besetzten Mulde: Mit wem tauscht er den Platz? */
+    benchSwap(u, drop) { return drop && drop.bench && !u.bench ? this.benchList()[drop.i] || null : null; },
 
     place(u, drop) {
       if (drop.bench) {
         if (u.bench) return;
-        if (this.boardHeroes().length <= 1) return AG.UI.toast('Mindestens ein Held muss kämpfen.');
-        if (this.benchList().length >= BENCH_N) return AG.UI.toast('Die Bank ist voll.');
+        const other = this.benchSwap(u, drop);
+        if (other) {
+          other.bench = false; other.r = u.r; other.c = u.c; other.px = u.c; other.py = u.r;
+          this.fx.push({ name: 'impact', r: u.r, c: u.c, h: 0.05, s: 0.5, dur: 0.28, t: 0 });
+        } else if (this.boardHeroes().length <= 1) return AG.UI.toast('Mindestens ein Held muss kämpfen.');
+        else if (this.benchList().length >= BENCH_N) return AG.UI.toast('Die Bank ist voll.');
         u.bench = true;
       } else {
         const other = this.heroes.find(h => !h.bench && h !== u && h.r === drop.r && h.c === drop.c);
@@ -892,27 +903,17 @@
     /* Antippen: Heldenkarte mit Werten, Fähigkeit und Verkaufen */
     info(u) {
       if (u.side !== 'hero') return;
-      const H = AG.HEROES[u.kind], C = AG.COMBAT[u.kind], S = AG.SKILLS[C.skill], a = this.armyOf(u), E = AG.Expedition;
-      const st = u.stats || AG.Expedition.unitStats({ id: u.kind, st: u.stars }), R = { 2: 'c2', 3: 'c3', 4: 'c4', 5: 'c5' }, pos = this.posOf(u);
+      const H = AG.HEROES[u.kind], a = this.armyOf(u), E = AG.Expedition;
+      const st = u.stats || AG.Expedition.unitStats({ id: u.kind, st: u.stars }), pos = this.posOf(u);
       // die Fundstücke, die für ihn wirken (mit ihrem Stand, für den Tipp)
       const finds = a && E.packOpen(E.run()) ? E.packBoosts(a, this.heroes.filter(h => !h.bench).map(h => this.armyOf(h)).filter(Boolean), E.run()) : [];
       const fixed = this.run.daily === 'n';
-      const sh = AG.UI.sheet(`
-        <div class="hc ${R[H.cost] || 'c2'}" style="--c:${H.color}">
-          <div class="hc-art">${AG.portrait(u.kind, 'hc-pic')}<span class="hc-stars">${'★'.repeat(u.stars)}</span><span class="hc-cost">${AG.icon('i-star')}${H.cost}</span></div>
-          <div class="hc-body">
-            <h3>${H.name}</h3><div class="hc-title">${H.title}${AG.ROLES[H.role] && AG.ROLES[H.role] !== H.title ? ` · ${AG.ROLES[H.role]}` : ''}</div>
-            <div class="hc-traits">${H.traits.map(t => `<button style="--t:${AG.TRAITS[t].color}" data-t="${t}" data-n="${(AG.Sim.traitCounts(this.boardHeroes().map(h => h.kind)).find(x => x.id === t) || {}).n || 0}">${AG.TRAITS[t].name}</button>`).join('')}</div>
-            <div class="hc-stats"><span><b>${Math.round(st.hp)}</b>Leben</span><span><b>${Math.round(st.atk)}</b>Angriff</span><span><b>${Math.round(st.def)}</b>Rüstung</span><span><b>${C.range > 1 ? C.range : 'Nah'}</b>Reichweite</span></div>
-            <div class="hc-skill"><b>${S.name}</b><span>${S.desc}</span></div>
-            ${this.answerLine(H)}
+      const sh = AG.UI.heroSheet(`
+        ${AG.UI.heroCard(u.kind, u.stars, st, this.boardHeroes().map(h => h.kind), `${this.answerLine(H)}
             ${this.packLine(u)}
-            ${pos ? `<div class="hc-pos${pos.on ? ' on' : ''}"><b>${pos.name} <em>· ${pos.on ? 'aktiv' : 'nicht aktiv'}</em></b><span>${pos.adj ? 'Steht ' : 'In der '}${pos.where}: ${pos.text}</span></div>` : ''}
-          </div>
-        </div>
+            ${pos ? `<div class="hc-pos${pos.on ? ' on' : ''}"><b>${pos.name} <em>· ${pos.on ? 'aktiv' : 'nicht aktiv'}</em></b><span>${pos.adj ? 'Steht ' : 'In der '}${pos.where}: ${pos.text}</span></div>` : ''}`)}
         ${this.phase === 'prep' && a && !fixed ? `<div class="hc-btns"><button class="btn ghost" data-a="sell">Verkaufen <small>+${E.sellValue(a)} ${AG.icon('i-star')}</small></button>
-          <button class="btn primary" data-a="ok">Schließen</button></div>` : `<div class="hc-btns"><button class="btn primary" data-a="ok">Schließen</button></div>`}`,
-        { center: true, cls: 'narrow hero-card' });
+          <button class="btn primary" data-a="ok">Schließen</button></div>` : `<div class="hc-btns"><button class="btn primary" data-a="ok">Schließen</button></div>`}`);
       sh.el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => AG.UI.toast(AG.Sim.traitInfo(b.dataset.t, +b.dataset.n || 0)));
       // ein gepacktes Stück antippen: Name, Werte und Kniff
       sh.el.querySelectorAll('.hc-pack [data-g]').forEach(b => b.onclick = () => {
@@ -934,11 +935,8 @@
 
     /* Antwort der Heldenklasse auf Gegnerrollen (nur, wenn eine passende Rolle im Kampf steht) */
     answerLine(H) {
-      const A = AG.HERO_ANSWER[H.role];
-      if (!A) return '';
-      const here = [...A.roles.filter(r => this.foes.some(f => f.alive && f.role === r)).map(r => AG.roleIcon(r, 'hc-ri')),
-        ...(A.bigs || []).filter(id => this.foes.some(f => f.alive && f.big === id && !f.boss)).map(id => AG.bigIcon(id, 'hc-ri'))];
-      return `<div class="hc-ans${here.length ? ' on' : ''}"><b>${A.name}${here.length ? `<i>${here.join('')}</i>` : ''}</b><span>${A.text}</span></div>`;
+      const on = this.foes.filter(f => f.alive);
+      return AG.UI.heroAnswer(H, on.map(f => f.role), on.filter(f => !f.boss).map(f => f.big));
     },
 
     /* Antippen eines Gegners: Werte und Eigenschaften */
@@ -1367,7 +1365,8 @@
               ${AG.Challenge.hint(run.daily, this.node.f) ? `<p class="bt-hint">${AG.Challenge.hint(run.daily, this.node.f)}</p>` : ''}`
             : `<p class="muted center">${run.hearts ? `Du verlierst ein Herz – noch ${run.hearts} übrig.<br>${f.boss ? 'Rüste nach und fordere den Boss erneut heraus.' : AG.Expedition.reachable().length > 1 ? 'Rüste nach und versuch es erneut – oder nimm einen anderen Weg.' : 'Rüste nach und versuch es erneut.'}` : 'Keine Herzen mehr – deine Gruppe kehrt heim.<br>Die Beute behältst du.'}</p>`}
             ${this.statsBox()}
-            <button class="btn primary big" data-r="next">${run.hearts || run.daily === 'n' ? (run.daily === 'n' ? 'Nochmal' : 'Weiter') : 'Zur Auswertung'}</button>
+            ${run.hearts && !run.daily ? '<div class="bt-two"><button class="btn ghost big" data-r="next">Karte</button><button class="btn primary big" data-r="again">Nochmal</button></div>'
+              : `<button class="btn primary big" data-r="next">${run.hearts || run.daily === 'n' ? 'Nochmal' : 'Zur Auswertung'}</button>`}
           </div>`;
       }
       box.hidden = false;
@@ -1386,6 +1385,7 @@
         requestAnimationFrame(step);
       });
       box.querySelector('[data-r=next]').onclick = () => this.run.daily ? this.dailyNext(res) : this.back();
+      const ag = box.querySelector('[data-r=again]'); if (ag) ag.onclick = () => this.again();
       this.bindStats(box);
     },
 
@@ -1536,6 +1536,13 @@
         this.destroy(); run.node = n.id; run.phase = 'prep'; AG.Save.write();
         return this.openNode(n);
       }
+      this.again();
+    },
+    /* Nach einer Niederlage: derselbe Kampf noch einmal, erst der frische Laden, dann aufstellen */
+    again() {
+      const run = this.run;
+      if (this.phase === 'prep') return;
+      delete run.snap; delete run.res; delete run.rw;
       this.q('result').classList.remove('show');
       this.setupFight(true); this.maybeShop();
     },
@@ -1592,6 +1599,8 @@
       const hs = this.boardHeroes().map(h => ({ kind: h.kind, r: h.r, c: h.c, u: h })), d = this.drag;
       if (!d || !d.moved) return hs;
       const me = hs.find(h => h.u === d.u);
+      const swap = this.benchSwap(d.u, d.drop);
+      if (swap) return hs.map(h => h === me ? { kind: swap.kind, r: me.r, c: me.c, u: swap } : h);
       if (!d.drop || d.drop.bench) return hs.filter(h => h !== me);
       if (!me && hs.length >= this.teamSize() && !hs.some(h => h.r === d.drop.r && h.c === d.drop.c)) return hs;
       const other = hs.find(h => h !== me && h.r === d.drop.r && h.c === d.drop.c);
@@ -2317,10 +2326,10 @@
       } else if (fade > 0) this.paintTiles(c, prep, fade);
       // Bank-Mulden leuchten beim Ziehen auf
       if (prep && this.drag) {
-        const hot = this.drag.drop && this.drag.drop.bench;
+        const over = this.drag.drop && this.drag.drop.bench, swap = this.benchSwap(this.drag.u, this.drag.drop);
         c.save();
         for (let i = 0; i < BENCH_N; i++) {
-          const s = this.benchSlot(i);
+          const s = this.benchSlot(i), hot = over && (!swap || i === this.drag.drop.i);   // über einem Helden leuchtet nur seine Mulde: Die beiden tauschen
           c.beginPath(); c.ellipse(s.x, s.y - s.tw * 0.08, s.tw * 0.5, s.tw * 0.42, 0, 0, 6.283);
           c.fillStyle = hot ? 'rgba(255,214,120,.28)' : 'rgba(255,236,190,.12)'; c.fill();
           c.lineWidth = 2; c.strokeStyle = hot ? 'rgba(190,130,30,.95)' : 'rgba(190,140,50,.6)'; c.stroke();

@@ -47,6 +47,15 @@
 .bx-go { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 112px; height: 74px; border-radius: 14px; cursor: pointer;
   background: linear-gradient(180deg, #e8604a, var(--red) 55%, var(--red2)); border: 2.5px solid var(--wood2); color: #fff3dc;
   box-shadow: inset 0 2px 0 rgba(255,200,170,.5), 0 4px 0 #4a160c, 0 8px 18px rgba(0,0,0,.5); text-shadow: 0 2px 0 #5a160c; }
+/* Vor dem Kampf stehen Laden und Kampf übereinander, gleich breit */
+.battle.is-prep .bx-act { flex-direction: column; gap: 11px; }
+.bx-shop { position: relative; display: flex; align-items: center; justify-content: center; gap: 5px; width: 112px; height: 36px; margin: 0; padding: 0; box-sizing: border-box; border-radius: 12px; cursor: pointer;
+  background: linear-gradient(180deg, var(--pp), var(--pp2)); border: 2px solid var(--ink2); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), 0 3px 0 var(--wood2), 0 5px 10px rgba(0,0,0,.4);
+  color: var(--ink); font: 700 14.5px var(--head); letter-spacing: .03em; }
+.bx-shop::after { content: ''; position: absolute; inset: -6px -8px -5px; }   /* größere Tippfläche */
+.bx-shop .ic { width: 20px; height: 20px; }
+.bx-shop:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), 0 1px 0 var(--wood2); }
+.bx-shop[hidden], .battle:not(.is-prep) .bx-shop { display: none; }
 .bx-go .ic { width: 24px; height: 24px; filter: brightness(3); }
 .bx-go span { font: 800 19px var(--head); letter-spacing: .02em; line-height: 1.05; }
 .bx-go small { font: 700 11.5px var(--body); opacity: .85; }
@@ -114,7 +123,8 @@
 .hc-cost { position: absolute; right: 6px; top: 6px; display: flex; align-items: center; gap: 2px; padding: 2px 8px 2px 5px; border-radius: 12px;
   background: var(--pp); border: 2px solid var(--ink2); font: 800 14px var(--head); color: var(--ink); }
 .hc-cost .ic { width: 15px; height: 15px; }
-.hc h3 { margin: 0; text-align: center; font: 700 22px var(--head); }
+.hc-body { display: flex; flex-direction: column; gap: 8px; }
+.hc h3 { margin: 0 0 -8px; text-align: center; font: 700 22px var(--head); }
 .hc-title { text-align: center; font: 600 12.5px var(--body); color: var(--p-muted); margin-top: -2px; }
 .hc-traits { display: flex; justify-content: center; gap: 6px; }
 .hc-traits button { padding: 3px 10px; border-radius: 12px; font: 700 11.5px var(--head); color: #2a1a08; cursor: pointer;
@@ -129,12 +139,19 @@
 .hc-pos em { font: 700 11.5px var(--body); font-style: normal; color: var(--p-muted); }
 .hc-pos.on { border-style: solid; border-color: #d89a2a; background: rgba(255,200,80,.16); color: var(--ink); }
 .hc-pos.on em { color: #a8660a; }
-.hc-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.hc-btns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 12px; }
 .hc-btns .btn { margin: 0; }
+/* beide Knöpfe der Heldenkarte gleich groß und gleich rund */
+:is(#app, #sheet-layer) .sheet.panel.hero-card .hc-btns .btn { height: 50px; min-height: 50px; box-sizing: border-box; border-radius: 14px; border-image: none; padding: 0 6px; gap: 5px; font-size: 14.5px; letter-spacing: .02em; white-space: nowrap; }
+/* Niederlage: zwei gleich breite Knöpfe */
+.bt-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; width: 100%; }
+#app .bt-result .bt-two .btn { height: 56px; min-height: 56px; box-sizing: border-box; padding: 2px 4px; }
+#app .bt-result .bt-two .btn.ghost { border: 12px solid transparent; border-radius: 0; background: none; border-image: url(../assets/ui/btn_wood.webp) 120 120 fill / 22px 26px / 0 stretch;
+  color: #ffe9b8; text-shadow: 0 1px 2px #000; filter: drop-shadow(0 4px 4px rgba(0,0,0,.45)); }
 .hc-btns .btn:only-child { grid-column: 1 / -1; }
 
 @media (max-width: 380px) {
-  .bx-go { width: 98px; height: 68px; } .bx-go span { font-size: 17px; }
+  .bx-go { width: 98px; height: 68px; } .bx-shop { width: 98px; } .bx-go span { font-size: 17px; }
   .bx-trait { font-size: 9.5px; } .bx-title b { font-size: 15px; }
 }
 :is(#app, #sheet-layer) .sheet.panel:is(.recruit, .hero-card) .sheet-title { color: var(--ink); text-shadow: none; }

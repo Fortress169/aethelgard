@@ -382,6 +382,36 @@
       return { el: wrap.querySelector('.sheet'), close };
     },
 
+    /* Große Heldenkarte: Bild, Synergien, Werte, Fähigkeit (Kampf und Laden zeigen dieselbe). team = Helden auf dem Feld (für die Zahl
+       hinter den Synergien), extra = weitere Kästen darunter */
+    heroCard(id, st, stats, team, extra = '') {
+      const H = AG.HEROES[id], C = AG.COMBAT[id], S = AG.SKILLS[C.skill], cnt = AG.Sim.traitCounts(team);
+      return `<div class="hc ${{ 2: 'c2', 3: 'c3', 4: 'c4', 5: 'c5' }[H.cost] || 'c2'}" style="--c:${H.color}">
+          <div class="hc-art">${AG.portrait(id, 'hc-pic')}<span class="hc-stars">${'★'.repeat(st)}</span><span class="hc-cost">${AG.icon('i-star')}${H.cost}</span></div>
+          <div class="hc-body">
+            <h3>${H.name}</h3><div class="hc-title">${H.title}${AG.ROLES[H.role] && AG.ROLES[H.role] !== H.title ? ` · ${AG.ROLES[H.role]}` : ''}</div>
+            <div class="hc-traits">${H.traits.map(t => `<button style="--t:${AG.TRAITS[t].color}" data-t="${t}" data-n="${(cnt.find(x => x.id === t) || {}).n || 0}">${AG.TRAITS[t].name}</button>`).join('')}</div>
+            <div class="hc-stats"><span><b>${Math.round(stats.hp)}</b>Leben</span><span><b>${Math.round(stats.atk)}</b>Angriff</span><span><b>${Math.round(stats.def)}</b>Rüstung</span><span><b>${C.range > 1 ? C.range : 'Nah'}</b>Reichweite</span></div>
+            <div class="hc-skill"><b>${S.name}</b><span>${S.desc.replace(/(\d) %/g, '$1\u00a0%')}</span></div>
+            ${extra}
+          </div>
+        </div>`;
+    },
+    /* Viele Kästen (Antwort, Rucksack, Stellung): Das Bild gibt so viel Höhe ab, dass alles ohne Scrollen passt */
+    heroSheet(html, opts) {
+      const s = this.sheet(html, Object.assign({ center: true, cls: 'narrow hero-card' }, opts)), art = s.el.querySelector('.hc-art');
+      const over = s.el.scrollHeight - s.el.clientHeight;
+      if (over > 0) art.style.height = Math.max(90, art.offsetHeight - over) + 'px';
+      return s;
+    },
+    /* Antwort der Heldenklasse auf Gegnerrollen: Welche der Rollen und Großangriffe, die gerade zählen, kontert sie? */
+    heroAnswer(H, roles, bigs) {
+      const A = AG.HERO_ANSWER[H.role];
+      if (!A) return '';
+      const here = [...A.roles.filter(r => roles.includes(r)).map(r => AG.roleIcon(r, 'hc-ri')), ...(A.bigs || []).filter(id => bigs.includes(id)).map(id => AG.bigIcon(id, 'hc-ri'))];
+      return `<div class="hc-ans${here.length ? ' on' : ''}"><b>${A.name}${here.length ? `<i>${here.join('')}</i>` : ''}</b><span>${A.text}</span></div>`;
+    },
+
     closeSheets() { document.querySelectorAll('.sheet-wrap').forEach(w => { this.blurIn(w); w.remove(); }); },
     /* Textfeld erst verlassen, dann verschwindet das Fenster: So schließt iOS die Tastatur sauber */
     blurIn(w) { const a = document.activeElement; if (a && a !== document.body && w.contains(a)) a.blur(); },

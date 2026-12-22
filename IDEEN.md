@@ -34,11 +34,11 @@ Nicht gewählt (offen, nicht abgelehnt): Armee-Duell über Runden, Dorf als Lege
 - Gemessen: Der Boss der Stufe 10 bleibt schwer, die Gegner sind unverändert.
 - Schilde, Waffen und Rüstung verschmelzen nicht, nur Fundstücke.
 
-## Bedienung: Durchsicht vom 22.12.2026 (Vorschlag, wartet auf das Okay)
+## Bedienung: Durchsicht vom 22.12.2026 (Paket 1 gebaut in 0.9.110, Paket 2 wartet auf das Okay)
 Auslöser (Nutzer): Ein Stück über zwei Felder lässt sich im Rucksack nicht mit anderen tauschen. „Ich will dass du solche Quality of life Sachen (für den Spieler), die eigentlich Standard sein sollten, in Spiel mit einbaust.“
 Gemessen: Nur rund 40 % aller Züge auf belegte Felder gehen (große Stücke 12 bis 18 %, auf mehrere Stücke zugleich nie). Drehen klappt im vollen Rucksack in 4 bis 18 % der Fälle.
 
-**Paket 1: Rucksack und Kampfablauf**
+**Paket 1: Rucksack und Kampfablauf (gebaut in Version 0.9.110, siehe KONZEPT.md)**
 1. Tauschen mit Verdrängen: Getroffene Stücke rücken auf den frei gewordenen Platz, sonst auf freie Felder, sonst in die Seitentasche. Gilt auch beim Kaufen und Drehen, mit Vorschau beim Ziehen.
 2. Passt ein Stück nur gedreht, dreht es sich beim Ziehen von selbst.
 3. Frisch Gekauftes bis zum nächsten Kampf zum vollen Preis zurückgeben (heute halber Preis).

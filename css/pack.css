@@ -140,6 +140,12 @@
 .sp-it.rest { filter: grayscale(.85) brightness(.82); }
 .sp-it.lifted { opacity: .25; }
 .sp-it.hit { box-shadow: 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
+/* Verdrängtes: gleitet beim Ziehen an seinen neuen Platz (muss es sich drehen oder in die Tasche, erscheint es dort neu) */
+.drag-piece .sp-table .sp-it, .drag-offer .sp-table .sp-it { transition: transform .14s ease-out; }
+.sp-it.slid, .sp-it.sp-new { z-index: 2; box-shadow: 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
+.sp-it.out, .shoving .sp-bag .sp-it.lifted { opacity: 0; }   /* der alte Platz gehört jetzt den anderen */
+.sp-it.sp-new { animation: spNew .14s ease-out; }
+@keyframes spNew { from { opacity: 0; } }
 .sp-mark { position: absolute; z-index: 4; width: var(--sc, 46px); height: var(--sc, 46px); border-radius: 7px; box-sizing: border-box; pointer-events: none; }
 .sp-mark.ok { background: rgba(120,225,110,.3); border: 2px solid #8eea86; }
 .sp-mark.bad { background: rgba(230,80,60,.3); border: 2px solid #f08a78; }

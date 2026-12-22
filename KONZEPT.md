@@ -147,7 +147,7 @@ Jede Regel passt in einen Satz. Die Tiefe entsteht daraus, dass sie sich gegense
 - Jedes Stück gibt es einmal. Gekauft ist gekauft, danach erscheint es nicht mehr. Gibst du es zurück, liegt es wieder in der Auslage.
 - Sind weniger als 3 Stücke übrig, füllen Fundstücke die Plätze.
 - **Preise** (gemessen): Grundausrüstung und gewöhnlich 1, selten 2, episch 2, legendär 3 Sternfunken. Die ersten Werte (episch 3, legendär 5) waren zu steil: Mit legendärer Ausrüstung passten nur noch 5 Stücke in eine Expedition. Fundstücke kosten 2 bis 4 (Startwerte).
-- Zurückgeben bringt den halben Preis, aufgerundet. Ein Stück für 1 Sternfunken gibt man also ohne Verlust zurück; Geld verdienen lässt sich damit nie.
+- Zurückgeben bringt den halben Preis, aufgerundet. Seit 0.9.110 gibt es für alles, was seit dem letzten Kampf gekauft wurde, den vollen Preis zurück (umentschieden). Geld verdienen lässt sich damit nie.
 - „Neu“ und „Einfrieren“ gelten für die Seite, die du gerade siehst.
 
 **Beute aus Kämpfen** (vom Nutzer am 20.12. entschieden):
@@ -1020,7 +1020,7 @@ Alle Fundstücke sind 1×1 und wirken wie bisher für die Träger der Stücke, d
 - **Warum zwei und nicht drei wie bei den Helden:** Fundstücke sind seltener im Angebot als Helden. Zwei Dinge, die sich berühren und eins werden, versteht man außerdem ohne Erklärung.
 - **Der Laden hilft:** Ab Stufe 9 liegt ein Fundstück, das du schon im Rucksack hast, doppelt so oft aus. Sind alle Stücke der Gruppe gekauft, füllen Fundstücke wie heute auch die vorderen Plätze. In einem groben Modell (20.000 Läufe) sieht man je Expedition rund 35 Fundstück-Karten. Ein ★★ gelingt praktisch immer, meist auch ein zweites. Ein ★★★ braucht vier gleiche und bleibt selten (etwa jeder zwanzigste Lauf, wenn man nicht gezielt darauf spielt).
 - **Geld wird wieder knapp.** Am Boss sind neben Helden und Ausrüstung rund 18 Sternfunken für Fundstücke übrig, im 4×4-Rucksack der Mustergruppe aber nur 3 bis 6 Felder frei. Verschmelzen ist der Weg, mehr Geld in denselben Platz zu stecken.
-- Zurückgeben bringt wie heute die Hälfte dessen, was drinsteckt.
+- Zurückgeben bringt die Hälfte dessen, was drinsteckt (was seit dem letzten Kampf bezahlt wurde, voll; seit 0.9.110).
 
 #### Rezepte (ab Stufe 14, Paket B2, erledigt mit Version 0.9.104)
 **Die Regel in einem Satz:** Manche Paare verschiedener Fundstücke verschmelzen zu einem neuen Fundstück, das beides kann.
@@ -1286,7 +1286,7 @@ Anlass: „kann man auch irgendwie ein inventar für den rucksack mit einbauen? 
 
 - **Zwei Plätze rechts am Rucksack**, offen ab Stufe 9 zusammen mit dem Verschmelzen. Jeder fasst ein Stück jeder Größe; große werden kleiner gezeichnet.
 - **Was darin liegt, wirkt nicht im Kampf.** Die Stücke sehen dort matt aus, das Infofeld sagt es dazu.
-- **Ziehen geht in alle Richtungen:** Angebot, Rucksack und Tasche. Liegt am Ziel ein anderes Stück, tauschen beide. Zurückgeben geht auch aus der Tasche.
+- **Ziehen geht in alle Richtungen:** Angebot, Rucksack und Tasche. Liegt am Ziel ein anderes Stück, tauschen beide (seit 0.9.110 mit Verdrängen, siehe „Bedienung, Paket 1“). Zurückgeben geht auch aus der Tasche.
 - **Gleiches auf Gleiches ziehen verschmilzt**, auch bei vollem Rucksack und auch direkt aus dem Angebot. Fundstück auf passende Ausrüstung öffnet die Vorschau zum Vereinen. Liegt ein Zwilling in der Tasche, erscheint die goldene Marke am Riemen.
 - **Nur Fundstücke verschmelzen.** Schilde, Waffen und Rüstung nicht: Ihr Wert kommt aus dem Dorf.
 - Beide Plätze sind Regeln in `js/pack.js` (`run.pack.side`, `AG.PACK.SIDE`). Alte laufende Expeditionen ohne Tasche starten mit leeren Plätzen.
@@ -1335,6 +1335,30 @@ Freigegeben vom Nutzer mit „ja“ auf „Soll ich die vier Rezepte als nächst
 - **Ehrlich:** Rezepte zählen, wenn es eng ist. Bleiben Felder frei (nur Grundausrüstung oder ein 5×5-Rucksack auf Stufe 20), begrenzt das Geld und nicht der Platz. Dann bringen sie fast nichts. Das ist richtig so, denn der Rucksack soll eine Platzfrage sein.
 - **Die Gegner bleiben unverändert.** Kämpfe der Stufen 11 bis 20 habe ich mit Rezepten nicht eigens gemessen.
 - **Geprüft:** alle vier Paare in beiden Richtungen, ungleiche Sterne, Stufe 13 und 14, 60.000 zufällige Züge in den Regeln, sechs Zufallsspieler an der echten Oberfläche, alle Handgriffe, 893 Infotexte auf zwei Schirmgrößen, ganze Expeditionen auf den Stufen 12 und 14, dazu alle bisherigen Prüfungen.
+
+### Bedienung, Paket 1: Rucksack und Kampfablauf (Version 0.9.110)
+Auslöser (Nutzer am 22.12.): Ein Stück über zwei Felder ließ sich im Rucksack nicht mit anderen tauschen. Punkte 1 bis 8 der Durchsicht in IDEEN.md, freigegeben mit „Ja“.
+
+**Tauschen mit Verdrängen**
+- Ein Stück darf auf belegte Felder. Was im Weg liegt, rückt weiter: zuerst auf den frei gewordenen Platz, dann auf freie Felder, zuletzt in die Seitentasche (ab Stufe 9). Verschoben wird so wenig wie möglich. Bleibt für ein Stück kein Platz, geht der Zug nicht.
+- Gilt beim Umräumen, Drehen, Kaufen und beim Ziehen aus der Tasche.
+- Beim Ziehen sieht man vorher, wohin alles rückt (goldener Rand am neuen Platz). Loslassen daneben: Alles gleitet zurück.
+- Passt ein Stück nur gedreht in eine Lücke, dreht es sich beim Ziehen von selbst.
+- Ragt ein Stück über den Rand, rastet es dort ein, solange seine Mitte über dem Rucksack hängt. Weiter draußen loslassen bricht ab.
+- Reihenfolge am Ziel: freies Feld, vereinen oder Rezept, genauer Tausch, verschmelzen, verdrängen.
+- Gemessen, Züge auf belegte Felder, die gehen (vorher → jetzt): Stufe 5 47 → 69 %, Stufe 8 40 → 59 %, Stufe 10 und 13 rund 40 → 100 %. Große Stücke 12 bis 18 → 68 bis 100 %, Drehen 4 bis 18 → 88 bis 100 %.
+
+**Laden**
+- Frisch Gekauftes gibt es bis zum nächsten Kampf zum vollen Preis zurück.
+- Karte oder Held gedrückt halten zeigt die große Heldenkarte mit Werten, Fähigkeit und Antwort auf Gegnerrollen, samt Knopf zum Anheuern bzw. Verkaufen. Sie ist dieselbe wie im Kampf. Bei vielen Kästen gibt das Bild Höhe ab, damit nichts scrollt.
+- Zu teures Stück ziehen oder antippen: Die Karte wackelt, und das Infofeld sagt, wie viele Sternfunken fehlen.
+
+**Kampf**
+- „Laden“ über „Kampf!“: aus der Aufstellung direkt in den Laden und zurück, der letzte Reiter bleibt offen. Fehlt in der Tagesprüfung „Anspruchsvoll“ (feste Truppe).
+- Nach einer Niederlage stehen „Karte“ und „Nochmal“ nebeneinander. „Nochmal“ führt in den Laden und dann in dieselbe Aufstellung.
+- Ein Held vom Feld auf einem Bank-Helden tauscht mit ihm den Platz, auch bei voller Bank und als einziger Held auf dem Feld.
+
+Die Gegner sind unverändert, ebenso Preise und Einkommen (bis auf die volle Rückgabe vor dem Kampf).
 
 ---
 
@@ -1650,5 +1674,6 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 23. **Messungen immer mit dem ganzen Spieler** (Nutzer am 22.12.: „du musst bei deinen tests schon alles mit einberechnen. equipment was man bekommt, helden die man auflevelt, gebäude die man upgraded usw.“). Umgesetzt in Version 0.9.106, siehe „Mustergruppe mit echter Beute“.
 24. **Feld-Angriffe treffen, wer beim Einschlag im Feld steht** (Nutzer am 22.12.: „wenn am feld die animation abläuft und ein charakter drinnen steht sollte er dann auch den jeweiligen schaden bekommen“; die Erklärung zur Aufstellung in den Beschreibungen fällt weg). Umgesetzt in Version 0.9.109, siehe „Geändert nach der Messung“.
 25. **Kampftempo:** Das alte 2× ist seit 0.9.108 das normale Tempo, das neue 2× ist doppelt so schnell (Nutzer am 22.12.).
+26. **Selbstverständliche Bedienung gehört ins Spiel** (Nutzer am 22.12.: „Ich will dass du solche Quality of life Sachen (für den Spieler), die eigentlich Standard sein sollten, in Spiel mit einbaust.“). Punkte 1 bis 8 der Durchsicht umgesetzt in Version 0.9.110 („Ja“), siehe „Bedienung, Paket 1“. Bewusst nicht dabei: automatisch packen und „beste Ausrüstung anlegen“.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.
