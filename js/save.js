@@ -25,7 +25,7 @@
       nextUid: 8,
       regions: { fluesterwald: { unlocked: true, cleared: false } },
       path: { reached: 1, stars: {}, chests: {} },
-      settings: { speed: 1 },
+      settings: { tempo: 1 },
       tut: { seen: {} },
       alch: { brew: null, shelf: [] },
       chal: { day: '', won: {}, loss: {} },
@@ -82,7 +82,7 @@
     // v0.9.63: schrittweise Freischaltung – was nach dem Fortschritt schon offen ist, gilt als gesehen (keine Karten nachträglich)
     if (!s.unl) { s.unl = {}; const at = (s.path && s.path.reached) || 1; AG.UNLOCKS.forEach(u => { if (at >= u.at) s.unl[u.id] = 1; }); }
     // Altlasten: Ton-Schalter gibt es nicht mehr, Anlegedatum wurde nie gelesen
-    if (s.settings) { delete s.settings.music; delete s.settings.sfx; }
+    if (s.settings) { delete s.settings.music; delete s.settings.sfx; delete s.settings.speed; }   // speed: Kampftempo bis 0.9.107, jetzt tempo
     delete s.created;
     // v0.9.99 (Paket B): der Waldschatz. Wer die Stufe 5 hinter sich hat, kennt die sieben alten Fundstücke schon (Sammelalbum, keine
     // Marke „Neu“). Wer schon über Stufe 9 hinaus ist, bekommt die Karte „Verschmelzen“ nicht nachträglich auf der Karte, sondern im

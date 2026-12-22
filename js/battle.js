@@ -7,6 +7,9 @@
   const CX = 562.5, boardW = y => 685 + (y - 620) * 0.27;
   const BENCH_N = 5, BENCH_Y = 1548, BENCH_DX = 161, BENCH_TW = 118;
   const DT = 1 / 60;
+  // Kampftempo: 1× = PACE Kampfsekunden je echter Sekunde, 2× doppelt so viele. Zahlen, Zeichen, Rufe und Aufleuchten laufen höchstens
+  // mit READ, damit man sie auch bei 2× noch lesen kann. Am Ergebnis eines Kampfes ändert das Tempo nichts.
+  const PACE = 2, READ = 2.6;
   /* Probekämpfe mit festem Zufall: gleiche Lage → gleiches Ergebnis, nichts flackert */
   function seeded(seed, fn) {
     const real = Math.random; let x = seed >>> 0 || 1;
@@ -277,11 +280,11 @@
         this.persist();
       };
       const S = AG.Save.state;
-      this.speed = S.settings.speed === 2 ? 2 : 1;
+      this.speed = S.settings.tempo === 2 ? 2 : 1;   // (settings.speed war das alte, halb so schnelle Tempo bis 0.9.107)
       const sp = this.q('speed');
       const showSp = () => { sp.textContent = this.speed + '×'; sp.classList.toggle('on', this.speed === 2); };
       showSp();
-      sp.onclick = () => { this.speed = this.speed === 1 ? 2 : 1; S.settings.speed = this.speed; AG.Save.write(); showSp(); };
+      sp.onclick = () => { this.speed = this.speed === 1 ? 2 : 1; S.settings.tempo = this.speed; AG.Save.write(); showSp(); };
       this.q('go').onclick = () => this.start();
       this.q('retreat').onclick = () => { if (this.phase === 'prep') this.back(); };
       this.bindDrag();
@@ -740,10 +743,11 @@
 
     banner(big, small, quick) {
       const b = this.q('banner');
-      this._banT = performance.now() + (quick ? 1100 : 2000);
+      const fast = quick && !small && this.speed === 2;   // „Kampf!“ bei 2×: schneller weg, sonst läge es über dem halben Kampf
+      this._banT = performance.now() + (fast ? 750 : quick ? 1100 : 2000);
       b.innerHTML = `<div class="bt-banner-in"><b>${big}</b>${small ? `<span>${small}</span>` : ''}</div>`;
-      b.classList.remove('show', 'quick'); void b.offsetWidth;
-      b.classList.add('show'); if (quick) b.classList.add('quick');
+      b.classList.remove('show', 'quick', 'fast'); void b.offsetWidth;
+      b.classList.add('show'); if (quick) b.classList.add(fast ? 'fast' : 'quick');
     },
 
     /* ---------- Ziehen & Ablegen ---------- */
@@ -942,17 +946,18 @@
     },
 
     /* ---------- Ablauf ---------- */
-    update(dt) {
-      dt *= this.phase === 'fight' ? this.speed : 1;
-      this.clock += dt;
-      this.shake = Math.max(0, this.shake - dt * 14);
+    /* real: echte Sekunden seit dem letzten Bild · dt: Kampfsekunden · rdt: für alles, was man lesen oder erkennen soll */
+    update(real) {
+      const pace = this.phase === 'fight' ? PACE * this.speed : 1, dt = real * pace, rdt = real * Math.min(pace, READ);
+      this.clock += rdt;
+      this.shake = Math.max(0, this.shake - rdt * 14);
       if (this.sim) {
         let rem = dt;
         while (rem > 1e-6) { const s = Math.min(rem, DT * 2); this.sim.step(s); rem -= s; }
         for (const e of this.sim.events) this.onEvent(e);
         this.sim.events.length = 0;
         if (this.sim.over && this.phase === 'fight') { this.phase = 'end'; this.endT = 0; }
-        if (this.phase === 'fight' && (this.saveT = (this.saveT || 0) + dt) > 2) { this.saveT = 0; this.persist(); }
+        if (this.phase === 'fight' && (this.saveT = (this.saveT || 0) + real) > 1) { this.saveT = 0; this.persist(); }
       } else {
         // Vorbereitung: nur Atmen
         [...this.heroes, ...this.foes].forEach(u => { if (u.anim) { u.anim.t += dt; if (u.anim.t > u.anim.dur) u.anim = null; } });
@@ -961,17 +966,17 @@
         this.endT += dt;
         if (this.endT > 1.4 && !this.resultShown) { this.resultShown = true; this.finish(this.sim.over); }
       }
-      this.fx = this.fx.filter(f => (f.t += dt) < f.dur);
-      this.bigFlash = this.bigFlash.filter(f => (f.t += dt) < f.dur);
+      this.fx = this.fx.filter(f => (f.t += rdt) < f.dur);
+      this.bigFlash = this.bigFlash.filter(f => (f.t += rdt) < f.dur);
       // Großangriff: die angezeigte Uhr gleitet der echten nach (beim Stören dreht der Ring sichtbar zurück)
       for (const u of this.foes) if (u.bigT != null) {
         u._bigShow = u._bigShow == null || u.bigT < u._bigShow ? u.bigT : u._bigShow + (u.bigT - u._bigShow) * Math.min(1, dt * 9);
-        if (u._bigFx && (u._bigFx.t += dt) > 0.9) u._bigFx = null;
+        if (u._bigFx && (u._bigFx.t += rdt) > 0.9) u._bigFx = null;
       }
       this.stepZones(dt);
-      this.nums = this.nums.filter(n => (n.t += dt) < (n.life || 1));
+      this.nums = this.nums.filter(n => (n.t += rdt) < (n.life || 1));
       if (this.starQ.length && performance.now() >= this._banT) this.starQ.splice(0).forEach(e => e.t === 'find' ? this.onFind(e, true) : this.onStar(e, true));
-      this.shouts = this.shouts.filter(n => (n.t += dt) < 1.3);
+      this.shouts = this.shouts.filter(n => (n.t += rdt) < 1.3);
       if (this.bossU) {
         const b = this.bossU;
         // nur bei Änderung anfassen – sonst rechnet der Browser jedes Bild das Layout neu
