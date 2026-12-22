@@ -1521,9 +1521,9 @@ Jedes Gebiet bekommt ein Thema:
 | 8 | – | Kriegsgeheul; ab hier Großangriffe auch zusammen mit Kampfplänen | Dorfkasse, Selene, Rhen |
 | 9 | – | alles zusammen | – |
 | 10 | – | Boss mit Bernsteinflut | – |
-| 11 | – | **Weg bauen** mit drei einfachen Landschaftskarten | Sternwarte, Werkstatt |
+| 11 | – | **Weg bauen** mit drei einfachen Landschaftskarten | Sternwarte |
 | 12 | **Sternfelder** | – | – |
-| 13 | – | Karte mit **Schatzwächter, Schlüssel und Truhe** | – |
+| 13 | – | Karte mit **Schatzwächter, Schlüssel und Truhe** | Werkstatt (seit 0.9.105, vorher Stufe 11) |
 | 14 | **Rezepte** | – | – |
 | 15 | – | Karte mit **Fluchkämpfen** | – |
 | 16 | **Elemente und Ketten** | – | Tagesprüfung |
@@ -1532,9 +1532,24 @@ Jedes Gebiet bekommt ein Thema:
 | 20 | – | Boss | – |
 | 21 | **Gürteltasche, große Ketten** | – | Braukessel |
 
+- **Offen (Durchsicht am 22.12.):** Stufe 4 bringt Großangriffe und Sattlerei zugleich; ob das zu viel ist, zeigt das Probespielen. Nach Stufe 16 kommen heute nur noch Braukessel (21) und Gildenaufträge (31). Die Dorf-Systeme ab Stufe 11 werden zusammen mit „Weg bauen“ neu sortiert, sonst liegt in den Stufen 11 und 13 wieder Zweierlei.
 - Weg bauen und Risiko gelten nach der Freischaltung in allen Gebieten, auch im Flüsterwald. Die Skizzen 2 und 4 bleiben also gültig.
 - Abschnitt 1 ist daran angepasst: Der erste Großangriff kommt in Stufe 4, und Großangriffe treffen erst ab Stufe 8 mit Kampfplänen zusammen.
 - Truhen (ab 13) enthalten Fundstücke, die man sofort packen kann, und Beute fürs Lager. Deshalb kommt der Rucksack vor der Karte.
+
+### Werkstatt erst ab Stufe 13 (Version 0.9.105)
+Anlass: Frage des Nutzers, ob die Reihenfolge der Freischaltungen Sinn ergibt. In Stufe 11 öffneten Sternwarte und Werkstatt zugleich, gegen die Regel „höchstens eine neue Regel je Stufe“. Jetzt: 11 Sternwarte, 12 Sternfelder, 13 Werkstatt, 14 Rezepte.
+- Wer die Werkstatt auf Stufe 11 oder 12 schon kennt (Karte gesehen), behält sie.
+- **Gemessen:** Derselbe Spieler einmal mit Werkstatt ab 11 und einmal ab 13, mit gleicher Beute und 950 Gold je Stufe. Kampfkraft bei 60 Spielern, Kämpfe bei 36 Spielern gegen dieselben Gegner mit denselben Aufstellungen. Das gesparte Gold geht ins Training und in Gebäude.
+
+| Stufe | Kampfkraft ohne Werkstatt | Schlusskampf mit / ohne Werkstatt gewonnen |
+|---|---|---|
+| 11 | −1 % | 74 % / 72 % |
+| 12 | −2 % | 87 % / 87 % |
+| 13 (beide offen) | gleich | 68 % / 69 % |
+
+- **Die Gegner bleiben deshalb unverändert.**
+- **Auffällig, aber nicht Teil dieser Änderung:** Die Stufen 11 bis 13 sind mit sinnvoller Aufstellung leicht. Elitekämpfe gewinnt der Probe-Spieler zu 90 bis 99 %, normale Kämpfe im letzten Abschnitt immer. Gegen „Das Spiel soll ruhig schwer sein“ ist das zu wenig. Gehört ins Paket C (Kristallgrotte): feste, an einer Mustergruppe geeichte Gegner wie im Flüsterwald.
 
 ## Reihenfolge der Umsetzung
 Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, bevor das nächste kommt.
@@ -1589,5 +1604,6 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 19. **Das Spiel darf schwer sein** (Nutzer am 22.12., während des Baus von B1): „Für dich zur Info. Das Spiel soll ruhig schwer sein“. Meine Lesart: Bei der Wahl der Zielwerte nehme ich die fordernde Einstellung. Ordentlich gepackt reicht nur mit guter Aufstellung, schlampig gepackt scheitert. Was Stärke bringt, bleibt trotzdem deutlich spürbar (Entscheidung 14).
 20. **Seitentasche bauen** (Nutzer am 22.12.: „okay“ auf „Soll ich die Seitentasche so bauen: zwei Plätze ab Stufe 9, jeder für ein Stück beliebiger Größe?“). Umgesetzt in Version 0.9.103, siehe „Seitentasche: Stücke aufheben“.
 21. **Paket B2 bauen** (Nutzer am 22.12.: „ja“ auf „Soll ich die vier Rezepte als nächstes Paket bauen?“). Umgesetzt in Version 0.9.104, siehe „Paket B2: Rezepte, gebaut und gemessen“.
+22. **Werkstatt auf Stufe 13** (Nutzer am 22.12.: „ja mach mal“ auf „Soll ich die Werkstatt auf Stufe 13 verschieben und die Stufen 11 und 12 neu messen?“). Umgesetzt in Version 0.9.105, siehe „Werkstatt erst ab Stufe 13“.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.

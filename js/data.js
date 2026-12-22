@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.104';
+AG.VERSION = '0.9.105';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -546,7 +546,8 @@ AG.POTIONS = {
   glueckstropfen: { name: 'Glückstropfen',  text: '+40 % Gold aus Kämpfen',    lv: 5, min: 60, gold: 100, color: '#c98cff', hue: 150 }
 };
 /* Schrittweise Freischaltung: was ab welcher Pfad-Stufe offen ist (at = erreichte Stufe).
-   Beim ersten Öffnen erscheint eine Karte (js/unlock.js). Immer nur ein Neues pro Meilenstein. */
+   Beim ersten Öffnen erscheint eine Karte (js/unlock.js). Immer nur ein Neues pro Meilenstein.
+   was: früher schon ab dieser Stufe offen – wer es dort schon kennt (Karte gesehen), behält es. */
 AG.UNLOCKS = [
   { id: 'schmiede',   at: 3,  name: 'Schmiede',        kicker: 'Neues Gebäude',  img: 'int_schmiede', go: 'schmiede',
     text: 'Baue die Schmiede aus – jede Stufe gibt allen Helden mehr Angriff.' },
@@ -568,10 +569,10 @@ AG.UNLOCKS = [
     text: 'Hier hebst du zwei Stücke auf. Gleiche Fundstücke verschmelzen, wenn du eins auf das andere ziehst. Was hier liegt, wirkt nicht im Kampf.' },
   { id: 'sternwarte', at: 11, name: 'Sternwarte',      kicker: 'Neues Gebäude',  img: 'int_sternwarte', go: 'sternwarte',
     text: 'Mit Sternsplittern steigen Helden im Rang auf – für immer. Der Boss hat dir deine ersten geschenkt.' },
-  { id: 'werkstatt',  at: 11, name: 'Schmiede-Werkstatt', kicker: 'Neu in der Schmiede', img: 'int_schmiede', go: 'schmiede',
-    text: 'Verbessere einzelne Ausrüstungsteile. Jede Stufe gibt +12 % auf ihre Werte.' },
   { id: 'sternfelder', at: 12, name: 'Sternfelder',    kicker: 'Neu im Rucksack', scene: 'star',
     text: 'Seltene Stücke tragen jetzt eine Sternmarke. Liegt dort der gesuchte Nachbar, wird sie golden und das Stück bekommt im Kampf eine zweite Wirkung.' },
+  { id: 'werkstatt',  at: 13, was: 11, name: 'Schmiede-Werkstatt', kicker: 'Neu in der Schmiede', img: 'int_schmiede', go: 'schmiede',
+    text: 'Verbessere einzelne Ausrüstungsteile. Jede Stufe gibt +12\u00a0% auf ihre Werte.' },
   { id: 'rezepte',    at: 14, name: 'Rezepte',         kicker: 'Neu im Rucksack', scene: 'mix',
     text: 'Auch verschiedene Fundstücke können verschmelzen: zu\u00a0einem neuen, das beides kann. Welche\u00a0zusammenpassen, findest du selbst heraus.' },
   { id: 'pruefung',   at: 16, name: 'Tagesprüfung',    kicker: 'Neu auf der Karte', img: 'trial', go: 'pruefung',
@@ -584,7 +585,7 @@ AG.UNLOCKS = [
 /* Darf die nächste Ausbaustufe schon gebaut werden? (Sattlerei: jede Stufe hat eine Mindeststufe auf dem Pfad) */
 AG.buildOpen = id => { const S = AG.Save.state, b = AG.BUILDINGS[id]; return !b.minStage || S.path.reached >= b.minStage(S.buildings[id]); };
 AG.unlockDef = id => AG.UNLOCKS.find(u => u.id === id);
-AG.unl = id => { const S = AG.Save.state, u = AG.unlockDef(id); return !u || !!(S && S.path && S.path.reached >= u.at); };
+AG.unl = id => { const S = AG.Save.state, u = AG.unlockDef(id), at = (S && S.path && S.path.reached) || 0; return !u || at >= u.at || !!(u.was && at >= u.was && S.unl && S.unl[id]); };
 
 AG.ALCH = {
   shelf: l => l >= 6 ? 5 : 3,

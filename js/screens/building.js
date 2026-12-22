@@ -4,7 +4,7 @@ AG.Screens.building = {
   tab: {}, page: 0,
   /* Werkstätten öffnen sich nacheinander, damit Einsteiger nicht alles auf einmal lernen müssen */
   WS: {
-    schmiede: { name: 'Werkstatt', open: () => AG.unl('werkstatt'), lock: 'Die Werkstatt öffnet, sobald der Boss des Flüsterwalds besiegt ist (ab Stufe 11).' },
+    schmiede: { name: 'Werkstatt', open: () => AG.unl('werkstatt'), lock: 'Die Werkstatt öffnet, sobald du in der Kristallgrotte Stufe 13 erreichst.' },
     alchemie: { name: 'Braukessel', open: () => AG.ALCH.open(), lock: 'Der Braukessel wird angeheizt, sobald die Kristallgrotte befreit ist (ab Stufe 21).' },
     gildenhalle: { name: 'Aufträge', open: () => AG.GUILD.open(), lock: 'Die Gilde vergibt Aufträge, sobald die Aschewacht befreit ist (ab Stufe 31).' }
   },

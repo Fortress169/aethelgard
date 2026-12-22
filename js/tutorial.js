@@ -107,7 +107,7 @@ AG.Tut = {
     const map = {
       heroes: ['.hx[data-h]:not(.locked), [data-h]', 'Tippe einen Helden an: Ausrüstung, Werte und Training.'],
       loot: ['.mx-grid [data-u]', 'Tippe einen Gegenstand an – du siehst sofort, wem er am meisten bringt.'],
-      forge: ['.ws-grid [data-u]', 'Neu: Die Schmiede verbessert Ausrüstung. Tippe ein Teil an – jede Stufe gibt +12 % auf seine Werte.'],
+      forge: ['.ws-grid [data-u]', 'Neu: Die Schmiede verbessert Ausrüstung. Tippe ein Teil an – jede Stufe gibt +12\u00a0% auf seine Werte.'],
       guild: ['.gd-row', 'Neu: Schick Helden auf Aufträge. Sie bringen Gold, Bernstein oder Ausrüstung – passt ein Held zum Wunsch, gibt es mehr.'],
       brew: ['.al-rec', 'Neu: Braue hier Tränke. Sie warten im Regal, und beim Aufbruch nimmst du einen mit – er wirkt die ganze Expedition.']
     }[key];
