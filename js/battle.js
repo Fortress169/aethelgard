@@ -859,7 +859,7 @@
       const st = `<span class="${gain < 0 ? 'neg' : 'up'}">${gain < 0 ? '−' : '+'}${Math.abs(gain)}\u00a0% Kampfkraft</span> · Bild antippen zeigt die Werte`;
       // Stücke mit Sternfeld tragen ihre Sternmarke: golden = erfüllt, blass = wartet
       const lv = E.starLevels(r), mark = g => g.h && E.starsOn() && AG.STAR.count(g.id) ? `<i class="hc-sm${lv.get(g.k) ? ' on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8 5.9 21.1l1.2-6.9-5-4.8 6.9-.9z"/></svg></i>` : '';
-      const pics = [...mine, ...finds].map(g => `<button data-g="${g.k}" ${g.h ? '' : `data-f="${g.id}" `}class="${g.h ? '' : 'find'}" style="--r:${AG.pcolor(g.id)}" aria-label="${AG.pdef(g.id).name.replace(/\u00ad/g, '')}">${AG.icon(AG.pdef(g.id).icon)}${mark(g)}</button>`).join('');
+      const pics = [...mine, ...finds].map(g => `<button data-g="${g.k}" ${g.h ? '' : `data-f="${g.id}" `}class="${g.h ? '' : AG.FINDS[g.id].glanz ? 'find glanz' : 'find'}" style="--r:${AG.pcolor(g.id)}" aria-label="${AG.pdef(g.id).name.replace(/\u00ad/g, '')}">${AG.icon(AG.pdef(g.id).icon)}${mark(g)}</button>`).join('');
       return `<div class="hc-pack ${on ? 'on' : 'rest'}"><b>Rucksack <em>· ${on ? 'wirkt' : 'ruht'}</em></b><span class="pics${n > 8 ? ' many' : ''}" style="--n:${n}">${pics}</span>
         <span>${on ? st : u.bench ? 'Die Ausrüstung wirkt nur auf dem Feld.' : 'Bei zwei gleichen Helden wirkt sie nur für den stärkeren.'}</span></div>`;
     },
