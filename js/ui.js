@@ -392,6 +392,7 @@
     /* ---------- Kodex: die Regeln auf festen Seiten, ohne Scrollen ---------- */
     codex(tab = 'run') {
       const pg = { run: 0, perks: 0, foes: 0, roles: 0 };   // Blätterstand je Reiter
+      let alb = null;                                       // im Sammelalbum angetipptes Fundstück
       const pager = (np, cur) => np > 1 ? `<div class="cx-pager"><button class="mx-f" data-pg="-1" ${cur ? '' : 'disabled'}>‹</button><span>${Array.from({ length: np }, (_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('')}</span><button class="mx-f" data-pg="1" ${cur < np - 1 ? '' : 'disabled'}>›</button></div>` : '';
       const L = AG.Screens.loot;
       const row = (ic, t, d) => `<div class="cx-row">${ic}<div><b>${t}</b><p>${d}</p></div></div>`;
@@ -448,14 +449,24 @@
                 return `<div class="cx-row sm cx-afx">${AG.affixIcon(k)}<div><b style="color:${A.color}">${A.name}</b><p>${A.text}</p></div></div>`; }).join('')
               + '<p class="cx-note">Ab der Kristallgrotte. Einen Gegner antippen zeigt seine Eigenschaften.</p>')
             + pager(np, pg.foes); },
-        // Fundstücke (ab Stufe 5): was jedes bewirkt und – sobald entdeckt – was daraus wird
-        finds: () => { const E = AG.Expedition, known = (AG.Save.state.pk || {}).fuse || {}, fuse = E.fuseOn();
-          return Object.keys(AG.FINDS).map(k => { const F = AG.FINDS[k], T = AG.ITEMS[F.to], got = fuse && known[k];
-            return `<div class="cx-row sm cx-fd"><span class="cx-ic" style="--r:${AG.FIND.color}">${icon(F.icon, 'item')}</span>`
-              + `<div><span class="cx-rh"><b>${F.name.replace(/\u00ad/g, '')}</b>${fuse ? `<small class="cx-from">${AG.fxText(F.fx)}</small>` : ''}</span>`
-              + `<p>${!fuse ? AG.fxText(F.fx) : `${F.fits.map(x => AG.KINDS[x].name).join(', ')} → ${got ? T.name.replace(/\u00ad/g, '') : '?'}`}</p></div>`
-              + (fuse ? got ? `<span class="cx-ic" style="--r:${AG.RARITY[T.rarity].color}">${icon(T.icon, 'item')}</span>` : '<span class="cx-ic q">?</span>' : '') + '</div>'; }).join('')
-            + `<p class="cx-note">Ein Fundstück gehört keinem Helden. Es stärkt die Träger aller Stücke, die es im Rucksack berührt.${fuse ? ' Neben einem passenden grauen oder gewöhnlichen Stück zeigt eine goldene Marke: Beide lassen sich vereinen. Das Fundstück steckt dann im Stück und wirkt weiter für dessen Träger.' : ''}</p>`; },
+        // Fundstücke (ab Stufe 5): das Sammelalbum des Gebiets. Entdeckt ist, was der Laden schon einmal gezeigt hat (S.pk.fs),
+        // alles andere bleibt ein Schattenriss. Sternstufen stehen erst da, wenn das Verschmelzen offen ist, „Vereinen“ erst ab Stufe 7.
+        finds: () => { const E = AG.Expedition, K = AG.Save.state.pk || {}, seen = K.fs || {}, known = K.fuse || {}, ids = Object.keys(AG.FINDS);
+          const nm = I => I.name.replace(/\u00ad/g, ''), st = n => `<span class="st">${'<img src="assets/ui/ic_star.webp" alt="">'.repeat(n)}</span>`;
+          if (!AG.FINDS[alb]) alb = ids.find(k => seen[k]) || ids[0];
+          const F = AG.FINDS[alb], T = AG.ITEMS[F.to], eff = n => (F.alb || F.kurz || F.txt).call(F, n).replace(/\|/g, ' ');
+          const det = !seen[alb]
+            ? `<div class="sp-l1"><b>Noch nicht entdeckt</b><small class="from">ab Stufe ${F.at}</small></div><div class="sp-l3">Zeigt sich im Laden einer Expedition.</div>`
+            : `<div class="sp-l1"><b>${nm(F)}</b><small class="fnd ${F.glanz ? 'gl' : ''}">${F.glanz ? AG.FIND.gname : AG.FIND.name}</small><small class="from">ab Stufe ${F.at}</small></div>`
+              + `<div class="sp-l2">${eff(1)}${E.mergeOn() && !F.glanz ? [2, 3].map(n => `<i>·</i>${st(n)}${F.step(n)}`).join('') : ''}</div>`
+              + (F.fits && E.fuseOn() ? `<div class="sp-l3">Vereinen:<b class="ar">${F.fits.map(x => AG.KINDS[x].name).join(', ')}</b><span class="ar">→</span>`
+                  + (known[alb] ? `<span class="cx-ic" style="--r:${AG.RARITY[T.rarity].color}">${icon(T.icon, 'item')}</span><b>${nm(T)}</b>` : '<span class="cx-ic q">?</span>') + '</div>'
+                : F.note ? `<div class="sp-l3">${F.note}</div>` : '')
+              + `<div class="fl">„${F.desc}“</div>`;
+          return `<h4 class="cx-sub alb">Schatz des Flüsterwalds<small class="cx-from">${ids.filter(k => seen[k]).length} von ${ids.length} entdeckt</small></h4>`
+            + `<div class="cx-alb">${ids.map(k => `<button class="${seen[k] ? AG.FINDS[k].glanz ? 'gl' : '' : 'un'}${k === alb ? ' on' : ''}" data-f="${k}"><img src="${AG.iconSrc(AG.FINDS[k].icon)}" alt="" draggable="false"></button>`).join('')}</div>`
+            + `<div class="cx-det">${det}</div>`
+            + `<p class="cx-note">Ein Fundstück gehört keinem Helden. Es stärkt die Träger aller Stücke, die es im Rucksack berührt.${E.mergeOn() ? ' Zwei gleiche nebeneinander verschmelzen zu einem stärkeren.' : E.fuseOn() ? ' Neben einem passenden Stück lässt es sich mit ihm vereinen.' : ''}</p>`; },
         roles: () => { const all = Object.keys(AG.FOE_ROLES).sort((a, b) => AG.roleFirst(a) - AG.roleFirst(b)), N = 4, np = Math.ceil(all.length / N); pg.roles = Math.min(pg.roles, np - 1);
           return all.slice(pg.roles * N, pg.roles * N + N).map(k => { const R = AG.FOE_ROLES[k];
           return `<div class="cx-row sm cx-afx">${AG.roleIcon(k)}<div><span class="cx-rh"><b style="color:${R.color}">${R.name}</b><small class="cx-from">ab Stufe ${AG.roleFirst(k)}</small></span><p>${R.short}</p>`
@@ -475,6 +486,7 @@
           <div class="mx-row"><button class="mx-btn gold" data-a="x">Schließen</button></div>`;
         box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
         box.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { pg[tab] += +b.dataset.pg; draw(); });
+        box.querySelectorAll('.cx-alb [data-f]').forEach(b => b.onclick = () => { alb = b.dataset.f; draw(); });
         box.querySelector('[data-a=x]').onclick = s.close;
       };
       draw();

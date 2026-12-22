@@ -331,11 +331,31 @@
 .hc-pack > span span { white-space: nowrap; }
 
 /* ---------- Kodex: Reiter „Funde“ ---------- */
-.cx-row.sm.cx-fd { padding: 3px 8px; }
-.cx-row.sm.cx-fd > div { flex: 1 1 0; min-width: 0; }
-.cx-row.sm.cx-fd b { color: var(--p-ink-deep); }
-.cx-row.sm.cx-fd .cx-from { font-weight: 700; color: #3d7a1e; white-space: nowrap; }
-.cx-row.sm.cx-fd p { font-style: normal; font-weight: 600; color: var(--p-ink); }
+/* Kodex, Reiter „Funde“: das Sammelalbum eines Gebiets – 16 Kacheln in vier Reihen, darunter das Feld zum angetippten Fundstück */
+.cx-sub.alb { display: flex; justify-content: center; align-items: baseline; gap: 8px; margin: 0 0 4px; }
+.cx-sub.alb .cx-from { letter-spacing: 0; }
+.cx-alb { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 58px; gap: 5px; }
+.cx-alb button { position: relative; display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; border: 0; border-radius: 10px;
+  background: linear-gradient(165deg, #f6f9de, #cde0a0); box-shadow: inset 0 0 0 1.5px #86c25c; -webkit-tap-highlight-color: transparent; }
+.cx-alb button img { flex: none; width: 42px; height: 42px; display: block; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(60,35,10,.35)); }
+.cx-alb button.gl { background: linear-gradient(165deg, #fff8d8, #f1d282); box-shadow: inset 0 0 0 1.5px #d9a22c; }
+.cx-alb button.un { background: rgba(110,67,29,.06); box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.3); }
+.cx-alb button.un img { filter: brightness(0); opacity: .2; }
+.cx-alb button.on { z-index: 1; box-shadow: inset 0 0 0 1.5px #86c25c, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
+.cx-alb button.gl.on { box-shadow: inset 0 0 0 1.5px #d9a22c, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
+.cx-alb button.un.on { box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.3), 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
+.cx-det { display: flex; flex-direction: column; justify-content: center; gap: 2px; height: 88px; margin-top: 4px; padding: 0 10px; box-sizing: border-box; border-radius: 12px;
+  background: rgba(110,67,29,.09); box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.2); }
+.cx-det .sp-l1 .from { margin-left: auto; }
+.cx-det .sp-l2, .cx-det .sp-l3 { display: flex; align-items: center; gap: 0; height: 18px; line-height: 18px; }
+.cx-det .sp-l2 .st { flex: none; display: flex; margin-right: 3px; }
+.cx-det .sp-l2 .st img { width: 12px; height: 12px; display: block; }
+.cx-det .sp-l3 { font-size: 12px; }
+.cx-det .sp-l3 .ar { margin-left: 6px; }
+.cx-det .sp-l3 .cx-ic { width: 18px; height: 18px; border-radius: 5px; margin: 0 5px 0 6px; }
+.cx-det .sp-l3 .cx-ic .ic { width: 14px; height: 14px; }
+.cx-det .sp-l3 .cx-ic.q { font-size: 11px; margin-right: 0; }
+.cx-det .fl { height: 16px; font: italic 500 11.5px/16px var(--body); color: var(--p-muted); white-space: nowrap; }
 .cx-ic.q { --r: rgba(110,67,29,.35); font: 800 15px var(--head); color: rgba(110,67,29,.5); background: rgba(110,67,29,.06); box-shadow: inset 0 0 0 1.5px var(--r); }
 /* sechs Reiter: gleich breit, Schrift etwas kleiner, damit „Gegner“ Luft hat */
 .cx-tabs.n6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
