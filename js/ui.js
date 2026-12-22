@@ -268,14 +268,14 @@
       const S = AG.Save.state;
       if (S) { S.ui = { tab, view: this.viewName, param }; AG.Save.write(); }
       document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      const c = $('#content');
-      c.innerHTML = '';
+      const c = $('#content'), scr = AG.Screens[name];
+      const stay = !!(scr.stays && scr.stays(c));   // dieselbe Ansicht steht schon da und erneuert sich selbst
+      if (!stay) c.innerHTML = '';
       c.className = 'content screen-' + name;
-      const scr = AG.Screens[name];
       this.screen = scr;
       scr.render(c, param);
       this.badges();
-      if (!quiet) c.classList.add('enter');
+      if (!quiet && !stay) c.classList.add('enter');
     },
 
     back() { this.go(this.tab, true); },

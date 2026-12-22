@@ -4,6 +4,13 @@ AG.Screens.expedition = {
   BG: Object.fromEntries(AG.pathRegions().map(r => [r.id, `assets/backgrounds/expedition_${r.id}.webp`])),   // gemalte Expeditionskarten je Gebiet
   DIM: { mondruinen: 0.3, frostpass: 0.5, bernsteinfeste: 0.42, wolkengipfel: 0.42, tiefe: 0.4, nebelmoor: 0.15, zwielichtburg: 0.25 },   // helle Karten stärker abdunkeln, damit Wege und Punkte lesbar bleiben
 
+  /* Steht die Karte dieser Expedition schon da? Dann bleibt sie stehen (Bild, Platz beim Blättern), und nur Wege, Stationen und Zahlen
+     werden erneuert – sonst sähe man nach jedem Kampf und jeder Station die Karte kurz oben und dann unten. */
+  stays(root) { const s = root.querySelector('.exp-scene'), r = AG.Expedition.run(); return !!(s && r && !r.daily && s._run === r); },
+
+  /* Lange Namen etwas kleiner setzen, damit der Titel rechts denselben Rand hält wie die Leiste darunter */
+  fitTitle(h) { let f = 24; h.style.fontSize = ''; while (h.scrollWidth > h.clientWidth && f > 15) h.style.fontSize = (f -= 0.5) + 'px'; },
+
   render(root) {
     AG.Expedition.calSoon();
     const E = AG.Expedition, r = E.run();
@@ -13,26 +20,39 @@ AG.Screens.expedition = {
     const sec = cur ? Math.min(E.SECTIONS, cur.sec + (cur.step === E.PER - 1 ? 2 : 1)) : 1;
     const hearts = Array.from({ length: r.maxHearts }, (_, i) => AG.icon('i-heart', i < r.hearts ? 'on' : 'off')).join('');
     if (r.daily) return this.renderDaily(root, r, reach, hearts);
-    root.innerHTML = `
-      <section class="full-scene exp-scene">
-        <div class="exp-bg">${this.BG[r.region] ? `<img src="${this.BG[r.region]}" alt="">` : '<img class="fallback" src="assets/backgrounds/arena_fluesterwald.webp" alt="">'}</div>
+    const kicker = `Stufe ${r.stage} · Abschnitt ${sec} von ${E.SECTIONS}`, bless = r.blessings.length + (r.pots || []).length;
+    const stay = this.stays(root), pic = this.BG[r.region];
+    if (!stay) {
+      root.innerHTML = `
+      <section class="full-scene exp-scene${pic ? ' pic' : ''}">
+        <div class="exp-bg">${pic ? `<img src="${pic}" alt="" decoding="sync">` : '<img class="fallback" src="assets/backgrounds/arena_fluesterwald.webp" alt="">'}</div>
         <header class="view-head exp-head">
           <button class="back-btn" data-a="back" aria-label="Zurück">${AG.icon('i-map')}<span>Karte</span></button>
-          <div class="vh-title"><span class="kicker">Stufe ${r.stage} · Abschnitt ${sec} von ${E.SECTIONS}</span><h2>${AG.stage(r.stage).name}</h2></div>
+          <div class="vh-title"><span class="kicker"></span><h2>${AG.stage(r.stage).name}</h2></div>
         </header>
         <div class="exp-status">
-          <span class="exp-hearts">${hearts}</span>
-          <span class="exp-coins">${AG.icon('i-star')}<b>${r.coins}</b><small>Sternfunken</small></span>
-          <button class="exp-army-btn" data-a="army">${AG.icon('i-heroes')}<b>${r.army.length}</b></button>
-          <button class="exp-bless-btn" data-a="bless" ${r.blessings.length + (r.pots || []).length ? '' : 'hidden'}>${AG.icon('i-event')}<b>${r.blessings.length + (r.pots || []).length}</b></button>
+          <span class="exp-hearts"></span>
+          <span class="exp-coins">${AG.icon('i-star')}<b></b><small>Sternfunken</small></span>
+          <button class="exp-army-btn" data-a="army">${AG.icon('i-heroes')}<b></b></button>
+          <button class="exp-bless-btn" data-a="bless">${AG.icon('i-event')}<b></b></button>
         </div>
-        <div class="exp-scroll"><div class="exp-track"></div></div>
+        <div class="exp-scroll"><div class="exp-track">${pic ? `<div class="exp-pic"><img src="${pic}" alt="" decoding="sync"></div>` : ''}<div class="exp-way"></div></div></div>
       </section>`;
+      root.querySelector('.exp-scene')._run = r;
+      root.querySelector('[data-a=back]').onclick = () => AG.UI.go('map', true);
+      root.querySelector('[data-a=bless]').onclick = () => this.showBlessings();
+      root.querySelector('[data-a=army]').onclick = () => this.recruit();
+      const h2 = root.querySelector('.exp-head h2'), fit = () => h2.isConnected && this.fitTitle(h2);
+      fit(); if (document.fonts) document.fonts.ready.then(fit);
+      // Das Kartenbild blendet erst ein, wenn es geladen ist (sonst sofort da)
+      const box = root.querySelector('.exp-pic'), im = box && box.firstChild;
+      if (im) { if (im.complete) box.classList.add('now', 'on'); else im.onload = im.onerror = () => box.classList.add('on'); }
+    }
     this.root = root;
-    root.querySelector('[data-a=back]').onclick = () => AG.UI.go('map', true);
-    root.querySelector('[data-a=bless]').onclick = () => this.showBlessings();
-    root.querySelector('[data-a=army]').onclick = () => this.recruit();
-    this.drawTrack(reach);
+    const put = (sel, v) => { const el = root.querySelector(sel); if (el.innerHTML !== v) el.innerHTML = v; };
+    put('.exp-head .kicker', kicker); put('.exp-hearts', hearts); put('.exp-coins b', '' + r.coins); put('.exp-army-btn b', '' + r.army.length); put('.exp-bless-btn b', '' + bless);
+    root.querySelector('.exp-bless-btn').hidden = !bless;
+    this.drawTrack(reach, stay);
     if (r.over) setTimeout(() => this.summary(), 350);
     else if (r.bless) setTimeout(() => this.chooseBlessing(), 350);
   },
@@ -86,14 +106,15 @@ AG.Screens.expedition = {
     if (r.over) setTimeout(() => this.summary(), 350);
   },
 
-  drawTrack(reach) {
+  drawTrack(reach, stay) {
     const E = AG.Expedition, r = E.run(), track = this.root.querySelector('.exp-track'), sc = this.root.querySelector('.exp-scroll');
     const floors = r.floors, G = this.GAP, padB = 70, padT = 110;
     const H = padT + padB + (floors.length - 1) * G;
     track.style.height = H + 'px';
-    const bg = this.BG[r.region];
-    if (bg) {
-      track.style.backgroundImage = `url(${bg})`; track.style.backgroundSize = `auto ${H + 140}px`; track.classList.add('painted');
+    const im = track.querySelector('.exp-pic img');
+    if (im) {   // Das Bild steht unten bündig, mittig und etwas höher als der Weg (alle Expeditionskarten: 1125 × 2000)
+      const h = H + 140, w = Math.round(h * 0.5625);
+      im.style.cssText = `width:${w}px;height:${h}px;margin-left:${-w / 2}px`;
       track.style.setProperty('--dim', this.DIM[r.region] || 0.12);
     }
     const W = sc.clientWidth || 360;
@@ -102,13 +123,21 @@ AG.Screens.expedition = {
     // gegangener Weg: Kette der erledigten Stationen
     const walked = new Set();
     r.done.forEach((id, i) => { if (i) walked.add(r.done[i - 1] + '-' + id); });
-    let paths = '';
+    // Offener Weg: Ein Lichtfunke wandert ihn entlang. Bewegt wird nur dieses kleine Element, die Wege selbst stehen still –
+    // laufende Striche ließen den Browser die ganze Karte in jedem Bild neu zeichnen.
+    let paths = '', sparks = '';
+    const lead = (a, c, d, b) => {   // Bézierkurve a → b mit den Griffen c und d, an sechs Stellen abgetastet
+      paths += `<path class="open" d="M${a} C${c} ${d} ${b}"/>`;
+      const at = t => [0, 1].map(k => ((1 - t) ** 3 * a[k] + 3 * (1 - t) ** 2 * t * c[k] + 3 * (1 - t) * t * t * d[k] + t ** 3 * b[k]).toFixed(1) + 'px').join();
+      sparks += `<i class="exp-spark" style="${[0, 1, 2, 3, 4, 5].map(i => `--p${i}:${at(i / 5)}`).join(';')}"></i>`;
+    };
     floors.forEach(fl => fl.forEach(n => n.next.forEach(m => {
       const a = pos(n), b = pos(E.node(m)), my = (a.y + b.y) / 2;
-      const cls = walked.has(n.id + '-' + m) ? 'walked' : (n.id === r.at && reach.includes(m)) ? 'open' : '';
-      paths += `<path class="${cls}" d="M${a.x},${a.y} C${a.x},${my} ${b.x},${my} ${b.x},${b.y}"/>`;
+      const d = `M${a.x},${a.y} C${a.x},${my} ${b.x},${my} ${b.x},${b.y}`;
+      if (n.id === r.at && reach.includes(m) && !walked.has(n.id + '-' + m)) lead([a.x, a.y], [a.x, my], [b.x, my], [b.x, b.y]);
+      else paths += `<path class="${walked.has(n.id + '-' + m) ? 'walked' : ''}" d="${d}"/>`;
     })));
-    if (r.at === null) reach.forEach(m => { const b = pos(E.node(m)); paths += `<path class="open" d="M${W / 2},${H - 8} C${W / 2},${H - 30} ${b.x},${b.y + 30} ${b.x},${b.y}"/>`; });
+    if (r.at === null) reach.forEach(m => { const b = pos(E.node(m)); lead([W / 2, H - 8], [W / 2, H - 30], [b.x, b.y + 30], [b.x, b.y]); });
     const nodes = floors.flat().map(n => {
       const p = pos(n), K = E.KINDS[n.t];
       const st = lost.has(n.id) ? 'lost' : done.has(n.id) ? 'done' : reach.includes(n.id) ? 'open' : '';
@@ -120,7 +149,7 @@ AG.Screens.expedition = {
       const y = H - padB - (s * E.PER - 0.5) * G;
       return s ? `<div class="exp-sec" style="top:${y}px"><span>Abschnitt ${s + 1}</span></div>` : '';
     }).join('');
-    track.innerHTML = `<svg class="exp-paths" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${paths}</svg>${marks}${nodes}`;
+    track.querySelector('.exp-way').innerHTML = `<svg class="exp-paths" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${paths}</svg>${marks}${sparks}${nodes}`;
     track.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
       const id = +b.dataset.n, n = E.node(id);
       if (done.has(id)) return AG.UI.toast(`${E.KINDS[n.t].name} – erledigt`);
@@ -128,7 +157,10 @@ AG.Screens.expedition = {
     });
     // zur aktuellen Höhe scrollen
     const focus = reach.length ? E.node(reach[0]) : (r.at !== null ? E.node(r.at) : floors[0][0]);
-    requestAnimationFrame(() => { sc.scrollTop = Math.max(0, pos(focus).y - sc.clientHeight * 0.62); });
+    const goal = () => Math.max(0, Math.min(H - sc.clientHeight, pos(focus).y - sc.clientHeight * 0.62));
+    if (stay) { if (Math.abs(sc.scrollTop - goal()) > 2) sc.scrollTo({ top: goal(), behavior: 'smooth' }); return; }   // sanft weiterziehen
+    const place = () => { if (sc.isConnected) sc.scrollTop = goal(); };
+    place(); requestAnimationFrame(place);   // sofort an die richtige Stelle, nicht erst ein Bild später
   },
 
   refresh() { if (AG.UI.viewName === 'expedition') AG.UI.rerender(); },
