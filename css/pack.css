@@ -164,6 +164,7 @@
 .sp-it.fz.used .sp-im { opacity: .45; }
 .sp-it.near { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--el) 70%, #fff8e6), 0 0 0 2.5px #9be07f, 0 0 9px 2px rgba(140,230,110,.9); }
 .sp-it.near.gold { box-shadow: inset 0 0 0 1.5px #e9a92c, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
+.sp-it.rest.near { filter: none; }   /* was beim Ziehen aufleuchtet, würde hier wirken: nicht mehr grau */
 .drag-piece .sp-link, .drag-piece .sp-plus, .drag-offer .sp-link, .drag-offer .sp-plus { display: none; }
 @keyframes spBorn { 0% { filter: brightness(2.2); scale: 1.12; } 100% { filter: none; scale: 1; } }
 .sp-it.born { z-index: 5; animation: spBorn .45s ease-out; }
@@ -184,6 +185,34 @@
 /* der Partner eines erfüllten Sternfelds leuchtet, wenn das Stück angetippt ist */
 .sp-it.mate { z-index: 3; box-shadow: inset 0 0 0 1.5px #e9a92c, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
 .sp-cell.mate { box-shadow: inset 0 0 0 2px #ffd24a, inset 0 0 8px 1px rgba(255,190,70,.55), 0 0 7px 1px rgba(255,180,60,.75); }
+/* ---------- Paket B: Sterne am Fundstück, Verschmelzen, Glanzstücke ---------- */
+/* Sterne und die Zahl des Keimlings stehen mittig am Stück: eine Zeile über die ganze Breite, der Inhalt in der Mitte */
+.sp-it .pill, .sp-card .art .pill { position: absolute; z-index: 2; left: 0; right: 0; display: flex; justify-content: center; pointer-events: none; font-style: normal; }
+.pill.num { top: 4px; }
+.pill.num u { padding: 0 4px; border-radius: 6px; background: rgba(42,26,8,.78); color: #ffe9b8; font: 800 10px/13px var(--body); text-decoration: none; white-space: nowrap; }
+.pill.stars { bottom: 4px; filter: drop-shadow(0 1px 1px rgba(40,20,0,.75)); }
+.pill.stars img { width: 12px; height: 12px; display: block; margin: 0 -0.5px; }
+/* sitzt eine goldene Marke auf der Fuge darunter bzw. darüber, rücken Sterne und Zahl ihr aus dem Weg */
+.sp-it.mk-b .pill.stars { bottom: 13px; }
+.sp-it.mk-t .pill.num { top: 14px; }
+.sp-it.fz.used .pill { opacity: .45; }
+.sp-card .art .pill.num { top: 3px; right: auto; left: 3px; }
+.sp-card .art .pill.stars { bottom: 1px; }
+/* der Stern, den der Feenstaub dazugibt, schimmert rosa wie der Staub */
+.pill.stars img.up, .sp-l1 .st img.up { filter: hue-rotate(-75deg) saturate(1.2) brightness(1.15); }
+.sp-l1 .st { flex: none; display: flex; gap: 1px; }
+.sp-l1 .st img { width: 13px; height: 13px; display: block; }
+.sp-l3 .set .st { flex: none; display: flex; }
+.sp-l3 .set .st img { width: 11px; height: 11px; display: block; }
+.sp-l2.who .sp-set { position: relative; flex: none; width: 16px; height: 16px; border-width: 1px; box-shadow: 0 0 0 1px #5f9a3a; }
+.sp-info.det.four .sp-l2.who .sp-who, .sp-info.det.four .sp-l2.who .sp-set { width: 15px; height: 15px; }
+.sp-info.det.four .sp-l2.who .sp-set img { width: 11px; height: 11px; }
+.sp-turn.gold.wide { width: 90px; }
+.sp-l1.mh { gap: 4px; }
+/* Glanzstücke: goldene Karte, goldenes Feld; der Feenstaub stärkt Fundstücke – seine Punkte sind golden */
+.sp-card.glanz .for, .sp-l1 small.fnd.gl { color: #9a6a08; }
+.sp-it.find.glanz { background: linear-gradient(165deg, #fff8d8, #f1d282); }
+.sp-link.gold { background: radial-gradient(circle at 40% 35%, #fffbe0, #f2c14e); border-color: #6b4708; box-shadow: 0 0 5px 1px rgba(255,205,90,.95); }
 #sheet-layer .sheet.shop.stars { height: 718px; }
 .sheet.shop.stars .sp-info { height: 84px; }
 .sp-info.det.four .sp-l1 { height: 16px; }
@@ -347,6 +376,16 @@
 .rk-m.fire .rk-d { background: radial-gradient(circle at 50% 40%, #ffffff, #fff1c4 60%, #f2d489); }
 .rk-m.sel { z-index: 3; box-shadow: 0 3px 0 #1a0f07, 0 0 0 2px #fff0bd, 0 5px 9px rgba(0,0,0,.55); }
 .rk-m.flat { box-shadow: 0 1.5px 0 #1a0f07, 0 2px 4px rgba(0,0,0,.35); }
+/* Fundstück-Medaillon: Scheibe im Grün der Fundstücke, Glanzstück golden; bereit leuchtet es in dieser Farbe.
+   Der Ring ist in die Farben der Helden geteilt, für die es wirkt (.lt = das leuchtende Stück, Farbe am Element). */
+.rk-m.fd .rk-d { background: radial-gradient(circle at 50% 32%, #fbfde9, #dcebb4 62%, #b5cf85); border-color: #3f5e1c; }
+.rk-m.gl .rk-d { background: radial-gradient(circle at 50% 32%, #fff9dc, #f6dc8c 62%, #dcae48); border-color: #6b4708; }
+.rk-m.fd.ready { box-shadow: 0 3px 0 #1a0f07, 0 5px 9px rgba(0,0,0,.55), 0 0 9px 1px #a9dc74; }
+.rk-m.gl.ready { box-shadow: 0 3px 0 #1a0f07, 0 5px 9px rgba(0,0,0,.55), 0 0 9px 1px #f2c14e; }
+.rk-m.fd.fire, .rk-m.gl.fire { box-shadow: 0 3px 0 #1a0f07, 0 0 0 2px #fff0bd, 0 0 15px 5px rgba(255,208,96,.95); }
+.rk-m.fd.fire .rk-d, .rk-m.gl.fire .rk-d { background: radial-gradient(circle at 50% 40%, #ffffff, #fff1c4 60%, #f2d489); }
+.rk-m.fd.sel, .rk-m.gl.sel { box-shadow: 0 3px 0 #1a0f07, 0 0 0 2px #fff0bd, 0 5px 9px rgba(0,0,0,.55); }
+.rk-m.fd.flat, .rk-m.gl.flat { box-shadow: 0 1.5px 0 #1a0f07, 0 2px 4px rgba(0,0,0,.35); }
 /* der Träger des angetippten Medaillons: goldener Ring zu seinen Füßen. In der Pause liegt er als eigene kleine Fläche über der
    abgedunkelten Kampffläche (battle.js drawHl), sonst zeichnet ihn die Kampffläche selbst. */
 .rk-hl { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
@@ -356,6 +395,10 @@
 .tipbox .rk-t2 { display: block; }
 .tipbox .rk-t2 i { display: inline-block; width: 16px; font-style: normal; font-weight: 800; color: #9a6a12; }
 .tipbox .rk-t3 { display: block; padding-left: 16px; font-size: 12px; color: #8a7350; }
+/* Fundstück im Tipp: grüner Punkt (Glanzstück golden) wie die Punkte auf den Fugen im Rucksack; die zweite Zeile der Wirkung rückt ein */
+.tipbox .rk-t2.fd i, .tipbox .rk-t2.gl i { font-size: 9px; vertical-align: 1.5px; color: #5f9a3a; }
+.tipbox .rk-t2.gl i { color: #c9901c; }
+.tipbox .rk-t2.more { padding-left: 16px; }
 .tipbox .rk-t4 { display: block; }
 .tipbox .rk-t2.wait, .tipbox .rk-t2.wait i { color: #8a7350; }
 /* Heldenblatt im Kampf: Tipp zu einem Stück mit Sternfeld (breiter, damit die Wirkung in einer Zeile bleibt) */

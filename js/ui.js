@@ -29,24 +29,33 @@
   /* Medaillon eines Stücks mit erfülltem Sternfeld (Rucksack-Leiste im Kampf, Bilanz): das Bild des Stücks in einem Ring in der Farbe
      seines Trägers. o = { id, h, D, n, p, cls, k } – D = Durchmesser, n = Zählwerk mit n Stücken (ohne n ein Bogen),
      p = Stand (gefüllte Stücke bzw. Anteil 0…1), cls = Zustand (ready · spent · fire · flat). Das Motiv liegt mit seinem kleinsten
-     Umkreis (AG.FITC) mittig in der Scheibe, damit kein Bild über den Rand ragt. */
+     Umkreis (AG.FITC) mittig in der Scheibe, damit kein Bild über den Rand ragt.
+     Ein Fundstück (o.hs = die Helden, für die es wirkt) hat eine grüne Scheibe, als Glanzstück eine goldene, und sein Ring ist in die
+     Farben dieser Helden geteilt: je Held ein Ringstück, p = [Anteil 0…1 je Ringstück] (ohne p alle voll). */
   AG.medal = o => {
-    const D = o.D || 40, k = D / 40, rw = 3.4 * k, r = D / 2 - rw / 2 - 0.2 * k, C = 2 * Math.PI * r, c = D / 2, I = AG.ITEMS[o.id];
+    const D = o.D || 40, k = D / 40, rw = 3.4 * k, r = D / 2 - rw / 2 - 0.2 * k, C = 2 * Math.PI * r, c = D / 2, I = AG.pdef(o.id), FD = AG.FINDS[o.id];
     const circ = (cls, extra = '') => `<circle class="${cls}" cx="${c}" cy="${c}" r="${r.toFixed(2)}" fill="none" stroke-width="${rw.toFixed(2)}" ${extra}/>`;
     let ring = circ('r0');
-    if (o.n) { const gap = 3.2 * k, seg = C / o.n - gap;
+    if (o.hs) { const n = o.hs.length, gap = n > 1 ? 3.2 * k : 0, seg = C / n - gap;
+      o.hs.forEach((h, i) => { const at = `stroke-dashoffset="${(-(i * (seg + gap) + gap / 2)).toFixed(2)}" transform="rotate(-90 ${c} ${c})"`, q = Math.max(0, Math.min(1, o.p ? o.p[i] : 1));
+        ring += circ('tr', `stroke-dasharray="${seg.toFixed(2)} ${(C - seg).toFixed(2)}" ${at}`)
+          + circ('lt', `style="stroke:${AG.HEROES[h].color}" data-s="${seg.toFixed(2)}" stroke-dasharray="${(seg * q).toFixed(2)} ${C.toFixed(2)}" ${at}`); });
+    } else if (o.n) { const gap = 3.2 * k, seg = C / o.n - gap;
       for (let i = 0; i < o.n; i++) ring += circ(i < o.p ? 'sg on' : 'sg', `stroke-dasharray="${seg.toFixed(2)} ${(C - seg).toFixed(2)}" stroke-dashoffset="${(-(i * (seg + gap) + gap / 2)).toFixed(2)}" transform="rotate(-90 ${c} ${c})"`);
     } else ring += circ('tr') + circ('ar', `stroke-dasharray="${(C * Math.max(0, Math.min(1, o.p || 0))).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 ${c} ${c})"`);
     // Scheibe und Bild auf ganzen Pixeln
     const dd = 2 * Math.round((D - 2 * (rw + 1.1 * k)) / 2), off = (D - dd) / 2, F = (AG.FITC && AG.FITC[I.icon]) || [0, 0, 0.5], S = (dd / 2 - 1.5 - 1.5 * k) / F[2];
-    return `<span class="rk-m ${o.cls || ''}"${o.k != null ? ` data-k="${o.k}"` : ''} style="--D:${D}px;--hc:${AG.HEROES[o.h].color}" data-c="${C.toFixed(2)}"><svg viewBox="0 0 ${D} ${D}">${ring}</svg>`
+    return `<span class="rk-m ${FD ? (FD.glanz ? 'gl ' : 'fd ') : ''}${o.cls || ''}"${o.k != null ? ` data-k="${o.k}"` : ''} style="--D:${D}px;--hc:${AG.HEROES[o.hs ? o.hs[0] : o.h].color}" data-c="${C.toFixed(2)}"><svg viewBox="0 0 ${D} ${D}">${ring}</svg>`
       + `<i class="rk-d" style="left:${off}px;top:${off}px;width:${dd}px;height:${dd}px"></i>`
       + `<img src="${AG.iconSrc(I.icon)}" alt="" draggable="false" style="width:${S.toFixed(2)}px;height:${S.toFixed(2)}px;left:${(c - (0.5 + F[0]) * S).toFixed(2)}px;top:${(c - (0.5 + F[1]) * S).toFixed(2)}px"><b class="rk-n" hidden></b></span>`;
   };
-  /* Stand eines Medaillons nachführen (nur was sich geändert hat): p = Stücke bzw. Anteil, cls = Zustand, n = wie oft ausgelöst */
+  /* Stand eines Medaillons nachführen (nur was sich geändert hat): p = Stücke bzw. Anteil (beim geteilten Ring eines Fundstücks
+     je Ringstück ein Anteil), cls = Zustand, n = wie oft ausgelöst */
   AG.medalSet = (el, p, cls, n) => {
-    const m = el._m || (el._m = { p: null, cls: '', n: 0, sg: el.querySelectorAll('.sg'), ar: el.querySelector('.ar'), nb: el.querySelector('.rk-n'), C: +el.dataset.c });
-    if (m.sg.length) { if (p !== m.p) { m.sg.forEach((s, i) => s.classList.toggle('on', i < p)); m.p = p; } }
+    const m = el._m || (el._m = { p: null, cls: '', n: 0, sg: el.querySelectorAll('.sg'), lt: el.querySelectorAll('.lt'), ar: el.querySelector('.ar'), nb: el.querySelector('.rk-n'), C: +el.dataset.c });
+    if (m.lt.length) { m.p = m.p || [];
+      m.lt.forEach((a, i) => { const q = Math.round(Math.max(0, Math.min(1, p[i])) * 45); if (q !== m.p[i]) { a.setAttribute('stroke-dasharray', `${(+a.dataset.s * q / 45).toFixed(2)} ${m.C.toFixed(2)}`); m.p[i] = q; } }); }
+    else if (m.sg.length) { if (p !== m.p) { m.sg.forEach((s, i) => s.classList.toggle('on', i < p)); m.p = p; } }
     else { const q = Math.round(Math.max(0, Math.min(1, p)) * 90); if (q !== m.p) { m.ar.setAttribute('stroke-dasharray', `${(m.C * q / 90).toFixed(2)} ${m.C.toFixed(2)}`); m.p = q; } }
     if (cls !== m.cls) { if (m.cls) el.classList.remove(...m.cls.split(' ')); if (cls) el.classList.add(...cls.split(' ')); m.cls = cls; }
     if (n !== m.n) { m.nb.hidden = !n; m.nb.textContent = n > 99 ? '99' : n || ''; m.n = n; }

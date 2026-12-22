@@ -184,6 +184,7 @@
       if (!(k > 0) || r.coins < this.packPrice(k, r) || !this.packFits(k, x, y, rot, [k], r)) return false;
       r.coins -= this.packPrice(k, r);
       r.pack.it.push({ k, x, y, r: rot ? 1 : 0 });
+      delete this.piece(k, r).nw;
       r.gshop[i] = -1;
       AG.Save.write();
       return true;
@@ -472,12 +473,14 @@
       if (!this.mergeOn() || !F || !gb || a === b || F.glanz || ga.id !== gb.id || (ga.s || 1) !== (gb.s || 1) || (ga.s || 1) >= AG.FIND.MAX) return null;
       return { id: ga.id, s: (ga.s || 1) + 1, gr: (ga.gr || 0) + (gb.gr || 0) };
     },
-    /* Alle Paare, die im Rucksack nebeneinander liegen und verschmelzen können: [{ a, b }] – a ist das zuerst gepackte, es bleibt liegen */
+    /* Alle Paare, die im Rucksack nebeneinander liegen und verschmelzen können: [{ a, b }] – a ist das zuerst gepackte, es bleibt liegen.
+       Jedes Fundstück gehört zu höchstens einem Paar (liegen drei gleiche beisammen, zeigt sich das zweite Paar nach dem ersten). */
     packMerges(r = this.run()) {
-      const out = [];
+      const out = [], used = new Set();
       if (!r.pack || !this.mergeOn()) return out;
       r.pack.it.forEach((it, i) => { if (!this.isFind(it.k, r)) return;
-        this.packTouch(it.k, r).forEach(o => { if (r.pack.it.findIndex(x => x.k === o) > i && this.mergeTo(it.k, o, r)) out.push({ a: it.k, b: o }); }); });
+        this.packTouch(it.k, r).forEach(o => { if (used.has(it.k) || used.has(o) || !(r.pack.it.findIndex(x => x.k === o) > i) || !this.mergeTo(it.k, o, r)) return;
+          used.add(it.k); used.add(o); out.push({ a: it.k, b: o }); }); });
       return out;
     },
     /* Verschmelzen: Das stärkere Fundstück bleibt auf dem Feld des zuerst gepackten, das andere Feld wird frei. → { id, s, gr, k } oder null */
@@ -494,10 +497,14 @@
       AG.Save.write();
       return Object.assign(to, { k: keep });
     },
-    /* Nach einem Sieg wächst jeder Keimling im Rucksack: je Stern um seinen Wert (neben dem Feenstaub zählt ein Stern mehr) */
+    /* Nach einem Sieg wächst jeder Keimling im Rucksack: je Stern um seinen Wert (neben dem Feenstaub zählt ein Stern mehr).
+       → [{ k, by, gr }] (was gewachsen ist, für die Bilanz) */
     packWin(r = this.run()) {
-      if (!r || !r.pack || r.daily) return;
-      r.pack.it.forEach(it => { const g = this.piece(it.k, r), F = g && AG.FINDS[g.id]; if (F && F.fx.grow) g.gr = (g.gr || 0) + F.fx.grow * this.findStars(it.k, r); });
+      const out = [];
+      if (!r || !r.pack || r.daily) return out;
+      r.pack.it.forEach(it => { const g = this.piece(it.k, r), F = g && AG.FINDS[g.id]; if (!F || !F.fx.grow) return;
+        const by = F.fx.grow * this.findStars(it.k, r); g.gr = (g.gr || 0) + by; out.push({ k: it.k, by, gr: g.gr }); });
+      return out;
     }
   });
 })();

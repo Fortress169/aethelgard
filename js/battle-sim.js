@@ -565,6 +565,8 @@ window.AG = window.AG || {};
       this.emit({ t: 'bighit', u, hit: [t] });
     } else if (B.kind === 'ruf') {
       this.howlT = this.time + B.dur; this.howlK = B.atk;
+      // Wächterauge: Wen es schützt, den lässt das Geheul kalt – gegen ihn schlagen die Gegner so lange nicht härter zu (fdWT)
+      hs.forEach(h => { if (ward(h)) h.fdWT = this.howlT; });
       this.alliesOf(u).filter(a => !a.bench).forEach(a => this.fx('levelup', a, { s: a === u ? 1.5 : 1, dur: 0.6 }));
       this.emit({ t: 'bighit', u });
       this.emit({ t: 'shake', v: 4 });
@@ -760,7 +762,8 @@ window.AG = window.AG || {};
     // Anführer: Gegner direkt neben ihm schlagen härter zu
     if (!o.raw && src.side === 'foe' && this.units.some(x => x.alive && x !== src && x.side === src.side && has(x, 'anfuehrer') && cheb(x, src) === 1)) base *= 1.2;
     // Kriegsgeheul: alle Gegner schlagen eine Weile härter zu
-    if (!o.raw && src.side === 'foe' && this.howlT > this.time) base *= 1 + (this.howlK || 0);
+    let wardK = 0;
+    if (!o.raw && src.side === 'foe' && this.howlT > this.time) { if (tgt.fdWT > this.time) wardK = this.howlK || 0; else base *= 1 + (this.howlK || 0); }
     // Bannerträger: Gegner direkt neben ihm schlagen härter zu
     if (!o.raw && src.side === 'foe' && this.units.some(x => x.alive && x !== src && x.role === 'banner' && x.side === src.side && cheb(x, src) === 1)) base *= 1.5;
     // Schildträger: wer hinter ihm in seiner Spalte steht, ist vor Angriffen aus der Ferne geschützt
@@ -773,6 +776,7 @@ window.AG = window.AG || {};
     // Schwurbund: hält mehr aus, solange ein Verbündeter neben ihm steht
     if (tgt.ab === 'oath' && !o.raw && this.units.some(x => x.alive && x !== tgt && x.side === tgt.side && !x.bench && cheb(x, tgt) === 1)) { d *= 0.65; this.say(tgt, 'oath'); }
     d = Math.max(1, Math.round(d));
+    if (wardK) { const fW = fdOf(tgt, 'ward'); if (fW) fW.gb += d * wardK; }   // was das Geheul obendrauf gelegt hätte
     if (tgt.role && isSpell(src, o)) {
       // Spiegler: nimmt nur 30 % eines Zaubers und wirft 70 % auf den Zaubernden zurück
       if (tgt.role === 'spiegler') {
@@ -928,7 +932,8 @@ window.AG = window.AG || {};
   /* ---------- Fundstücke: Wirkungen aus dem Rucksack, die im Kampf geschehen (AG.FINDS) ---------- */
   /* u.fd = { Fundstück: { id, k, s, <Wirkung: Wert>, c, used, gd, gh, gs, gb } } – c = wie oft ausgelöst, used = verbraucht,
      gd/gh/gs/gb = Ertrag (Schaden, Heilung, Schild, abgewehrt). u.fdK = { Wirkung: Fundstück }: Jede Sorte zählt je Held einmal.
-     Am Helden selbst: fdHT/fdHV = Tempo des Jagdhorns bis · wie viel. Nur Zahlen, damit der Stand das Speichern übersteht.
+     Am Helden selbst: fdHT/fdHV = Tempo des Jagdhorns bis · wie viel, fdWT = das Kriegsgeheul prallt am Wächterauge ab bis.
+     Nur Zahlen, damit der Stand das Speichern übersteht.
      Dornenranke, Honigwabe, Moosherz und Bernsteintropfen wirken in damage() und heal(), das Wächterauge in bigHit(). */
   function fdOf(u, key) { return u.fd && u.fdK && u.fdK[key] != null ? u.fd[u.fdK[key]] : null; }
   /* Auslösen: zählt mit und meldet es der Anzeige (text = das Wort über dem Helden; quiet = nur das Medaillon leuchtet) */

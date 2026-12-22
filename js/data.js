@@ -904,28 +904,29 @@ AG.FIND = { name: 'Fundstück', color: '#86c25c', gname: 'Glanzstück', gcolor: 
     f_rindenstueck: mk('Rindenstück', 5, { def: 13 }, { fits: ['schild'], to: 'rindenschild',
       txt(s) { return `+${this.fx.def * s} Rüstung`; }, step(s) { return `+${this.fx.def * s}`; } }, 'Von einer Eiche, die nichts dagegen hatte.'),
     f_mondsplitter: mk('Mondsplitter', 5, { mana: 25, cast: 25 }, { fits: ['dolch'], to: 'mondsichel',
-      txt(s) { return `+${this.fx.mana * s} Mana zu Kampfbeginn|und nach jeder Fähigkeit`; }, step(s) { return `+${this.fx.mana * s}`; } }, 'Fällt nur in klaren Nächten vom Himmel.'),
+      txt(s) { return `+${this.fx.mana * s} Mana zu Kampfbeginn|und nach jeder Fähigkeit`; }, kurz(s) { return `+${this.fx.mana * s} Mana, auch je Fähigkeit`; }, step(s) { return `+${this.fx.mana * s}`; } }, 'Fällt nur in klaren Nächten vom Himmel.'),
     f_leuchtpilz:   mk('Leuchtpilz', 5, { regen: 0.012 }, { fits: ['stab'], to: 'pilzstab',
       txt(s) { return `heilt ${pct(this.fx.regen * s)} Leben je Sekunde`; }, step(s) { return pct(this.fx.regen * s); } }, 'Sein Licht heilt kleine Kratzer. Essen sollte man ihn nicht.'),
     f_wolfsfaehrte: mk('Wolfsfährte', 6, { pack: 0.12 }, { short: 'Wolfs\u00ADfährte',
-      txt(s) { return `+${pct(this.fx.pack * s)} Angriff je Held,|den sie stärkt`; }, step(s) { return `+${pct(this.fx.pack * s)}`; } }, 'Wo einer läuft, laufen bald alle.'),
+      txt(s) { return `+${pct(this.fx.pack * s)} Angriff je Held,|den sie stärkt`; }, kurz(s) { return `+${pct(this.fx.pack * s)} Angriff je Held`; }, step(s) { return `+${pct(this.fx.pack * s)}`; } }, 'Wo einer läuft, laufen bald alle.'),
     f_dornenranke:  mk('Dornenranke', 6, { thorns: 0.20 }, { short: 'Dornen\u00ADranke',
-      txt(s) { return `wirft ${pct(this.fx.thorns * s)} des|erlittenen Schadens zurück`; }, step(s) { return pct(this.fx.thorns * s); } }, 'Wer hineingreift, merkt es sich.'),
+      txt(s) { return `wirft ${pct(this.fx.thorns * s)} des|erlittenen Schadens zurück`; }, kurz(s) { return `wirft ${pct(this.fx.thorns * s)} Schaden zurück`; }, step(s) { return pct(this.fx.thorns * s); } }, 'Wer hineingreift, merkt es sich.'),
     f_keimling:     mk('Keimling', 7, { grow: 3 }, {
-      txt(s) { return `wächst: nach jedem Sieg|+${this.fx.grow * s}\u00a0% Angriff und Leben`; }, step(s) { return `+${this.fx.grow * s}\u00a0%`; } }, 'Braucht nur Zeit. Und ein paar Siege.'),
+      txt(s) { return `wächst: nach jedem Sieg|+${this.fx.grow * s}\u00a0% Angriff und Leben`; }, kurz(s) { return `wächst +${this.fx.grow * s}\u00a0% je Sieg`; }, step(s) { return `+${this.fx.grow * s}\u00a0%`; } }, 'Braucht nur Zeit. Und ein paar Siege.'),
     f_honigwabe:    mk('Honigwabe', 8, { healUp: 0.5 }, {
       txt(s) { return `Heilung wirkt ${pct(this.fx.healUp * s)} stärker`; }, step(s) { return pct(this.fx.healUp * s); } }, 'Klebt an den Fingern und heilt fast alles.'),
     f_moosherz:     mk('Moosherz', 8, { lowShield: 0.2 }, { med: 1, word: 'Schild',
-      txt(s) { return `unter ${pct(AG.FIND.LOW)} Leben einmal je Kampf:|Schild in Höhe von ${pct(this.fx.lowShield * s)} des Lebens`; }, step(s) { return pct(this.fx.lowShield * s); } }, 'Weich, grün und erstaunlich stur.'),
+      txt(s) { return `unter ${pct(AG.FIND.LOW)} Leben einmal je Kampf:|Schild von ${pct(this.fx.lowShield * s)} des Lebens`; }, kurz(s) { return `Schild von ${pct(this.fx.lowShield * s)} des Lebens`; }, step(s) { return pct(this.fx.lowShield * s); } }, 'Weich, grün und erstaunlich stur.'),
     f_jagdhorn:     mk('Jagdhorn', 8, { horn: 0.5 }, { med: 1, count: 'max',
-      txt(s) { return `zu Kampfbeginn und je besiegtem Gegner:|${AG.FIND.HORN_T} Sekunden +${pct(this.fx.horn * s)} Tempo`; }, step(s) { return `+${pct(this.fx.horn * s)}`; } }, 'Ein Stoß, und alle Beine werden schneller.'),
+      txt(s) { return `zu Kampfbeginn und je besiegtem Gegner:|${AG.FIND.HORN_T} Sekunden +${pct(this.fx.horn * s)} Tempo`; }, kurz(s) { return `${AG.FIND.HORN_T} Sekunden +${pct(this.fx.horn * s)} Tempo`; }, step(s) { return `+${pct(this.fx.horn * s)}`; } }, 'Ein Stoß, und alle Beine werden schneller.'),
     f_waechterauge: mk('Wächterauge', 9, { ward: 1 }, { med: 1, word: 'Verfehlt', short: 'Wächter\u00ADauge',
       txt(s) { return s > 1 ? `die ersten ${s === 2 ? 'zwei' : 'drei'} Großangriffe|jedes Kampfes verfehlen die Träger` : 'der erste Großangriff jedes|Kampfes verfehlt die Träger'; },
+      kurz(s) { return s > 1 ? `${s} Großangriffe verfehlen` : '1 Großangriff verfehlt'; },
       step(s) { return s === 2 ? 'die ersten zwei' : 'die ersten drei'; } }, 'Es blinzelt nie. Wer hier wen bewacht, bleibt offen.'),
     f_feenstaub:    mk('Feenstaub', 10, { lift: 1 }, { glanz: 1, price: 3,
-      txt() { return 'Fundstücke, die er berührt,|zählen einen Stern höher'; } }, 'Eine Prise macht aus Gut noch Besser.'),
+      txt() { return 'Fundstücke, die er berührt,|zählen einen Stern höher'; }, kurz() { return 'hebt Fundstücke um einen Stern'; } }, 'Eine Prise macht aus Gut noch Besser.'),
     f_bernsteintropfen: mk('Bernsteintropfen', 10, { rise: 0.4 }, { glanz: 1, price: 3, med: 1, word: 'Steht wieder auf', short: 'Bernstein\u00ADtropfen',
-      txt() { return `wer fallen würde, steht einmal je|Kampf mit ${pct(this.fx.rise)} Leben wieder auf`; } }, 'Darin schläft ein zweiter Atemzug.')
+      txt() { return `wer fallen würde, steht einmal je|Kampf mit ${pct(this.fx.rise)} Leben wieder auf`; }, kurz() { return `steht mit ${pct(this.fx.rise)} Leben wieder auf`; } }, 'Darin schläft ein zweiter Atemzug.')
   };
   for (const k in AG.FINDS) AG.FINDS[k].icon = 'itm-' + k;
   /* Sterne eines Fundstücks, wie sie zählen (Glanzstücke haben keine) */
@@ -946,11 +947,14 @@ AG.FIND = { name: 'Fundstück', color: '#86c25c', gname: 'Glanzstück', gcolor: 
   AG.findRank = f => { const fx = AG.FINDS[f.id].fx, s = stars(f); return fx.pack ? s * Math.max(1, f.n || 1) : fx.grow ? (f.gr || 0) + s / 100 : s; };
   AG.findBest = list => { const by = {}; list.forEach(f => { if (!by[f.id] || AG.findRank(f) > AG.findRank(by[f.id])) by[f.id] = f; }); return list.filter(f => by[f.id] === f); };
   /* Wirkung in Worten. f = Sorte (dann mit einem Stern) oder { id, s, n, gr } mit dem Stand im Rucksack:
-     Wolfsfährte und Keimling nennen dann ihren Wert von jetzt. one: in einer Zeile */
-  AG.findText = (f, one) => {
-    const o = typeof f === 'string' ? { id: f } : f, F = AG.FINDS[o.id], s = stars(o);
-    const t = F.fx.pack && o.n ? `+${pct(F.fx.pack * s * o.n)} Angriff` : F.fx.grow && o.gr != null ? `+${o.gr}\u00a0% Angriff und Leben` : F.txt(s);
-    return one ? t.replace(/\|/g, ' ') : t;
+     Wolfsfährte und Keimling nennen dann ihren Wert von jetzt. Ohne mode: ausführlich, „|“ ist der erlaubte Zeilenumbruch.
+     mode true: ausführlich in einer Zeile. mode 'kurz': die knappe Fassung für enge Zeilen (Verschmelzen, Fassung, Kampf). */
+  AG.findText = (f, mode) => {
+    const o = typeof f === 'string' ? { id: f } : f, F = AG.FINDS[o.id], s = stars(o), kurz = mode === 'kurz';
+    if (F.fx.pack && o.n) return `+${pct(F.fx.pack * s * o.n)} Angriff`;
+    if (F.fx.grow && o.gr != null) return kurz ? `+${o.gr}\u00a0%, wächst +${F.fx.grow * s}\u00a0% je Sieg` : `+${o.gr}\u00a0% Angriff und Leben`;
+    const t = kurz && F.kurz ? F.kurz(s) : F.txt(s);
+    return mode ? t.replace(/\|/g, ' ') : t;
   };
   /* Die Werte-Anteile einer Liste von Fundstücken (für Summenzeilen): [{ t }] */
   AG.findSum = finds => {

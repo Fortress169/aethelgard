@@ -30,7 +30,7 @@
       chal: { day: '', won: {}, loss: {} },
       shards: 0, shardBack: 1,
       unl: {},
-      pk: {}
+      pk: { b1: 1 }
     };
   }
 
@@ -55,6 +55,15 @@
     // Altlasten: Ton-Schalter gibt es nicht mehr, Anlegedatum wurde nie gelesen
     if (s.settings) { delete s.settings.music; delete s.settings.sfx; }
     delete s.created;
+    // v0.9.99 (Paket B): der Waldschatz. Wer die Stufe 5 hinter sich hat, kennt die sieben alten Fundstücke schon (Sammelalbum, keine
+    // Marke „Neu“). Wer schon über Stufe 9 hinaus ist, bekommt die Karte „Verschmelzen“ nicht nachträglich auf der Karte, sondern im
+    // Laden, sobald dort zum ersten Mal zwei gleiche Fundstücke nebeneinander liegen.
+    if (!(s.pk && s.pk.b1)) {
+      const at = (s.path && s.path.reached) || 1, K = s.pk = s.pk || {};
+      if (at > AG.PACK.FIND_AT) { K.fs = K.fs || {}; Object.keys(AG.FINDS).forEach(id => { if (AG.FINDS[id].at <= AG.PACK.FIND_AT) K.fs[id] = 1; }); }
+      if (at > AG.PACK.MERGE_AT) K.mwait = 1;
+      K.b1 = 1;
+    }
     const base = fresh();
     // v0.9.93: Rucksack – bestehende Spielstände bekommen die Sattlerei so weit ausgebaut, wie es zu ihrer erreichten Stufe passt
     if (s.buildings && s.buildings.sattlerei == null) {
