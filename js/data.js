@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.108';
+AG.VERSION = '0.9.109';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -491,13 +491,14 @@ AG.roleFirst = id => {
 };
 
 /* Großangriffe: Gegner mit Uhr. Schon beim Aufstellen sieht man, was kommt; Fähigkeiten und Betäubungen werfen die Uhr zurück.
+   Feld-Angriffe treffen, wer beim Einschlag auf den markierten Feldern steht (seit 0.9.109, vorher zählte die Aufstellung).
    first/every: Sekunden bis zum ersten Angriff und danach; back: so weit springt die Uhr beim Stören zurück (höchstens einmal je lock Sekunden);
    gap: der zweite Großangriff eines Kampfes kommt um so viel später; pulse: so lange vorher pulsiert die Markierung;
    trace: so deutlich bleiben die Felder eines Feld-Angriffs im Kampf liegen, bis sie aufglühen */
 AG.BIG_K = { first: 7, every: 9, back: 2, lock: 1, gap: 3, pulse: 1.5, cast: 0.35, hp: 1.4, trace: 0.34 };
 /* Die drei Arten: eigene Farbe und eigenes Zeichen (24er-Raster) */
 AG.BIG_KIND = {
-  feld: { name: 'Feld-Angriff', color: '#f0762a', rgb: '240,118,42', how: 'Trifft alle, die auf seinen Feldern aufgestellt sind.',
+  feld: { name: 'Feld-Angriff', color: '#f0762a', rgb: '240,118,42', how: 'Trifft alle, die beim Einschlag auf seinen Feldern stehen.',
     d: 'M12.2 1.4c.5 2.8 4 4.1 4 8a4.2 4.2 0 0 1-8.4 0c0-2 1.2-3.4 2-4.1.1 1.4.6 2.2 1.4 2.3-.3-2.2-.2-4.3 1-6.2zM12 15.2l9.6 3.5-9.6 3.5-9.6-3.5z' },
   ziel: { name: 'Ziel-Angriff', color: '#9a6cf0', rgb: '154,108,240', how: 'Trifft den Helden, auf den seine Regel zeigt.', fill: 'evenodd',
     d: 'M12 4.8C6.4 4.8 2.5 9.1 1.1 12c1.4 2.9 5.3 7.2 10.9 7.2S21.5 14.9 22.9 12C21.5 9.1 17.6 4.8 12 4.8zm0 2.7a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2.4a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2z' },
@@ -506,9 +507,8 @@ AG.BIG_KIND = {
 };
 AG.BIG = {
   funkenregen:    { name: 'Funkenregen', kind: 'feld', by: 'feuerkobold', dmg: 0.35, rain: true,
-    text: 'Markiert fünf Felder. Wer dort aufgestellt ist, wird bei jedem Funkenregen getroffen und verliert 35 % seines Lebens, egal wohin er im Kampf läuft.',
-    short: 'Markiert fünf Felder. Wer dort aufgestellt ist, verliert bei jedem Funkenregen 35 % seines Lebens.',
-    tip: 'Es zählt, wo deine Helden beim Kampfbeginn stehen. Stell niemanden auf die markierten Felder.' },
+    text: 'Lässt Funken auf fünf markierte Felder regnen. Wer dann dort steht, verliert 35 % seines Lebens.',
+    short: 'Lässt Funken auf fünf markierte Felder regnen. Wer dort steht, verliert 35 % seines Lebens.' },
   aschenmal:      { name: 'Aschenmal', kind: 'ziel', by: 'aschegeist', mark: 4,
     text: 'Zeichnet den hintersten Helden seiner Spalte: 4 Sekunden lang greifen alle Gegner nur ihn an. Steht dort keiner, zählt die nächste Spalte.',
     short: 'Zeichnet den hintersten Helden seiner Spalte. 4 Sekunden lang greifen alle Gegner nur ihn an.',
@@ -518,12 +518,11 @@ AG.BIG = {
     short: 'Nur in Elitekämpfen. Alle Gegner schlagen 5 Sekunden lang 40 % härter zu.',
     tip: 'Schalte ihn früh aus oder wirf seine Uhr zurück.' },
   bernsteinflut:  { name: 'Bernsteinflut', kind: 'feld', by: 'bernsteinwaechter', boss: true, stun: 2.5, dmg: 0.1, haste: 1.5,
-    text: 'Versiegelt abwechselnd zwei Reihen in Bernstein. Wer dort aufgestellt ist, verliert 10 % seines Lebens und ist 2,5 Sekunden betäubt, egal wohin er im Kampf läuft. Unter halbem Leben läuft seine Uhr schneller.',
-    short: 'Nur beim Boss. Wer in seinen zwei Reihen aufgestellt ist, verliert 10 % Leben und ist 2,5 Sekunden betäubt.',
-    tip: 'Es zählt, wo deine Helden beim Kampfbeginn stehen. Die hell markierte Reihe ist zuerst dran, eine Reihe bleibt immer frei.' }
+    text: 'Versiegelt die markierte Reihe in Bernstein. Wer dann dort steht, verliert 10 % seines Lebens und ist 2,5 Sekunden betäubt. Danach ist die Reihe dran, in der die meisten Helden stehen. Unter halbem Leben läuft seine Uhr schneller.',
+    short: 'Nur beim Boss. Wer in der markierten Reihe steht, verliert 10 % Leben und ist 2,5 Sekunden betäubt.' }
 };
 // Zahl und Einheit bleiben in einer Zeile
-Object.values(AG.BIG).forEach(B => ['text', 'short', 'tip'].forEach(k => { B[k] = B[k].replace(/(\d) (%|Sekunden)/g, '$1\u00a0$2'); }));
+Object.values(AG.BIG).forEach(B => ['text', 'short', 'tip'].forEach(k => { if (B[k]) B[k] = B[k].replace(/(\d) (%|Sekunden)/g, '$1\u00a0$2'); }));
 /* Ab welcher Stufe ein Großangriff zuerst auftaucht */
 AG.bigFirst = id => {
   let n = 0;

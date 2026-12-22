@@ -140,7 +140,8 @@
   const GLOW = { ember: ['255,236,170', '255,130,40'], frost: ['235,250,255', '120,200,255'], leaf: ['235,255,210', '110,220,90'],
     moon: ['245,245,255', '150,165,255'], gold: ['255,250,225', '255,195,70'] };
   const ease = t => 1 - Math.pow(1 - t, 3);
-  const EMBER_FALL = 0.26, TRAIL_T = 1.2;   // Funkenregen: Fallzeit eines Funkens; so lange vor dem Einschlag läuft die Funkenspur zum Helden
+  const EMBER_FALL = 0.26;   // Funkenregen: Fallzeit eines Funkens
+  const AIM_N = 3;           // Feld-Angriffe: so viele Proben sagen voraus, wo die Gruppe beim ersten Einschlag steht
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   AG.Battle = {
@@ -409,50 +410,68 @@
       }
       return u;
     },
-    /* Feld-Angriffe zielen auf die Aufstellung, die beim ersten Öffnen des Kampfes steht – danach bleiben die Felder fest.
-       So liegt (wenn möglich) immer ein Held auf einem markierten Feld: Es gibt etwas zu entscheiden. Wer stehen bleibt (Fernkämpfer), zählt mehr. */
-    aimBigs(fight, heroes) {
+    /* Wohin die Großangriffe zielen – einmal beim ersten Öffnen des Kampfes, danach bleibt es fest (nur die Bernsteinflut wandert im Kampf).
+       Aschenmal: Der Träger stellt sich dem richtigen Helden gegenüber. Feld-Angriffe: dorthin, wo die Gruppe beim ersten Einschlag stehen
+       wird, wenn sie so bleibt – sonst regnete es auf leere Felder, denn fast alle Helden laufen nach dem Start los. Das zeigen AIM_N
+       unsichtbare Kämpfe bis zum ersten Einschlag. Wer umstellt, weicht aus.
+       Als Generator, damit die Eichung im Hintergrund dazwischen Luft holen kann. */
+    *aimSteps(fight, heroes) {
       const hs = heroes.filter(h => !h.bench), top = k => Math.max(1, ...hs.map(h => h[k] || 0));
       const tA = top('atk'), tH = top('maxHp');
       const free = (r, c, me) => !fight.foes.some(g => g !== me && g[1] === r && g[2] === c);
       fight.foes.forEach(f => {
         const B = AG.BIG[f[7]];
-        if (!B) return;
-        if (B.kind === 'ziel') {
-          // Aschenmal: Der Träger stellt sich dem Fernkämpfer gegenüber, der am meisten austeilt (so weit in seiner Reihe Platz ist).
-          const val = h => h ? (h.range > 1 ? 2 : 1) * (1 + (h.atk || 0) / tA) : 0;
-          const cols = [0, 1, 2, 3, 4].map(c => [c, val(AG.Sim.bigTarget({ c }, hs))]).sort((a, b) => b[1] - a[1] || Math.abs(a[0] - f[2]) - Math.abs(b[0] - f[2]) || a[0] - b[0]);
-          const now = cols.find(x => x[0] === f[2])[1];
-          for (const [c, v] of cols) {
-            if (c === f[2] || v <= now) break;
-            if (free(f[1], c, f)) { f[2] = c; break; }
-            // ein einfacher Gegner in seiner Reihe tauscht den Platz mit ihm
-            const g = fight.foes.find(x => x !== f && x[1] === f[1] && x[2] === c && !x[3] && !x[5] && !x[7] && !AG.COMBAT[x[0]].boss && (AG.COMBAT[x[0]].size || 1) <= 1);
-            if (g) { g[2] = f[2]; f[2] = c; break; }
-          }
-          return;
+        if (!B || B.kind !== 'ziel') return;
+        // Aschenmal: Der Träger stellt sich dem Fernkämpfer gegenüber, der am meisten austeilt (so weit in seiner Reihe Platz ist).
+        const val = h => h ? (h.range > 1 ? 2 : 1) * (1 + (h.atk || 0) / tA) : 0;
+        const cols = [0, 1, 2, 3, 4].map(c => [c, val(AG.Sim.bigTarget({ c }, hs))]).sort((a, b) => b[1] - a[1] || Math.abs(a[0] - f[2]) - Math.abs(b[0] - f[2]) || a[0] - b[0]);
+        const now = cols.find(x => x[0] === f[2])[1];
+        for (const [c, v] of cols) {
+          if (c === f[2] || v <= now) break;
+          if (free(f[1], c, f)) { f[2] = c; break; }
+          // ein einfacher Gegner in seiner Reihe tauscht den Platz mit ihm
+          const g = fight.foes.find(x => x !== f && x[1] === f[1] && x[2] === c && !x[3] && !x[5] && !x[7] && !AG.COMBAT[x[0]].boss && (AG.COMBAT[x[0]].size || 1) <= 1);
+          if (g) { g[2] = f[2]; f[2] = c; break; }
         }
-        if (B.kind !== 'feld' || !f[6]) return;
-        // Feld-Angriffe treffen, wer dort aufgestellt ist: möglichst viele Helden; bei Gleichstand die Felder des zähesten
-        const w = h => 1 + 0.3 * (h.maxHp || 0) / tH;
-        if (B.boss) {
-          // Bernsteinflut: die vollste Reihe ist zuerst dran, eine bleibt frei
-          const sc = r => hs.filter(h => h.r === r).reduce((a, h) => a + w(h), 0), at = r => (f[6].indexOf(r) + 3) % 3;   // bei Gleichstand bleibt die bisherige Reihenfolge
-          f[6] = [4, 5, 6].sort((a, b) => sc(b) - sc(a) || at(a) - at(b)).slice(0, 2);
+      });
+      const aim = fight.foes.filter(f => f[6] && AG.BIG[f[7]] && AG.BIG[f[7]].kind === 'feld');
+      if (!aim.length || !hs.length) return fight;
+      // je Träger: wo standen die Helden bei seinem ersten Einschlag? (fällt er vorher, zählt der Zeitpunkt, zu dem er gekommen wäre)
+      const seen = aim.map(() => []);
+      for (let n = 0; n < AIM_N; n++) {
+        const hu = hs.map(h => { const u = AG.Sim.makeUnit({ kind: h.kind, side: 'hero', r: h.r, c: h.c, stats: h.stats, traits: h.traits, stars: h.stars }); u.mana = h.mana; return u; });
+        const fu = fight.foes.map(f => this.foeUnit(fight, f)), car = aim.map(f => fu[fight.foes.indexOf(f)]);
+        car.forEach(u => { if (u.bigRows) u.bigRows = [-9]; else u.bigCells = []; });   // die Probe selbst trifft niemanden
+        const sim = new AG.Sim.Sim([...hu, ...fu]), got = car.map(() => null), late = car.map(() => null);
+        const stand = () => hu.filter(u => u.alive).map(u => [Math.round(u.py), Math.round(u.px), 1 + 0.3 * u.maxHp / tH]);
+        for (let k = 1; !sim.over && sim.time < 14 && got.some(g => !g); k++) {
+          sim.step(DT * 2);
+          sim.events.forEach(e => { const i = e.t === 'bighit' ? car.indexOf(e.u) : -1; if (i >= 0 && !got[i]) got[i] = stand(); });
+          sim.events.length = 0;
+          car.forEach((u, i) => { if (!got[i] && sim.time <= u.bigFirst + AG.BIG_K.cast) late[i] = stand(); });
+          if (k % 40 === 0) yield;
+        }
+        seen.forEach((s, i) => s.push(got[i] || late[i] || []));
+        yield;
+      }
+      aim.forEach((f, i) => {
+        const at = seen[i].flat();
+        if (AG.BIG[f[7]].boss) {
+          const sc = r => at.reduce((a, q) => a + (q[0] === r ? q[2] : 0), 0);
+          f[6] = [[1, 2, 3, 4, 5, 6].sort((a, b) => sc(b) - sc(a) || b - a)[0]];
         } else {
-          const cross = c => [[5, c], [4, c], [6, c], [5, c - 1], [5, c + 1]];
-          const sc = c => cross(c).reduce((a, [r, cc]) => a + hs.filter(h => h.r === r && h.c === cc).reduce((x, h) => x + w(h), 0), 0);
-          const c = [1, 2, 3].sort((a, b) => sc(b) - sc(a) || Math.abs(a - f[2]) - Math.abs(b - f[2]) || a - b)[0];
-          f[6] = cross(c);
+          // das Kreuz liegt immer ganz auf dem Brett und nie in den hinteren Reihen der Gegner
+          const cross = (r, c) => [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]];
+          const sc = m => cross(...m).reduce((a, [r, c]) => a + at.reduce((x, q) => x + (q[0] === r && q[1] === c ? q[2] : 0), 0), 0);
+          f[6] = cross(...[3, 4, 5].flatMap(r => [2, 1, 3].map(c => [r, c])).sort((a, b) => sc(b) - sc(a) || Math.abs(a[1] - f[2]) - Math.abs(b[1] - f[2]) || b[0] - a[0])[0]);
         }
       });
       return fight;
     },
+    aimBigs(fight, heroes) { const g = this.aimSteps(fight, heroes); while (!g.next().done); return fight; },
     /* Für Proben (Eichung, Gefahr-Anzeige, Einschätzung auf der Karte): eine Kopie des Kampfes, gezielt auf die angenommene Aufstellung */
-    aimedCopy(fight, heroes) {
-      if (!(fight.big || []).length) return fight;
-      return this.aimBigs(Object.assign({}, fight, { foes: fight.foes.map(f => f.map(x => Array.isArray(x) ? x.map(y => Array.isArray(y) ? y.slice() : y) : x)) }), heroes);
-    },
+    fightCopy(fight) { return Object.assign({}, fight, { foes: fight.foes.map(f => f.map(x => Array.isArray(x) ? x.map(y => Array.isArray(y) ? y.slice() : y) : x)) }); },
+    aimedCopy(fight, heroes) { return (fight.big || []).length ? this.aimBigs(this.fightCopy(fight), heroes) : fight; },
     /* Kampfplan: die Gesamtstärke (Leben × Angriff) bleibt beim Faktor PLAN_K.total – der Plan verteilt sie nur um */
     planNorm(fight) {
       let a = 0, b = 0;
@@ -590,8 +609,9 @@
         try { return fn(); } finally { Math.random = real; } };
       const team = form => formSpots(mt.map(m => AG.Sim.makeUnit({ kind: m.id, side: 'hero', r: ROWS - 1, c: 0, stats: Object.assign({}, m.stats), traits: AG.HEROES[m.id].traits, stars: m.st })), form || 0);
       // Feld-Angriffe zielen auf die Standard-Aufstellung – so wie sie im echten Kampf auf die Aufstellung zielen, die beim Öffnen steht
-      const aimed = (fight.big || []).length ? use(() => this.aimedCopy(fight, team())) : fight;
+      let aimed = fight;
       const self = this;
+      if ((fight.big || []).length) { aimed = this.fightCopy(fight); const g = this.aimSteps(aimed, use(() => team())); while (!use(() => g.next()).done) yield; }
       function* won(k, form) {
         const fo = Object.assign({}, aimed, { mul: (aimed.mul || 1) / k });
         const sim = use(() => new AG.Sim.Sim([...team(form), ...fo.foes.map(f => self.foeUnit(fo, f))]));
@@ -613,8 +633,12 @@
       this.q('result').hidden = true; this.q('pack').hidden = false;
 
       const T = this.makeTeams(fight);
-      // Feld-Angriffe einmal auf die jetzige Aufstellung richten, danach bleiben sie fest
-      if ((fight.big || []).length && !fight.aim) { this.aimBigs(fight, T.heroes); fight.aim = 1; T.foes = fight.foes.map(f => this.foeUnit(fight, f)); }
+      // Großangriffe einmal auf die jetzige Aufstellung richten, danach bleiben sie fest (aim 1: die Zielweise bis 0.9.108). Steht noch
+      // nicht die ganze Gruppe auf dem Feld, zählt sie so, wie sie sich von selbst hinstellen würde; ohne Helden wartet das Zielen.
+      if ((fight.big || []).length && fight.aim !== 2 && T.heroes.length) {
+        const full = T.heroes.filter(h => !h.bench).length >= Math.min(this.teamSize(), T.heroes.length);
+        this.aimBigs(fight, full ? T.heroes : this.makeTeams(fight, true).heroes); fight.aim = 2; T.foes = fight.foes.map(f => this.foeUnit(fight, f));
+      }
       this.heroes = T.heroes; this.foes = T.foes;
       preload([...new Set(this.heroes.map(skinOf)), ...this.foes.map(f => f.kind), ...later(this.foes)]);
       this.setHeader();
@@ -675,8 +699,8 @@
       const sh = AG.UI.sheet(`
         <div class="fi ri pl bgi">
           <div class="fi-top"><span class="pl-ics n${list.length}">${list.map(x => AG.bigIcon(x.id)).join('')}</span><span class="fi-tx"><small>${intro ? 'Neu: ' : ''}${one ? 'Großangriff' : 'Großangriffe'}</small><b>${one ? one.B.name : 'Zwei auf einmal'}</b></span></div>
-          ${first ? '<p class="ri-tx">Manche Gegner sammeln Kraft für einen Großangriff. Der Ring über ihrem Lebensbalken zählt herunter: Bei 0 schlagen sie zu, danach lädt die Uhr neu. Wen es trifft, entscheidet deine Aufstellung: Die\u00a0Marken über deinen Helden zeigen es schon jetzt.</p>' : ''}
-          ${one ? `<p class="ri-tx">${one.B.text}</p><p class="ri-tip"><b>Tipp:</b> ${one.B.tip}</p>`
+          ${first ? '<p class="ri-tx">Manche Gegner sammeln Kraft für einen Großangriff. Der Ring über ihrem Lebensbalken zählt herunter: Bei 0 schlagen sie zu, danach lädt die Uhr neu.</p>' : ''}
+          ${one ? `<p class="ri-tx">${one.B.text}</p>${one.B.tip ? `<p class="ri-tip"><b>Tipp:</b> ${one.B.tip}</p>` : ''}`
             : `<div class="pl-roles">${list.map(x => `
             <div class="pl-role">${AG.bigIcon(x.id)}<div><span class="bgi-h"><b style="color:${col(x)}">${x.B.name}</b><small>zuerst nach ${x.first}\u00a0s</small></span><p>${x.B.text}</p></div></div>`).join('')}</div>`}
           <p class="ri-note">${one ? `Zuerst nach ${one.first}\u00a0s, danach alle ${K.every}\u00a0s.` : `Danach alle ${K.every}\u00a0s.`} Fähigkeiten und Betäubungen werfen die Uhr um ${K.back}\u00a0s zurück. Fällt der Gegner, bleibt der Angriff aus.</p>
@@ -1755,21 +1779,19 @@
       c.fillStyle = col; c.fill(path, K.fill || 'nonzero'); c.restore();
     },
     /* Markiertes Feld: flaches Bodenmuster mit gestrichelter Kante und Schraffur.
-       k: 0 (Uhr voll) bis 1 (Einschlag) – so weit ist das Feld von außen nach innen gefüllt; hot: letzte Sekunden; dim: erst danach dran */
-    drawBigTile(c, t, r, col, rgb, k, hot, dim) {
-      const p = this.tile(r, col), tw = p.tw, a = (dim ? 0.5 : 1) * (hot ? 0.78 + 0.22 * Math.sin(t * 14) : 1);
+       k: 0 (Uhr voll) bis 1 (Einschlag) – so weit ist das Feld von außen nach innen gefüllt; hot: letzte Sekunden */
+    drawBigTile(c, t, r, col, rgb, k, hot) {
+      const p = this.tile(r, col), tw = p.tw, a = hot ? 0.78 + 0.22 * Math.sin(t * 14) : 1;
       c.save();
       this.tileQuad(c, r, col);
-      c.fillStyle = `rgba(${rgb},${(dim ? 0.08 : 0.16) * a})`; c.fill();
-      if (!dim) {
-        c.save(); c.clip();
-        c.strokeStyle = `rgba(${rgb},${0.4 * a})`; c.lineWidth = 2.2;
-        for (let i = -6; i <= 6; i++) { c.beginPath(); c.moveTo(p.x + i * tw * 0.17 - tw * 0.45, p.y + tw * 0.45); c.lineTo(p.x + i * tw * 0.17 + tw * 0.45, p.y - tw * 0.45); c.stroke(); }
-        c.restore();
-        if (k > 0.01) {
-          this.tileQuad(c, r, col); this.tileQuad(c, r, col, 0.1 + 0.9 * Math.min(1, k), true);
-          c.fillStyle = `rgba(${rgb},${(0.42 + 0.3 * k) * a})`; c.fill('evenodd');
-        }
+      c.fillStyle = `rgba(${rgb},${0.16 * a})`; c.fill();
+      c.save(); c.clip();
+      c.strokeStyle = `rgba(${rgb},${0.4 * a})`; c.lineWidth = 2.2;
+      for (let i = -6; i <= 6; i++) { c.beginPath(); c.moveTo(p.x + i * tw * 0.17 - tw * 0.45, p.y + tw * 0.45); c.lineTo(p.x + i * tw * 0.17 + tw * 0.45, p.y - tw * 0.45); c.stroke(); }
+      c.restore();
+      if (k > 0.01) {
+        this.tileQuad(c, r, col); this.tileQuad(c, r, col, 0.1 + 0.9 * Math.min(1, k), true);
+        c.fillStyle = `rgba(${rgb},${(0.42 + 0.3 * k) * a})`; c.fill('evenodd');
       }
       this.tileQuad(c, r, col);
       c.lineWidth = 4.5; c.strokeStyle = `rgba(40,16,8,${0.28 * a})`; c.stroke();
@@ -1781,24 +1803,24 @@
     /* Sekunden bis zum Einschlag (Uhr plus die kurze Ausholzeit) */
     bigLead(u) { return u.bigDue != null ? u.bigDue : u.bigT + AG.BIG_K.cast; },
     /* Die Felder eines Feld-Angriffs im Kampf: Sie bleiben als blasse Spur liegen, glühen vor dem Einschlag auf und schlagen dann sichtbar ein.
-       Je Kreuz bzw. Reihe eine Zone: a = Sichtbarkeit, g = Glut, q = so weit ist die Funkenspur zu den Getroffenen gelaufen (0 bis 1). Alle gleiten, damit nichts springt – auch wenn der Gegner fällt oder gestört wird. */
+       Je Kreuz bzw. Reihe eine Zone: a = Sichtbarkeit, g = Glut. Beide gleiten, damit nichts springt – auch wenn der Gegner fällt oder gestört wird.
+       Wandert die Reihe der Bernsteinflut weiter, blendet die alte Zone aus und die neue ein. */
     stepZones(dt) {
       const K = AG.BIG_K;
       for (const u of this.foes) if (u.bigCells || u.bigRows) {
         if (!this.sim) { u._bz = null; continue; }
-        const rows = u.bigRows, Z = u._bz || (u._bz = (rows ? [...new Set(rows)] : [null]).map(row => ({ row, a: 1, g: 0, q: 0, hit: [], cells: rows ? Array.from({ length: COLS }, (_, x) => [row, x]) : u.bigCells })));
+        const row = u.bigRows ? u.bigRows[(u.bigI || 0) % u.bigRows.length] : null, Z = u._bz || (u._bz = []);
         const live = this.phase === 'fight' && u.alive && !u.hidden && u.bigT != null, lead = live ? this.bigLead(u) : 99;
+        if (live && !Z.some(z => z.row === row)) Z.push({ row, a: Z.length ? 0 : 1, g: 0, cells: row == null ? u.bigCells : Array.from({ length: COLS }, (_, x) => [row, x]) });
         for (const z of Z) {
-          z.next = !rows || rows[(u.bigI || 0) % rows.length] === z.row;
-          const g = live && z.next ? clamp(1 - lead / (K.pulse + K.cast), 0, 1) : 0;
+          const on = live && z.row === row, g = on ? clamp(1 - lead / (K.pulse + K.cast), 0, 1) : 0;
           z.g = g > z.g ? g : Math.max(g, z.g - dt * 3);
-          const q = live && z.next ? clamp(1 - lead / TRAIL_T, 0, 1) : 0;
-          z.q = q > z.q ? q : Math.max(q, z.q - dt * 4);
-          z.a += ((live && z.next ? K.trace : 0) - z.a) * Math.min(1, dt * 3.5);
+          z.a += ((on ? K.trace : 0) - z.a) * Math.min(1, dt * 3.5);
           // Funkenregen: Die ersten Funken fallen schon beim Ausholen, damit sie genau zum Einschlag aufkommen
           if (AG.BIG[u.big].rain && live && u.bigDue != null && !z.rain) { z.rain = 1; this.emberRain(z.cells, 2, K.cast - EMBER_FALL - 0.06, 0.1); }
           if (u.bigDue == null) z.rain = 0;
         }
+        if (Z.length > 1) u._bz = Z.filter(z => z.row === row || z.a > 0.01 || z.g > 0.01);
       }
       if (this.embers.length) this.embers = this.embers.filter(e => (e.t += dt) < EMBER_FALL + 0.3);
     },
@@ -1808,13 +1830,12 @@
       cells.forEach(([r, x], j) => { for (let i = 0; i < n; i++) { const q = j * 17 + i * 5;
         this.embers.push({ r: r + (rnd(q) - 0.5) * 0.56, c: x + ((i + rnd(q + 1)) / n - 0.5) * 0.72, s: 0.8 + rnd(q + 2) * 0.5, t: -(delay + span * ((i + rnd(q + 3)) / n)) }); } });
     },
-    /* Einschlag: Die Felder blitzen auf, die Getroffenen auch – wer sein Feld verlassen hat, ist mit ihm durch eine Funkenspur verbunden */
+    /* Einschlag: Die Felder blitzen auf und jeder, der dort steht */
     onBigHit(e) {
       const u = e.u, B = AG.BIG[u.big], rgb = B.rgb || AG.BIG_KIND[B.kind].rgb;
-      const cells = u.bigRows ? Array.from({ length: COLS }, (_, x) => [u.bigRows[(u.bigI - 1) % u.bigRows.length], x]) : u.bigCells;
-      (e.hit || []).forEach(h => this.bigFlash.push({ t: 0, dur: 0.6, h, rgb, trail: !!cells }));
+      const cells = e.row != null ? Array.from({ length: COLS }, (_, x) => [e.row, x]) : u.bigCells;
+      (e.hit || []).forEach(h => this.bigFlash.push({ t: 0, dur: 0.6, h, rgb }));
       if (!cells) return;
-      (u._bz || []).forEach(z => { z.q = 0; });
       cells.forEach(([r, x]) => this.bigFlash.push({ t: 0, dur: B.rain ? 0.7 : 1.05, cell: [r, x], rgb, amber: !B.rain }));
       if (B.rain) this.emberRain(cells, 5, 0, 0.45);
     },
@@ -1826,23 +1847,8 @@
       const xs = P.map(p => p.x), ys = P.map(p => p.y), x0 = Math.floor(Math.min(...xs)) - 4, y0 = Math.floor(Math.min(...ys)) - 4, w = Math.ceil(Math.max(...xs)) + 4 - x0, h = Math.ceil(Math.max(...ys)) + 4 - y0;
       const cv = document.createElement('canvas'); cv.width = Math.ceil(w * this.dpr); cv.height = Math.ceil(h * this.dpr);
       const g = cv.getContext('2d'); g.setTransform(this.dpr, 0, 0, this.dpr, -x0 * this.dpr, -y0 * this.dpr);
-      z.cells.forEach(([r, x]) => this.drawBigTile(g, 0, r, x, rgb, 0, false));
+      z.cells.forEach(([r, x]) => this.drawBigTile(g, 0, r, x, rgb, 0));
       return Object.assign(z, { cv, key, x0, y0, w: cv.width / this.dpr, h: cv.height / this.dpr });
-    },
-    /* Funkenspur vom Startfeld zum Helden: q 0 bis 1 = so weit ist sie gelaufen */
-    drawBigTrail(c, t, h, rgb, q, a) {
-      if (q <= 0 || a <= 0 || Math.hypot(h.py - h.r0, h.px - h.c0) < 0.6) return;
-      const A = this.tile(h.r0, h.c0), Z = this.tile(h.py, h.px), dx = Z.x - A.x, dy = Z.y - A.y, side = dx >= 0 ? 1 : -1;
-      const mx = (A.x + Z.x) / 2 - dy * 0.16 * side, my = (A.y + Z.y) / 2 + dx * 0.16 * side;   // leicht gebogen, damit sich zwei Spuren nicht decken
-      const at = k => [(1 - k) * (1 - k) * A.x + 2 * k * (1 - k) * mx + k * k * Z.x, (1 - k) * (1 - k) * A.y + 2 * k * (1 - k) * my + k * k * Z.y];
-      const n = 18;
-      c.save(); c.globalAlpha *= a; c.lineCap = 'round'; c.lineJoin = 'round';
-      c.beginPath(); for (let i = 0; i <= n; i++) { const [x, y] = at(q * i / n); i ? c.lineTo(x, y) : c.moveTo(x, y); }
-      c.lineWidth = 7; c.strokeStyle = 'rgba(50,16,4,.4)'; c.stroke();
-      c.lineWidth = 4; c.strokeStyle = `rgba(${rgb},.95)`; c.stroke();
-      c.setLineDash([1, 8]); c.lineDashOffset = -t * 60; c.lineWidth = 2.6; c.strokeStyle = '#fff2c4'; c.stroke(); c.setLineDash([]);
-      if (q < 1) { const [x, y] = at(q), r = A.tw * 0.2; c.drawImage(this.glowSprite(rgb), x - r * 1.6, y - r * 1.6, r * 3.2, r * 3.2); c.fillStyle = '#fff6d8'; c.beginPath(); c.arc(x, y, 4, 0, 6.283); c.fill(); }
-      c.restore();
     },
     /* Bernsteinflut: Kristalle schießen aus dem Feld und zerfallen wieder */
     drawAmber(c, r, col, q) {
@@ -1885,23 +1891,19 @@
     drawBigGround(c, t, BP) {
       const K = AG.BIG_K, S = this.sim;
       c.save();
-      // Die markierten Felder gehören zur Aufstellung: Es trifft, wer dort beim Kampfbeginn steht. Im Kampf bleiben sie blass liegen und glühen vor dem Einschlag auf (stepZones).
+      // Die markierten Felder: Es trifft, wer beim Einschlag dort steht. Im Kampf bleiben sie blass liegen und glühen vor dem Einschlag auf (stepZones).
       this.foes.forEach(u => (u._bz || []).forEach(z => {
         if (z.a < 0.02 && z.g < 0.02) return;
         const B = AG.BIG[u.big], rgb = B.rgb || AG.BIG_KIND[B.kind].rgb;
         c.globalAlpha = Math.max(z.a, z.g);
         if (z.g > 0.02) z.cells.forEach(([r, col]) => this.drawBigTile(c, t, r, col, rgb, z.g, true));
-        else if (z.next) { const s = this.zoneSprite(z, rgb); c.drawImage(s.cv, s.x0, s.y0, s.w, s.h); }
-        else z.cells.forEach(([r, col]) => this.drawBigTile(c, t, r, col, rgb, 0, false, true));
+        else { const s = this.zoneSprite(z, rgb); c.drawImage(s.cv, s.x0, s.y0, s.w, s.h); }
         c.globalAlpha = 1;
-        if (z.q > 0) z.hit.forEach(h => { if (h.alive) this.drawBigTrail(c, t, h, rgb, z.q, 1); });
       }));
       BP.forEach(P => {
         const { u, p } = P, k = P.prep ? 0 : P.due ? 1 : clamp(1 - P.left / P.max, 0, 1), hot = !P.prep && (P.due || P.left <= K.pulse);
-        // Reihen: die nächste kräftig, die danach nur als blasse Ankündigung
-        if (P.prep && p && p.rows) p.rows.forEach(row => { for (let col = 0; col < COLS; col++) this.drawBigTile(c, t, row, col, P.rgb, 0, false, row !== p.row); });
-        else if (P.prep && p && p.cells) p.cells.forEach(([r, col]) => this.drawBigTile(c, t, r, col, P.rgb, 0, false));
-        else if (p && p.hit) { const z = (u._bz || []).find(z => z.next); if (z) z.hit = p.hit; }
+        if (P.prep && p && p.row != null) for (let col = 0; col < COLS; col++) this.drawBigTile(c, t, p.row, col, P.rgb, 0);
+        else if (P.prep && p && p.cells) p.cells.forEach(([r, col]) => this.drawBigTile(c, t, r, col, P.rgb, 0));
         if (P.B.kind === 'ruf') {
           // Kreis um den Rufer: Wellen laufen von ihm nach außen, kurz vor dem Ruf schneller
           const m = this.tile(u.py, u.px), sp = hot ? 2.2 : 0.8;
@@ -1932,7 +1934,6 @@
       this.bigFlash.forEach(f => {
         if (f.cell) return;
         const h = f.h, m = this.tile(h.py, h.px), q = f.t / f.dur, a = 1 - q;
-        if (f.trail) this.drawBigTrail(c, t, h, f.rgb, 1, clamp(1 - f.t / 0.35, 0, 1));
         c.beginPath(); c.ellipse(m.x, m.y + m.tw * 0.02, m.tw * (0.3 + 0.35 * ease(q)), m.tw * (0.12 + 0.14 * ease(q)), 0, 0, 6.283);
         c.fillStyle = `rgba(255,240,200,${0.45 * a * a})`; c.fill();
         c.lineWidth = 3; c.strokeStyle = `rgba(${f.rgb},${a})`; c.stroke();
@@ -1970,18 +1971,17 @@
       c.restore();
     },
     /* Marke über einem Helden: farbige Scheibe mit dem Zeichen der Art und einem Zeiger nach unten (für alle Arten gleich groß) */
-    bigMark(c, t, x, y, sz, kind, color, hot, dim) {
+    bigMark(c, t, x, y, sz, kind, color, hot) {
       const s = sz * (hot ? 1 + 0.12 * Math.sin(t * 14) : 1), edge = 'rgba(20,12,8,.85)';
       c.save();
-      if (dim) c.globalAlpha *= 0.55;
       c.beginPath(); c.moveTo(x - s * 0.26, y + s * 0.38); c.lineTo(x, y + s * 0.78); c.lineTo(x + s * 0.26, y + s * 0.38); c.closePath();
       c.fillStyle = color; c.fill(); c.lineWidth = 1.6; c.strokeStyle = edge; c.stroke();
       c.beginPath(); c.arc(x, y, s / 2, 0, 6.283); c.fillStyle = color; c.fill(); c.lineWidth = 1.6; c.strokeStyle = edge; c.stroke();
       this.bigGlyph(c, kind, x, y, s * 0.68);
       c.restore();
     },
-    /* Über den Figuren: die Uhr am Lebensbalken und die Marken über den Helden, die es trifft.
-       Die Marken zeigen schon beim Aufstellen, wen es treffen wird, und bleiben im Kampf über diesen Helden, wohin sie auch laufen. */
+    /* Über den Figuren: die Uhr am Lebensbalken und beim Ziel-Angriff die Marke über dem Helden, den er meint – schon beim Aufstellen und
+       im Kampf, wohin er auch läuft. Feld-Angriffe brauchen keine Marken: Da sprechen die Felder. */
     drawBigTop(c, t, BP, list) {
       const K = AG.BIG_K, S = this.sim, prep = this.phase === 'prep';
       if (this.embers.length) this.drawEmbers(c, false);
@@ -1990,10 +1990,8 @@
       const marks = new Map(), add = (h, m) => { const hu = h.u || h; if (!marks.has(hu)) marks.set(hu, { h, list: [] }); marks.get(hu).list.push(m); };
       const active = h => !prep && S && (h.u || h).markT > S.time;
       BP.forEach(P => {
-        const p = P.p, hot = !P.prep && (P.due || P.left <= K.pulse), col = `rgb(${P.rgb})`;
+        const p = P.p, hot = !P.prep && (P.due || P.left <= K.pulse);
         if (!p) return;
-        (p.hit || []).forEach(h => add(h, { kind: P.B.kind, col, hot }));
-        (p.later || []).forEach(h => add(h, { kind: P.B.kind, col, dim: true }));
         if (P.B.kind === 'ziel' && p.t && !active(p.t)) add(p.t, { kind: 'ziel', col: P.K.color, hot, from: P.prep ? P.u : null });
       });
       // das Mal selbst: solange es wirkt, pulsiert die Marke
@@ -2009,7 +2007,7 @@
             [[4.5, 'rgba(20,10,30,.35)'], [2, 'rgba(' + AG.BIG_KIND.ziel.rgb + ',.9)']].forEach(([w, st]) => { c.setLineDash([2, 7]); c.lineDashOffset = -t * 16; c.lineCap = 'round'; c.lineWidth = w; c.strokeStyle = st; c.beginPath(); c.moveTo(a.x, ay); c.lineTo(mx, my); c.stroke(); });
             c.setLineDash([]);
           }
-          this.bigMark(c, t, mx, my, sz, m.kind, m.col, m.hot, m.dim);
+          this.bigMark(c, t, mx, my, sz, m.kind, m.col, m.hot);
         });
       });
       // die Uhr: mittig über dem Lebensbalken (dort ist immer Platz, auch wenn Gegner nebeneinander stehen); beim Boss über dem Kopf

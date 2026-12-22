@@ -452,7 +452,7 @@
           return (pg.foes === 0
             ? '<h4 class="cx-sub">Großangriffe</h4>' + Object.keys(AG.BIG).sort((a, b) => AG.bigFirst(a) - AG.bigFirst(b)).map(k => { const B = AG.BIG[k], K = AG.BIG_KIND[B.kind];
                 return `<div class="cx-row sm cx-afx">${AG.bigIcon(k)}<div><span class="cx-rh"><b style="color:${K.color}">${B.name}</b><small class="cx-from">ab Stufe ${AG.bigFirst(k)}</small></span><p>${B.short}</p></div></div>`; }).join('')
-              + `<p class="cx-note">Wen es trifft, entscheidet deine Aufstellung beim Kampfbeginn. Der Ring am Gegner ist seine Uhr: Fähigkeiten und Betäubungen werfen sie um ${AG.BIG_K.back}\u00a0Sekunden zurück. Fällt der Gegner, bleibt der Angriff aus.</p>`
+              + `<p class="cx-note">Der Ring am Gegner ist seine Uhr: Fähigkeiten und Betäubungen werfen sie um ${AG.BIG_K.back}\u00a0Sekunden zurück. Fällt der Gegner, bleibt der Angriff aus.</p>`
             : '<h4 class="cx-sub">Eigenschaften</h4>' + Object.keys(AG.AFFIX).map(k => { const A = AG.AFFIX[k];
                 return `<div class="cx-row sm cx-afx">${AG.affixIcon(k)}<div><b style="color:${A.color}">${A.name}</b><p>${A.text}</p></div></div>`; }).join('')
               + '<p class="cx-note">Ab der Kristallgrotte. Einen Gegner antippen zeigt seine Eigenschaften.</p>')

@@ -50,23 +50,23 @@ Jede Art verlangt eine andere Antwort, damit sich die Kämpfe nicht gleich anfü
 
 | Art | Was passiert | Antwort | Anzeige |
 |---|---|---|---|
-| **Feld-Angriff** | trifft alle, die auf seinen Feldern aufgestellt sind | die markierten Felder frei lassen | Felder am Boden (im Kampf blass, vor dem Einschlag glühen sie auf), dazu eine Marke über jedem betroffenen Helden |
+| **Feld-Angriff** | trifft alle, die beim Einschlag auf seinen Feldern stehen | so aufstellen, dass die Gruppe woanders hinläuft | Felder am Boden (im Kampf blass, vor dem Einschlag glühen sie auf) |
 | **Ziel-Angriff** | trifft den Helden, auf den seine Regel zeigt | jemanden hinstellen, der es aushält | gepunktete Linie vom Gegner zum Ziel, Marke über dem Helden; wandert beim Umstellen mit |
 | **Ruf-Angriff** | stärkt alle Gegner | stören oder ausschalten | Wellen um den Rufer |
 
 ### Flüsterwald
 | Gegner | Großangriff | Art | Wirkung |
 |---|---|---|---|
-| Feuerkobold | **Funkenregen** | Feld | 5 Felder als Kreuz. Wer dort aufgestellt ist, verliert bei jedem Funkenregen 35 % seines Lebens. |
+| Feuerkobold | **Funkenregen** | Feld | 5 Felder als Kreuz. Wer beim Einschlag dort steht, verliert 35 % seines Lebens. |
 | Aschegeist | **Aschenmal** | Ziel | Zeichnet den hintersten Helden seiner Spalte: 4 Sekunden lang greifen alle Gegner nur ihn an. Steht dort keiner, zählt die nächste Spalte. |
 | Schattengoblin (nur in Elitekämpfen) | **Kriegsgeheul** | Ruf | Alle Gegner schlagen 5 Sekunden lang 40 % härter zu. Der Rufer bleibt hinten stehen. |
-| Bernsteinwächter (Boss) | **Bernsteinflut** | Feld, wechselnd | Versiegelt abwechselnd zwei Reihen: 10 % Leben Schaden und 2,5 Sekunden Betäubung. Eine Reihe bleibt immer frei. Unter halbem Leben läuft seine Uhr schneller. |
+| Bernsteinwächter (Boss) | **Bernsteinflut** | Feld, wandernd | Versiegelt die markierte Reihe: 10 % Leben Schaden und 2,5 Sekunden Betäubung. Danach ist die Reihe dran, in der gerade die meisten Helden stehen. Unter halbem Leben läuft seine Uhr schneller. |
 
 **Zeitplan:** Der erste Angriff kommt nach 7 Sekunden, danach alle 9. Hat ein Kampf zwei Großangriffe, kommt der zweite 3 Sekunden versetzt.
 
 **Der Gegner zielt einmal, dann bist du dran:**
-- Beim ersten Öffnen eines Kampfes richtet sich der Angriff nach deiner Aufstellung: Das Kreuz legt sich auf möglichst viele Helden, die Bernsteinflut nimmt die vollsten Reihen, und der Aschegeist stellt sich dem Fernkämpfer gegenüber, der am meisten austeilt.
-- Danach bleibt alles fest. Du siehst es und stellst um.
+- Beim ersten Öffnen eines Kampfes zielt der Gegner dorthin, wo deine Gruppe beim ersten Einschlag stehen wird, wenn sie so bleibt (drei unsichtbare Probekämpfe bis dahin, rund 15 ms). Das Kreuz legt sich auf möglichst viele Helden, die Bernsteinflut nimmt die vollste Reihe, und der Aschegeist stellt sich dem Fernkämpfer gegenüber, der am meisten austeilt.
+- Danach bleibt alles fest, nur die Reihe der Bernsteinflut wandert im Kampf. Du siehst es und stellst um.
 - Gegner mit Großangriff haben 40 % mehr Leben, damit sie lange genug stehen.
 
 **Wie viele es gibt:**
@@ -75,13 +75,12 @@ Jede Art verlangt eine andere Antwort, damit sich die Kämpfe nicht gleich anfü
 
 ### Optik und Bedienung
 - **Uhr:** Ein Ring über dem Lebensbalken des Gegners, mit der Sekunde in der Mitte. Jede Art hat ihre eigene Farbe und ein eigenes Zeichen: Feld orange mit Flamme, Ziel violett mit Auge, Ruf gold mit Horn.
-- **Marken über den Helden:** Über jedem Helden, den ein Angriff treffen wird, sitzt eine Marke im Zeichen des Angriffs. Treffen ihn zwei Angriffe, stehen zwei Marken nebeneinander. Die Marken bleiben im Kampf über dem Helden, egal wohin er läuft.
+- **Marken über den Helden:** Nur beim Ziel-Angriff sitzt eine Marke über dem Helden, den er meint. Sie bleibt im Kampf über ihm, egal wohin er läuft. Feld-Angriffe haben seit 0.9.109 keine Marken mehr: Da sprechen die Felder.
 - **Felder am Boden (seit Version 0.9.101 auch im Kampf, Wunsch des Nutzers vom 22.12.):** Schraffiert mit gestrichelter Kante. Im Kampf bleiben sie blass liegen, damit die Brettmitte ruhig bleibt. In den letzten knapp zwei Sekunden füllen sie sich mit Glut, dann schlägt es sichtbar ein: Beim Funkenregen regnet es Funken auf die fünf Felder, bei der Bernsteinflut schießen Kristalle aus der Reihe. Wird der Gegner gestört, geht die Glut zurück; fällt er, verschwinden die Felder.
-- **Funkenspur:** Ein Drittel bis zwei Drittel der Getroffenen stehen beim Einschlag nicht mehr auf ihrem Startfeld (gemessen). Damit man trotzdem sieht, warum es sie trifft, läuft in der letzten Sekunde eine Funkenspur vom Startfeld zu ihnen und kommt genau mit dem Einschlag an.
 - **Bei 0:** Der Name erscheint groß über dem Gegner, unter jedem getroffenen Helden blitzt ein Ring auf. Beim Aschenmal behält der gezeichnete Held 4 Sekunden lang einen violetten Ring unter den Füßen.
 - **Stören:** Am Ring erscheint „+2 s“, und der Ring dreht sichtbar zurück.
 - **Antippen:** Das Band „Angriff“ im Kopf erklärt den Großangriff mit einem Tipp. Das Gegnerblatt zeigt eine eigene Zeile. Die Kartenvorschau zeigt Großangriffe wie Rollen.
-- **Einführung:** Beim ersten Großangriff erklärt ein kurzes Blatt die Uhr und die Marken.
+- **Einführung:** Beim ersten Großangriff erklärt ein kurzes Blatt die Uhr.
 - **Kodex:** Reiter „Gegner“, erste Seite.
 
 ### Schwierigkeit (gemessen)
@@ -92,7 +91,14 @@ Kämpfe mit Großangriff nehmen am Mitwachsen teil, wie die Kampfpläne. Gemesse
 - Der Boss ist durch die Bernsteinflut etwa ein Zehntel schwerer, wenn man sie nicht beachtet.
 
 ### Geändert nach der Messung
-- **Es zählt die Aufstellung, nicht der Standort im Kampf.** Im ersten Entwurf traf ein Feld-Angriff, wer gerade auf dem Feld steht. Das war nicht planbar: Auch Fernkämpfer rücken nach Kampfbeginn vor, Nahkämpfer rennen sofort los, und wer zur Seite gestellt wurde, lief oft wieder ins Feld. Die Wirkung lag bei 0 bis 15 %.
+- **Bis 0.9.108 zählte die Aufstellung, seit 0.9.109 der Standort beim Einschlag (Wunsch des Nutzers vom 22.12.).** Wörtlich: „wenn am feld die animation abläuft und ein charakter drinnen steht sollte er dann auch den jeweiligen schaden bekommen“. Im allerersten Entwurf war diese Regel schon einmal da und wirkte kaum (0 bis 15 %), weil die Felder auf die Startplätze zielten und fast alle Helden (97 %) beim ersten Einschlag woanders stehen. Die Lösung ist das vorausschauende Zielen. Gemessen in den Stufen 4, 7 und 9 mit der Mustergruppe:
+
+| Treffer durch Funkenregen je Kampf | alte Regel | neue Regel, alte Felder | neue Regel, vorausgezielt |
+|---|---|---|---|
+| Aufstellung bleibt, wie sie ist | 1,6 bis 2,0 | 1,1 bis 1,9 | 1,6 bis 2,2 |
+| beste von sechs anderen Aufstellungen | 0,1 bis 0,4 | 0,1 bis 0,4 | 0,2 bis 0,4 |
+
+  Umstellen lohnt sich also so sehr wie vorher. Beim Boss trafen zwei feste Reihen fast nie (81 % ins Leere), darum wandert seine Reihe: 1,9 Helden beim ersten Einschlag, danach 1,0 bis 1,3. Weil jeder dieser Kämpfe geeicht wird, blieb die Schwierigkeit der Stufen gleich (erster Anlauf, sorgfältig: 37 bis 70 % statt 48 bis 63 %, je 90 Anläufe, Unterschiede im Rahmen des Zufalls).
 - **Aschenmal statt Aschenschleier.** Das Blenden („verfehlt 3 Sekunden alles“) hatte fast keine Wirkung (0 bis 7 %) und keine Antwort, die man sehen konnte. Das Mal ist klar: Alle Gegner greifen 4 Sekunden lang den Gezeichneten an. Trifft es die Magierin, kostet das 10 bis 30 %, trifft es den Wächter, fast nichts.
 - **Bernsteinflut mit 10 % Schaden.** Nur die Betäubung war zu schwach (etwa 5 %), mit 15 % Schaden war es zu viel (20 bis 25 %).
 - **Die Schützende Hand halbiert keine Großangriffe.** Sonst hätte Pippa sie nebenbei entschärft, ohne dass der Spieler etwas tun muss.
@@ -1642,5 +1648,7 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 21. **Paket B2 bauen** (Nutzer am 22.12.: „ja“ auf „Soll ich die vier Rezepte als nächstes Paket bauen?“). Umgesetzt in Version 0.9.104, siehe „Paket B2: Rezepte, gebaut und gemessen“.
 22. **Werkstatt auf Stufe 13** (Nutzer am 22.12.: „ja mach mal“ auf „Soll ich die Werkstatt auf Stufe 13 verschieben und die Stufen 11 und 12 neu messen?“). Umgesetzt in Version 0.9.105, siehe „Werkstatt erst ab Stufe 13“.
 23. **Messungen immer mit dem ganzen Spieler** (Nutzer am 22.12.: „du musst bei deinen tests schon alles mit einberechnen. equipment was man bekommt, helden die man auflevelt, gebäude die man upgraded usw.“). Umgesetzt in Version 0.9.106, siehe „Mustergruppe mit echter Beute“.
+24. **Feld-Angriffe treffen, wer beim Einschlag im Feld steht** (Nutzer am 22.12.: „wenn am feld die animation abläuft und ein charakter drinnen steht sollte er dann auch den jeweiligen schaden bekommen“; die Erklärung zur Aufstellung in den Beschreibungen fällt weg). Umgesetzt in Version 0.9.109, siehe „Geändert nach der Messung“.
+25. **Kampftempo:** Das alte 2× ist seit 0.9.108 das normale Tempo, das neue 2× ist doppelt so schnell (Nutzer am 22.12.).
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.

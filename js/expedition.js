@@ -437,7 +437,7 @@
     /* Eine Stufe des Pfads als Expedition beginnen */
     start(stage, pots = []) {
       const S = AG.Save.state, trupp = this.trupp(), regionId = AG.stage(stage).region.id;
-      S.run = { v: 2, sx: 1, mg: 2, region: regionId, stage, floors: generate(regionId, stage), at: null, done: [], lost: [], lostHearts: 0,
+      S.run = { v: 2, sx: 1, mg: 2, bg: 2, region: regionId, stage, floors: generate(regionId, stage), at: null, done: [], lost: [], lostHearts: 0,
         hearts: HEARTS, maxHearts: HEARTS, coins: START_COINS, blessings: [], gold: 0, amber: 0, items: [], phase: 'map' };
       // Tränke aus dem Regal: werden beim Aufbruch verbraucht und wirken die ganze Expedition
       const A = AG.ALCH.st(); S.run.pots = [];
@@ -477,6 +477,18 @@
     oldFights(r) {
       r.mg = 2;
       (r.floors || []).forEach(fl => fl.forEach(n => { const f = n.fight; if (f && (f.need != null || f.adapt != null)) { f.old = 1; delete f.need; delete f.av; } }));
+      AG.Save.write();
+    },
+    /* Expedition aus einer Version vor 0.9.109: Dort trafen Feld-Angriffe nach der Aufstellung. Wer noch bevorsteht und schon geeicht war,
+       wird mit der neuen Regel noch einmal geeicht. Der Kampf, in dem man gerade steht, bleibt gleich stark. */
+    bigFix(r) {
+      r.bg = 2;
+      if (r.daily || !r.floors) return;
+      const here = r.at == null ? null : r.floors.flat().find(n => n.id === r.at), at = here ? here.f : -1;
+      r.floors.flat().forEach(n => { const f = n.fight;
+        if (!f || n.f <= at || f.need == null || !(f.big || []).some(id => AG.BIG[id] && AG.BIG[id].kind === 'feld')) return;
+        f.mul = (f.mul || 1) / (f.cal || 1); delete f.cal; delete f.need; delete f.av;
+      });
       AG.Save.write();
     },
     /* Expedition aus Version 0.9.97: Dort zogen die Gegner je Spieler nach, um so viel, wie dessen Gruppe aus ihren Sternfeldern holte
@@ -544,6 +556,7 @@
       if (!r || r.v !== 2) return null;
       if (!r.sx) this.starFix(r);
       if ((r.mg || 0) < 2) this.oldFights(r);
+      if ((r.bg || 0) < 2) this.bigFix(r);
       if (!r.army) {   // Expedition aus einer älteren Version: alle Helden der Sammlung mitnehmen
         const f = AG.Save.state.formation || {};
         this.initArmy(r, this.collection().slice(0, this.truppSize()));

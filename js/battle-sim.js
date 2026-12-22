@@ -114,22 +114,30 @@ window.AG = window.AG || {};
   }
   /* Großangriffe: Klingentänzer jagen jeden Träger, Fernkämpfer die, die aus der Ferne wirken (Bosse nie) */
   const bigHunt = (e, hr) => !!(e.big && !e.boss && AG.BIG[e.big] && (AG.HERO_ANSWER[hr].bigs || []).includes(e.big));
-  /* Großangriffe zählen nach der Aufstellung: Wer beim Kampfbeginn auf einem markierten Feld, in einer markierten Reihe oder in der Spalte
-     des Trägers stand, den trifft es – auch wenn längst alle unterwegs sind (r0/c0). Beim Aufstellen sind das die gedachten Plätze. */
+  /* Ziel-Angriffe zählen nach der Aufstellung (r0/c0): Der Gezeichnete steht beim Kampfbeginn fest. Beim Aufstellen sind das die gedachten Plätze. */
   const R0 = h => h.r0 != null ? h.r0 : h.r, C0 = h => h.c0 != null ? h.c0 : h.c;
   /* Aschenmal: der Held in der Spalte des Trägers, bei mehreren der hinterste; steht dort keiner, zählt die nächste Spalte */
   function bigTarget(f, hs) {
     const fc = C0(f);
     return hs.slice().sort((a, b) => Math.abs(C0(a) - fc) - Math.abs(C0(b) - fc) || R0(b) - R0(a) || C0(a) - C0(b))[0] || null;
   }
-  /* Was ein Großangriff vorhat (für die Anzeige beim Aufstellen und im Kampf): Felder, Reihen oder Ziel – und wen es trifft */
+  /* Was ein Großangriff vorhat (für die Anzeige beim Aufstellen und im Kampf): die markierten Felder, die markierte Reihe oder das Ziel */
   function bigPlan(f, hs) {
     const B = AG.BIG[f.big];
     if (!B) return null;
-    if (f.bigRows) { const row = f.bigRows[(f.bigI || 0) % f.bigRows.length]; return { kind: B.kind, rows: f.bigRows, row, hit: hs.filter(h => R0(h) === row), later: hs.filter(h => R0(h) !== row && f.bigRows.includes(R0(h))) }; }
-    if (B.kind === 'feld') { const cells = f.bigCells || []; return { kind: B.kind, cells, hit: hs.filter(h => cells.some(([r, c]) => R0(h) === r && C0(h) === c)) }; }
+    if (f.bigRows) return { kind: B.kind, row: f.bigRows[(f.bigI || 0) % f.bigRows.length] };
+    if (B.kind === 'feld') return { kind: B.kind, cells: f.bigCells || [] };
     if (B.kind === 'ziel') return { kind: B.kind, t: bigTarget(f, hs) };
     return { kind: B.kind };
+  }
+  /* Feld-Angriffe treffen, wer beim Einschlag dort steht, wo es einschlägt – so, wie man es auf dem Brett sieht (px/py) */
+  const bigIn = (p, h) => { const r = Math.round(h.py), c = Math.round(h.px); return p.cells ? p.cells.some(x => x[0] === r && x[1] === c) : r === p.row; };
+  /* Bernsteinflut: die Reihe, in der gerade die meisten Helden stehen (bei Gleichstand die mit den zäheren) */
+  function bigRow(hs) {
+    const top = Math.max(1, ...hs.map(h => h.maxHp || 0)), s = {};
+    hs.forEach(h => { const r = Math.round(h.py); s[r] = (s[r] || 0) + 1 + 0.3 * (h.maxHp || 0) / top; });
+    const k = Object.keys(s).sort((a, b) => s[b] - s[a] || b - a)[0];
+    return k == null ? null : +k;
   }
   /* Schützende Hand: ein Unterstützer direkt daneben halbiert Rollen-Treffer */
   const RANGER_HUNT = ['belagerer', 'brandstifter', 'priester', 'frostweber', 'dieb', 'tintenwerfer', 'sturmrufer', 'totenrufer'];
@@ -524,8 +532,7 @@ window.AG = window.AG || {};
     if (u.bigT - was > 0.05) this.emit({ t: 'disturb', u, v: u.bigT - was });
   };
   P.bigHit = function (u, B) {
-    // nur wer in der Aufstellung stand (r0), kann getroffen werden
-    const hs = this.enemiesOf(u).filter(h => !h.bench && h.r0 != null && !(h.riseT > this.time));
+    const all = this.enemiesOf(u).filter(h => !h.bench && !(h.riseT > this.time)), hs = all.filter(h => h.r0 != null);
     const col = AG.BIG_KIND[B.kind].color, p = bigPlan(u, hs);
     // Wächterauge: Wen es schützt, den verfehlt der Großangriff – so oft, wie es Sterne hat
     const ward = h => {
@@ -535,10 +542,9 @@ window.AG = window.AG || {};
       this.fx('shard', h, { h: 0.45, s: 0.8, dur: 0.4 }); this.fdFire(h, s, { text: AG.FINDS[s.id].word });
       return true;
     };
-    if (p && p.hit) p.hit = p.hit.filter(h => !ward(h));
+    if (B.kind === 'feld') p.hit = all.filter(h => bigIn(p, h) && !ward(h));
     if (u.bigRows) {
-      // Bernsteinflut: wer in der angesagten Reihe aufgestellt war, erstarrt; danach ist die andere dran
-      u.bigI++;
+      // Bernsteinflut: Wer in der markierten Reihe steht, erstarrt. Danach markiert der Wächter die Reihe, in der jetzt die meisten stehen.
       p.hit.forEach(h => {
         h.stun = Math.max(h.stun, B.stun); h.wind = null;
         if (B.dmg) this.damage(u, h, h.maxHp * B.dmg, { raw: true, noCrit: true });
@@ -546,10 +552,12 @@ window.AG = window.AG || {};
         this.fx('impact', h, { h: 0.1, s: 1.1, dur: 0.4 });
         this.emit({ t: 'shout', u: h, text: 'Versiegelt', col });
       });
-      this.emit({ t: 'bighit', u, hit: p.hit });
+      this.emit({ t: 'bighit', u, hit: p.hit, row: p.row });
+      const next = bigRow(all.filter(h => h.alive));
+      u.bigRows = [next == null ? p.row : next]; u.bigI = 0;
       this.emit({ t: 'shake', v: 7 });
     } else if (B.kind === 'feld') {
-      // Funkenregen: trifft alle, die auf einem der Felder aufgestellt waren
+      // Funkenregen: trifft alle, die auf einem der markierten Felder stehen
       p.hit.forEach(h => { this.fx('impact', h, { h: 0.1, s: 1.2, dur: 0.45 }); this.damage(u, h, h.maxHp * B.dmg, { raw: true, noCrit: true }); });
       this.emit({ t: 'bighit', u, hit: p.hit });
       this.emit({ t: 'shake', v: 5 });
@@ -1722,5 +1730,5 @@ window.AG = window.AG || {};
     return sim;
   }
 
-  AG.Sim = { ROWS, COLS, HERO_ROW, restore, rolePlan, bigPlan, bigTarget, gustPlan, pullPlan, huntTarget, sheltered, firstTarget, STEAL_T, TRAIT_NEED, TRAIT_TIERS, traitInfo, traitLine, traitCounts, posInfo, makeUnit, foeStats, trackGear, gearYield, Sim, cheb };
+  AG.Sim = { ROWS, COLS, HERO_ROW, restore, rolePlan, bigPlan, bigTarget, bigRow, gustPlan, pullPlan, huntTarget, sheltered, firstTarget, STEAL_T, TRAIT_NEED, TRAIT_TIERS, traitInfo, traitLine, traitCounts, posInfo, makeUnit, foeStats, trackGear, gearYield, Sim, cheb };
 })();
