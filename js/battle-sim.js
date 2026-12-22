@@ -814,6 +814,8 @@ window.AG = window.AG || {};
     // Statistik: nur was wirklich ankommt (kein Überschuss beim letzten Schlag)
     const eff = Math.min(d, Math.max(0, tgt.hp) + tgt.shield);
     src.sDmg = (src.sDmg || 0) + eff; tgt.sTaken = (tgt.sTaken || 0) + eff;
+    if (src.q && !o.back) src.q[(o.skill || this.casting === src || o.raw ? 's' : 'b') + (crit && !o.crit ? 'c' : 'n')] += eff;
+    if (tgt.q) { const sh = Math.min(d, tgt.shield), Q = tgt.q; Q.ab += sh; Q.hp += eff - sh; if (!o.raw && src !== tgt) Q[o.magic ? 'dm' : 'dp'] += eff; }
     if (o.amped && src.sf && src.sf[src.sfAK]) src.sf[src.sfAK].gd += eff * src.sfAV / (1 + src.sfAV);
     if (tgt.shield > 0) { ab = Math.min(tgt.shield, d); tgt.shield -= ab; }
     tgt.hp -= d - ab;
@@ -831,7 +833,7 @@ window.AG = window.AG || {};
     this.emit({ t: 'dmg', u: tgt, v: d, crit, shield: ab, src, star: o.star });
     // Kniffe des Getroffenen: Notschild, Wiederaufstehen
     if (TP.lowShield && !tgt.lowUsed && tgt.hp > 0 && tgt.hp < tgt.maxHp * 0.3) {
-      tgt.lowUsed = 1; this.shieldUp(tgt, tgt, tgt.maxHp * TP.lowShield);
+      const s0 = tgt.shield; tgt.lowUsed = 1; this.shieldUp(tgt, tgt, tgt.maxHp * TP.lowShield); if (tgt.q) tgt.q.lo += tgt.shield - s0;
       this.fx('rune', tgt, { h: 0.02, s: 1.3, dur: 0.8, flat: true });
     }
     const fL = fdOf(tgt, 'lowShield');   // Moosherz
@@ -867,7 +869,7 @@ window.AG = window.AG || {};
     if (tgt.hp <= 0) {
       if (src.tal === 'kael' && src.alive && !(TP.revive && !tgt.revived)) { src.hasteT = this.time + 3; this.emit({ t: 'shout', u: src, text: 'Blutrausch' }); }
       if (TP.revive && !tgt.revived) {
-        tgt.revived = 1; tgt.hp = tgt.maxHp * TP.revive; tgt.stun = 0;
+        tgt.revived = 1; tgt.hp = tgt.maxHp * TP.revive; tgt.stun = 0; if (tgt.q) tgt.q.rv += tgt.hp;
         this.fx('levelup', tgt, { s: 1.4, dur: 0.7 });
         this.emit({ t: 'shout', u: tgt, text: 'Bernsteinglanz' });
       } else if (fdOf(tgt, 'rise') && !fdOf(tgt, 'rise').used) {
@@ -916,7 +918,8 @@ window.AG = window.AG || {};
     const steal = eff * ((src.ls || 0) + (crit ? SP.critHeal || 0 : 0));
     if (steal > 0 && src.alive) {
       src.lsAcc = (src.lsAcc || 0) + steal;
-      if (src.lsAcc >= 8) { this.heal(src, src, src.lsAcc, true); src.lsAcc = 0; }
+      if (src.q) { src.q.ls += eff * (src.ls || 0); if (crit) src.q.ch += eff * (SP.critHeal || 0); }
+      if (src.lsAcc >= 8) { const h0 = src.sHeal || 0; this.heal(src, src, src.lsAcc, true); src.lsAcc = 0; if (src.q) src.q.lh += (src.sHeal || 0) - h0; }
     }
     // Dornen: ein Teil kommt ungebremst zurück
     const fT = fdOf(tgt, 'thorns'), th = (TP.thorns || 0) + (fT ? fT.thorns : 0);   // Kniff der Ausrüstung und Dornenranke zusammen
@@ -924,6 +927,7 @@ window.AG = window.AG || {};
       const d0 = tgt.sDmg || 0;
       this.damage(tgt, src, Math.max(1, Math.round(eff * th)), { raw: true, noCrit: true, back: true });
       if (fT) fT.gd += ((tgt.sDmg || 0) - d0) * fT.thorns / th;
+      if (tgt.q) tgt.q.th += ((tgt.sDmg || 0) - d0) * (TP.thorns || 0) / th;
     }
     if (has(tgt, 'dornen') && src.alive && src !== tgt && eff > 0 && cheb(src, tgt) <= 1) this.damage(tgt, src, Math.max(1, Math.round(eff * 0.2)), { raw: true, noCrit: true, back: true });
     return d;
@@ -1210,6 +1214,7 @@ window.AG = window.AG || {};
     tgt.hp += real;
     if (hu) hu.gh += real * hu.healUp / (1 + hu.healUp);
     src.sHeal = (src.sHeal || 0) + real;
+    if (src.q && this.casting === src && !plain) { src.q.sh += real; src.q.sa += real * (this.healAtk || 0); }
     if (amped && src.sf && src.sf[src.sfAK]) src.sf[src.sfAK].gh += real * src.sfAV / (1 + src.sfAV);
     if (real >= 1 && !quiet) this.emit({ t: 'heal', u: tgt, v: Math.round(real) });
   };
@@ -1221,6 +1226,8 @@ window.AG = window.AG || {};
     if (src.nearHand && src !== tgt && cheb(src, tgt) === 1) amt *= 1.3;
     if (tgt.curseT > this.time) amt *= 0.5;
     tgt.shield += amt; src.sHeal = (src.sHeal || 0) + amt;
+    if (tgt.q) tgt.q.sg += amt;
+    if (src.q && this.casting === src) src.q.ss += amt;
     if (amped && src.sf && src.sf[src.sfAK]) src.sf[src.sfAK].gs += amt * src.sfAV / (1 + src.sfAV);
   };
 
@@ -1311,6 +1318,7 @@ window.AG = window.AG || {};
 
   P.cast = function (u) {
     u.mana = Math.min(u.maxMana - 1, (u.perks || NOP).manaOnCast || 0); u.cd = 0.5 / u.spd + 0.3;
+    if (u.q) u.q.n++;
     this.anim(u, 'skill', 0.8); u.glow = 0.8;
     u.wind = { t: 0.32, act: 'skill' };
   };
@@ -1340,7 +1348,8 @@ window.AG = window.AG || {};
       spores: () => {
         const al = this.alliesOf(u).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp).slice(0, 2);
         al.forEach(a => {
-          this.heal(u, a, a.maxHp * 0.15 + u.atk * 1.2 * amp);
+          const byAtk = u.atk * 1.2 * amp, all = a.maxHp * 0.15 + byAtk;
+          this.healAtk = byAtk / all; this.heal(u, a, all);
           this.fx('heal', a, { s: 1.2, dur: 0.9, rise: true });
         });
         this.fx('flask', u, { h: 1.05, s: 0.55, dur: 0.6, rise: true });
@@ -1382,7 +1391,7 @@ window.AG = window.AG || {};
         t.stun = Math.max(t.stun, 1.5);
         if (u.tal === 'selene') {   // Mondsegen: der schwächste Verbündete wird geheilt
           const a = this.units.filter(x => x.alive && x.side === u.side && x.hp < x.maxHp).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0];
-          if (a) { this.heal(u, a, dealt * 0.5); this.fx('heal', a, { s: 1.1, dur: 0.8, rise: true }); }
+          if (a) { this.healAtk = 1; this.heal(u, a, dealt * 0.5); this.fx('heal', a, { s: 1.1, dur: 0.8, rise: true }); }
         }
         this.fx('levelup', t, { s: 1.4, dur: 0.6 });
         this.fx('rune', t, { h: 0.02, s: 1.1, dur: 0.7, flat: true });
@@ -1405,7 +1414,8 @@ window.AG = window.AG || {};
       },
       radiance: () => {
         this.alliesOf(u).forEach(a => {
-          this.heal(u, a, a.maxHp * 0.08 + u.atk * 0.9 * amp);
+          const byAtk = u.atk * 0.9 * amp, all = a.maxHp * 0.08 + byAtk;
+          this.healAtk = byAtk / all; this.heal(u, a, all);
           this.fx('heal', a, { s: 1, dur: 0.8, rise: true });
         });
         this.fx('levelup', u, { s: 1.6, dur: 0.7 });
@@ -1545,7 +1555,7 @@ window.AG = window.AG || {};
       const rg = (u.regen || 0) + (this.on.sylvaner && u.side === 'hero' && u.traits.includes('sylvaner') ? tv(this.on, 'sylvaner') : 0);
       if (rg && u.hp < u.maxHp) {
         u.regenAcc = (u.regenAcc || 0) + u.maxHp * rg * dt;
-        if (u.regenAcc >= 12) { this.heal(u, u, u.regenAcc, true); u.regenAcc = 0; }
+        if (u.regenAcc >= 12) { const h0 = u.sHeal || 0; this.heal(u, u, u.regenAcc, true); u.regenAcc = 0; if (u.q) u.q.rg += ((u.sHeal || 0) - h0) * (u.regen || 0) / rg; }
       }
       // Brand: Schaden über Zeit in kleinen Schüben
       if (u.burnT > this.time) {
@@ -1644,6 +1654,44 @@ window.AG = window.AG || {};
     }
     return r;
   }
+  /* ---------- Was jedes Stück im Rucksack gebracht hat (für den Reiter „Rucksack“ nach dem Kampf) ---------- */
+  /* Mitschreiben beginnt mit dem echten Kampf (nie in den unsichtbaren Messungen). u.q sammelt je Held nur Summen:
+     bn/bc = Schaden aus normalen Treffern (ohne/mit Krit), sn/sc = aus Fähigkeiten und Brand, th = Dornen der Ausrüstung,
+     dp/dm = eingesteckt aus normalen/magischen Treffern, hp/ab = davon aus Leben/Schild, sg = erhaltener Schild (st beim Start, lo Notschild),
+     sh/sa/ss = Heilung (davon aus Angriff) und Schild der Fähigkeit, rg/lh = Regeneration/Lebensraub (ls, ch: Anteile), rv = Wiederaufstehen,
+     n = Fähigkeiten, m0/c0/d0 = Mana, Krit und Rüstung beim Start. u.gl = seine Stücke und Fundstücke beim Kampfbeginn. */
+  function trackGear(sim, lists) {
+    sim.units.forEach(u => {
+      const gl = u.side === 'hero' && lists.get(u);
+      if (!gl) return;
+      u.gl = gl;
+      u.q = { bn: 0, bc: 0, sn: 0, sc: 0, th: 0, dp: 0, dm: 0, hp: 0, ab: 0, sg: u.shield, st: u.perks.startShield ? u.maxHp * u.perks.startShield : 0, lo: 0,
+        sh: 0, sa: 0, ss: 0, rg: 0, lh: 0, ls: 0, ch: 0, rv: 0, n: 0, m0: u.mana, c0: u.crit, d0: u.def };
+    });
+  }
+  /* Was hätte dem Helden ohne ein Stück gefehlt? A = seine Werte mit allem, B = ohne dieses Stück (gleiche Rechnung wie unitStats).
+     use = welcher Teil der Schilde der Gruppe wirklich etwas aufgehalten hat (0…1).
+     → { d: Schaden, b: abgefangen, h: Heilung }; ein Stück kann in einem Punkt auch kosten (Tempo schwerer Rüstung). */
+  function gearYield(u, A, B, use) {
+    const Q = u.q, P1 = A.perks || NOP, P2 = B.perks || NOP, out = { d: 0, b: 0, h: 0 };
+    if (!Q) return out;
+    const dif = k => (A[k] || 0) - (B[k] || 0), prk = k => (P1[k] || 0) - (P2[k] || 0), part = (k, sum) => P1[k] ? sum * prk(k) / P1[k] : 0;
+    const atk = B.atk / A.atk, spd = B.spd / A.spd, hp = B.hp / A.hp, amp = (1 + (P2.amp || 0)) / (1 + (P1.amp || 0));
+    // Krit: So viele der gelandeten Krits wären ohne das Stück gewöhnliche Treffer gewesen
+    const c1 = Math.min(1, Q.c0), c2 = Math.max(0, Math.min(1, Q.c0 - dif('crit'))), m1 = 1.6 + (P1.critDmg || 0), m2 = 1.6 + (P2.critDmg || 0);
+    const cr = c1 > 0 ? (c2 / c1 * m2 + (1 - c2 / c1)) / m1 : 1;
+    // Mana: Anteil an allem, was die gewirkten Fähigkeiten gekostet haben
+    const max = u.maxMana - 1, own = Q.m0 < max ? Q.m0 - (A.mana || 0) : (AG.COMBAT[u.kind].startMana || 0), m0 = P2.fullMana ? Q.m0 : Math.min(max, Math.max(0, own + (B.mana || 0)));
+    const back = Math.min(max, P1.manaOnCast || 0) - Math.min(max, P2.manaOnCast || 0), mana = Q.n > 0 ? Math.max(0, 1 - (Math.max(0, Q.m0 - m0) + back * (Q.n - 1)) / (Q.n * u.maxMana)) : 1;
+    out.d = (Q.bn + Q.bc) - (Q.bn + Q.bc * cr) * atk * spd + (Q.sn + Q.sc) - (Q.sn + Q.sc * cr) * atk * amp * mana + part('thorns', Q.th);
+    // Rüstung und Leben: was ohne das Stück mehr durchgekommen wäre, und welchen Teil der Treffer sein Leben getragen hat; dazu Schilde, soweit sie etwas aufgehalten haben
+    const dd = dif('def'), D = Q.d0, less = (sum, k) => sum * ((100 + D * k) / Math.max(20, 100 + (D - dd) * k) - 1);
+    out.b = less(Q.dp, 3) + less(Q.dm, 1.5) + Q.hp * (1 - hp) + (part('startShield', Q.st) + part('lowShield', Q.lo) + Q.ss * (1 - hp * amp * mana)) * use;
+    const L = Q.ls + Q.ch;
+    out.h = Q.sh - (Q.sh - Q.sa + Q.sa * atk * amp) * mana + (A.regen ? Q.rg * dif('regen') / A.regen : 0) + part('revive', Q.rv)
+      + (L > 0 ? Q.lh * ((A.ls ? Q.ls * dif('ls') / A.ls : 0) + part('critHeal', Q.ch)) / L : 0);
+    return out;
+  }
   P.snapshot = function () {
     return { time: this.time, over: this.over, darkT: this.darkT || 0, howlT: this.howlT || 0, howlK: this.howlK || 0, units: this.units.map(u => strip(u)),
       proj: this.proj.map(p => strip(p)), timers: this.timers.map(t => strip(t)), hazards: this.hazards.map(z => strip(z)) };
@@ -1664,5 +1712,5 @@ window.AG = window.AG || {};
     return sim;
   }
 
-  AG.Sim = { ROWS, COLS, HERO_ROW, restore, rolePlan, bigPlan, bigTarget, gustPlan, pullPlan, huntTarget, sheltered, firstTarget, STEAL_T, TRAIT_NEED, TRAIT_TIERS, traitInfo, traitLine, traitCounts, posInfo, makeUnit, foeStats, Sim, cheb };
+  AG.Sim = { ROWS, COLS, HERO_ROW, restore, rolePlan, bigPlan, bigTarget, gustPlan, pullPlan, huntTarget, sheltered, firstTarget, STEAL_T, TRAIT_NEED, TRAIT_TIERS, traitInfo, traitLine, traitCounts, posInfo, makeUnit, foeStats, trackGear, gearYield, Sim, cheb };
 })();

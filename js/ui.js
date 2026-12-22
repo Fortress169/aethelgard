@@ -45,7 +45,7 @@
     } else ring += circ('tr') + circ('ar', `stroke-dasharray="${(C * Math.max(0, Math.min(1, o.p || 0))).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 ${c} ${c})"`);
     // Scheibe und Bild auf ganzen Pixeln
     const dd = 2 * Math.round((D - 2 * (rw + 1.1 * k)) / 2), off = (D - dd) / 2, F = (AG.FITC && AG.FITC[I.icon]) || [0, 0, 0.5], S = (dd / 2 - 1.5 - 1.5 * k) / F[2];
-    return `<span class="rk-m ${FD ? (FD.glanz ? 'gl ' : 'fd ') : ''}${o.cls || ''}"${o.k != null ? ` data-k="${o.k}"` : ''} style="--D:${D}px;--hc:${AG.HEROES[o.hs ? o.hs[0] : o.h].color}" data-c="${C.toFixed(2)}"><svg viewBox="0 0 ${D} ${D}">${ring}</svg>`
+    return `<span class="rk-m ${FD ? (FD.glanz ? 'gl ' : 'fd ') : ''}${o.cls || ''}"${o.k != null ? ` data-k="${o.k}"` : ''} style="--D:${D}px;--hc:${(AG.HEROES[o.hs ? o.hs[0] : o.h] || { color: '#a08a68' }).color}" data-c="${C.toFixed(2)}"><svg viewBox="0 0 ${D} ${D}">${ring}</svg>`
       + `<i class="rk-d" style="left:${off}px;top:${off}px;width:${dd}px;height:${dd}px"></i>`
       + `<img src="${AG.iconSrc(I.icon)}" alt="" draggable="false" style="width:${S.toFixed(2)}px;height:${S.toFixed(2)}px;left:${(c - (0.5 + F[0]) * S).toFixed(2)}px;top:${(c - (0.5 + F[1]) * S).toFixed(2)}px"><b class="rk-n" hidden></b></span>`;
   };

@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.101';
+AG.VERSION = '0.9.102';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -1165,7 +1165,7 @@ AG.pieceKind = id => { const I = AG.ITEMS[id]; return I ? (I.type === 'weapon' |
        wenn seine Wirkung sich nicht stapelt (Schattenbiss). */
     powSum(stars) { const seen = {}; return (stars || []).reduce((a, x) => { if (this.fx(x.id, 1).t === 'lowCrit') { if (seen[x.id]) return a; seen[x.id] = 1; } return a + this.pow(x.id, x.lv); }, 0); },
     /* Ertrag in der Bilanz: g + Kürzel im Kampfstand → Wort */
-    GAIN: { d: 'Schaden', h: 'Heilung', s: 'Schild', b: 'abgewehrt', m: 'Mana', t: 's betäubt' },
+    GAIN: { d: 'Schaden', h: 'Heilung', s: 'Schild', b: 'abgefangen', m: 'Mana', t: 's betäubt' },
     /* Wie viele Sternfelder hat das Stück? (Grundausrüstung, Gewöhnliches und Talismane: keins) */
     count(id) { const I = AG.ITEMS[id], k = AG.pieceKind(id); return !I || !this.SPOT[k] ? 0 : I.rarity === 'legendary' ? 2 : I.rarity === 'rare' || I.rarity === 'epic' ? 1 : 0; },
     /* Wirkung des Stücks auf Stufe lv (1 oder 2; 0 = wartet, gezeigt wird dann Stufe 1) → { t, … } */

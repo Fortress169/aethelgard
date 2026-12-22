@@ -590,7 +590,7 @@ Stand von Version 0.9.97. Die Stärken und der Ausgleich der Gegner sind seit Pa
 - Löst ein Sternfeld aus, blitzt das Medaillon, unter dem Träger leuchtet ein goldener Ring, und am Ziel steht die Zahl oder ein Wort mit dem Bild des Stücks. Solange der Schriftzug „Kampf!“ über dem Brett liegt, warten die Zeichen.
 - In der Tagesprüfung gibt es keine Leiste (dort gibt es keinen Rucksack).
 
-**Bilanz nach dem Kampf**
+**Bilanz nach dem Kampf** (Stand 0.9.97; seit 0.9.102 zeigt der Reiter jedes gepackte Stück, siehe „Reiter ‚Rucksack‘: was jedes Stück beiträgt“)
 - Vier gleich breite Reiter (je 76 px). Zwei Spalten, Zellen 155×30 px. Die Liste wächst mit der Zahl der Einträge; geprüft mit 0, 5, 10 und 17 Einträgen, langen Namen und großen Zahlen: nichts abgeschnitten, beim Umschalten springt nichts, das Fenster bleibt auf dem Bildschirm.
 
 **Einführung ohne Zwang**
@@ -1251,7 +1251,7 @@ Mustergruppe der Stufe 10 gegen den Bernsteinwächter in seiner geeichten Stärk
 **Kleinere Abweichungen von den Skizzen**
 - Laden: Der Knopf „Verschmelzen“ ist 90 px breit; die Gesichter der gestärkten Helden stehen im Infofeld auf einer eigenen Zeile; das Infofeld hat ab Stufe 5 immer vier Zeilen; jedes Fundstück trägt höchstens eine Verschmelzen-Marke.
 - Kampf: Die Fundstück-Medaillons stehen links von den Sternfeldern; es gibt zwei getrennte Tipps zur Leiste. Der Ertrag des Jagdhorns erscheint als zusätzlicher Schaden.
-- Bilanz: Der Reiter ist ab Stufe 5 da; die Zeilen der Fundstücke zeigen keine Sterne.
+- Bilanz: Der Reiter war ab Stufe 5 da (seit 0.9.102 ab Stufe 2); die Zeilen der Fundstücke zeigen keine Sterne.
 - Kodex: Die Kacheln des Albums sind 76×58 px, das Feld darunter hat vier Zeilen.
 - Gebietskarte: Lange Stufennamen (Glühwurmlichtung, Bernsteinwächter, Eiszapfenschlucht, Versunkener Palast) wurden abgeschnitten; sie stehen jetzt etwas kleiner ganz in ihrer Zeile.
 
@@ -1260,6 +1260,16 @@ Mustergruppe der Stufe 10 gegen den Bernsteinwächter in seiner geeichten Stärk
 - **Kämpfe kippen schnell:** Rund 6 % Stärke entscheiden, ob dieselbe Expedition meist gelingt oder meist scheitert. Das macht Packen und Training deutlich spürbar, verzeiht aber wenig.
 - **Die Probe-Spieler sind Rechenmodelle.** Ein Mensch, der die Pläne der Gegner liest, stellt eher besser auf als „sechs durchdachte Aufstellungen“; wer nicht hinschaut, eher schlechter.
 - **Ab der Kristallgrotte sind die Kämpfe nicht an einer Mustergruppe geeicht.** Dort gilt weiter die Kurve mit festen Tabellen, bis jedes Gebiet sein eigenes Paket bekommt.
+
+### Reiter „Rucksack“: was jedes Stück beiträgt (Version 0.9.102)
+Anlass: „Und wann soll der Schadensbildschirm nach dem Kampf von den Waffen kommen?“ Freigegeben vom Nutzer mit „ja bitte“.
+
+- **Ab Stufe 2** (sobald es den Rucksack gibt) zeigt der vierte Reiter nach jedem Kampf **jedes gepackte Stück mit seinem Anteil**: Waffen zusätzlichen Schaden, Rüstung und Schilde, was sie abgefangen haben, andere die Heilung.
+- **Der Anteil ist das, was ohne die Werte des Stücks gefehlt hätte.** Der Kampf schreibt je Held mit, was er ausgeteilt, eingesteckt und geheilt hat (`AG.Sim.trackGear`, nur im echten Kampf, nie in den unsichtbaren Messungen). Nach dem Kampf wird für jedes Stück gerechnet, wie viel davon an seinen Werten hing (`AG.Sim.gearYield`). Was Sternfeld oder Fundstück selbst ausgelöst haben, kommt dazu. Schilde zählen nur, soweit sie wirklich etwas aufgehalten haben.
+- **Verbindungen zählen beim Fundstück.** Der Schaden durch den Wetzstein steht beim Wetzstein, nicht bei der Klinge, die er berührt.
+- Reihenfolge: Schaden (rot), abgefangen (blau), Heilung (grün), sonst ausgelöst, zuletzt blass, was nichts gebracht hat, für niemanden wirkt oder zu einem Helden auf der Bank gehört. Die Balken vergleichen Stücke derselben Farbe. Antippen zeigt Werte, Wirkung und alle Posten, auch was das Stück gekostet hat (schwere Rüstung macht langsamer).
+- **Geprüft:** je 60 Kämpfe mit und ohne das Stück, nur bei Stücken ohne Nachbarwirkung vergleichbar (Wetzstein ★★★ gerechnet 3450, echt 3426; Schattensohlen 396 zu 385; Glutklinge 1469 zu 1455; Turmschild 541 zu 430). Kleine Beträge streuen stark, weil jeder Kampf anders verläuft.
+- Bis 16 Stücke Zeilen von 30 px, darüber 25 px. Reicht der Bildschirm nicht (sehr volle Rucksäcke auf ganz kleinen Geräten), drei Spalten nur mit Bild und Zahl. Beim Umschalten springt nichts.
 
 ---
 
