@@ -34,6 +34,29 @@ Nicht gewählt (offen, nicht abgelehnt): Armee-Duell über Runden, Dorf als Lege
 - Gemessen: Der Boss der Stufe 10 bleibt schwer, die Gegner sind unverändert.
 - Schilde, Waffen und Rüstung verschmelzen nicht, nur Fundstücke.
 
+## Bedienung: Durchsicht vom 22.12.2026 (Vorschlag, wartet auf das Okay)
+Auslöser (Nutzer): Ein Stück über zwei Felder lässt sich im Rucksack nicht mit anderen tauschen. „Ich will dass du solche Quality of life Sachen (für den Spieler), die eigentlich Standard sein sollten, in Spiel mit einbaust.“
+Gemessen: Nur rund 40 % aller Züge auf belegte Felder gehen (große Stücke 12 bis 18 %, auf mehrere Stücke zugleich nie). Drehen klappt im vollen Rucksack in 4 bis 18 % der Fälle.
+
+**Paket 1: Rucksack und Kampfablauf**
+1. Tauschen mit Verdrängen: Getroffene Stücke rücken auf den frei gewordenen Platz, sonst auf freie Felder, sonst in die Seitentasche. Gilt auch beim Kaufen und Drehen, mit Vorschau beim Ziehen.
+2. Passt ein Stück nur gedreht, dreht es sich beim Ziehen von selbst.
+3. Frisch Gekauftes bis zum nächsten Kampf zum vollen Preis zurückgeben (heute halber Preis).
+4. Laden direkt aus der Aufstellung öffnen (heute 6 Tipps über die Karte).
+5. „Nochmal“ nach einer Niederlage (heute 5 Tipps bis zum neuen Kampf, dann 3).
+6. Held vom Feld auf einen Bank-Helden ziehen tauscht (heute bei voller Bank unmöglich).
+7. Heldenkarte mit Fähigkeit im Laden durch Gedrückthalten (heute vor dem Kauf nirgends zu sehen).
+8. Zu teures Stück ziehen: Rückmeldung statt keiner Reaktion.
+
+**Paket 2: Beute, Helden, Karte**
+9. Mehrere Stücke auf einmal verkaufen, mit Vorauswahl „nützt keinem Helden“ (heute 2 bis 3 Tipps je Stück).
+10. Stücke anderer Helden in der Auswahl zeigen, mit Gesicht (heute 8 Tipps für einen Wechsel).
+11. Expedition abbrechen (heute nur durch absichtliches Verlieren aller Herzen).
+12. Voller Trupp: neuen Helden antippen, dann den, der geht. Dazu Heldenstufe und Synergien im Fenster.
+13. Sortierung der Beute merken (heute nach jedem Neustart zurückgesetzt).
+
+Bewusst nicht vorgeschlagen: automatisch packen und „beste Ausrüstung anlegen“ (nähme dem Rucksack das Rätsel; die Kampfkraft allein sagt nicht, was je Feld am meisten bringt).
+
 ## Noch offen
 - Kampfpläne für die Gebiete 11–100 (Flüsterwald zuerst testen)
 - Spätere Gebiete nachmessen (Rammbock-Wucht, Fallen-Beute gelten überall)
