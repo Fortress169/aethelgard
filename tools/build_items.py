@@ -35,11 +35,10 @@ SHEETS = {
     'items_f': ['f_wetzstein', 'f_rindenstueck', 'f_mondsplitter', 'f_eschenzweig',
                 'f_leuchtpilz', 'f_gluehglas', 'f_runenstein', None,
                 'f_waechterauge', 'heldenklinge', 'gluehstab', 'jagdmesser'],
-    # Schatz des Flüsterwalds (Paket B, Raster 4×3). Die untere Reihe sind die vier Rezept-Fundstücke (Reißzahn, Dornenrinde,
-    # Honigpilz, Mondlaterne): schon gemalt, kommen mit Paket B2 ins Spiel.
+    # Schatz des Flüsterwalds (Paket B, Raster 4×3). Die untere Reihe sind die vier Rezept-Fundstücke (Paket B2).
     'items_h': ['f_wolfsfaehrte', 'f_dornenranke', 'f_keimling', 'f_honigwabe',
                 'f_moosherz', 'f_jagdhorn', 'f_feenstaub', 'f_bernsteintropfen',
-                None, None, None, None],
+                'f_reisszahn', 'f_dornenrinde', 'f_honigpilz', 'f_mondlaterne'],
 }
 # Raster je Bogen (Spalten, Zeilen); ohne Angabe 3×3
 GRID = {'items_g': (5, 2), 'items_f': (4, 3), 'items_h': (4, 3)}
@@ -53,14 +52,18 @@ HOLES = {'blutstein': (6.5, True, 600), 'dornenkranz': (24.0, False, 30), 'gluec
          'f_gluehglas': (12.0, True, 100), 'f_mondsplitter': (0, False, 0),
          # Schatz des Flüsterwalds: die weiße Blüte am Moosherz, helle Glanzlichter an Wabe, Dose und Fährte bleiben
          'f_moosherz': (0, False, 0), 'f_honigwabe': (0, False, 0), 'f_feenstaub': (0, False, 0), 'f_wolfsfaehrte': (0, False, 0),
-         'f_keimling': (0, False, 0)}
+         'f_keimling': (0, False, 0),
+         # Rezepte: helle Glanzlichter an Zahn und Wabe bleiben
+         'f_reisszahn': (0, False, 0), 'f_honigpilz': (0, False, 0)}
 # Löcher mit weichem Rand (Zahnrad, Schleife, Stirnband, Bogen): (wie nah am Hintergrund der Kern sein muss, Mindestgröße des Kerns,
 # bis zu welchem Farbabstand der Rand dazugehört). Das Loch wächst vom Kern aus, solange die Farbe hintergrundnah bleibt –
 # so verschwinden auch die hellen Säume in den Ecken, ohne dass helle Teile des Stücks angefressen werden.
 SOFT = {'g_zahnrad': (9.0, 60, 44.0), 'g_gloeckchen': (9.0, 60, 44.0), 'g_jagdbogen': (9.0, 200, 44.0), 'g_mondband': (7.0, 600, 30.0),
         'f_wetzstein': (12.0, 40, 44.0), 'gluehstab': (12.0, 25, 44.0),
         # Lücken zwischen Ranke und Blättern, in der Schlaufe des Horns, in der Öse des Tropfens
-        'f_dornenranke': (16.0, 12, 38.0), 'f_jagdhorn': (9.0, 40, 26.0), 'f_bernsteintropfen': (20.0, 3, 44.0)}
+        'f_dornenranke': (16.0, 12, 38.0), 'f_jagdhorn': (9.0, 40, 26.0), 'f_bernsteintropfen': (20.0, 3, 44.0),
+        # Lücken zwischen Ranke und Rinde, zwischen Bügel und Glas der Laterne
+        'f_dornenrinde': (12.0, 30, 44.0), 'f_mondlaterne': (9.0, 60, 40.0)}
 # Blasser Schein neben dem Stück (gemalter Schimmer auf dem Weiß): alles, was von außen her heller ist als (ab hier ganz weg, bis hier
 # weich auslaufend) – der dunkle Umriss des Stücks hält die Grenze
 HALO = {'f_feenstaub': (40.0, 70.0)}

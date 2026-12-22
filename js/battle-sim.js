@@ -922,11 +922,11 @@ window.AG = window.AG || {};
       if (src.lsAcc >= 8) { const h0 = src.sHeal || 0; this.heal(src, src, src.lsAcc, true); src.lsAcc = 0; if (src.q) src.q.lh += (src.sHeal || 0) - h0; }
     }
     // Dornen: ein Teil kommt ungebremst zurück
-    const fT = fdOf(tgt, 'thorns'), th = (TP.thorns || 0) + (fT ? fT.thorns : 0);   // Kniff der Ausrüstung und Dornenranke zusammen
+    const fT = fdAll(tgt, 'thorns'), th = (TP.thorns || 0) + fdSum(fT, 'thorns');   // Kniff der Ausrüstung, Dornenranke und Dornenrinde zusammen
     if (th && src.alive && src !== tgt && eff > 0) {
       const d0 = tgt.sDmg || 0;
       this.damage(tgt, src, Math.max(1, Math.round(eff * th)), { raw: true, noCrit: true, back: true });
-      if (fT) fT.gd += ((tgt.sDmg || 0) - d0) * fT.thorns / th;
+      if (fT) fT.forEach(f => { f.gd += ((tgt.sDmg || 0) - d0) * f.thorns / th; });
       if (tgt.q) tgt.q.th += ((tgt.sDmg || 0) - d0) * (TP.thorns || 0) / th;
     }
     if (has(tgt, 'dornen') && src.alive && src !== tgt && eff > 0 && cheb(src, tgt) <= 1) this.damage(tgt, src, Math.max(1, Math.round(eff * 0.2)), { raw: true, noCrit: true, back: true });
@@ -940,6 +940,14 @@ window.AG = window.AG || {};
      Nur Zahlen, damit der Stand das Speichern übersteht.
      Dornenranke, Honigwabe, Moosherz und Bernsteintropfen wirken in damage() und heal(), das Wächterauge in bigHit(). */
   function fdOf(u, key) { return u.fd && u.fdK && u.fdK[key] != null ? u.fd[u.fdK[key]] : null; }
+  /* Dieselbe Wirkung von zwei Sorten (ein Rezept-Fundstück und eins seiner Teile) zählt zusammen: alle Fundstücke des Helden damit, sonst null */
+  function fdAll(u, key) {
+    const one = fdOf(u, key);
+    if (!one) return null;
+    let out = null; for (const k in u.fd) if (u.fd[k][key]) (out = out || []).push(u.fd[k]);
+    return out;
+  }
+  const fdSum = (list, key) => { let v = 0; if (list) for (const f of list) v += f[key]; return v; };
   /* Auslösen: zählt mit und meldet es der Anzeige (text = das Wort über dem Helden; quiet = nur das Medaillon leuchtet) */
   P.fdFire = function (u, s, o) { s.c++; this.emit(Object.assign({ t: 'find', u, k: s.k }, o)); };
   /* Jagdhorn: zu Kampfbeginn und nach jedem besiegten Gegner eine Weile mehr Tempo. Das Wort steht nur da, wenn das Tempo neu
@@ -1208,11 +1216,11 @@ window.AG = window.AG || {};
     const amped = !plain && this.casting === src && src.sfAT > this.time;   // Sternfeld: die verstärkte Fähigkeit
     amt = Math.round(amt * (amped ? 1 + src.sfAV : 1) * (src.side === 'hero' && !plain ? 1 + tv(this.on, 'alchemie') : 1) * (src.nearHand && !plain && src !== tgt && cheb(src, tgt) === 1 ? 1.3 : 1));
     if (tgt.curseT > this.time) amt = Math.round(amt * 0.5);   // Sumpffluch
-    const hu = fdOf(tgt, 'healUp');                            // Honigwabe: Heilung wirkt stärker
-    if (hu) amt = Math.round(amt * (1 + hu.healUp));
+    const hu = fdAll(tgt, 'healUp'), up = fdSum(hu, 'healUp');   // Honigwabe und Honigpilz: Heilung wirkt stärker
+    if (up) amt = Math.round(amt * (1 + up));
     const real = Math.min(amt, tgt.maxHp - tgt.hp);
     tgt.hp += real;
-    if (hu) hu.gh += real * hu.healUp / (1 + hu.healUp);
+    if (up) hu.forEach(f => { f.gh += real * f.healUp / (1 + up); });
     src.sHeal = (src.sHeal || 0) + real;
     if (src.q && this.casting === src && !plain) { src.q.sh += real; src.q.sa += real * (this.healAtk || 0); }
     if (amped && src.sf && src.sf[src.sfAK]) src.sf[src.sfAK].gh += real * src.sfAV / (1 + src.sfAV);
@@ -1555,7 +1563,9 @@ window.AG = window.AG || {};
       const rg = (u.regen || 0) + (this.on.sylvaner && u.side === 'hero' && u.traits.includes('sylvaner') ? tv(this.on, 'sylvaner') : 0);
       if (rg && u.hp < u.maxHp) {
         u.regenAcc = (u.regenAcc || 0) + u.maxHp * rg * dt;
-        if (u.regenAcc >= 12) { const h0 = u.sHeal || 0; this.heal(u, u, u.regenAcc, true); u.regenAcc = 0; if (u.q) u.q.rg += ((u.sHeal || 0) - h0) * (u.regen || 0) / rg; }
+        if (u.regenAcc >= 12) { const h0 = u.sHeal || 0; this.heal(u, u, u.regenAcc, true); u.regenAcc = 0; const got = (u.sHeal || 0) - h0; if (u.q) u.q.rg += got * (u.regen || 0) / rg;
+          // Honigpilz: gq = was er selbst heilt, ohne den Teil, um den er sich dabei verstärkt (gp – der steckt schon in gh)
+          for (const k in u.fd) { const f = u.fd[k]; if (!f.rg) continue; const own = got * f.rg / rg, dbl = own * f.healUp / (1 + fdSum(fdAll(u, 'healUp'), 'healUp')); f.gq = (f.gq || 0) + own - dbl; f.gp = (f.gp || 0) + dbl; } }
       }
       // Brand: Schaden über Zeit in kleinen Schüben
       if (u.burnT > this.time) {

@@ -100,6 +100,7 @@
         else if (k in st) st[k] += e[k];
         else (live = live || { id: f.id, k: f.k || 0, s: AG.findStars(f) })[k] = e[k];
       }
+      if (live && e.regen) live.rg = e.regen;   // Honigpilz: seine eigene Heilung je Sekunde, für den Ertrag im Tipp
       if (live) (st.finds = st.finds || []).push(live);
     });
     st.atk *= 1 + atkP; st.hp *= 1 + hpP; st.spd *= 1 + spdP;
@@ -397,7 +398,7 @@
 
     /* ---------- Kodex: die Regeln auf festen Seiten, ohne Scrollen ---------- */
     codex(tab = 'run') {
-      const pg = { run: 0, perks: 0, foes: 0, roles: 0 };   // Blätterstand je Reiter
+      const pg = { run: 0, perks: 0, foes: 0, roles: 0, finds: 0 };   // Blätterstand je Reiter
       let alb = null;                                       // im Sammelalbum angetipptes Fundstück
       const pager = (np, cur) => np > 1 ? `<div class="cx-pager"><button class="mx-f" data-pg="-1" ${cur ? '' : 'disabled'}>‹</button><span>${Array.from({ length: np }, (_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('')}</span><button class="mx-f" data-pg="1" ${cur < np - 1 ? '' : 'disabled'}>›</button></div>` : '';
       const L = AG.Screens.loot;
@@ -457,9 +458,18 @@
               + '<p class="cx-note">Ab der Kristallgrotte. Einen Gegner antippen zeigt seine Eigenschaften.</p>')
             + pager(np, pg.foes); },
         // Fundstücke (ab Stufe 5): das Sammelalbum des Gebiets. Entdeckt ist, was der Laden schon einmal gezeigt hat (S.pk.fs),
-        // alles andere bleibt ein Schattenriss. Sternstufen stehen erst da, wenn das Verschmelzen offen ist, „Vereinen“ erst ab Stufe 7.
-        finds: () => { const E = AG.Expedition, K = AG.Save.state.pk || {}, seen = K.fs || {}, known = K.fuse || {}, ids = Object.keys(AG.FINDS);
+        // alles andere bleibt ein Schattenriss. Mit den Rezepten (ab Stufe 14) kommt eine zweite Seite dazu: vier Zeilen „? + ? = ?“, bis man sie findet. Sternstufen stehen erst da, wenn das Verschmelzen offen ist, „Vereinen“ erst ab Stufe 7.
+        finds: () => { const E = AG.Expedition, K = AG.Save.state.pk || {}, seen = K.fs || {}, known = K.fuse || {}, ids = Object.keys(AG.FINDS).filter(k => !AG.FINDS[k].mix), np = E.mixOn() ? 2 : 1;
+          pg.finds = Math.min(pg.finds, np - 1);
           const nm = I => I.name.replace(/\u00ad/g, ''), st = n => `<span class="st">${'<img src="assets/ui/ic_star.webp" alt="">'.repeat(n)}</span>`;
+          if (pg.finds === 1) {
+            const tile = (id, on, cls = '') => `<span class="mxr ${cls} ${on ? '' : 'q'}">${on ? `<img src="${AG.iconSrc(AG.FINDS[id].icon)}" alt="" draggable="false">` : '?'}</span>`;
+            return `<h4 class="cx-sub alb">Rezepte<small class="cx-from">${AG.MIXES.filter(k => seen[k]).length} von ${AG.MIXES.length} entdeckt</small></h4>`
+              + `<div class="cx-mix">${AG.MIXES.map(k => { const F = AG.FINDS[k], on = !!seen[k];
+                return `<div class="cx-mr${on ? '' : ' un'}"><span class="mxr-row">${tile(F.mix[0], on)}<b>+</b>${tile(F.mix[1], on)}<b>=</b>${tile(k, on, 'to')}</span><span class="tx"><b>${on ? nm(F) : 'Noch nicht entdeckt'}</b>${on ? `<i>${F.kurz(1)}</i>` : ''}</span></div>`; }).join('')}</div>`
+              + '<p class="cx-note">Leg verschiedene Fundstücke mit gleich vielen Sternen nebeneinander. Passen zwei zusammen, zeigt es die goldene Marke. Das neue Fundstück kann beides und braucht nur ein Feld.</p>'
+              + pager(np, 1);
+          }
           if (!AG.FINDS[alb]) alb = ids.find(k => seen[k]) || ids[0];
           const F = AG.FINDS[alb], T = AG.ITEMS[F.to], eff = n => (F.alb || F.kurz || F.txt).call(F, n).replace(/\|/g, ' ');
           const det = !seen[alb]
@@ -473,7 +483,7 @@
           return `<h4 class="cx-sub alb">Schatz des Flüsterwalds<small class="cx-from">${ids.filter(k => seen[k]).length} von ${ids.length} entdeckt</small></h4>`
             + `<div class="cx-alb">${ids.map(k => `<button class="${seen[k] ? AG.FINDS[k].glanz ? 'gl' : '' : 'un'}${k === alb ? ' on' : ''}" data-f="${k}"><img src="${AG.iconSrc(AG.FINDS[k].icon)}" alt="" draggable="false"></button>`).join('')}</div>`
             + `<div class="cx-det">${det}</div>`
-            + `<p class="cx-note">Ein Fundstück gehört keinem Helden. Es stärkt die Träger aller Stücke, die es im Rucksack berührt.${E.mergeOn() ? ' Zieh zwei gleiche aufeinander: Sie verschmelzen zu einem stärkeren.' : E.fuseOn() ? ' Neben einem passenden Stück lässt es sich mit ihm vereinen.' : ''}</p>`; },
+            + (np > 1 ? '<p class="cx-note">Ein Fundstück stärkt die Träger der Stücke, die es berührt. Zwei gleiche verschmelzen zu einem stärkeren.</p>' + pager(np, 0) : `<p class="cx-note">Ein Fundstück gehört keinem Helden. Es stärkt die Träger aller Stücke, die es im Rucksack berührt.${E.mergeOn() ? ' Zieh zwei gleiche aufeinander: Sie verschmelzen zu einem stärkeren.' : E.fuseOn() ? ' Neben einem passenden Stück lässt es sich mit ihm vereinen.' : ''}</p>`); },
         roles: () => { const all = Object.keys(AG.FOE_ROLES).sort((a, b) => AG.roleFirst(a) - AG.roleFirst(b)), N = 4, np = Math.ceil(all.length / N); pg.roles = Math.min(pg.roles, np - 1);
           return all.slice(pg.roles * N, pg.roles * N + N).map(k => { const R = AG.FOE_ROLES[k];
           return `<div class="cx-row sm cx-afx">${AG.roleIcon(k)}<div><span class="cx-rh"><b style="color:${R.color}">${R.name}</b><small class="cx-from">ab Stufe ${AG.roleFirst(k)}</small></span><p>${R.short}</p>`

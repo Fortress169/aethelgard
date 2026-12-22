@@ -889,7 +889,7 @@ Ehrliche Antwort: mit dem Stand oben noch nicht ganz. Vier Quellen der Tiefe feh
 | Paket | Inhalt | braucht vom Nutzer |
 |---|---|---|
 | A | Feste Gegner ab Stufe 12: Ausgleich aus 2c raus, Sternfelder dreimal so stark, feste Tabelle für alle. **Erledigt mit Version 0.9.98.** | nichts |
-| B | Flüsterwald als Muster: Waldschatz, Verschmelzen, Mustergruppe je Stufe, Boss als Prüfung, Mitwachsen raus. **B1 erledigt mit Version 0.9.99** (siehe „Paket B1: gebaut und gemessen“), B2 (Rezepte ab Stufe 14) folgt. | ein Sammelbild (ist da) |
+| B | Flüsterwald als Muster: Waldschatz, Verschmelzen, Mustergruppe je Stufe, Boss als Prüfung, Mitwachsen raus. **B1 erledigt mit Version 0.9.99** (siehe „Paket B1: gebaut und gemessen“), **B2 (Rezepte ab Stufe 14) erledigt mit Version 0.9.104.** | ein Sammelbild (ist da) |
 | C | Kristallgrotte: Kristallschatz mit dem Kniff „Aufladen“, Boss als Prüfung | ein Sammelbild |
 | D und weiter | je Gebiet ein Paket, in der Reihenfolge des Spiels | je ein Sammelbild |
 
@@ -1016,7 +1016,7 @@ Alle Fundstücke sind 1×1 und wirken wie bisher für die Träger der Stücke, d
 - **Geld wird wieder knapp.** Am Boss sind neben Helden und Ausrüstung rund 18 Sternfunken für Fundstücke übrig, im 4×4-Rucksack der Mustergruppe aber nur 3 bis 6 Felder frei. Verschmelzen ist der Weg, mehr Geld in denselben Platz zu stecken.
 - Zurückgeben bringt wie heute die Hälfte dessen, was drinsteckt.
 
-#### Rezepte (ab Stufe 14, mein Vorschlag: als Paket B2 gleich nach B1)
+#### Rezepte (ab Stufe 14, Paket B2, erledigt mit Version 0.9.104)
 **Die Regel in einem Satz:** Manche Paare verschiedener Fundstücke verschmelzen zu einem neuen Fundstück, das beides kann.
 
 | Paar | wird zu | kann |
@@ -1149,7 +1149,7 @@ Ein Sammelbild mit 12 Bildern (4×3 auf Weiß): Wolfsfährte, Dornenranke, Keiml
 | Paket | Inhalt | Version |
 |---|---|---|
 | B1 | Waldschatz (16 Fundstücke, neue Werte), Verschmelzen, Medaillons und Bilanz für Fundstücke, Kodex-Seite, feste Gegner mit Mustergruppe, Mitwachsen raus, Boss als Prüfung, Tabellen der späteren Gebiete neu gemessen, Probe-Spielstand | 0.9.99 |
-| B2 | Rezepte (vier Paare), Kodex-Einträge dazu, Freischaltung ab Stufe 14 | danach |
+| B2 | Rezepte (vier Paare), Kodex-Einträge dazu, Freischaltung ab Stufe 14 | **erledigt mit 0.9.104** |
 
 #### Skizzen
 | Nr. | Zeigt |
@@ -1245,6 +1245,7 @@ Mustergruppe der Stufe 10 gegen den Bernsteinwächter in seiner geeichten Stärk
 
 **Probe-Spielstand**
 - Lädt die Mustergruppe vor einer Stufe des Flüsterwalds (3 bis 10): Helden, Gebäude und Freischaltungen wie beim ersten Durchspielen, 300 Gold, leerer Beutel.
+- Seit 0.9.104 auch für die Stufen 11 bis 14 (`probe 14`: Rezepte): Helden auf Level 6 mit schlichter Ausrüstung aus dem Dorf, Rezepte unentdeckt.
 - Zwei Wege hinein: in den Einstellungen „Spielstand laden …“ und dort `probe 10` eintippen (Zahl = Stufe), oder die Adresse des Spiels mit `?probe=10` am Ende.
 - Der eigene Spielstand wird vorher beiseitegelegt und nie überschrieben. Zurück: in den Einstellungen „Zurück zu meinem Spielstand“, oder `probe aus` eintippen, oder die Adresse mit `?probe=aus`.
 
@@ -1295,6 +1296,36 @@ Anlass: „kann man auch irgendwie ein inventar für den rucksack mit einbauen? 
 - Ganze Expeditionen (je 80): gut eingekauft schaffen es mit drei ausprobierten Aufstellungen je Kampf 65 % ohne und 68 % mit Tasche, mit sechs 89 % und 93 %. Der Unterschied liegt im Rahmen der Streuung. Wer nur ordentlich packt, schafft weiter 14 % und 48 %.
 - Die Tasche ersetzt also vor allem einen umständlichen Umweg, den es schon gab. **Die Gegner bleiben unverändert.**
 - Der zweite Platz bringt an Stärke kaum mehr als der erste (nur bei viel Geld messbar). Er bleibt, damit man umräumen kann. In größeren Rucksäcken (Stufe 14 und 20) macht die Tasche nach derselben Einkaufs-Rechnung für die Stärke keinen Unterschied; Kämpfe habe ich dort nicht nachgemessen.
+
+### Paket B2: Rezepte, gebaut und gemessen (Version 0.9.104)
+Freigegeben vom Nutzer mit „ja“ auf „Soll ich die vier Rezepte als nächstes Paket bauen?“. Regel, Paare und Werte wie im Feinkonzept oben („Rezepte (ab Stufe 14 …)“), die Bilder stammen aus dem Sammelbild zu Paket B.
+
+**So spielt es sich**
+- Ab der erreichten Stufe 14, dann überall. Eine Karte führt es ein, sobald die Stufe 14 erreicht ist (wie bei den anderen Rucksack-Schritten), spätestens im Laden, wenn zum ersten Mal zwei passende Teile nebeneinanderliegen. Sie verrät nicht, welche Paare es gibt.
+- **Unbekannt:** An der goldenen Marke steht nur „Das ergibt etwas Neues“. Die Vorschau zeigt die Umrisse des neuen Stücks und seine Wirkung, der Name bleibt offen („Neues Rezept“). Beim Ziehen leuchtet kein Ziel auf, denn das wäre ein Tipp.
+- **Entdeckt:** Nach dem ersten Mal zeigt eine Karte „Rezept entdeckt“ die beiden Teile und das Ergebnis. Ab dann nennt der Laden den Namen, und passende Teile leuchten beim Ziehen auf.
+- **Ziehen:** Aus dem Angebot auf das passende Teil kauft und verschmilzt sofort. Aus der Seitentasche öffnet es die Vorschau mit Knopf. Im Rucksack tauschen die beiden die Plätze, dort verschmilzt man über die Marke. So geht nichts aus Versehen verloren.
+- **Zwei Möglichkeiten zugleich** (zwei gleiche und ein Rezept): Beide Marken erscheinen, der Spieler wählt.
+- Zwei gleiche Rezept-Stücke verschmelzen wie jedes Fundstück zu ★★ und ★★★. Mit Ausrüstung vereinen lassen sie sich nicht. Zurückgeben bringt so viel wie bei den Teilen.
+- **Kodex, Reiter „Funde“:** zweite Seite „Rezepte“ mit vier Zeilen, „? + ? = ?“ bis zur Entdeckung.
+- **Der Laden hilft:** Das Gegenstück zu einem Teil, das man hat, liegt doppelt so oft aus, genau wie bisher schon der Zwilling. Dasselbe gilt für die Teile eines Rezept-Stücks, das noch Sterne bekommen kann.
+- **Bilanz und Kampf-Tipp** zählen beide Wirkungen eines Rezept-Stücks. Dornen und Heilung mehrerer Stücke addieren sich, und jedes bekommt nur seinen eigenen Anteil gutgeschrieben.
+
+**Gemessen: Lohnt es sich?** Gleich viel Geld, gegen den Boss der Stufe 10 im 4×4-Rucksack, je 48 Aufstellungen mit zwei Kämpfen (nur zum Vergleich, im Flüsterwald gibt es Rezepte beim ersten Durchspielen nicht):
+
+| Rucksack | mit Rezept | dieselben Teile einzeln |
+|---|---|---|
+| Reißzahn ★★ | 56 % | 51 % |
+| Dornenrinde ★★ | 66 % | 57 % |
+| Honigpilz ★★ | 47 % | 36 % |
+| Mondlaterne ★★ | 55 % | 55 % |
+| Reißzahn ★★ + Mondlaterne ★★ (16 Sternfunken) | 93 % | 81 % (bester Rucksack ohne Rezept) |
+
+- Der Gewinn kommt fast ganz vom freien Feld. Die Werte aus dem Feinkonzept bleiben.
+- **Wie oft kommt ein Rezept zustande?** Ein Probe-Spieler kauft auf Stufe 14 ein (je 500 Läufe, Rucksack 5×4). Trägt die Gruppe volle Ausrüstung (18 Felder), kommt in 54 % der Läufe mindestens ein Rezept zustande, bei etwas mehr Geld in 73 %. Ohne das Gegenstück-Gewicht im Laden wären es 42 % und 60 %. Die errechnete Stärke der Fundstücke steigt am Boss von 1,39 auf 1,45.
+- **Ehrlich:** Rezepte zählen, wenn es eng ist. Bleiben Felder frei (nur Grundausrüstung oder ein 5×5-Rucksack auf Stufe 20), begrenzt das Geld und nicht der Platz. Dann bringen sie fast nichts. Das ist richtig so, denn der Rucksack soll eine Platzfrage sein.
+- **Die Gegner bleiben unverändert.** Kämpfe der Stufen 11 bis 20 habe ich mit Rezepten nicht eigens gemessen.
+- **Geprüft:** alle vier Paare in beiden Richtungen, ungleiche Sterne, Stufe 13 und 14, 60.000 zufällige Züge in den Regeln, sechs Zufallsspieler an der echten Oberfläche, alle Handgriffe, 893 Infotexte auf zwei Schirmgrößen, ganze Expeditionen auf den Stufen 12 und 14, dazu alle bisherigen Prüfungen.
 
 ---
 
@@ -1493,7 +1524,7 @@ Jedes Gebiet bekommt ein Thema:
 | 11 | – | **Weg bauen** mit drei einfachen Landschaftskarten | Sternwarte, Werkstatt |
 | 12 | **Sternfelder** | – | – |
 | 13 | – | Karte mit **Schatzwächter, Schlüssel und Truhe** | – |
-| 14 | – | – | – |
+| 14 | **Rezepte** | – | – |
 | 15 | – | Karte mit **Fluchkämpfen** | – |
 | 16 | **Elemente und Ketten** | – | Tagesprüfung |
 | 17 | – | Karte mit dem **Dunklen Händler** | – |
@@ -1557,5 +1588,6 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 18. **Paket B1 bauen** (Nutzer am 22.12.: „Ja“ auf „Soll ich Paket B1 so bauen (Version 0.9.99) und dir zuerst den Prompt für das Sammelbild schicken?“). Meine Empfehlungen blieben ohne Widerspruch: Rezepte erst ab Stufe 14 als eigenes Paket B2, 16 statt 20 Fundstücke im Flüsterwald, Probe-Spielstand. Umgesetzt in Version 0.9.99, siehe „Paket B1: gebaut und gemessen“.
 19. **Das Spiel darf schwer sein** (Nutzer am 22.12., während des Baus von B1): „Für dich zur Info. Das Spiel soll ruhig schwer sein“. Meine Lesart: Bei der Wahl der Zielwerte nehme ich die fordernde Einstellung. Ordentlich gepackt reicht nur mit guter Aufstellung, schlampig gepackt scheitert. Was Stärke bringt, bleibt trotzdem deutlich spürbar (Entscheidung 14).
 20. **Seitentasche bauen** (Nutzer am 22.12.: „okay“ auf „Soll ich die Seitentasche so bauen: zwei Plätze ab Stufe 9, jeder für ein Stück beliebiger Größe?“). Umgesetzt in Version 0.9.103, siehe „Seitentasche: Stücke aufheben“.
+21. **Paket B2 bauen** (Nutzer am 22.12.: „ja“ auf „Soll ich die vier Rezepte als nächstes Paket bauen?“). Umgesetzt in Version 0.9.104, siehe „Paket B2: Rezepte, gebaut und gemessen“.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.

@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.103';
+AG.VERSION = '0.9.104';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -572,6 +572,8 @@ AG.UNLOCKS = [
     text: 'Verbessere einzelne Ausrüstungsteile. Jede Stufe gibt +12 % auf ihre Werte.' },
   { id: 'sternfelder', at: 12, name: 'Sternfelder',    kicker: 'Neu im Rucksack', scene: 'star',
     text: 'Seltene Stücke tragen jetzt eine Sternmarke. Liegt dort der gesuchte Nachbar, wird sie golden und das Stück bekommt im Kampf eine zweite Wirkung.' },
+  { id: 'rezepte',    at: 14, name: 'Rezepte',         kicker: 'Neu im Rucksack', scene: 'mix',
+    text: 'Auch verschiedene Fundstücke können verschmelzen: zu\u00a0einem neuen, das beides kann. Welche\u00a0zusammenpassen, findest du selbst heraus.' },
   { id: 'pruefung',   at: 16, name: 'Tagesprüfung',    kicker: 'Neu auf der Karte', img: 'trial', go: 'pruefung',
     text: 'Jeden Tag zwei Prüfungen mit vorgegebenen Helden. Wer besteht, bekommt Sternsplitter.' },
   { id: 'brauen',     at: 21, name: 'Braukessel',      kicker: 'Neu in der Alchemiehütte', img: 'int_alchemie', go: 'alchemie',
@@ -959,7 +961,24 @@ AG.FIND = { name: 'Fundstück', color: '#86c25c', gname: 'Glanzstück', gcolor: 
     f_bernsteintropfen: mk('Bernsteintropfen', 10, { rise: 0.4 }, { glanz: 1, price: 3, med: 1, word: 'Steht wieder auf', short: 'Bernstein\u00ADtropfen', note: 'Je Expedition nur einmal.', alb() { return `steht einmal je Kampf mit ${pct(this.fx.rise)} Leben wieder auf`; },
       txt() { return `wer fallen würde, steht einmal je|Kampf mit ${pct(this.fx.rise)} Leben wieder auf`; }, kurz() { return `steht mit ${pct(this.fx.rise)} Leben wieder auf`; } }, 'Darin schläft ein zweiter Atemzug.')
   };
+  /* Rezepte (ab Stufe AG.PACK.MIX_AT): Zwei verschiedene Fundstücke mit gleich vielen Sternen ergeben ein neues, das beides kann und nur
+     ein Feld braucht. mix = die beiden Teile. Ein Rezept-Fundstück liegt nie im Laden aus; sein Preis ist, was die Teile gekostet haben.
+     Es ist eine eigene Sorte: Ein Held kann es zusätzlich zu seinen Teilen haben. Zwei gleiche verschmelzen wie alle anderen. */
+  const mx = (name, mix, o, desc) => mk(name, 14, Object.assign({}, ...mix.map(id => AG.FINDS[id].fx)), Object.assign({ mix, price: mix.reduce((a, id) => a + AG.FINDS[id].price, 0) }, o), desc);
+  Object.assign(AG.FINDS, {
+    f_reisszahn:   mx('Reißzahn', ['f_wetzstein', 'f_wolfsfaehrte'], { note: 'Zählt jeden Helden, den er stärkt.',
+      txt(s) { return `+${pct(this.fx.atkP * s)} Angriff, dazu|+${pct(this.fx.pack * s)} je Held, den er stärkt`; }, kurz(s) { return `+${pct(this.fx.atkP * s)} Angriff, +${pct(this.fx.pack * s)} je Held`; } }, 'Beißt auch ohne Wolf.'),
+    f_dornenrinde: mx('Dornenrinde', ['f_rindenstueck', 'f_dornenranke'], { short: 'Dornen\u00ADrinde', note: 'Trifft jeden, der ihre Träger verletzt.',
+      txt(s) { return `+${this.fx.def * s} Rüstung und wirft ${pct(this.fx.thorns * s)}|des erlittenen Schadens zurück`; }, kurz(s) { return `+${this.fx.def * s} Rüstung, wirft ${pct(this.fx.thorns * s)} zurück`; } }, 'Rüstung mit eigener Meinung.'),
+    f_honigpilz:   mx('Honigpilz', ['f_leuchtpilz', 'f_honigwabe'], { note: 'Stärkt auch seine eigene Heilung.',
+      txt(s) { return `heilt ${pct(this.fx.regen * s)} Leben je Sekunde,|Heilung wirkt ${pct(this.fx.healUp * s)} stärker`; }, kurz(s) { return `heilt ${pct(this.fx.regen * s)}/s, Heilung +${pct(this.fx.healUp * s)}`; } }, 'Den darf man sogar essen.'),
+    f_mondlaterne: mx('Mondlaterne', ['f_mondsplitter', 'f_gluehglas'], { short: 'Mond\u00ADlaterne', note: 'Mana zu Kampfbeginn und nach jeder Fähigkeit.',
+      txt(s) { return `+${this.fx.mana[s - 1]} Mana am Start und je Fähigkeit,|+${pct(this.fx.spdP * s)} Tempo`; }, kurz(s) { return `+${this.fx.mana[s - 1]} Mana, +${pct(this.fx.spdP * s)} Tempo`; } }, 'Leuchtet, wo der Mond nicht hinkommt.')
+  });
   for (const k in AG.FINDS) AG.FINDS[k].icon = 'itm-' + k;
+  /* Was die beiden Sorten a und b zusammen ergeben (egal in welcher Reihenfolge), sonst null */
+  AG.MIXES = Object.keys(AG.FINDS).filter(k => AG.FINDS[k].mix);
+  AG.mixOf = (a, b) => AG.MIXES.find(k => { const m = AG.FINDS[k].mix; return (m[0] === a && m[1] === b) || (m[0] === b && m[1] === a); }) || null;
   /* Sterne eines Fundstücks, wie sie zählen (Glanzstücke haben keine) */
   const stars = f => AG.FINDS[f.id].glanz ? 1 : Math.max(1, Math.min(AG.FIND.MAX, f.s || 1));
   /* Was ein Fundstück einem Helden bringt. f = { id, s, n, gr }: s = Sterne, n = wie viele Helden es stärkt (Wolfsfährte),
@@ -975,14 +994,14 @@ AG.FIND = { name: 'Fundstück', color: '#86c25c', gname: 'Glanzstück', gcolor: 
     return e;
   };
   /* Jede Sorte zählt je Held einmal – die stärkste: meiste Sterne, bei der Wolfsfährte der höchste Wert, beim Keimling das meiste Wachstum */
-  AG.findRank = f => { const fx = AG.FINDS[f.id].fx, s = stars(f); return fx.pack ? s * Math.max(1, f.n || 1) : fx.grow ? (f.gr || 0) + s / 100 : s; };
+  AG.findRank = f => { const fx = AG.FINDS[f.id].fx, s = stars(f); return fx.pack ? s * ((fx.atkP || 0) / fx.pack + Math.max(1, f.n || 1)) : fx.grow ? (f.gr || 0) + s / 100 : s; };
   AG.findBest = list => { const by = {}; list.forEach(f => { if (!by[f.id] || AG.findRank(f) > AG.findRank(by[f.id])) by[f.id] = f; }); return list.filter(f => by[f.id] === f); };
   /* Wirkung in Worten. f = Sorte (dann mit einem Stern) oder { id, s, n, gr } mit dem Stand im Rucksack:
      Wolfsfährte und Keimling nennen dann ihren Wert von jetzt. Ohne mode: ausführlich, „|“ ist der erlaubte Zeilenumbruch.
      mode true: ausführlich in einer Zeile. mode 'kurz': die knappe Fassung für enge Zeilen (Verschmelzen, Fassung, Kampf). */
   AG.findText = (f, mode) => {
     const o = typeof f === 'string' ? { id: f } : f, F = AG.FINDS[o.id], s = stars(o), kurz = mode === 'kurz';
-    if (F.fx.pack && o.n) return `+${pct(F.fx.pack * s * o.n)} Angriff`;
+    if (F.fx.pack && o.n) return `+${pct(((F.fx.atkP || 0) + F.fx.pack * o.n) * s)} Angriff`;
     if (F.fx.grow && o.gr != null) return kurz ? `+${o.gr}\u00a0%, wächst +${F.fx.grow * s}\u00a0% je Sieg` : `+${o.gr}\u00a0% Angriff und Leben`;
     const t = kurz && F.kurz ? F.kurz(s) : F.txt(s);
     return mode ? t.replace(/\|/g, ' ') : t;
@@ -1026,7 +1045,8 @@ AG.PACK = {
   FIT_W: 3,                                               // so viel öfter liegt ein Fundstück aus, das zu einem Stück der Gruppe passt
   MERGE_AT: 9,                                            // ab dieser erreichten Stufe: zwei gleiche Fundstücke verschmelzen
   SIDE: 2,                                                // Plätze der Seitentasche (kommt mit dem Verschmelzen). Gerechnet: Der erste bringt viel, der zweite noch etwas, der dritte nichts mehr.
-  OWN_W: 2,                                               // ab dann liegt ein Fundstück, das man schon hat, so viel öfter aus
+  MIX_AT: 14,                                             // ab dieser erreichten Stufe: Rezepte (zwei verschiedene Fundstücke ergeben ein neues)
+  OWN_W: 2,                                               // so viel öfter liegt aus, was man schon hat (ab MERGE_AT) und was für ein Rezept fehlt (ab MIX_AT)
   GLANZ_W: 0.5,                                           // Glanzstücke liegen seltener aus
   /* s: Sterne eines verschmolzenen Fundstücks – darin steckt, was seine Teile gekostet haben */
   price(itemId, s) { return AG.FINDS[itemId] ? AG.FINDS[itemId].price * Math.pow(2, (s || 1) - 1) : this.PRICE[AG.ITEMS[itemId].rarity] || 1; },

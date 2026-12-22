@@ -1204,10 +1204,10 @@
     },
     /* Ertrag eines Fundstücks über alle seine Helden: „+537 Schild“ (leer ohne Ertrag) */
     findYield(m) {
-      const sum = {}; m.us.forEach(u => { const s = u.fd && u.fd[m.k]; if (s) ['gd', 'gh', 'gs', 'gb'].forEach(k => { sum[k] = (sum[k] || 0) + (s[k] || 0); }); });
+      const sum = {}; m.us.forEach(u => { const s = u.fd && u.fd[m.k]; if (s) ['gd', 'gh', 'gs', 'gb'].forEach(k => { sum[k] = (sum[k] || 0) + (s[k] || 0) + (k === 'gh' ? s.gq || 0 : 0); }); });
       return AG.STAR.gain(sum);
     },
-    /* dasselbe als Zeile im Tipp. Dornenranke und Honigwabe wirken ständig: Bei ihnen zählt nur der Ertrag. Reine Werte haben keine Zeile. */
+    /* dasselbe als Zeile im Tipp. Dornenranke und Honigwabe (und was aus ihnen wird) wirken ständig: Bei ihnen zählt nur der Ertrag. Reine Werte haben keine Zeile. */
     findGain(m) {
       const F = AG.FINDS[m.id], g = this.findYield(m);
       if (F.med) { const c = this.findCount(m, m.lag); return c ? `<span class="tip-v rk-t4">Bisher ${c}×${g ? ' · ' + g : ''}</span>` : '<span class="rk-t3 rk-t4">Noch nicht ausgelöst</span>'; }
@@ -1402,7 +1402,8 @@
       const all = new Map(hs.map(u => [u, stats(u, u.gl)])), sum = (a, b) => { for (const k in a) a[k] += b[k] || 0; return a; };
       // Was fehlt Held u, wenn seine Liste so aussieht? own = sein Zählwerk dieses Stücks (Schaden daraus steckt schon in der Summe: nur der Rest kommt dazu)
       const lose = (u, list, own) => { const y = AG.Sim.gearYield(u, all.get(u), stats(u, list), use), dmg = u.sDmg || 0;
-        const l = live([own]); l.d *= dmg > 0 ? 1 - Math.max(0, Math.min(1, y.d / dmg)) : 1; return sum(y, l); };
+        const l = live([own]); if (own && own.gp) l.h -= own.gp;   // Honigpilz: steckt schon in seiner Regeneration
+        l.d *= dmg > 0 ? 1 - Math.max(0, Math.min(1, y.d / dmg)) : 1; return sum(y, l); };
       hs.forEach(u => u.gl.filter(g => !AG.FINDS[g.id]).forEach(g => { seen.add(g.k); const s = u.sf && u.sf[g.k];
         out.push({ k: g.k, id: g.id, p: g.plus, u, s, y: lose(u, u.gl.filter(x => x !== g), s) }); }));
       const finds = this.findList(true).map(m => { if (!m.st.set) seen.add(m.k); const is = x => x.k === m.k && x.id === m.id;

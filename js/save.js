@@ -37,24 +37,29 @@
 
   /* Probe-Spielstand: so, wie man beim ersten Durchspielen vor einer Stufe des Flüsterwalds steht (AG.MUSTER) – dieselben Helden,
      Heldenstufen und Gebäude, alles davor geschafft und schon einmal gesehen. Zum Ausprobieren, ohne den eigenen Spielstand
-     anzutasten (der liegt so lange unter OWN). */
+     anzutasten (der liegt so lange unter OWN). Bis Stufe 14: Hinter dem Flüsterwald (ab 11) sind die fünf Helden auf Heldenstufe 6 und
+     tragen, was bis dahin üblicherweise an Beute zusammenkommt; auf 14 sind die Rezepte noch alle zu entdecken. */
+  const PROBE = { MAX: 14, LV: 6, GEAR: { bram: ['eichenklinge', 'rindenschild'], kael: ['mondsichel', 'gluecksmuenze'], lyra: ['gluehstab', 'mondtropfen'], pippa: ['kraeuterfibel'], elowen: ['weidenbogen', 'wolfszahn'] } };
   function probeState(stage) {
-    const N = Math.max(3, Math.min(10, Math.round(stage) || 10)), s = fresh(), M = AG.MUSTER, [lv, schm, alch, sat] = M.at(N);
+    const N = Math.max(3, Math.min(PROBE.MAX, Math.round(stage) || 10)), s = fresh(), M = AG.MUSTER, late = N > 10, [lv0, schm, alch, sat0] = M.at(N);
+    const lv = late ? lv0.map(() => PROBE.LV) : lv0, sat = late ? AG.PACK.MIN_STAGE.reduce((a, min, i) => N >= min ? i : a, 0) : sat0;
     M.ids.slice(0, lv.length).forEach((id, j) => { s.heroes[id].unlocked = true; s.heroes[id].level = lv[j]; });
     s.buildings = { gildenhalle: M.gilde(N), schmiede: schm, alchemie: alch, sattlerei: sat };
     s.gold = 300; s.bag = []; s.probe = N;
+    if (late) Object.keys(PROBE.GEAR).forEach(h => PROBE.GEAR[h].forEach(id => { const uid = s.nextUid++, sl = AG.slotsFor(h, id).find(x => s.heroes[h].gear[x] == null); s.bag.push({ uid, id }); s.heroes[h].gear[sl] = uid; }));
     s.path.reached = N; for (let k = 1; k < N; k++) s.path.stars[k] = 2;
     AG.UNLOCKS.forEach(u => { if (u.at < N) s.unl[u.id] = 1; });
     // Einführungen: alles, was vor dieser Stufe schon vorkam
     const seen = s.tut.seen; s.tut.done = 1;
     ['heroes', 'loot', 'map', 'hero', 'pos', 'forge', 'village', 'prep', 'shop', 'rk'].forEach(k => { seen[k] = 1; });
-    const R = AG.pathRegions()[0];
-    [R.plans, R.elitePlans].forEach(m => Object.keys(m || {}).forEach(k => { if (+k < N) seen['plan_' + m[k]] = 1; }));
-    Object.keys(R.bigs || {}).forEach(k => { if (+k < N) { seen.big = 1; seen['big_' + R.bigs[k]] = 1; } });
+    AG.pathRegions().forEach((R, i) => { const at = i * AG.PATH_PER;
+      if (N > at) s.regions[R.id] = { unlocked: true, cleared: N > at + AG.PATH_PER };
+      [R.plans, R.elitePlans].forEach(m => Object.keys(m || {}).forEach(k => { if (at + +k < N) seen['plan_' + m[k]] = 1; }));
+      Object.keys(R.bigs || {}).forEach(k => { if (at + +k < N) { seen.big = 1; seen['big_' + R.bigs[k]] = 1; } }); });
     Object.keys(AG.FOE_ROLES).forEach(k => { if (AG.roleFirst(k) < N) seen['role_' + k] = 1; });
     // Rucksack: bekannt, Fundstücke früherer Stufen entdeckt
     s.pk = { b1: 1, open: 1, seen: 2, fs: {} }; if (N > AG.PACK.FIND_AT) seen.rkF = 1;
-    Object.keys(AG.FINDS).forEach(id => { if (AG.FINDS[id].at < N) s.pk.fs[id] = 1; });
+    Object.keys(AG.FINDS).forEach(id => { if (AG.FINDS[id].at < N && !AG.FINDS[id].mix) s.pk.fs[id] = 1; });
     return s;
   }
 

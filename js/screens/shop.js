@@ -156,15 +156,15 @@
     return `<div class="sp-l3 sp-l4 ${lv ? 'on' : 'wait'}" data-lv="${lv}"><span class="gl">${gl}</span>${lv < n ? (ic ? `<img class="sk" src="${src(ic)}" alt="">` : '<i class="sk free"></i>') : ''}<span class="tx">${AG.STAR.text(id, lv)}</span></div>`;
   };
 
-  /* Ein fest gepackter Rucksack als Bild: items = [{ id, h, x, y, rot, cls }] (h leer = Fundstück), extra = Marken obenauf */
+  /* Ein fest gepackter Rucksack als Bild: items = [{ id, h, x, y, rot, cls }] (h leer = Fundstück, q = Fragezeichen statt Bild), extra = Marken obenauf */
   const sceneBag = (W, H, items, extra = '') => {
     let h = '';
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) h += `<i class="sp-cell" style="left:${PAD + x * PITCH}px;top:${PAD + y * PITCH}px"></i>`;
     items.forEach(o => { const sh = AG.shapeOf(o.id, o.rot), w = span(sh[0]), hh = span(sh[1]);
-      h += `<div class="sp-it ${o.h ? '' : findCls(o.id)} ${o.cls || ''}" style="--el:${AG.pcolor(o.id)};left:${PAD + o.x * PITCH}px;top:${PAD + o.y * PITCH}px;width:${w}px;height:${hh}px">${picture(o.id, o.rot, w, hh, !!o.h, hasNum(o.id) && o.gr != null)}${o.h ? faceImg(o.h) : findPills(o.id, o.s || 1, false, o.gr)}${setImg(o.f, w, hh)}</div>`; });
+      h += `<div class="sp-it ${o.h ? '' : findCls(o.id)} ${o.cls || ''}" style="--el:${AG.pcolor(o.id)};left:${PAD + o.x * PITCH}px;top:${PAD + o.y * PITCH}px;width:${w}px;height:${hh}px">${o.q ? '<b class="sp-q">?</b>' : picture(o.id, o.rot, w, hh, !!o.h, hasNum(o.id) && o.gr != null)}${o.h ? faceImg(o.h) : findPills(o.id, o.s || 1, false, o.gr)}${setImg(o.f, w, hh)}</div>`; });
     return `<div class="sp-bag" style="${bagSize(W, H)}">${h}${extra}</div>`;
   };
-  /* Bilder der Karten „Fundstücke“, „Sternfelder“, „Verschmelzen“, „Seitentasche“ und „Vereinen“ */
+  /* Bilder der Karten „Fundstücke“, „Sternfelder“, „Verschmelzen“, „Seitentasche“, „Rezepte“ und „Vereinen“ */
   AG.packScene = full(kind => {
     if (kind === 'side')   // der volle Rucksack, daneben die Tasche mit einem Fundstück und einem großen Schild
       return `<div class="pk-side">${sceneBag(3, 3, [{ id: 'eichenklinge', h: 'bram', x: 0, y: 0 }, { id: 'f_wetzstein', x: 1, y: 0 }, { id: 'g_rezeptheft', h: 'pippa', x: 2, y: 0 },
@@ -173,6 +173,11 @@
       const dolch = { id: 'g_wurfdolch', h: 'kael', x: 0, y: 1, rot: 1 };
       return `<div class="pk-eq">${sceneBag(2, 2, [{ id: 'f_wetzstein', x: 0, y: 0, cls: 'fuse' }, { id: 'f_wetzstein', x: 1, y: 0, cls: 'fuse' }, dolch], `<i class="sp-plus" style="${seam(0, 0, 1, 0)}">${svg('plus')}</i>`)}
         <span class="pk-arrow">${svg('out')}</span>${sceneBag(2, 2, [{ id: 'f_wetzstein', x: 0, y: 0, cls: 'fz', s: 2 }, dolch])}</div>`;
+    }
+    if (kind === 'mix') {   // zwei verschiedene werden etwas Neues – welche, verrät die Karte nicht
+      const dolch = { id: 'g_wurfdolch', h: 'kael', x: 0, y: 1, rot: 1 };
+      return `<div class="pk-eq">${sceneBag(2, 2, [{ id: 'f_wetzstein', q: 1, x: 0, y: 0, cls: 'fuse' }, { id: 'f_wetzstein', q: 1, x: 1, y: 0, cls: 'fuse' }, dolch], `<i class="sp-plus" style="${seam(0, 0, 1, 0)}">${svg('plus')}</i>`)}
+        <span class="pk-arrow">${svg('out')}</span>${sceneBag(2, 2, [{ id: 'f_wetzstein', q: 1, x: 0, y: 0, cls: 'fz' }, dolch])}</div>`;
     }
     if (kind === 'find')   // ein Fundstück in der Mitte berührt vier Stücke von vier Helden
       return sceneBag(3, 3, [{ id: 'g_lehrstab', h: 'lyra', x: 0, y: 0, rot: 1 }, { id: 'g_wurfdolch', h: 'kael', x: 2, y: 0 }, { id: 'g_rezeptheft', h: 'pippa', x: 0, y: 1 },
@@ -308,19 +313,27 @@
         <span class="row"><span class="sh">${shapeGlyph(sh[0], sh[1])}</span><span class="pr">${coin()}${E.packPrice(k, r)}</span></span></button>`;
     };
     /* as: stattdessen dieses Stück zeigen (Vorschau beim Vereinen – noch ohne Fassung: Das Fundstück liegt ja noch daneben).
-       to: Vorschau beim Verschmelzen ({ s, gr }) – das Fundstück zeigt schon, was aus ihm wird */
+       to: Vorschau beim Verschmelzen ({ id, s, gr }) – das Fundstück zeigt schon, was aus ihm wird; ein noch nicht entdecktes Rezept als Schattenriss */
     const tile = (k, x, y, rot, cls = '', as, to) => {
-      const g = E.piece(k, r), id = as || g.id, sh = AG.shapeOf(g.id, rot), w = span(sh[0]), h = span(sh[1]);
-      const pills = g.h ? '' : to ? findPills(g.id, to.s, to.s < AG.FIND.MAX && E.lifted(k, r), to.gr) : findPills(g.id, g.s || 1, E.lifted(k, r), g.gr || 0);
-      return `<div class="sp-it ${g.h ? '' : findCls(g.id)} ${cls}" data-k="${k}" style="--el:${AG.pcolor(id)};left:${PAD + x * PITCH}px;top:${PAD + y * PITCH}px;width:${w}px;height:${h}px">
-        ${picture(id, rot, w, h, !!g.h, hasNum(g.id))}${g.h ? faceImg(g.h) : pills}${setImg(g.f, w, h, ui.sel && ui.sel.p === k && ui.sel.s)}</div>`;
+      const g = E.piece(k, r), id = as || (to ? to.id : g.id), sh = AG.shapeOf(g.id, rot), w = span(sh[0]), h = span(sh[1]);
+      const pills = g.h ? '' : to ? findPills(id, to.s, to.s < AG.FIND.MAX && E.lifted(k, r), to.gr) : findPills(g.id, g.s || 1, E.lifted(k, r), g.gr || 0);
+      return `<div class="sp-it ${g.h ? '' : findCls(g.id)} ${cls} ${secret(to) ? 'sil' : ''}" data-k="${k}" style="--el:${AG.pcolor(id)};left:${PAD + x * PITCH}px;top:${PAD + y * PITCH}px;width:${w}px;height:${h}px">
+        ${picture(id, rot, w, h, !!g.h, hasNum(id))}${g.h ? faceImg(g.h) : pills}${setImg(g.f, w, h, ui.sel && ui.sel.p === k && ui.sel.s)}</div>`;
     };
+    /* Ergibt das Verschmelzen (to = Ergebnis der Regeln) ein Rezept, das der Spielstand noch nicht kennt? Dann bleiben Bild und Name geheim, bis es passiert. */
+    const secret = to => !!(to && to.mix && !E.mixKnown(to.id));
     /* Das Paar, dessen Vereinen gerade gezeigt wird (goldene Marke angetippt oder Fundstück auf das Stück gezogen) */
     const fuseSel = () => { const { p: f, w: k } = ui.sel || {}, to = f && k && own(f) && own(k) ? E.fuseTo(f, k, r) : null; return to ? { f, k, to } : null; };
     /* Alle Paare, die verschmelzen könnten: im Rucksack nebeneinander, dazu die mit einem Stück aus der Seitentasche */
     const pairs = () => [...E.packMerges(r), ...E.sidePairs(r)];
-    /* Das Paar, dessen Verschmelzen gerade gezeigt wird: { a, b, to } – a bleibt liegen */
-    const mergeSel = () => { const z = ui.sel && ui.sel.p && ui.sel.m ? pairs().find(z => z.a === ui.sel.p && z.b === ui.sel.m) : null; return z ? Object.assign({ to: E.mergeTo(z.a, z.b, r) }, z) : null; };
+    /* Das Paar, dessen Verschmelzen gerade gezeigt wird: { a, b, to } – a bleibt liegen. ui.sel.x: b wurde aus der Seitentasche auf a gezogen
+       (Rezept) – dann gilt das Paar auch ohne goldene Marke. */
+    const mergeSel = () => {
+      const { p: a, m: b, x } = ui.sel || {};
+      if (!a || !b || !own(a) || !own(b) || !(x || pairs().some(z => z.a === a && z.b === b))) return null;
+      const to = E.mergeTo(a, b, r);
+      return to ? { a, b, to } : null;
+    };
     /* Die Sternfelder aller gepackten Stücke mit ihrem Stand: [{ k, i, id, x, y, dx, dy, nx, ny, ok, rest }] */
     const starsNow = (grid, field) => E.starsOn() ? r.pack.it.flatMap(it => { const rest = E.packRests(it.k, r, field), id = E.piece(it.k, r).id;
       return E.starsOf(it.k, r, grid).map((sp, i) => Object.assign(sp, { k: it.k, i, id, rest, on: sp.ok, key: it.k + ':' + i })); }) : [];
@@ -374,7 +387,7 @@
         hm += `<button class="sp-plus ${on ? 'on' : ''}" data-ma="${z.a}" data-mb="${z.b}" style="left:${-(SGAP + PAD - SP) / 2}px;top:${a >= 0 ? (sideY(a) + sideY(b) + C) / 2 : sideY(b) + C / 2}px" aria-label="Verschmelzen">${svg('plus')}</button>`; });
       list.forEach((k, i) => { if (!k) return;
         const g = E.piece(k, r), mp = mz && (k === mz.a || k === mz.b), fp = fz && (k === fz.f || k === fz.k), up = mz && k === mz.a ? mz.to : null;
-        const c = mp ? (k === mz.b ? 'fz used' : 'fz') : fp ? (k === fz.f ? 'fz used' : 'fz') : sp.some(z => z.a === k || z.b === k) ? 'fuse' : '';
+        const c = mp ? (k === mz.b ? 'fz used' : secret(mz.to) ? 'fz sil' : 'fz') : fp ? (k === fz.f ? 'fz used' : 'fz') : sp.some(z => z.a === k || z.b === k) ? 'fuse' : '';
         h += sideTile(i, Object.assign({}, g, { rot: rotOf(k) }, up || {}, fp && k === fz.k ? { id: fz.to } : {}), `data-k="${k}"`, `${c} ${!fz && !mz && ui.sel && ui.sel.p === k ? 'sel' : ''}`); });
       return sideBox(h + hm);
     };
@@ -387,8 +400,8 @@
     /* Die Fassung in Worten: kleines Bild des Fundstücks, seine Sterne und seine Wirkung in der knappen Fassung */
     const setLine = (f, st = 1) => `<span class="set"><i class="sp-set"><img src="${src(AG.FINDS[f].icon)}" alt=""></i>${st > 1 ? `<span class="st">${starRow(st)}</span>` : ''}${AG.findText({ id: f, s: st }, 'kurz')}</span>`;
     /* Kopfzeile eines Fundstücks: Name, Sterne (ab zwei, oder wenn der Feenstaub hebt) und „Fundstück“ bzw. „Glanzstück“ */
-    const findHead = (id, st, up, label = true) => { const F = AG.FINDS[id];
-      return `<div class="sp-l1 ${label ? '' : 'mh'}"><b>${esc(F.name)}</b>${st > 1 || up ? `<span class="st">${starRow(st, up)}</span>` : ''}${label ? `<small class="fnd ${F.glanz ? 'gl' : ''}">${F.glanz ? AG.FIND.gname : AG.FIND.name}</small>` : ''}</div>`; };
+    const findHead = (id, st, up, label = true, alias = '') => { const F = AG.FINDS[id];
+      return `<div class="sp-l1 ${label ? '' : 'mh'}"><b>${alias || esc(F.name)}</b>${st > 1 || up ? `<span class="st">${starRow(st, up)}</span>` : ''}${label ? `<small class="fnd ${F.glanz ? 'gl' : ''}">${F.glanz ? AG.FIND.gname : AG.FIND.name}</small>` : ''}</div>`; };
     /* Wirkung in ein oder zwei Zeilen; ans Ende der letzten kommt tail („für“ und die Gesichter) */
     const findLines = (state, tail) => { const t = AG.findText(state).split('|');
       return t.map((x, i) => `<div class="sp-l2 who">${x}${i === t.length - 1 && tail ? ` ${tail}` : ''}</div>`); };
@@ -401,6 +414,13 @@
         `<div class="sp-l3">${on ? `Steckt in: <b>${esc(AG.ITEMS[g.id].name)}</b>` : `<span class="warn">Ruht: ${AG.HEROES[g.h].name} ${away(g.h)}.</span>`}</div>`]);
     };
     const ASIDE = '<span class="mut">Seitentasche: wirkt nicht im Kampf</span>';
+    /* Was die goldene Marke an Fundstück k verspricht: ein Stern mehr, ein bekanntes oder ein neues Rezept – oder beides zur Wahl */
+    const markText = (k, list) => {
+      const tos = list.map(z => E.mergeTo(z.a, z.b, r)).filter(Boolean), up = tos.find(t => !t.mix), mix = tos.find(t => t.mix);
+      return up && mix ? 'Zwei goldene Marken: Du hast die Wahl'
+        : mix ? secret(mix) ? 'Goldene Marke: Das ergibt etwas Neues' : `Goldene Marke: zu ${esc(AG.FINDS[mix.id].name)} verschmelzen`
+        : `Goldene Marke: zu ${AG.starStr(up.s)} verschmelzen`;
+    };
     /* Infofeld für ein Fundstück: Wirkung mit dem Stand von jetzt, wen es stärkt (der Feenstaub: was er hebt), und ein Hinweis */
     const findInfo = (k, o) => {
       const g = E.piece(k, r), F = AG.FINDS[g.id], packed = !!E.packHas(k, r), side = E.sideAt(k, r) >= 0, blk = !packed && o != null ? E.packBlock(o, r) : null;
@@ -412,11 +432,14 @@
       const tail = ups.length ? `<span class="mut">hebt</span>${ups.map(u => miniFind(E.piece(u, r).id)).join('')}`
         : who.length ? `<span class="mut">für</span>${who.map(a => faceImg(a.id)).join('')}` : eff.length === 1 && !lift ? '<span class="mut">für berührte Stücke</span>' : '';
       const full = live && lift && !ups.length && E.packTouch(k, r).some(u => { const x = E.piece(u, r); return AG.FINDS[x.id] && !AG.FINDS[x.id].glanz; });
+      // liegt daneben das andere Teil eines bekannten Rezepts, nur mit anderen Sternen?
+      const odd = live && !fz.length && !mg.length && E.mixOn() ? E.packTouch(k, r).map(o => AG.mixOf(g.id, E.piece(o, r).id)).find(id => id && E.mixKnown(id)) : null;
       const l3 = blk === 'coins' ? `<span class="warn">Dir fehlen ${E.packPrice(k, r) - r.coins} Sternfunken.</span>`
         : blk === 'room' ? '<span class="warn">Kein Platz – räum um oder gib etwas zurück.</span>'
         : ui.drag && (packed || side) ? `Zurückgeben: auf die Karten ziehen <span class="val">+${E.packRefund(k, r)}</span>${coin()}`
         : fz.length ? `<span class="gold">Goldene Marke: mit ${esc(AG.ITEMS[E.piece(fz[0].k, r).id].name)} vereinen</span>`
-        : mg.length ? `<span class="gold">Goldene Marke: zu ${AG.starStr((g.s || 1) + 1)} verschmelzen</span>`
+        : mg.length ? `<span class="gold">${markText(k, mg)}</span>`
+        : odd ? `<span class="warn">Für ${esc(AG.FINDS[odd].name)} brauchen beide gleich viele Sterne.</span>`
         : mate ? `<span class="gold">Auf ${esc(brief(AG.ITEMS[E.piece(mate, r).id]))} ziehen: vereinen</span>`
         : side ? ASIDE
         : full ? '<span class="warn">Hebt hier nichts: Mehr als ★★★ geht nicht.</span>'
@@ -430,14 +453,14 @@
       return dt([findHead(g.id, g.s || 1, up), ...findLines(st, tail), ...grow, `<div class="sp-l3">${l3}</div>`]);
     };
     /* Infofeld beim Verschmelzen: was entsteht, für wen – und der Knopf dazu. Neben dem Knopf ist die Zeile schmal: knappe Fassung,
-       die Gesichter in einer eigenen Zeile. */
+       die Gesichter in einer eigenen Zeile. Ein neues Rezept verrät seine Wirkung, aber noch nicht seinen Namen. */
     const mergeInfo = z => {
-      const g = E.piece(z.a, r), F = AG.FINDS[g.id], who = E.findFor(z.a, r, E.fieldArmy(r, true)), up = z.to.s < AG.FIND.MAX && E.lifted(z.a, r);
-      const lines = [findHead(g.id, z.to.s, up, false), `<div class="sp-l2">${AG.findText({ id: g.id, s: z.to.s + (up ? 1 : 0), n: who.length, gr: F.fx.grow ? z.to.gr : null }, 'kurz')}</div>`];
+      const id = z.to.id, F = AG.FINDS[id], who = E.findFor(z.a, r, E.fieldArmy(r, true)), up = z.to.s < AG.FIND.MAX && E.lifted(z.a, r), now = ui.drag && !z.ask;
+      const lines = [findHead(id, z.to.s, up, false, secret(z.to) ? 'Neues Rezept' : ''), `<div class="sp-l2">${AG.findText({ id, s: z.to.s + (up ? 1 : 0), n: who.length, gr: F.fx.grow ? z.to.gr : null }, 'kurz')}</div>`];
       if (who.length) lines.push(`<div class="sp-l2 who"><span class="mut">für</span>${who.map(a => faceImg(a.id)).join('')}</div>`);
       // im Zug genügt Loslassen, sonst der Knopf
-      lines.push(`<div class="sp-l3">${ui.drag ? '<span class="gold">Loslassen: verschmelzen</span>' : E.sideAt(z.b, r) >= 0 ? 'Ein Taschenplatz wird frei' : 'Ein Feld wird frei'}</div>`);
-      return dt(lines, ui.drag ? '' : `<button class="sp-turn gold wide" data-a="merge">${svg('plus')}<span>Verschmelzen</span></button>`);
+      lines.push(`<div class="sp-l3">${now ? '<span class="gold">Loslassen: verschmelzen</span>' : E.sideAt(z.b, r) >= 0 ? 'Ein Taschenplatz wird frei' : 'Ein Feld wird frei'}</div>`);
+      return dt(lines, now ? '' : `<button class="sp-turn gold wide" data-a="merge">${svg('plus')}<span>Verschmelzen</span></button>`);
     };
     /* Infofeld beim Vereinen: was entsteht, für wen, mit welchen Werten – und der Knopf dazu */
     const fuseInfo = z => {
@@ -547,16 +570,19 @@
        sobald das erste Fundstück ausliegt, sich zum ersten Mal etwas vereinen oder verschmelzen lässt bzw. das erste Stück mit Sternmarke
        im Rucksack oder im Angebot liegt (aber erst nach dem ersten eigenen Kauf). Die Seitentasche erklärt er beim ersten Blick darauf. */
     let teaching = false;
+    /* Karte nach kurzer Pause zeigen – nie, während der Finger gerade etwas zieht */
+    const calm = (ms, fn) => setTimeout(() => { if (closed) return; if (d || ui.drag) return calm(120, fn); fn(); }, ms);
     const lesson = () => {
       if (closed || teaching || !pack() || ui.tab !== 'p' || ui.drag || d || (PK().seen || 0) < 2) return;
       const S = AG.Save.state, U = S.unl || (S.unl = {});
-      const starry = k => { const g = E.piece(k, r); return !!(g && g.h && AG.STAR.count(g.id)); };
+      const starry = k => { const g = E.piece(k, r); return !!(g && g.h && AG.STAR.count(g.id)); }, touching = mix => E.packMerges(r).some(z => !!E.mergeTo(z.a, z.b, r).mix === mix);
       const id = E.findsOn() && !U.fundstuecke && r.gshop.some(k => k > 0 && E.isFind(k, r)) ? 'fundstuecke' : E.sideOn() && !U.seitentasche ? 'seitentasche' : E.fuseOn() && !U.vereinen && E.packFuses(r).length ? 'vereinen'
-        : E.mergeOn() && !U.verschmelzen && E.packMerges(r).length ? 'verschmelzen'
+        : E.mergeOn() && !U.verschmelzen && touching(false) ? 'verschmelzen'
+        : E.mixOn() && !U.rezepte && touching(true) ? 'rezepte'
         : E.starsOn() && !U.sternfelder && (r.pack.it.some(it => starry(it.k)) || r.gshop.some(k => k > 0 && starry(k))) ? 'sternfelder' : null;
       if (!id) return;
       U[id] = 1; AG.Save.write(); teaching = true;
-      setTimeout(() => { if (closed) return; AG.Unlock.card(AG.unlockDef(id), () => { teaching = false; lesson(); }); }, 350);
+      calm(350, () => AG.Unlock.card(AG.unlockDef(id), () => { teaching = false; lesson(); }));
     };
     const nope = node => { if (!node) return; node.classList.remove('nope'); void node.offsetWidth; node.classList.add('nope'); };
 
@@ -588,8 +614,23 @@
     const merged = to => {
       ui.sel = to ? { p: to.k } : null; redraw();
       if (!to) return;
-      const n = q(`.sp-it[data-k="${to.k}"]`); if (n) n.classList.add('born');
-      AG.UI.toast(`<b>${esc(AG.FINDS[to.id].name)} ${AG.starStr(to.s)}</b> – zwei wurden zu einem!`, 'good');
+      const n = q(`.sp-it[data-k="${to.k}"]`), nm = id => esc(AG.FINDS[id].name); if (n) n.classList.add('born');
+      if (to.neu) return found(to);
+      AG.UI.toast(to.mix ? `<b>${nm(to.id)}${to.s > 1 ? ' ' + AG.starStr(to.s) : ''}</b> – aus ${nm(to.from[0])} und ${nm(to.from[1])}` : `<b>${nm(to.id)} ${AG.starStr(to.s)}</b> – zwei wurden zu einem!`, 'good');
+    };
+    /* Ein Rezept zum ersten Mal gefunden: Erst leuchtet das neue Stück im Rucksack auf, dann zeigt die Karte, was daraus wurde (steht ab jetzt auch
+       im Kodex). Die Pause braucht es auch, damit der Tipp auf „Verschmelzen“ nicht gleich die neue Karte trifft. */
+    const found = to => { teaching = true; calm(450, () => foundCard(to)); };
+    const foundCard = to => {
+      const F = AG.FINDS[to.id], pic = (id, cls = '') => `<span class="mxr ${cls}"><img src="${src(AG.FINDS[id].icon)}" alt="" draggable="false"></span>`;
+      const c = AG.UI.sheet(`<div class="mx-pop-in np ul-card pk-card mxr-card">
+          <div class="np-kicker">Rezept entdeckt</div>
+          <h3>${esc(F.name)}</h3>
+          <div class="ul-pic pk-pic"><div class="mxr-row">${pic(to.from[0])}<b>+</b>${pic(to.from[1])}<b>=</b>${pic(to.id, 'to')}</div><i class="ul-shine"></i></div>
+          <p class="np-text">${F.txt(to.s).replace('|', ' ').replace(/ (?=\S+$)/, '\u00a0')}.</p>
+          <div class="mx-row one"><button class="mx-btn gold" data-a="ok">Weiter</button></div>
+        </div>`, { center: true, cls: 'mx-pop ul-pop', onClose: () => { teaching = false; lesson(); } });
+      c.el.querySelector('[data-a=ok]').onclick = c.close;
     };
     const tap = t => {
       const a = t.closest('[data-a]'), z = t.closest('[data-z]');
@@ -708,8 +749,9 @@
         if (d.kind === 'piece' && E.packHas(k, r)) { const R = rectOf(t); d.gx = d.x0 - R.left; d.gy = d.y0 - R.top; t.classList.add('lifted'); }
         else { d.gx = w / 2; d.gy = h / 2; t.classList.add('lifted'); }
         d.bag = rectOf(q('.sp-bag')); d.offers = rectOf(q('.sp-offers')); d.side = E.sideOn() ? rectOf(q('.sp-side')) : null; d.show = '';
-        // wohin man es zum Verschmelzen ziehen kann, leuchtet den ganzen Zug über golden (aus der Tasche auch: womit es sich vereinen ließe)
-        [...E.packTwins(k, r), ...(E.sideAt(k, r) >= 0 ? E.fuseMates(k, r) : [])].forEach(o => { const n = q(`.sp-it[data-k="${o}"]`); if (n) n.classList.add('goal'); });
+        // wohin man es zum Verschmelzen ziehen kann, leuchtet den ganzen Zug über golden (aus der Tasche auch: womit es sich vereinen ließe;
+        // ein bekanntes Rezept nur von außen – im Rucksack tauschen die beiden Teile die Plätze)
+        [...E.packTwins(k, r), ...(E.packHas(k, r) ? [] : E.mixMates(k, r)), ...(E.sideAt(k, r) >= 0 ? E.fuseMates(k, r) : [])].forEach(o => { const n = q(`.sp-it[data-k="${o}"]`); if (n) n.classList.add('goal'); });
         el.classList.add(d.kind === 'piece' ? 'drag-piece' : 'drag-offer'); d.ghost = g;
         ui.sel = d.kind === 'piece' ? { p: k } : { o: d.i };
         ui.drag = true;
@@ -730,15 +772,15 @@
       if (d.find) { const g = kind === 'join' ? E.mergeTo(o, d.k, r) : E.piece(d.k, r), it = d.ghost.querySelector('.sp-it');
         it.querySelectorAll('.pill').forEach(n => n.remove()); it.insertAdjacentHTML('beforeend', findPills(d.gid, g.s || 1, false, g.gr || 0)); }
       const info = q('.sp-info');
-      if (info) info.outerHTML = kind === 'join' ? mergeInfo({ a: o, b: d.k, to: E.mergeTo(o, d.k, r) }) : kind === 'fuse' ? fuseInfo({ f: d.k, k: o, to: E.fuseTo(d.k, o, r) }) : pieceInfo(d.k, d.kind === 'offer' ? d.i : null);
+      if (info) info.outerHTML = kind === 'join' || kind === 'mix' ? mergeInfo({ a: o, b: d.k, to: E.mergeTo(o, d.k, r), ask: kind === 'mix' }) : kind === 'fuse' ? fuseInfo({ f: d.k, k: o, to: E.fuseTo(d.k, o, r) }) : pieceInfo(d.k, d.kind === 'offer' ? d.i : null);
     };
     /* Ziel, auf dem etwas entsteht (verschmelzen oder vereinen): es leuchtet, das Infofeld zeigt das Ergebnis. → true, wenn pl so ein Ziel ist */
     const overGoal = pl => {
-      const kind = pl.join ? 'join' : pl.fuse ? 'fuse' : null;
-      dragInfo(kind, pl.join || pl.fuse);
+      const kind = ['join', 'mix', 'fuse'].find(x => pl[x]) || null, on = kind && pl[kind];
+      dragInfo(kind, on);
       if (!kind) return false;
-      const n = q(`.sp-it[data-k="${pl.join || pl.fuse}"]`); if (n) n.classList.add('hit');
-      d.drop = { [kind]: pl.join || pl.fuse };
+      const n = q(`.sp-it[data-k="${on}"]`); if (n) n.classList.add('hit');
+      d.drop = { [kind]: on };
       starPreview(null);
       return true;
     };
@@ -834,7 +876,8 @@
           const g0 = E.piece(D.k, r), v = E.packReturn(D.k, D.drop.slot);
           if (v >= 0) { done = true; ui.sel = null; delete ui.rot[D.k]; AG.UI.toast(`${esc(AG.pdef(g0.id).name)} zurückgegeben${v ? `: +${v} Sternfunken` : ''}`); }
         } else if (D.drop.join) { D.ghost.remove(); return merged(E.packJoin(D.k, D.drop.join));
-        } else if (D.drop.fuse) ui.sel = { p: D.k, w: D.drop.fuse };   // zeigt die Vorschau mit dem Knopf „Vereinen“, das Stück gleitet zurück
+        } else if (D.drop.mix) ui.sel = { p: D.drop.mix, m: D.k, x: 1 };   // ebenso: Vorschau mit dem Knopf „Verschmelzen“
+        else if (D.drop.fuse) ui.sel = { p: D.k, w: D.drop.fuse };   // zeigt die Vorschau mit dem Knopf „Vereinen“, das Stück gleitet zurück
         else if (D.drop.slot != null) { if (D.kind === 'piece') { done = !!E.sideMove(D.k, D.drop.slot); ui.sel = { p: D.k }; } else done = buySide(D.i, D.drop.slot); }
         else if (D.kind === 'piece') { done = !!E.packMove(D.k, D.drop.x, D.drop.y, D.rot); ui.sel = { p: D.k }; }
         else done = buyAt(D.i, D.drop.x, D.drop.y, D.rot);
