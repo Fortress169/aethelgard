@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.98';
+AG.VERSION = '0.9.99';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -440,6 +440,8 @@ AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total
    Einschätzung auf der Karte: Wer stärker ist oder besser packt, hat es leichter, wer schwächer ist, schwerer.
    ST: Stufe → [Heldenstufen in der Reihenfolge von ids, Schmiede, Alchemiehütte, Sattlerei (Größe des Rucksacks)].
    Die Gildenhalle (gilde) ist so weit ausgebaut, dass alle Helden der Gruppe aufs Feld dürfen.
+   fifth: Die Sternfunken vom Start reichen üblicherweise für vier Helden – der fünfte steht erst ab dem Kampf mit dieser Nummer
+   (ab 0) auf dem Feld (gemessen: im Mittel 4,0 / 4,3 / 4,7 Helden vor den ersten drei Kämpfen).
    Je Abschnitt ist ein Held mehr ★★ (in der Reihenfolge von ids).
    Ordentlich gepackt (AG.Expedition.musterTeam): erst die graue Grundausrüstung (Reihenfolge gear, solange Platz ist), dann in die
    freien Felder Fundstücke (finds: Fundstück und wessen Stücke es berührt) – jeweils, sobald die Sternfunken reichen.
@@ -452,6 +454,8 @@ AG.MUSTER = {
     6: [[4, 4, 4, 4, 4], 2, 2, 1], 7: [[4, 4, 4, 4, 4], 3, 2, 2], 8: [[5, 4, 4, 4, 4], 3, 3, 2], 9: [[5, 5, 4, 4, 4], 3, 3, 2], 10: [[5, 5, 5, 4, 4], 3, 3, 2] },
   gear: ['elowen', 'pippa', 'bram', 'kael', 'lyra'],
   finds: [['f_wetzstein', ['kael', 'bram']], ['f_runenstein', ['bram', 'elowen']], ['f_gluehglas', ['lyra', 'kael', 'elowen']]],
+  fifth: 2,
+  count(stage, i) { const n = this.at(stage)[0].length; return n > 4 && i < this.fifth ? 4 : n; },
   findN: { 5: 0, 6: 1, 7: 2 },
   maxFinds(stage) { const n = this.findN[stage]; return n == null ? this.finds.length : n; },
   at(stage) { return this.ST[Math.max(1, Math.min(10, stage || 1))]; },

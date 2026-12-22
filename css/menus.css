@@ -667,7 +667,7 @@ button.mx-slot.empty { cursor: pointer; }
 .pp-md.guard { background: radial-gradient(circle at 50% 35%, #e98a6a, #a8321e 65%, #5e160c); color: #fff3dc; }
 .pp-md.boss { background: radial-gradient(circle at 50% 40%, #7a5a9a, #3a2350 70%); border-color: #e2b04a; color: #ffe9b8; }
 .pp-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.pp-tx b { font: 700 17px var(--head); line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-tx b { font: 700 17px var(--head); line-height: 18.7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pp-tx small { font: 700 11px var(--body); color: #7a5a36; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pp-rec { display: flex; align-items: center; gap: 6px; }
 .pp-stars { letter-spacing: -1px; font-size: 12px; } .pp-stars i { font-style: normal; color: rgba(110,67,29,.35); } .pp-stars i.on { color: #e6a21a; }

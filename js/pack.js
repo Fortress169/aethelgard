@@ -322,12 +322,13 @@
        → [{ id, st: Sterne, stats: Kampfwerte, n: Fundstücke im Rucksack }]. Hängt nicht am Spielstand – für alle gleich.
        bare: ohne Fundstücke (für den Vergleich mit dem eigenen Trupp auf der Gebietskarte). */
     musterTeam(stage, sec, i, bare) {
-      const M = AG.MUSTER, [lv, schm, alch, sat] = M.at(stage), ids = M.ids.slice(0, lv.length), T = this.TYP;
+      const M = AG.MUSTER, [lv, schm, alch, sat] = M.at(stage), ids = M.ids.slice(0, M.count(stage, i)), T = this.TYP;
       const cells = id => AG.shapeOf(id).reduce((a, b) => a * b), items = {}; ids.forEach(h => { items[h] = []; });
       let n = 0;
       // in der allerersten Expedition ist der Rucksack im ersten Abschnitt noch zu
       if ((stage || 1) > 1 || i >= 3) {
-        let coins = Math.round(Math.max(0, T.perFight * (i + 1) - T.late[Math.max(0, Math.min(3, ids.length - 3))]) * T.luck), room = P.size(sat).reduce((a, b) => a * b);
+        // was für den Rucksack bleibt, richtet sich nach der ganzen Gruppe – auch der Held, der noch fehlt, will bezahlt sein
+        let coins = Math.round(Math.max(0, T.perFight * (i + 1) - T.late[Math.max(0, Math.min(3, lv.length - 3))]) * T.luck), room = P.size(sat).reduce((a, b) => a * b);
         M.gear.filter(h => ids.includes(h)).forEach(h => { const id = AG.BASE_GEAR[h], p = P.price(id), c = cells(id);
           if (p > coins || c > room) return; coins -= p; room -= c; items[h].push({ id, plus: 0 }); });
         if (stage >= P.FIND_AT && !bare) M.finds.slice(0, M.maxFinds(stage)).forEach(([f, hs]) => { const p = P.price(f);

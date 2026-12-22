@@ -888,7 +888,7 @@ Ehrliche Antwort: mit dem Stand oben noch nicht ganz. Vier Quellen der Tiefe feh
 | Paket | Inhalt | braucht vom Nutzer |
 |---|---|---|
 | A | Feste Gegner ab Stufe 12: Ausgleich aus 2c raus, Sternfelder dreimal so stark, feste Tabelle für alle. **Erledigt mit Version 0.9.98.** | nichts |
-| B | Flüsterwald als Muster: Waldschatz, Verschmelzen, Mustergruppe je Stufe, Boss als Prüfung, Mitwachsen raus. **Feinkonzept mit Skizzen 16 bis 19 liegt vor, wartet auf das Okay.** | ein Sammelbild |
+| B | Flüsterwald als Muster: Waldschatz, Verschmelzen, Mustergruppe je Stufe, Boss als Prüfung, Mitwachsen raus. **B1 erledigt mit Version 0.9.99** (siehe „Paket B1: gebaut und gemessen“), B2 (Rezepte ab Stufe 14) folgt. | ein Sammelbild (ist da) |
 | C | Kristallgrotte: Kristallschatz mit dem Kniff „Aufladen“, Boss als Prüfung | ein Sammelbild |
 | D und weiter | je Gebiet ein Paket, in der Reihenfolge des Spiels | je ein Sammelbild |
 
@@ -961,8 +961,8 @@ Ehrliche Antwort: mit dem Stand oben noch nicht ganz. Vier Quellen der Tiefe feh
 - Ab dem Wolkengipfel steht in der Tabelle nichts: Die Mustergruppe kauft dort zuerst ihre legendären Talismane, die kein Sternfeld haben. Wer dort gezielt Sternfelder erfüllt, hat einen Vorsprung. Das wird mit dem Paket des jeweiligen Gebiets neu gemessen.
 - Gemessen ist mit einer angenommenen Mustergruppe je Stufe. Wie stark man an einer Stufe wirklich ankommt, legt erst Paket B fest (Mustergruppe aus Gold-Einkommen und Trainingskosten).
 
-### Paket B im Feinen: Der Flüsterwald als Muster (Skizzen 16 bis 19, wartet auf das Okay)
-Stand 21.12. Nichts davon ist gebaut. Die Zahlen stammen aus einer Probe-Messung: Die neuen Fundstücke habe ich nur im Testlauf nachgebaut und gegen den echten Boss kämpfen lassen.
+### Paket B im Feinen: Der Flüsterwald als Muster (Skizzen 16 bis 19, vom Nutzer am 22.12. freigegeben, B1 gebaut in Version 0.9.99)
+Stand 21.12., vor dem Bau. Was gebaut wurde und wo es von diesem Feinkonzept abweicht, steht im Abschnitt „Paket B1: gebaut und gemessen“ gleich danach. Die Zahlen hier stammen aus einer Probe-Messung: Die neuen Fundstücke habe ich nur im Testlauf nachgebaut und gegen den echten Boss kämpfen lassen.
 
 **Paket B in fünf Sätzen**
 1. Der Flüsterwald bekommt seinen Schatz: 16 Fundstücke statt 7, die alten etwa dreimal so stark.
@@ -1160,6 +1160,106 @@ Ein Sammelbild mit 12 Bildern (4×3 auf Weiß): Wolfsfährte, Dornenranke, Keiml
 
 In den Skizzen stehen für die neuen Fundstücke vorhandene Bilder als Platzhalter. Die echten kommen mit dem Sammelbild.
 
+### Paket B1: gebaut und gemessen (Version 0.9.99)
+Freigabe des Nutzers am 22.12.: „Ja“. Während des Baus kam dazu: „Für dich zur Info. Das Spiel soll ruhig schwer sein“.
+
+**Was gebaut ist**
+- **Waldschatz:** 16 Fundstücke statt 7, die alten etwa dreimal so stark. Zwei gleiche nebeneinander verschmelzen ab Stufe 9 zu ★★, später zu ★★★. Feenstaub und Bernsteintropfen sind Glanzstücke (ab Stufe 10), der Keimling wächst mit jedem Sieg.
+- **Im Kampf sichtbar:** Fundstücke, die auslösen, stehen als Medaillon mit geteiltem Ring in der Rucksack-Leiste. Die Bilanz nach dem Kampf zeigt, was jedes gebracht hat.
+- **Kodex:** Sammelalbum „Schatz des Flüsterwalds“.
+- **Feste Gegner im Flüsterwald** (Stufen 3 bis 10, alle Kämpfe mit Plan oder Großangriff): geeicht an der Mustergruppe der Stufe, für alle Spieler gleich. Das Mitwachsen ist ganz entfernt.
+- **Probe-Spielstand** zum Testen.
+- **Gebiete ab der Kristallgrotte:** feste Tabelle für Fundstücke neu gemessen.
+
+**So wird jetzt geeicht (weicht vom Feinkonzept ab)**
+Das Feinkonzept sah für jeden Kampf dasselbe Ziel vor: Die Mustergruppe gewinnt einen normalen Kampf mit einem Drittel der 64 sinnvollen Aufstellungen, einen Elitekampf mit einem Achtel. Ganze Expeditionen, mit diesen Zielen durchgespielt, endeten aber fast immer schon im ersten Abschnitt. Dort ist der Rucksack noch leer, Packen kann also nichts retten. Jetzt steigt der Anspruch über die Expedition:
+
+| Kampf | Abschnitt 1 | Abschnitt 2 | Abschnitt 3 |
+|---|---|---|---|
+| normaler Kampf | die Hälfte | 40 % | ein Drittel |
+| Elitekampf | ein Viertel | ein Fünftel | ein Sechstel (Schlusskampf einer normalen Stufe) |
+| Harte Stelle (Stufe 5) | – | – | ein Sechstel |
+| Boss (Stufe 10) | – | – | ein Achtel |
+
+- In den Stufen 3 und 4 gibt es noch keine Fundstücke. Dort gelten in allen Abschnitten die Werte des ersten.
+- **Der Boss ist nicht mehr „in heutiger Stärke“**, sondern wie jeder Kampf geeicht. Je nach Aufstellung des Bosses ist er damit bis zu 11 % schwächer oder bis zu 14 % stärker als im Feinkonzept angenommen, meist rund 9 % stärker. Vorher hing es vom Zufall ab, ob man eine leichte oder eine schwere Boss-Aufstellung bekam.
+- **Die Mustergruppe lernt Fundstücke nach und nach:** Stufe 5 keins (dort werden sie eingeführt), Stufe 6 eins, Stufe 7 zwei, ab Stufe 8 drei (Wetzstein, Runenstein, Glühwürmchenglas, passend gelegt, je ★).
+- **Vier Helden am Start:** Die Sternfunken vom Start reichen üblicherweise für vier Helden (gemessen: im Mittel 4,0 / 4,3 / 4,7 Helden vor den ersten drei Kämpfen). Die Mustergruppe stellt ihren fünften Helden deshalb erst ab dem dritten Kampf.
+- Geeicht wird in beide Richtungen, höchstens auf die Hälfte und das Zweieinhalbfache. Gemessen: normale Kämpfe werden im Mittel 1,3- bis 1,7-mal so stark wie gewürfelt, Elitekämpfe 1,1- bis 1,4-mal.
+- Laufende Expeditionen aus älteren Versionen behalten ihre schon gemessenen Kämpfe, die übrigen werden nach dem neuen Verfahren geeicht.
+
+**Wie schwer es ist (ganze Expeditionen durchgespielt)**
+Je Stufe 36 bis 40 Expeditionen mit echtem Weg, Rasten und drei Herzen. Die Spalten sind Probe-Spieler mit dem Dorf der Mustergruppe. „Sorgfältig aufgestellt“ heißt: bis zu sechs sinnvolle Aufstellungen durchdacht; „flüchtig“: drei.
+
+| Stufe | nur Ausrüstung, sorgfältig | schlampig gepackt, sorgfältig | ordentlich gepackt, flüchtig | ordentlich gepackt, sorgfältig | ein Weg gebaut, flüchtig | ein Weg gebaut, sorgfältig |
+|---|---|---|---|---|---|---|
+| 4 | rund 55 % (es gibt noch keine Fundstücke) | – | rund 20 % | rund 55 % | – | – |
+| 5 | 38 % | 50 % | 23 % | 57 % | 48 % | 80 % |
+| 6 | 6 % | 11 % | 3 % | 39 % | 33 % | 69 % |
+| 7 | 0 % | 3 % | 23 % | 65 % | 45 % | 80 % |
+| 8 | – | 0 % | 14 % | 44 % | 31 % | 75 % |
+| 9 | – | 0 % | 17 % | 44 % | 42 % | 83 % |
+| 10 (Boss) | 0 % | 0 % | 10 % | 43 % | 57 % | 83 % |
+
+- „Ordentlich“ sind drei passende Fundstücke je ★. „Ein Weg“ ist ein durchgezogener Rucksack: im zweiten und dritten Abschnitt 4 und 8 % stärker als ordentlich, ab Stufe 9 mit Verschmelzen 8 und 15 %. Meisterhaft gepackt (★★★ oder Glanzstück) schafft Stufe 10 zu 88 bis 95 %.
+- **Der Rucksack entscheidet:** Wer nur Ausrüstung packt oder Fundstücke achtlos legt, scheitert ab Stufe 6 fast immer. Ordentlich gepackt reicht nur mit guter Aufstellung. Ein gebauter Weg trägt meist durch.
+- **Die Aufstellung entscheidet mit:** Wer einfach irgendeine sinnvolle Aufstellung nimmt, schafft so gut wie keine Expedition, auch mit gutem Rucksack nicht.
+- **Das Dorf zählt deutlich:** Eine Heldenstufe mehr als die Mustergruppe (rund +6 % Stärke) hebt „ordentlich, sorgfältig“ auf 89 % (Stufe 10) bis 97 % (Stufe 7). Eine Heldenstufe weniger lässt dieselbe Gruppe fast immer scheitern; dann hilft nur ein gebauter Weg (25 %) oder Training.
+- In den Stufen 6 und 8 bis 10 packt der ordentliche Probe-Spieler genau wie die Mustergruppe, in den Stufen 5 und 7 liegt er ein Fundstück vor ihr. Daher die Sprünge in der Spalte.
+
+**Einschätzung auf der Gebietskarte (weicht vom Feinkonzept ab)**
+- Im Flüsterwald (Stufen 3 bis 10) vergleicht die Karte den eigenen Trupp mit der Mustergruppe der Stufe, beide ohne Fundstücke: ab 4,5 % stärker „Gut machbar“, bis 3,5 % schwächer „Fordernd“, darunter „Sehr schwer“. Die Schwellen stammen aus den Durchläufen oben. Mit dem Trupp der Mustergruppe steht dort also „Fordernd“.
+- Die Gefahr-Anzeige vor jedem Kampf rechnet mit demselben Vergleich und bis zu 20 Probekämpfen. Für die Mustergruppe heißt ein normaler Kampf im ersten Abschnitt „Machbar“, ein Elitekampf meist „Gefährlich“.
+- Alle anderen Stufen behalten ihre bisherige Einschätzung.
+
+**Der Boss als Prüfung, neu gemessen**
+Mustergruppe der Stufe 10 gegen den Bernsteinwächter in seiner geeichten Stärke (eine Aufstellung des Bosses, 64 sinnvolle eigene Aufstellungen).
+
+| Rucksack | stärker als leer | gewinnt mit … der 64 Aufstellungen |
+|---|---|---|
+| leer | 0 | 0 % |
+| nur Ausrüstung | +6 % | 0 % |
+| schlampig | +21 % | 2 % |
+| ordentlich | +27 % | 13 % |
+| ordentlich, Fundstücke an mehr Helden gelegt | +31 % | 20 % |
+| gemischt, ohne Plan | +35 % | 17 % |
+| Rudel | +44 bis +52 % | 38 bis 58 % |
+| Rudel, schlecht gelegt | +20 % | 2 % |
+| Bollwerk | +45 bis +53 % | 44 bis 66 % |
+| Wachstum | +50 bis +55 % | 52 bis 63 % |
+| Zauber | +43 % | 45 % |
+| mit Wächterauge | +40 % | 39 % |
+| meisterhaft | +56 bis +75 % | 66 bis 98 % |
+
+- In der durchgespielten Expedition gewinnt den Boss beim ersten Versuch: ordentlich gepackt 22 bis 44 %, ein Weg rund 80 %, meisterhaft rund 95 %.
+- Die vier Wege liegen jetzt enger beieinander als in der Probe-Messung (38 bis 66 % statt 53 bis 86 %).
+- **Mondsplitter gedeckelt:** 25 / 45 / 60 Mana statt 25 / 50 / 75. Mit ★★★ war der Zauber-Weg der Ausreißer (+100 bis +115 % gegenüber leer, die anderen Meister-Wege +56 bis +75 %); jetzt liegt er bei +70 %.
+- **Wächterauge** ist gemessen (+40 %) und wehrt auch das Kriegsgeheul ab.
+
+**Gebiete ab der Kristallgrotte**
+- Dort liegt bis zu ihrem eigenen Schatz der Waldschatz mit den neuen Werten aus, Verschmelzen gilt auch dort.
+- Gemessen mit echten Kämpfen in den Stufen 13 bis 75, zwei Spieler: Wer erst alle Ausrüstung packt und Fundstücke nur vom Rest kauft, gewinnt durch sie +0 / +1 / +2 % je Abschnitt. Wer immer kauft, was je Sternfunke am meisten bringt, gewinnt +2 / +12 / +21 %.
+- Die feste Tabelle nimmt wie bisher die Mitte: Die Gegner sind dort je Abschnitt **1 / 6 / 10 % stärker** (bisher 0 bis 3 %). Für alle gleich. Wer Fundstücke klug legt, ist den Gegnern rund 10 % voraus; wer sie liegen lässt, hat es im dritten Abschnitt spürbar schwerer als in 0.9.98.
+- Laufende Expeditionen behalten ihre Kämpfe.
+
+**Probe-Spielstand**
+- Lädt die Mustergruppe vor einer Stufe des Flüsterwalds (3 bis 10): Helden, Gebäude und Freischaltungen wie beim ersten Durchspielen, 300 Gold, leerer Beutel.
+- Zwei Wege hinein: in den Einstellungen „Spielstand laden …“ und dort `probe 10` eintippen (Zahl = Stufe), oder die Adresse des Spiels mit `?probe=10` am Ende.
+- Der eigene Spielstand wird vorher beiseitegelegt und nie überschrieben. Zurück: in den Einstellungen „Zurück zu meinem Spielstand“, oder `probe aus` eintippen, oder die Adresse mit `?probe=aus`.
+
+**Kleinere Abweichungen von den Skizzen**
+- Laden: Der Knopf „Verschmelzen“ ist 90 px breit; die Gesichter der gestärkten Helden stehen im Infofeld auf einer eigenen Zeile; das Infofeld hat ab Stufe 5 immer vier Zeilen; jedes Fundstück trägt höchstens eine Verschmelzen-Marke.
+- Kampf: Die Fundstück-Medaillons stehen links von den Sternfeldern; es gibt zwei getrennte Tipps zur Leiste. Der Ertrag des Jagdhorns erscheint als zusätzlicher Schaden.
+- Bilanz: Der Reiter ist ab Stufe 5 da; die Zeilen der Fundstücke zeigen keine Sterne.
+- Kodex: Die Kacheln des Albums sind 76×58 px, das Feld darunter hat vier Zeilen.
+- Gebietskarte: Lange Stufennamen (Glühwurmlichtung, Bernsteinwächter, Eiszapfenschlucht, Versunkener Palast) wurden abgeschnitten; sie stehen jetzt etwas kleiner ganz in ihrer Zeile.
+
+**Ehrliche Grenzen**
+- **Die Mustergruppe bleibt eine Rechnung.** Ob man beim ersten Durchspielen wirklich so stark ankommt, zeigt erst ein Test mit frischem Spielstand. Die Tabelle der Mustergruppe ist die eine Stellschraube; die Karte zeigt ehrlich an, wenn man darunter liegt.
+- **Kämpfe kippen schnell:** Rund 6 % Stärke entscheiden, ob dieselbe Expedition meist gelingt oder meist scheitert. Das macht Packen und Training deutlich spürbar, verzeiht aber wenig.
+- **Die Probe-Spieler sind Rechenmodelle.** Ein Mensch, der die Pläne der Gegner liest, stellt eher besser auf als „sechs durchdachte Aufstellungen“; wer nicht hinschaut, eher schlechter.
+- **Ab der Kristallgrotte sind die Kämpfe nicht an einer Mustergruppe geeicht.** Dort gilt weiter die Kurve mit festen Tabellen, bis jedes Gebiet sein eigenes Paket bekommt.
+
 ---
 
 ## 3. Weg selbst bauen (Landschaftskarten)
@@ -1256,6 +1356,8 @@ Er tauscht **ein Herz** gegen Macht: einen legendären Gegenstand, einen Segen n
 ---
 
 ## Gefahr-Anzeige auf der Expeditionskarte (0.9.95, mit dem neuen Mitwachsen in 0.9.96 neu geeicht)
+**Stand 0.9.99:** Das Mitwachsen gibt es nicht mehr. Die Gefahr-Anzeige vergleicht im Flüsterwald jetzt den eigenen Trupp mit der Mustergruppe (siehe „Paket B1: gebaut und gemessen“). Der Abschnitt hier beschreibt den Weg dorthin.
+
 Anlass (Nutzer am 21.12.): Der nächste Kampf stand auf „Sehr gefährlich“, der Elitekampf desselben Abschnitts auf „Leicht“.
 
 **Ursachen**
@@ -1286,7 +1388,9 @@ Anlass (Nutzer am 21.12.): Der nächste Kampf stand auf „Sehr gefährlich“, 
 
 ---
 
-## Mitwachsen der Gegner (neu in Version 0.9.96)
+## Mitwachsen der Gegner (neu in Version 0.9.96, mit Version 0.9.99 entfernt)
+**Stand 0.9.99:** Entfernt (Entscheidung des Nutzers am 21.12.: überall feste Stärke). An seine Stelle tritt die Eichung an der Mustergruppe, für alle Spieler gleich (siehe „Paket B1: gebaut und gemessen“). Der Abschnitt bleibt als Geschichte stehen.
+
 Entscheidung des Nutzers am 21.12.: „Ja“, „Jetzt darfst du das Mitwachsen machen“.
 
 **Was vorher falsch war**
@@ -1414,5 +1518,7 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 15. **Der Rucksack entscheidet den Lauf** (Nutzer am 21.12.: „Ja in diese Richtung soll es gehen. Die Helden + Rüstung sind die Grundlage (die muss natürlich auch passen) aber der Rucksack im run soll entscheidend sein ob man den run schafft. Passt so“). Das Konzept steht im Abschnitt „Neue Richtung: Der Rucksack entscheidet den Lauf“ und wartet auf das Okay je Paket.
 16. **Antworten des Nutzers auf das Konzept (21.12.):** „Grundsätzlich ja. Aber bekommen wir auf diese Weise eine solche spieltiefe wie Backpack Battle?“ (Antwort und Vorschlag im Abschnitt „Reicht das für die Tiefe von Backpack Battles?“). Mitwachsen beim Wiederholen: abgelehnt, überall feste Stärke. Jedes Gebiet nur mit eigenem Schatz: „ja“. Paket A ist gebaut (Version 0.9.98).
 17. **Vier Bausteine für mehr Tiefe** (Nutzer am 21.12.: „Ja“): Auslöser-Stücke, Verschmelzen und Rezepte, Glanzstück-Wahl, Taschen im Lauf gehören fest zum Konzept. Als Nächstes kommt das Feinkonzept für Paket B (Flüsterwald als Muster) mit Skizzen; gebaut wird nach dem Okay.
+18. **Paket B1 bauen** (Nutzer am 22.12.: „Ja“ auf „Soll ich Paket B1 so bauen (Version 0.9.99) und dir zuerst den Prompt für das Sammelbild schicken?“). Meine Empfehlungen blieben ohne Widerspruch: Rezepte erst ab Stufe 14 als eigenes Paket B2, 16 statt 20 Fundstücke im Flüsterwald, Probe-Spielstand. Umgesetzt in Version 0.9.99, siehe „Paket B1: gebaut und gemessen“.
+19. **Das Spiel darf schwer sein** (Nutzer am 22.12., während des Baus von B1): „Für dich zur Info. Das Spiel soll ruhig schwer sein“. Meine Lesart: Bei der Wahl der Zielwerte nehme ich die fordernde Einstellung. Ordentlich gepackt reicht nur mit guter Aufstellung, schlampig gepackt scheitert. Was Stärke bringt, bleibt trotzdem deutlich spürbar (Entscheidung 14).
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.

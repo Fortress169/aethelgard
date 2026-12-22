@@ -152,6 +152,9 @@ AG.Screens.map = {
     if (go) go.onclick = () => AG.ALCH.open() && AG.ALCH.st().shelf.length ? this.potPop(n) : E.start(n);
     if (cont) cont.onclick = () => AG.UI.view('expedition');
     if (tb) tb.onclick = () => this.truppPop();
+    // lange Stufennamen passen etwas kleiner ganz in die Zeile (die Zeile bleibt gleich hoch)
+    const nm = box.querySelector('.pp-tx b');
+    for (let fs = 16.5; fs >= 14 && nm.scrollWidth > nm.clientWidth; fs -= 0.5) nm.style.fontSize = fs + 'px';
     const pf = box.querySelector('.pp-foes');
     if (aff.length) pf.onclick = () => AG.UI.toast(`Schlusskampf: ${aff.map(a => `${AG.AFFIX[a].name} – ${AG.AFFIX[a].text}`).join(' ')}`);
     this.rec();
