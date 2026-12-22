@@ -427,23 +427,42 @@
       return out;
     },
 
+    /* Die Ausrüstung der eigenen Gruppe vor dem i-ten Kampf so gepackt wie die der Mustergruppe (was je Feld am meisten bringt zuerst),
+       ohne Fundstücke → { Held: [Stücke] }. Für den Vergleich auf der Gebietskarte: Beide müssen gleich gut gepackt sein. */
+    packBest(ids, i) {
+      const T = this.TYP, out = {}, all = [], cells = id => AG.shapeOf(id).reduce((a, b) => a * b);
+      let coins = Math.round(Math.max(0, T.perFight * (i + 1) - T.late[Math.max(0, Math.min(3, ids.length - 3))]) * T.luck), room = this.packSize().reduce((a, b) => a * b);
+      ids.forEach(h => { out[h] = []; const bare = AG.heroPower(h, null, []);
+        AG.wornBy(h).forEach(w => { const g = { id: w.id, plus: w.plus || 0 }; all.push({ h, g, v: (AG.heroPower(h, null, [g]) - bare) / cells(w.id) }); }); });
+      all.sort((a, b) => b.v - a.v).forEach(({ h, g }) => { const p = P.price(g.id), c = cells(g.id); if (p > coins || c > room) return; coins -= p; room -= c; out[h].push(g); });
+      return out;
+    },
+
     /* Die Mustergruppe einer Stufe (AG.MUSTER) vor ihrem i-ten Kampf (ab 0) im Abschnitt sec, ordentlich gepackt:
        → [{ id, st: Sterne, stats: Kampfwerte, n: Fundstücke im Rucksack }]. Hängt nicht am Spielstand – für alle gleich.
-       bare: ohne Fundstücke (für den Vergleich mit dem eigenen Trupp auf der Gebietskarte). */
+       Von ihren Stücken kommt hinein, was am meisten bringt, solange Sternfunken und Platz reichen; davor nimmt sie so viele
+       Fundstücke, wie die Gruppe am Ende am stärksten macht. bare: ohne Fundstücke (für den Vergleich auf der Gebietskarte). */
     musterTeam(stage, sec, i, bare) {
-      const M = AG.MUSTER, [lv, schm, alch, sat] = M.at(stage), ids = M.ids.slice(0, M.count(stage, i)), T = this.TYP;
-      const cells = id => AG.shapeOf(id).reduce((a, b) => a * b), items = {}; ids.forEach(h => { items[h] = []; });
-      let n = 0;
-      // in der allerersten Expedition ist der Rucksack im ersten Abschnitt noch zu
-      if ((stage || 1) > 1 || i >= 3) {
+      const M = AG.MUSTER, [lv, , schm, alch, sat] = M.at(stage), ids = M.ids.slice(0, M.count(stage, i)), T = this.TYP;
+      const cells = id => AG.shapeOf(id).reduce((a, b) => a * b), open = (stage || 1) > 1 || i >= 3;   // in der allerersten Expedition ist der Rucksack im ersten Abschnitt noch zu
+      const gear = M.gear(stage).filter(g => ids.includes(g.h));
+      const team = nf => {
+        const items = {}; ids.forEach(h => { items[h] = []; });
+        let n = 0, room = open ? P.size(sat).reduce((a, b) => a * b) : 0;
         // was für den Rucksack bleibt, richtet sich nach der ganzen Gruppe – auch der Held, der noch fehlt, will bezahlt sein
-        let coins = Math.round(Math.max(0, T.perFight * (i + 1) - T.late[Math.max(0, Math.min(3, lv.length - 3))]) * T.luck), room = P.size(sat).reduce((a, b) => a * b);
-        M.gear.filter(h => ids.includes(h)).forEach(h => { const id = AG.BASE_GEAR[h], p = P.price(id), c = cells(id);
-          if (p > coins || c > room) return; coins -= p; room -= c; items[h].push({ id, plus: 0 }); });
-        if (stage >= P.FIND_AT && !bare) M.finds.slice(0, M.maxFinds(stage)).forEach(([f, hs]) => { const p = P.price(f);
-          if (p > coins || room < 1) return; coins -= p; room--; n++; hs.forEach(h => { if (items[h] && items[h].length) items[h].push({ id: f, s: 1 }); }); });
+        let coins = Math.round(Math.max(0, T.perFight * (i + 1) - T.late[Math.max(0, Math.min(3, lv.length - 3))]) * T.luck);
+        const take = (id, c) => { const p = P.price(id); if (p > coins || c > room) return false; coins -= p; room -= c; return true; };
+        const finds = M.finds.slice(0, nf).filter(([f]) => take(f, 1) && ++n);
+        gear.forEach(g => { if (take(g.id, cells(g.id))) items[g.h].push({ id: g.id, plus: 0 }); });
+        finds.forEach(([f, hs]) => hs.forEach(h => { if (items[h] && items[h].length) items[h].push({ id: f, s: 1 }); }));
+        return ids.map((id, j) => { const st = j < sec ? 2 : 1; return { id, st, n, stats: AG.villageStats(AG.calcStats(id, lv[j], st, items[id]), schm, alch, 1) }; });
+      };
+      let best = null, bp = 0;
+      for (let nf = bare || stage < P.FIND_AT ? 0 : M.maxFinds(stage); nf >= 0; nf--) {
+        const t = team(nf), p = t.reduce((x, m) => x + AG.statPower(m.id, m.stats), 0);
+        if (p > bp) { bp = p; best = t; }
       }
-      return ids.map((id, j) => { const st = j < sec ? 2 : 1; return { id, st, n, stats: AG.villageStats(AG.calcStats(id, lv[j], st, items[id]), schm, alch, 1) }; });
+      return best;
     },
 
     /* ---------- Wirkung ---------- */

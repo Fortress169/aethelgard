@@ -35,18 +35,18 @@
     };
   }
 
-  /* Probe-Spielstand: so, wie man beim ersten Durchspielen vor einer Stufe des Flüsterwalds steht (AG.MUSTER) – dieselben Helden,
-     Heldenstufen und Gebäude, alles davor geschafft und schon einmal gesehen. Zum Ausprobieren, ohne den eigenen Spielstand
-     anzutasten (der liegt so lange unter OWN). Bis Stufe 14: Hinter dem Flüsterwald (ab 11) sind die fünf Helden auf Heldenstufe 6 und
-     tragen, was bis dahin üblicherweise an Beute zusammenkommt; auf 14 sind die Rezepte noch alle zu entdecken. */
-  const PROBE = { MAX: 14, LV: 6, GEAR: { bram: ['eichenklinge', 'rindenschild'], kael: ['mondsichel', 'gluecksmuenze'], lyra: ['gluehstab', 'mondtropfen'], pippa: ['kraeuterfibel'], elowen: ['weidenbogen', 'wolfszahn'] } };
+  /* Probe-Spielstand: so, wie ein typischer Spieler beim ersten Durchspielen vor einer Stufe steht (AG.MUSTER) – Helden, Heldenstufen,
+     Gebäude, Ausrüstung am Leib und im Beutel, alles davor geschafft und schon einmal gesehen. Zum Ausprobieren, ohne den eigenen
+     Spielstand anzutasten (der liegt so lange unter OWN). Bis Stufe 14; auf 14 sind die Rezepte noch alle zu entdecken. */
+  const PROBE_MAX = 14;
   function probeState(stage) {
-    const N = Math.max(3, Math.min(PROBE.MAX, Math.round(stage) || 10)), s = fresh(), M = AG.MUSTER, late = N > 10, [lv0, schm, alch, sat0] = M.at(N);
-    const lv = late ? lv0.map(() => PROBE.LV) : lv0, sat = late ? AG.PACK.MIN_STAGE.reduce((a, min, i) => N >= min ? i : a, 0) : sat0;
+    const N = Math.max(3, Math.min(PROBE_MAX, Math.round(stage) || 10)), s = fresh(), M = AG.MUSTER, [lv, gilde, schm, alch, sat] = M.at(N);
     M.ids.slice(0, lv.length).forEach((id, j) => { s.heroes[id].unlocked = true; s.heroes[id].level = lv[j]; });
-    s.buildings = { gildenhalle: M.gilde(N), schmiede: schm, alchemie: alch, sattlerei: sat };
-    s.gold = 300; s.bag = []; s.probe = N;
-    if (late) Object.keys(PROBE.GEAR).forEach(h => PROBE.GEAR[h].forEach(id => { const uid = s.nextUid++, sl = AG.slotsFor(h, id).find(x => s.heroes[h].gear[x] == null); s.bag.push({ uid, id }); s.heroes[h].gear[sl] = uid; }));
+    s.buildings = { gildenhalle: gilde, schmiede: schm, alchemie: alch, sattlerei: sat };
+    s.gold = 300; s.probe = N; s.bag = [];
+    const own = id => { const b = { uid: s.nextUid++, id }; s.bag.push(b); return b.uid; };
+    M.gear(N).filter(g => !AG.ITEMS[g.id].base).forEach(({ h, id }) => { const g = s.heroes[h].gear; g[AG.slotsFor(h, id).find(sl => g[sl] == null)] = own(id); });
+    (M.FREE[N] || '').split(' ').filter(Boolean).forEach(own);
     s.path.reached = N; for (let k = 1; k < N; k++) s.path.stars[k] = 2;
     AG.UNLOCKS.forEach(u => { if (u.at < N) s.unl[u.id] = 1; });
     // Einführungen: alles, was vor dieser Stufe schon vorkam

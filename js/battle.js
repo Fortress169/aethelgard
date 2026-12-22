@@ -535,7 +535,7 @@
     /* Einschätzung einer Stufe auf der Gebietskarte → { lv: 0 „Gut machbar", 1 „Fordernd", 2 „Sehr schwer", rec, own }.
        · Flüsterwald ab Stufe 3 (feste, an der Mustergruppe geeichte Gegner): Vergleich der Kampfkraft am Ende der Expedition –
          die typische eigene Gruppe (stärkste Helden des Trupps, zwei davon ★★, von ihrer Ausrüstung das, was bis dahin
-         typischerweise im Rucksack liegt, E.packTypical) gegen die Mustergruppe der Stufe, beide ohne Fundstücke.
+         in den Rucksack passt, E.packBest) gegen die Mustergruppe der Stufe, beide ohne Fundstücke.
          REC: ab welchem Verhältnis es „Gut machbar" bzw. „Fordernd" heißt (gemessen an durchgespielten Expeditionen, KONZEPT.md).
        · sonst eine Probe: Wie stark müsste dieser Trupp sein, um den Schlusskampf meist (≥ 60 %) zu schlagen? Angenommen wird
          dieselbe typische Gruppe, die Hälfte davon ★★. */
@@ -545,7 +545,7 @@
       const E = AG.Expedition, ids = trupp.slice().sort((a, b) => AG.heroPower(b) - AG.heroPower(a)).slice(0, E.teamSize());
       const all = trupp.reduce((a, k) => a + AG.heroPower(k), 0), last = E.SECTIONS * 3 - 1;
       if (E.fixedOn(stage)) {
-        const typ = E.packTypical(ids, last), mine = ids.reduce((x, id, j) => x + AG.heroPower(id, null, typ[id], j < E.SECTIONS - 1 ? 2 : 1), 0);
+        const typ = E.packBest(ids, last), mine = ids.reduce((x, id, j) => x + AG.heroPower(id, null, typ[id], j < E.SECTIONS - 1 ? 2 : 1), 0);
         const q = mine / E.musterTeam(stage, E.SECTIONS - 1, last, true).reduce((x, m) => x + AG.statPower(m.id, m.stats), 0);
         return { lv: q >= this.REC.ok ? 0 : q >= this.REC.mid ? 1 : 2, rec: Math.round(all / q / 50) * 50, own: Math.round(all), q };
       }

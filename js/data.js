@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.105';
+AG.VERSION = '0.9.106';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -435,32 +435,49 @@ AG.PLANS = {
    (Annahme des Messverfahrens). */
 AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total: 1.12, bossTotal: 0.8,
   forms: 64, slope: 0.08, share: { fight: [0.5, 0.4, 0.333], elite: [0.25, 0.2, 0.167], guard: 0.167, boss: 0.125 }, cal: [0.5, 2.5] };
-/* Mustergruppe: So stark kommt man beim ersten Durchspielen an einer Stufe des Flüsterwalds üblicherweise an (gerechnet aus dem,
-   was man bis dahin verdient und was Ausbau und Training kosten). An ihr werden die Kämpfe geeicht, und an ihr misst sich die
-   Einschätzung auf der Karte: Wer stärker ist oder besser packt, hat es leichter, wer schwächer ist, schwerer.
-   ST: Stufe → [Heldenstufen in der Reihenfolge von ids, Schmiede, Alchemiehütte, Sattlerei (Größe des Rucksacks)].
-   Die Gildenhalle (gilde) ist so weit ausgebaut, dass alle Helden der Gruppe aufs Feld dürfen.
+/* Mustergruppe: ein typischer Spieler beim ersten Durchspielen, durchgerechnet mit allem, was dazugehört – Kämpfe, Niederlagen und
+   neue Anläufe, Beute, Verkauf, Training, Gebäude, Tagesaufgaben, Dorfkasse (KONZEPT.md, „Mustergruppe mit echter Beute“).
+   An ihr werden die Kämpfe im Flüsterwald geeicht (bis Stufe LAST; die Stufen danach braucht nur der Probe-Spielstand), und an ihr misst sich die Einschätzung auf der Karte: Wer
+   stärker ist oder besser packt, hat es leichter, wer schwächer ist, schwerer. Auch der Probe-Spielstand (AG.Save.probe) ist sie.
+   AT: Stufe → [Heldenstufen in der Reihenfolge von ids, Gildenhalle, Schmiede, Alchemiehütte, Sattlerei].
+   GEAR: Stufe → was sie trägt (Held.Stück; g_… ist die graue Grundausrüstung), geordnet danach, was im Rucksack je Feld am meisten
+   bringt. FREE: was unbenutzt im Beutel liegt (nur für den Probe-Spielstand).
    fifth: Die Sternfunken vom Start reichen üblicherweise für vier Helden – der fünfte steht erst ab dem Kampf mit dieser Nummer
    (ab 0) auf dem Feld (gemessen: im Mittel 4,0 / 4,3 / 4,7 Helden vor den ersten drei Kämpfen).
    Je Abschnitt ist ein Held mehr ★★ (in der Reihenfolge von ids).
-   Ordentlich gepackt (AG.Expedition.musterTeam): erst die graue Grundausrüstung (Reihenfolge gear, solange Platz ist), dann in die
-   freien Felder Fundstücke (finds: Fundstück und wessen Stücke es berührt) – jeweils, sobald die Sternfunken reichen.
-   Im 4×3-Rucksack bleibt damit ein Stück draußen und ein Feld für ein Fundstück frei, im 4×4 sind es drei.
+   finds: Fundstück und wessen Stücke es berührt. Gepackt wird in AG.Expedition.musterTeam.
    findN: So viele Fundstücke trägt die Mustergruppe höchstens. Sie fangen sanft an: in Stufe 5, wo man sie kennenlernt, noch
    keins (jedes eigene ist dort ein Vorsprung), dann je Stufe eins mehr, ab Stufe 8 drei. */
 AG.MUSTER = {
-  ids: ['bram', 'kael', 'lyra', 'pippa', 'elowen'],
-  ST: { 1: [[1, 1, 1, 1], 1, 1, 0], 2: [[2, 2, 2, 2], 1, 1, 0], 3: [[3, 3, 3, 3], 2, 1, 0], 4: [[4, 4, 3, 3], 2, 1, 1], 5: [[4, 4, 4, 4, 2], 2, 1, 1],
-    6: [[4, 4, 4, 4, 4], 2, 2, 1], 7: [[4, 4, 4, 4, 4], 3, 2, 2], 8: [[5, 4, 4, 4, 4], 3, 3, 2], 9: [[5, 5, 4, 4, 4], 3, 3, 2], 10: [[5, 5, 5, 4, 4], 3, 3, 2] },
-  gear: ['elowen', 'pippa', 'bram', 'kael', 'lyra'],
+  ids: ['bram', 'kael', 'lyra', 'pippa', 'elowen'], LAST: 10,
+  AT: { 1: [[2, 2, 2, 2], 1, 1, 1, 0], 2: [[3, 3, 3, 2], 2, 1, 1, 0], 3: [[3, 3, 3, 2, 2], 3, 3, 1, 0], 4: [[3, 3, 3, 3, 3], 3, 4, 1, 1], 5: [[4, 4, 3, 3, 3], 3, 4, 1, 1],
+    6: [[4, 4, 4, 3, 3], 3, 4, 3, 1], 7: [[4, 4, 4, 3, 3], 3, 4, 3, 1], 8: [[4, 4, 4, 3, 3], 3, 4, 3, 2], 9: [[4, 5, 4, 4, 4], 3, 5, 4, 2], 10: [[5, 5, 4, 4, 4], 3, 5, 4, 2],
+    11: [[5, 6, 5, 4, 5], 3, 5, 5, 2], 12: [[5, 6, 5, 4, 5], 3, 5, 5, 3], 13: [[7, 6, 6, 5, 6], 3, 5, 5, 3], 14: [[7, 6, 6, 6, 6], 3, 5, 5, 3] },
+  GEAR: {
+    1: 'kael.runenring kael.eichenklinge bram.rindenschild pippa.g_rezeptheft kael.g_wurfdolch lyra.g_lehrstab',
+    2: 'kael.windlaeufer kael.blutstein lyra.runenring bram.lederkappe kael.eichenklinge lyra.laterne pippa.lederkappe bram.rindenschild pippa.g_rezeptheft kael.g_wurfdolch lyra.g_lehrstab',
+    3: 'kael.windlaeufer kael.blutstein bram.klanhelm kael.rostzahn pippa.kraeuterfibel lyra.runenring kael.eichenklinge elowen.eschenbogen lyra.laterne pippa.lederkappe kael.lederkappe bram.kriegshammer pippa.leinenrobe lyra.g_lehrstab',
+    4: 'kael.windlaeufer lyra.eulenmaske kael.blutstein bram.windlaeufer bram.klanhelm kael.mondsichel kael.rostzahn lyra.pilzstab lyra.runenring elowen.eschenbogen pippa.birkenstab pippa.laterne pippa.lederkappe kael.lederkappe bram.kriegshammer lyra.sternenrobe elowen.gluecksmuenze pippa.leinenrobe',
+    5: 'kael.windlaeufer lyra.eulenmaske kael.blutstein bram.windlaeufer bram.klanhelm pippa.mondtropfen lyra.sternenstab kael.mondsichel kael.rostzahn lyra.runenring lyra.reisestiefel elowen.eschenbogen pippa.birkenstab pippa.laterne pippa.lederkappe kael.lederkappe bram.kriegshammer lyra.sternenrobe elowen.gluecksmuenze pippa.leinenrobe kael.wildlederjacke bram.gluecksmuenze',
+    6: 'bram.dornenkranz kael.windlaeufer lyra.eulenmaske bram.windlaeufer kael.blutstein bram.klanhelm pippa.mondtropfen lyra.sternenstab pippa.silberreif kael.mondsichel kael.mondsichel lyra.runenring lyra.reisestiefel elowen.schattensohlen elowen.eschenbogen pippa.laterne pippa.birkenstab kael.lederkappe elowen.lederkappe bram.kriegshammer bram.waldlaeufer lyra.sternenrobe elowen.gluecksmuenze pippa.leinenrobe kael.wildlederjacke',
+    7: 'bram.dornenkranz kael.schattenbiss kael.windlaeufer lyra.eulenmaske bram.windlaeufer kael.blutstein bram.klanhelm pippa.mondtropfen lyra.sternenstab pippa.silberreif kael.mondsichel lyra.runenring lyra.reisestiefel elowen.schattensohlen elowen.eschenbogen pippa.laterne pippa.birkenstab kael.lederkappe elowen.lederkappe bram.kriegshammer bram.waldlaeufer lyra.sternenrobe elowen.waldlaeufer elowen.gluecksmuenze pippa.leinenrobe kael.wildlederjacke',
+    8: 'bram.dornenkranz kael.schattenbiss bram.hornhelm kael.windlaeufer lyra.eulenmaske bram.windlaeufer kael.blutstein pippa.mondtropfen lyra.sternenstab pippa.silberreif kael.mondsichel lyra.runenring lyra.reisestiefel elowen.schattensohlen elowen.eschenbogen pippa.laterne pippa.birkenstab kael.lederkappe elowen.lederkappe bram.kriegshammer bram.waldlaeufer lyra.sternenrobe elowen.waldlaeufer elowen.gluecksmuenze pippa.leinenrobe kael.wildlederjacke',
+    9: 'bram.dornenkranz kael.schattenbiss kael.windlaeufer bram.hornhelm bram.windlaeufer kael.blutstein lyra.eulenmaske pippa.mondtropfen lyra.sternenstab pippa.windlaeufer pippa.sternenstab pippa.silberreif kael.mondsichel elowen.sturmbogen lyra.runenring lyra.reisestiefel elowen.schattensohlen kael.federhut elowen.lederkappe bram.kriegshammer bram.waldlaeufer pippa.sternenrobe elowen.waldlaeufer lyra.sternenrobe elowen.gluecksmuenze kael.wildlederjacke',
+    10: 'bram.dornenkranz kael.schattenbiss kael.windlaeufer bram.hornhelm bram.windlaeufer kael.blutstein lyra.eulenmaske pippa.mondtropfen lyra.sternenstab pippa.windlaeufer pippa.sternenstab elowen.mooskapuze pippa.silberreif kael.mondsichel elowen.sturmbogen lyra.runenring lyra.reisestiefel elowen.schattensohlen kael.federhut elowen.kraeuterbeutel bram.kriegshammer bram.waldlaeufer pippa.sternenrobe elowen.waldlaeufer lyra.sternenrobe kael.wildlederjacke',
+    11: 'bram.dornenkranz bram.mooskapuze kael.schattenbiss elowen.dornenkranz kael.windlaeufer bram.windlaeufer lyra.windlaeufer kael.blutstein lyra.eulenmaske pippa.mondtropfen lyra.sternenstab bram.wurzelpanzer pippa.windlaeufer elowen.mooskapuze pippa.sternenstab pippa.silberreif kael.mondsichel elowen.sturmbogen lyra.runenring elowen.schattensohlen kael.federhut kael.waldlaeufer bram.kriegshammer elowen.waldlaeufer pippa.sternenrobe lyra.sternenrobe',
+    12: 'bram.dornenkranz bram.mooskapuze kael.schattenbiss elowen.dornenkranz kael.windlaeufer bram.windlaeufer lyra.windlaeufer kael.blutstein lyra.eulenmaske pippa.mondtropfen lyra.sternenstab bram.wurzelpanzer pippa.windlaeufer elowen.mooskapuze pippa.sternenstab pippa.silberreif kael.mondsichel elowen.sturmbogen lyra.runenring elowen.schattensohlen kael.federhut kael.waldlaeufer bram.kriegshammer elowen.waldlaeufer pippa.sternenrobe lyra.sternenrobe',
+    13: 'bram.dornenkranz bram.mooskapuze kael.schattenbiss elowen.dornenkranz kael.windlaeufer bram.windlaeufer lyra.windlaeufer lyra.eulenmaske kael.blutstein pippa.eulenmaske pippa.windlaeufer bram.wurzelpanzer pippa.mondtropfen lyra.sternenstab elowen.mooskapuze kael.heldenklinge pippa.sternenstab elowen.sturmbogen lyra.runenring elowen.schattensohlen kael.federhut kael.waldlaeufer bram.kriegshammer elowen.waldlaeufer pippa.sternenrobe lyra.sternenrobe',
+    14: 'bram.dornenkranz bram.mooskapuze kael.schattenbiss elowen.dornenkranz kael.windlaeufer bram.windlaeufer lyra.windlaeufer lyra.eulenmaske kael.blutstein pippa.eulenmaske pippa.windlaeufer bram.wurzelpanzer pippa.mondtropfen lyra.sternenstab elowen.mooskapuze kael.heldenklinge pippa.sternenstab elowen.sturmbogen lyra.runenring elowen.schattensohlen kael.federhut kael.waldlaeufer bram.kriegshammer elowen.waldlaeufer pippa.sternenrobe lyra.sternenrobe' },
+  FREE: { 3: 'rindenschild', 4: 'eichenklinge kraeuterfibel rostzahn rostzahn', 5: 'pilzstab', 6: 'gluecksmuenze', 7: 'mondsichel', 8: 'klanhelm', 9: 'lederkappe eschenbogen', 10: 'lederkappe gluecksmuenze', 11: 'wildlederjacke reisestiefel hornhelm kraeuterbeutel hornhelm', 12: 'wildlederjacke reisestiefel hornhelm kraeuterbeutel hornhelm schattensohlen hornhelm reisestiefel', 13: 'wildlederjacke reisestiefel silberreif hornhelm kraeuterbeutel hornhelm schattensohlen hornhelm reisestiefel eichenklinge wildlederjacke zwergenaxt gluecksmuenze kraeuterbeutel federhut', 14: 'wildlederjacke reisestiefel hornhelm kraeuterbeutel hornhelm schattensohlen hornhelm reisestiefel eichenklinge wildlederjacke zwergenaxt gluecksmuenze kraeuterbeutel federhut federhut kettenhemd federhut schattensohlen' },
   finds: [['f_wetzstein', ['kael', 'bram']], ['f_runenstein', ['bram', 'elowen']], ['f_gluehglas', ['lyra', 'kael', 'elowen']]],
   fifth: 2,
   count(stage, i) { const n = this.at(stage)[0].length; return n > 4 && i < this.fifth ? 4 : n; },
   findN: { 5: 0, 6: 1, 7: 2 },
   maxFinds(stage) { const n = this.findN[stage]; return n == null ? this.finds.length : n; },
-  at(stage) { return this.ST[Math.max(1, Math.min(10, stage || 1))]; },
-  gilde(stage) { return this.at(stage)[0].length > 4 ? 3 : (stage || 1) > 1 ? 2 : 1; },
-  on(stage) { return (stage || 1) <= 10; }
+  at(stage) { return this.AT[Math.max(1, Math.min(14, stage || 1))]; },
+  gear(stage) { const n = Math.max(1, Math.min(14, stage || 1)), G = this._g = this._g || {};
+    return G[n] = G[n] || this.GEAR[n].split(' ').map(x => { const [h, id] = x.split('.'); return { h, id }; }); },
+  on(stage) { return (stage || 1) <= this.LAST; }
 };
 /* Wirkung der Rollen in einem Kampfplan (sonst: Meuchler 40 %, Rammbock 45 % + 2,5 s, Falle 12 % + 3 s) */
 AG.PLAN_FX = { ambush: 0.65, ambushStun: 1.5, ram: 0.6, ramStun: 3.5, trap: 0.2, trapStun: 4, shade: 2.5 };

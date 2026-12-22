@@ -1066,6 +1066,8 @@ Alle Fundstücke sind 1×1 und wirken wie bisher für die Träger der Stücke, d
 - Bestehende Spielstände haben sofort alles, was zu ihrer erreichten Stufe gehört. Die Karte „Verschmelzen“ sehen sie beim ersten passenden Paar.
 
 #### Feste Gegner: die Mustergruppe
+> **Überholt seit 0.9.106:** Die Mustergruppe trägt keine graue Grundausrüstung mehr, sondern die Beute eines typischen Spielers. Tabelle und Rechnung in diesem Abschnitt gelten nicht mehr, siehe „Mustergruppe mit echter Beute“.
+
 **So stark kommt man beim ersten Durchspielen an.** Gerechnet aus dem, was man verdient und was Ausbau und Training kosten:
 - Eine saubere Expedition im Flüsterwald bringt 675 Gold (Stufe 10 mit Boss 745). Dazu kommen Startgold (450), Tagesaufgaben, verkaufte Beute und ab Stufe 8 die Dorfkasse. Mit gelegentlich einem zweiten Anlauf sind das rund 950 Gold je Stufe.
 - Bis zum Boss hat man so etwa 9.500 Gold. Gildenhalle, Schmiede, Alchemiehütte und Sattlerei kosten bis dahin 2.200, der Rest reicht für fünf Helden auf Stufe 4 bis 5.
@@ -1190,6 +1192,8 @@ Das Feinkonzept sah für jeden Kampf dasselbe Ziel vor: Die Mustergruppe gewinnt
 - Laufende Expeditionen aus älteren Versionen behalten ihre schon gemessenen Kämpfe, die übrigen werden nach dem neuen Verfahren geeicht.
 
 **Wie schwer es ist (ganze Expeditionen durchgespielt)**
+> **Überholt seit 0.9.106:** Diese Zahlen galten nur für Spieler in grauer Grundausrüstung. Mit echter Beute war der Flüsterwald viel leichter. Die gültige Tabelle steht unter „Mustergruppe mit echter Beute“.
+
 Je Stufe 36 bis 40 Expeditionen mit echtem Weg, Rasten und drei Herzen. Die Spalten sind Probe-Spieler mit dem Dorf der Mustergruppe. „Sorgfältig aufgestellt“ heißt: bis zu sechs sinnvolle Aufstellungen durchdacht; „flüchtig“: drei.
 
 | Stufe | nur Ausrüstung, sorgfältig | schlampig gepackt, sorgfältig | ordentlich gepackt, flüchtig | ordentlich gepackt, sorgfältig | ein Weg gebaut, flüchtig | ein Weg gebaut, sorgfältig |
@@ -1244,8 +1248,7 @@ Mustergruppe der Stufe 10 gegen den Bernsteinwächter in seiner geeichten Stärk
 - Laufende Expeditionen behalten ihre Kämpfe.
 
 **Probe-Spielstand**
-- Lädt die Mustergruppe vor einer Stufe des Flüsterwalds (3 bis 10): Helden, Gebäude und Freischaltungen wie beim ersten Durchspielen, 300 Gold, leerer Beutel.
-- Seit 0.9.104 auch für die Stufen 11 bis 14 (`probe 14`: Rezepte): Helden auf Level 6 mit schlichter Ausrüstung aus dem Dorf, Rezepte unentdeckt.
+- Lädt die Mustergruppe vor einer Stufe (3 bis 14): Helden, Heldenstufen, Gebäude und Freischaltungen wie beim ersten Durchspielen, 300 Gold. Seit 0.9.106 mit ihrer ganzen Ausrüstung und dem, was unbenutzt im Beutel liegt. Auf 14 sind die Rezepte unentdeckt.
 - Zwei Wege hinein: in den Einstellungen „Spielstand laden …“ und dort `probe 10` eintippen (Zahl = Stufe), oder die Adresse des Spiels mit `?probe=10` am Ende.
 - Der eigene Spielstand wird vorher beiseitegelegt und nie überschrieben. Zurück: in den Einstellungen „Zurück zu meinem Spielstand“, oder `probe aus` eintippen, oder die Adresse mit `?probe=aus`.
 
@@ -1551,6 +1554,39 @@ Anlass: Frage des Nutzers, ob die Reihenfolge der Freischaltungen Sinn ergibt. I
 - **Die Gegner bleiben deshalb unverändert.**
 - **Auffällig, aber nicht Teil dieser Änderung:** Die Stufen 11 bis 13 sind mit sinnvoller Aufstellung leicht. Elitekämpfe gewinnt der Probe-Spieler zu 90 bis 99 %, normale Kämpfe im letzten Abschnitt immer. Gegen „Das Spiel soll ruhig schwer sein“ ist das zu wenig. Gehört ins Paket C (Kristallgrotte): feste, an einer Mustergruppe geeichte Gegner wie im Flüsterwald.
 
+### Mustergruppe mit echter Beute (Version 0.9.106)
+**Anlass:** Der Nutzer wollte in den Probe-Spielständen echte Ausrüstung haben („ich glaube aktuell hab ich da mit den helden nur die standard anfangsausrüstung“). Beim Zusammenstellen fiel auf: Auch die Gegner im Flüsterwald waren an einer Gruppe in grauer Grundausrüstung geeicht. Dazu der Nutzer am 22.12.: „du musst bei deinen tests schon alles mit einberechnen. equipment was man bekommt, helden die man auflevelt, gebäude die man upgraded usw.“
+
+**Wie leicht es wirklich war (0.9.105):** Ganze Spieler von Stufe 1 bis 10 durchgerechnet, mit Kämpfen, Niederlagen, Beute, Training, Gebäuden, Verkauf, Tagesaufgaben und Dorfkasse. Sorgfältige Spieler schafften jede Stufe zu 67 bis 100 % im ersten Anlauf, flüchtige zu 67 bis 100 %. Am Ende einer Expedition waren sie 27 bis 46 % stärker als die Mustergruppe.
+
+**Was jetzt gilt**
+- Die Mustergruppe ist ein typischer Spieler: ausgewählt aus 270 durchgerechneten, am nächsten am Durchschnitt. Heldenstufen, Gebäude, getragene Stücke und Beutel stehen je Stufe fest in `AG.MUSTER` (Stufen 1 bis 14; geeicht wird bis 10).
+- **Annahme:** Ab Stufe 3 gelingt jeder zweite Anlauf, dazu vier Expeditionen am Tag, zwei von drei Tagesaufgaben, ab Stufe 8 anderthalb volle Dorfkassen am Tag. Wer schneller durchkommt, hat weniger gesammelt und es damit schwerer; wer öfter scheitert, holt auf.
+- Das Nachsammeln nach Niederlagen darf nicht aus den gemessenen Anläufen zurück in die Mustergruppe fließen: Im Versuch schaukelte sich das hoch, und Stufe 4 brauchte im Mittel sieben Anläufe.
+- Gepackt wird nach dem, was je Feld am meisten bringt; Fundstücke kommen davor hinein, soweit die Gruppe dadurch stärker wird. Die Anteile (PLAN_K.share) sind unverändert.
+- Die Einschätzung auf der Gebietskarte packt die eigene Gruppe jetzt genauso (vorher schlechter als die Mustergruppe). Mit dem Probe-Spielstand steht dort „Fordernd“.
+- Laufende Expeditionen behalten ihre Kämpfe.
+
+**Gemessen: erster Anlauf** (je Stufe 90 Anläufe von verschieden ausgerüsteten Spielern auf 18 Wegen)
+
+| Stufe | ordentlich gepackt, flüchtig aufgestellt | ordentlich gepackt, sorgfältig | ein Weg gebaut, sorgfältig | nur Ausrüstung, sorgfältig |
+|---|---|---|---|---|
+| 3 | 37 % | 54 % | – | – |
+| 4 | 32 % | 48 % | – | – |
+| 5 | 41 % | 63 % | 73 % | 37 % |
+| 6 | 32 % | 49 % | 57 % | 28 % |
+| 7 | 28 % | 48 % | 59 % | 18 % |
+| 8 | 41 % | 50 % | 71 % | 8 % |
+| 9 | 33 % | 54 % | 78 % | 21 % |
+| 10 (Boss) | 44 % | 59 % | 90 % | 22 % |
+
+- Gegenprobe mit zwölf ganzen Spielern gegen die neuen Gegner: ab Stufe 3 im Mittel 1,9 Anläufe je Stufe, in jeder Stufe im Mittel höchstens 16 % stärker und höchstens 3 % schwächer als die Mustergruppe. Ein Spieler blieb nach zehn Anläufen auf Stufe 6 stehen. Annahme und Ergebnis passen zusammen.
+- **Grenzen:** Die Streuung je Zahl liegt bei rund ±5 Punkten. „Ein Weg“ ist weiterhin als fester Zuschlag gerechnet (KONZEPT, Paket B1), nicht Stück für Stück gelegt. Wie oft jemand am Tag spielt, ist geschätzt.
+- **Im echten Spiel nachgeprüft** (Probe-Spielstände 5, 8 und 10, echter Laden, echte Oberfläche): Die Helden sind ohne Rucksack so stark wie die der Mustergruppe (0,88 bis 1,07; ein Kampf 1,20). Mit überlegter Aufstellung gingen alle neun Kämpfe des ersten Abschnitts gut. Wer wahllos nur Ausrüstung einpackt und kein Fundstück, liegt im zweiten Abschnitt der Stufen 8 und 10 bei 81 bis 97 % der Mustergruppe und scheitert dort am Elitekampf.
+- Im echten Laden kommt ein überlegter Packer genauso weit wie die Mustergruppe, obwohl nur vier Stücke auf einmal ausliegen (je Stufe 150 Einkäufe; Abschnitt 1 und 2 im Mittel 98 bis 104 %, am Schluss ab Stufe 5 110 bis 130 %).
+
+**Kristallgrotte (Stufen 11 bis 14), dieselbe Messung:** Dort gibt es die Mustergruppe noch nicht, die Gegner sind die alten. Der erste Anlauf gelingt sorgfältigen Spielern zu 100 / 73 / 92 / 92 %, flüchtigen zu 98 / 73 / 90 / 92 %. Das ist viel zu leicht: Sorgfalt macht dort kaum einen Unterschied. Gehört ins Paket C (feste, geeichte Gegner auch dort).
+
 ## Reihenfolge der Umsetzung
 Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, bevor das nächste kommt.
 
@@ -1605,5 +1641,6 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 20. **Seitentasche bauen** (Nutzer am 22.12.: „okay“ auf „Soll ich die Seitentasche so bauen: zwei Plätze ab Stufe 9, jeder für ein Stück beliebiger Größe?“). Umgesetzt in Version 0.9.103, siehe „Seitentasche: Stücke aufheben“.
 21. **Paket B2 bauen** (Nutzer am 22.12.: „ja“ auf „Soll ich die vier Rezepte als nächstes Paket bauen?“). Umgesetzt in Version 0.9.104, siehe „Paket B2: Rezepte, gebaut und gemessen“.
 22. **Werkstatt auf Stufe 13** (Nutzer am 22.12.: „ja mach mal“ auf „Soll ich die Werkstatt auf Stufe 13 verschieben und die Stufen 11 und 12 neu messen?“). Umgesetzt in Version 0.9.105, siehe „Werkstatt erst ab Stufe 13“.
+23. **Messungen immer mit dem ganzen Spieler** (Nutzer am 22.12.: „du musst bei deinen tests schon alles mit einberechnen. equipment was man bekommt, helden die man auflevelt, gebäude die man upgraded usw.“). Umgesetzt in Version 0.9.106, siehe „Mustergruppe mit echter Beute“.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.

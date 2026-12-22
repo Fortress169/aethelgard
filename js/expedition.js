@@ -437,7 +437,7 @@
     /* Eine Stufe des Pfads als Expedition beginnen */
     start(stage, pots = []) {
       const S = AG.Save.state, trupp = this.trupp(), regionId = AG.stage(stage).region.id;
-      S.run = { v: 2, sx: 1, mg: 1, region: regionId, stage, floors: generate(regionId, stage), at: null, done: [], lost: [], lostHearts: 0,
+      S.run = { v: 2, sx: 1, mg: 2, region: regionId, stage, floors: generate(regionId, stage), at: null, done: [], lost: [], lostHearts: 0,
         hearts: HEARTS, maxHearts: HEARTS, coins: START_COINS, blessings: [], gold: 0, amber: 0, items: [], phase: 'map' };
       // Tränke aus dem Regal: werden beim Aufbruch verbraucht und wirken die ganze Expedition
       const A = AG.ALCH.st(); S.run.pots = [];
@@ -459,7 +459,7 @@
        nicht am Spieler: Die Gegner sind für alle gleich stark. Wer stärker ist als die Mustergruppe oder besser packt, hat es
        leichter, wer schwächer ist, schwerer – das zeigt die Gefahr-Anzeige (AG.Battle.danger).
        fight.need: was der Kampf danach von der Mustergruppe verlangt (1 = genau wie vorgesehen; nur wenn die Grenze griff, etwas
-       anderes). fight.av = 3 kennzeichnet dieses Verfahren.
+       anderes). fight.av = 4 kennzeichnet dieses Verfahren.
        Gemessen wird im Hintergrund auf der Karte (calSoon) – und sofort, wenn ein Kampf vorher angesehen oder betreten wird. */
     calibrate(node) {
       const r = this.run(), f = node && node.fight;
@@ -471,10 +471,11 @@
       let res; while (!(res = g.next()).done);
       this.applyCal(f, res.value);
     },
-    /* Expedition aus einer Version vor 0.9.99: Dort zogen die Gegner dem eigenen Trupp nach. Schon vermessene Kämpfe bleiben, wie
+    /* Expedition aus einer Version vor 0.9.106: Dort waren die Kämpfe an einer Mustergruppe in grauer Grundausrüstung geeicht (davor,
+       bis 0.9.98, zogen die Gegner dem eigenen Trupp nach). Schon vermessene Kämpfe bleiben, wie
        sie sind (fight.old) – ihre Gefahr schätzt eine einfache Probe. Was noch nicht vermessen war, wird wie jeder neue Kampf geeicht. */
     oldFights(r) {
-      r.mg = 1;
+      r.mg = 2;
       (r.floors || []).forEach(fl => fl.forEach(n => { const f = n.fight; if (f && (f.need != null || f.adapt != null)) { f.old = 1; delete f.need; delete f.av; } }));
       AG.Save.write();
     },
@@ -506,7 +507,7 @@
     applyCal(f, hi) {
       if (f.need != null) return;
       const r3 = v => Math.round(v * 1000) / 1000, [lo, up] = AG.PLAN_K.cal, c = Math.max(lo, Math.min(up, 1 / hi));
-      f.cal = r3(c); f.mul = (f.mul || 1) * c; f.need = r3(hi * c); f.av = 3;
+      f.cal = r3(c); f.mul = (f.mul || 1) * c; f.need = r3(hi * c); f.av = 4;
       AG.Save.write();
     },
     /* Hintergrund: alle Kämpfe, die noch kommen, vorab eichen – pro Bild höchstens ein paar Millisekunden, nie während eines Kampfes */
@@ -542,7 +543,7 @@
       const r = AG.Save.state.run;
       if (!r || r.v !== 2) return null;
       if (!r.sx) this.starFix(r);
-      if (!r.mg) this.oldFights(r);
+      if ((r.mg || 0) < 2) this.oldFights(r);
       if (!r.army) {   // Expedition aus einer älteren Version: alle Helden der Sammlung mitnehmen
         const f = AG.Save.state.formation || {};
         this.initArmy(r, this.collection().slice(0, this.truppSize()));
