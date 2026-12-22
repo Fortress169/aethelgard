@@ -1057,7 +1057,7 @@ Alle Fundstücke sind 1×1 und wirken wie bisher für die Träger der Stücke, d
 | 6 | – (Dorf: Alchemiehütte) | Wolfsfährte, Dornenranke |
 | 7 | Vereinen (wie heute) | Keimling |
 | 8 | – (Dorf: Dorfkasse) | Honigwabe, Moosherz, Jagdhorn; die Rucksack-Leiste erscheint mit dem ersten Medaillon |
-| 9 | **Verschmelzen** | Wächterauge |
+| 9 | **Verschmelzen**, dazu die Seitentasche (seit 0.9.103) | Wächterauge |
 | 10 | – (die Prüfung) | Feenstaub, Bernsteintropfen |
 | 14 | Rezepte (Paket B2) | – |
 
@@ -1270,6 +1270,31 @@ Anlass: „Und wann soll der Schadensbildschirm nach dem Kampf von den Waffen ko
 - Reihenfolge: Schaden (rot), abgefangen (blau), Heilung (grün), sonst ausgelöst, zuletzt blass, was nichts gebracht hat, für niemanden wirkt oder zu einem Helden auf der Bank gehört. Die Balken vergleichen Stücke derselben Farbe. Antippen zeigt Werte, Wirkung und alle Posten, auch was das Stück gekostet hat (schwere Rüstung macht langsamer).
 - **Geprüft:** je 60 Kämpfe mit und ohne das Stück, nur bei Stücken ohne Nachbarwirkung vergleichbar (Wetzstein ★★★ gerechnet 3450, echt 3426; Schattensohlen 396 zu 385; Glutklinge 1469 zu 1455; Turmschild 541 zu 430). Kleine Beträge streuen stark, weil jeder Kampf anders verläuft.
 - Bis 16 Stücke Zeilen von 30 px, darüber 25 px. Reicht der Bildschirm nicht (sehr volle Rucksäcke auf ganz kleinen Geräten), drei Spalten nur mit Bild und Zahl. Beim Umschalten springt nichts.
+
+### Seitentasche: Stücke aufheben (Version 0.9.103)
+Anlass: „kann man auch irgendwie ein inventar für den rucksack mit einbauen? … wenn ich ja mal mehrere sachen sammeln will um sie zu fusionieren brauch ich ja irgendwo platz“. Freigegeben vom Nutzer mit „okay“ (zwei Plätze ab Stufe 9, jeder für ein Stück beliebiger Größe).
+
+- **Zwei Plätze rechts am Rucksack**, offen ab Stufe 9 zusammen mit dem Verschmelzen. Jeder fasst ein Stück jeder Größe; große werden kleiner gezeichnet.
+- **Was darin liegt, wirkt nicht im Kampf.** Die Stücke sehen dort matt aus, das Infofeld sagt es dazu.
+- **Ziehen geht in alle Richtungen:** Angebot, Rucksack und Tasche. Liegt am Ziel ein anderes Stück, tauschen beide. Zurückgeben geht auch aus der Tasche.
+- **Gleiches auf Gleiches ziehen verschmilzt**, auch bei vollem Rucksack und auch direkt aus dem Angebot. Fundstück auf passende Ausrüstung öffnet die Vorschau zum Vereinen. Liegt ein Zwilling in der Tasche, erscheint die goldene Marke am Riemen.
+- **Nur Fundstücke verschmelzen.** Schilde, Waffen und Rüstung nicht: Ihr Wert kommt aus dem Dorf.
+- Beide Plätze sind Regeln in `js/pack.js` (`run.pack.side`, `AG.PACK.SIDE`). Alte laufende Expeditionen ohne Tasche starten mit leeren Plätzen.
+- Einführung als Karte beim ersten Blick auf die Rucksack-Seite, auch für Spielstände, die schon weiter sind.
+
+**Gemessen: Wie viel leichter wird Stufe 10?** Ein Probe-Spieler kauft im echten Laden ein (echte Angebote, Preise, Neu-Würfeln; 3000 Läufe je Fall), danach treten je 24 seiner Rucksäcke gegen den echten Boss an.
+
+| Boss der Stufe 10 | Aufstellungen, die gewinnen |
+|---|---|
+| nur Ausrüstung, keine Fundstücke | 0 % |
+| drei einfache Fundstücke | 32 % |
+| gut eingekauft, ohne Tasche | 63 % |
+| ohne Tasche, aber mit Umweg (Ausrüstung kurz zurückgeben, um Platz zu schaffen) | 73 % |
+| gut eingekauft, mit Tasche | 73 % |
+
+- Ganze Expeditionen (je 80): gut eingekauft schaffen es mit drei ausprobierten Aufstellungen je Kampf 65 % ohne und 68 % mit Tasche, mit sechs 89 % und 93 %. Der Unterschied liegt im Rahmen der Streuung. Wer nur ordentlich packt, schafft weiter 14 % und 48 %.
+- Die Tasche ersetzt also vor allem einen umständlichen Umweg, den es schon gab. **Die Gegner bleiben unverändert.**
+- Der zweite Platz bringt an Stärke kaum mehr als der erste (nur bei viel Geld messbar). Er bleibt, damit man umräumen kann. In größeren Rucksäcken (Stufe 14 und 20) macht die Tasche nach derselben Einkaufs-Rechnung für die Stärke keinen Unterschied; Kämpfe habe ich dort nicht nachgemessen.
 
 ---
 
@@ -1531,5 +1556,6 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 17. **Vier Bausteine für mehr Tiefe** (Nutzer am 21.12.: „Ja“): Auslöser-Stücke, Verschmelzen und Rezepte, Glanzstück-Wahl, Taschen im Lauf gehören fest zum Konzept. Als Nächstes kommt das Feinkonzept für Paket B (Flüsterwald als Muster) mit Skizzen; gebaut wird nach dem Okay.
 18. **Paket B1 bauen** (Nutzer am 22.12.: „Ja“ auf „Soll ich Paket B1 so bauen (Version 0.9.99) und dir zuerst den Prompt für das Sammelbild schicken?“). Meine Empfehlungen blieben ohne Widerspruch: Rezepte erst ab Stufe 14 als eigenes Paket B2, 16 statt 20 Fundstücke im Flüsterwald, Probe-Spielstand. Umgesetzt in Version 0.9.99, siehe „Paket B1: gebaut und gemessen“.
 19. **Das Spiel darf schwer sein** (Nutzer am 22.12., während des Baus von B1): „Für dich zur Info. Das Spiel soll ruhig schwer sein“. Meine Lesart: Bei der Wahl der Zielwerte nehme ich die fordernde Einstellung. Ordentlich gepackt reicht nur mit guter Aufstellung, schlampig gepackt scheitert. Was Stärke bringt, bleibt trotzdem deutlich spürbar (Entscheidung 14).
+20. **Seitentasche bauen** (Nutzer am 22.12.: „okay“ auf „Soll ich die Seitentasche so bauen: zwei Plätze ab Stufe 9, jeder für ein Stück beliebiger Größe?“). Umgesetzt in Version 0.9.103, siehe „Seitentasche: Stücke aufheben“.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.

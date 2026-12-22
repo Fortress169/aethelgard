@@ -4,13 +4,13 @@ AG.Unlock = {
   start() { if (!this.timer) this.timer = setInterval(() => this.check(), 400); },
 
   /* Karten zum Rucksack (Fundstücke, Vereinen, Verschmelzen) kommen nicht direkt hintereinander: frühestens drei Minuten nach der
-     letzten. Was bis dahin im Laden auftaucht, erklärt der Laden selbst im passenden Moment.
+     letzten. Was bis dahin im Laden auftaucht, erklärt der Laden selbst im passenden Moment (shop: immer erst dort).
      Spielstände, die beim Erscheinen von „Verschmelzen“ schon weiter waren (pk.mwait), sehen die Karte nur im Laden. */
   PACK_GAP: 180000,
   pending() {
     const S = AG.Save.state; if (!S || !S.unl) return [];
     const wait = Date.now() - ((S.pk && S.pk.card) || 0) < this.PACK_GAP;
-    return AG.UNLOCKS.filter(u => AG.unl(u.id) && !S.unl[u.id] && !(wait && u.scene) && !(u.id === 'verschmelzen' && S.pk && S.pk.mwait));
+    return AG.UNLOCKS.filter(u => AG.unl(u.id) && !S.unl[u.id] && !u.shop && !(wait && u.scene) && !(u.id === 'verschmelzen' && S.pk && S.pk.mwait));
   },
 
   check() {

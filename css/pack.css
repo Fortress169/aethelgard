@@ -93,7 +93,11 @@
 .sp-shape u { width: 5.5px; height: 5.5px; border-radius: 1.5px; background: color-mix(in srgb, var(--el) 70%, #3d2410); }
 .sp-card.gone { background: rgba(110,67,29,.06); border: 2.5px dashed var(--p-line-2); box-shadow: none; cursor: default; }
 .sp-card.off .art, .sp-card.off > b, .sp-card.off .for, .sp-card.off .sh { opacity: .45; }
-.sp-card.off .pr { color: var(--red2); }
+/* rot ist, was fehlt: der Preis bei zu wenig Sternfunken, die Form bei zu wenig Platz */
+.sp-card.poor .pr { color: var(--red2); }
+.sp-card.off:not(.poor) .pr { opacity: .45; }
+.sp-card.off:not(.poor) .sh { opacity: 1; }
+.sp-card.off:not(.poor) .sh u { background: var(--red2); }
 .sp-card.sel { box-shadow: 0 0 0 2px #fff4dc, 0 0 0 4.5px #e9a92c, 0 3px 8px rgba(0,0,0,.3); }
 .sp-card.lifted { opacity: .3; }
 .sp-offers.frozen .sp-card:not(.gone) { border-color: #6fb3e6; box-shadow: 0 0 0 2px #cfeaff, 0 0 12px rgba(120,190,255,.7), 0 3px 0 var(--wood2); }
@@ -107,11 +111,11 @@
 .sp-offers.hit .sp-back { background: #fbe1d6; border-style: solid; border-color: var(--red); box-shadow: 0 0 0 3px rgba(200,67,47,.25); }
 
 /* Rucksack: liegt mittig auf einer festen Fläche und wächst mit der Sattlerei hinein */
-.sp-table { width: 100%; height: 268px; box-sizing: border-box; border-radius: 14px; background: rgba(110,67,29,.07); box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.16); display: flex; align-items: center; justify-content: center; }
+.sp-table { width: 100%; height: var(--th, 268px); box-sizing: border-box; border-radius: 14px; background: rgba(110,67,29,.07); box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.16); display: flex; align-items: center; justify-content: center; gap: 6px; }
 .sp-bag { position: relative; flex: none; border-radius: 14px; box-sizing: border-box;
   background: linear-gradient(180deg, #94633a, #6b4426); box-shadow: inset 0 0 0 2px #3d2410, inset 0 2px 0 2px rgba(255,220,170,.18), 0 3px 0 #3d2410; }
 .sp-bag::before { content: ''; position: absolute; inset: 4.5px; border-radius: 10px; border: 1.5px dashed rgba(255,226,170,.5); pointer-events: none; }
-.sp-cell { position: absolute; width: 46px; height: 46px; border-radius: 7px; background: rgba(34,18,7,.4); box-shadow: inset 0 2px 3px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,220,160,.08); }
+.sp-cell { position: absolute; width: var(--sc, 46px); height: var(--sc, 46px); border-radius: 7px; background: rgba(34,18,7,.4); box-shadow: inset 0 2px 3px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,220,160,.08); }
 .sp-it { position: absolute; border-radius: 8px; overflow: hidden; box-sizing: border-box; cursor: pointer;
   background: linear-gradient(165deg, #fbf0d2, #dcc594);
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--el) 70%, #fff8e6), inset 0 0 0 3px rgba(255,255,255,.35), inset 0 -7px 9px rgba(0,0,0,.1), 0 1.5px 2.5px rgba(0,0,0,.55); }
@@ -136,7 +140,7 @@
 .sp-it.rest { filter: grayscale(.85) brightness(.82); }
 .sp-it.lifted { opacity: .25; }
 .sp-it.hit { box-shadow: 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
-.sp-mark { position: absolute; z-index: 4; width: 46px; height: 46px; border-radius: 7px; box-sizing: border-box; pointer-events: none; }
+.sp-mark { position: absolute; z-index: 4; width: var(--sc, 46px); height: var(--sc, 46px); border-radius: 7px; box-sizing: border-box; pointer-events: none; }
 .sp-mark.ok { background: rgba(120,225,110,.3); border: 2px solid #8eea86; }
 .sp-mark.bad { background: rgba(230,80,60,.3); border: 2px solid #f08a78; }
 /* was am Finger hängt */
@@ -214,6 +218,13 @@
 .sp-it.find.glanz { background: linear-gradient(165deg, #fff8d8, #f1d282); }
 .sp-link.gold { background: radial-gradient(circle at 40% 35%, #fffbe0, #f2c14e); border-color: #6b4708; box-shadow: 0 0 5px 1px rgba(255,205,90,.95); }
 #sheet-layer .sheet.shop.stars { height: 718px; }
+/* niedrige Schirme (iPhone SE): Das Fenster nutzt die ganze Höhe, die Fläche für den Rucksack wird flacher (cellFor passt die Felder an) */
+@media (max-height: 740px) {
+  #sheet-layer .sheet.shop { --th: 214px; max-height: calc(100dvh - 16px); }
+  .sheet.shop > .sp-page { padding-top: 6px; }
+  .sheet.recruit.shop .rc-btns .btn { height: 50px; min-height: 50px; }
+}
+@media (max-height: 655px) { #sheet-layer .sheet.shop { --th: 187px; } }
 .sheet.shop.stars .sp-info { height: 84px; }
 .sp-info.det.four .sp-l1 { height: 16px; }
 .sp-info.det.four .sp-l1 b, .sp-info.det.four .sp-l1 small { line-height: 16px; }
@@ -438,3 +449,33 @@
 .mx-star { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mx-star i { font-style: normal; color: #d9951c; text-shadow: 0 1px 0 rgba(90,50,0,.35); margin-right: 4px; }
 .tipbox.mx-star-tip { max-width: 330px; }
+
+/* ---------- Seitentasche (ab Stufe 9) ---------- */
+/* Dasselbe Leder wie der Rucksack, mit zwei Riemen daran befestigt. Was hier liegt, ist matt: Es wirkt nicht im Kampf. */
+.sp-side { position: relative; flex: none; border-radius: 13px; box-sizing: border-box;
+  background: linear-gradient(180deg, #94633a, #6b4426); box-shadow: inset 0 0 0 2px #3d2410, inset 0 2px 0 2px rgba(255,220,170,.18), 0 3px 0 #3d2410; }
+.sp-side::before { content: ''; position: absolute; inset: 4px; border-radius: 9.5px; border: 1.5px dashed rgba(255,226,170,.5); pointer-events: none; }
+.sp-strap { position: absolute; left: -11px; width: 16px; height: 11px; margin-top: -5.5px; border-radius: 4px; pointer-events: none;
+  background: linear-gradient(#b47a43, #7c4a22); box-shadow: 0 0 0 1.5px #3d2410, 0 2.5px 2px rgba(0,0,0,.35); }
+.sp-it.aside .sp-im { opacity: .78; }
+.sp-it.aside { background: linear-gradient(165deg, #e4dac2, #c3b18a); }
+.sp-it.aside.find { background: linear-gradient(165deg, #dfe4cc, #b9c79b); }
+.sp-it.aside .sp-shape { position: absolute; right: 3px; bottom: 3px; z-index: 2; gap: 1px; padding: 2px; border-radius: 4px; background: rgba(42,26,8,.72); }
+.sp-it.aside .sp-shape u { width: 4px; height: 4px; border-radius: 1px; background: #ffe9b8; }
+/* Ziel beim Ziehen: Hier würde etwas entstehen (verschmelzen, vereinen) */
+.sp-it.goal { z-index: 3; box-shadow: inset 0 0 0 1.5px #e9a92c, 0 0 0 2px #ffd24a, 0 0 7px 1px rgba(255,190,70,.8); }
+.sp-it.goal.hit, .sp-it.hit.goal { z-index: 5; scale: 1.07; box-shadow: inset 0 0 0 1.5px #e9a92c, 0 0 0 3px #ffd24a, 0 0 13px 5px rgba(255,190,70,1); }
+.pk-side { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.pk-pic .sp-side { box-shadow: inset 0 0 0 2px #3d2410, inset 0 2px 0 2px rgba(255,220,170,.18), 0 3px 0 #2a1808, 0 8px 18px rgba(0,0,0,.55); }
+/* schmale Schirme (375 Punkte): dieselben Zeilen etwas enger gesetzt, damit keine abgeschnitten wird */
+@media (max-width: 385px) {
+  .sp-info { padding: 0 8px; }
+  .sp-info.det { gap: 6px; }
+  .sp-l1 { gap: 4px; }
+  .sp-l1 b { font-size: 12.5px; }
+  .sp-l1 small { font-size: 11px; }
+  .sp-l3 { font-size: 10.6px; }
+  .sp-turn { width: 54px; }
+  .sp-turn span, .sp-turn.gold span { font-size: 8.5px; letter-spacing: .02em; }
+  .sp-turn.gold.wide { width: 80px; }
+}

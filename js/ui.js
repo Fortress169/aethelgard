@@ -412,7 +412,8 @@
           pos: row(icon('i-swords'), 'Aufstellung', 'Zieh Helden aufs Feld. Verteidiger nach vorn, Fernkämpfer nach hinten.'),
           // der Rucksack steht hier erst, wenn der Spielstand ihn kennt
           bag: row('<span class="cx-bag"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M9 2h6a2 2 0 0 1 2 2v1.2A6 6 0 0 1 21 11v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-8a6 6 0 0 1 4-5.8V4a2 2 0 0 1 2-2zm0 2v1h6V4zM7 13v2h10v-2zm1 4v3h8v-3z"/></svg></span>',
-            'Rucksack', 'Im Laden packst du die Ausrüstung deiner Helden ein. Im Kampf wirkt nur, was im Rucksack liegt.'),
+            'Rucksack', E.sideOn() ? 'Im Kampf wirkt nur, was im Rucksack liegt. Die Seitentasche ist nur zum Aufheben da.'
+              : 'Im Laden packst du die Ausrüstung deiner Helden ein. Im Kampf wirkt nur, was im Rucksack liegt.'),
           who: row(icon('i-heroes'), 'Träger', 'Jedes Stück wirkt für den Helden, der es im Dorf trägt. Steht er nicht auf dem Feld, ruht es.'),
           star: row('<span class="cx-sm"><svg viewBox="0 0 24 24"><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8 5.9 21.1l1.2-6.9-5-4.8 6.9-.9z"/></svg></span>',
             'Sternfelder', 'Seltene Stücke tragen eine Sternmarke. Liegt dort der gesuchte Nachbar, erwacht eine zweite Wirkung (★).'),
@@ -472,7 +473,7 @@
           return `<h4 class="cx-sub alb">Schatz des Flüsterwalds<small class="cx-from">${ids.filter(k => seen[k]).length} von ${ids.length} entdeckt</small></h4>`
             + `<div class="cx-alb">${ids.map(k => `<button class="${seen[k] ? AG.FINDS[k].glanz ? 'gl' : '' : 'un'}${k === alb ? ' on' : ''}" data-f="${k}"><img src="${AG.iconSrc(AG.FINDS[k].icon)}" alt="" draggable="false"></button>`).join('')}</div>`
             + `<div class="cx-det">${det}</div>`
-            + `<p class="cx-note">Ein Fundstück gehört keinem Helden. Es stärkt die Träger aller Stücke, die es im Rucksack berührt.${E.mergeOn() ? ' Zwei gleiche nebeneinander verschmelzen zu einem stärkeren.' : E.fuseOn() ? ' Neben einem passenden Stück lässt es sich mit ihm vereinen.' : ''}</p>`; },
+            + `<p class="cx-note">Ein Fundstück gehört keinem Helden. Es stärkt die Träger aller Stücke, die es im Rucksack berührt.${E.mergeOn() ? ' Zieh zwei gleiche aufeinander: Sie verschmelzen zu einem stärkeren.' : E.fuseOn() ? ' Neben einem passenden Stück lässt es sich mit ihm vereinen.' : ''}</p>`; },
         roles: () => { const all = Object.keys(AG.FOE_ROLES).sort((a, b) => AG.roleFirst(a) - AG.roleFirst(b)), N = 4, np = Math.ceil(all.length / N); pg.roles = Math.min(pg.roles, np - 1);
           return all.slice(pg.roles * N, pg.roles * N + N).map(k => { const R = AG.FOE_ROLES[k];
           return `<div class="cx-row sm cx-afx">${AG.roleIcon(k)}<div><span class="cx-rh"><b style="color:${R.color}">${R.name}</b><small class="cx-from">ab Stufe ${AG.roleFirst(k)}</small></span><p>${R.short}</p>`

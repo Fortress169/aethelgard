@@ -26,12 +26,13 @@ Nicht gewählt (offen, nicht abgelehnt): Armee-Duell über Runden, Dorf als Lege
 
 ## Ablage für den Rucksack – Frage des Nutzers vom 22.12.2026
 „kann man auch irgendwie ein inventar für den rucksack mit einbauen? … wenn ich ja mal mehrere sachen sammeln will um sie zu fusionieren brauch ich ja irgendwo platz“
-Mein Vorschlag (wartet auf sein Okay): **Seitentasche** mit zwei Plätzen rechts am Rucksack.
+**Gebaut mit Version 0.9.103** (Nutzer: „okay“): **Seitentasche** mit zwei Plätzen rechts am Rucksack. Einzelheiten und Messung in KONZEPT.md, „Seitentasche: Stücke aufheben“.
 - Was darin liegt, wirkt nicht im Kampf. Ein Platz fasst ein Stück jeder Größe.
 - Aus der Tasche direkt auf das gleiche Stück im Rucksack ziehen verschmilzt, auch bei vollem Rucksack.
 - Kommt mit dem Verschmelzen ab Stufe 9; vorher braucht man sie nicht.
 - Warum nur zwei: In einer vereinfachten Rechnung (20.000 Expeditionen je Fall) bringt der erste Platz viel, der zweite noch etwas, der dritte nichts mehr, weil dann die Sternfunken fehlen. Mehr Platz nähme nur die Entscheidung weg.
-- Vor dem Veröffentlichen messen, wie viel leichter der Boss der Stufe 10 dadurch wird.
+- Gemessen: Der Boss der Stufe 10 bleibt schwer, die Gegner sind unverändert.
+- Schilde, Waffen und Rüstung verschmelzen nicht, nur Fundstücke.
 
 ## Noch offen
 - Kampfpläne für die Gebiete 11–100 (Flüsterwald zuerst testen)

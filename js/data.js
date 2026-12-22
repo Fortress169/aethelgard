@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.102';
+AG.VERSION = '0.9.103';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -564,6 +564,8 @@ AG.UNLOCKS = [
     text: 'Mooswinkel zahlt dir Gold, auch wenn du nicht spielst. Dazu gibt es jeden Tag drei Aufgaben mit Belohnung.' },
   { id: 'verschmelzen', at: 9, name: 'Verschmelzen',   kicker: 'Neu im Rucksack', scene: 'merge',
     text: 'Liegen zwei gleiche Fundstücke nebeneinander, zeigt eine goldene Marke: Sie lassen sich zu einem stärkeren verschmelzen.' },
+  { id: 'seitentasche', at: 9, name: 'Die Seitentasche', kicker: 'Neu am Rucksack', scene: 'side', shop: 1,   // nur im Laden: beim ersten Blick auf die Tasche
+    text: 'Hier hebst du zwei Stücke auf. Gleiche Fundstücke verschmelzen, wenn du eins auf das andere ziehst. Was hier liegt, wirkt nicht im Kampf.' },
   { id: 'sternwarte', at: 11, name: 'Sternwarte',      kicker: 'Neues Gebäude',  img: 'int_sternwarte', go: 'sternwarte',
     text: 'Mit Sternsplittern steigen Helden im Rang auf – für immer. Der Boss hat dir deine ersten geschenkt.' },
   { id: 'werkstatt',  at: 11, name: 'Schmiede-Werkstatt', kicker: 'Neu in der Schmiede', img: 'int_schmiede', go: 'schmiede',
@@ -1023,7 +1025,8 @@ AG.PACK = {
   FIND_AT: 5, FUSE_AT: 7,                                 // ab dieser erreichten Stufe: Fundstücke im Angebot · Vereinen
   FIT_W: 3,                                               // so viel öfter liegt ein Fundstück aus, das zu einem Stück der Gruppe passt
   MERGE_AT: 9,                                            // ab dieser erreichten Stufe: zwei gleiche Fundstücke verschmelzen
-  OWN_W: 2,                                               // ab dann liegt ein Fundstück, das schon im Rucksack ist, so viel öfter aus
+  SIDE: 2,                                                // Plätze der Seitentasche (kommt mit dem Verschmelzen). Gerechnet: Der erste bringt viel, der zweite noch etwas, der dritte nichts mehr.
+  OWN_W: 2,                                               // ab dann liegt ein Fundstück, das man schon hat, so viel öfter aus
   GLANZ_W: 0.5,                                           // Glanzstücke liegen seltener aus
   /* s: Sterne eines verschmolzenen Fundstücks – darin steckt, was seine Teile gekostet haben */
   price(itemId, s) { return AG.FINDS[itemId] ? AG.FINDS[itemId].price * Math.pow(2, (s || 1) - 1) : this.PRICE[AG.ITEMS[itemId].rarity] || 1; },

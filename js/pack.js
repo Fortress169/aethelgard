@@ -8,6 +8,7 @@
                                      Fundstücke: s = Sterne nach dem Verschmelzen (fehlt = einer), gr = Wachstum des Keimlings in Prozent,
                                      nw = lag als „Neu“ im Angebot (der Spielstand hatte es noch nie gesehen)
      run.pack  = { it: [{ k, x, y, r }] }   gepackte Stücke (x/y = linkes oberes Feld, r = 1 gedreht)
+                 side: [k | 0, k | 0]       Seitentasche (ab Stufe 9): je Platz ein Stück jeder Größe, es wirkt nicht im Kampf
      run.gshop = [k | 0 | -1, …]     Angebot: Stück, 0 = noch nie belegt (füllt sich, sobald es etwas gibt), -1 = gekauft
                                      Ab Stufe 5 gehört der letzte Platz einem Fundstück.
    Läufe ohne run.pack stammen aus der Zeit vor dem Rucksack und laufen nach den alten Regeln zu Ende. */
@@ -46,10 +47,23 @@
     packCells(r = this.run()) { const [w, h] = this.packSize(); return { all: w * h, used: r.pack.it.reduce((a, x) => a + AG.shapeOf(this.piece(x.k, r).id).reduce((m, n) => m * n), 0) }; },
     packHas(k, r = this.run()) { return r.pack.it.find(x => x.k === k) || null; },
 
+    /* ---------- Seitentasche ---------- */
+    /* Zum Sammeln: kommt mit dem Verschmelzen. Alles, was wirkt, liest nur r.pack.it – was hier liegt, zählt nirgends mit. */
+    sideOn() { return this.mergeOn(); },
+    sideList(r = this.run()) { const s = (r.pack && r.pack.side) || []; return Array.from({ length: P.SIDE }, (_, i) => s[i] || 0); },
+    /* Platz, auf dem Stück k in der Seitentasche liegt (-1 = nicht dort) */
+    sideAt(k, r = this.run()) { return k ? this.sideList(r).indexOf(k) : -1; },
+    setSide(i, k, r = this.run()) { const s = this.sideList(r); s[i] = k || 0; r.pack.side = s; },
+    sideFree(r = this.run()) { return this.sideOn() ? this.sideList(r).indexOf(0) : -1; },
+    /* Alles, was man dabeihat: im Rucksack und in der Seitentasche */
+    packOwn(r = this.run()) { return [...r.pack.it.map(x => x.k), ...this.sideList(r).filter(Boolean)]; },
+    /* Stück k aus Rucksack und Seitentasche nehmen */
+    packTake(k, r = this.run()) { const i = this.sideAt(k, r); if (i >= 0) this.setSide(i, 0, r); r.pack.it = r.pack.it.filter(x => x.k !== k); },
+
     /* ---------- Angebot ---------- */
-    /* Was an Ausrüstung angeboten werden kann: Stücke von Helden der Gruppe, die weder im Rucksack liegen noch schon ausliegen */
+    /* Was an Ausrüstung angeboten werden kann: Stücke von Helden der Gruppe, die weder im Rucksack (oder in der Seitentasche) liegen noch schon ausliegen */
     packPool(r = this.run()) {
-      const have = new Set(r.army.map(a => a.id)), used = new Set([...r.pack.it.map(x => x.k), ...r.gshop.filter(k => k > 0)]);
+      const have = new Set(r.army.map(a => a.id)), used = new Set([...this.packOwn(r), ...r.gshop.filter(k => k > 0)]);
       return r.gear.filter(g => g.h && have.has(g.h) && !used.has(g.k));
     },
     /* Stücke der Gruppe, mit denen sich Fundstück id vereinen ließe (egal ob schon gepackt) */
@@ -60,10 +74,10 @@
     /* Welche Fundstücke kennt das Angebot schon? (jede Sorte hat ihre Stufe, AG.FINDS[id].at) */
     findIds() { const at = AG.Save.state.path.reached; return Object.keys(AG.FINDS).filter(id => AG.FINDS[id].at <= at); },
     /* Wie oft liegt Sorte id aus (Gewicht)? Keins doppelt in der Auslage. Öfter: was sich mit einem Stück der Gruppe vereinen ließe,
-       und ab Stufe 9, was schon im Rucksack liegt und noch verschmelzen kann. Glanzstücke sind seltener, und es gibt jedes nur
-       einmal: Liegt eins im Rucksack, kommt es nicht wieder. */
+       und ab Stufe 9, was man schon hat und was noch verschmelzen kann. Glanzstücke sind seltener, und es gibt jedes nur
+       einmal: Hat man eins, kommt es nicht wieder. */
     findWeight(id, r = this.run()) {
-      const F = AG.FINDS[id], mine = r.pack.it.map(x => this.piece(x.k, r)).filter(g => g && g.id === id);
+      const F = AG.FINDS[id], mine = this.packOwn(r).map(k => this.piece(k, r)).filter(g => g && g.id === id);
       if (r.gshop.some(k => k > 0 && this.piece(k, r).id === id)) return 0;
       if (F.glanz) return mine.length ? 0 : P.GLANZ_W;
       return Math.max(1, this.fuseOn() && this.fuseFits(id, r).length ? P.FIT_W : 1, this.mergeOn() && mine.some(g => (g.s || 1) < AG.FIND.MAX) ? P.OWN_W : 1);
@@ -100,8 +114,8 @@
         if (pool.length) r.gshop[i] = pick(pool).k;
         else if (finds && (i >= GEAR || (all && r.army.length))) r.gshop[i] = this.newFind(r).k;
       }
-      // Fundstücke, die weder ausliegen noch gepackt sind, gibt es nicht mehr
-      const used = new Set([...r.pack.it.map(x => x.k), ...r.gshop.filter(k => k > 0)]);
+      // Fundstücke, die weder ausliegen noch dabei sind, gibt es nicht mehr
+      const used = new Set([...this.packOwn(r), ...r.gshop.filter(k => k > 0)]);
       r.gear = r.gear.filter(g => g.h || used.has(g.k));
     },
     /* Nach dem Kampf: frisches Angebot; eingefroren bleiben die ausliegenden Stücke, gekaufte Plätze füllen sich neu */
@@ -149,25 +163,63 @@
         for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (this.packFits(k, x, y, rot, [k], r)) return { x, y, r: rot };
       return null;
     },
-    /* Was passiert, wenn Stück k an (x, y) abgelegt wird?
-       → { ok, cells, swap } · swap = { k, x, y, r }: das Stück, das dort liegt, wechselt auf den alten Platz */
+    /* Was passiert, wenn Stück k an (x, y) abgelegt wird? k liegt im Rucksack, in der Seitentasche oder im Angebot.
+       → { ok, cells, swap, join, fuse }
+         swap = { k, x, y, r }: das Stück, das dort liegt, wechselt auf den alten Platz (aus der Seitentasche: { k, side } = auf deren Platz)
+         join = k: dort liegt das gleiche Fundstück, beide verschmelzen (braucht kein freies Feld)
+         fuse = k: dort liegt ein Stück, mit dem es sich vereinen ließe (nur wenn Tauschen nicht geht; nicht aus dem Angebot) */
     packPlan(k, x, y, rot, r = this.run()) {
       const W = this.packSize()[0], cells = this.cellsAt(k, x, y, rot, r), out = { ok: false, cells, swap: null };
       if (!this.inPack(cells)) return out;
       const g = this.packGrid(r, [k]), hit = [...new Set(cells.map(([cx, cy]) => g.get(cy * W + cx)).filter(Boolean))];
       if (!hit.length) { out.ok = true; return out; }
-      const me = this.packHas(k, r);
-      if (hit.length > 1 || !me) return out;
+      const me = this.packHas(k, r), side = this.sideAt(k, r);
+      if (hit.length > 1) return out;
+      if (this.mergeTo(hit[0], k, r)) { out.ok = true; out.join = hit[0]; return out; }
+      if (!me && side < 0) return out;
+      if (this.sideOn() && this.fuseTo(k, hit[0], r)) out.fuse = hit[0];
+      if (!me) { if (!out.fuse) { out.ok = true; out.swap = { k: hit[0], side }; } return out; }
       // tauschen: das getroffene Stück kommt auf den alten Platz (wie es liegt, sonst gedreht), ohne das abgelegte zu berühren
       const o = this.packHas(hit[0], r), mine = new Set(cells.map(([cx, cy]) => cy * W + cx)), sq = (s => s[0] === s[1])(AG.shapeOf(this.piece(o.k, r).id));
       for (const orot of sq ? [o.r] : [o.r, o.r ? 0 : 1]) {
         const oc = this.cellsAt(o.k, me.x, me.y, orot, r);
         if (!this.inPack(oc) || oc.some(([cx, cy]) => mine.has(cy * W + cx))) continue;
         const g2 = this.packGrid(r, [k, o.k]);
-        if (oc.every(([cx, cy]) => !g2.has(cy * W + cx))) { out.ok = true; out.swap = { k: o.k, x: me.x, y: me.y, r: orot }; return out; }
+        if (oc.every(([cx, cy]) => !g2.has(cy * W + cx))) { out.ok = true; out.swap = { k: o.k, x: me.x, y: me.y, r: orot }; delete out.fuse; return out; }
       }
       return out;
     },
+
+    /* Dasselbe für Platz i der Seitentasche. swap aus dem Rucksack: Das Stück von dort kommt dahin, wo k lag (am liebsten auf dieselbe Ecke) */
+    sidePlan(k, i, r = this.run()) {
+      const o = this.sideList(r)[i], out = { ok: false, swap: null }, me = this.packHas(k, r), from = this.sideAt(k, r);
+      if (!this.sideOn() || i < 0 || i >= P.SIDE || o === k) return out;
+      if (!o) { out.ok = true; return out; }
+      if (this.mergeTo(o, k, r)) { out.ok = true; out.join = o; return out; }
+      if (from >= 0) { out.ok = true; out.swap = { k: o, side: from }; return out; }
+      if (!me) return out;
+      if (this.fuseTo(k, o, r)) out.fuse = o;
+      const [mw, mh] = AG.shapeOf(this.piece(k, r).id, me.r), sh = AG.shapeOf(this.piece(o, r).id);
+      let best = null;
+      for (const rot of sh[0] === sh[1] ? [0] : [0, 1]) { const [w, h] = AG.shapeOf(this.piece(o, r).id, rot);
+        for (let y = me.y - h + 1; y < me.y + mh; y++) for (let x = me.x - w + 1; x < me.x + mw; x++) {
+          const q = Math.abs(x - me.x) + Math.abs(y - me.y) + rot * 0.5;
+          if ((!best || q < best.q) && this.packFits(o, x, y, rot, [k], r)) best = { q, x, y, r: rot };
+        } }
+      if (best) { out.ok = true; out.swap = { k: o, x: best.x, y: best.y, r: best.r }; delete out.fuse; }
+      return out;
+    },
+    /* Fundstücke, die k gleichen und mit ihm verschmelzen könnten, wo immer sie liegen (im Rucksack zuerst) */
+    packTwins(k, r = this.run()) { return this.packOwn(r).filter(o => o !== k && this.mergeTo(o, k, r)); },
+    /* Paare mit einem Stück aus der Seitentasche: [{ a, b }] – b liegt dort, a (im Rucksack, sonst auch in der Tasche) bleibt liegen */
+    sidePairs(r = this.run()) {
+      const out = [], used = new Set();
+      if (!r.pack || !this.sideOn()) return out;
+      this.sideList(r).forEach(k => { if (!k || used.has(k)) return; const a = this.packTwins(k, r).find(o => !used.has(o)); if (a) { used.add(a); used.add(k); out.push({ a, b: k }); } });
+      return out;
+    },
+    /* Stücke, mit denen sich Fundstück k vereinen ließe, wo immer sie liegen */
+    fuseMates(k, r = this.run()) { return this.packOwn(r).filter(o => o !== k && this.fuseTo(k, o, r)); },
 
     /* ---------- Kaufen, Umräumen, Drehen, Zurückgeben ---------- */
     packPrice(k, r = this.run()) { const g = this.piece(k, r); return P.price(g.id, g.s); },
@@ -177,24 +229,68 @@
       const k = r.gshop[i];
       if (!(k > 0)) return 'gone';
       if (r.coins < this.packPrice(k, r)) return 'coins';
-      return this.packSpot(k, r) ? null : 'room';
+      return this.packSpot(k, r) || this.sideFree(r) >= 0 || this.packTwins(k, r).length ? null : 'room';
+    },
+    /* Bezahlen und aus der Auslage nehmen (wohin das Stück kommt, entscheidet, wer kauft) */
+    packPay(i, r = this.run()) {
+      const k = r.gshop[i];
+      if (!(k > 0) || r.coins < this.packPrice(k, r)) return false;
+      r.coins -= this.packPrice(k, r);
+      delete this.piece(k, r).nw;
+      r.gshop[i] = -1;
+      return true;
     },
     packBuy(i, x, y, rot) {
       const r = this.run(), k = r.gshop[i];
-      if (!(k > 0) || r.coins < this.packPrice(k, r) || !this.packFits(k, x, y, rot, [k], r)) return false;
-      r.coins -= this.packPrice(k, r);
+      if (!(k > 0) || !this.packFits(k, x, y, rot, [k], r) || !this.packPay(i, r)) return false;
       r.pack.it.push({ k, x, y, r: rot ? 1 : 0 });
-      delete this.piece(k, r).nw;
-      r.gshop[i] = -1;
       AG.Save.write();
       return true;
     },
-    /* Umräumen ist frei: 'move', 'swap' oder false */
+    /* Kaufen und in die Seitentasche legen */
+    sideBuy(i, slot) {
+      const r = this.run(), k = r.gshop[i], pl = k > 0 && this.sidePlan(k, slot, r);
+      if (!pl || !pl.ok || pl.join || !this.packPay(i, r)) return false;
+      this.setSide(slot, k, r);
+      AG.Save.write();
+      return true;
+    },
+    /* Verschmelzen durch Ablegen: Fundstück k (aus Rucksack, Seitentasche oder Angebot) auf das gleiche onto. onto bleibt, wo es liegt.
+       → { id, s, gr, k } oder null */
+    packJoin(k, onto) {
+      const r = this.run(), i = r.gshop.indexOf(k), to = r.pack && this.packOwn(r).includes(onto) && (i >= 0 || this.packOwn(r).includes(k)) ? this.mergeTo(onto, k, r) : null;
+      if (!to || (i >= 0 && !this.packPay(i, r))) return null;
+      const g = this.piece(onto, r), K = AG.Save.state.pk = AG.Save.state.pk || {};
+      g.s = to.s; if (to.gr) g.gr = to.gr; delete g.nw;
+      this.packTake(k, r);
+      r.gear = r.gear.filter(x => x.k !== k);
+      K.merge = 1;
+      AG.Save.write();
+      return Object.assign(to, { k: onto });
+    },
+    /* Umräumen ist frei, auch aus der Seitentasche in den Rucksack: 'move', 'swap' oder false (Verschmelzen macht packJoin) */
     packMove(k, x, y, rot) {
-      const r = this.run(), me = this.packHas(k, r), pl = me && this.packPlan(k, x, y, rot, r);
-      if (!pl || !pl.ok) return false;
-      if (pl.swap) { const o = this.packHas(pl.swap.k, r); o.x = pl.swap.x; o.y = pl.swap.y; o.r = pl.swap.r; }
-      me.x = x; me.y = y; me.r = rot ? 1 : 0;
+      const r = this.run(), me = this.packHas(k, r), side = this.sideAt(k, r), pl = (me || side >= 0) && this.packPlan(k, x, y, rot, r);
+      if (!pl || !pl.ok || pl.join) return false;
+      if (me) {
+        if (pl.swap) { const o = this.packHas(pl.swap.k, r); o.x = pl.swap.x; o.y = pl.swap.y; o.r = pl.swap.r; }
+        me.x = x; me.y = y; me.r = rot ? 1 : 0;
+      } else {
+        if (pl.swap) r.pack.it = r.pack.it.filter(o => o.k !== pl.swap.k);
+        this.setSide(side, pl.swap ? pl.swap.k : 0, r);
+        r.pack.it.push({ k, x, y, r: rot ? 1 : 0 });
+      }
+      AG.Save.write();
+      return pl.swap ? 'swap' : 'move';
+    },
+    /* In die Seitentasche legen: 'move', 'swap' oder false */
+    sideMove(k, i) {
+      const r = this.run(), me = this.packHas(k, r), from = this.sideAt(k, r), pl = (me || from >= 0) && this.sidePlan(k, i, r);
+      if (!pl || !pl.ok || pl.join) return false;
+      this.packTake(k, r);
+      if (pl.swap && from >= 0) this.setSide(from, pl.swap.k, r);
+      else if (pl.swap) r.pack.it.push({ k: pl.swap.k, x: pl.swap.x, y: pl.swap.y, r: pl.swap.r });
+      this.setSide(i, k, r);
       AG.Save.write();
       return pl.swap ? 'swap' : 'move';
     },
@@ -221,10 +317,10 @@
        solange sein Held zur Gruppe gehört und ein Platz frei ist – sonst kommt es mit einem späteren Angebot wieder.
        Ein Fundstück, für das kein Platz frei ist, ist weg. */
     packReturn(k, slot) {
-      const r = this.run(), me = this.packHas(k, r);
-      if (!me) return -1;
+      const r = this.run();
+      if (!this.packOwn(r).includes(k)) return -1;
       const g = this.piece(k, r), v = P.refund(g.id, g.s);
-      r.pack.it = r.pack.it.filter(x => x !== me);
+      this.packTake(k, r);
       r.coins += v;
       if (!g.h || r.army.some(a => a.id === g.h)) {
         const i = slot != null && !(r.gshop[slot] > 0) ? slot : r.gshop.findIndex(x => !(x > 0));
@@ -471,13 +567,14 @@
     },
     /* Vereinen: Das Fundstück verschwindet vom Feld, sein Platz wird frei. Das Stück verwandelt sich an Ort und Stelle (Form und Träger
        bleiben, die Schmiedestufe auch) und behält das Fundstück als Fassung (g.f): Dessen Wirkung gilt weiter für den Träger.
-       Nur für diese Expedition. Gemerkt wird, welche Kombination der Spielstand schon kennt (Kodex). */
-    packFuse(f, k) {
-      const r = this.run(), to = r && r.pack && this.packHas(f, r) && this.packHas(k, r) && this.packTouch(f, r).includes(k) ? this.fuseTo(f, k, r) : null;
+       Nur für diese Expedition. Gemerkt wird, welche Kombination der Spielstand schon kennt (Kodex).
+       any: auch wenn sie sich nicht berühren (das Fundstück wurde auf das Stück gezogen, etwa aus der Seitentasche). */
+    packFuse(f, k, any) {
+      const r = this.run(), own = r && r.pack ? this.packOwn(r) : [], near = own.includes(f) && own.includes(k) && (any ? this.sideOn() : !!this.packHas(f, r) && !!this.packHas(k, r) && this.packTouch(f, r).includes(k)), to = near ? this.fuseTo(f, k, r) : null;
       if (!to) return null;
       const g = this.piece(k, r), fid = this.piece(f, r).id, K = AG.Save.state.pk = AG.Save.state.pk || {};
       g.c = g.id; g.id = to; g.f = fid; g.fs = this.piece(f, r).s || 1;
-      r.pack.it = r.pack.it.filter(x => x.k !== f);
+      this.packTake(f, r);
       r.gear = r.gear.filter(x => x.k !== f);
       (K.fuse = K.fuse || {})[fid] = 1;
       AG.Save.write();
@@ -506,15 +603,8 @@
     packMerge(a, b) {
       const r = this.run();
       if (!r || !r.pack || !this.packHas(a, r) || !this.packHas(b, r) || !this.packTouch(a, r).includes(b)) return null;
-      const ia = r.pack.it.findIndex(x => x.k === a), ib = r.pack.it.findIndex(x => x.k === b), [keep, gone] = ia < ib ? [a, b] : [b, a], to = this.mergeTo(keep, gone, r);
-      if (!to) return null;
-      const g = this.piece(keep, r), K = AG.Save.state.pk = AG.Save.state.pk || {};
-      g.s = to.s; if (to.gr) g.gr = to.gr; delete g.nw;
-      r.pack.it = r.pack.it.filter(x => x.k !== gone);
-      r.gear = r.gear.filter(x => x.k !== gone);
-      K.merge = 1;
-      AG.Save.write();
-      return Object.assign(to, { k: keep });
+      const ia = r.pack.it.findIndex(x => x.k === a), ib = r.pack.it.findIndex(x => x.k === b);
+      return ia < ib ? this.packJoin(b, a) : this.packJoin(a, b);
     },
     /* Nach einem Sieg wächst jeder Keimling im Rucksack: je Stern um seinen Wert (neben dem Feenstaub zählt ein Stern mehr).
        → [{ k, by, gr }] (was gewachsen ist, für die Bilanz) */
