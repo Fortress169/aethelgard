@@ -1360,6 +1360,27 @@ Auslöser (Nutzer am 22.12.): Ein Stück über zwei Felder ließ sich im Rucksac
 
 Die Gegner sind unverändert, ebenso Preise und Einkommen (bis auf die volle Rückgabe vor dem Kampf).
 
+### Bedienung, Paket 2: Beute, Helden, Karte (Version 0.9.111)
+Punkte 9 bis 13 der Durchsicht in IDEEN.md, freigegeben mit „Ja Go“.
+
+**Mehrere Stücke verkaufen**
+- „Verkaufen“ oben rechts in der Beute schaltet in den Verkaufsmodus. Vorn liegt schon markiert, was keinem Helden nützt. Antippen wählt an und ab, Halten zeigt die Karte, unten stehen Anzahl und Erlös.
+- „Nützt keinem Helden“ heißt: bringt keinem Helden Kampfkraft, auch keinem, der erst noch dazukommt (für die bleibt je Platz das beste freie Stück liegen). Episches und Legendäres markiert das Spiel nie selbst.
+- Verkauft wird nur, was zum gewählten Reiter gehört. Ist etwas Episches oder Legendäres dabei, fragt der Knopf nach.
+- Die Sortierung der Beute bleibt im Spielstand gemerkt.
+
+**Ausrüstung von einem anderen Helden übernehmen**
+- Die Auswahl am Helden zeigt neben der Tasche auch, was andere tragen, mit deren Gesicht. Zuerst steht, was mehr Kampfkraft bringt, Freies jeweils vor Getragenem. Weggelassen wird, was es genauso frei in der Tasche gibt oder was der Held schon trägt.
+- Der Vergleich zeigt beide Helden nebeneinander: wer gewinnt, wer verliert. Kann der andere das bisherige Stück tragen, bekommt er es dafür (Tausch), sonst bleibt sein Platz frei.
+
+**Expedition abbrechen**
+- Auf der Karte stehen bei laufender Expedition „Abbrechen“ und „Fortsetzen“ nebeneinander. Eine Rückfrage zeigt, was mit nach Hause kommt. Gold und Beute bleiben, Sterne gibt es nicht.
+- Wer noch keine Station betreten hat, bekommt seine Tränke zurück.
+
+**Trupp**
+- Immer zwei Reihen zu fünf Plätzen, mit Heldenstufe. Darunter alle neun Synergien und wie weit der Trupp sie bringt (antippen erklärt sie).
+- Voller Trupp: erst den Neuen antippen, dann den, der dafür bleibt.
+
 ---
 
 ## 3. Weg selbst bauen (Landschaftskarten)
@@ -1674,6 +1695,6 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 23. **Messungen immer mit dem ganzen Spieler** (Nutzer am 22.12.: „du musst bei deinen tests schon alles mit einberechnen. equipment was man bekommt, helden die man auflevelt, gebäude die man upgraded usw.“). Umgesetzt in Version 0.9.106, siehe „Mustergruppe mit echter Beute“.
 24. **Feld-Angriffe treffen, wer beim Einschlag im Feld steht** (Nutzer am 22.12.: „wenn am feld die animation abläuft und ein charakter drinnen steht sollte er dann auch den jeweiligen schaden bekommen“; die Erklärung zur Aufstellung in den Beschreibungen fällt weg). Umgesetzt in Version 0.9.109, siehe „Geändert nach der Messung“.
 25. **Kampftempo:** Das alte 2× ist seit 0.9.108 das normale Tempo, das neue 2× ist doppelt so schnell (Nutzer am 22.12.).
-26. **Selbstverständliche Bedienung gehört ins Spiel** (Nutzer am 22.12.: „Ich will dass du solche Quality of life Sachen (für den Spieler), die eigentlich Standard sein sollten, in Spiel mit einbaust.“). Punkte 1 bis 8 der Durchsicht umgesetzt in Version 0.9.110 („Ja“), siehe „Bedienung, Paket 1“. Bewusst nicht dabei: automatisch packen und „beste Ausrüstung anlegen“.
+26. **Selbstverständliche Bedienung gehört ins Spiel** (Nutzer am 22.12.: „Ich will dass du solche Quality of life Sachen (für den Spieler), die eigentlich Standard sein sollten, in Spiel mit einbaust.“). Punkte 1 bis 8 der Durchsicht umgesetzt in Version 0.9.110 („Ja“), siehe „Bedienung, Paket 1“. Punkte 9 bis 13 umgesetzt in Version 0.9.111 („Ja Go“), siehe „Bedienung, Paket 2“. Bewusst nicht dabei: automatisch packen und „beste Ausrüstung anlegen“.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.

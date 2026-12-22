@@ -197,7 +197,8 @@ AG.Screens.hero = {
     requestAnimationFrame(tick);
   },
 
-  /* Popup am Helden: oben das Angelegte, darunter Passendes aus der Tasche nach Nutzen sortiert.
+  /* Popup am Helden: oben das Angelegte, darunter alles Passende – aus der Tasche und (mit Gesicht) von anderen Helden. Was mehr
+     Kampfkraft bringt, steht vorn, Freies jeweils vor Getragenem.
      Antippen öffnet denselben Links-Rechts-Vergleich wie in der Beute. Feste Größe – nichts springt. */
   gearPop(id, slot) {
     const S = AG.Save.state, L = AG.Screens.loot, H = AG.HEROES[id];
@@ -208,8 +209,11 @@ AG.Screens.hero = {
     const s = AG.UI.sheet('<div class="mx-pop-in fixed"></div>', { center: true, cls: 'mx-pop', onClose: seen });
     const box = s.el.querySelector('.mx-pop-in');
     const done = () => { s.close(); AG.UI.rerender(); };
-    const list = () => S.bag.filter(b => fits(b) && !L.owner(b.uid))
-      .map(b => ({ b, d: L.gain(id, b.uid, slot) })).sort((x, y) => y.d - x.d || x.b.uid - y.b.uid);
+    // von anderen nur, was man nicht genauso schon trägt oder frei in der Tasche hat
+    const same = b => S.bag.some(c => c.id === b.id && (c.plus || 0) === (b.plus || 0) && (c.uid === S.heroes[id].gear[slot] || !L.owner(c.uid)));
+    const list = () => S.bag.filter(b => fits(b)).map(b => ({ b, o: L.owner(b.uid) })).filter(x => x.o !== id && !(x.o && same(x.b)))
+      .map(x => Object.assign(x, { d: L.gain(id, x.b.uid, slot) }))
+      .sort((x, y) => (y.d > 0) - (x.d > 0) || !!x.o - !!y.o || y.d - x.d || x.b.uid - y.b.uid);
     const cmp = (items, i) => L.compare(box, { hero: id, slot, uid: items[i].b.uid,
       nav: items.length > 1 ? dir => cmp(items, (i + dir + items.length) % items.length) : null,
       navLabel: `${this.SLOTS[slot]} · ${i + 1} von ${items.length}`, onBack: draw, onSwap: done });
@@ -222,6 +226,7 @@ AG.Screens.hero = {
       const shown = items.slice(page * per, page * per + per).map((x, j) => {
         const I = AG.ITEMS[x.b.id];
         return `<button class="mx-slot" data-i="${page * per + j}" style="--r:${AG.RARITY[I.rarity].color}">${AG.icon(I.icon, 'item')}${AG.plusTag(x.b)}
+          ${x.o ? `<span class="mx-by" style="--c:${AG.HEROES[x.o].color}">${AG.face(x.o)}</span>` : ''}
           ${x.b.isNew ? '<span class="mx-newtag">Neu</span>' : ''}
           <span class="mx-delta ${x.d > 0 ? 'up' : x.d < 0 ? 'dn' : 'eq'}">${x.d > 0 ? '▲ ' + x.d : x.d < 0 ? '▼ ' + -x.d : 'gleich'}</span></button>`;
       });
@@ -230,8 +235,8 @@ AG.Screens.hero = {
         <h3>${this.SLOTS[slot]} · ${H.name}</h3>
         ${curB || base ? L.card(curB || base) : `<div class="mx-icard none"><p>${noOff ? `${AG.ROLES[H.role]} kämpfen mit beiden Händen.<br>Bögen und Schleudern sind Zweihandwaffen.`
           : two ? `Beide Hände führen ${AG.itemName(wB)}.<br>${items.length ? 'Etwas für die Nebenhand legt die Zweihandwaffe ab.' : 'Passende Beute findest du auf Expeditionen.'}`
-          : `Noch nichts angelegt.<br>${items.length ? 'Tippe unten etwas aus der Tasche an.' : 'Passende Beute findest du auf Expeditionen.'}`}</p></div>`}
-        <div class="mx-alts-h">Aus der Tasche ${pages > 1
+          : `Noch nichts angelegt.<br>${items.length ? 'Tippe unten etwas an.' : 'Passende Beute findest du auf Expeditionen.'}`}</p></div>`}
+        <div class="mx-alts-h">Zur Auswahl ${pages > 1
           ? `<span class="mx-pg"><button class="mx-nav" data-p="-1" ${page ? '' : 'disabled'} aria-label="Zurückblättern">‹</button>${page + 1} / ${pages}<button class="mx-nav" data-p="1" ${page < pages - 1 ? '' : 'disabled'} aria-label="Weiterblättern">›</button></span>`
           : `<span>${items.length ? 'Kampfkraft · Tippen zum Vergleichen' : 'nichts Passendes'}</span>`}</div>
         <div class="mx-alts">${shown.join('')}</div>

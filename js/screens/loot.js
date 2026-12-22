@@ -1,6 +1,9 @@
 /* Beute: Filter, Raster mit Seiten, Details als Popup – nichts scrollt */
 AG.Screens.loot = {
-  filter: 'all', page: 0, sort: 'rar',
+  filter: 'all', page: 0,
+  /* Die Sortierung bleibt im Spielstand gemerkt */
+  get sort() { const k = AG.Save.state.settings.sort; return this.SORTS[k] ? k : 'rar'; },
+  set sort(k) { AG.Save.state.settings.sort = k; AG.Save.write(); },
   SORTS: { rar: 'Seltenheit', gain: 'Nutzen', new: 'Neueste', type: 'Art' },
   RK: { legendary: 0, epic: 1, rare: 2, common: 3 },
   TK: { weapon: 0, offhand: 1, helm: 2, armor: 3, boots: 4, trinket: 5, material: 6 },
@@ -20,6 +23,7 @@ AG.Screens.loot = {
   /* Gesehenes verliert beim Verlassen der Beute sein „Neu“ */
   seen: new Set(),
   leave() {
+    this.sel = null;
     if (!this.seen.size) return;
     AG.Save.state.bag.forEach(b => { if (this.seen.has(b.uid)) delete b.isNew; });
     this.seen.clear(); AG.Save.write();
@@ -31,21 +35,23 @@ AG.Screens.loot = {
     const hasMat = S.bag.some(b => AG.ITEMS[b.id] && AG.ITEMS[b.id].type === 'material');
     const filters = this.FILTERS.filter(f => f.id !== 'material' || hasMat);
     if (!filters.some(f => f.id === this.filter)) { this.filter = 'all'; this.page = 0; }
+    this.sel = null;
     root.innerHTML = `
       <section class="page mx-page">
         <div class="mx-sheet mx-loot">
-          <div class="mx-head"><button class="mx-sort" data-a="sort">⇅ <span>${this.SORTS[this.sort]}</span></button><h1>Beute</h1><span class="mx-cnt">${this.cnt()}</span></div>
+          <div class="mx-head"><button class="mx-sort" data-a="sort">⇅ <span>${this.SORTS[this.sort]}</span></button><h1>Beute</h1><button class="mx-sort r" data-a="many"></button></div>
           <div class="mx-filt">${filters.map(f => `
             <button class="mx-f ${f.id === this.filter ? 'on' : ''}" data-f="${f.id}">${AG.icon(f.icon, 'item')}<span>${f.label}</span></button>`).join('')}</div>
           <div class="loot-grid mx-grid"></div>
           <div class="loot-pager"></div>
-          <p class="mx-hint"><i class="mx-up-i">▲</i> Beste Wahl für einen Helden</p>
+          <div class="lt-foot"><p class="mx-hint"></p>
+            <div class="mx-row lt-row"><button class="mx-btn wood" data-a="stop">Abbrechen</button><button class="mx-btn gold mx-sell" data-a="sellall"></button></div></div>
         </div>
       </section>`;
     this.root = root;
     root.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
       if (this.filter === b.dataset.f) return;
-      this.filter = b.dataset.f; this.page = 0;
+      this.filter = b.dataset.f; this.page = 0; this.armed = false;
       root.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('on', x === b));
       this.fill();
     });
@@ -53,7 +59,91 @@ AG.Screens.loot = {
       const k = Object.keys(this.SORTS); this.sort = k[(k.indexOf(this.sort) + 1) % k.length]; this.page = 0;
       e.currentTarget.querySelector('span').textContent = this.SORTS[this.sort]; this.fill();
     };
+    root.querySelector('[data-a=many]').onclick = () => {
+      if (!this.sel) return this.many(true);
+      // im Verkaufsmodus: alles abwählen – oder wieder das markieren, was keinem Helden nützt
+      const v = this.view(), any = v.some(b => this.sel.has(b.uid));
+      v.forEach(b => { if (any) this.sel.delete(b.uid); else if (this.junk.has(b.uid)) this.sel.add(b.uid); });
+      this.armed = false; this.marks();
+    };
+    root.querySelector('[data-a=stop]').onclick = () => this.many(false);
+    root.querySelector('[data-a=sellall]').onclick = () => this.sellAll();
+    this.marks();
     requestAnimationFrame(() => this.fill());
+  },
+
+  /* ---------- Mehrere verkaufen: Antippen wählt aus, Halten zeigt die Karte ---------- */
+  sel: null,           // gewählte Stücke (uid); null = Verkaufsmodus ist aus
+  junk: new Set(),     // was beim Öffnen schon markiert ist: nützt keinem Helden
+  armed: false,
+  /* Was keinem Helden etwas bringt – auch keinem, der erst noch dazukommt: Er kommt ohne Ausrüstung und nimmt je Platz das beste
+     freie Stück. Episches und Legendäres wird nie von selbst markiert. */
+  useless() {
+    const free = this.free().filter(b => AG.ITEMS[b.id].type !== 'material'), H = AG.Save.state.heroes, keep = new Set();
+    Object.keys(AG.HEROES).filter(h => !(H[h] && H[h].unlocked)).forEach(h => AG.GEAR_SLOTS.forEach(sl => {
+      let top = null, td = 0;
+      free.forEach(b => { if (!AG.slotsFor(h, b.id).includes(sl)) return; const d = this.gain(h, b.uid, sl); if (d > td) { td = d; top = b.uid; } });
+      if (top != null) keep.add(top);
+    }));
+    return new Set(free.filter(b => ['common', 'rare'].includes(AG.ITEMS[b.id].rarity) && !keep.has(b.uid) && this.best(b) <= 0).map(b => b.uid));
+  },
+  many(on) {
+    this.junk = on ? this.useless() : new Set(); this.sel = on ? new Set(this.junk) : null;
+    this.page = 0; this.armed = false; this.fill(); this.marks();
+  },
+  /* Verkauft wird nur, was zum gewählten Reiter gehört – also was man auch sieht */
+  view() { return this.free().filter(b => this.filter === 'all' || this.group(AG.ITEMS[b.id].type) === this.filter); },
+  picked() { return this.sel ? this.view().filter(b => this.sel.has(b.uid)) : []; },
+  /* Kopf, Fußzeile und Haken an die Auswahl anpassen – die Kacheln bleiben stehen */
+  marks() {
+    const R = this.root, q = s => R.querySelector(s), on = !!this.sel, P = this.picked(), n = P.length;
+    q('.mx-loot').classList.toggle('selling', on);
+    R.querySelectorAll('.mx-grid [data-u]').forEach(el => el.classList.toggle('sel', on && this.sel.has(+el.dataset.u)));
+    const m = q('[data-a=many]'), jk = this.view().some(b => this.junk.has(b.uid));
+    m.textContent = !on ? 'Verkaufen' : n || !jk ? 'Abwählen' : 'Unnützes'; m.disabled = on ? !n && !jk : !this.free().length;
+    q('.mx-hint').innerHTML = !on ? `<span class="lt-cnt">${this.cnt()}</span><i class="mx-up-i">▲</i>Beste Wahl für einen Helden`
+      : this.armed ? '<b class="lt-warn">Es ist etwas Wertvolles dabei!</b>' : `${jk ? 'Markiert ist, was keinem Helden nützt' : 'Tippe an, was weg kann'} · Halten zeigt die Karte`;
+    const v = P.reduce((a, b) => a + this.price(b) * (b.qty || 1), 0), b = q('[data-a=sellall]');
+    b.classList.toggle('armed', this.armed); b.disabled = !n;
+    b.innerHTML = `<span class="sl-t">${this.armed ? 'Sicher?' : n ? `${n} verkaufen` : 'Verkaufen'}</span>${AG.UI.cost({ gold: v })}`;
+  },
+  sellAll() {
+    const S = AG.Save.state, P = this.picked(), n = P.length; if (!n) return;
+    // Wertvolles erst nach einer Rückfrage
+    if (!this.armed && P.some(b => ['epic', 'legendary'].includes(AG.ITEMS[b.id].rarity))) { this.armed = true; return this.marks(); }
+    const v = P.reduce((a, b) => a + this.price(b) * (b.qty || 1), 0), cnt = P.reduce((a, b) => a + (b.qty || 1), 0);
+    S.bag = S.bag.filter(b => !P.includes(b)); S.gold += v; AG.Daily.track('sell', cnt); AG.Save.write();
+    AG.UI.refreshTop(); AG.UI.bump('gold');
+    AG.UI.toast(`${cnt === 1 ? AG.itemName(P[0]) : `${cnt} Gegenstände`} verkauft: +${v} Gold`, 'good');
+    P.forEach(b => { this.seen.delete(b.uid); const t = this.root.querySelector(`.mx-grid [data-u="${b.uid}"]`); if (t) t.classList.add('vanish'); });
+    this.sel = null; this.junk = new Set(); this.armed = false; this.page = 0; this.marks(); AG.UI.badges();
+    this.busy = setTimeout(() => { this.busy = 0; if (this.root.isConnected) this.fill(); }, 260);
+  },
+  tap(el) {
+    if (this.busy) return;
+    const u = +el.dataset.u;
+    if (!this.sel) return this.pop(u);
+    if (this.sel.has(u)) this.sel.delete(u); else this.sel.add(u);
+    this.armed = false; this.marks();
+  },
+  /* Halten im Verkaufsmodus: die Karte ansehen, ohne die Auswahl zu ändern */
+  hold(el) {
+    el.onpointerdown = e => {
+      if (!this.sel || this.busy) return;
+      const x = e.clientX, y = e.clientY;
+      const stop = () => { clearTimeout(t); el.onpointermove = el.onpointerup = el.onpointercancel = el.onpointerleave = null; };
+      const t = setTimeout(() => {
+        stop(); if (!el.isConnected || !this.sel) return;
+        // das Loslassen danach ist kein Antippen
+        const eat = c => { c.stopPropagation(); c.preventDefault(); };
+        document.addEventListener('click', eat, true);
+        const end = () => { ['pointerup', 'pointercancel'].forEach(k => document.removeEventListener(k, end, true)); setTimeout(() => document.removeEventListener('click', eat, true), 60); };
+        ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, end, true));
+        this.pop(+el.dataset.u);
+      }, 380);
+      el.onpointermove = m => { if (Math.hypot(m.clientX - x, m.clientY - y) > 10) stop(); };
+      el.onpointerup = el.onpointercancel = el.onpointerleave = stop;
+    };
   },
 
   items() {
@@ -62,7 +152,7 @@ AG.Screens.loot = {
       new: (a, b) => b.uid - a.uid,
       type: (a, b) => T[it(a).type] - T[it(b).type] || R[it(a).rarity] - R[it(b).rarity] || b.uid - a.uid,
       gain: (a, b) => this._best[b.uid] - this._best[a.uid] || R[it(a).rarity] - R[it(b).rarity] || b.uid - a.uid }[this.sort];
-    const list = this.free().filter(b => this.filter === 'all' || this.group(it(b).type) === this.filter);
+    const list = this.view();
     this._best = {}; list.forEach(b => { this._best[b.uid] = this.best(b); });
     // ▲ nur für Stücke, die für mindestens einen Helden die beste freie Wahl auf ihrem Platz sind
     this._top = new Set();
@@ -72,7 +162,9 @@ AG.Screens.loot = {
       pool.forEach(b => { if (!AG.slotsFor(h, b.id).includes(sl)) return; const d = this.gain(h, b.uid, sl); if (d > td) { td = d; top = b.uid; } });
       if (top != null) this._top.add(top);
     }));
-    return list.sort(cmp);
+    // im Verkaufsmodus liegt vorn, was keinem Helden nützt
+    const J = this.junk;
+    return list.sort((a, b) => (this.sel ? J.has(b.uid) - J.has(a.uid) : 0) || cmp(a, b));
   },
 
   /* Nur was niemand trägt – Angelegtes sieht man beim Helden */
@@ -82,26 +174,28 @@ AG.Screens.loot = {
   /* So viele Reihen wie auf den Bildschirm passen */
   fill() {
     const grid = this.root.querySelector('.loot-grid'); if (!grid) return;
-    const cols = 5, gap = 9, w = grid.clientWidth, h = grid.clientHeight;
-    const cell = (w - gap * (cols - 1)) / cols;
-    const rows = Math.max(1, Math.floor((h + gap) / (cell + gap)));
-    const per = rows * cols, items = this.items(), pages = Math.max(1, Math.ceil(items.length / per));
+    // Höhe ohne Blätterleiste; erst wenn nicht alles auf eine Seite passt, gibt das Raster den Platz dafür ab
+    const pg = this.root.querySelector('.loot-pager'), PG = 45;
+    const cols = 5, gap = 9, w = grid.clientWidth, h = grid.clientHeight + (pg.firstElementChild ? PG : 0);
+    const cell = (w - gap * (cols - 1)) / cols, fit = y => Math.max(1, Math.floor((y + gap) / (cell + gap)));
+    const items = this.items(), rows = items.length > fit(h) * cols ? fit(h - PG) : fit(h);
+    const per = rows * cols, pages = Math.max(1, Math.ceil(items.length / per));
     this.page = Math.min(this.page, pages - 1);
     grid.style.gridTemplateRows = `repeat(${rows}, ${cell}px)`;
     grid.innerHTML = Array.from({ length: per }, (_, i) => {
       const b = items[this.page * per + i]; if (!b) return '<div class="mx-slot empty"></div>';
       const I = AG.ITEMS[b.id];
       if (b.isNew) this.seen.add(b.uid);
-      return `<button class="mx-slot" data-u="${b.uid}" style="--r:${AG.RARITY[I.rarity].color}">
+      return `<button class="mx-slot ${this.sel && this.sel.has(b.uid) ? 'sel' : ''}" data-u="${b.uid}" style="--r:${AG.RARITY[I.rarity].color}">
         ${AG.icon(I.icon, 'item')}${AG.plusTag(b)}${b.qty > 1 ? `<span class="mx-q">${b.qty}</span>` : ''}
         ${b.isNew ? '<span class="mx-newtag">Neu</span>' : ''}${this._top.has(b.uid) ? '<span class="mx-up" title="Bringt einem Helden mehr Kampfkraft">▲</span>' : ''}</button>`;
     }).join('');
-    grid.querySelectorAll('[data-u]').forEach(el => el.onclick = () => this.pop(+el.dataset.u));
+    grid.querySelectorAll('[data-u]').forEach(el => { el.onclick = () => this.tap(el); this.hold(el); });
+    this.marks();
     // Filter mit neuen Stücken bekommen einen Punkt
     const S = AG.Save.state;
     this.root.querySelectorAll('[data-f]').forEach(f => f.classList.toggle('has-new',
       this.free().some(b => b.isNew && (f.dataset.f === 'all' || this.group(AG.ITEMS[b.id].type) === f.dataset.f))));
-    const pg = this.root.querySelector('.loot-pager');
     pg.innerHTML = pages > 1 ? `
       <button class="mx-nav" data-p="-1" ${this.page ? '' : 'disabled'}>‹</button>
       <span class="pdots">${Array.from({ length: pages }, (_, i) => `<i class="${i === this.page ? 'on' : ''}"></i>`).join('')}</span>
@@ -122,7 +216,7 @@ AG.Screens.loot = {
   /* Kampfkraft-Gewinn, wenn Held h das Stück uid auf slot anlegt (ohne slot: der beste erlaubte Platz) */
   gain(h, uid, slot) {
     if (!slot) return this.bestSlot(h, uid).d;
-    return Math.round(AG.heroPower(h, AG.gearWith(h, uid, slot)) - AG.heroPower(h));
+    return Math.round(AG.heroPower(h, AG.gearWith(h, uid, slot))) - Math.round(AG.heroPower(h));
   },
   bestSlot(h, uid) {
     const b = AG.Save.state.bag.find(x => x.uid === uid);
@@ -162,11 +256,27 @@ AG.Screens.loot = {
 
   val(k, v) { return k === 'spd' ? Math.round(v * 100) : v; },
 
+  /* Was passiert, wenn Held h das Stück uid auf slot anlegt? gear = seine neue Belegung. Trägt es gerade ein anderer (from), bekommt
+     der dafür das bisherige Stück von h (back) auf denselben Platz – sofern er es tragen kann und es ihm mehr bringt als ein leerer
+     Platz und nichts anderes dafür weichen muss. fgear = Belegung des anderen danach. */
+  plan(h, uid, slot) {
+    const S = AG.Save.state, from = this.owner(uid), gear = AG.gearWith(h, uid, slot), out = { gear, from: from && from !== h ? from : null, back: null, fgear: null };
+    if (!out.from) return out;
+    const G = S.heroes[from].gear, sl = Object.keys(G).find(k => G[k] === uid), bare = Object.assign({}, G), old = S.heroes[h].gear[slot];
+    delete bare[sl]; out.fgear = bare;
+    const b = old != null && S.bag.find(x => x.uid === old);
+    if (b && AG.slotsFor(from, b.id).includes(sl)) {
+      const sw = Object.assign({}, bare, { [sl]: old }), w = AG.gearWith(from, old, sl);
+      if (Object.keys(bare).every(k => w[k] === bare[k]) && AG.heroPower(from, sw) > AG.heroPower(from, bare)) { out.back = b; out.fgear = sw; }
+    }
+    return out;
+  },
+
   /* ---------- Vergleich: links das Angelegte, rechts das neue Stück ---------- */
   compare(box, o) {
     const S = AG.Save.state, H = AG.HEROES[o.hero], hs = S.heroes[o.hero];
     // was dabei abgelegt wird: der Platz selbst, bei Zweihändern auch die andere Hand
-    const ng = AG.gearWith(o.hero, o.uid, o.slot), keep = Object.values(ng);
+    const pl = this.plan(o.hero, o.uid, o.slot), ng = pl.gear, keep = Object.values(ng), F = pl.from && AG.HEROES[pl.from];
     const gone = Object.keys(hs.gear).filter(k => !keep.includes(hs.gear[k])).sort((a, b) => (b === o.slot) - (a === o.slot))
       .map(k => S.bag.find(x => x.uid === hs.gear[k])).filter(Boolean);
     // Grundstück: Es tritt zurück, wenn sein Platz belegt wird – und kommt wieder, wenn er frei wird (z. B. Zweihänder gegen Einhandwaffe)
@@ -185,6 +295,10 @@ AG.Screens.loot = {
       return `<div class="cv-item" style="--r:${AG.RARITY[I.rarity].color}"><small>${lab}</small>
         <div class="mx-slot">${AG.icon(I.icon, 'item')}${AG.plusTag(b)}</div><b>${AG.itemName(b)}</b><em>${AG.RARITY[I.rarity].name}</em><p>${pk ? (also ? pk : `✦ ${pk}`) : ''}</p></div>`;
     };
+    // Kampfkraft: allein über die ganze Breite; wechselt ein Stück den Träger, stehen beide Helden nebeneinander
+    const delta = d => d > 0 ? `▲ ${d}` : d < 0 ? `▼ ${-d}` : 'gleich';
+    const pw = (h, a, c) => `<div class="cv-power ${c > a ? 'up' : c < a ? 'dn' : ''}"><span class="cv-pf" style="--c:${AG.HEROES[h].color}">${AG.face(h)}</span>
+      <span class="cv-pn"><span><b>${a}</b><i>→</i><b>${c}</b></span><em>${delta(c - a)}</em></span></div>`;
     const row = k => {
       const a = AS[k] || 0, c = BS[k] || 0, d = c - a;
       const cell = v => `<span class="${v === 0 ? 'nil' : ''}">${v ? this.fmt(k, v) : '–'}</span>`;
@@ -197,17 +311,19 @@ AG.Screens.loot = {
         <div class="cv-who" style="--c:${H.color}"><span class="cv-face">${AG.face(o.hero)}</span><div><b>${H.name}</b><small>${o.navLabel || AG.Screens.hero.SLOTS[o.slot]}</small></div></div>
         <button class="mx-nav" data-nav="1" ${o.nav ? '' : 'disabled'} aria-label="Nächster">›</button>
       </div>
-      <div class="cv-items ${(A && (extra || this.perkText(A))) || back || this.perkText(B) ? '' : 'noperk'}">${side(A, oldB, 'Trägt jetzt')}<span class="cv-vs">vs</span>${side(B, newB, 'Neu')}</div>
+      <div class="cv-items ${(A && (extra || this.perkText(A))) || back || this.perkText(B) ? '' : 'noperk'}">${side(A, oldB, pl.back ? `Geht an ${F.name}` : 'Trägt jetzt')}<span class="cv-vs">vs</span>${side(B, newB, F ? `Von ${F.name}` : 'Neu')}</div>
       <div class="cv-table">${keys.map(row).join('')}</div>
-      <div class="cv-power ${dp > 0 ? 'up' : dp < 0 ? 'dn' : ''}">${AG.icon('i-power')}<span>Kampfkraft</span><b>${p0}</b><i>→</i><b>${p1}</b>
-        <em>${dp > 0 ? `▲ ${dp}` : dp < 0 ? `▼ ${-dp}` : 'gleich'}</em></div>
-      <div class="mx-row"><button class="mx-btn wood" data-a="keep">${A ? 'Behalten' : 'Zurück'}</button><button class="mx-btn gold" data-a="swap">${A ? 'Tauschen' : 'Anlegen'}</button></div>`;
+      ${F ? `<div class="cv-two">${pw(o.hero, p0, p1)}${pw(pl.from, Math.round(AG.heroPower(pl.from)), Math.round(AG.heroPower(pl.from, pl.fgear)))}</div>`
+        : `<div class="cv-power ${dp > 0 ? 'up' : dp < 0 ? 'dn' : ''}">${AG.icon('i-power')}<span>Kampfkraft</span><b>${p0}</b><i>→</i><b>${p1}</b>
+        <em>${delta(dp)}</em></div>`}
+      <div class="mx-row"><button class="mx-btn wood" data-a="keep">${F ? 'Zurück' : A ? 'Behalten' : 'Zurück'}</button><button class="mx-btn gold" data-a="swap">${pl.back || (A && !F) ? 'Tauschen' : F ? 'Übernehmen' : 'Anlegen'}</button></div>`;
     box.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => o.nav(+b.dataset.nav));
     box.querySelector('[data-a=keep]').onclick = o.onBack;
     box.querySelector('[data-a=swap]').onclick = () => {
       const old = oldB && AG.itemName(oldB);
       this.equip(o.hero, o.uid, o.slot); AG.Save.write(); AG.UI.refreshTop();
-      AG.UI.toast(`${H.name} trägt jetzt ${AG.itemName(newB)}${old && old !== AG.itemName(newB) ? ` statt ${old}` : ''} · Kampfkraft ${dp >= 0 ? '+' : '−'}${Math.abs(dp)}`, 'good');
+      AG.UI.toast(F ? `${H.name} trägt jetzt ${AG.itemName(newB)}${pl.back ? ` · ${F.name} bekommt ${AG.itemName(pl.back)}` : ''}`
+        : `${H.name} trägt jetzt ${AG.itemName(newB)}${old && old !== AG.itemName(newB) ? ` statt ${old}` : ''} · Kampfkraft ${dp >= 0 ? '+' : '−'}${Math.abs(dp)}`, 'good');
       o.onSwap();
     };
   },
@@ -217,7 +333,7 @@ AG.Screens.loot = {
     const S = AG.Save.state, b = S.bag.find(x => x.uid === uid); if (!b) return;
     const I = AG.ITEMS[b.id], gear = I.type !== 'material';
     if (b.isNew) { delete b.isNew; this.seen.delete(uid); AG.Save.write(); }
-    const s = AG.UI.sheet('<div class="mx-pop-in fixed"></div>', { center: true, cls: 'mx-pop', onClose: () => { if (!this.hold && this.root && this.root.isConnected) this.fill(); AG.UI.badges(); } });
+    const s = AG.UI.sheet('<div class="mx-pop-in fixed"></div>', { center: true, cls: 'mx-pop', onClose: () => { if (!this.still && this.root && this.root.isConnected) this.fill(); AG.UI.badges(); } });
     const box = s.el.querySelector('.mx-pop-in');
     let armed = false;
     const rank = gear ? this.ranking(uid) : [];
@@ -263,11 +379,12 @@ AG.Screens.loot = {
 
   /* Popup schließen, dann verschwindet die Kachel sanft, bevor das Raster nachrückt */
   vanish(uid, close) {
-    this.hold = true; close(); this.hold = false;
+    this.still = true; close(); this.still = false;
+    if (this.sel) this.sel.delete(uid);
     const t = this.root && this.root.querySelector(`.mx-grid [data-u="${uid}"]`);
     if (!t) return this.root && this.root.isConnected && this.fill();
     t.classList.add('vanish');
-    setTimeout(() => { if (this.root.isConnected) { this.fill(); this.root.querySelector('.mx-cnt').textContent = this.cnt(); } }, 260);
+    setTimeout(() => { if (this.root.isConnected) this.fill(); }, 260);
   },
 
   owner(uid) {
@@ -276,10 +393,11 @@ AG.Screens.loot = {
   },
 
   equip(heroId, uid, slot) {
-    const S = AG.Save.state, b = S.bag.find(x => x.uid === uid), o = this.owner(uid);
+    const S = AG.Save.state, b = S.bag.find(x => x.uid === uid);
     slot = slot || this.bestSlot(heroId, uid).slot; if (!slot) return;
-    if (o && o !== heroId) for (const k in S.heroes[o].gear) if (S.heroes[o].gear[k] === uid) delete S.heroes[o].gear[k];
-    S.heroes[heroId].gear = AG.gearWith(heroId, uid, slot); delete b.isNew;
+    const pl = this.plan(heroId, uid, slot);
+    S.heroes[heroId].gear = pl.gear; if (pl.from) S.heroes[pl.from].gear = pl.fgear;
+    delete b.isNew;
   }
 };
 // Sternfeld auf einer Itemkarte antippen (die Karte steckt in mehreren Popups, deshalb einmal für alle)

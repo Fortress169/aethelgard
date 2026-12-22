@@ -189,7 +189,7 @@ AG.Screens.building = {
       return `<button class="al-rec ${lock ? 'lock' : ''}" data-p="${id}" style="--pc:${P.color}">
         <span class="mx-slot">${AG.potionIcon(id)}${lock ? `<i class="al-lk">${AG.icon('i-lock')}</i><small>Stufe ${P.lv}</small>` : ''}</span>
         <b>${P.name.replace(/(Lebens|Kraft|Rinden|Funken|Glücks)/, '$1&shy;')}</b></button>`; }).join('');
-    const shelf = Array.from({ length: 5 }, (_, i) => i >= cap ? `<div class="mx-slot al-sh off">${AG.icon('i-lock')}<small>Stufe 6</small></div>`
+    const shelf = Array.from({ length: 5 }, (_, i) => i >= cap && !A.shelf[i] ? `<div class="mx-slot al-sh off">${AG.icon('i-lock')}<small>Stufe 6</small></div>`
       : A.shelf[i] ? `<button class="mx-slot al-sh" data-s="${i}" style="--r:${AG.POTIONS[A.shelf[i]].color}">${AG.potionIcon(A.shelf[i])}</button>`
       : `<div class="mx-slot al-sh empty"></div>`).join('');
     const B = A.brew && AG.POTIONS[A.brew.id];

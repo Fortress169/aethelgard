@@ -88,7 +88,7 @@ AG.Screens.map = {
 
   pick(n) {
     const S = AG.Save.state, run = AG.Expedition.run();
-    if (run && n !== run.stage) return AG.UI.toast(`Erst die laufende Expedition auf Stufe ${run.stage} beenden.`);
+    if (run && n !== run.stage) return AG.UI.toast(`Erst die Expedition auf Stufe ${run.stage} beenden oder abbrechen.`);
     if (n > S.path.reached) return AG.UI.toast(`Schaffe zuerst Stufe ${n - 1}.`);
     this.sel = n;
     this.root.querySelectorAll('.pm-n.sel').forEach(b => b.classList.remove('sel'));
@@ -145,12 +145,14 @@ AG.Screens.map = {
         <span class="pp-foes">${this.foes(st).map(e => `<span class="${AG.COMBAT[e].boss ? 'boss' : ''}"><img class="${AG.unitCls(e).trim()}" src="${AG.unitSrc(e)}" alt=""></span>`).join('')}${aff.length ? `<i class="pp-aff">${aff.map(a => AG.affixIcon(a)).join('')}</i>` : ''}</span>
       </div>
       <div class="pp-row">${run
-        ? `<button class="mx-btn gold pp-wide" data-a="cont">${AG.icon('i-map')} Expedition fortsetzen</button>`
+        ? `${run.over ? '' : '<button class="mx-btn wood pp-quit" data-a="quit">Abbrechen</button>'}
+           <button class="mx-btn gold" data-a="cont">${AG.icon('i-map')} Fortsetzen</button>`
         : `<button class="mx-btn wood pp-trupp" data-a="trupp">${trupp.slice(0, 3).map(k => `<span class="pp-face" style="--c:${AG.HEROES[k].color}">${AG.face(k)}</span>`).join('')}<small>${trupp.length}/${E.truppSize()}</small></button>
            <button class="mx-btn gold" data-a="go">${AG.icon('i-swords')} Aufbrechen</button>`}</div>`;
     const go = box.querySelector('[data-a=go]'), cont = box.querySelector('[data-a=cont]'), tb = box.querySelector('[data-a=trupp]');
     if (go) go.onclick = () => AG.ALCH.open() && AG.ALCH.st().shelf.length ? this.potPop(n) : E.start(n);
     if (cont) cont.onclick = () => AG.UI.view('expedition');
+    const qt = box.querySelector('[data-a=quit]'); if (qt) qt.onclick = () => this.quitPop();
     if (tb) tb.onclick = () => this.truppPop();
     // lange Stufennamen passen etwas kleiner ganz in die Zeile (die Zeile bleibt gleich hoch)
     const nm = box.querySelector('.pp-tx b');
@@ -174,23 +176,51 @@ AG.Screens.map = {
     }, 60);
   },
 
-  /* Trupp: wer auf die Expedition mitkommt (begegnet einem im Laden) */
+  /* Expedition abbrechen: einmal fragen (und zeigen, was mit nach Hause kommt), dann gleich zurück auf die Karte */
+  quitPop() {
+    const E = AG.Expedition, r = E.run(); if (!r) return;
+    const got = [r.gold ? `${AG.icon('i-coin')}<b>+${r.gold}</b>` : '', r.amber ? `${AG.icon('i-amber')}<b>+${r.amber}</b>` : '', r.items.length ? `${AG.icon('i-bag')}<b>+${r.items.length}</b>` : ''].filter(Boolean);
+    const s = AG.UI.sheet(`<div class="mx-pop-in np"><h3 class="one">Expedition abbrechen?</h3>
+      <p class="np-text">${got.length ? 'Deine Gruppe kehrt heim. Was sie gesammelt hat,<br>behältst du. Sterne gibt es dafür nicht.'
+        : `Deine Gruppe kehrt heim.${E.untouched(r) && (r.pots || []).length ? `<br>${r.pots.length > 1 ? 'Deine Tränke kommen' : 'Dein Trank kommt'} zurück ins Regal.` : ''}`}</p>
+      ${got.length ? `<div class="qt-got">${got.map(x => `<span>${x}</span>`).join('')}</div>` : ''}
+      <div class="mx-row"><button class="mx-btn wood" data-a="x">Zurück</button><button class="mx-btn gold" data-a="go">Heimkehren</button></div></div>`, { center: true, cls: 'mx-pop np-pop' });
+    s.el.querySelector('[data-a=x]').onclick = s.close;
+    s.el.querySelector('[data-a=go]').onclick = () => { s.close(); E.quit(); AG.UI.toast('Deine Gruppe ist heimgekehrt.', 'good'); };
+  },
+
+  /* Trupp: wer auf die Expedition mitkommt (begegnet einem im Laden). Ist er voll, tippt man erst den Neuen an und dann den, der
+     dafür bleibt. Darunter, welche Synergien mit diesem Trupp möglich sind. */
   truppPop() {
     const S = AG.Save.state, E = AG.Expedition, col = E.collection(), max = E.truppSize();
     const s = AG.UI.sheet('<div class="mx-pop-in tp"></div>', { center: true, cls: 'mx-pop', onClose: () => this.panel() });
-    const box = s.el.querySelector('.mx-pop-in');
+    const box = s.el.querySelector('.mx-pop-in'), all = Object.keys(AG.HEROES);
+    let inn = null;   // voller Trupp: dieser Held soll mit, jetzt fehlt noch, wer dafür bleibt
     const draw = () => {
       const t = E.trupp(), away = AG.GUILD.open() ? AG.GUILD.away() : [];
+      if (inn && t.length < max) inn = null;
+      const cnt = Object.fromEntries(AG.Sim.traitCounts(t).map(x => [x.id, x]));
+      const tile = k => {
+        if (!k) return '<span class="tp-h none"></span>';
+        const aw = away.includes(k), on = t.includes(k);
+        return `<button class="tp-h ${on ? 'on' : ''} ${aw ? 'away' : ''} ${k === inn ? 'inn' : ''}" data-k="${k}" style="--c:${AG.HEROES[k].color}">
+          <span class="tp-face">${AG.face(k)}</span><b>${AG.HEROES[k].name}</b><small>${aw ? 'Auftrag' : `Stufe ${S.heroes[k].level}`}</small></button>`;
+      };
       box.innerHTML = `<h3>Dein Trupp · ${t.length}/${max}</h3>
-        <p class="sy-hint">Nur diese Helden begegnen dir auf der Expedition im Laden. Mehr Plätze bringt die Gildenhalle.</p>
-        <div class="tp-grid">${col.map(k => { const aw = away.includes(k); return `<button class="tp-h ${t.includes(k) ? 'on' : ''} ${aw ? 'away' : ''}" data-k="${k}" style="--c:${AG.HEROES[k].color}">
-          <span class="tp-face">${AG.face(k)}</span><b>${aw ? 'Auftrag' : AG.HEROES[k].name}</b></button>`; }).join('')}</div>
+        <p class="sy-hint tp-hint">${inn ? `<b>${AG.HEROES[inn].name}</b> soll mit – und wer bleibt dafür hier?<br>Tippe den Helden an.` : 'Nur diese Helden begegnen dir auf der Expedition im Laden. Mehr Plätze bringt die Gildenhalle.'}</p>
+        <div class="tp-grid n5 ${inn ? 'swap' : ''}">${Array.from({ length: Math.ceil(all.length / 5) * 5 }, (_, i) => tile(col[i])).join('')}</div>
+        <div class="mx-alts-h">Synergien <span>mit diesem Trupp möglich</span></div>
+        <div class="sp-syn tp-syn">${Object.keys(AG.TRAITS).map(x => { const c = cnt[x] || { n: 0, next: AG.Sim.TRAIT_TIERS[x][0] };
+          return `<button class="sp-chip ${c.on ? 'on' : ''}" data-t="${x}" data-n="${c.n}" style="--c:${AG.TRAITS[x].color}"><i>${c.next ? `${c.n}/${c.next}` : c.n}</i><b>${AG.TRAITS[x].name}</b></button>`; }).join('')}</div>
         <div class="mx-row one"><button class="mx-btn gold" data-a="ok">Fertig</button></div>`;
+      box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => AG.UI.tip(b, AG.Sim.traitInfo(b.dataset.t, +b.dataset.n)));
       box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
         const k = b.dataset.k, tt = S.trupp;
         if (away.includes(k)) return AG.UI.toast(`${AG.HEROES[k].name} ist auf einem Gildenauftrag.`);
-        if (tt.includes(k)) { if (tt.length <= 3) return AG.UI.toast('Mindestens 3 Helden müssen mit.'); tt.splice(tt.indexOf(k), 1); }
-        else { if (tt.length >= max) return AG.UI.toast(`Höchstens ${max} Helden – baue die Gildenhalle aus für mehr.`); tt.push(k); }
+        if (inn && tt.includes(k)) { tt[tt.indexOf(k)] = inn; inn = null; }
+        else if (tt.includes(k)) { if (tt.length <= 3) return AG.UI.toast('Mindestens 3 Helden müssen mit.'); tt.splice(tt.indexOf(k), 1); }
+        else if (tt.length >= max) { inn = inn === k ? null : k; return draw(); }
+        else tt.push(k);
         AG.Save.write(); draw();
       });
       box.querySelector('[data-a=ok]').onclick = s.close;

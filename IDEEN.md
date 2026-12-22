@@ -34,7 +34,7 @@ Nicht gewählt (offen, nicht abgelehnt): Armee-Duell über Runden, Dorf als Lege
 - Gemessen: Der Boss der Stufe 10 bleibt schwer, die Gegner sind unverändert.
 - Schilde, Waffen und Rüstung verschmelzen nicht, nur Fundstücke.
 
-## Bedienung: Durchsicht vom 22.12.2026 (Paket 1 gebaut in 0.9.110, Paket 2 wartet auf das Okay)
+## Bedienung: Durchsicht vom 22.12.2026 (gebaut: Paket 1 in 0.9.110, Paket 2 in 0.9.111)
 Auslöser (Nutzer): Ein Stück über zwei Felder lässt sich im Rucksack nicht mit anderen tauschen. „Ich will dass du solche Quality of life Sachen (für den Spieler), die eigentlich Standard sein sollten, in Spiel mit einbaust.“
 Gemessen: Nur rund 40 % aller Züge auf belegte Felder gehen (große Stücke 12 bis 18 %, auf mehrere Stücke zugleich nie). Drehen klappt im vollen Rucksack in 4 bis 18 % der Fälle.
 
@@ -48,7 +48,7 @@ Gemessen: Nur rund 40 % aller Züge auf belegte Felder gehen (große Stücke 12 
 7. Heldenkarte mit Fähigkeit im Laden durch Gedrückthalten (heute vor dem Kauf nirgends zu sehen).
 8. Zu teures Stück ziehen: Rückmeldung statt keiner Reaktion.
 
-**Paket 2: Beute, Helden, Karte**
+**Paket 2: Beute, Helden, Karte (gebaut in Version 0.9.111, siehe KONZEPT.md)**
 9. Mehrere Stücke auf einmal verkaufen, mit Vorauswahl „nützt keinem Helden“ (heute 2 bis 3 Tipps je Stück).
 10. Stücke anderer Helden in der Auswahl zeigen, mit Gesicht (heute 8 Tipps für einen Wechsel).
 11. Expedition abbrechen (heute nur durch absichtliches Verlieren aller Herzen).

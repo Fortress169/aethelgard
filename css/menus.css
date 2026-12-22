@@ -186,6 +186,15 @@ button.mx-slot.empty { cursor: pointer; }
 .mx-alts .mx-slot.sel { box-shadow: 0 0 0 3px #fff6dc, 0 0 0 5.5px var(--wood2), 0 0 14px 4px color-mix(in srgb, var(--r) 60%, transparent); transform: translateY(-2px); }
 
 .mx-delta.eq { background: #8a7a62; }
+/* Trägt gerade ein anderer Held: sein Gesicht in der Ecke der Kachel */
+.mx-by { position: absolute; left: -5px; top: -6px; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; border: 2px solid var(--c); background: #2a2030; box-shadow: 0 0 0 1px #2a170a, 0 2px 3px rgba(0,0,0,.45); z-index: 2; }
+.mx-by .face { width: 100%; height: 100%; object-fit: cover; }
+.cv-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+.cv-two .cv-power { margin: 0; padding: 7px 8px; gap: 8px; white-space: nowrap; }
+.cv-two .cv-pf { width: 36px; height: 36px; }
+.cv-pn { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.cv-pn > span { display: flex; align-items: baseline; gap: 4px; }
+.cv-two .cv-power b { font-size: 15px; line-height: 18px; } .cv-two .cv-power em { font-size: 13px; line-height: 17px; margin: 0; } .cv-two .cv-power i { font-size: 12px; }
 @media (max-height: 620px) { .mx-lock { bottom: 30px; } }
 
 /* ===== Knoten-Vorschau auf der Expeditionskarte ===== */
@@ -240,10 +249,14 @@ button.mx-slot.empty { cursor: pointer; }
 .mx-sort { position: absolute; left: 0; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 9px;
   border-radius: 14px; border: 1.5px solid var(--p-line-2); background: rgba(255,250,235,.6); font: 700 11.5px var(--body); color: #6e5232; cursor: pointer; }
 .mx-sort:active { background: rgba(110,67,29,.15); }
+.mx-loot .mx-sort { width: 92px; padding: 0; justify-content: center; }
+.mx-sort.r { left: auto; right: 0; }
+.mx-sort:disabled { opacity: .45; }
 .mx-sell { flex-direction: column; gap: 0; padding: 0 12px; white-space: nowrap; line-height: 1.05; }
 .mx-sell .sl-t { font-size: 15px; }
 .mx-sell .cost { display: inline-flex; align-items: center; gap: 3px; color: #ffe9b8; font: 800 12px var(--body); } .mx-sell .cost .ic { width: 15px; height: 15px; }
-.mx-sell.armed { background-image: none; background: linear-gradient(180deg, #e8604a, var(--red) 55%, var(--red2)); border-radius: 12px; color: #fff3dc; }
+.mx-sell.armed { background-image: none; background: linear-gradient(180deg, #e8604a, var(--red) 55%, var(--red2)) padding-box; border: 3px solid transparent; border-radius: 13px; color: #fff3dc; }
+.mx-btn.gold.mx-sell:not(.armed) * { color: #3a2206; text-shadow: none; }
 .mx-note { margin: 8px 0 0; text-align: center; font-size: 12px; color: var(--p-muted); }
 
 /* ===== Dorf: Dorfkasse und Tagesaufgaben ===== */
@@ -486,7 +499,21 @@ button.mx-slot.empty { cursor: pointer; }
 .hx-pw .ic { width: 14px; height: 14px; }
 /* Schwierigkeit im Gebiet: ruhige Farbe statt roter Zahl */
 
-.mx-loot .mx-hint { margin-bottom: 36px; }  /* über der Zierleiste des Pergaments */
+/* Fußzeile der Beute: gleich hoch mit und ohne Verkaufsknöpfe – das Raster darüber springt nicht */
+.lt-foot { flex: none; height: 68px; display: flex; flex-direction: column; }
+.lt-foot .mx-hint { line-height: 16px; height: 16px; white-space: nowrap; }
+.lt-cnt { margin-right: 14px; font-weight: 700; }
+.mx-loot .lt-row { display: none; margin-top: 4px; }
+.mx-loot.selling .lt-row { display: grid; }
+.lt-row .mx-btn { height: 48px; }
+.mx-loot.selling .mx-grid .mx-slot { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.mx-loot.selling .mx-grid .mx-slot .ic { pointer-events: none; }
+.mx-loot.selling .mx-grid .mx-slot:not(.empty):not(.sel) > * { opacity: .55; }
+.mx-loot.selling .mx-newtag { display: none; }
+.lt-warn { color: var(--p-bad); }
+.mx-grid .mx-slot.sel { box-shadow: 0 0 0 2.5px var(--wood2), 0 4px 0 2px #2a170a; background: #fffaf0; }
+.mx-grid .mx-slot.sel::after { content: '✓'; position: absolute; right: -6px; top: -6px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; z-index: 2;
+  font: 900 11px var(--body); color: #fff; background: #c8432f; border: 2px solid #fff6dc; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
 .mx-up-i { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 4px; border-radius: 50%; vertical-align: middle; position: relative; top: -1px; font: 900 9px var(--body); font-style: normal; color: #fff; background: var(--p-badge); }
 /* ---------- Kodex ---------- */
 .mx-pop-in.cx { gap: 0; }
@@ -695,6 +722,23 @@ button.mx-slot.empty { cursor: pointer; }
 .tp-face { position: relative; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; border: 2.5px solid var(--c); background: var(--c); }
 .tp-face .face { border-radius: 50%; }
 .tp-h b { font: 700 12px var(--head); }
+/* Trupp-Fenster: immer zwei Reihen zu fünf, freie Plätze für Helden, die noch kommen */
+.tp-grid.n5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+.n5 .tp-h { height: 90px; padding: 7px 0 0; gap: 2px; border-width: 2px; border-style: solid; box-sizing: border-box; }
+.n5 .tp-h:not(.on):not(.none) { border-color: rgba(110,67,29,.25); }
+.n5 .tp-h.none { cursor: default; border-style: dashed; background: rgba(255,250,235,.3); }
+.n5 .tp-h b { font-size: 11.5px; line-height: 15px; margin-top: 2px; } .n5 .tp-h small { font: 700 10.5px/12px var(--body); color: var(--p-muted); white-space: nowrap; }
+.tp-h.inn { background: #fffaf0; border-color: var(--c) !important; box-shadow: 0 0 0 2px #fff6dc, 0 0 0 4.5px #e0a92e; }
+.tp-h.inn .tp-face { filter: none !important; }
+.n5.swap .tp-h:not(.on):not(.inn) { opacity: .45; }
+.n5.swap .tp-h.on::after { content: '⇄'; position: absolute; right: -4px; top: -6px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 900 12px/1 var(--body); color: #fff; background: var(--wood2); border: 2px solid #fff6dc; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.n5 .tp-h { position: relative; }
+.tp-hint { height: 32px; line-height: 16px; } .tp-hint b { color: var(--ink); }
+.mx-pop-in.tp .mx-alts-h { margin-top: 12px; }
+/* Expedition abbrechen: was mit nach Hause kommt */
+.np h3.one { font-size: 21px; white-space: nowrap; }
+.qt-got { display: flex; justify-content: center; gap: 18px; margin-top: 12px; }
+.qt-got span { display: inline-flex; align-items: center; gap: 5px; font: 800 17px var(--body); color: var(--ink); } .qt-got .ic { width: 24px; height: 24px; }
 .cp-bar { position: relative; height: 22px; border-radius: 11px; background: rgba(110,67,29,.18); overflow: hidden; margin-bottom: 10px; }
 .cp-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #d99b28, #ffd46a); }
 .cp-bar b { position: relative; display: block; text-align: center; font: 800 12px/22px var(--body); color: #3a2410; }

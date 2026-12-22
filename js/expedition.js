@@ -756,6 +756,15 @@
       AG.Save.write();
     },
 
+    /* Expedition abbrechen: Gold und Beute bleiben (sie liegen schon im Spielstand), Sterne gibt es keine. Wer noch keine Station
+       betreten hat, bekommt seine Tränke zurück. */
+    untouched(r) { return !r.done.length && r.at == null; },
+    quit() {
+      const r = this.run(); if (!r || r.daily || r.over) return;
+      if (this.untouched(r)) AG.ALCH.st().shelf.push(...(r.pots || []));
+      this.end();
+    },
+
     /* Stufe geschafft: Sterne nach verlorenen Herzen, nächste Stufe frei; beim Boss ist das Gebiet befreit */
     finishStage() {
       const S = AG.Save.state, r = this.run(), P = S.path, st = AG.stage(r.stage);
