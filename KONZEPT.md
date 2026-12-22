@@ -50,7 +50,7 @@ Jede Art verlangt eine andere Antwort, damit sich die Kämpfe nicht gleich anfü
 
 | Art | Was passiert | Antwort | Anzeige |
 |---|---|---|---|
-| **Feld-Angriff** | trifft alle, die auf seinen Feldern aufgestellt sind | die markierten Felder frei lassen | Felder am Boden (nur beim Aufstellen), dazu eine Marke über jedem betroffenen Helden |
+| **Feld-Angriff** | trifft alle, die auf seinen Feldern aufgestellt sind | die markierten Felder frei lassen | Felder am Boden (im Kampf blass, vor dem Einschlag glühen sie auf), dazu eine Marke über jedem betroffenen Helden |
 | **Ziel-Angriff** | trifft den Helden, auf den seine Regel zeigt | jemanden hinstellen, der es aushält | gepunktete Linie vom Gegner zum Ziel, Marke über dem Helden; wandert beim Umstellen mit |
 | **Ruf-Angriff** | stärkt alle Gegner | stören oder ausschalten | Wellen um den Rufer |
 
@@ -76,7 +76,8 @@ Jede Art verlangt eine andere Antwort, damit sich die Kämpfe nicht gleich anfü
 ### Optik und Bedienung
 - **Uhr:** Ein Ring über dem Lebensbalken des Gegners, mit der Sekunde in der Mitte. Jede Art hat ihre eigene Farbe und ein eigenes Zeichen: Feld orange mit Flamme, Ziel violett mit Auge, Ruf gold mit Horn.
 - **Marken über den Helden:** Über jedem Helden, den ein Angriff treffen wird, sitzt eine Marke im Zeichen des Angriffs. Treffen ihn zwei Angriffe, stehen zwei Marken nebeneinander. Die Marken bleiben im Kampf über dem Helden, egal wohin er läuft.
-- **Felder am Boden:** Schraffiert mit gestrichelter Kante, nur während der Aufstellung. Beim Kampfbeginn verblassen sie, damit die Brettmitte ruhig bleibt.
+- **Felder am Boden (seit Version 0.9.101 auch im Kampf, Wunsch des Nutzers vom 22.12.):** Schraffiert mit gestrichelter Kante. Im Kampf bleiben sie blass liegen, damit die Brettmitte ruhig bleibt. In den letzten knapp zwei Sekunden füllen sie sich mit Glut, dann schlägt es sichtbar ein: Beim Funkenregen regnet es Funken auf die fünf Felder, bei der Bernsteinflut schießen Kristalle aus der Reihe. Wird der Gegner gestört, geht die Glut zurück; fällt er, verschwinden die Felder.
+- **Funkenspur:** Ein Drittel bis zwei Drittel der Getroffenen stehen beim Einschlag nicht mehr auf ihrem Startfeld (gemessen). Damit man trotzdem sieht, warum es sie trifft, läuft in der letzten Sekunde eine Funkenspur vom Startfeld zu ihnen und kommt genau mit dem Einschlag an.
 - **Bei 0:** Der Name erscheint groß über dem Gegner, unter jedem getroffenen Helden blitzt ein Ring auf. Beim Aschenmal behält der gezeichnete Held 4 Sekunden lang einen violetten Ring unter den Füßen.
 - **Stören:** Am Ring erscheint „+2 s“, und der Ring dreht sichtbar zurück.
 - **Antippen:** Das Band „Angriff“ im Kopf erklärt den Großangriff mit einem Tipp. Das Gegnerblatt zeigt eine eigene Zeile. Die Kartenvorschau zeigt Großangriffe wie Rollen.

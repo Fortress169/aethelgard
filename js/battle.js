@@ -137,6 +137,7 @@
   const GLOW = { ember: ['255,236,170', '255,130,40'], frost: ['235,250,255', '120,200,255'], leaf: ['235,255,210', '110,220,90'],
     moon: ['245,245,255', '150,165,255'], gold: ['255,250,225', '255,195,70'] };
   const ease = t => 1 - Math.pow(1 - t, 3);
+  const EMBER_FALL = 0.26, TRAIL_T = 1.2;   // Funkenregen: Fallzeit eines Funkens; so lange vor dem Einschlag läuft die Funkenspur zum Helden
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   AG.Battle = {
@@ -204,7 +205,7 @@
 
     restoreFight() {
       const run = this.run;
-      this.fx = []; this.nums = []; this.shouts = []; this.bigFlash = []; this.starQ = []; this.endT = 0; this.acc = 0;
+      this.fx = []; this.nums = []; this.shouts = []; this.bigFlash = []; this.embers = []; this.starQ = []; this.endT = 0; this.acc = 0;
       this.sim = AG.Sim.restore(run.snap);
       this.heroes = this.sim.units.filter(u => u.side === 'hero');
       this.foes = this.sim.units.filter(u => u.side === 'foe');
@@ -605,7 +606,7 @@
     setupFight(quiet) {
       const S = AG.Save.state, run = this.run, fight = this.fight;
       this.phase = 'prep'; run.phase = 'prep'; delete run.snap; delete run.res;
-      this.fx = []; this.nums = []; this.shouts = []; this.bigFlash = []; this.starQ = []; this.sim = null; this.endT = 0; this.resultShown = false;
+      this.fx = []; this.nums = []; this.shouts = []; this.bigFlash = []; this.embers = []; this.starQ = []; this.sim = null; this.endT = 0; this.resultShown = false;
       this.q('result').hidden = true; this.q('pack').hidden = false;
 
       const T = this.makeTeams(fight);
@@ -966,6 +967,7 @@
         u._bigShow = u._bigShow == null || u.bigT < u._bigShow ? u.bigT : u._bigShow + (u.bigT - u._bigShow) * Math.min(1, dt * 9);
         if (u._bigFx && (u._bigFx.t += dt) > 0.9) u._bigFx = null;
       }
+      this.stepZones(dt);
       this.nums = this.nums.filter(n => (n.t += dt) < (n.life || 1));
       if (this.starQ.length && performance.now() >= this._banT) this.starQ.splice(0).forEach(e => e.t === 'find' ? this.onFind(e, true) : this.onStar(e, true));
       this.shouts = this.shouts.filter(n => (n.t += dt) < 1.3);
@@ -990,7 +992,7 @@
       else if (e.t === 'shake') this.shake = Math.max(this.shake, Math.min(4, e.v * 0.6));
       else if (e.t === 'shout') this.shouts.push({ u: e.u, text: e.text, t: 0, col: e.col, big: e.big });
       else if (e.t === 'disturb') e.u._bigFx = { t: 0, v: e.v };
-      else if (e.t === 'bighit') (e.hit || []).forEach(h => this.bigFlash.push({ t: 0, dur: 0.6, h, rgb: AG.BIG[e.u.big].rgb || AG.BIG_KIND[AG.BIG[e.u.big].kind].rgb }));
+      else if (e.t === 'bighit') this.onBigHit(e);
       else if (e.t === 'steal') {
         // Dieb entkommen: Sternfunken sind weg (auch die Zinsen rechnen ab dem neuen Stand)
         const run = AG.Expedition.run();
@@ -1472,7 +1474,7 @@
       this.drawTiles(c, t);
       const RP = this.rolePlans(), BP = this.bigPlans();
       if (RP.length) this.drawRoleGround(c, t, RP);
-      const bigOn = BP.length || this.bigFlash.length || (this.sim && (this.sim.howlT > this.sim.time || this.heroes.some(h => h.alive && h.markT > this.sim.time)));
+      const bigOn = BP.length || this.bigFlash.length || this.embers.length || this.foes.some(f => f._bz && f._bz.some(z => z.a > 0.02)) || (this.sim && (this.sim.howlT > this.sim.time || this.heroes.some(h => h.alive && h.markT > this.sim.time)));
       if (bigOn) this.drawBigGround(c, t, BP);
 
       const units = [...this.foes, ...this.heroes].filter(u => !u.hidden);
@@ -1710,20 +1712,130 @@
       c.stroke(); c.setLineDash([]);
       c.restore();
     },
+    /* Sekunden bis zum Einschlag (Uhr plus die kurze Ausholzeit) */
+    bigLead(u) { return u.bigDue != null ? u.bigDue : u.bigT + AG.BIG_K.cast; },
+    /* Die Felder eines Feld-Angriffs im Kampf: Sie bleiben als blasse Spur liegen, glühen vor dem Einschlag auf und schlagen dann sichtbar ein.
+       Je Kreuz bzw. Reihe eine Zone: a = Sichtbarkeit, g = Glut, q = so weit ist die Funkenspur zu den Getroffenen gelaufen (0 bis 1). Alle gleiten, damit nichts springt – auch wenn der Gegner fällt oder gestört wird. */
+    stepZones(dt) {
+      const K = AG.BIG_K;
+      for (const u of this.foes) if (u.bigCells || u.bigRows) {
+        if (!this.sim) { u._bz = null; continue; }
+        const rows = u.bigRows, Z = u._bz || (u._bz = (rows ? [...new Set(rows)] : [null]).map(row => ({ row, a: 1, g: 0, q: 0, hit: [], cells: rows ? Array.from({ length: COLS }, (_, x) => [row, x]) : u.bigCells })));
+        const live = this.phase === 'fight' && u.alive && !u.hidden && u.bigT != null, lead = live ? this.bigLead(u) : 99;
+        for (const z of Z) {
+          z.next = !rows || rows[(u.bigI || 0) % rows.length] === z.row;
+          const g = live && z.next ? clamp(1 - lead / (K.pulse + K.cast), 0, 1) : 0;
+          z.g = g > z.g ? g : Math.max(g, z.g - dt * 3);
+          const q = live && z.next ? clamp(1 - lead / TRAIL_T, 0, 1) : 0;
+          z.q = q > z.q ? q : Math.max(q, z.q - dt * 4);
+          z.a += ((live && z.next ? K.trace : 0) - z.a) * Math.min(1, dt * 3.5);
+          // Funkenregen: Die ersten Funken fallen schon beim Ausholen, damit sie genau zum Einschlag aufkommen
+          if (AG.BIG[u.big].rain && live && u.bigDue != null && !z.rain) { z.rain = 1; this.emberRain(z.cells, 2, K.cast - EMBER_FALL - 0.06, 0.1); }
+          if (u.bigDue == null) z.rain = 0;
+        }
+      }
+      if (this.embers.length) this.embers = this.embers.filter(e => (e.t += dt) < EMBER_FALL + 0.3);
+    },
+    /* n Funken je Feld, verteilt über span Sekunden ab delay */
+    emberRain(cells, n, delay, span) {
+      const rnd = i => { const v = Math.sin(i * 127.1 + this.embers.length * 3.7 + this.clock * 11.3) * 43758.5; return v - Math.floor(v); };
+      cells.forEach(([r, x], j) => { for (let i = 0; i < n; i++) { const q = j * 17 + i * 5;
+        this.embers.push({ r: r + (rnd(q) - 0.5) * 0.56, c: x + ((i + rnd(q + 1)) / n - 0.5) * 0.72, s: 0.8 + rnd(q + 2) * 0.5, t: -(delay + span * ((i + rnd(q + 3)) / n)) }); } });
+    },
+    /* Einschlag: Die Felder blitzen auf, die Getroffenen auch – wer sein Feld verlassen hat, ist mit ihm durch eine Funkenspur verbunden */
+    onBigHit(e) {
+      const u = e.u, B = AG.BIG[u.big], rgb = B.rgb || AG.BIG_KIND[B.kind].rgb;
+      const cells = u.bigRows ? Array.from({ length: COLS }, (_, x) => [u.bigRows[(u.bigI - 1) % u.bigRows.length], x]) : u.bigCells;
+      (e.hit || []).forEach(h => this.bigFlash.push({ t: 0, dur: 0.6, h, rgb, trail: !!cells }));
+      if (!cells) return;
+      (u._bz || []).forEach(z => { z.q = 0; });
+      cells.forEach(([r, x]) => this.bigFlash.push({ t: 0, dur: B.rain ? 0.7 : 1.05, cell: [r, x], rgb, amber: !B.rain }));
+      if (B.rain) this.emberRain(cells, 5, 0, 0.45);
+    },
+    /* Blasse Spur einer Zone: einmal gemalt, danach nur noch als Bild aufgesetzt */
+    zoneSprite(z, rgb) {
+      const key = [this.W, this.H, this.dpr].join();
+      if (z.cv && z.key === key) return z;
+      const P = z.cells.flatMap(([r, x]) => [[-0.5, -0.5], [-0.5, 0.5], [0.5, -0.5], [0.5, 0.5]].map(([a, b]) => this.tile(r + a, x + b)));
+      const xs = P.map(p => p.x), ys = P.map(p => p.y), x0 = Math.floor(Math.min(...xs)) - 4, y0 = Math.floor(Math.min(...ys)) - 4, w = Math.ceil(Math.max(...xs)) + 4 - x0, h = Math.ceil(Math.max(...ys)) + 4 - y0;
+      const cv = document.createElement('canvas'); cv.width = Math.ceil(w * this.dpr); cv.height = Math.ceil(h * this.dpr);
+      const g = cv.getContext('2d'); g.setTransform(this.dpr, 0, 0, this.dpr, -x0 * this.dpr, -y0 * this.dpr);
+      z.cells.forEach(([r, x]) => this.drawBigTile(g, 0, r, x, rgb, 0, false));
+      return Object.assign(z, { cv, key, x0, y0, w: cv.width / this.dpr, h: cv.height / this.dpr });
+    },
+    /* Funkenspur vom Startfeld zum Helden: q 0 bis 1 = so weit ist sie gelaufen */
+    drawBigTrail(c, t, h, rgb, q, a) {
+      if (q <= 0 || a <= 0 || Math.hypot(h.py - h.r0, h.px - h.c0) < 0.6) return;
+      const A = this.tile(h.r0, h.c0), Z = this.tile(h.py, h.px), dx = Z.x - A.x, dy = Z.y - A.y, side = dx >= 0 ? 1 : -1;
+      const mx = (A.x + Z.x) / 2 - dy * 0.16 * side, my = (A.y + Z.y) / 2 + dx * 0.16 * side;   // leicht gebogen, damit sich zwei Spuren nicht decken
+      const at = k => [(1 - k) * (1 - k) * A.x + 2 * k * (1 - k) * mx + k * k * Z.x, (1 - k) * (1 - k) * A.y + 2 * k * (1 - k) * my + k * k * Z.y];
+      const n = 18;
+      c.save(); c.globalAlpha *= a; c.lineCap = 'round'; c.lineJoin = 'round';
+      c.beginPath(); for (let i = 0; i <= n; i++) { const [x, y] = at(q * i / n); i ? c.lineTo(x, y) : c.moveTo(x, y); }
+      c.lineWidth = 7; c.strokeStyle = 'rgba(50,16,4,.4)'; c.stroke();
+      c.lineWidth = 4; c.strokeStyle = `rgba(${rgb},.95)`; c.stroke();
+      c.setLineDash([1, 8]); c.lineDashOffset = -t * 60; c.lineWidth = 2.6; c.strokeStyle = '#fff2c4'; c.stroke(); c.setLineDash([]);
+      if (q < 1) { const [x, y] = at(q), r = A.tw * 0.2; c.drawImage(this.glowSprite(rgb), x - r * 1.6, y - r * 1.6, r * 3.2, r * 3.2); c.fillStyle = '#fff6d8'; c.beginPath(); c.arc(x, y, 4, 0, 6.283); c.fill(); }
+      c.restore();
+    },
+    /* Bernsteinflut: Kristalle schießen aus dem Feld und zerfallen wieder */
+    drawAmber(c, r, col, q) {
+      const p = this.tile(r, col), up = ease(Math.min(1, q / 0.18)), a = q < 0.55 ? 1 : 1 - (q - 0.55) / 0.45, m = (r + col) % 2 ? -1 : 1;
+      c.save(); c.globalAlpha *= clamp(a, 0, 1); c.lineJoin = 'round';
+      c.beginPath(); c.ellipse(p.x, p.y + p.tw * 0.07, p.tw * 0.3, p.tw * 0.1, 0, 0, 6.283); c.fillStyle = 'rgba(60,24,4,.35)'; c.fill();
+      // Gruppe aus fünf Kristallen, die vom Fuß aus auseinanderstreben (je Feld gespiegelt): x, y, Höhe, Breite, Neigung
+      [[-0.09, 0, 0.44, 0.075, -0.3], [0.11, 0.01, 0.5, 0.08, 0.24], [0.01, 0.03, 0.62, 0.095, -0.04], [-0.17, 0.06, 0.27, 0.07, -0.62], [0.18, 0.07, 0.3, 0.07, 0.6]].forEach(([dx, dy, h0, w0, lean]) => {
+        const h = h0 * p.tw * up, w = w0 * p.tw, l = Math.atan(lean * m), L = (X, Y) => [p.x + dx * m * p.tw + X * Math.cos(l) - Y * Math.sin(l), p.y + (dy + 0.03) * p.tw + X * Math.sin(l) + Y * Math.cos(l)];
+        const poly = q => { c.beginPath(); q.forEach(([X, Y], i) => { const [x, y] = L(X, Y); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath(); };
+        const [bx, by] = L(0, 0), [tx, ty] = L(0, -h);
+        poly([[-w * 0.62, 0], [-w, -h * 0.62], [w * 0.1, -h], [w * 0.95, -h * 0.72], [w * 0.62, 0]]);
+        const g = c.createLinearGradient(tx, ty, bx, by); g.addColorStop(0, '#fff0b8'); g.addColorStop(0.4, '#f9b445'); g.addColorStop(1, '#a9560f');
+        c.fillStyle = g; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(84,38,6,.92)'; c.stroke();
+        poly([[-w * 0.62, 0], [-w, -h * 0.62], [w * 0.1, -h], [-w * 0.15, -h * 0.56], [-w * 0.08, 0]]); c.fillStyle = 'rgba(255,250,215,.5)'; c.fill();
+      });
+      c.restore();
+    },
+    /* Fallende Funken (über den Figuren) und ihr Aufkommen am Boden (darunter) */
+    drawEmbers(c, ground) {
+      const rgb = AG.BIG_KIND.feld.rgb;
+      c.save(); c.lineCap = 'round';
+      for (const e of this.embers) {
+        if (e.t < 0) continue;
+        const p = this.tile(e.r, e.c), q = e.t / EMBER_FALL;
+        if (q < 1 && !ground) {
+          const H = p.tw * 1.7, y = p.y - H * (1 - q * q), x = p.x + p.tw * 0.24 * (1 - q), L = p.tw * 0.34 * e.s;
+          c.globalAlpha = Math.min(1, q * 5);
+          c.beginPath(); c.moveTo(x + L * 0.16, y - L); c.lineTo(x, y); c.lineWidth = 5.5 * e.s; c.strokeStyle = `rgba(${rgb},.55)`; c.stroke();
+          c.beginPath(); c.moveTo(x + L * 0.1, y - L * 0.6); c.lineTo(x, y); c.lineWidth = 2.6 * e.s; c.strokeStyle = '#ffe9a8'; c.stroke();
+        } else if (q >= 1 && ground) {
+          const k = (e.t - EMBER_FALL) / 0.3, a = 1 - k, w = p.tw * (0.07 + 0.17 * ease(k)) * e.s;
+          c.globalAlpha = a;
+          c.beginPath(); c.ellipse(p.x, p.y, w, w * 0.42, 0, 0, 6.283); c.fillStyle = `rgba(255,236,170,${0.75 * a})`; c.fill(); c.lineWidth = 2; c.strokeStyle = `rgba(${rgb},.95)`; c.stroke();
+          for (let i = -1; i <= 1; i++) { const sx = p.x + i * w * 1.1, sy = p.y - Math.sin(Math.min(1, k * 1.2) * 2.6) * p.tw * (0.16 - Math.abs(i) * 0.05); c.beginPath(); c.arc(sx, sy, 1.7 * e.s, 0, 6.283); c.fillStyle = '#ffd36a'; c.fill(); }
+        }
+      }
+      c.restore();
+    },
     drawBigGround(c, t, BP) {
       const K = AG.BIG_K, S = this.sim;
       c.save();
-      // Die markierten Felder gehören zur Aufstellung: Es trifft, wer dort beim Kampfbeginn steht. Im Kampf verblassen sie, die Marken wandern mit den Helden.
-      const ga = this.phase === 'prep' ? 1 : S ? clamp(1 - S.time / 0.9, 0, 1) : 0;
+      // Die markierten Felder gehören zur Aufstellung: Es trifft, wer dort beim Kampfbeginn steht. Im Kampf bleiben sie blass liegen und glühen vor dem Einschlag auf (stepZones).
+      this.foes.forEach(u => (u._bz || []).forEach(z => {
+        if (z.a < 0.02 && z.g < 0.02) return;
+        const B = AG.BIG[u.big], rgb = B.rgb || AG.BIG_KIND[B.kind].rgb;
+        c.globalAlpha = Math.max(z.a, z.g);
+        if (z.g > 0.02) z.cells.forEach(([r, col]) => this.drawBigTile(c, t, r, col, rgb, z.g, true));
+        else if (z.next) { const s = this.zoneSprite(z, rgb); c.drawImage(s.cv, s.x0, s.y0, s.w, s.h); }
+        else z.cells.forEach(([r, col]) => this.drawBigTile(c, t, r, col, rgb, 0, false, true));
+        c.globalAlpha = 1;
+        if (z.q > 0) z.hit.forEach(h => { if (h.alive) this.drawBigTrail(c, t, h, rgb, z.q, 1); });
+      }));
       BP.forEach(P => {
         const { u, p } = P, k = P.prep ? 0 : P.due ? 1 : clamp(1 - P.left / P.max, 0, 1), hot = !P.prep && (P.due || P.left <= K.pulse);
-        if (ga > 0 && p && (p.rows || p.cells)) {
-          c.globalAlpha = ga;
-          // Reihen: die nächste kräftig, die danach nur als blasse Ankündigung
-          if (p.rows) p.rows.forEach(row => { for (let col = 0; col < COLS; col++) this.drawBigTile(c, t, row, col, P.rgb, 0, false, row !== p.row); });
-          else p.cells.forEach(([r, col]) => this.drawBigTile(c, t, r, col, P.rgb, 0, false));
-          c.globalAlpha = 1;
-        }
+        // Reihen: die nächste kräftig, die danach nur als blasse Ankündigung
+        if (P.prep && p && p.rows) p.rows.forEach(row => { for (let col = 0; col < COLS; col++) this.drawBigTile(c, t, row, col, P.rgb, 0, false, row !== p.row); });
+        else if (P.prep && p && p.cells) p.cells.forEach(([r, col]) => this.drawBigTile(c, t, r, col, P.rgb, 0, false));
+        else if (p && p.hit) { const z = (u._bz || []).find(z => z.next); if (z) z.hit = p.hit; }
         if (P.B.kind === 'ruf') {
           // Kreis um den Rufer: Wellen laufen von ihm nach außen, kurz vor dem Ruf schneller
           const m = this.tile(u.py, u.px), sp = hot ? 2.2 : 0.8;
@@ -1744,9 +1856,17 @@
         c.lineWidth = 5; c.strokeStyle = `rgba(24,12,40,${0.4 * end})`; c.stroke();
         c.lineWidth = 2.8; c.strokeStyle = `rgba(${rgb},${(0.75 + 0.25 * pu) * end})`; c.stroke();
       });
-      // Einschlag: ein heller Ring springt unter jedem Getroffenen auf
+      // Einschlag: Die Felder blitzen auf, und unter jedem Getroffenen springt ein heller Ring auf
+      this.bigFlash.forEach(f => { if (!f.cell) return;
+        const q = f.t / f.dur, a = Math.max(0, 1 - q * (f.amber ? 1.6 : 1.15));
+        if (a > 0) { this.tileQuad(c, ...f.cell); c.fillStyle = `rgba(255,238,190,${0.8 * a * a})`; c.fill(); c.lineWidth = 3; c.strokeStyle = `rgba(${f.rgb},${a})`; c.stroke(); }
+        if (f.amber) this.drawAmber(c, f.cell[0], f.cell[1], q);
+      });
+      if (this.embers.length) this.drawEmbers(c, true);
       this.bigFlash.forEach(f => {
+        if (f.cell) return;
         const h = f.h, m = this.tile(h.py, h.px), q = f.t / f.dur, a = 1 - q;
+        if (f.trail) this.drawBigTrail(c, t, h, f.rgb, 1, clamp(1 - f.t / 0.35, 0, 1));
         c.beginPath(); c.ellipse(m.x, m.y + m.tw * 0.02, m.tw * (0.3 + 0.35 * ease(q)), m.tw * (0.12 + 0.14 * ease(q)), 0, 0, 6.283);
         c.fillStyle = `rgba(255,240,200,${0.45 * a * a})`; c.fill();
         c.lineWidth = 3; c.strokeStyle = `rgba(${f.rgb},${a})`; c.stroke();
@@ -1798,6 +1918,7 @@
        Die Marken zeigen schon beim Aufstellen, wen es treffen wird, und bleiben im Kampf über diesen Helden, wohin sie auch laufen. */
     drawBigTop(c, t, BP, list) {
       const K = AG.BIG_K, S = this.sim, prep = this.phase === 'prep';
+      if (this.embers.length) this.drawEmbers(c, false);
       c.save();
       // Marken je Held sammeln (ein Held kann mehrere tragen: sie stehen dann nebeneinander)
       const marks = new Map(), add = (h, m) => { const hu = h.u || h; if (!marks.has(hu)) marks.set(hu, { h, list: [] }); marks.get(hu).list.push(m); };

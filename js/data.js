@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.100';
+AG.VERSION = '0.9.101';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -475,8 +475,9 @@ AG.roleFirst = id => {
 
 /* Großangriffe: Gegner mit Uhr. Schon beim Aufstellen sieht man, was kommt; Fähigkeiten und Betäubungen werfen die Uhr zurück.
    first/every: Sekunden bis zum ersten Angriff und danach; back: so weit springt die Uhr beim Stören zurück (höchstens einmal je lock Sekunden);
-   gap: der zweite Großangriff eines Kampfes kommt um so viel später; pulse: so lange vorher pulsiert die Markierung */
-AG.BIG_K = { first: 7, every: 9, back: 2, lock: 1, gap: 3, pulse: 1.5, cast: 0.35, hp: 1.4 };
+   gap: der zweite Großangriff eines Kampfes kommt um so viel später; pulse: so lange vorher pulsiert die Markierung;
+   trace: so deutlich bleiben die Felder eines Feld-Angriffs im Kampf liegen, bis sie aufglühen */
+AG.BIG_K = { first: 7, every: 9, back: 2, lock: 1, gap: 3, pulse: 1.5, cast: 0.35, hp: 1.4, trace: 0.34 };
 /* Die drei Arten: eigene Farbe und eigenes Zeichen (24er-Raster) */
 AG.BIG_KIND = {
   feld: { name: 'Feld-Angriff', color: '#f0762a', rgb: '240,118,42', how: 'Trifft alle, die auf seinen Feldern aufgestellt sind.',
@@ -487,7 +488,7 @@ AG.BIG_KIND = {
     d: 'M3 17.2c2.6 3.6 10.2 2.6 13.4-4.4l-4.4-3.6C10.6 13 7.6 16 3 17.2zM12.6 6.6l6 5-1.3 1.6-6-5zM18.4 3.2c2 1.5 3.3 3.7 3.6 6.4l-2 .3c-.2-2.1-1.2-3.8-2.8-5zM16.2 6.1c1.2.9 2 2.2 2.2 3.8l-1.9.3c-.1-1-.7-1.9-1.5-2.5z' }
 };
 AG.BIG = {
-  funkenregen:    { name: 'Funkenregen', kind: 'feld', by: 'feuerkobold', dmg: 0.35,
+  funkenregen:    { name: 'Funkenregen', kind: 'feld', by: 'feuerkobold', dmg: 0.35, rain: true,
     text: 'Markiert fünf Felder. Wer dort aufgestellt ist, wird bei jedem Funkenregen getroffen und verliert 35 % seines Lebens, egal wohin er im Kampf läuft.',
     short: 'Markiert fünf Felder. Wer dort aufgestellt ist, verliert bei jedem Funkenregen 35 % seines Lebens.',
     tip: 'Es zählt, wo deine Helden beim Kampfbeginn stehen. Stell niemanden auf die markierten Felder.' },
