@@ -439,6 +439,7 @@ AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total
    was man bis dahin verdient und was Ausbau und Training kosten). An ihr werden die Kämpfe geeicht, und an ihr misst sich die
    Einschätzung auf der Karte: Wer stärker ist oder besser packt, hat es leichter, wer schwächer ist, schwerer.
    ST: Stufe → [Heldenstufen in der Reihenfolge von ids, Schmiede, Alchemiehütte, Sattlerei (Größe des Rucksacks)].
+   Die Gildenhalle (gilde) ist so weit ausgebaut, dass alle Helden der Gruppe aufs Feld dürfen.
    Je Abschnitt ist ein Held mehr ★★ (in der Reihenfolge von ids).
    Ordentlich gepackt (AG.Expedition.musterTeam): erst die graue Grundausrüstung (Reihenfolge gear, solange Platz ist), dann in die
    freien Felder Fundstücke (finds: Fundstück und wessen Stücke es berührt) – jeweils, sobald die Sternfunken reichen.
@@ -454,6 +455,7 @@ AG.MUSTER = {
   findN: { 5: 0, 6: 1, 7: 2 },
   maxFinds(stage) { const n = this.findN[stage]; return n == null ? this.finds.length : n; },
   at(stage) { return this.ST[Math.max(1, Math.min(10, stage || 1))]; },
+  gilde(stage) { return this.at(stage)[0].length > 4 ? 3 : (stage || 1) > 1 ? 2 : 1; },
   on(stage) { return (stage || 1) <= 10; }
 };
 /* Wirkung der Rollen in einem Kampfplan (sonst: Meuchler 40 %, Rammbock 45 % + 2,5 s, Falle 12 % + 3 s) */
@@ -925,8 +927,8 @@ AG.FIND = { name: 'Fundstück', color: '#86c25c', gname: 'Glanzstück', gcolor: 
     f_runenstein:   mk('Runenstein', 5, { hpP: 0.18 }, Object.assign({ fits: ['hammer'], to: 'klanhammer' }, val('hpP', 'Leben')), 'Die Rune bedeutet „standhaft“. Oder „Suppe“.'),
     f_rindenstueck: mk('Rindenstück', 5, { def: 13 }, { fits: ['schild'], to: 'rindenschild',
       txt(s) { return `+${this.fx.def * s} Rüstung`; }, step(s) { return `+${this.fx.def * s}`; } }, 'Von einer Eiche, die nichts dagegen hatte.'),
-    f_mondsplitter: mk('Mondsplitter', 5, { mana: 25, cast: 25 }, { fits: ['dolch'], to: 'mondsichel',
-      txt(s) { return `+${this.fx.mana * s} Mana zu Kampfbeginn|und nach jeder Fähigkeit`; }, kurz(s) { return `+${this.fx.mana * s} Mana, auch je Fähigkeit`; }, alb(s) { return `+${this.fx.mana * s} Mana am Start und je Fähigkeit`; }, step(s) { return `+${this.fx.mana * s}`; } }, 'Fällt nur in klaren Nächten vom Himmel.'),
+    f_mondsplitter: mk('Mondsplitter', 5, { mana: [25, 45, 60], cast: [25, 45, 60] }, { fits: ['dolch'], to: 'mondsichel',
+      txt(s) { return `+${this.fx.mana[s - 1]} Mana zu Kampfbeginn|und nach jeder Fähigkeit`; }, kurz(s) { return `+${this.fx.mana[s - 1]} Mana, auch je Fähigkeit`; }, alb(s) { return `+${this.fx.mana[s - 1]} Mana am Start und je Fähigkeit`; }, step(s) { return `+${this.fx.mana[s - 1]}`; } }, 'Fällt nur in klaren Nächten vom Himmel.'),
     f_leuchtpilz:   mk('Leuchtpilz', 5, { regen: 0.012 }, { fits: ['stab'], to: 'pilzstab',
       txt(s) { return `heilt ${pct(this.fx.regen * s)} Leben je Sekunde`; }, step(s) { return pct(this.fx.regen * s); } }, 'Sein Licht heilt kleine Kratzer. Essen sollte man ihn nicht.'),
     f_wolfsfaehrte: mk('Wolfsfährte', 6, { pack: 0.12 }, { short: 'Wolfs\u00ADfährte', note: 'Zählt jeden Helden, den sie stärkt.',
@@ -1027,13 +1029,13 @@ AG.PACK = {
      Im Flüsterwald gleicht die Grundausrüstung den kleinen Unterschied aus. Fundstücke (2b) gleicht FIND aus; mit 2c bis 2e (mehr Kraft aus dem Rucksack) neu messen. */
   EASE: [[1, 1, 1], [0.82, 0.9, 0.93], [0.7, 0.78, 0.83], [0.68, 0.76, 0.81], [0.66, 0.71, 0.78], [0.64, 0.69, 0.76], [0.6, 0.65, 0.7]],
   ease(stage, sec) { const e = this.EASE[Math.max(0, Math.min(this.EASE.length - 1, Math.floor(((stage || 1) - 1) / AG.PATH_PER)))]; return e[Math.max(0, Math.min(2, sec || 0))]; },
-  /* Ausgleich für Fundstücke (ab Stufe FIND_AT): Um so viel stärker macht eine ordentliche Gruppe sich mit ihnen, je Gebiet und Abschnitt.
-     Gemessen mit zwei Spielern – einer kauft erst Ausrüstung und Fundstücke vom Rest, einer immer das, was je Sternfunke am meisten
-     Kampfkraft bringt – gegenüber demselben Spieler ohne Fundstücke; genommen ist die Mitte. Früh ist der Rucksack schnell gepackt und
-     Sternfunken bleiben übrig (bis +6 %), später sind sie knapp. Die Gegner sind um diesen Faktor stärker, und die Probe für Empfehlung
-     und Mitwachsen rechnet ihn der Gruppe wieder zu (fight.fm): Wer Fundstücke klug legt, hat einen kleinen Vorsprung, wer sie liegen lässt,
-     einen kleinen Rückstand. */
-  FIND: [[1, 1, 1], [1, 1.01, 1.03], [1, 1.005, 1.02], [1, 1, 1.01]],
+  /* Feste Tabelle für Fundstücke, für alle gleich: Um so viel sind die Gegner je Abschnitt stärker, weil eine ordentliche Gruppe
+     Fundstücke packt. Flüsterwald: 1 – dort sind die Kämpfe an der Mustergruppe geeicht, die ihre Fundstücke schon trägt (AG.MUSTER).
+     Ab der Kristallgrotte: gemessen mit echten Kämpfen an zwei Spielern – einer packt erst alle Ausrüstung und Fundstücke vom
+     Rest (+0 / +1 / +2 %), einer immer das, was je Sternfunke am meisten Kampfkraft bringt (+2 / +12 / +21 %); genommen ist die
+     Mitte. Wer Fundstücke klug legt, ist den Gegnern damit deutlich voraus, wer sie liegen lässt, hat es schwerer.
+     Die Probe für die Einschätzung auf der Gebietskarte rechnet den Wert der Gruppe wieder zu (fight.fm). */
+  FIND: [[1, 1, 1], [1.01, 1.06, 1.1]],
   finds(stage, sec) { if ((stage || 1) < this.FIND_AT) return 1;
     return this.FIND[Math.max(0, Math.min(this.FIND.length - 1, Math.floor((stage - 1) / AG.PATH_PER)))][Math.max(0, Math.min(2, sec || 0))]; },
   /* Fester Aufschlag für Sternfelder (ab Stufe AG.STAR.AT): Um so viel stärker macht sich eine ordentliche Gruppe mit ihnen, je Gebiet

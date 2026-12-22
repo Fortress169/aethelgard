@@ -1,5 +1,14 @@
 /* Start */
 (function () {
+  /* Test-Adresse: …/?probe=10 lädt den Probe-Spielstand für diese Stufe (der eigene wird beiseitegelegt), …/?probe=aus holt den
+     eigenen zurück. Die Angabe verschwindet danach aus der Adresse, damit ein Neuladen den Probe-Spielstand nicht zurücksetzt. */
+  const pm = /[?&]probe(?:=([^&#]*))?/.exec(location.search);
+  if (pm) {
+    const arg = decodeURIComponent(pm[1] || '');
+    AG.Save.load();
+    if (/^(aus|zur(ü|ue)ck|0)$/i.test(arg)) AG.Save.unprobe(); else AG.Save.probe(+arg || 10);
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
   /* Mit Spielstand direkt dorthin, wo man aufgehört hat – Titelbild nur beim ersten Start */
   if (AG.Save.load()) AG.UI.enterGame();
   else AG.UI.showTitle();

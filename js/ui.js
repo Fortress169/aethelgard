@@ -501,6 +501,8 @@
       const s = this.sheet(`
         <h2 class="sheet-title">Einstellungen</h2>
         <button class="btn ghost" data-a="codex">Kodex – so funktioniert’s</button>
+        ${AG.Save.hasOwn() ? `<h3 class="sub">Probe-Spielstand${S && S.probe ? ` · Stufe ${S.probe}` : ''}</h3>
+        <button class="btn primary" data-a="unprobe">Zurück zu meinem Spielstand</button>` : ''}
         <h3 class="sub">Spielstand</h3>
         <div class="group">
           <button class="btn ghost" data-a="export" ${S ? '' : 'disabled'}>Als Datei sichern</button>
@@ -513,6 +515,8 @@
         <p class="tiny muted center">Aethelgard v${AG.VERSION} · Automatisch gespeichert</p>`, { cls: 'settings-sheet' });
       const el = s.el;
       el.querySelector('[data-a=codex]').onclick = () => { s.close(); setTimeout(() => this.codex(), 200); };
+      const up = el.querySelector('[data-a=unprobe]');
+      if (up) up.onclick = () => this.probe('aus');
       const tt = el.querySelector('[data-a=title]');
       if (tt) tt.onclick = () => { s.close(); if (AG.Battle && AG.Battle.active()) AG.Battle.persist(); AG.Save.write(); this.showTitle(); };
       el.querySelector('[data-a=export]').onclick = () => {
@@ -556,7 +560,17 @@
       const ta = s.el.querySelector('textarea'); ta.focus(); ta.select();
     },
 
+    /* Probe-Spielstand (zum Ausprobieren einer Stufe des Flüsterwalds, AG.Save.probe): laden oder mit 'aus' zurück zum eigenen */
+    probe(arg) {
+      const back = /^(aus|zur(ü|ue)ck|0)$/i.test(String(arg || '').trim());
+      if (!(back ? AG.Save.unprobe() : AG.Save.probe(+arg || 10))) return this.toast(back ? 'Es ist kein Probe-Spielstand geladen' : 'Der Probe-Spielstand lässt sich hier nicht laden', 'bad');
+      this.closeSheets();
+      this.toast(back ? 'Dein Spielstand ist zurück' : `Probe-Spielstand geladen · Stufe ${AG.Save.state.probe}`, 'good');
+      if (AG.Save.state) this.enterGame('village'); else this.showTitle();
+    },
     doImport(text) {
+      const pm = /^\s*probe[\s:=]*(\d+|aus|zurück|zurueck)?\s*$/i.exec(text);
+      if (pm) return this.probe(pm[1]);
       try {
         AG.Save.importCode(text);
         this.closeSheets();

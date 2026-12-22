@@ -1,6 +1,7 @@
 /* Spielstand: localStorage + Export/Import */
 (function () {
   const KEY = 'aethelgard.save';
+  const OWN = 'aethelgard.save.own';   // der eigene Spielstand, solange ein Probe-Spielstand geladen ist
   const SAVE_VERSION = 2;
   const START = ['bram', 'pippa', 'lyra', 'kael'];
 
@@ -32,6 +33,29 @@
       unl: {},
       pk: { b1: 1 }
     };
+  }
+
+  /* Probe-Spielstand: so, wie man beim ersten Durchspielen vor einer Stufe des Flüsterwalds steht (AG.MUSTER) – dieselben Helden,
+     Heldenstufen und Gebäude, alles davor geschafft und schon einmal gesehen. Zum Ausprobieren, ohne den eigenen Spielstand
+     anzutasten (der liegt so lange unter OWN). */
+  function probeState(stage) {
+    const N = Math.max(3, Math.min(10, Math.round(stage) || 10)), s = fresh(), M = AG.MUSTER, [lv, schm, alch, sat] = M.at(N);
+    M.ids.slice(0, lv.length).forEach((id, j) => { s.heroes[id].unlocked = true; s.heroes[id].level = lv[j]; });
+    s.buildings = { gildenhalle: M.gilde(N), schmiede: schm, alchemie: alch, sattlerei: sat };
+    s.gold = 300; s.bag = []; s.probe = N;
+    s.path.reached = N; for (let k = 1; k < N; k++) s.path.stars[k] = 2;
+    AG.UNLOCKS.forEach(u => { if (u.at < N) s.unl[u.id] = 1; });
+    // Einführungen: alles, was vor dieser Stufe schon vorkam
+    const seen = s.tut.seen; s.tut.done = 1;
+    ['heroes', 'loot', 'map', 'hero', 'pos', 'forge', 'village', 'prep', 'shop', 'rk'].forEach(k => { seen[k] = 1; });
+    const R = AG.pathRegions()[0];
+    [R.plans, R.elitePlans].forEach(m => Object.keys(m || {}).forEach(k => { if (+k < N) seen['plan_' + m[k]] = 1; }));
+    Object.keys(R.bigs || {}).forEach(k => { if (+k < N) { seen.big = 1; seen['big_' + R.bigs[k]] = 1; } });
+    Object.keys(AG.FOE_ROLES).forEach(k => { if (AG.roleFirst(k) < N) seen['role_' + k] = 1; });
+    // Rucksack: bekannt, Fundstücke früherer Stufen entdeckt
+    s.pk = { b1: 1, open: 1, seen: 2, fs: {} }; if (N > AG.PACK.FIND_AT) seen.rkF = 1;
+    Object.keys(AG.FINDS).forEach(id => { if (AG.FINDS[id].at < N) s.pk.fs[id] = 1; });
+    return s;
   }
 
   function migrate(s) {
@@ -130,6 +154,21 @@
       if (!s || typeof s !== 'object' || !s.heroes) throw new Error('Kein gültiger Spielstand');
       this.state = migrate(s); this.write();
     },
-    reset() { try { localStorage.removeItem(KEY); } catch (e) {} this.state = null; }
+    reset() { try { localStorage.removeItem(KEY); } catch (e) {} this.state = null; },
+    /* Probe-Spielstand laden; der eigene Spielstand wird beim ersten Mal beiseitegelegt und bleibt unberührt */
+    hasOwn() { try { return localStorage.getItem(OWN) != null; } catch (e) { return false; } },
+    probe(stage) {
+      try {
+        if (!this.hasOwn()) { if (this.state && !this.state.probe) this.write(); localStorage.setItem(OWN, localStorage.getItem(KEY) || ''); }
+        if (!this.hasOwn()) return false;   // ohne gesicherten eigenen Spielstand wird nichts überschrieben
+      } catch (e) { return false; }
+      this.state = probeState(stage); this.write(); return true;
+    },
+    /* zurück zum eigenen Spielstand (gab es keinen, ist danach wieder alles leer) */
+    unprobe() {
+      if (!this.hasOwn()) return false;
+      try { const raw = localStorage.getItem(OWN); if (raw) localStorage.setItem(KEY, raw); else localStorage.removeItem(KEY); localStorage.removeItem(OWN); } catch (e) { return false; }
+      this.load(); return true;
+    }
   };
 })();

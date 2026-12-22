@@ -293,7 +293,7 @@
        Fundstücke stehen hier nicht drin: Was sie typischerweise bringen, steckt als Faktor im Kampf (fight.fm, AG.PACK.FIND).
        Sternfelder (ab Stufe 12): Erreichbar ist ein Sternfeld, wenn die gesuchte Art mit im Rucksack liegt (Schuhe: wenn ein Feld
        frei bleibt). Davon erfüllt eine ordentliche Gruppe gut zwei Drittel (star) – die der stärksten Stücke zuerst.
-       → { held: [{ id, plus, k, star }] } (für die Empfehlung auf der Karte und das Mitwachsen der Gegner; star = erfüllte Sternfelder) */
+       → { held: [{ id, plus, k, star }] } (für die Einschätzung auf der Gebietskarte; star = erfüllte Sternfelder) */
     TYP: { perFight: 3.4, late: [0, 1.5, 5.5, 10.5], luck: 0.9, room: 0.95, star: 0.7 },
     packTypical(ids, i, noStars) {
       const out = {}; ids.forEach(h => { out[h] = []; });

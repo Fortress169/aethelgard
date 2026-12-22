@@ -444,7 +444,7 @@
       });
       return fight;
     },
-    /* Für Proben (Mitwachsen, empfohlene Kampfkraft): eine Kopie des Kampfes, gezielt auf die angenommene Aufstellung */
+    /* Für Proben (Eichung, Gefahr-Anzeige, Einschätzung auf der Karte): eine Kopie des Kampfes, gezielt auf die angenommene Aufstellung */
     aimedCopy(fight, heroes) {
       if (!(fight.big || []).length) return fight;
       return this.aimBigs(Object.assign({}, fight, { foes: fight.foes.map(f => f.map(x => Array.isArray(x) ? x.map(y => Array.isArray(y) ? y.slice() : y) : x)) }), heroes);
