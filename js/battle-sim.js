@@ -116,10 +116,11 @@ window.AG = window.AG || {};
   const bigHunt = (e, hr) => !!(e.big && !e.boss && AG.BIG[e.big] && (AG.HERO_ANSWER[hr].bigs || []).includes(e.big));
   /* Ziel-Angriffe zählen nach der Aufstellung (r0/c0): Der Gezeichnete steht beim Kampfbeginn fest. Beim Aufstellen sind das die gedachten Plätze. */
   const R0 = h => h.r0 != null ? h.r0 : h.r, C0 = h => h.c0 != null ? h.c0 : h.c;
-  /* Aschenmal: der Held in der Spalte des Trägers, bei mehreren der hinterste; steht dort keiner, zählt die nächste Spalte */
+  /* Ziel-Angriff: der Held in der Spalte des Trägers, bei mehreren der hinterste (Aschenmal) oder der vorderste (front: Fangnetz);
+     steht dort keiner, zählt die nächste Spalte */
   function bigTarget(f, hs) {
-    const fc = C0(f);
-    return hs.slice().sort((a, b) => Math.abs(C0(a) - fc) - Math.abs(C0(b) - fc) || R0(b) - R0(a) || C0(a) - C0(b))[0] || null;
+    const fc = C0(f), v = AG.BIG[f.big] && AG.BIG[f.big].front ? -1 : 1;
+    return hs.slice().sort((a, b) => Math.abs(C0(a) - fc) - Math.abs(C0(b) - fc) || (R0(b) - R0(a)) * v || C0(a) - C0(b))[0] || null;
   }
   /* Was ein Großangriff vorhat (für die Anzeige beim Aufstellen und im Kampf): die markierten Felder, die markierte Reihe oder das Ziel */
   function bigPlan(f, hs) {
@@ -504,12 +505,29 @@ window.AG = window.AG || {};
     if (!car.length) return;
     // Plätze aus der Aufstellung merken (für Ziel-Angriffe)
     this.units.filter(u => !u.bench).forEach(u => { if (u.r0 == null) { u.r0 = u.r; u.c0 = u.c; } });
-    car.forEach(u => { u.bigT = u.bigMax = u.bigFirst || AG.BIG_K.first; u.bigN = 0; u.bigI = 0; u.bigSt = u.stun; });
+    car.forEach(u => { u.bigT = u.bigMax = u.bigFirst || AG.BIG_K.first; u.bigN = 0; u.bigI = 0; u.bigSt = u.stun; if (AG.BIG[u.big].arm) this.armUp(u); });
+  };
+  /* Kristallpanzer: ein Schild, der nur steht, solange die Uhr läuft (bigArm = was von ihm noch übrig ist, bigArm0 = sein voller Wert) */
+  P.armUp = function (u) { u.bigArm0 = u.maxHp * AG.BIG[u.big].arm; u.bigArm = u.bigArm0; u.shield += u.bigArm; };
+  P.armOff = function (u, rest) { u.shield = Math.max(0, u.shield - u.bigArm); u.bigArm = 0; u.bigDue = null; u.bigT = null; u.bigRest = rest; };
+  P.armBreak = function (u) {
+    const B = AG.BIG[u.big];
+    this.armOff(u, B.broken); u.bigBroke = (u.bigBroke || 0) + 1;
+    u.stun = u.bigSt = Math.max(u.stun, B.daze); u.wind = null;
+    this.emit({ t: 'armor', u, broke: 1 }); this.emit({ t: 'shake', v: 6 });
+    this.emit({ t: 'shout', u, text: 'Zersplittert!', col: AG.BIG_KIND[B.kind].color, big: 1 });
   };
   /* Die Uhr läuft ab, der Name erscheint, kurz darauf wirkt der Angriff; dann lädt die Uhr neu.
      Betäubte Gegner zählen nicht weiter (bigTick läuft nur, wenn sie handeln können). */
   P.bigTick = function (u, dt) {
     const K = AG.BIG_K, B = AG.BIG[u.big];
+    // Pause ohne Panzer: Danach wächst er neu, und mit ihm läuft die Uhr
+    if (u.bigRest != null) {
+      if ((u.bigRest -= dt) > 0) return;
+      u.bigRest = null; u.bigT = u.bigMax = K.every; this.armUp(u);
+      this.anim(u, 'skill', 0.6); this.emit({ t: 'armor', u });
+      return;
+    }
     if (u.bigDue != null) {
       if ((u.bigDue -= dt) > 0) return;
       u.bigDue = null; u.bigT = u.bigMax = K.every;
@@ -558,13 +576,32 @@ window.AG = window.AG || {};
       this.emit({ t: 'shake', v: 7 });
     } else if (B.kind === 'feld') {
       // Funkenregen: trifft alle, die auf einem der markierten Felder stehen
-      p.hit.forEach(h => { this.fx('impact', h, { h: 0.1, s: 1.2, dur: 0.45 }); this.damage(u, h, h.maxHp * B.dmg, { raw: true, noCrit: true }); });
+      // Eiszapfen: dasselbe für eine ganze Spalte, dazu friert ein, wen es trifft
+      p.hit.forEach(h => {
+        this.fx('impact', h, { h: 0.1, s: 1.2, dur: 0.45 }); this.damage(u, h, h.maxHp * B.dmg, { raw: true, noCrit: true });
+        if (B.stun && h.alive) { h.stun = Math.max(h.stun, B.stun); h.wind = null; h.iceT = this.time + B.stun; this.emit({ t: 'shout', u: h, text: B.word, col: '#8fdcff' }); }
+      });
       this.emit({ t: 'bighit', u, hit: p.hit });
       this.emit({ t: 'shake', v: 5 });
+    } else if (B.kind === 'panzer') {
+      // Kristallsturm: Der Panzer hat gehalten – er birst nach außen und trifft alle Helden
+      const hit = all.filter(h => !ward(h));
+      this.armOff(u, B.rest);
+      this.emit({ t: 'armor', u, storm: 1 }); this.emit({ t: 'bighit', u, hit });
+      hit.forEach(h => { this.fx('shard', h, { h: 0.45, s: 1.1, dur: 0.5 }); this.fx('impact', h, { h: 0.3, s: 1.2, dur: 0.45 }); this.damage(u, h, h.maxHp * B.dmg, { raw: true, noCrit: true }); });
+      this.emit({ t: 'shake', v: 9 });
     } else if (B.kind === 'ziel') {
       const t = bigTarget(u, hs);
       if (!t) return;
       if (ward(t)) { this.emit({ t: 'bighit', u, hit: [] }); return; }
+      if (B.net) {
+        // Fangnetz: Der Gefangene kann nichts tun, bis das Netz zerfällt
+        t.stun = Math.max(t.stun, B.net); t.netT = this.time + B.net; t.wind = null;
+        this.fx('impact', t, { h: 0.3, s: 1, dur: 0.4 });
+        this.emit({ t: 'shout', u: t, text: B.word, col });
+        this.emit({ t: 'bighit', u, hit: [t] });
+        return;
+      }
       // Aschenmal: der Gezeichnete zieht alle Gegner auf sich (pickTarget), bis das Mal verblasst
       t.markT = this.time + B.mark;
       this.alliesOf(u).forEach(a => { a.retarget = 0; });
@@ -827,6 +864,8 @@ window.AG = window.AG || {};
     if (o.amped && src.sf && src.sf[src.sfAK]) src.sf[src.sfAK].gd += eff * src.sfAV / (1 + src.sfAV);
     if (tgt.shield > 0) { ab = Math.min(tgt.shield, d); tgt.shield -= ab; }
     tgt.hp -= d - ab;
+    // Kristallpanzer: Treffer nagen zuerst an ihm; ist er weg, zerspringt er
+    if (tgt.bigArm > 0 && ab > 0 && (tgt.bigArm = Math.max(0, tgt.bigArm - ab)) <= 0.5 && tgt.hp > 0) this.armBreak(tgt);
     tgt.flash = 0.16;
     // Seelenband: der gebundene Partner leidet mit (halber Schaden)
     if (!o.soul && tgt.soul && tgt.soul.alive && tgt.soulSrc && tgt.soulSrc.alive && d >= 2) {
@@ -1600,7 +1639,7 @@ window.AG = window.AG || {};
       if (u.role === 'dieb' && u.stealT != null) { this.stealTick(u, dt); if (!u.alive) continue; }
       if (u.role === 'sturmrufer' && u.gustT != null) this.gustTick(u, dt);
       if (u.role === 'strudel' && u.pullT != null) this.pullTick(u, dt);
-      if (u.bigT != null) this.bigTick(u, dt);
+      if (u.bigT != null || u.bigRest != null) this.bigTick(u, dt);
       // laufen
       const dx = u.c - u.px, dy = u.r - u.py, dist = Math.hypot(dx, dy);
       u.moving = dist > 0.001;

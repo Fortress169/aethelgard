@@ -4,9 +4,9 @@
   --red: #c8432f; --red2: #8e2418;
 }
 
-/* Kopfzeile */
-.bx-top { position: absolute; left: 0; right: 0; top: 0; z-index: 10; display: flex; align-items: flex-start; gap: 8px;
-  padding: calc(8px + var(--sat)) 10px 0; pointer-events: none; }
+/* Kopfzeile: links und rechts gleich breit, das Schild genau in der Mitte */
+.bx-top { position: absolute; left: 0; right: 0; top: 0; z-index: 10; display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; align-items: start; gap: 8px;
+  padding: max(8px, calc(var(--sat) + 3px)) 10px 0; pointer-events: none; }
 .bx-top > * { pointer-events: auto; }
 .bx-ib { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; padding: 0; cursor: pointer;
   background: radial-gradient(circle at 50% 35%, #b07a42, var(--wood) 60%, #5e3a18); border: 2px solid var(--wood2);
@@ -15,17 +15,22 @@
 .bx-ib .ic { width: 21px; height: 21px; filter: brightness(1.6) sepia(.3); }
 .bx-ib:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,220,160,.45), 0 1px 0 #2a170a; }
 .bx-ib.on { background: radial-gradient(circle at 50% 35%, #ffe7a8, #e2b55c 60%, #a8742c); color: var(--ink); }
-.bx-title { flex: 1; min-width: 0; text-align: center; padding: 5px 10px 6px; border-radius: 10px;
+.bx-title { flex: 1; min-width: 0; text-align: center; padding: 4px 10px 5px; border-radius: 10px;
   background: linear-gradient(180deg, var(--pp), var(--pp2)); border: 2px solid var(--ink2);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), 0 3px 0 var(--wood2), 0 6px 14px rgba(0,0,0,.5); }
-.bx-title small { display: block; font: 700 10px var(--head); letter-spacing: .14em; text-transform: uppercase; color: var(--ink2); }
+/* So flach wie möglich: Dahinter beginnt schon die hintere Reihe der Gegner mit ihren Balken, Zeichen und Uhren */
+.bx-l1 { display: flex; align-items: center; justify-content: center; gap: 7px; height: 15px; }
+.bx-title small { display: block; font: 700 10px/1 var(--head); letter-spacing: .12em; text-transform: uppercase; color: var(--ink2); white-space: nowrap; }
 .bx-title b { display: block; font: 700 17px var(--head); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
-.bx-hearts { display: flex; justify-content: center; gap: 1px; margin-top: 2px; }
-.bx-hearts .ic { width: 17px; height: 17px; }
-.bx-title .bt-boss { position: static; transform: none; width: auto; max-width: none; margin-top: 4px; }
+.bx-hearts { display: flex; gap: 1px; }
+.bx-hearts[hidden] { display: none; }
+.bx-hearts .ic { width: 14px; height: 14px; }
+.bx-title .bt-boss { position: static; transform: none; width: auto; max-width: none; margin-top: 1px; }
 .bx-title .bt-boss > span { display: none; }
 .bx-title .bt-bossbar { height: 9px; border-color: var(--ink2); }
-.bx-coins { flex: none; display: flex; align-items: center; gap: 4px; height: 34px; margin-top: 4px; padding: 0 11px 0 7px; border-radius: 18px;
+/* Rechts: die Sternfunken und darunter der Laden, in dem man sie ausgibt */
+.bx-side { display: grid; grid-template-columns: 56px; gap: 11px; }
+.bx-coins { display: flex; align-items: center; justify-content: center; gap: 4px; height: 34px; margin-top: 4px; padding: 0 3px 0 0; box-sizing: border-box; border-radius: 18px;
   background: linear-gradient(180deg, var(--pp), var(--pp2)); border: 2px solid var(--ink2); box-shadow: 0 3px 0 var(--wood2), 0 5px 10px rgba(0,0,0,.4);
   font: 800 16px var(--head); color: var(--ink); }
 .bx-coins .ic { width: 19px; height: 19px; }
@@ -33,7 +38,7 @@
 
 /* Fußleiste: Synergien links, Knöpfe rechts */
 .bx-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; align-items: flex-end; gap: 10px;
-  padding: 0 10px calc(10px + var(--sab)); pointer-events: none; }
+  padding: 0 10px max(10px, calc(var(--sab) - 8px)); pointer-events: none; }
 .bx-bottom > * { pointer-events: auto; }
 .bx-traits { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 5px; align-content: flex-end; }
 .bx-trait { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px 0 0; border-radius: 13px; cursor: pointer;
@@ -47,13 +52,11 @@
 .bx-go { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 112px; height: 74px; border-radius: 14px; cursor: pointer;
   background: linear-gradient(180deg, #e8604a, var(--red) 55%, var(--red2)); border: 2.5px solid var(--wood2); color: #fff3dc;
   box-shadow: inset 0 2px 0 rgba(255,200,170,.5), 0 4px 0 #4a160c, 0 8px 18px rgba(0,0,0,.5); text-shadow: 0 2px 0 #5a160c; }
-/* Vor dem Kampf stehen Laden und Kampf übereinander, gleich breit */
-.battle.is-prep .bx-act { flex-direction: column; gap: 11px; }
-.bx-shop { position: relative; display: flex; align-items: center; justify-content: center; gap: 5px; width: 112px; height: 36px; margin: 0; padding: 0; box-sizing: border-box; border-radius: 12px; cursor: pointer;
+.bx-shop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 56px; height: 54px; margin: 0; padding: 0; box-sizing: border-box; border-radius: 14px; cursor: pointer;
   background: linear-gradient(180deg, var(--pp), var(--pp2)); border: 2px solid var(--ink2); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), 0 3px 0 var(--wood2), 0 5px 10px rgba(0,0,0,.4);
-  color: var(--ink); font: 700 14.5px var(--head); letter-spacing: .03em; }
-.bx-shop::after { content: ''; position: absolute; inset: -6px -8px -5px; }   /* größere Tippfläche */
-.bx-shop .ic { width: 20px; height: 20px; }
+  color: var(--ink); font: 700 11.5px/1 var(--head); letter-spacing: .02em; }
+.bx-shop::after { content: ''; position: absolute; inset: -5px -10px -8px -8px; }   /* größere Tippfläche */
+.bx-shop .ic { width: 25px; height: 25px; }
 .bx-shop:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), 0 1px 0 var(--wood2); }
 .bx-shop[hidden], .battle:not(.is-prep) .bx-shop { display: none; }
 .bx-go .ic { width: 24px; height: 24px; filter: brightness(3); }
@@ -67,7 +70,7 @@
 @keyframes go-room { 50% { color: #fff; text-shadow: 0 0 8px rgba(255,220,140,.9); } }
 
 /* Verkaufen: erscheint beim Ziehen über der Fußleiste */
-.bx-sell { position: absolute; left: 10px; right: 10px; bottom: calc(10px + var(--sab)); height: 74px; z-index: 11; border-radius: 14px;
+.bx-sell { position: absolute; left: 10px; right: 10px; bottom: max(10px, calc(var(--sab) - 8px)); height: 74px; z-index: 11; border-radius: 14px;
   display: flex; align-items: center; justify-content: center; gap: 10px; pointer-events: none; opacity: 0; transform: translateY(12px);
   transition: opacity .15s, transform .15s; background: rgba(60,18,12,.82); border: 2.5px dashed #e8604a; color: #ffd9cc;
   font: 800 18px var(--head); }
@@ -151,7 +154,7 @@
 .hc-btns .btn:only-child { grid-column: 1 / -1; }
 
 @media (max-width: 380px) {
-  .bx-go { width: 98px; height: 68px; } .bx-shop { width: 98px; } .bx-go span { font-size: 17px; }
+  .bx-go { width: 98px; height: 68px; } .bx-go span { font-size: 17px; }
   .bx-trait { font-size: 9.5px; } .bx-title b { font-size: 15px; }
 }
 :is(#app, #sheet-layer) .sheet.panel:is(.recruit, .hero-card) .sheet-title { color: var(--ink); text-shadow: none; }
@@ -176,6 +179,7 @@ body.in-battle .exp-scene { visibility: hidden; }
 .bt-bossbar i, .bt-bossbar em { width: 100%; transition: transform .15s; will-change: transform; }
 .bt-bossbar i { transform-origin: 0 50%; }
 .bt-bossbar em { transform-origin: 100% 50%; transform: scaleX(0); }
+.bt-bossbar em.kr { background: linear-gradient(180deg, #d6f3ff, #5bb4ee); }
 
 /* Tableiste: Symbole mittig im Holzrahmen, auch mit Home-Balken; das aktive Feld ragt nicht über den Rand */
 #app.skin-b .tabbar { padding: 15px 12px max(15px, calc(var(--sab) - 8px)); }
@@ -184,7 +188,7 @@ body.in-battle .exp-scene { visibility: hidden; }
 #app .bt-result .bt-res.panel { width: min(100%, 360px); background: linear-gradient(180deg, #f6ead0, #e7d0a2); border: 3px solid var(--ink2); border-image: none;
   box-shadow: 0 0 0 2px var(--wood2), 0 20px 50px rgba(0,0,0,.7); border-radius: 16px; color: var(--ink); padding: 30px 14px 14px; gap: 9px; }
 #app .bt-result .bt-res.panel::before, #app .bt-result .bt-res.panel::after { display: none; }
-.bt-res .kicker { color: var(--p-muted); letter-spacing: .12em; }
+.bt-res .kicker { color: var(--p-muted); letter-spacing: .12em; text-shadow: none; }
 .bt-res .muted { color: #6e5232; }
 .bt-res .bt-loot b { color: var(--ink); }
 .bt-res .bt-item { padding: 6px 12px 6px 6px; border-radius: 12px; background: rgba(255,250,235,.7); border: 1.5px solid var(--p-line); color: var(--ink); }
@@ -280,16 +284,22 @@ body.in-battle .exp-scene { visibility: hidden; }
 .rc-ans { position: absolute; right: 3px; top: 3px; display: flex; flex-direction: column; gap: 2px; }
 .rc-ans .afx, .rc-ans .afx.big { width: 18px; height: 18px; border-width: 1.5px; box-shadow: 0 0 0 1.5px rgba(95,207,122,.95), 0 1px 3px rgba(0,0,0,.5); }
 
-/* Kampfplan: dunkles Band am Fuß der Titelkarte, Antippen erklärt den Plan */
-.bx-plan { display: flex; align-items: center; justify-content: center; gap: 6px; width: calc(100% + 20px); height: 26px; margin: 5px -10px -6px; padding: 0 10px;
+/* Kampfplan und Großangriff: dunkle Bänder am Fuß der Titelkarte, Antippen erklärt sie. Zu zweit stehen sie nebeneinander, genau halb und halb */
+.bx-bands { display: flex; margin: 4px -10px -5px; }
+.bx-bands:not(:has(.bx-plan:not([hidden]))) { display: none; }
+.bx-plan { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 0; min-width: 0; height: 26px; margin: 0; padding: 0 6px;
   border: 0; border-top: 1.5px solid #5a1a12; border-radius: 0 0 8px 8px; cursor: pointer;
   background: linear-gradient(180deg, #a3392a, #7a2318); box-shadow: inset 0 1px 0 rgba(255,200,170,.35); color: #fff1d6; }
 .bx-plan[hidden] { display: none; }
-/* Großangriffe: eigenes dunkles Band, allein oder unter dem Kampfplan (dann schließt der Kampfplan bündig an) */
 .bx-plan.bx-big { border-top-color: #1b1126; background: linear-gradient(180deg, #4b3663, #2e1f40); box-shadow: inset 0 1px 0 rgba(225,200,255,.3); }
 .bx-plan.bx-big small { color: #d9c7ef; }
-.bx-plan.up { margin-bottom: 0; border-radius: 0; }
-.bx-plan.up + .bx-big { margin-top: 0; }
+.bx-bands.two .bx-plan { border-radius: 0 0 0 8px; }
+.bx-bands.two .bx-big { border-radius: 0 0 8px 0; }
+.bx-bands.two .bx-plan small { display: none; }
+.bx-bands.two .bx-plan { gap: 4px; padding: 0 1px; }
+.bx-bands.two .bx-plan b { font-size: 11.2px; }
+.bx-bands.two .bx-pics .afx { width: 17px; height: 17px; }
+.bx-bands.two .bx-pics .afx + .afx { margin-left: -6px; }
 .bx-plan .bx-pics { display: inline-flex; }
 .bx-plan .bx-pics .afx { width: 18px; height: 18px; border-width: 1.5px; }
 .bx-plan .bx-pics .afx + .afx { margin-left: -5px; }

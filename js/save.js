@@ -37,16 +37,16 @@
 
   /* Probe-Spielstand: so, wie ein typischer Spieler beim ersten Durchspielen vor einer Stufe steht (AG.MUSTER) – Helden, Heldenstufen,
      Gebäude, Ausrüstung am Leib und im Beutel, alles davor geschafft und schon einmal gesehen. Zum Ausprobieren, ohne den eigenen
-     Spielstand anzutasten (der liegt so lange unter OWN). Bis Stufe 14; auf 14 sind die Rezepte noch alle zu entdecken. */
-  const PROBE_MAX = 14;
+     Spielstand anzutasten (der liegt so lange unter OWN). Bis Stufe 20. Die Rezepte sind dort noch alle zu entdecken. */
+  const PROBE_MAX = 20;
   function probeState(stage) {
-    const N = Math.max(3, Math.min(PROBE_MAX, Math.round(stage) || 10)), s = fresh(), M = AG.MUSTER, [lv, gilde, schm, alch, sat] = M.at(N);
-    M.ids.slice(0, lv.length).forEach((id, j) => { s.heroes[id].unlocked = true; s.heroes[id].level = lv[j]; });
+    const N = Math.max(3, Math.min(PROBE_MAX, Math.round(stage) || 10)), s = fresh(), M = AG.MUSTER, [lv, gilde, schm, alch, sat, rk] = M.at(N);
+    M.ids.slice(0, lv.length).forEach((id, j) => { s.heroes[id].unlocked = true; s.heroes[id].level = lv[j]; if (rk) s.heroes[id].rank = rk[j]; });
     s.buildings = { gildenhalle: gilde, schmiede: schm, alchemie: alch, sattlerei: sat };
     s.gold = 300; s.probe = N; s.bag = [];
-    const own = id => { const b = { uid: s.nextUid++, id }; s.bag.push(b); return b.uid; };
-    M.gear(N).filter(g => !AG.ITEMS[g.id].base).forEach(({ h, id }) => { const g = s.heroes[h].gear; g[AG.slotsFor(h, id).find(sl => g[sl] == null)] = own(id); });
-    (M.FREE[N] || '').split(' ').filter(Boolean).forEach(own);
+    const own = (id, plus) => { const b = { uid: s.nextUid++, id }; if (plus) b.plus = plus; s.bag.push(b); return b.uid; };
+    M.gear(N).filter(g => !AG.ITEMS[g.id].base).forEach(({ h, id, plus }) => { const g = s.heroes[h].gear; g[AG.slotsFor(h, id).find(sl => g[sl] == null)] = own(id, plus); });
+    (M.FREE[N] || '').split(' ').filter(Boolean).forEach(id => own(id));
     s.path.reached = N; for (let k = 1; k < N; k++) s.path.stars[k] = 2;
     AG.UNLOCKS.forEach(u => { if (u.at < N) s.unl[u.id] = 1; });
     // Einführungen: alles, was vor dieser Stufe schon vorkam
@@ -55,6 +55,8 @@
     AG.pathRegions().forEach((R, i) => { const at = i * AG.PATH_PER;
       if (N > at) s.regions[R.id] = { unlocked: true, cleared: N > at + AG.PATH_PER };
       [R.plans, R.elitePlans].forEach(m => Object.keys(m || {}).forEach(k => { if (at + +k < N) seen['plan_' + m[k]] = 1; }));
+      if (R.bossPlan && N > at + AG.PATH_PER) seen['plan_' + R.bossPlan] = 1;
+      if (R.bossBig && N > at + AG.PATH_PER) seen['big_' + R.bossBig] = 1;
       Object.keys(R.bigs || {}).forEach(k => { if (at + +k < N) { seen.big = 1; seen['big_' + R.bigs[k]] = 1; } }); });
     Object.keys(AG.FOE_ROLES).forEach(k => { if (AG.roleFirst(k) < N) seen['role_' + k] = 1; });
     // Rucksack: bekannt, Fundstücke früherer Stufen entdeckt

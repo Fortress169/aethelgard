@@ -896,7 +896,7 @@ Ehrliche Antwort: mit dem Stand oben noch nicht ganz. Vier Quellen der Tiefe feh
 |---|---|---|
 | A | Feste Gegner ab Stufe 12: Ausgleich aus 2c raus, Sternfelder dreimal so stark, feste Tabelle für alle. **Erledigt mit Version 0.9.98.** | nichts |
 | B | Flüsterwald als Muster: Waldschatz, Verschmelzen, Mustergruppe je Stufe, Boss als Prüfung, Mitwachsen raus. **B1 erledigt mit Version 0.9.99** (siehe „Paket B1: gebaut und gemessen“), **B2 (Rezepte ab Stufe 14) erledigt mit Version 0.9.104.** | ein Sammelbild (ist da) |
-| C | Kristallgrotte: Kristallschatz mit dem Kniff „Aufladen“, Boss als Prüfung. Feinkonzept liegt vor (siehe „Paket C im Feinen“), gebaut wird erst nach dem Okay. | ein Sammelbild |
+| C | Kristallgrotte: Kristallschatz mit dem Kniff „Aufladen“, Boss als Prüfung. **C1 (Gegner) erledigt mit Version 0.9.112** (siehe „Paket C1: gebaut und gemessen“), C2 und C3 erst nach dem Okay. | ein Sammelbild |
 | D und weiter | je Gebiet ein Paket, in der Reihenfolge des Spiels | je ein Sammelbild |
 
 - Vor jedem Gebietspaket gibt es das Feinkonzept mit Skizze und dem Nachweis der drei Wege.
@@ -1383,8 +1383,8 @@ Punkte 9 bis 13 der Durchsicht in IDEEN.md, freigegeben mit „Ja Go“.
 
 ---
 
-### Paket C im Feinen: Die Kristallgrotte (Skizzen 20 bis 24, wartet auf das Okay des Nutzers)
-Stand 23.12., nur Konzept, nichts davon ist im Spiel. Die Zahlen stammen aus einer Probe-Messung: Der neue Schatz ist nur im Testlauf nachgebaut und kämpft gegen den echten Kristallkoloss.
+### Paket C im Feinen: Die Kristallgrotte (Skizzen 20 bis 24; C1 ist gebaut, C2 und C3 warten auf das Okay des Nutzers)
+Stand 23.12. C1 ist im Spiel (siehe „Paket C1: gebaut und gemessen“), der Schatz (C2) und die Glanzstück-Wahl (C3) sind nur Konzept. Die Zahlen stammen aus einer Probe-Messung: Der neue Schatz ist nur im Testlauf nachgebaut und kämpft gegen den echten Kristallkoloss.
 
 **Paket C in fünf Sätzen**
 1. Die Stufen 11 bis 20 bekommen einen eigenen Schatz aus 20 Fundstücken; den Waldschatz gibt es dort nicht mehr.
@@ -1504,7 +1504,7 @@ Typischer Spieler der Stufe 20 mit 24 Sternfunken gegen den Kristallkoloss, zwei
 #### Aufteilung
 | Paket | Inhalt | braucht vom Nutzer |
 |---|---|---|
-| C1 | Gegner: Mustergruppe bis Stufe 20, feste Stärken, Kampfpläne, Eiszapfen, Fangnetz, Kristallsturm. Bis C2 gilt weiter der Waldschatz, danach wird neu geeicht. | nichts |
+| C1 | Gegner: Mustergruppe bis Stufe 20, feste Stärken, Kampfpläne, Eiszapfen, Fangnetz, Kristallsturm. Bis C2 gilt weiter der Waldschatz, danach wird neu geeicht. **Erledigt mit Version 0.9.112.** | nichts |
 | C2 | Kristallschatz (16 Stücke), Aufladen, Kampfanzeige, Kodex-Seite, Rezepte auf Stufe 16 | ein Sammelbild (24 Bilder) |
 | C3 | Glanzstück-Wahl mit vier Glanzstücken, vier Rezepte der Grotte | nichts (dasselbe Sammelbild) |
 
@@ -1518,6 +1518,35 @@ Typischer Spieler der Stufe 20 mit 24 Sternfunken gegen den Kristallkoloss, zwei
 | 24 | Kodex, Reiter „Funde“: „Schatz der Kristallgrotte“ mit 20 Kacheln |
 
 Die Bilder der Fundstücke sind in den Skizzen gezeichnete Platzhalter.
+
+### Paket C1: gebaut und gemessen (Version 0.9.112)
+Stand 23.12. Die Stufen 11 bis 20 haben jetzt feste, geeichte Gegner wie der Flüsterwald.
+
+**Was im Spiel ist**
+- **Eiszapfen** (ab Stufe 11), **Fangnetz** (ab 13), Kampfplan **Beschuss** (ab 17), **Kristallwall** (ab 19), Boss mit **Kristallsturm** (Stufe 20). Je Stufe höchstens eine neue Regel, die ersten drei Stufen steht das Neue vorn, danach kommt alles gemischt. Ab Stufe 11 sind auch die Pläne und der Funkenregen aus dem Wald dabei.
+- Zwei Großangriffe in einem Kampf haben immer verschiedene Farben, damit man auf dem Brett jeden sofort erkennt.
+- Kristallsturm: Der Panzer hält 12 % des Boss-Lebens aus. Bricht er vor Ablauf der Uhr, fällt der Sturm aus und der Koloss taumelt 1,5 Sekunden. Sonst verlieren alle Helden 35 % ihres Lebens. Danach wächst ein neuer Panzer.
+- Abweichung von Skizze 22: Die Spalte der Eiszapfen ist orange markiert, nicht eisblau. Orange heißt im ganzen Spiel „dieses Feld wird getroffen“.
+- Bis C2 gibt es in der Grotte weiter den Waldschatz.
+
+**Mustergruppe bis Stufe 20.** Ausgewählt aus 150 durchgerechneten Spielern, am nächsten am Durchschnitt. Auf Stufe 13 und 14 ist ihre Ausrüstung auf +1 und +2 begrenzt: Die Werkstatt ist dort neu, und mit den ausgewählten Stücken lag sie 6 bis 11 % über dem Durchschnitt. Die Stärke der Gegner steigt dadurch gleichmäßig. Die Probe-Spielstände gehen jetzt bis 20 und tragen genau diese Ausrüstung.
+
+**Ganze Spieler, erster Anlauf** (Helden, Ausrüstung, Gebäude, Schmiede und Einkäufe mitgerechnet)
+
+| Stufe | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 (Boss) | alle | Anläufe |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Rucksack mit Plan (12 Spieler) | 50 | 67 | 83 | 58 | 82 | 45 | 70 | 90 | 80 | 90 % | 71 % | 1,65 |
+| sorgfältig, ohne Plan (6 Spieler) | 33 | 40 | 80 | 60 | 80 | 40 | 20 | 60 | 100 | 60 % | 57 % | 2,31 |
+
+- Zum Vergleich der Flüsterwald: sorgfältig 48 bis 63 %, Boss 59 %, mit Plan am Boss 90 %.
+- Stufe 13 war im ersten Entwurf eine Mauer (17 % sorgfältig, 4 von 12 Spielern kamen in zehn Anläufen nicht durch), vor allem der Elitekampf im zweiten Abschnitt. Nach der Begrenzung der Mustergruppe: 50 % ohne Plan, 75 % mit Plan (je 16 Spieler), je einer blieb hängen.
+- Boss einzeln: Der erste Panzer bricht je nach Aufstellung in 27 bis 37 % der Fälle. Danach gewinnt man deutlich öfter (39 und 71 %) als nach einem Sturm (6 und 25 %).
+- **Stärke lohnt sich, und die Karte sagt die Wahrheit** (193 Stufen-Versuche, Schwellen wie im Wald): „Gut machbar“ gelingt zu 87 % im ersten Anlauf, „Fordernd“ zu 61 %, „Sehr schwer“ zu 29 %.
+- **Grenzen:** Bei 6 bis 12 Spielern je Zahl streut ein einzelner Wert um 15 bis 20 Punkte; verlässlich sind die Summen. Nach C2 (neuer Schatz) wird neu geeicht.
+
+**Kopfzeile und Laden-Knopf**
+- Der Knopf „Laden“ lag auf dem iPhone ab vier Rucksack-Medaillons über ihnen. Er sitzt jetzt oben rechts unter den Sternfunken. Gemessen mit 0 bis 17 Medaillons: keine Überdeckung.
+- Dabei gefunden: Die Titelkarte verdeckte auf dem iPhone die Uhr des Bosses (in 10 von 10 Boss-Kämpfen, auch auf Stufe 10) und teils die Zeichen der hinteren Gegner. Die Karte ist jetzt flacher, Kampfplan und Großangriff stehen nebeneinander. Nachgemessen auf den Stufen 4, 10, 12, 15, 17 und 20: in keinem Kampf verdeckt. Auch sechs Herzen passen hinein.
 
 ## 3. Weg selbst bauen (Landschaftskarten)
 
@@ -1772,7 +1801,7 @@ Anlass: Frage des Nutzers, ob die Reihenfolge der Freischaltungen Sinn ergibt. I
 - **Im echten Spiel nachgeprüft** (Probe-Spielstände 5, 8 und 10, echter Laden, echte Oberfläche): Die Helden sind ohne Rucksack so stark wie die der Mustergruppe (0,88 bis 1,07; ein Kampf 1,20). Mit überlegter Aufstellung gingen alle neun Kämpfe des ersten Abschnitts gut. Wer wahllos nur Ausrüstung einpackt und kein Fundstück, liegt im zweiten Abschnitt der Stufen 8 und 10 bei 81 bis 97 % der Mustergruppe und scheitert dort am Elitekampf.
 - Im echten Laden kommt ein überlegter Packer genauso weit wie die Mustergruppe, obwohl nur vier Stücke auf einmal ausliegen (je Stufe 150 Einkäufe; Abschnitt 1 und 2 im Mittel 98 bis 104 %, am Schluss ab Stufe 5 110 bis 130 %).
 
-**Kristallgrotte (Stufen 11 bis 14), dieselbe Messung:** Dort gibt es die Mustergruppe noch nicht, die Gegner sind die alten. Der erste Anlauf gelingt sorgfältigen Spielern zu 100 / 73 / 92 / 92 %, flüchtigen zu 98 / 73 / 90 / 92 %. Das ist viel zu leicht: Sorgfalt macht dort kaum einen Unterschied. Gehört ins Paket C (feste, geeichte Gegner auch dort).
+**Kristallgrotte (Stufen 11 bis 14), dieselbe Messung:** Dort gibt es die Mustergruppe noch nicht, die Gegner sind die alten. Der erste Anlauf gelingt sorgfältigen Spielern zu 100 / 73 / 92 / 92 %, flüchtigen zu 98 / 73 / 90 / 92 %. Das ist viel zu leicht: Sorgfalt macht dort kaum einen Unterschied. **Behoben mit Version 0.9.112** (Paket C1).
 
 ## Reihenfolge der Umsetzung
 Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, bevor das nächste kommt.
@@ -1833,5 +1862,6 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 25. **Kampftempo:** Das alte 2× ist seit 0.9.108 das normale Tempo, das neue 2× ist doppelt so schnell (Nutzer am 22.12.).
 26. **Selbstverständliche Bedienung gehört ins Spiel** (Nutzer am 22.12.: „Ich will dass du solche Quality of life Sachen (für den Spieler), die eigentlich Standard sein sollten, in Spiel mit einbaust.“). Punkte 1 bis 8 der Durchsicht umgesetzt in Version 0.9.110 („Ja“), siehe „Bedienung, Paket 1“. Punkte 9 bis 13 umgesetzt in Version 0.9.111 („Ja Go“), siehe „Bedienung, Paket 2“. Bewusst nicht dabei: automatisch packen und „beste Ausrüstung anlegen“.
 27. **Konzept für die Kristallgrotte ausarbeiten** (Nutzer am 23.12.: „Ja mach mal“ auf „Soll ich das Konzept für die Kristallgrotte ausarbeiten?“). Das gilt nur für das Konzept, nicht für den Bau. Siehe „Paket C im Feinen“.
+28. **C1 bauen und veröffentlichen** (Nutzer am 23.12.: „ja mach“ auf „Soll ich den ersten Schritt bauen und veröffentlichen, also die stärkeren Gegner der Stufen 11 bis 20 mit Großangriffen und neuem Boss, dazu den Fehler mit dem Knopf „Laden“?“). Gilt nur für C1. Umgesetzt in Version 0.9.112.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.

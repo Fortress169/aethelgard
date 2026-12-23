@@ -140,7 +140,14 @@
   const GLOW = { ember: ['255,236,170', '255,130,40'], frost: ['235,250,255', '120,200,255'], leaf: ['235,255,210', '110,220,90'],
     moon: ['245,245,255', '150,165,255'], gold: ['255,250,225', '255,195,70'] };
   const ease = t => 1 - Math.pow(1 - t, 3);
-  const EMBER_FALL = 0.26;   // Funkenregen: Fallzeit eines Funkens
+  const EMBER_FALL = 0.26;   // Funkenregen, Eiszapfen: Fallzeit
+  const ICE = '120,205,255';
+  /* Kristallpanzer auf einem Feld von 116 × 122: F Facetten [Ecken, Deckkraft], O Umriss, R Risse (je Viertel Schaden kommt eine Gruppe dazu) */
+  const SHELL = (() => { const P = s => s.split(' ').map(q => q.split(',').map(Number)); return {
+    F: [['58,0 26,18 58,34', .5], ['58,0 90,18 58,34', .34], ['26,18 6,52 34,58 58,34', .36], ['90,18 110,52 82,58 58,34', .22], ['34,58 58,34 82,58 58,84', .12], ['6,52 34,58 20,100', .3], ['110,52 82,58 96,100', .18],
+      ['34,58 58,84 44,118 20,100', .22], ['82,58 58,84 72,118 96,100', .14], ['58,84 44,118 72,118', .26]].map(([q, o]) => [P(q), o]),
+    O: P('58,0 90,18 110,52 96,100 72,118 44,118 20,100 6,52 26,18'),
+    R: [['94,24 84,36 88,46 76,56', '84,36 74,32'], ['14,72 28,76 32,90 46,94', '28,76 36,66 34,56', '32,90 24,98'], ['60,2 54,18 62,30 52,44 58,58', '52,44 40,42', '62,30 74,24', '104,76 90,80 86,96 74,104', '90,80 82,70']].map(g => g.map(P)) }; })();
   const AIM_N = 3;           // Feld-Angriffe: so viele Proben sagen voraus, wo die Gruppe beim ersten Einschlag steht
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -192,16 +199,15 @@
       this.q('shop').hidden = run.daily === 'n';   // Anspruchsvoll: feste Truppe, kein Laden
       this.q('name').textContent = fight.name;
       this.q('dots').innerHTML = Array.from({ length: run.maxHearts }, (_, i) => AG.icon('i-heart', i < run.hearts ? 'on' : 'off')).join('');
-      this.q('dots').classList.add('bt-hearts');
       this.q('coins').textContent = run.coins;
-      // Kampfplan: Band unter dem Titel, Antippen erklärt ihn
+      // Kampfplan: Band am Fuß des Schilds, Antippen erklärt ihn
       const pl = this.q('plan'), PL = fight.plan && AG.PLANS[fight.plan];
       pl.hidden = !PL;
       if (PL) { pl.innerHTML = `<span class="bx-pics">${[...new Set(PL.roles)].map(r => AG.roleIcon(r)).join('')}</span><small>Kampfplan</small><b>${PL.name}</b>`; pl.onclick = () => this.planInfo(fight.plan); }
-      // Großangriffe: eigenes Band (allein oder unter dem Kampfplan), Antippen erklärt sie
+      // Großangriffe: eigenes Band (allein oder neben dem Kampfplan), Antippen erklärt sie
       const bb = this.q('big'), BG = (fight.big || []).filter(id => AG.BIG[id]);
-      bb.hidden = !BG.length; pl.classList.toggle('up', !!PL && BG.length > 0);
-      if (BG.length) { bb.innerHTML = `<span class="bx-pics">${BG.map(id => AG.bigIcon(id)).join('')}</span><small>${BG.length > 1 ? 'Angriffe' : 'Angriff'}</small><b>${BG.length > 1 ? '×' + BG.length : AG.BIG[BG[0]].name}</b>`; bb.onclick = () => this.bigInfo(fight); }
+      bb.hidden = !BG.length; pl.parentNode.classList.toggle('two', !!PL && BG.length > 0);
+      if (BG.length) { bb.innerHTML = `<span class="bx-pics">${BG.map(id => AG.bigIcon(id)).join('')}</span><small>${BG.length > 1 ? 'Angriffe' : 'Angriff'}</small><b>${BG.length > 1 ? (PL ? BG.length + '\u00a0Angriffe' : '×' + BG.length) : AG.BIG[BG[0]].name}</b>`; bb.onclick = () => this.bigInfo(fight); }
       const boss = this.foes.find(f => f.boss);
       this.q('boss').hidden = !boss;
       if (boss) { this.q('bossname').textContent = boss.leader ? fight.name : AG.ENEMIES[boss.kind].name; this.bossU = boss; } else this.bossU = null;
@@ -211,7 +217,7 @@
 
     restoreFight() {
       const run = this.run;
-      this.fx = []; this.nums = []; this.shouts = []; this.bigFlash = []; this.embers = []; this.starQ = []; this.endT = 0; this.acc = 0;
+      this.fx = []; this.nums = []; this.shouts = []; this.bigFlash = []; this.embers = []; this.shatter = []; this.starQ = []; this.endT = 0; this.acc = 0;
       this.sim = AG.Sim.restore(run.snap);
       this.heroes = this.sim.units.filter(u => u.side === 'hero');
       this.foes = this.sim.units.filter(u => u.side === 'foe');
@@ -234,13 +240,12 @@
         <div class="bx-top">
           <button class="bx-ib" data-b="retreat" aria-label="Zur Karte">${AG.icon('i-map')}</button>
           <div class="bx-title">
-            <small data-b="region"></small><b data-b="name"></b>
-            <div class="bx-hearts" data-b="dots"></div>
+            <div class="bx-l1"><small data-b="region"></small><div class="bx-hearts" data-b="dots"></div></div><b data-b="name"></b>
             <div class="bt-boss" data-b="boss" hidden><span data-b="bossname"></span><div class="bt-bossbar"><i data-b="bosshp"></i><em data-b="bosssh"></em></div><div class="bt-baff" data-b="bossaff"></div></div>
-            <button class="bx-plan" data-b="plan" hidden></button>
-            <button class="bx-plan bx-big" data-b="big" hidden></button>
+            <div class="bx-bands"><button class="bx-plan" data-b="plan" hidden></button><button class="bx-plan bx-big" data-b="big" hidden></button></div>
           </div>
-          <div class="bx-coins">${AG.icon('i-star')}<b data-b="coins"></b></div>
+          <div class="bx-side"><div class="bx-coins">${AG.icon('i-star')}<b data-b="coins"></b></div>
+            <button class="bx-shop" data-b="shop">${AG.icon('i-shop')}<span>Laden</span></button></div>
         </div>
         <div class="bt-banner" data-b="banner"></div>
         <canvas class="rk-hl" data-b="packhl" hidden></canvas>
@@ -248,7 +253,6 @@
         <div class="bx-bottom">
           <div class="bx-traits" data-b="bottom"></div>
           <div class="bx-act">
-            <button class="bx-shop" data-b="shop">${AG.icon('i-shop')}<span>Laden</span></button>
             <button class="bx-go" data-b="go">${AG.icon('i-swords')}<span>Kampf!</span><small data-b="count"></small></button>
             <button class="bx-ib bt-speed" data-b="speed" aria-label="Tempo">1×</button>
             <button class="bx-ib" data-b="pause" aria-label="Pause">${AG.icon('i-pause')}</button>
@@ -386,7 +390,7 @@
       // Großangriff: Felder bzw. Reihen sind fest; der zweite Träger eines Kampfes kommt etwas später dran
       if (big && AG.BIG[big]) {
         u.big = big;
-        if (AG.BIG[big].boss) u.bigRows = (fire || []).slice(); else if (fire) u.bigCells = fire.map(x => x.slice());
+        if (AG.BIG[big].rows) u.bigRows = (fire || []).slice(); else if (fire) u.bigCells = fire.map(x => x.slice());
         const nth = fight.foes.filter(f => f[7]).findIndex(f => f[1] === r && f[2] === c);
         u.bigFirst = AG.BIG_K.first + Math.max(0, nth) * AG.BIG_K.gap;
         if (AG.BIG[big].hold) u.hold = true;
@@ -416,7 +420,7 @@
       return u;
     },
     /* Wohin die Großangriffe zielen – einmal beim ersten Öffnen des Kampfes, danach bleibt es fest (nur die Bernsteinflut wandert im Kampf).
-       Aschenmal: Der Träger stellt sich dem richtigen Helden gegenüber. Feld-Angriffe: dorthin, wo die Gruppe beim ersten Einschlag stehen
+       Aschenmal, Fangnetz: Der Träger stellt sich dem richtigen Helden gegenüber. Feld-Angriffe: dorthin, wo die Gruppe beim ersten Einschlag stehen
        wird, wenn sie so bleibt – sonst regnete es auf leere Felder, denn fast alle Helden laufen nach dem Start los. Das zeigen AIM_N
        unsichtbare Kämpfe bis zum ersten Einschlag. Wer umstellt, weicht aus.
        Als Generator, damit die Eichung im Hintergrund dazwischen Luft holen kann. */
@@ -428,8 +432,9 @@
         const B = AG.BIG[f[7]];
         if (!B || B.kind !== 'ziel') return;
         // Aschenmal: Der Träger stellt sich dem Fernkämpfer gegenüber, der am meisten austeilt (so weit in seiner Reihe Platz ist).
-        const val = h => h ? (h.range > 1 ? 2 : 1) * (1 + (h.atk || 0) / tA) : 0;
-        const cols = [0, 1, 2, 3, 4].map(c => [c, val(AG.Sim.bigTarget({ c }, hs))]).sort((a, b) => b[1] - a[1] || Math.abs(a[0] - f[2]) - Math.abs(b[0] - f[2]) || a[0] - b[0]);
+        // Fangnetz: der Spalte, an deren Spitze steht, wer am meisten austeilt – Verteidiger zuletzt.
+        const val = h => h ? (B.front ? (AG.HEROES[h.kind].role === 'tank' ? 0.5 : 1) : h.range > 1 ? 2 : 1) * (1 + (h.atk || 0) / tA) : 0;
+        const cols = [0, 1, 2, 3, 4].map(c => [c, val(AG.Sim.bigTarget({ c, big: f[7] }, hs))]).sort((a, b) => b[1] - a[1] || Math.abs(a[0] - f[2]) - Math.abs(b[0] - f[2]) || a[0] - b[0]);
         const now = cols.find(x => x[0] === f[2])[1];
         for (const [c, v] of cols) {
           if (c === f[2] || v <= now) break;
@@ -461,7 +466,12 @@
       }
       aim.forEach((f, i) => {
         const at = seen[i].flat();
-        if (AG.BIG[f[7]].boss) {
+        if (AG.BIG[f[7]].column) {
+          // Eiszapfen: die Spalte, in der die meisten stehen werden
+          const sc = x => at.reduce((a, q) => a + (q[1] === x && q[0] >= 2 ? q[2] : 0), 0);
+          const x = [2, 1, 3, 0, 4].sort((a, b) => sc(b) - sc(a) || Math.abs(a - f[2]) - Math.abs(b - f[2]))[0];
+          f[6] = [2, 3, 4, 5, 6].map(r => [r, x]);
+        } else if (AG.BIG[f[7]].rows) {
           const sc = r => at.reduce((a, q) => a + (q[0] === r ? q[2] : 0), 0);
           f[6] = [[1, 2, 3, 4, 5, 6].sort((a, b) => sc(b) - sc(a) || b - a)[0]];
         } else {
@@ -560,7 +570,7 @@
     },
 
     /* Einschätzung einer Stufe auf der Gebietskarte → { lv: 0 „Gut machbar", 1 „Fordernd", 2 „Sehr schwer", rec, own }.
-       · Flüsterwald ab Stufe 3 (feste, an der Mustergruppe geeichte Gegner): Vergleich der Kampfkraft am Ende der Expedition –
+       · Flüsterwald ab Stufe 3 und Kristallgrotte (feste, an der Mustergruppe geeichte Gegner): Vergleich der Kampfkraft am Ende der Expedition –
          die typische eigene Gruppe (stärkste Helden des Trupps, zwei davon ★★, von ihrer Ausrüstung das, was bis dahin
          in den Rucksack passt, E.packBest) gegen die Mustergruppe der Stufe, beide ohne Fundstücke.
          REC: ab welchem Verhältnis es „Gut machbar" bzw. „Fordernd" heißt (gemessen an durchgespielten Expeditionen, KONZEPT.md).
@@ -634,7 +644,7 @@
     setupFight(quiet) {
       const S = AG.Save.state, run = this.run, fight = this.fight;
       this.phase = 'prep'; run.phase = 'prep'; delete run.snap; delete run.res;
-      this.fx = []; this.nums = []; this.shouts = []; this.bigFlash = []; this.embers = []; this.starQ = []; this.sim = null; this.endT = 0; this.resultShown = false;
+      this.fx = []; this.nums = []; this.shouts = []; this.bigFlash = []; this.embers = []; this.shatter = []; this.starQ = []; this.sim = null; this.endT = 0; this.resultShown = false;
       this.q('result').hidden = true; this.q('pack').hidden = false;
 
       const T = this.makeTeams(fight);
@@ -687,10 +697,15 @@
           <div class="pl-roles">${roles.map(r => { const R = AG.FOE_ROLES[r]; return `
             <div class="pl-role">${AG.roleIcon(r)}<div><b style="color:${R.color}">${R.name}${P.roles.filter(x => x === r).length > 1 ? ' ×' + P.roles.filter(x => x === r).length : ''}</b><p>${R.short}</p></div></div>`; }).join('')}</div>
           <p class="ri-tip"><b>Tipp:</b> ${P.tip}</p>
-          <p class="ri-note">Im Kampfplan sind die Rollenträger zäher und schlagen härter zu – die übrigen Gegner sind dafür schwächer.</p>
+          <p class="ri-note">Im Kampfplan sind die Rollenträger zäher und schlagen härter zu\u00a0– die übrigen Gegner sind dafür schwächer.</p>
         </div>
         <div class="hc-btns"><button class="btn primary" data-a="ok">Verstanden</button></div>`, { center: true, cls: 'narrow' });
       sh.el.querySelector('[data-a=ok]').onclick = sh.close;
+    },
+    /* Wann kommt er? Der Kristallsturm hängt an seinem Panzer: Erst mit dem nächsten Panzer läuft die Uhr wieder */
+    bigWhen(B, first) {
+      const K = AG.BIG_K;
+      return `Zuerst nach ${first}\u00a0s, ${B.arm ? `dann wächst ein neuer Panzer und die Uhr startet neu` : `danach alle ${K.every}\u00a0s`}. Fähigkeiten und Betäubungen werfen die Uhr um ${K.back}\u00a0s zurück.`;
     },
     /* Großangriffe erklären: beim ersten Mal als Einführung (mit der Uhr-Regel), sonst per Antippen. then: läuft nach dem Schließen (z. B. die Einführung eines neuen Kampfplans) */
     bigInfo(fight, intro, stack, then) {
@@ -708,7 +723,7 @@
           ${one ? `<p class="ri-tx">${one.B.text}</p>${one.B.tip ? `<p class="ri-tip"><b>Tipp:</b> ${one.B.tip}</p>` : ''}`
             : `<div class="pl-roles">${list.map(x => `
             <div class="pl-role">${AG.bigIcon(x.id)}<div><span class="bgi-h"><b style="color:${col(x)}">${x.B.name}</b><small>zuerst nach ${x.first}\u00a0s</small></span><p>${x.B.text}</p></div></div>`).join('')}</div>`}
-          <p class="ri-note">${one ? `Zuerst nach ${one.first}\u00a0s, danach alle ${K.every}\u00a0s.` : `Danach alle ${K.every}\u00a0s.`} Fähigkeiten und Betäubungen werfen die Uhr um ${K.back}\u00a0s zurück. Fällt der Gegner, bleibt der Angriff aus.</p>
+          <p class="ri-note">${one ? this.bigWhen(one.B, one.first) : `Danach alle ${K.every}\u00a0s. Fähigkeiten und Betäubungen werfen die Uhr um ${K.back}\u00a0s zurück.`}${one && one.B.arm ? '' : ' Fällt der Gegner, bleibt der Angriff aus.'}</p>
         </div>
         <div class="hc-btns"><button class="btn primary" data-a="ok">Verstanden</button></div>`, { center: true, cls: 'narrow', onClose: then ? () => setTimeout(then, 380) : null });
       sh.el.querySelector('[data-a=ok]').onclick = sh.close;
@@ -949,7 +964,7 @@
       const fa = id => row(AG.abilIcon(id), AG.FOE_ABIL[id].color, AG.FOE_ABIL[id].name, AG.FOE_ABIL[id].text, AG.FOE_ABIL[id].tip);
       const RL = u.role && AG.FOE_ROLES[u.role], BG = u.big && AG.BIG[u.big], BK = AG.BIG_K;
       const rows = [
-        ...(BG ? [row(AG.bigIcon(u.big), AG.BIG_KIND[BG.kind].color, BG.name, BG.text, `Alle ${BK.every}\u00a0s, zuerst nach ${u.bigFirst || BK.first}\u00a0s. Fähigkeiten und Betäubungen werfen die Uhr um ${BK.back}\u00a0s zurück.`)] : []),
+        ...(BG ? [row(AG.bigIcon(u.big), AG.BIG_KIND[BG.kind].color, BG.name, BG.text, this.bigWhen(BG, u.bigFirst || BK.first))] : []),
         ...(RL ? [row(AG.roleIcon(u.role), RL.color, RL.name, RL.text, RL.tip)] : []),
         ...(V ? [fa(V.type)] : []),
         ...(ab && AG.FOE_ABIL[ab] ? [fa(ab)] : []),
@@ -990,6 +1005,7 @@
       }
       this.fx = this.fx.filter(f => (f.t += rdt) < f.dur);
       this.bigFlash = this.bigFlash.filter(f => (f.t += rdt) < f.dur);
+      if (this.shatter.length) this.shatter = this.shatter.filter(f => (f.t += rdt) < f.dur);
       // Großangriff: die angezeigte Uhr gleitet der echten nach (beim Stören dreht der Ring sichtbar zurück)
       for (const u of this.foes) if (u.bigT != null) {
         u._bigShow = u._bigShow == null || u.bigT < u._bigShow ? u.bigT : u._bigShow + (u.bigT - u._bigShow) * Math.min(1, dt * 9);
@@ -1004,7 +1020,7 @@
         // nur bei Änderung anfassen – sonst rechnet der Browser jedes Bild das Layout neu
         const hp = Math.round(b.hp / b.maxHp * 400) / 4, shd = Math.round(Math.min(100, b.shield / b.maxHp * 100) * 4) / 4;
         if (hp !== this._bossHp) { this._bossHp = hp; this.q('bosshp').style.transform = `scaleX(${hp / 100})`; }
-        if (shd !== this._bossSh) { this._bossSh = shd; this.q('bosssh').style.transform = `scaleX(${shd / 100})`; }
+        if (shd !== this._bossSh) { this._bossSh = shd; this.q('bosssh').style.transform = `scaleX(${shd / 100})`; this.q('bosssh').classList.toggle('kr', b.bigArm > 0); }
       }
     },
 
@@ -1021,6 +1037,11 @@
       else if (e.t === 'shout') this.shouts.push({ u: e.u, text: e.text, t: 0, col: e.col, big: e.big });
       else if (e.t === 'disturb') e.u._bigFx = { t: 0, v: e.v };
       else if (e.t === 'bighit') this.onBigHit(e);
+      else if (e.t === 'armor') {
+        // Kristallpanzer: wächst neu, zerbricht oder entlädt sich
+        const u = e.u;
+        if (e.broke || e.storm) this.shatter.push({ t: 0, dur: e.storm ? 0.95 : 0.75, storm: e.storm, r: u.py, c: u.px, H: this.unitH(u, this.tile(u.py, u.px)) }); else u._armT = this.clock;
+      }
       else if (e.t === 'steal') {
         // Dieb entkommen: Sternfunken sind weg (auch die Zinsen rechnen ab dem neuen Stand)
         const run = AG.Expedition.run();
@@ -1571,7 +1592,7 @@
       this.drawTiles(c, t);
       const RP = this.rolePlans(), BP = this.bigPlans();
       if (RP.length) this.drawRoleGround(c, t, RP);
-      const bigOn = BP.length || this.bigFlash.length || this.embers.length || this.foes.some(f => f._bz && f._bz.some(z => z.a > 0.02)) || (this.sim && (this.sim.howlT > this.sim.time || this.heroes.some(h => h.alive && h.markT > this.sim.time)));
+      const bigOn = BP.length || this.bigFlash.length || this.embers.length || this.shatter.length || this.foes.some(f => f._bz && f._bz.some(z => z.a > 0.02)) || (this.sim && (this.sim.howlT > this.sim.time || this.heroes.some(h => h.alive && h.markT > this.sim.time)));
       if (bigOn) this.drawBigGround(c, t, BP);
 
       const units = [...this.foes, ...this.heroes].filter(u => !u.hidden);
@@ -1669,7 +1690,7 @@
             c.restore();
             this.tileQuad(c, p.row, col); c.lineWidth = 2; c.strokeStyle = `rgba(200,50,30,${0.85 * k})`; c.stroke();
           }
-          const L = this.tile(p.row, -0.62); this.roleBadge(c, 'belagerer', L.x, L.y, L.tw * 0.36);
+          const L = this.tile(p.row, -0.62), z = L.tw * 0.36; this.roleBadge(c, 'belagerer', Math.max(z / 2 + 5, L.x), L.y, z);   // ganz vorn reicht das Brett fast bis zum Rand
         }
         if (u.role === 'priester') this.drawPrayer(c, t, u, prep, p);
         if (u.role === 'frostweber' && p) p.cells.forEach(([r, col]) => this.drawIceTile(c, t, r, col, prep ? 0.85 : 1));
@@ -1827,11 +1848,13 @@
           z.a += ((on ? K.trace : 0) - z.a) * Math.min(1, dt * 3.5);
           // Funkenregen: Die ersten Funken fallen schon beim Ausholen, damit sie genau zum Einschlag aufkommen
           if (AG.BIG[u.big].rain && live && u.bigDue != null && !z.rain) { z.rain = 1; this.emberRain(z.cells, 2, K.cast - EMBER_FALL - 0.06, 0.1); }
+          // Eiszapfen: Sie lösen sich beim Ausholen von der Decke und stecken genau zum Einschlag im Boden
+          if (AG.BIG[u.big].ice && live && u.bigDue != null && !z.rain) { z.rain = 1; this.iceFall(z.cells, Math.max(0, u.bigDue - EMBER_FALL)); }
           if (u.bigDue == null) z.rain = 0;
         }
         if (Z.length > 1) u._bz = Z.filter(z => z.row === row || z.a > 0.01 || z.g > 0.01);
       }
-      if (this.embers.length) this.embers = this.embers.filter(e => (e.t += dt) < EMBER_FALL + 0.3);
+      if (this.embers.length) this.embers = this.embers.filter(e => (e.t += dt) < EMBER_FALL + (e.ice ? 0.95 : 0.3));
     },
     /* n Funken je Feld, verteilt über span Sekunden ab delay */
     emberRain(cells, n, delay, span) {
@@ -1839,13 +1862,18 @@
       cells.forEach(([r, x], j) => { for (let i = 0; i < n; i++) { const q = j * 17 + i * 5;
         this.embers.push({ r: r + (rnd(q) - 0.5) * 0.56, c: x + ((i + rnd(q + 1)) / n - 0.5) * 0.72, s: 0.8 + rnd(q + 2) * 0.5, t: -(delay + span * ((i + rnd(q + 3)) / n)) }); } });
     },
+    /* Je Feld zwei große Eiszapfen, links und rechts der Figur, dazu ein kleiner davor */
+    iceFall(cells, delay) {
+      cells.forEach(([r, x], j) => { const m = j % 2 ? -1 : 1;
+        [[-0.3 * m, -0.1, 1], [0.3 * m, 0.02, 0.86], [0.06 * m, 0.22, 0.6]].forEach(([dx, dy, s], i) => this.embers.push({ ice: 1, r: r + dy, c: x + dx, s, lean: (dx < 0 ? 1 : -1) * (i === 2 ? 0.05 : 0.12), t: -delay })); });
+    },
     /* Einschlag: Die Felder blitzen auf und jeder, der dort steht */
     onBigHit(e) {
       const u = e.u, B = AG.BIG[u.big], rgb = B.rgb || AG.BIG_KIND[B.kind].rgb;
       const cells = e.row != null ? Array.from({ length: COLS }, (_, x) => [e.row, x]) : u.bigCells;
       (e.hit || []).forEach(h => this.bigFlash.push({ t: 0, dur: 0.6, h, rgb }));
       if (!cells) return;
-      cells.forEach(([r, x]) => this.bigFlash.push({ t: 0, dur: B.rain ? 0.7 : 1.05, cell: [r, x], rgb, amber: !B.rain }));
+      cells.forEach(([r, x]) => this.bigFlash.push({ t: 0, dur: B.rows ? 1.05 : 0.7, cell: [r, x], rgb: B.ice ? ICE : rgb, amber: B.rows, ice: B.ice }));
       if (B.rain) this.emberRain(cells, 5, 0, 0.45);
     },
     /* Blasse Spur einer Zone: einmal gemalt, danach nur noch als Bild aufgesetzt */
@@ -1876,6 +1904,106 @@
       });
       c.restore();
     },
+    /* Ein Eiszapfen: fällt mit der Spitze voran, steckt dann im Boden, Splitter springen weg, und er zerfällt.
+       q: 0–1 Fall, danach Sekunden seit dem Einschlag */
+    drawIcicle(c, p, e, q) {
+      const h = p.tw * 0.62 * e.s, w = h * 0.2, k = q < 1 ? 0 : (e.t - EMBER_FALL), y0 = q < 1 ? p.y - p.tw * 2.6 * (1 - q * q) : p.y + h * 0.1, a = q < 1 ? Math.min(1, q * 4) : 1 - clamp((k - 0.55) / 0.4, 0, 1);
+      if (a <= 0) return;
+      c.save(); c.globalAlpha *= a; c.lineJoin = 'round';
+      if (q >= 1) {
+        // Fuß und wegspringende Splitter
+        c.beginPath(); c.ellipse(p.x, p.y, w * 1.9, w * 0.75, 0, 0, 6.283); c.fillStyle = 'rgba(12,32,60,.32)'; c.fill();
+        if (k < 0.4) for (let i = 0; i < 5; i++) { const v = (i - 2) / 2, u = k / 0.4, sx = p.x + v * p.tw * 0.32 * ease(u), sy = p.y - Math.sin(Math.min(1, u * 1.05) * Math.PI) * p.tw * (0.26 - Math.abs(v) * 0.1), z = p.tw * 0.045 * e.s * (1 - u * 0.4);
+          c.beginPath(); c.moveTo(sx, sy - z * 1.5); c.lineTo(sx + z, sy); c.lineTo(sx, sy + z * 1.2); c.lineTo(sx - z, sy); c.closePath(); c.fillStyle = '#e8f9ff'; c.fill(); c.lineWidth = 1; c.strokeStyle = 'rgba(30,84,140,.9)'; c.stroke(); }
+      }
+      c.translate(p.x, y0); c.rotate(e.lean || 0);
+      const out = [[0, 0], [-w * 0.55, -h * 0.42], [-w, -h * 0.9], [-w * 0.35, -h], [w * 0.45, -h * 0.97], [w, -h * 0.86], [w * 0.5, -h * 0.38]];
+      const poly = a2 => { c.beginPath(); a2.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); };
+      if (q >= 1) { c.beginPath(); c.rect(-p.tw, -p.tw * 2, p.tw * 2, p.tw * 2 - h * 0.08); c.clip(); }   // die Spitze steckt im Boden
+      poly(out); const g = c.createLinearGradient(0, -h, 0, 0); g.addColorStop(0, '#5fb4ec'); g.addColorStop(0.55, '#a9e0fb'); g.addColorStop(1, '#f2fcff');
+      c.fillStyle = g; c.fill(); c.lineWidth = 1.6; c.strokeStyle = 'rgba(22,70,124,.92)'; c.stroke();
+      poly([[0, 0], [-w * 0.55, -h * 0.42], [-w, -h * 0.9], [-w * 0.35, -h], [-w * 0.05, -h * 0.5]]); c.fillStyle = 'rgba(255,255,255,.5)'; c.fill();
+      c.restore();
+    },
+    /* Eis an den Füßen eines Eingefrorenen (vor der Figur) */
+    drawFrozen(c, it, left) {
+      const w = it.tw, a = clamp(left / 0.25, 0, 1);
+      c.save(); c.globalAlpha *= a; c.lineJoin = 'round';
+      [[-0.27, 0.02, 0.3, -0.28], [0.27, 0.02, 0.27, 0.3], [-0.12, 0.07, 0.36, -0.1], [0.13, 0.08, 0.31, 0.14], [0.01, 0.1, 0.2, 0]].forEach(([dx, dy, h0, l]) => {
+        const h = h0 * w, b = h * 0.27; c.save(); c.translate(it.x + dx * w, it.y + dy * w); c.rotate(l);
+        c.beginPath(); c.moveTo(-b, 0); c.lineTo(-b * 0.9, -h * 0.62); c.lineTo(0, -h); c.lineTo(b, -h * 0.68); c.lineTo(b * 0.9, 0); c.closePath();
+        const g = c.createLinearGradient(0, -h, 0, 0); g.addColorStop(0, '#f4fdff'); g.addColorStop(0.5, '#a4defa'); g.addColorStop(1, '#4fa3df');
+        c.fillStyle = g; c.fill(); c.lineWidth = 1.4; c.strokeStyle = 'rgba(22,70,124,.9)'; c.stroke();
+        c.beginPath(); c.moveTo(-b, 0); c.lineTo(-b * 0.9, -h * 0.62); c.lineTo(0, -h); c.lineTo(-b * 0.15, -h * 0.55); c.lineTo(-b * 0.1, 0); c.closePath(); c.fillStyle = 'rgba(255,255,255,.45)'; c.fill(); c.restore();
+      });
+      c.restore();
+    },
+    /* Fangnetz über einem Helden: einmal gemalt (Speichen und durchhängende Fäden), dann nur noch als Bild aufgesetzt */
+    netSprite() {
+      const key = this.dpr; if (this._net && this._net.key === key) return this._net;
+      const S = 120, cv = document.createElement('canvas'); cv.width = cv.height = Math.ceil(S * key); const g = cv.getContext('2d'); g.scale(key, key); g.translate(S / 2, S / 2); g.lineCap = g.lineJoin = 'round';
+      const N = 10, R = i => S * (0.445 + 0.035 * Math.sin(i * 2.4)), A = i => i / N * Math.PI * 2 + 0.16 + 0.07 * Math.sin(i * 1.7), P = (i, k) => [Math.cos(A(i)) * R(i % N) * k * 0.84, Math.sin(A(i)) * R(i % N) * k];
+      const web = () => { g.beginPath();
+        for (let i = 0; i < N; i++) { g.moveTo(0, 0); g.lineTo(...P(i, 1.04)); }
+        [0.26, 0.5, 0.74, 0.96].forEach(k => { for (let i = 0; i < N; i++) { const a = P(i, k), b = P(i + 1, k), m = [(a[0] + b[0]) / 2 * 0.82, (a[1] + b[1]) / 2 * 0.82]; g.moveTo(...a); g.quadraticCurveTo(m[0], m[1], ...b); } });
+        g.stroke(); };
+      g.strokeStyle = 'rgba(52,26,92,.85)'; g.lineWidth = 3.6; web(); g.strokeStyle = '#f6f0ff'; g.lineWidth = 1.7; web();
+      return (this._net = { key, cv, S });
+    },
+    drawNet(c, it, H, left, all) {
+      const s = this.netSprite(), on = ease(clamp((all - left) / 0.16, 0, 1)), a = clamp(left / 0.3, 0, 1), h = H * 1.12 * (0.45 + 0.55 * on) * (2 - a), t = this.clock;
+      c.save(); c.globalAlpha *= a * Math.min(1, 0.3 + on); c.translate(it.x, it.y - H * 0.46); c.rotate(0.035 * Math.sin(t * 7)); c.scale(1 + 0.02 * Math.sin(t * 9), 1);
+      c.drawImage(s.cv, -h / 2, -h / 2, h, h); c.restore();
+    },
+    /* Kristallpanzer des Kolosses: geschliffene Hülle, bekommt mit jedem Viertel mehr Risse. x/y sind die Füße, H die Höhe der Figur */
+    shellSprite(H, st) {
+      const key = [Math.round(H), this.dpr, st].join(), C = this._shell = this._shell || new Map(); if (C.has(key)) return C.get(key);
+      if (C.size > 12) C.clear();
+      const k = H * 1.24 / 122, w = 124 * k, h = 130 * k, cv = document.createElement('canvas'); cv.width = Math.ceil(w * this.dpr); cv.height = Math.ceil(h * this.dpr);
+      const g = cv.getContext('2d'); g.scale(this.dpr * k, this.dpr * k); g.translate(4, 4); g.lineJoin = g.lineCap = 'round';
+      const path = q => { g.beginPath(); q.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); };
+      // Leuchten um die Hülle, dann jede Facette mit eigenem Verlauf (Licht von links oben)
+      path(SHELL.O); g.closePath(); g.save(); g.shadowColor = 'rgba(110,205,255,.95)'; g.shadowBlur = 9 * k * this.dpr; g.lineWidth = 3; g.strokeStyle = '#9fe0ff'; g.stroke(); g.restore();
+      SHELL.F.forEach(([q, o]) => { const X = q.map(z => z[0]), Y = q.map(z => z[1]), gr = g.createLinearGradient(Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)), v = Math.min(0.72, o * 1.25 + 0.08);
+        gr.addColorStop(0, `rgba(236,251,255,${v})`); gr.addColorStop(0.55, `rgba(140,212,252,${v * 0.8})`); gr.addColorStop(1, `rgba(70,150,226,${v * 0.75})`);
+        path(q); g.closePath(); g.fillStyle = gr; g.fill(); g.lineWidth = 1.4; g.strokeStyle = 'rgba(240,252,255,.75)'; g.stroke(); });
+      SHELL.R.slice(0, st).forEach(r => r.forEach(q => { path(q); g.lineWidth = 3.4; g.strokeStyle = 'rgba(24,74,134,.6)'; g.stroke(); g.lineWidth = 1.5; g.strokeStyle = '#ffffff'; g.stroke(); }));
+      path(SHELL.O); g.closePath(); g.lineWidth = 4.6; g.strokeStyle = 'rgba(16,58,112,.75)'; g.stroke(); g.lineWidth = 2.4; g.strokeStyle = '#9fe0ff'; g.stroke();
+      const o = { cv, w: cv.width / this.dpr, h: cv.height / this.dpr, k }; C.set(key, o); return o;
+    },
+    drawShell(c, u, x, y, H, t) {
+      const prep = !this.sim, f = prep ? 1 : u.bigArm / (u.bigArm0 || 1), s = this.shellSprite(H, f > 0.75 ? 0 : f > 0.5 ? 1 : f > 0.25 ? 2 : 3);
+      const grow = u._armT == null ? 1 : ease(clamp((t - u._armT) / 0.4, 0, 1)), hot = !prep && (u.bigDue != null || u.bigT <= AG.BIG_K.pulse), z = (0.6 + 0.4 * grow) * (hot ? 1 + 0.018 * Math.sin(t * 16) : 1);
+      c.save(); c.translate(x, y + H * 0.12); c.scale(z, z); c.globalAlpha *= grow * (0.93 + 0.07 * Math.sin(t * 2.2));
+      c.drawImage(s.cv, -s.w / 2, -s.h + 4 * s.k, s.w, s.h);
+      // ein Glanz wandert über die Facetten; vor dem Sturm und bei Treffern leuchtet die ganze Hülle
+      const O = q => { c.beginPath(); q.forEach(([X, Y], i) => { const a = (X - 58) * s.k, b = (Y - 122) * s.k; i ? c.lineTo(a, b) : c.moveTo(a, b); }); c.closePath(); };
+      const g = t * 0.7 % 2.6; if (g < SHELL.F.length * 0.09) { const i = Math.floor(g / 0.09); O(SHELL.F[i][0]); c.fillStyle = `rgba(255,255,255,${0.4 * Math.sin((g / 0.09 - i) * Math.PI)})`; c.fill(); }
+      const gl = (hot ? 0.2 + 0.16 * Math.sin(t * 16) : 0) + (u.flash > 0 ? 0.3 * u.flash / 0.16 : 0);
+      if (gl > 0.01) { O(SHELL.O); c.fillStyle = `rgba(214,244,255,${Math.min(0.55, gl)})`; c.fill(); }
+      c.restore();
+    },
+    /* Der Panzer zerspringt: seine Facetten fliegen auseinander – beim Kristallsturm bis über das ganze Brett */
+    drawShatter(c) {
+      for (const f of this.shatter) {
+        const m = this.tile(f.r, f.c), k = f.H * 1.24 / 122, q = f.t / f.dur, e = ease(q), a = 1 - Math.pow(q, 2.2), cx = m.x, cy = m.y + f.H * 0.12 - 61 * k;
+        c.save(); c.lineJoin = 'round';
+        if (f.storm) {   // Druckwelle über das Brett
+          const rx = m.tw * (0.6 + 4.2 * e); c.globalAlpha = 1 - q;
+          [[9, 'rgba(18,64,120,.4)'], [5, 'rgba(120,205,255,.95)'], [2, '#f2fcff']].forEach(([lw, st]) => { c.beginPath(); c.ellipse(m.x, m.y, rx, rx * 0.72, 0, 0, 6.283); c.lineWidth = lw; c.strokeStyle = st; c.stroke(); });
+        }
+        c.globalAlpha = a;
+        const L = f.storm ? 3 : 1;
+        for (let n = 0; n < L; n++) SHELL.F.forEach(([pt, o], i) => {
+          const mx = pt.reduce((s, z) => s + z[0], 0) / pt.length, my = pt.reduce((s, z) => s + z[1], 0) / pt.length, an = Math.atan2(my - 61, mx - 58) + n * 0.42 + 0.2 * Math.sin(i * 3.1), d = f.H * (f.storm ? 0.9 + 0.75 * n + 0.35 * Math.sin(i * 1.9 + n) : 0.42 + 0.16 * Math.sin(i * 2.3)) * e;
+          const x = cx + (mx - 58) * k + Math.cos(an) * d * (f.storm ? 1.15 : 1), y = cy + (my - 61) * k + Math.sin(an) * d + (f.storm ? 0 : f.H * 0.5 * q * q), z = (f.storm ? 0.5 : 0.62) * (1 - 0.45 * q);
+          c.save(); c.translate(x, y); c.rotate((i % 2 ? 1 : -1) * q * (2.2 + i * 0.25)); c.beginPath();
+          pt.forEach(([X, Y], j) => { const u2 = (X - mx) * k * z, v = (Y - my) * k * z; j ? c.lineTo(u2, v) : c.moveTo(u2, v); }); c.closePath();
+          c.fillStyle = i % 2 ? '#c9efff' : '#8fd2f6'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(20,66,122,.9)'; c.stroke(); c.restore();
+        });
+        c.restore();
+      }
+    },
     /* Fallende Funken (über den Figuren) und ihr Aufkommen am Boden (darunter) */
     drawEmbers(c, ground) {
       const rgb = AG.BIG_KIND.feld.rgb;
@@ -1883,6 +2011,7 @@
       for (const e of this.embers) {
         if (e.t < 0) continue;
         const p = this.tile(e.r, e.c), q = e.t / EMBER_FALL;
+        if (e.ice) { if ((q >= 1) === !!ground) this.drawIcicle(c, p, e, q); continue; }
         if (q < 1 && !ground) {
           const H = p.tw * 1.7, y = p.y - H * (1 - q * q), x = p.x + p.tw * 0.24 * (1 - q), L = p.tw * 0.34 * e.s;
           c.globalAlpha = Math.min(1, q * 5);
@@ -1936,7 +2065,7 @@
       // Einschlag: Die Felder blitzen auf, und unter jedem Getroffenen springt ein heller Ring auf
       this.bigFlash.forEach(f => { if (!f.cell) return;
         const q = f.t / f.dur, a = Math.max(0, 1 - q * (f.amber ? 1.6 : 1.15));
-        if (a > 0) { this.tileQuad(c, ...f.cell); c.fillStyle = `rgba(255,238,190,${0.8 * a * a})`; c.fill(); c.lineWidth = 3; c.strokeStyle = `rgba(${f.rgb},${a})`; c.stroke(); }
+        if (a > 0) { this.tileQuad(c, ...f.cell); c.fillStyle = `rgba(${f.ice ? '215,242,255' : '255,238,190'},${0.8 * a * a})`; c.fill(); c.lineWidth = 3; c.strokeStyle = `rgba(${f.rgb},${a})`; c.stroke(); }
         if (f.amber) this.drawAmber(c, f.cell[0], f.cell[1], q);
       });
       if (this.embers.length) this.drawEmbers(c, true);
@@ -1994,6 +2123,7 @@
     drawBigTop(c, t, BP, list) {
       const K = AG.BIG_K, S = this.sim, prep = this.phase === 'prep';
       if (this.embers.length) this.drawEmbers(c, false);
+      if (this.shatter.length) this.drawShatter(c);
       c.save();
       // Marken je Held sammeln (ein Held kann mehrere tragen: sie stehen dann nebeneinander)
       const marks = new Map(), add = (h, m) => { const hu = h.u || h; if (!marks.has(hu)) marks.set(hu, { h, list: [] }); marks.get(hu).list.push(m); };
@@ -2023,7 +2153,7 @@
       BP.forEach(P => {
         const u = P.u, it = list.find(x => x.u === u);
         if (!it) return;
-        if (u === this.bossU || it.barX == null) this.drawBigRing(c, t, P, it.x, (it.top || it.y - 60) - 18, 13);
+        if (u === this.bossU || it.barX == null) this.drawBigRing(c, t, P, it.x, (it.top || it.y - 60) - (P.B.arm ? 20 + this.unitH(u, it) * 0.12 : 18), 13);
         else this.drawBigRing(c, t, P, it.x, it.barY - (u.elite ? 20.5 : 18.5), 11);
       });
       c.restore();
@@ -2461,7 +2591,7 @@
       }
 
       // Schild: schimmernde Rindenkugel
-      if (u.shield > 1 && u.alive) {
+      if (u.shield - (u.bigArm || 0) > 1 && u.alive) {
         c.save(); c.globalCompositeOperation = 'lighter';
         const R = H * 0.62, cy = y - H * 0.45, gr = c.createRadialGradient(x, cy, R * 0.55, x, cy, R);
         gr.addColorStop(0, 'rgba(255,226,160,0)'); gr.addColorStop(0.8, `rgba(255,214,140,${0.16 + 0.05 * Math.sin(t * 4)})`);
@@ -2518,16 +2648,20 @@
         const cu = tint(P.im, '#a04ae0');
         if (cu) { c.globalAlpha = alpha * (0.32 + 0.1 * Math.sin(t * 5)); c.drawImage(cu, -ax, -ay, w, h); c.globalAlpha = alpha; }
       }
-      // Frost: verlangsamte Einheiten schimmern eisblau
-      if (u.alive && this.sim && u.slowT > this.sim.time) {
-        const fr = tint(P.im, '#7fd4ff');
-        if (fr) { c.globalAlpha = alpha * 0.45; c.drawImage(fr, -ax, -ay, w, h); c.globalAlpha = alpha; }
+      // Frost: verlangsamte Einheiten schimmern eisblau, eingefrorene deutlich stärker
+      const ice = u.alive && this.sim && u.iceT > this.sim.time;
+      if (ice || u.alive && this.sim && u.slowT > this.sim.time) {
+        const fr = tint(P.im, ice ? '#3f9be4' : '#7fd4ff');
+        if (fr) { c.globalAlpha = alpha * (ice ? 0.5 : 0.45); c.drawImage(fr, -ax, -ay, w, h); c.globalAlpha = alpha; }
       }
       if (u.flash > 0) {
         const wh = white(P.im);
         if (wh) { c.globalAlpha = alpha * (u.flash / 0.16) * 0.4; c.drawImage(wh, -ax, -ay, w, h); }
       }
       c.restore();
+      if (ice) this.drawFrozen(c, it, u.iceT - this.sim.time);
+      if (u.alive && this.sim && u.netT > this.sim.time) this.drawNet(c, it, H, u.netT - this.sim.time, AG.BIG.fangnetz.net);
+      if (u.alive && u.big && AG.BIG[u.big].arm && (!this.sim || u.bigArm > 0)) this.drawShell(c, u, it.x, it.y, H, t);
       u._spr = [P.im, x, y, rot, sx * flip, sy, ax, ay, w, h, alpha];   // für drawHl
       // Treffbox für Ziehen
       u._box = { x0: x - w * 0.4, x1: x + w * 0.4, y0: y - h, y1: y + it.tw * 0.2 };

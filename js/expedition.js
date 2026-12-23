@@ -112,8 +112,8 @@
     if (plan) {
       const PL = AG.PLANS[plan];
       fitForPlan(foes, PL, P.foes);
-      // Nahkampf-Rollen zuerst, damit Bannerträger oder Fallensteller ihnen keinen Nahkämpfer wegnehmen
-      const ord = PL.roles.map((ro, i) => i).sort((a, b) => (/^(meuchler|rammbock)$/.test(PL.roles[b]) ? 1 : 0) - (/^(meuchler|rammbock)$/.test(PL.roles[a]) ? 1 : 0));
+      // Nahkampf-Rollen zuerst, damit Bannerträger oder Fallensteller ihnen keinen Nahkämpfer wegnehmen; der Schildträger zuletzt – er stellt sich vor die anderen
+      const rank = r => /^(meuchler|rammbock)$/.test(r) ? 0 : r === 'schild' ? 2 : 1, ord = PL.roles.map((ro, i) => i).sort((a, b) => rank(PL.roles[a]) - rank(PL.roles[b]));
       assignRoles(foes, { pool: ord.map(i => PL.roles[i]), n: PL.roles.length, cols: PL.cols && ord.map(i => PL.cols[i]), traps: PL.traps });
     } else if (!BG) assignRoles(foes, rolesFor(st, kind, sec));
     const big = BG ? placeBigs(foes, BG.ids, P.foes) : [];
@@ -140,22 +140,24 @@
     const r = st.region, m = r.bigs;
     if (!m) return null;
     if (kind === 'boss') return st.kind === 'boss' && r.bossBig ? { ids: [r.bossBig], solo: false } : null;
-    const open = Object.keys(m).map(Number).filter(x => x <= st.k).sort((a, b) => a - b).map(x => m[x]);
-    if (!open.length) return null;
-    const mix = st.k >= (r.bigMix || 99), nw = open[open.length - 1], fresh = m[st.k] === nw;
+    const at = Object.keys(m).map(Number).filter(x => x <= st.k).sort((a, b) => a - b), old = r.oldBigs || [], open = [...old, ...at.map(x => m[x])];
+    if (!at.length) return null;
+    // der neueste steht vorn, solange er neu ist (drei Stufen lang) – danach kommen alle gleich oft
+    const mix = st.k >= (r.bigMix || 99), now = st.k - at[at.length - 1] < 3, nw = now ? open[open.length - 1] : pick(open), fresh = !!m[st.k];
     if (kind === 'elite') {
       if (!mix && sec !== 0) return null;
-      // der neueste zuerst, dazu ein zweiter anderer
-      const rest = shuffle(open.filter(x => x !== nw));
+      // dazu ein zweiter anderer – nie zwei der gleichen Art, damit man auf dem Brett jeden sofort erkennt
+      const rest = shuffle(open.filter(x => AG.BIG[x].kind !== AG.BIG[nw].kind));
       return { ids: [nw, ...rest].slice(0, 2), solo: !mix };
     }
     const pool = open.filter(x => !AG.BIG[x].elite);
     if (!pool.length) return null;
-    const nf = pool[pool.length - 1];
+    const nf = now ? pool[pool.length - 1] : pick(pool);
     // ein gerade neuer Großangriff steht gleich am Anfang der Stufe, damit man ihn kennenlernt
     const first = sec === 0 && step === 0 && fresh && nf === nw;
     if (!first && Math.random() >= 0.5) return null;
-    return { ids: [first || pool.length === 1 || Math.random() < 0.6 ? nf : pick(pool.slice(0, -1))], solo: !mix };
+    // … und zwar allein, ohne Kampfplan
+    return { ids: [first || pool.length === 1 || Math.random() < 0.6 ? nf : pick(pool.filter(x => x !== nf))], solo: !mix || first };
   }
   /* Träger bestimmen: ein Gegner der passenden Art ohne Rolle (Champions zuletzt); fehlt er, wird ein anderer dazu.
      Feld-Angriffe bekommen ihre festen Felder (f[6]), der Träger steht im Eintrag f[7]. */
@@ -186,6 +188,7 @@
         const cs = [1, 2, 3].filter(c => !taken.includes(c)).sort((a, b) => Math.abs(a - f[2]) - Math.abs(b - f[2]) || Math.random() - 0.5), c = cs[0];
         f[6] = [[5, c], [4, c], [6, c], [5, c - 1], [5, c + 1]];
       }
+      if (id === 'eiszapfen') f[6] = [2, 3, 4, 5, 6].map(r => [r, f[2]]);   // eine ganze Spalte
       if (id === 'bernsteinflut') {
         // zwei der drei Heldenreihen, abwechselnd; die dritte bleibt frei
         const rows = shuffle([4, 5, 6]).slice(0, 2);
@@ -197,25 +200,28 @@
   }
   /* Kampfplan eines Kampfes: der neueste des Gebiets kommt am häufigsten; Elite, harte Stelle und Boss nehmen die schweren */
   function planFor(st, kind) {
-    const r = st.region, upTo = m => Object.keys(m || {}).map(Number).filter(x => x <= st.k).sort((a, b) => a - b).map(x => m[x]);
+    const r = st.region, keys = m => Object.keys(m || {}).map(Number).filter(x => x <= st.k).sort((a, b) => a - b);
     if (!r.plans) return null;
-    if (kind === 'boss') return st.kind === 'boss' ? r.bossPlan || null : upTo(r.elitePlans).pop() || upTo(r.plans).pop() || null;
-    const L = kind === 'elite' ? (upTo(r.elitePlans).length ? upTo(r.elitePlans) : upTo(r.plans)) : upTo(r.plans);
+    if (kind === 'boss' && st.kind === 'boss') return r.bossPlan || null;
+    // m: die neuen Pläne des Gebiets, old: was man aus früheren Gebieten schon kennt
+    const hard = kind !== 'fight' && (keys(r.elitePlans).length || r.oldElite), m = hard ? r.elitePlans : r.plans, old = (hard ? r.oldElite : r.oldPlans) || [];
+    const at = keys(m), L = [...old, ...at.map(x => m[x])];
     if (!L.length) return null;
-    const nw = L[L.length - 1];
-    return L.length === 1 || Math.random() < 0.55 ? nw : pick(L.slice(0, -1));
+    const now = at.length && (!old.length || st.k - at[at.length - 1] < 3), nw = L[L.length - 1];
+    if (!now) return pick(L);
+    return kind === 'boss' || L.length === 1 || Math.random() < 0.55 ? nw : pick(L.slice(0, -1));
   }
-  /* Ein Plan braucht Nahkämpfer für Meuchler und Rammbock: fehlen sie, treten Nahkämpfer des Gebiets an die Stelle von Schützen */
+  /* Ein Plan braucht Nahkämpfer für Meuchler, Rammbock und Schildträger: fehlen sie, treten Nahkämpfer des Gebiets an die Stelle von Schützen */
   function fitForPlan(foes, PL, pool) {
     const C = k => AG.COMBAT[k];
     const melee = k => (C(k).range || 1) <= 1 && !['mimic', 'blink'].includes(C(k).ab);
     const big = f => C(f[0]).boss || f[3] === 2 || AG.VARIANT[f[0]];
-    const want = PL.roles.filter(r => r === 'meuchler' || r === 'rammbock').length;
+    const MEL = ['meuchler', 'rammbock', 'schild'], want = PL.roles.filter(r => MEL.includes(r)).length;
     const mk = pool.filter(melee);
     if (!mk.length) return;
     let have = foes.filter(f => !big(f) && melee(f[0])).length;
     // Schützen: wer nicht für Fallensteller oder Bannerträger gebraucht wird (Champions zuletzt)
-    const keep = PL.roles.filter(r => r !== 'meuchler' && r !== 'rammbock').length;
+    const keep = PL.roles.length - want;
     const cand = foes.filter(f => !big(f) && !melee(f[0])).sort((a, b) => (a[3] ? 1 : 0) - (b[3] ? 1 : 0));
     for (let i = 0; have < want && i < cand.length - Math.min(keep, cand.length - 1); i++) { cand[i][0] = pick(mk); have++; }
   }
@@ -271,8 +277,8 @@
       else if (role === 'schild') {
         f = pickOne(foes.filter(melee), (a, b) => C(b).def - C(a).def);
         if (f) {
-          // die Spalte mit den meisten Gegnern dahinter
-          const cols = [0, 1, 2, 3, 4].filter(c => !blocked(2, c)).map(c => ({ c, n: foes.filter(x => x !== f && x[2] === c && x[1] < 2).length }))
+          // die Spalte mit den meisten Gegnern dahinter – im Kampfplan die des Mitstreiters, der dort eine Rolle hat
+          const cols = [0, 1, 2, 3, 4].filter(c => !blocked(2, c)).map(c => ({ c, n: foes.filter(x => x !== f && x[2] === c && x[1] < 2).reduce((a, x) => a + (R.cols && x[5] ? 3 : 1), 0) }))
             .sort((a, b) => b.n - a.n || Math.abs(a.c - 2) - Math.abs(b.c - 2));
           const ok = cols.some(({ c, n }) => n > 0 && moveTo(f, 2, c));
           if (!ok) {
@@ -514,7 +520,7 @@
       return Array.isArray(v) ? v[(stage || 1) < AG.PACK.FIND_AT ? 0 : Math.max(0, Math.min(v.length - 1, sec || 0))] : v; },
     measure(r, n) { return AG.Battle.calSteps(n.fight, r.stage, n.sec || 0, this.packIndex(n), this.shareFor(n.fight, n.sec, r.stage)); },
     /* Feste, geeichte Gegner: überall, wo es die Mustergruppe gibt und die Kämpfe Kampfplan oder Großangriff haben (Flüsterwald ab Stufe 3) */
-    fixedOn(stage) { const R = AG.MUSTER.on(stage) && AG.stage(stage).region; return !!(R && ((R.plans || {})[AG.stage(stage).k] || AG.stage(stage).kind !== 'normal' && R.bossPlan)); },
+    fixedOn(stage) { const s = AG.stage(stage), R = AG.MUSTER.on(stage) && s.region; return !!(R && (R.oldPlans || Object.keys(R.plans || {}).some(k => k <= s.k))); },
     measurable(r, f) { return !!(r && f && !r.daily && AG.MUSTER.on(r.stage) && (f.plan || f.big) && f.need == null && !f.old); },
     applyCal(f, hi) {
       if (f.need != null) return;

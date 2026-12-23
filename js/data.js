@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.111';
+AG.VERSION = '0.9.112';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -148,6 +148,10 @@ AG.REGIONS = [
     names: { fight: ['Glitzernde Schatten', 'Stollenwache', 'Funkelnde Falle', 'Hinterhalt im Spalt', 'Klirrende Stille', 'Edelsteindiebe', 'Tropfende Dunkelheit'], elite: ['Die Grubenwache', 'Der Kristallschwarm', 'Koboldbande'] },
     desc: 'Edelsteine glimmen in den Wänden. Die Kobolde hier teilen nicht gern.',
     enemies: ['eiskobold', 'feuerkobold', 'lavagolem'], extra: ['kristallspinne', 'spiegelkristall'], boss: 'kristallkoloss',
+    // Die Taktiken aus dem Flüsterwald sind bekannt (oldPlans, oldElite, oldBigs) und kommen gemischt; neu ist je Stufe höchstens eine Regel
+    oldPlans: ['treibjagd', 'meuchel', 'zange', 'kriegsbanner', 'hinterhalt'], plans: { 7: 'beschuss', 9: 'kristallwall' },
+    oldElite: ['doppelsturm', 'treibjagd', 'zange', 'kriegsbanner', 'hinterhalt'], elitePlans: { 7: 'beschuss', 9: 'kristallwall' }, bossPlan: 'beschuss',
+    oldBigs: ['funkenregen'], bigs: { 1: 'eiszapfen', 3: 'fangnetz' }, bigMix: 1, bossBig: 'kristallsturm',
     arena: 'arena_kristallgrotte', motes: ['170,220,255', '210,180,255', '255,220,150'] },
   { id: 'aschewacht', name: 'Aschewacht', act: 3, x: 20, y: 36, danger: 3, tiers: [6.4, 9.2],
     names: { fight: ['Glühende Asche', 'Brandwache', 'Rußschwaden', 'Flackernde Mauern', 'Funkenregen', 'Verkohlter Pfad', 'Glimmende Ruinen'], elite: ['Die Turmgarde', 'Der Glutsturm', 'Aschebrut'] },
@@ -323,7 +327,7 @@ AG.FOE_ROLES = {
     text: 'Gegner direkt neben ihm schlagen 50 % härter zu.',
     tip: 'Schalte ihn zuerst aus – stell deine Angreifer in seine Spalte.',
     d: 'M5 2h2.2v20H5zM8.5 3H21l-3.2 4.5L21 12H8.5z' },
-  belagerer: { name: 'Belagerer',    color: '#e08a1e', from: 16,
+  belagerer: { name: 'Belagerer',    color: '#e08a1e', from: 17,
     short: 'Beschießt die Reihe mit den meisten Helden – je voller, desto härter.',
     text: 'Beschießt alle paar Sekunden die Reihe, in der die meisten deiner Helden stehen – je voller die Reihe, desto härter. Sie leuchtet vorher rot auf.',
     tip: 'Verteile deine Helden auf mehrere Reihen.',
@@ -426,7 +430,13 @@ AG.PLANS = {
     tip: 'Schalte den Bannerträger zuerst aus und halte die Spalte des Rammbocks frei.' },
   hinterhalt: { name: 'Hinterhalt', roles: ['meuchler', 'rammbock', 'fallensteller'], traps: 2, cols: [[0, 4], [1, 2, 3]],
     text: 'Meuchler, Rammbock und Fallen zugleich: Vorne, hinten und dazwischen wird es eng.',
-    tip: 'Es gibt keinen Platz, der überall sicher ist. Entscheide, was dein Verteidiger aufhält.' }
+    tip: 'Es gibt keinen Platz, der überall sicher ist. Entscheide, was dein Verteidiger aufhält.' },
+  beschuss:   { name: 'Beschuss', roles: ['belagerer', 'rammbock'], cols: [null, [1, 2, 3]],
+    text: 'Ein Belagerer nimmt die Reihe mit den meisten Helden unter Feuer, ein Rammbock eröffnet den Kampf.',
+    tip: 'Verteil deine Helden auf mehrere Reihen – aber nicht hintereinander in die Spalte des Rammbocks.' },
+  kristallwall: { name: 'Kristallwall', roles: ['schild', 'belagerer'],
+    text: 'Ein Belagerer nimmt die Reihe mit den meisten Helden unter Feuer. Vor ihm steht ein Schildträger und deckt ihn gegen Angriffe aus der Ferne.',
+    tip: 'Brich den Schildträger zuerst oder schick jemanden an ihm vorbei. Und verteil deine Helden auf mehrere Reihen.' }
 };
 /* Eichung (AG.Expedition.calibrate): Jeder Kampf mit Kampfplan oder Großangriff wird einmal an forms sinnvollen Aufstellungen der
    Mustergruppe seiner Stufe geeicht (AG.MUSTER) – so stark, dass davon nur der Anteil share gewinnt (normaler Kampf und Boss jede
@@ -437,11 +447,12 @@ AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total
   forms: 64, slope: 0.08, share: { fight: [0.5, 0.4, 0.333], elite: [0.25, 0.2, 0.167], guard: 0.167, boss: 0.125 }, cal: [0.5, 2.5] };
 /* Mustergruppe: ein typischer Spieler beim ersten Durchspielen, durchgerechnet mit allem, was dazugehört – Kämpfe, Niederlagen und
    neue Anläufe, Beute, Verkauf, Training, Gebäude, Tagesaufgaben, Dorfkasse (KONZEPT.md, „Mustergruppe mit echter Beute“).
-   An ihr werden die Kämpfe im Flüsterwald geeicht (bis Stufe LAST; die Stufen danach braucht nur der Probe-Spielstand), und an ihr misst sich die Einschätzung auf der Karte: Wer
+   An ihr werden die Kämpfe im Flüsterwald und in der Kristallgrotte geeicht (bis Stufe LAST), und an ihr misst sich die Einschätzung auf der Karte: Wer
    stärker ist oder besser packt, hat es leichter, wer schwächer ist, schwerer. Auch der Probe-Spielstand (AG.Save.probe) ist sie.
-   AT: Stufe → [Heldenstufen in der Reihenfolge von ids, Gildenhalle, Schmiede, Alchemiehütte, Sattlerei].
-   GEAR: Stufe → was sie trägt (Held.Stück; g_… ist die graue Grundausrüstung), geordnet danach, was im Rucksack je Feld am meisten
-   bringt. FREE: was unbenutzt im Beutel liegt (nur für den Probe-Spielstand).
+   AT: Stufe → [Heldenstufen in der Reihenfolge von ids, Gildenhalle, Schmiede, Alchemiehütte, Sattlerei, Ränge (fehlt: alle I)].
+   GEAR: Stufe → was sie trägt (Held.Stück+Schmiedestufe; g_… ist die graue Grundausrüstung), geordnet danach, was im Rucksack je Feld am meisten
+   bringt. Auf Stufe 13 und 14 (die Werkstatt ist neu) höchstens +1 und +2, so weit ist der Durchschnitt dort.
+   FREE: was unbenutzt im Beutel liegt (nur für den Probe-Spielstand).
    fifth: Die Sternfunken vom Start reichen üblicherweise für vier Helden – der fünfte steht erst ab dem Kampf mit dieser Nummer
    (ab 0) auf dem Feld (gemessen: im Mittel 4,0 / 4,3 / 4,7 Helden vor den ersten drei Kämpfen).
    Je Abschnitt ist ein Held mehr ★★ (in der Reihenfolge von ids).
@@ -449,10 +460,11 @@ AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total
    findN: So viele Fundstücke trägt die Mustergruppe höchstens. Sie fangen sanft an: in Stufe 5, wo man sie kennenlernt, noch
    keins (jedes eigene ist dort ein Vorsprung), dann je Stufe eins mehr, ab Stufe 8 drei. */
 AG.MUSTER = {
-  ids: ['bram', 'kael', 'lyra', 'pippa', 'elowen'], LAST: 10,
+  ids: ['bram', 'kael', 'lyra', 'pippa', 'elowen'], LAST: 20,
   AT: { 1: [[2, 2, 2, 2], 1, 1, 1, 0], 2: [[3, 3, 3, 2], 2, 1, 1, 0], 3: [[3, 3, 3, 2, 2], 3, 3, 1, 0], 4: [[3, 3, 3, 3, 3], 3, 4, 1, 1], 5: [[4, 4, 3, 3, 3], 3, 4, 1, 1],
     6: [[4, 4, 4, 3, 3], 3, 4, 3, 1], 7: [[4, 4, 4, 3, 3], 3, 4, 3, 1], 8: [[4, 4, 4, 3, 3], 3, 4, 3, 2], 9: [[4, 5, 4, 4, 4], 3, 5, 4, 2], 10: [[5, 5, 4, 4, 4], 3, 5, 4, 2],
-    11: [[5, 6, 5, 4, 5], 3, 5, 5, 2], 12: [[5, 6, 5, 4, 5], 3, 5, 5, 3], 13: [[7, 6, 6, 5, 6], 3, 5, 5, 3], 14: [[7, 6, 6, 6, 6], 3, 5, 5, 3] },
+    11: [[6, 6, 5, 4, 5], 3, 5, 5, 2, [1, 2, 1, 1, 1]], 12: [[6, 6, 5, 4, 5], 3, 5, 5, 3, [1, 2, 1, 1, 1]], 13: [[6, 6, 5, 4, 5], 3, 5, 5, 3, [1, 2, 1, 1, 1]], 14: [[6, 6, 5, 4, 5], 3, 5, 5, 3, [1, 2, 1, 1, 1]], 15: [[6, 6, 5, 5, 5], 3, 5, 5, 3, [1, 2, 1, 1, 1]],
+    16: [[7, 7, 5, 5, 5], 3, 5, 5, 3, [1, 2, 1, 1, 1]], 17: [[7, 7, 5, 5, 6], 3, 5, 5, 3, [1, 2, 1, 1, 1]], 18: [[7, 7, 6, 5, 6], 3, 5, 5, 4, [1, 2, 1, 1, 1]], 19: [[7, 7, 6, 5, 6], 3, 5, 5, 4, [1, 2, 1, 1, 1]], 20: [[7, 8, 6, 6, 6], 3, 5, 5, 4, [2, 2, 1, 1, 1]] },
   GEAR: {
     1: 'kael.runenring kael.eichenklinge bram.rindenschild pippa.g_rezeptheft kael.g_wurfdolch lyra.g_lehrstab',
     2: 'kael.windlaeufer kael.blutstein lyra.runenring bram.lederkappe kael.eichenklinge lyra.laterne pippa.lederkappe bram.rindenschild pippa.g_rezeptheft kael.g_wurfdolch lyra.g_lehrstab',
@@ -464,19 +476,35 @@ AG.MUSTER = {
     8: 'bram.dornenkranz kael.schattenbiss bram.hornhelm kael.windlaeufer lyra.eulenmaske bram.windlaeufer kael.blutstein pippa.mondtropfen lyra.sternenstab pippa.silberreif kael.mondsichel lyra.runenring lyra.reisestiefel elowen.schattensohlen elowen.eschenbogen pippa.laterne pippa.birkenstab kael.lederkappe elowen.lederkappe bram.kriegshammer bram.waldlaeufer lyra.sternenrobe elowen.waldlaeufer elowen.gluecksmuenze pippa.leinenrobe kael.wildlederjacke',
     9: 'bram.dornenkranz kael.schattenbiss kael.windlaeufer bram.hornhelm bram.windlaeufer kael.blutstein lyra.eulenmaske pippa.mondtropfen lyra.sternenstab pippa.windlaeufer pippa.sternenstab pippa.silberreif kael.mondsichel elowen.sturmbogen lyra.runenring lyra.reisestiefel elowen.schattensohlen kael.federhut elowen.lederkappe bram.kriegshammer bram.waldlaeufer pippa.sternenrobe elowen.waldlaeufer lyra.sternenrobe elowen.gluecksmuenze kael.wildlederjacke',
     10: 'bram.dornenkranz kael.schattenbiss kael.windlaeufer bram.hornhelm bram.windlaeufer kael.blutstein lyra.eulenmaske pippa.mondtropfen lyra.sternenstab pippa.windlaeufer pippa.sternenstab elowen.mooskapuze pippa.silberreif kael.mondsichel elowen.sturmbogen lyra.runenring lyra.reisestiefel elowen.schattensohlen kael.federhut elowen.kraeuterbeutel bram.kriegshammer bram.waldlaeufer pippa.sternenrobe elowen.waldlaeufer lyra.sternenrobe kael.wildlederjacke',
-    11: 'bram.dornenkranz bram.mooskapuze kael.schattenbiss elowen.dornenkranz kael.windlaeufer bram.windlaeufer lyra.windlaeufer kael.blutstein lyra.eulenmaske pippa.mondtropfen lyra.sternenstab bram.wurzelpanzer pippa.windlaeufer elowen.mooskapuze pippa.sternenstab pippa.silberreif kael.mondsichel elowen.sturmbogen lyra.runenring elowen.schattensohlen kael.federhut kael.waldlaeufer bram.kriegshammer elowen.waldlaeufer pippa.sternenrobe lyra.sternenrobe',
-    12: 'bram.dornenkranz bram.mooskapuze kael.schattenbiss elowen.dornenkranz kael.windlaeufer bram.windlaeufer lyra.windlaeufer kael.blutstein lyra.eulenmaske pippa.mondtropfen lyra.sternenstab bram.wurzelpanzer pippa.windlaeufer elowen.mooskapuze pippa.sternenstab pippa.silberreif kael.mondsichel elowen.sturmbogen lyra.runenring elowen.schattensohlen kael.federhut kael.waldlaeufer bram.kriegshammer elowen.waldlaeufer pippa.sternenrobe lyra.sternenrobe',
-    13: 'bram.dornenkranz bram.mooskapuze kael.schattenbiss elowen.dornenkranz kael.windlaeufer bram.windlaeufer lyra.windlaeufer lyra.eulenmaske kael.blutstein pippa.eulenmaske pippa.windlaeufer bram.wurzelpanzer pippa.mondtropfen lyra.sternenstab elowen.mooskapuze kael.heldenklinge pippa.sternenstab elowen.sturmbogen lyra.runenring elowen.schattensohlen kael.federhut kael.waldlaeufer bram.kriegshammer elowen.waldlaeufer pippa.sternenrobe lyra.sternenrobe',
-    14: 'bram.dornenkranz bram.mooskapuze kael.schattenbiss elowen.dornenkranz kael.windlaeufer bram.windlaeufer lyra.windlaeufer lyra.eulenmaske kael.blutstein pippa.eulenmaske pippa.windlaeufer bram.wurzelpanzer pippa.mondtropfen lyra.sternenstab elowen.mooskapuze kael.heldenklinge pippa.sternenstab elowen.sturmbogen lyra.runenring elowen.schattensohlen kael.federhut kael.waldlaeufer bram.kriegshammer elowen.waldlaeufer pippa.sternenrobe lyra.sternenrobe' },
-  FREE: { 3: 'rindenschild', 4: 'eichenklinge kraeuterfibel rostzahn rostzahn', 5: 'pilzstab', 6: 'gluecksmuenze', 7: 'mondsichel', 8: 'klanhelm', 9: 'lederkappe eschenbogen', 10: 'lederkappe gluecksmuenze', 11: 'wildlederjacke reisestiefel hornhelm kraeuterbeutel hornhelm', 12: 'wildlederjacke reisestiefel hornhelm kraeuterbeutel hornhelm schattensohlen hornhelm reisestiefel', 13: 'wildlederjacke reisestiefel silberreif hornhelm kraeuterbeutel hornhelm schattensohlen hornhelm reisestiefel eichenklinge wildlederjacke zwergenaxt gluecksmuenze kraeuterbeutel federhut', 14: 'wildlederjacke reisestiefel hornhelm kraeuterbeutel hornhelm schattensohlen hornhelm reisestiefel eichenklinge wildlederjacke zwergenaxt gluecksmuenze kraeuterbeutel federhut federhut kettenhemd federhut schattensohlen' },
+    11: 'lyra.foliant bram.mooskapuze kael.glutklinge kael.schattenbiss kael.blutstein kael.wolfskopf lyra.eulenmaske bram.kraeuterbeutel pippa.eulenmaske lyra.mondtropfen pippa.mondtropfen elowen.wolfskopf bram.turmschild pippa.sternenstab kael.schattensohlen bram.eisenstiefel elowen.sturmbogen lyra.gluehstab pippa.eisenstiefel elowen.runenring elowen.eisenstiefel bram.klanhammer lyra.wanderschuhe pippa.sternenrobe lyra.sternenrobe kael.wildlederjacke elowen.wildlederjacke bram.lederwams',
+    12: 'lyra.foliant bram.mooskapuze kael.glutklinge kael.schattenbiss kael.blutstein kael.wolfskopf lyra.eulenmaske bram.kraeuterbeutel pippa.eulenmaske lyra.mondtropfen pippa.mondtropfen elowen.wolfskopf bram.turmschild pippa.sternenstab kael.schattensohlen bram.eisenstiefel elowen.sturmbogen lyra.gluehstab pippa.eisenstiefel elowen.runenring elowen.eisenstiefel bram.klanhammer lyra.wanderschuhe pippa.sternenrobe lyra.sternenrobe kael.wildlederjacke elowen.wildlederjacke bram.lederwams',
+    13: 'bram.mooskapuze+1 lyra.foliant+1 kael.glutklinge+1 kael.schattenbiss+1 kael.blutstein+1 kael.wolfskopf+1 lyra.eulenmaske+1 bram.kraeuterbeutel+1 pippa.eulenmaske+1 lyra.mondtropfen+1 pippa.mondtropfen+1 elowen.wolfskopf+1 bram.turmschild+1 kael.schattensohlen+1 pippa.sternenstab+1 bram.eisenstiefel+1 elowen.sturmbogen+1 lyra.gluehstab+1 pippa.eisenstiefel+1 elowen.runenring+1 elowen.eisenstiefel+1 bram.klanhammer+1 lyra.eisenstiefel+1 pippa.sternenrobe+1 lyra.sternenrobe+1 kael.wildlederjacke+1 elowen.wildlederjacke+1 bram.lederwams+1',
+    14: 'bram.mooskapuze+2 kael.schattenbiss+2 kael.glutklinge+2 lyra.foliant+1 kael.blutstein+2 kael.wolfskopf+2 lyra.eulenmaske+1 bram.kraeuterbeutel+2 pippa.eulenmaske+1 lyra.mondtropfen+1 pippa.mondtropfen+1 elowen.wolfskopf+1 kael.schattensohlen+2 pippa.sternenstab+2 bram.turmschild+2 elowen.sturmbogen+2 bram.eisenstiefel+1 lyra.gluehstab+2 pippa.eisenstiefel+1 elowen.runenring+1 elowen.eisenstiefel+1 bram.klanhammer+1 lyra.eisenstiefel+1 pippa.sternenrobe+1 lyra.sternenrobe+1 kael.wildlederjacke+2 elowen.wildlederjacke+1 bram.lederwams+1',
+    15: 'bram.mooskapuze+3 kael.schattenbiss+3 kael.glutklinge+3 lyra.foliant+1 kael.blutstein+3 kael.wolfskopf+2 lyra.eulenmaske+1 bram.kraeuterbeutel+2 pippa.eulenmaske+1 kael.schattensohlen+3 pippa.mondtropfen+1 lyra.mondtropfen+1 elowen.wolfskopf+1 pippa.sternenstab+2 bram.turmschild+2 elowen.sturmbogen+2 bram.eisenstiefel+1 lyra.gluehstab+2 pippa.eisenstiefel+1 elowen.runenring+1 elowen.eisenstiefel+1 bram.klanhammer+1 lyra.eisenstiefel+1 pippa.sternenrobe+1 lyra.sternenrobe+1 kael.wildlederjacke+2 elowen.wildlederjacke+1 bram.lederwams+1',
+    16: 'bram.mooskapuze+3 kael.schattenbiss+3 kael.glutklinge+3 lyra.foliant+2 kael.blutstein+3 kael.wolfskopf+2 bram.kraeuterbeutel+3 lyra.eulenmaske+1 elowen.windlaeufer+1 pippa.eulenmaske+1 kael.schattensohlen+3 bram.wurzelpanzer+2 pippa.mondtropfen+1 lyra.mondtropfen+1 elowen.wolfskopf+1 bram.turmschild+2 pippa.sternenstab+2 elowen.sturmbogen+3 lyra.gluehstab+2 bram.eisenstiefel+1 pippa.eisenstiefel+1 elowen.runenring+1 lyra.eisenstiefel+1 bram.klanhammer+1 pippa.sternenrobe+1 lyra.sternenrobe+1 kael.wildlederjacke+2 elowen.wildlederjacke+1',
+    17: 'bram.mooskapuze+3 kael.schattenbiss+3 kael.glutklinge+3 lyra.foliant+2 kael.blutstein+3 kael.wolfskopf+2 elowen.windlaeufer+2 bram.kraeuterbeutel+3 lyra.eulenmaske+1 pippa.eulenmaske+1 kael.schattensohlen+3 elowen.blutstein+2 bram.wurzelpanzer+2 pippa.mondtropfen+1 lyra.mondtropfen+1 elowen.wolfskopf+1 bram.turmschild+2 pippa.sternenstab+2 elowen.sturmbogen+3 lyra.gluehstab+2 bram.eisenstiefel+1 pippa.eisenstiefel+1 lyra.eisenstiefel+1 bram.klanhammer+1 pippa.sternenrobe+1 lyra.sternenrobe+1 kael.wildlederjacke+2 elowen.wildlederjacke+1',
+    18: 'bram.mooskapuze+3 kael.schattenbiss+3 kael.glutklinge+3 lyra.foliant+2 kael.blutstein+3 kael.wolfskopf+3 elowen.windlaeufer+2 bram.kraeuterbeutel+3 lyra.eulenmaske+1 pippa.eulenmaske+1 elowen.wolfskopf+2 kael.schattensohlen+3 elowen.blutstein+2 bram.wurzelpanzer+2 pippa.mondtropfen+1 lyra.mondtropfen+1 bram.turmschild+2 pippa.sternenstab+2 elowen.sturmbogen+3 lyra.gluehstab+2 bram.eisenstiefel+1 pippa.eisenstiefel+1 bram.klanhammer+1 lyra.eisenstiefel+1 pippa.sternenrobe+1 lyra.sternenrobe+1 kael.wildlederjacke+2 elowen.wildlederjacke+1',
+    19: 'bram.mooskapuze+3 kael.schattenbiss+3 kael.glutklinge+3 lyra.foliant+2 kael.blutstein+3 kael.wolfskopf+3 elowen.windlaeufer+2 bram.kraeuterbeutel+3 lyra.eulenmaske+1 pippa.eulenmaske+1 pippa.mondtropfen+2 lyra.mondtropfen+2 elowen.wolfskopf+2 kael.schattensohlen+3 elowen.blutstein+2 bram.wurzelpanzer+2 bram.turmschild+2 pippa.sternenstab+2 elowen.sturmbogen+3 bram.eisenstiefel+2 lyra.gluehstab+2 pippa.eisenstiefel+1 bram.klanhammer+1 lyra.eisenstiefel+1 pippa.sternenrobe+1 lyra.sternenrobe+1 kael.wildlederjacke+2 elowen.wildlederjacke+1',
+    20: 'bram.mooskapuze+3 kael.schattenbiss+3 kael.glutklinge+3 lyra.foliant+2 kael.blutstein+3 kael.wolfskopf+3 bram.kraeuterbeutel+3 elowen.windlaeufer+2 lyra.eulenmaske+1 kael.schattensohlen+3 elowen.blutstein+3 pippa.eulenmaske+1 pippa.mondtropfen+2 lyra.mondtropfen+2 elowen.wolfskopf+2 bram.wurzelpanzer+2 bram.turmschild+2 pippa.sternenstab+2 elowen.sturmbogen+3 bram.eisenstiefel+2 lyra.gluehstab+2 pippa.eisenstiefel+1 bram.klanhammer+2 lyra.eisenstiefel+1 pippa.sternenrobe+2 lyra.sternenrobe+2 kael.wildlederjacke+2 elowen.wildlederjacke+2' },
+  FREE: { 3: 'rindenschild', 4: 'eichenklinge kraeuterfibel rostzahn rostzahn', 5: 'pilzstab', 6: 'gluecksmuenze', 7: 'mondsichel', 8: 'klanhelm', 9: 'lederkappe eschenbogen', 10: 'lederkappe gluecksmuenze',
+    11: 'runenring',
+    12: 'runenring wolfszahn',
+    13: 'runenring wanderschuhe wolfszahn wolfszahn eichenklinge',
+    14: 'runenring wanderschuhe wolfszahn wolfszahn eichenklinge lederkappe federhut',
+    15: 'runenring wanderschuhe wolfszahn wolfszahn eichenklinge lederkappe federhut lederwams handaxt jagdmesser handaxt',
+    16: 'wolfszahn wolfszahn eichenklinge lederkappe federhut lederwams handaxt jagdmesser handaxt handaxt mondtropfen rostzahn lederkappe wanderschuhe mondtropfen eisenstiefel',
+    17: 'eichenklinge lederkappe federhut lederwams handaxt jagdmesser handaxt handaxt mondtropfen rostzahn lederkappe wanderschuhe mondtropfen eisenstiefel wolfszahn lederkappe',
+    18: 'lederkappe federhut lederwams handaxt jagdmesser handaxt handaxt mondtropfen rostzahn lederkappe wanderschuhe mondtropfen eisenstiefel wolfszahn lederkappe mondtropfen',
+    19: 'lederkappe federhut lederwams handaxt jagdmesser handaxt handaxt mondtropfen rostzahn lederkappe wanderschuhe mondtropfen eisenstiefel wolfszahn lederkappe mondtropfen',
+    20: 'jagdmesser handaxt handaxt mondtropfen rostzahn lederkappe wanderschuhe mondtropfen eisenstiefel wolfszahn lederkappe mondtropfen eichenklinge mooskapuze eichenklinge sternenrobe' },
   finds: [['f_wetzstein', ['kael', 'bram']], ['f_runenstein', ['bram', 'elowen']], ['f_gluehglas', ['lyra', 'kael', 'elowen']]],
   fifth: 2,
   count(stage, i) { const n = this.at(stage)[0].length; return n > 4 && i < this.fifth ? 4 : n; },
   findN: { 5: 0, 6: 1, 7: 2 },
   maxFinds(stage) { const n = this.findN[stage]; return n == null ? this.finds.length : n; },
-  at(stage) { return this.AT[Math.max(1, Math.min(14, stage || 1))]; },
-  gear(stage) { const n = Math.max(1, Math.min(14, stage || 1)), G = this._g = this._g || {};
-    return G[n] = G[n] || this.GEAR[n].split(' ').map(x => { const [h, id] = x.split('.'); return { h, id }; }); },
+  at(stage) { return this.AT[Math.max(1, Math.min(this.LAST, stage || 1))]; },
+  gear(stage) { const n = Math.max(1, Math.min(this.LAST, stage || 1)), G = this._g = this._g || {};
+    return G[n] = G[n] || this.GEAR[n].split(' ').map(x => { const [h, id, plus] = x.split(/[.+]/); return { h, id, plus: +plus || 0 }; }); },
   on(stage) { return (stage || 1) <= this.LAST; }
 };
 /* Wirkung der Rollen in einem Kampfplan (sonst: Meuchler 40 %, Rammbock 45 % + 2,5 s, Falle 12 % + 3 s) */
@@ -503,7 +531,9 @@ AG.BIG_KIND = {
   ziel: { name: 'Ziel-Angriff', color: '#9a6cf0', rgb: '154,108,240', how: 'Trifft den Helden, auf den seine Regel zeigt.', fill: 'evenodd',
     d: 'M12 4.8C6.4 4.8 2.5 9.1 1.1 12c1.4 2.9 5.3 7.2 10.9 7.2S21.5 14.9 22.9 12C21.5 9.1 17.6 4.8 12 4.8zm0 2.7a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2.4a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2z' },
   ruf:  { name: 'Ruf-Angriff', color: '#e2a51f', rgb: '226,165,31', how: 'Stärkt alle Gegner.',
-    d: 'M3 17.2c2.6 3.6 10.2 2.6 13.4-4.4l-4.4-3.6C10.6 13 7.6 16 3 17.2zM12.6 6.6l6 5-1.3 1.6-6-5zM18.4 3.2c2 1.5 3.3 3.7 3.6 6.4l-2 .3c-.2-2.1-1.2-3.8-2.8-5zM16.2 6.1c1.2.9 2 2.2 2.2 3.8l-1.9.3c-.1-1-.7-1.9-1.5-2.5z' }
+    d: 'M3 17.2c2.6 3.6 10.2 2.6 13.4-4.4l-4.4-3.6C10.6 13 7.6 16 3 17.2zM12.6 6.6l6 5-1.3 1.6-6-5zM18.4 3.2c2 1.5 3.3 3.7 3.6 6.4l-2 .3c-.2-2.1-1.2-3.8-2.8-5zM16.2 6.1c1.2.9 2 2.2 2.2 3.8l-1.9.3c-.1-1-.7-1.9-1.5-2.5z' },
+  panzer: { name: 'Panzer-Angriff', color: '#3f9fe6', rgb: '63,159,230', how: 'Fällt aus, wenn du seinen Panzer rechtzeitig zerbrichst.', fill: 'evenodd',
+    d: 'M12 1.6l8.8 3.2v6.6c0 5.3-3.7 9.3-8.8 11-5.1-1.7-8.8-5.7-8.8-11V4.8zM12 5.3L6.7 7.2v4.4c0 3.5 2 6.1 5.3 7.5z' }
 };
 AG.BIG = {
   funkenregen:    { name: 'Funkenregen', kind: 'feld', by: 'feuerkobold', dmg: 0.35, rain: true,
@@ -517,9 +547,21 @@ AG.BIG = {
     text: 'Feuert alle Gegner an: 5 Sekunden lang schlagen sie 40 % härter zu.',
     short: 'Nur in Elitekämpfen. Alle Gegner schlagen 5 Sekunden lang 40 % härter zu.',
     tip: 'Schalte ihn früh aus oder wirf seine Uhr zurück.' },
-  bernsteinflut:  { name: 'Bernsteinflut', kind: 'feld', by: 'bernsteinwaechter', boss: true, stun: 2.5, dmg: 0.1, haste: 1.5,
+  bernsteinflut:  { name: 'Bernsteinflut', kind: 'feld', by: 'bernsteinwaechter', boss: true, stun: 2.5, dmg: 0.1, haste: 1.5, rows: true,
     text: 'Versiegelt die markierte Reihe in Bernstein. Wer dann dort steht, verliert 10 % seines Lebens und ist 2,5 Sekunden betäubt. Danach ist die Reihe dran, in der die meisten Helden stehen. Unter halbem Leben läuft seine Uhr schneller.',
-    short: 'Nur beim Boss. Wer in der markierten Reihe steht, verliert 10 % Leben und ist 2,5 Sekunden betäubt.' }
+    short: 'Nur beim Boss. Wer in der markierten Reihe steht, verliert 10 % Leben und ist 2,5 Sekunden betäubt.' },
+  eiszapfen:      { name: 'Eiszapfen', kind: 'feld', by: 'eiskobold', column: true, ice: true, dmg: 0.3, stun: 1.5, word: 'Eingefroren',
+    text: 'Lässt Eiszapfen auf die markierte Spalte stürzen. Wer dann dort steht, verliert 30 % seines Lebens und ist 1,5 Sekunden eingefroren.',
+    short: 'Lässt Eiszapfen auf eine ganze Spalte stürzen. Wer dort steht, verliert 30 % seines Lebens und ist 1,5 Sekunden eingefroren.' },
+  fangnetz:       { name: 'Fangnetz', kind: 'ziel', by: 'kristallspinne', front: true, net: 3, word: 'Gefangen',
+    text: 'Wirft ein Netz über den vordersten Helden seiner Spalte: 3 Sekunden lang kann er nichts tun. Steht dort keiner, zählt die nächste Spalte.',
+    short: 'Wirft ein Netz über den vordersten Helden seiner Spalte. 3 Sekunden lang kann er nichts tun.',
+    tip: 'Die Zielmarke wandert mit, während du ziehst.' },
+  /* arm: So viel hält sein Panzer aus (Anteil an seinem Leben). Bricht er, taumelt der Boss daze Sekunden und ruht sich broken Sekunden aus;
+     entlädt sich der Sturm, sind es rest Sekunden. Dann wächst ein neuer Panzer, und mit ihm läuft die Uhr wieder. */
+  kristallsturm:  { name: 'Kristallsturm', kind: 'panzer', by: 'kristallkoloss', boss: true, arm: 0.12, dmg: 0.35, daze: 1.5, broken: 5, rest: 3,
+    text: 'Hüllt sich in einen Kristallpanzer und sammelt Kraft. Zerbricht der Panzer vorher, fällt der Sturm aus und der Koloss taumelt. Sonst verlieren alle Helden 35 % ihres Lebens.',
+    short: 'Nur beim Boss. Zerbricht sein Kristallpanzer nicht rechtzeitig, verlieren alle Helden 35 % ihres Lebens.' }
 };
 // Zahl und Einheit bleiben in einer Zeile
 Object.values(AG.BIG).forEach(B => ['text', 'short', 'tip'].forEach(k => { if (B[k]) B[k] = B[k].replace(/(\d) (%|Sekunden)/g, '$1\u00a0$2'); }));
@@ -537,8 +579,8 @@ AG.bigIcon = (id, cls = '') => { const K = AG.BIG_KIND[AG.BIG[id] ? AG.BIG[id].k
 
 AG.HERO_ANSWER = {
   tank:     { name: 'Bollwerk',        roles: ['rammbock', 'meuchler', 'fallensteller', 'strudel'], text: 'Hält Rammbock, Meuchler und Strudel stand und tritt Fallen einfach los.' },
-  assassin: { name: 'Kopfgeldjagd',    roles: Object.keys(AG.FOE_ROLES), bigs: ['funkenregen', 'aschenmal', 'kriegsgeheul'], text: 'Jagt zuerst Gegner mit Rolle oder Großangriff.' },
-  ranger:   { name: 'Scharfes Auge',   roles: ['belagerer', 'brandstifter', 'priester', 'frostweber', 'dieb', 'tintenwerfer', 'sturmrufer', 'totenrufer'], bigs: ['funkenregen', 'aschenmal'], text: 'Schießt zuerst auf Gegner, die aus der Ferne wirken, und sieht durch Tinte.' },
+  assassin: { name: 'Kopfgeldjagd',    roles: Object.keys(AG.FOE_ROLES), bigs: ['funkenregen', 'aschenmal', 'kriegsgeheul', 'eiszapfen', 'fangnetz'], text: 'Jagt zuerst Gegner mit Rolle oder Großangriff.' },
+  ranger:   { name: 'Scharfes Auge',   roles: ['belagerer', 'brandstifter', 'priester', 'frostweber', 'dieb', 'tintenwerfer', 'sturmrufer', 'totenrufer'], bigs: ['funkenregen', 'aschenmal', 'eiszapfen', 'fangnetz'], text: 'Schießt zuerst auf Gegner, die aus der Ferne wirken, und sieht durch Tinte.' },
   mage:     { name: 'Durchschlag',     roles: ['schild', 'priester'], text: 'Durchdringt den Schutz des Schildträgers und unterbricht den Priester.' },
   support:  { name: 'Schützende Hand', roles: ['meuchler', 'rammbock', 'belagerer', 'brandstifter', 'fallensteller', 'sturmrufer', 'sturzflieger', 'seelenbinder'], text: 'Helden direkt daneben erleiden von Rollen-Angriffen nur halben Schaden.' }
 };

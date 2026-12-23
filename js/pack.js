@@ -489,12 +489,16 @@
       });
       if (noStars || !this.starsOn()) return out;
       // erreichbare Sternfelder je Stück, dann reihum vergeben: erst je eins (stärkste Stücke zuerst), dann die zweiten der legendären
-      const free = W * H - got.reduce((a, g) => a + cells(g), 0), type = g => AG.ITEMS[g.id].type;
+      this.typStars(got, W * H - got.reduce((a, g) => a + cells(g), 0));
+      return out;
+    },
+    /* Trägt in die gepackten Stücke got ein, welche Sternfelder eine ordentliche Gruppe davon erfüllt (free: freie Felder) */
+    typStars(got, free) {
+      const type = g => AG.ITEMS[g.id].type;
       const can = got.map(g => { const n = AG.STAR.count(g.id); if (!n) return 0; const want = AG.STAR.SEEK[AG.pieceKind(g.id)];
         return Math.min(n, want === 'free' ? free : got.filter(x => x !== g && type(x) === want).length); });
-      let left = Math.round(can.reduce((a, b) => a + b, 0) * T.star);
+      let left = Math.round(can.reduce((a, b) => a + b, 0) * this.TYP.star);
       for (let lv = 1; lv <= 2 && left > 0; lv++) got.forEach((g, j) => { if (left > 0 && can[j] >= lv) { g.star = lv; left--; } });
-      return out;
     },
 
     /* Die Ausrüstung der eigenen Gruppe vor dem i-ten Kampf so gepackt wie die der Mustergruppe (was je Feld am meisten bringt zuerst),
@@ -511,9 +515,10 @@
     /* Die Mustergruppe einer Stufe (AG.MUSTER) vor ihrem i-ten Kampf (ab 0) im Abschnitt sec, ordentlich gepackt:
        → [{ id, st: Sterne, stats: Kampfwerte, n: Fundstücke im Rucksack }]. Hängt nicht am Spielstand – für alle gleich.
        Von ihren Stücken kommt hinein, was am meisten bringt, solange Sternfunken und Platz reichen; davor nimmt sie so viele
-       Fundstücke, wie die Gruppe am Ende am stärksten macht. bare: ohne Fundstücke (für den Vergleich auf der Gebietskarte). */
+       Fundstücke, wie die Gruppe am Ende am stärksten macht. bare: ohne Fundstücke und
+       Sternfelder (für den Vergleich auf der Gebietskarte). */
     musterTeam(stage, sec, i, bare) {
-      const M = AG.MUSTER, [lv, , schm, alch, sat] = M.at(stage), ids = M.ids.slice(0, M.count(stage, i)), T = this.TYP;
+      const M = AG.MUSTER, [lv, , schm, alch, sat, rk] = M.at(stage), ids = M.ids.slice(0, M.count(stage, i)), T = this.TYP;
       const cells = id => AG.shapeOf(id).reduce((a, b) => a * b), open = (stage || 1) > 1 || i >= 3;   // in der allerersten Expedition ist der Rucksack im ersten Abschnitt noch zu
       const gear = M.gear(stage).filter(g => ids.includes(g.h));
       const team = nf => {
@@ -523,9 +528,11 @@
         let coins = Math.round(Math.max(0, T.perFight * (i + 1) - T.late[Math.max(0, Math.min(3, lv.length - 3))]) * T.luck);
         const take = (id, c) => { const p = P.price(id); if (p > coins || c > room) return false; coins -= p; room -= c; return true; };
         const finds = M.finds.slice(0, nf).filter(([f]) => take(f, 1) && ++n);
-        gear.forEach(g => { if (take(g.id, cells(g.id))) items[g.h].push({ id: g.id, plus: 0 }); });
+        const got = [];
+        gear.forEach(g => { if (!take(g.id, cells(g.id))) return; const e = { id: g.id, plus: g.plus, k: got.length + 1 }; got.push(e); items[g.h].push(e); });
+        if (stage >= AG.STAR.AT && !bare) this.typStars(got, room);
         finds.forEach(([f, hs]) => hs.forEach(h => { if (items[h] && items[h].length) items[h].push({ id: f, s: 1 }); }));
-        return ids.map((id, j) => { const st = j < sec ? 2 : 1; return { id, st, n, stats: AG.villageStats(AG.calcStats(id, lv[j], st, items[id]), schm, alch, 1) }; });
+        return ids.map((id, j) => { const st = j < sec ? 2 : 1; return { id, st, n, stats: AG.villageStats(AG.calcStats(id, lv[j], st, items[id]), schm, alch, rk ? rk[j] : 1) }; });
       };
       let best = null, bp = 0;
       for (let nf = bare || stage < P.FIND_AT ? 0 : M.maxFinds(stage); nf >= 0; nf--) {

@@ -477,10 +477,10 @@
             return `<div class="cx-row sm cx-pk"><span class="cx-ics">${Array.from({ length: Math.ceil(ks.length / per) }, (_, i) => `<span>${ks.slice(i * per, i * per + per).map(ic).join('')}</span>`).join('')}</span>`
               + `<div><b>${G[t][0]}</b><p>${ks.map(k => `${AG.ITEMS[k].name.replace(/\u00ad/g, '')}${G[t][1](AG.ITEMS[k].perk[t]) ? '\u00a0' + G[t][1](AG.ITEMS[k].perk[t]).replace(/ /g, '\u00a0') : ''}`).join(' · ')}</p></div></div>`; }).join('')
             + pager(np, pg.perks); },
-        // Gegner: zwei Seiten – Großangriffe (ab Stufe 4) und Eigenschaften (ab der Kristallgrotte)
-        foes: () => { const np = 2; pg.foes = Math.min(pg.foes, np - 1);
-          return (pg.foes === 0
-            ? '<h4 class="cx-sub">Großangriffe</h4>' + Object.keys(AG.BIG).sort((a, b) => AG.bigFirst(a) - AG.bigFirst(b)).map(k => { const B = AG.BIG[k], K = AG.BIG_KIND[B.kind];
+        // Gegner: Großangriffe (ab Stufe 4), je vier auf einer Seite, und danach die Eigenschaften (ab der Kristallgrotte)
+        foes: () => { const N = 4, BA = Object.keys(AG.BIG).sort((a, b) => AG.bigFirst(a) - AG.bigFirst(b)), nb = Math.ceil(BA.length / N), np = nb + 1; pg.foes = Math.min(pg.foes, np - 1);
+          return (pg.foes < nb
+            ? '<h4 class="cx-sub">Großangriffe</h4>' + BA.slice(pg.foes * N, pg.foes * N + N).map(k => { const B = AG.BIG[k], K = AG.BIG_KIND[B.kind];
                 return `<div class="cx-row sm cx-afx">${AG.bigIcon(k)}<div><span class="cx-rh"><b style="color:${K.color}">${B.name}</b><small class="cx-from">ab Stufe ${AG.bigFirst(k)}</small></span><p>${B.short}</p></div></div>`; }).join('')
               + `<p class="cx-note">Der Ring am Gegner ist seine Uhr: Fähigkeiten und Betäubungen werfen sie um ${AG.BIG_K.back}\u00a0Sekunden zurück. Fällt der Gegner, bleibt der Angriff aus.</p>`
             : '<h4 class="cx-sub">Eigenschaften</h4>' + Object.keys(AG.AFFIX).map(k => { const A = AG.AFFIX[k];
