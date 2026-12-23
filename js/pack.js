@@ -12,6 +12,8 @@
                  side: [k | 0, k | 0]       Seitentasche (ab Stufe 9): je Platz ein Stück jeder Größe, es wirkt nicht im Kampf
      run.gshop = [k | 0 | -1, …]     Angebot: Stück, 0 = noch nie belegt (füllt sich, sobald es etwas gibt), -1 = gekauft
                                      Ab Stufe 5 gehört der letzte Platz einem Fundstück.
+     run.gl    = Glanzstück-Wahl (ab Stufe 18, nur Schätze mit Glanzstücken zur Wahl): { opt: [Sorten] } solange sie offen ist
+                                     (ice = das Angebot war eingefroren), danach { got: Sorte }. Das gewählte liegt kostenlos im Angebot, bis man es packt.
      run.ts    = welchen Gebietsschatz der Laden anbietet (AG.TREASURES; fehlt = Waldschatz, auch in Läufen aus der Zeit davor)
    Läufe ohne run.pack stammen aus der Zeit vor dem Rucksack und laufen nach den alten Regeln zu Ende. */
 (function () {
@@ -81,7 +83,7 @@
       return F && F.to ? r.gear.filter(g => g.h && have.has(g.h) && this.fusable(F, g)) : [];
     },
     /* Welche Fundstücke bietet der Laden an? Die aus dem Schatz des Gebiets, soweit ihre Stufe erreicht ist (AG.FINDS[id].at) */
-    findIds(r = this.run()) { const at = AG.Save.state.path.reached, ts = (r && r.ts) || 0; return Object.keys(AG.FINDS).filter(id => { const F = AG.FINDS[id]; return (F.gb || 0) === ts && F.at <= at && !F.mix; }); },
+    findIds(r = this.run()) { const at = AG.Save.state.path.reached, ts = (r && r.ts) || 0; return Object.keys(AG.FINDS).filter(id => { const F = AG.FINDS[id]; return (F.gb || 0) === ts && F.at <= at && !F.mix && !F.pick; }); },
     /* Wie oft liegt Sorte id aus (Gewicht)? Keins doppelt in der Auslage. Öfter: was sich mit einem Stück der Gruppe vereinen ließe,
        ab Stufe 9, was man schon hat und was noch verschmelzen kann, und mit den Rezepten das Gegenstück dazu
        und die Teile eines Rezept-Fundstücks, das noch Sterne bekommen kann. Glanzstücke sind seltener, und es gibt jedes nur
@@ -93,6 +95,44 @@
       const more = g => (g.s || 1) < AG.FIND.MAX, part = this.mixOn() && own.some(g => AG.mixOf(id, g.id) || (AG.FINDS[g.id].mix || []).includes(id) && more(g));
       return Math.max(1, this.fuseOn() && this.fuseFits(id, r).length ? P.FIT_W : 1, part || this.mergeOn() && mine.some(more) ? P.OWN_W : 1);
     },
+    /* ---------- Glanzstück-Wahl ---------- */
+    /* Welche Glanzstücke stehen in dieser Expedition zur Wahl? (nur Gebiete, deren Schatz welche hat) */
+    giftIds(r = this.run()) { const ts = (r && r.ts) || 0; return this.packOn(r) && AG.unl('glanzwahl') ? Object.keys(AG.FINDS).filter(id => AG.FINDS[id].pick && (AG.FINDS[id].gb || 0) === ts) : []; },
+    /* Nach dem ersten gewonnenen Elitekampf: drei davon zur Wahl. Sie stehen fest, auch nach dem Neuladen. */
+    giftOpen(r = this.run()) {
+      const ids = r.gl ? [] : this.giftIds(r);
+      if (!ids.length) return false;
+      for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+      const opt = ids.slice(0, 3), all = Object.keys(AG.FINDS), K = AG.Save.state.pk = AG.Save.state.pk || {}, seen = K.fs = K.fs || {};
+      r.gl = { opt: opt.sort((a, b) => all.indexOf(a) - all.indexOf(b)) };
+      opt.forEach(id => { seen[id] = 1; });   // gesehen: steht ab jetzt im Kodex
+      return true;
+    },
+    giftWaits(r = this.run()) { return !!(r && r.gl && r.gl.opt); },
+    /* Wohin kommt das Glanzstück? Ins Angebot: auf einen leeren Platz, sonst vorn. War das Angebot eingefroren, weicht dort nur ein Stück
+       Ausrüstung (das kommt wieder); liegen lauter Fundstücke aus, geht es in die Seitentasche. → { i } oder { side } */
+    giftSpot(r = this.run()) {
+      const free = r.gshop.findIndex(k => !(k > 0));
+      if (free >= 0) return { i: free };
+      if (!r.gfrozen && !r.gl.ice) return { i: 0 };
+      const gear = r.gshop.findIndex(k => k > 0 && !this.isFind(k, r)), side = this.sideFree(r);
+      return gear < 0 && side >= 0 ? { side } : { i: Math.max(0, gear) };
+    },
+    /* Eins nehmen, es kostet nichts. → { i } oder { side }, null wenn es nicht zur Wahl steht */
+    giftTake(id) {
+      const r = this.run();
+      if (!this.giftWaits(r) || !r.gl.opt.includes(id)) return null;
+      const g = { k: this.nextK(r), h: null, id, p: 0 }, to = this.giftSpot(r);
+      r.gear.push(g); r.gl = { got: id }; r.recruit = true;
+      if (to.side != null) this.setSide(to.side, g.k, r); else r.gshop[to.i] = g.k;
+      const used = new Set([...this.packOwn(r), ...r.gshop.filter(k => k > 0)]);
+      r.gear = r.gear.filter(x => x.h || used.has(x.k));
+      AG.Save.write();
+      return to;
+    },
+    /* Das gewählte Glanzstück räumt niemand weg: Es bleibt im Angebot, bis es gepackt ist */
+    isGift(k, r = this.run()) { const g = this.piece(k, r); return !!(g && AG.FINDS[g.id] && AG.FINDS[g.id].pick); },
+
     /* Ein neues Fundstück fürs Angebot */
     newFind(r) {
       const ids = this.findIds(r), w = ids.map(id => this.findWeight(id, r)), sum = w.reduce((a, b) => a + b, 0);
@@ -118,7 +158,7 @@
       if (!r.pack) return;
       const have = new Set(r.army.map(a => a.id)), finds = this.findsOn(), N = r.gshop.length, GEAR = finds ? N - 1 : N;
       // Stücke von Helden, die nicht mehr zur Gruppe gehören, verschwinden aus dem Angebot
-      r.gshop = r.gshop.map(k => { const g = k > 0 && this.piece(k, r); return all || (k > 0 && (!g || (g.h && !have.has(g.h)))) ? 0 : k; });
+      r.gshop = r.gshop.map(k => { const g = k > 0 && this.piece(k, r); return g && this.isGift(k, r) ? k : all || (k > 0 && (!g || (g.h && !have.has(g.h)))) ? 0 : k; });
       for (let i = 0; i < N; i++) {
         if (r.gshop[i] !== 0) continue;
         const pool = i < GEAR ? this.packPool(r) : [];
@@ -133,7 +173,9 @@
     packAfterFight(r = this.run()) {
       if (!r.pack) return;
       r.gear.forEach(g => { delete g.b; });
-      if (r.gfrozen) { r.gfrozen = false; r.gshop = r.gshop.map(k => k < 0 ? 0 : k); this.packFill(r); }
+      // eingefroren und die Glanzstück-Wahl steht an: Ein gekaufter Platz bleibt für das Glanzstück frei
+      if (r.gfrozen && this.giftWaits(r)) { r.gl.ice = 1; const i = r.gshop.findIndex(k => k < 0); r.gfrozen = false; r.gshop = r.gshop.map((k, j) => k < 0 && j !== i ? 0 : k); this.packFill(r); }
+      else if (r.gfrozen) { r.gfrozen = false; r.gshop = r.gshop.map(k => k < 0 ? 0 : k); this.packFill(r); }
       else this.packFill(r, true);
     },
     /* Lohnt Neu-Würfeln? Nur wenn es mehr Stücke gibt, als gerade ausliegen (Fundstücke gibt es immer neue) */
@@ -401,7 +443,7 @@
     /* Zurückgeben: halber Preis (aufgerundet; bei verschmolzenen Fundstücken die Hälfte dessen, was in ihnen steckt), frisch Gekauftes
        bis zum nächsten Kampf voll (packRefund). Das Stück liegt danach wieder in der Auslage (auf Platz slot, sonst dem ersten leeren),
        solange sein Held zur Gruppe gehört und ein Platz frei ist – sonst kommt es mit einem späteren Angebot wieder.
-       Ein Fundstück, für das kein Platz frei ist, ist weg. */
+       Ein Fundstück, für das kein Platz frei ist, ist weg – nur das gewählte Glanzstück nicht: Es nimmt dann den Platz eines anderen Stücks ein. */
     packReturn(k, slot) {
       const r = this.run();
       if (!this.packOwn(r).includes(k)) return -1;
@@ -410,7 +452,8 @@
       this.packTake(k, r);
       r.coins += v;
       if (!g.h || r.army.some(a => a.id === g.h)) {
-        const i = slot != null && !(r.gshop[slot] > 0) ? slot : r.gshop.findIndex(x => !(x > 0));
+        let i = slot != null && !(r.gshop[slot] > 0) ? slot : r.gshop.findIndex(x => !(x > 0));
+        if (i < 0 && this.isGift(k, r)) i = Math.max(0, r.gshop.findIndex(x => !this.isFind(x, r)));
         if (i >= 0) r.gshop[i] = k;
       }
       this.packFill(r);
@@ -597,9 +640,11 @@
     starsOf(k, r = this.run(), grid) {
       const me = this.packHas(k, r), g = this.piece(k, r);
       if (!me || !g || !g.h || !this.starsOn()) return [];
-      const G = grid || this.packGrid(r);
-      return this.starSpots(g.id, me.x, me.y, me.r).map(sp => Object.assign(sp, { ok: this.starOk(g.id, sp, G, r) }));
+      const G = grid || this.packGrid(r), w = this.wished(k, r, r.pack.it, G);
+      return this.starSpots(g.id, me.x, me.y, me.r).map(sp => Object.assign(sp, w ? { ok: true, wish: w } : { ok: this.starOk(g.id, sp, G, r) }));
     },
+    /* Berührt Stück k einen Wunschstern? Dann sind alle seine Sternfelder golden. → der Wunschstern oder 0 (list, grid: eine andere Lage) */
+    wished(k, r = this.run(), list = r.pack.it, grid) { return list.some(it => this.gives('wish', it.k, r)) ? this.packTouch(k, r, list, grid).find(o => this.gives('wish', o, r)) || 0 : 0; },
     /* Stufe der Sternfeld-Wirkung je gepacktem Stück: Stück → 1 (oder 2, wenn beide Sternfelder eines legendären Stücks erfüllt sind) */
     starLevels(r = this.run()) {
       const out = new Map();
@@ -609,10 +654,10 @@
       return out;
     },
     /* Ruht das Stück? (Träger nicht in der Gruppe oder sicher nicht auf dem Feld) – ein Fundstück ruht, solange es niemanden stärkt,
-       Feenstaub und Stimmgabel, solange sie kein passendes Fundstück berühren */
+       Feenstaub, Stimmgabel, Prisma und Wunschstern, solange sie nichts Passendes berühren */
     packRests(k, r = this.run(), field) {
       const g = this.piece(k, r), f = field || this.fieldArmy(r, true);
-      return g.h ? !this.wearer(g.h, f) : this.helps(k, r) ? !this.helpFor(k, r).length : !this.findFor(k, r, f).length;
+      return g.h ? !this.wearer(g.h, f) : this.helps(k, r) ? !this.helpFor(k, r, f).length : !this.findFor(k, r, f).length && !this.tuneFor(k, r).length;
     },
 
     /* ---------- Fundstücke: Berührung und Vereinen ---------- */
@@ -629,38 +674,44 @@
       }));
       return out;
     },
-    /* Wen stärkt Fundstück k? Die Träger der Stücke, die es berührt (jeden einmal). Feenstaub und Stimmgabel stärken keinen Helden, sondern Fundstücke. */
-    findFor(k, r = this.run(), field) {
+    /* Wen stärkt Fundstück k? Die Träger der Stücke, die es berührt (jeden einmal). Feenstaub, Stimmgabel, Prisma und Wunschstern stärken keinen Helden. */
+    findFor(k, r = this.run(), field, id) {
       const f = field || this.fieldArmy(r), out = [];
-      if (this.helps(k, r)) return out;
+      if (this.helps(k, r, id)) return out;
       this.packTouch(k, r).forEach(o => { const g = this.piece(o, r), w = g.h && this.wearer(g.h, f); if (w && !out.includes(w)) out.push(w); });
       return out;
     },
+    /* Hat Fundstück k die Wirkung key? */
+    gives(key, k, r = this.run()) { const g = this.piece(k, r), F = g && AG.FINDS[g.id]; return !!(F && F.fx[key]); },
     /* Ist Stück k der Feenstaub (hebt berührte Fundstücke um einen Stern)? */
-    lifts(k, r = this.run()) { const g = this.piece(k, r), F = g && AG.FINDS[g.id]; return !!(F && F.fx.lift); },
+    lifts(k, r = this.run()) { return this.gives('lift', k, r); },
     /* Die Fundstücke, die Feenstaub k gerade hebt: berührte Fundstücke mit Sternen, die noch nicht drei haben */
     liftFor(k, r = this.run()) {
       return this.lifts(k, r) ? this.packTouch(k, r).filter(o => { const g = this.piece(o, r), F = AG.FINDS[g.id]; return F && !F.glanz && (g.s || 1) < AG.FIND.MAX; }) : [];
     },
-    /* Ist Stück k die Stimmgabel (zählt für berührte Kristalle wie goldene Sterne)? Und welche Kristalle berührt sie? */
-    tunes(k, r = this.run()) { const g = this.piece(k, r), F = g && AG.FINDS[g.id]; return !!(F && F.fx.fork); },
-    tuneFor(k, r = this.run()) { return this.tunes(k, r) ? this.packTouch(k, r).filter(o => this.isKri(o, r)) : []; },
-    /* Stärkt Stück k Fundstücke statt Helden (Feenstaub, Stimmgabel)? Und welche gerade? */
-    helps(k, r = this.run()) { return this.lifts(k, r) || this.tunes(k, r); },
-    helpFor(k, r = this.run()) { return this.lifts(k, r) ? this.liftFor(k, r) : this.tuneFor(k, r); },
+    /* Ist Stück k eine Stimmgabel (zählt für berührte Kristalle wie goldene Sterne)? Und welche Kristalle berührt sie, welche das Prisma? */
+    tunes(k, r = this.run()) { return this.gives('fork', k, r); },
+    tuneFor(k, r = this.run()) { return this.tunes(k, r) || this.gives('prism', k, r) ? this.packTouch(k, r).filter(o => this.isKri(o, r)) : []; },
+    /* Die Stücke mit Sternmarke, die Wunschstern k berührt */
+    wishFor(k, r = this.run(), field) { const f = field || this.fieldArmy(r, true);
+      return this.starsOn() && this.gives('wish', k, r) ? this.packTouch(k, r).filter(o => { const g = this.piece(o, r); return g.h && AG.STAR.count(g.id) && this.wearer(g.h, f); }) : []; },
+    /* Stärkt Stück k nur andere Stücke statt Helden (Feenstaub, Stimmgabel, Prisma, Wunschstern)? Und welche gerade?
+       Der Singkristall kann beides: Er wirkt für Helden und beschleunigt Kristalle daneben. id: als wäre es schon dieses Fundstück (Rezept). */
+    helps(k, r = this.run(), id) { const g = this.piece(k, r), F = g && AG.FINDS[id || g.id]; return !!F && Object.keys(F.fx).every(x => AG.FIND.HELP.includes(x)); },
+    helpFor(k, r = this.run(), field) { return this.lifts(k, r) ? this.liftFor(k, r) : this.gives('wish', k, r) ? this.wishFor(k, r, field) : this.tuneFor(k, r); },
     /* Aufladen: Alle wie viel Sekunden entlädt sich jeder gepackte Kristall? Jeder goldene Stern an einem Stück, das er berührt, spart eine
        Sekunde (ruhende Stücke zählen nicht), eine Stimmgabel daneben so viele, wie sie Sterne hat. list: eine andere Lage (Vorschau beim Ziehen).
-       → Map(Kristall → { e: Sekunden, gold: goldene Sterne, ek: [berührte Stücke mit goldenem Stern] }) */
+       → Map(Kristall → { e: Sekunden, gold: goldene Sterne, ek: [berührte Stücke mit goldenem Stern], x2: berührt ein Prisma }) */
     krSecs(r = this.run(), field, list = r.pack.it) {
       const out = new Map(), kr = list.filter(it => this.isKri(it.k, r));
       if (!kr.length) return out;
       const f = field || this.fieldArmy(r, true), G = this.packGrid(r, [], list), gold = new Map();
       if (this.starsOn()) list.forEach(it => { const g = this.piece(it.k, r); if (!g.h || !this.wearer(g.h, f)) return;
-        const n = this.starSpots(g.id, it.x, it.y, it.r).filter(sp => this.starOk(g.id, sp, G, r)).length; if (n) gold.set(it.k, n); });
+        const sps = this.starSpots(g.id, it.x, it.y, it.r), n = sps.length && (this.wished(it.k, r, list, G) ? sps : sps.filter(sp => this.starOk(g.id, sp, G, r))).length; if (n) gold.set(it.k, n); });
       kr.forEach(it => {
-        const ek = [], t = this.packTouch(it.k, r, list, G); let n = 0;
-        t.forEach(o => { if (gold.has(o)) { n += gold.get(o); ek.push(o); } else if (this.tunes(o, r)) n += AG.findStars(this.piece(o, r)); });
-        out.set(it.k, { e: AG.krSec(this.piece(it.k, r).id, n), gold: n, ek });
+        const ek = [], t = this.packTouch(it.k, r, list, G); let n = 0, x2 = 0;
+        t.forEach(o => { if (gold.has(o)) { n += gold.get(o); ek.push(o); } else if (this.tunes(o, r)) n += AG.findStars(this.piece(o, r)); else if (this.gives('prism', o, r)) x2 = 1; });
+        out.set(it.k, { e: AG.krSec(this.piece(it.k, r).id, n, AG.findStars(this.piece(it.k, r))), gold: n, ek, x2 });
       });
       return out;
     },
@@ -669,10 +720,10 @@
     /* Sterne, mit denen Fundstück k zählt: seine eigenen, neben dem Feenstaub einer mehr (höchstens drei) */
     findStars(k, r = this.run()) { const g = this.piece(k, r); return AG.FINDS[g.id].glanz ? 1 : (g.s || 1) + (this.lifted(k, r) ? 1 : 0); },
     /* Fundstück k mit seinem Stand von jetzt, so wie es für einen Helden zählt: { id, k, s, n, gr } (n = wie viele Helden es stärkt),
-       bei einem Kristall dazu e = Sekunden bis zur Entladung und ek = berührte Stücke mit goldenem Stern */
+       bei einem Kristall dazu e = Sekunden bis zur Entladung, ek = berührte Stücke mit goldenem Stern und x2 = entlädt sich doppelt */
     findState(k, r = this.run(), field) {
-      const g = this.piece(k, r), f = field || this.fieldArmy(r), kr = AG.FINDS[g.id].kri && (this.packHas(k, r) ? this.krSecs(r, f).get(k) : { e: AG.krSec(g.id), ek: [] });
-      return Object.assign({ id: g.id, k, s: this.packHas(k, r) ? this.findStars(k, r) : g.s || 1, n: this.findFor(k, r, f).length, gr: g.gr || 0 }, kr ? { e: kr.e, ek: kr.ek } : null);
+      const g = this.piece(k, r), f = field || this.fieldArmy(r), kr = AG.FINDS[g.id].kri && (this.packHas(k, r) ? this.krSecs(r, f).get(k) : { e: AG.krSec(g.id, 0, g.s), ek: [] });
+      return Object.assign({ id: g.id, k, s: this.packHas(k, r) ? this.findStars(k, r) : g.s || 1, n: this.findFor(k, r, f).length, gr: g.gr || 0 }, kr ? Object.assign({ e: kr.e, ek: kr.ek }, kr.x2 ? { x2: 1 } : null) : null);
     },
     /* Gepackte Fundstücke, die für Gruppenmitglied a wirken (die liegenden) */
     packFinds(a, field, r = this.run()) {

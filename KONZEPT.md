@@ -896,7 +896,7 @@ Ehrliche Antwort: mit dem Stand oben noch nicht ganz. Vier Quellen der Tiefe feh
 |---|---|---|
 | A | Feste Gegner ab Stufe 12: Ausgleich aus 2c raus, Sternfelder dreimal so stark, feste Tabelle für alle. **Erledigt mit Version 0.9.98.** | nichts |
 | B | Flüsterwald als Muster: Waldschatz, Verschmelzen, Mustergruppe je Stufe, Boss als Prüfung, Mitwachsen raus. **B1 erledigt mit Version 0.9.99** (siehe „Paket B1: gebaut und gemessen“), **B2 (Rezepte ab Stufe 14) erledigt mit Version 0.9.104.** | ein Sammelbild (ist da) |
-| C | Kristallgrotte: Kristallschatz mit dem Kniff „Aufladen“, Boss als Prüfung. **C1 (Gegner) erledigt mit Version 0.9.112** (siehe „Paket C1: gebaut und gemessen“), **C2 (Kristallschatz) mit Version 0.9.113** (siehe „Paket C2: gebaut und gemessen“), C3 erst nach dem Okay. | ein Sammelbild |
+| C | Kristallgrotte: Kristallschatz mit dem Kniff „Aufladen“, Boss als Prüfung. **C1 (Gegner) erledigt mit Version 0.9.112** (siehe „Paket C1: gebaut und gemessen“), **C2 (Kristallschatz) mit Version 0.9.113** (siehe „Paket C2: gebaut und gemessen“), **C3 (Glanzstück-Wahl und Rezepte) mit Version 0.9.114** (siehe „Paket C3: gebaut und gemessen“). | ein Sammelbild |
 | D und weiter | je Gebiet ein Paket, in der Reihenfolge des Spiels | je ein Sammelbild |
 
 - Vor jedem Gebietspaket gibt es das Feinkonzept mit Skizze und dem Nachweis der drei Wege.
@@ -1383,8 +1383,8 @@ Punkte 9 bis 13 der Durchsicht in IDEEN.md, freigegeben mit „Ja Go“.
 
 ---
 
-### Paket C im Feinen: Die Kristallgrotte (Skizzen 20 bis 24; C1 und C2 sind gebaut, C3 wartet auf das Okay des Nutzers)
-Stand 23.12. C1 und C2 sind im Spiel (siehe „Paket C1“ und „Paket C2: gebaut und gemessen“), die Glanzstück-Wahl (C3) ist nur Konzept. Die Werte in der Tabelle sind die aus dem Spiel, die übrigen Zahlen stammen aus einer Probe-Messung: Der neue Schatz ist nur im Testlauf nachgebaut und kämpft gegen den echten Kristallkoloss.
+### Paket C im Feinen: Die Kristallgrotte (Skizzen 20 bis 24; C1, C2 und C3 sind gebaut)
+Stand 23.12. C1, C2 und C3 sind im Spiel (siehe „Paket C1“, „Paket C2“ und „Paket C3: gebaut und gemessen“). Die Werte in der Tabelle sind die aus dem Spiel, die übrigen Zahlen stammen aus einer Probe-Messung: Der neue Schatz ist nur im Testlauf nachgebaut und kämpft gegen den echten Kristallkoloss.
 
 **Paket C in fünf Sätzen**
 1. Die Stufen 11 bis 20 bekommen einen eigenen Schatz aus 20 Fundstücken; den Waldschatz gibt es dort nicht mehr.
@@ -1431,7 +1431,7 @@ Alle Stücke sind 1×1 und wirken für die Träger der berührten Stücke. Jede 
 
 - Preise wie im Flüsterwald: 2 Sternfunken.
 - **Vereinen** geht mit den sechs Fundstücken ab Stufe 11, zum Beispiel Quarzsplitter + Zauberstab.
-- **Vier eigene Rezepte:** Blitzkristall + Eiskristall = Frostblitz, Bergkristall + Rosenquarz = Lebenskristall, Saphir + Quarzsplitter = Sternsaphir, Echokristall + Stimmgabel = Singkristall (Arbeitsnamen). Im Spiel findet man sie selbst heraus.
+- **Vier eigene Rezepte:** Blitzkristall + Eiskristall = Frostblitz, Bergkristall + Rosenquarz = Lebenskristall, Saphir + Quarzsplitter = Sternsaphir, Echokristall + Stimmgabel = Singkristall. Im Spiel findet man sie selbst heraus.
 - **Sammelbild (6×4, Prompt am 23.12. geschickt), Reihenfolge:** Quarzsplitter, Grubenhacke, Tropfstein, Katzengold, Geode, Spinnenseide / Blitzkristall, Bergkristall, Rosenquarz, Saphir, Sonnenstein, Eiskristall / Stimmgabel, Echokristall, Klangschale, Kristallkugel, Prisma, Wunschstern / Kristallharfe, Diamantherz, Frostblitz, Lebenskristall, Sternsaphir, Singkristall. Der Wunschstern ist nachtblau, weil goldene Sterne im Spiel schon Sternfunken und Sternfelder sind.
 - **Wer schon weiter ist,** hat alles sofort, was zu seiner erreichten Stufe gehört.
 
@@ -1477,7 +1477,7 @@ Typischer Spieler der Stufe 20 mit 24 Sternfunken gegen den Kristallkoloss, zwei
 
 - **Das Legen entscheidet:** Achtlos gelegte Fundstücke sind schlechter als gar keine, gut gelegte machen die Gruppe etwa anderthalbmal so stark wie Ausrüstung allein.
 - **Eine Endlosschleife gab es im Test nicht.** Saphir, Kristallkugel und Harfe zusammen sind stark, die Grenze von 3 Sekunden hält sie im Zaum.
-- **Noch nicht im Gleichgewicht:** Der Sternentakt ist ohne Wunschstern etwas zu schwach, eine Fassung des Gewitters scheiterte ganz, der Zauber und das Diamantherz sind eher zu stark, und das Prisma bringt bisher kaum etwas. Das gleiche ich beim Bau an, zusammen mit dem Kristallpanzer des Bosses. Der fehlt in dieser Messung noch.
+- **Noch nicht im Gleichgewicht:** Der Sternentakt ist ohne Wunschstern etwas zu schwach, eine Fassung des Gewitters scheiterte ganz, der Zauber und das Diamantherz sind eher zu stark, und das Prisma bringt bisher kaum etwas. Das ist beim Bau angeglichen (siehe „Paket C2“ und „Paket C3“), zusammen mit dem Kristallpanzer des Bosses. Der fehlt in dieser Messung noch.
 
 #### Einführung über die Stufen
 
@@ -1490,7 +1490,7 @@ Typischer Spieler der Stufe 20 mit 24 Sternfunken gegen den Kristallkoloss, zwei
 | 15 | – | Saphir, Sonnenstein |
 | 16 | **Rezepte** (heute 14) | Eiskristall, Stimmgabel |
 | 17 | – (Tagesprüfung, heute 16) | Echokristall, Klangschale, Kristallkugel |
-| 18 | **Glanzstück-Wahl** | die vier Glanzstücke |
+| 18 | **Glanzstück-Wahl** (eigene Karte) | die vier Glanzstücke |
 | 19 | – | – |
 | 20 | – (die Prüfung) | – |
 
@@ -1507,7 +1507,7 @@ Typischer Spieler der Stufe 20 mit 24 Sternfunken gegen den Kristallkoloss, zwei
 |---|---|---|
 | C1 | Gegner: Mustergruppe bis Stufe 20, feste Stärken, Kampfpläne, Eiszapfen, Fangnetz, Kristallsturm. Bis C2 gilt weiter der Waldschatz, danach wird neu geeicht. **Erledigt mit Version 0.9.112.** | nichts |
 | C2 | Kristallschatz (16 Stücke), Aufladen, Kampfanzeige, Kodex-Seite, Rezepte auf Stufe 16 | ein Sammelbild (24 Bilder, am 23.12. bekommen). **Erledigt mit Version 0.9.113.** |
-| C3 | Glanzstück-Wahl mit vier Glanzstücken, vier Rezepte der Grotte | nichts (dasselbe Sammelbild) |
+| C3 | Glanzstück-Wahl mit vier Glanzstücken, vier Rezepte der Grotte. **Erledigt mit Version 0.9.114.** | nichts (dasselbe Sammelbild) |
 
 #### Skizzen
 | Nr. | Zeigt |
@@ -1560,7 +1560,7 @@ Stand 23.12. Die Stufen 11 bis 20 haben ihren eigenen Schatz, und die Gegner sin
 - Kampf: Lade-Ringe an den Medaillons, Entladungen tragen das Bild des Kristalls, Ertrag je Kristall im Tipp und in der Bilanz. Zahlen über einer Figur stapeln sich jetzt sauber, statt sich zu überdecken.
 - Kodex, Reiter „Funde“: eine Seite je Schatz, dazu die Rezepte. Rezepte ab Stufe 16, Tagesprüfung ab Stufe 17. Wer sie schon hatte, behält sie.
 - Laufende Expeditionen aus älteren Versionen behalten den Waldschatz. Neue auf den Stufen 11 bis 20 bekommen den Kristallschatz.
-- Rezepte haben in der Grotte noch keine eigenen Mischungen: Die vier Rezepte (Frostblitz, Lebenskristall, Sternsaphir, Singkristall) fehlen, sie gehören zu C3. Die Karte „Rezepte“ zeigt sich deshalb erst, wenn im Laden zwei passende Waldstücke liegen.
+- Die vier Rezepte der Grotte (Frostblitz, Lebenskristall, Sternsaphir, Singkristall) kamen mit C3. Seitdem ist die Karte „Rezepte“ eine normale Karte im Dorf auf Stufe 16.
 
 **Ehrlicher gemessen als vorher.** Die Probe-Messungen vor C2 rechneten mit einem gedachten, perfekten Rucksack und waren zu günstig. Jetzt spielt der Testspieler mit dem echten Laden: echtes Angebot, Preise, Verschmelzen, Sternfelder, 160 Spielstände der Stufen 10 bis 20. „Mit Plan“ packt immer wieder neu und hält Angriff und Schutz im Gleichgewicht. „Ohne Plan“ kauft, was gerade am meisten Kampfkraft bringt, und räumt nie um.
 
@@ -1594,6 +1594,41 @@ Stand 23.12. Die Stufen 11 bis 20 haben ihren eigenen Schatz, und die Gegner sin
 - Kämpfe dauern im Mittel 45 Spielsekunden, auf den Stufen mit Kristallen nicht länger als ohne.
 - **Grenzen:** Ein einzelner Wert streut um etwa 7 Punkte. Der Testspieler prüft bis zu sechs Aufstellungen im Voraus, das kann ein Mensch nicht. Stufe 20 ist zwischen den beiden Gegenproben um 1 % angezogen worden, das Eis erst vor der zweiten geändert.
 - **Aufgefallen, nicht geändert:** Auch die Waldfunde sind einzeln schwach (★ 0 bis 6 % auf Stufe 10, die Dornenranke fast nichts).
+
+### Paket C3: gebaut und gemessen (Version 0.9.114)
+Stand 23.12. Damit ist die Kristallgrotte fertig: 20 Fundstücke, 4 Rezepte, eigene Gegner, die Wahl als neue Regel.
+
+**Was im Spiel ist**
+- **Glanzstück-Wahl** ab Stufe 18, mit Einführungskarte im Dorf. Nach dem ersten gewonnenen Elitekampf stehen drei von vier Glanzstücken zur Wahl. Das Fenster lässt sich nicht wegtippen, aber mit „Rucksack“ kann man vorher nachsehen, was passt. Die Auswahl steht fest, auch nach dem Neuladen. Danach kommt der Segen.
+- Das gewählte Stück liegt kostenlos im Angebot und bleibt dort, bis es gepackt ist: Neu-Würfeln, Kampf und Zurücklegen räumen es nicht weg. Ist das Angebot eingefroren, weicht nur ein Stück Ausrüstung. Liegen lauter Fundstücke aus, kommt es in die Seitentasche.
+- **Prisma:** berührte Kristalle entladen sich 0,4 Sekunden später ein zweites Mal, am Kristall steht „2×“. **Wunschstern:** alle Sternfelder der berührten Stücke sind golden. **Kristallharfe:** nach jeder Fähigkeit entladen sich die Kristalle ihres Trägers, höchstens alle 3 Sekunden. **Diamantherz:** Schilde halten doppelt so viel aus.
+- **Vier Rezepte ab Stufe 16:** Frostblitz, Lebenskristall, Sternsaphir, Singkristall. Jedes kann, was seine Teile konnten, und braucht ein Feld statt zwei. Der Singkristall lädt auch sich selbst schneller, sonst wäre er nach dem Verschmelzen langsamer als vorher.
+- Kodex: die vier Glanzstücke in der Seite der Grotte, eine eigene Seite „Rezepte der Kristallgrotte“. Bilanz und Tipp im Kampf nennen den Ertrag jedes Glanzstücks.
+- Der große Knopf im Laden sagt jetzt, wohin er führt: „Aufstellen“, „Zur Karte“ oder „Zur Wahl“.
+
+**Jedes Glanzstück hat seinen Weg** (Stufe 20, gleicher Rucksack mit und ohne Glanzstück, so viel stärkere Gegner schafft die Gruppe)
+
+| Glanzstück | Gewitter | Kristallpanzer | Zauber | Sternentakt |
+|---|---|---|---|---|
+| Prisma | **18 %** | 10 % | **17 %** | −3 % |
+| Wunschstern | 11 % | 9 % | 9 % | **27 %** |
+| Kristallharfe | 14 % | **27 %** | −2 % | 13 % |
+| Diamantherz | **20 %** | 18 % | 13 % | 6 % |
+
+- Rezepte im selben Vergleich gegen ihre beiden Teile: Frostblitz, Lebenskristall und Sternsaphir 10 bis 24 % stärker, der Singkristall etwa gleichauf (−5 und +9 %). Dazu kommt das freie Feld. Diese Zahlen streuen stark, sie sind nur eine Richtung.
+
+**Gegner nachgezogen.** Ein Glanzstück macht die Gruppe stärker, deshalb sind die Gegner ab dem zweiten Abschnitt auf den Stufen 18 bis 20 10 % stärker (`AG.PLAN_K.glanz`). Auf den Stufen 17 und 18 war der Schlusskampf geschenkt, dafür verlor man die Herzen im ersten Abschnitt, bevor das Packen etwas ausmacht. Die Stärke ist dort nach hinten verschoben (`late`).
+
+**Schwierigkeit, erster Anlauf** (14 Spieler, 14 Karten, je Zahl 56 Expeditionen)
+
+| Stufe | 16 | 17 | 18 | 19 | 16 bis 19 | 20 (Boss) |
+|---|---|---|---|---|---|---|
+| mit Plan | 53 | 53 | 49 | 58 | 53 % | 52 % |
+| ohne Plan | 32 | 45 | 26 | 31 | 34 % | 30 % |
+| Ziel | | | | | 60 / 35 % | 50 / 20 % |
+
+- **Besser gemessen als bisher:** Frühere Gegenproben benutzten je Durchgang nur vier verschiedene Karten. Je nach Karte und Spieler schwankt der Erfolg aber von 0 bis 100 %. Eine Probe mit vier starken Spielern ergab am Endboss 69 %, eine mit vier schwachen 14 % (bei 6 % stärkeren Gegnern). Jetzt sind alle 14 Spieler über 14 Karten verteilt.
+- **Grenzen:** Eine einzelne Zahl schwankt um etwa 7 Punkte. Die Stufen 10 bis 15 sind nicht neu gemessen, dort hat sich nichts geändert. Der planende Testspieler verschmilzt nur in jedem fünften Lauf ein Rezept, denn dafür müssen beide Teile zufällig ausliegen. Die Kristallharfe wählt er selten, weil sie bei ihm erst mit gut gelegten Kristallen glänzt.
 
 ## 3. Weg selbst bauen (Landschaftskarten)
 
@@ -1912,5 +1947,6 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 28. **C1 bauen und veröffentlichen** (Nutzer am 23.12.: „ja mach“ auf „Soll ich den ersten Schritt bauen und veröffentlichen, also die stärkeren Gegner der Stufen 11 bis 20 mit Großangriffen und neuem Boss, dazu den Fehler mit dem Knopf „Laden“?“). Gilt nur für C1. Umgesetzt in Version 0.9.112.
 29. **C2 bauen** (Nutzer am 23.12.: „und ja schick mal den prompt für die bilder“ auf „Soll ich den Kristallschatz mit dem Aufladen bauen und dir dafür zuerst den Prompt für das Sammelbild schicken?“). C3 noch nicht. Umgesetzt in Version 0.9.113, siehe „Paket C2: gebaut und gemessen“.
 30. **Schwerer eichen** (Nutzer am 23.12. zu den Zahlen von C1: „ist das nicht immer noch relativ leicht?“, dann „ja auf jeden fall.“ auf meinen Vorschlag). Ziel für den ersten Anlauf mit Plan / ohne Plan: Gebiets-Bosse etwa 50 / 20 %, Stufen 11 bis 19 etwa 60 / 35 %, dasselbe Boss-Ziel im Flüsterwald (Stufe 10). Umgesetzt in Version 0.9.113.
+31. **C3 bauen und veröffentlichen** (Nutzer am 23.12.: „ja“ auf „Soll ich die Glanzstück-Wahl und die vier Grotten-Rezepte bauen und veröffentlichen?“). Umgesetzt in Version 0.9.114, siehe „Paket C3: gebaut und gemessen“.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.

@@ -54,6 +54,7 @@ AG.Screens.expedition = {
     root.querySelector('.exp-bless-btn').hidden = !bless;
     this.drawTrack(reach, stay);
     if (r.over) setTimeout(() => this.summary(), 350);
+    else if (E.giftWaits(r)) setTimeout(() => this.chooseGift(), 350);
     else if (r.bless) setTimeout(() => this.chooseBlessing(), 350);
   },
 
@@ -307,6 +308,33 @@ AG.Screens.expedition = {
     if (have.includes(id)) return false;
     const n = have.filter(k => AG.HEROES[k].traits.includes(t)).length + 1;
     return AG.Sim.TRAIT_TIERS[t].includes(n);
+  },
+
+  /* ---------- Glanzstück-Wahl ---------- */
+  /* Nach dem ersten gewonnenen Elitekampf: Antippen wählt aus, „Nehmen“ entscheidet. Vorher darf man in den Rucksack schauen. */
+  chooseGift() {
+    const E = AG.Expedition, r = E.run();
+    if (!E.giftWaits(r) || document.querySelector('.sheet.gift, .sheet.recruit')) return;
+    const nm = id => AG.FINDS[id].name.replace(/\u00ad/g, ''), where = t => t.side != null ? 'in deiner Seitentasche' : 'in deinem Angebot';
+    const s = AG.UI.sheet(`
+      <div class="kicker center">Elite besiegt</div>
+      <h2 class="sheet-title">Wähle ein Glanzstück</h2>
+      <div class="gf-list">${r.gl.opt.map(id => `
+        <button class="gf" data-g="${id}" aria-pressed="false"><span class="gd"><img src="${AG.iconSrc(AG.FINDS[id].icon)}" alt="" draggable="false"></span>
+          <span class="gf-tx"><b>${nm(id)}</b><small>${AG.FINDS[id].wahl}</small></span></button>`).join('')}</div>
+      <p class="gf-note">Es liegt danach kostenlos ${where(E.giftSpot(r))}.</p>
+      <div class="mx-row"><button class="mx-btn wood" data-a="bag">Rucksack</button><button class="mx-btn gold" data-a="take" disabled>Nehmen</button></div>`,
+      { center: true, noClose: true, cls: 'narrow station gift' });
+    let sel = null;
+    const take = s.el.querySelector('[data-a=take]'), cards = [...s.el.querySelectorAll('[data-g]')];
+    cards.forEach(b => b.onclick = () => { sel = b.dataset.g; cards.forEach(c => { c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', c === b); }); take.disabled = false; });
+    take.onclick = () => {
+      const to = sel && E.giftTake(sel);
+      if (!to) return;
+      s.close(); AG.UI.toast(`<b>${nm(sel)}</b> liegt ${where(to)}`, 'good'); this.refresh();
+    };
+    // Rucksack ansehen: Nach dem Schließen steht die Wahl wieder da (refresh)
+    s.el.querySelector('[data-a=bag]').onclick = () => { s.close(); setTimeout(() => this.recruit(null, 'p'), 60); };
   },
 
   /* ---------- Segen ---------- */

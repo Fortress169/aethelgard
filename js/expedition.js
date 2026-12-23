@@ -523,7 +523,7 @@
     fixedOn(stage) { const s = AG.stage(stage), R = AG.MUSTER.on(stage) && s.region; return !!(R && (R.oldPlans || Object.keys(R.plans || {}).some(k => k <= s.k))); },
     measurable(r, f) { return !!(r && f && !r.daily && AG.MUSTER.on(r.stage) && (f.plan || f.big) && f.need == null && !f.old); },
     applyCal(n, hi, stage) {
-      const f = n.fight, T = AG.PLAN_K.tune[stage], t = T ? T * (this.packIndex(n) === 0 ? AG.PLAN_K.start : 1) : 1;   // der Auftakt: Vor ihm konnte man noch nichts aufbauen
+      const f = n.fight, t = AG.planTune(stage, n.sec, this.packIndex(n) === 0);
       if (f.need != null) return;
       const r3 = v => Math.round(v * 1000) / 1000, [lo, up] = AG.PLAN_K.cal, c = Math.max(lo, Math.min(up, t / hi));
       f.cal = r3(c); f.mul = (f.mul || 1) * c; f.need = r3(hi * c); f.av = 4;
@@ -638,7 +638,7 @@
     /* Welche Stationen jetzt wählbar sind */
     reachable() {
       const r = this.run();
-      if (!r || r.over || r.bless) return [];
+      if (!r || r.over || r.bless || this.giftWaits(r)) return [];
       if (r.at === null) return r.floors[0].map(n => n.id);
       return this.node(r.at).next;
     },
@@ -683,7 +683,7 @@
       const r = this.run();
       r.at = id; r.done.push(id); if (lost) r.lost.push(id); else AG.Daily.track('node');
       const n = this.node(id);
-      if (!lost && n.t === 'elite' && n.f < FLOORS - 1) r.bless = this.rollBlessings();
+      if (!lost && n.t === 'elite' && n.f < FLOORS - 1) { r.bless = this.rollBlessings(); this.giftOpen(r); }
       // allererste Expedition: nach dem ersten gewonnenen Elitekampf öffnet der Rucksack
       if (!lost && (n.t === 'elite' || n.t === 'boss') && this.packOn(r)) this.packUnlock();
       AG.Save.write();

@@ -1270,8 +1270,8 @@
     findGain(m) {
       const F = AG.FINDS[m.id], g = this.findYield(m);
       if (F.med) { const c = this.findCount(m, m.lag); return c ? `<span class="tip-v rk-t4">Bisher ${c}×${g ? ' · ' + g : ''}</span>` : '<span class="rk-t3 rk-t4">Noch nicht ausgelöst</span>'; }
-      if (!F.fx.thorns && !F.fx.healUp) return '';
-      return g ? `<span class="tip-v rk-t4">Bisher ${g}</span>` : `<span class="rk-t3 rk-t4">Noch ${F.fx.thorns ? 'nichts zurückgeworfen' : 'keine Heilung verstärkt'}</span>`;
+      if (!F.fx.thorns && !F.fx.healUp && !F.fx.hold) return '';
+      return g ? `<span class="tip-v rk-t4">Bisher ${g}</span>` : `<span class="rk-t3 rk-t4">Noch ${F.fx.thorns ? 'nichts zurückgeworfen' : F.fx.hold ? 'kein Schild getroffen' : 'keine Heilung verstärkt'}</span>`;
     },
     /* Antippen erklärt ein Medaillon: Name und Träger, die Wirkung, die Ursache im Rucksack und der Ertrag bisher. Nur Auskunft. */
     medTip(m) {
@@ -1293,7 +1293,7 @@
       const lines = AG.findText(st).split('|');
       return `<b>${F.name.replace(/\u00ad/g, '')}${s > 1 ? ' ' + AG.starStr(s) : ''}</b> · ${AG.findKind(m.id)}`
         + lines.map((t, i) => `<span class="rk-t2 ${AG.findCls(m.id) || 'fd'}${i ? ' more' : ''}">${i ? '' : '<i>●</i>'}${t}</span>`).join('')
-        + (F.kri ? `<span class="rk-t2"><i>★</i>Entlädt sich alle ${st.e} Sekunden</span>` : '')
+        + (F.kri ? `<span class="rk-t2"><i>★</i>Entlädt sich alle ${st.e} Sekunden${st.x2 ? ' doppelt' : ''}</span>` : '')
         + `<span class="rk-t3">${st.set ? 'Steckt in ' + AG.ITEMS[AG.Expedition.piece(m.k).id].name.replace(/\u00ad/g, '') + ' · wirkt' : 'Wirkt'} für ${who}</span>${end != null ? end : this.sim ? this.findGain(m) : ''}`;
     },
     /* Ein Fundstück löst aus: Sein Medaillon blitzt, unter dem Helden leuchtet der goldene Ring, und über ihm steht das Wort mit dem
@@ -1478,8 +1478,11 @@
         if (g.h) { m.h = g.h; m.why = `${AG.HEROES[g.h].name} nicht dabei`; }
         else {
           m.find = 1; m.us = []; m.st = E.findState(it.k, r); m.why = 'ohne Wirkung';
-          // Stimmgabel: die Entladungen, die es ohne sie nicht gegeben hätte
-          if (E.tunes(it.k, r)) this.forkGain(m, finds.filter(f => E.tuneFor(it.k, r).includes(f.k)), live);
+          // Stimmgabel: die Entladungen, die es ohne sie nicht gegeben hätte · Prisma: jede zweite Entladung
+          const cr = finds.filter(f => !f.st.set && E.tuneFor(it.k, r).includes(f.k));
+          if (E.tunes(it.k, r)) this.krGain(m, cr, live, (c, f) => 1 - c.every / Math.min(AG.krSec(f.id, 0, AG.findStars(f.st)), c.every + AG.findStars(m.st)));
+          if (E.gives('prism', it.k, r)) this.krGain(m, cr, live, c => (c.nx || 0) / c.n);
+          if (E.gives('wish', it.k, r)) this.wishGain(m, hs, finds, live);
           // Feenstaub: der letzte Stern der Fundstücke, die er hebt
           const up = E.lifts(it.k, r) ? E.liftFor(it.k, r) : [];
           finds.filter(f => !f.st.set && up.includes(f.k)).forEach(f => f.us.forEach(u => { if (!m.us.includes(u)) m.us.push(u); }));
@@ -1491,17 +1494,33 @@
       const K = (this.sim && this.sim.kr) || {};
       finds.filter(m => AG.FINDS[m.id].fx.orb).forEach(m => { m.more = 0; finds.forEach(f => { const c = K[f.k], o = c && c.orb && c.orb[m.k]; if (!o || !c.n) return;
         m.more += o / c.every; const l = live(f.us.map(u => u.fd && u.fd[f.k])); for (const k in l) m.y[k] += l[k] * Math.min(1, o / (c.n * c.every + c.t)); }); });
+      // Kristallharfe: der Anteil der Entladungen, die sie ausgelöst hat (neben dem Prisma zählt auch deren zweite)
+      finds.filter(m => AG.FINDS[m.id].fx.harp).forEach(m => { m.more = 0; this.krGain(m, finds.filter(f => K[f.k]), live, c => Math.min(1, ((c.nh && c.nh[m.k]) || 0) * (c.x2 ? 2 : 1) / c.n), true); });
       out.forEach(m => this.bzValue(m));
       return out.sort(order);
     },
-    /* Stimmgabel: Ohne sie hätten sich die Kristalle, die sie berührt, seltener entladen. more = so viele Entladungen kamen dazu */
-    forkGain(m, crs, live) {
-      const K = (this.sim && this.sim.kr) || {}, s = AG.findStars(m.st);
+    /* Was die Entladungen der Kristalle crs gebracht haben, soweit es Stück m zu verdanken ist: share(Uhr, Kristall) = sein Anteil.
+       more = so viele Entladungen kamen durch m dazu. own: m gehört selbst zu Helden (die Kristallharfe) */
+    krGain(m, crs, live, share, own) {
+      const K = (this.sim && this.sim.kr) || {};
       if (!crs.length) return;
-      m.idle = 0; m.why = ''; m.more = 0;
-      crs.forEach(f => { const c = K[f.k]; f.us.forEach(u => { if (!m.us.includes(u)) m.us.push(u); }); if (!c) return;
-        const share = 1 - c.every / Math.min(AG.krSec(f.id), c.every + s); m.more += c.n * share;
-        const l = live(f.us.map(u => u.fd && u.fd[f.k])); for (const k in l) m.y[k] += l[k] * share; });
+      if (!own) { m.idle = 0; m.why = ''; }
+      m.more = m.more || 0;
+      crs.forEach(f => { const c = K[f.k]; if (!own) f.us.forEach(u => { if (!m.us.includes(u)) m.us.push(u); }); if (!c || !c.n) return;
+        const q = share(c, f); if (!(q > 0)) return; m.more += c.n * q;
+        const l = live(f.us.map(u => u.fd && u.fd[f.k])); for (const k in l) m.y[k] += l[k] * q; });
+    },
+    /* Wunschstern: was die Sternfelder gebracht haben, die nur durch ihn golden sind, und die Entladungen, die ihre Sterne eingespart haben */
+    wishGain(m, hs, finds, live) {
+      const E = AG.Expedition, r = this.run, rest = r.pack.it.filter(it => it.k !== m.k), G = E.packGrid(r, [], rest), mine = E.wishFor(m.k, r, hs.map(u => this.armyOf(u)));
+      if (!mine.length) return;
+      m.idle = 0; m.why = '';
+      mine.forEach(k => { const it = E.packHas(k, r), id = E.piece(k, r).id, u = hs.find(x => x.sf && x.sf[k]), n = AG.STAR.count(id), own = E.starSpots(id, it.x, it.y, it.r).filter(sp => E.starOk(id, sp, G, r)).length;
+        if (!u) return; if (!m.us.includes(u)) m.us.push(u); if (own >= n) return;
+        m.lit = (m.lit || 0) + u.sf[k].c; const l = live([u.sf[k]]); for (const q in l) m.y[q] += l[q] * (1 - own / n); });
+      const was = E.krSecs(r, hs.map(u => this.armyOf(u)), rest); let more = 0;
+      this.krGain(Object.assign(m, { more: 0 }), finds.filter(f => !f.st.set && was.has(f.k)), live, (c, f) => 1 - c.every / was.get(f.k).e, true);
+      more = m.more; delete m.more; if (more >= 0.5 || !m.lit) m.more = more;
     },
     /* Zählwerke von Sternfeldern und Fundstücken als Ertrag; Schilde zählen, soweit sie etwas aufgehalten haben (use) */
     liveYield(list, use = 1) { const y = { d: 0, b: 0, h: 0 }; list.forEach(s => { if (s) { y.d += s.gd || 0; y.b += (s.gb || 0) + (s.gs || 0) * use; y.h += s.gh || 0; } }); return y; },
@@ -1531,7 +1550,7 @@
     bzHtml(m) {
       const parts = Object.keys(this.BZ).map(k => [Math.round(m.y[k]), this.BZ[k][1]]).filter(x => Math.abs(x[0]) >= 1).sort((a, b) => b[0] - a[0]).map(([v, w]) => `<span class="${v < 0 ? 'neg' : ''}">${v < 0 ? '−' : '+'}${AG.fmt(Math.abs(v))}\u00a0${w}</span>`);
       const c = m.find ? (m.idle ? 0 : this.findCount(m)) : m.s ? m.s.c : 0, grew = m.find && ((this.run.rw || {}).grew || []).find(x => x.k === m.k);
-      let end = m.why ? `<span class="rk-t3 rk-t4">${m.h ? `Wirkt nur, wenn ${AG.HEROES[m.h].name} auf dem Feld steht.` : AG.FINDS[m.id].fx.lift ? 'Berührt kein Fundstück, das gewirkt hat.' : AG.FINDS[m.id].fx.fork ? 'Berührt keinen Kristall, der gewirkt hat.' : 'Berührt kein Stück eines Helden auf dem Feld.'}</span>`
+      let end = m.why ? `<span class="rk-t3 rk-t4">${m.h ? `Wirkt nur, wenn ${AG.HEROES[m.h].name} auf dem Feld steht.` : AG.FINDS[m.id].fx.lift ? 'Berührt kein Fundstück, das gewirkt hat.' : AG.FINDS[m.id].fx.wish ? 'Berührt kein Stück mit Sternmarke.' : AG.FINDS[m.id].fx.fork || AG.FINDS[m.id].fx.prism ? 'Berührt keinen Kristall, der gewirkt hat.' : 'Berührt kein Stück eines Helden auf dem Feld.'}</span>`
         : parts.length ? `<span class="tip-v rk-t4">${parts.slice(0, 2).join(' · ')}${parts.length > 2 ? '<br>' + parts.slice(2).join(' · ') : ''}</span>` : m.g === 3 && m.find && m.t.includes('<b>') ? `<span class="tip-v rk-t4">${m.t}</span>` : m.old ? '' : '<span class="rk-t3 rk-t4">In diesem Kampf nichts gebracht</span>';
       if (m.find) { if (c && AG.FINDS[m.id].med && !AG.FINDS[m.id].fx.tone) end += `<span class="rk-t3">${c}× ${AG.FINDS[m.id].kri ? 'entladen' : 'ausgelöst'}</span>`; if (grew) end += `<span class="rk-t3">Durch den Sieg gewachsen: +${grew.gr - grew.by}\u00a0% → +${grew.gr}\u00a0%</span>`;
         return m.us.length ? this.findHtml(m, end) : `<b>${AG.FINDS[m.id].name.replace(/\u00ad/g, '')}</b> · ${AG.findKind(m.id)}` + end; }

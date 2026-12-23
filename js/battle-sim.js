@@ -44,7 +44,7 @@ window.AG = window.AG || {};
     }).sort((a, b) => (b.tier - a.tier) || (b.n - a.n));
   }
 
-  const FD_KEYS = ['thorns', 'healUp', 'lowShield', 'horn', 'ward', 'rise', 'pierce', 'slow', 'tone', 'orb'];
+  const FD_KEYS = ['thorns', 'healUp', 'lowShield', 'horn', 'ward', 'rise', 'pierce', 'slow', 'tone', 'orb', 'harp', 'hold'];
   function makeUnit(o) {
     const cb = AG.COMBAT[o.kind] || {};
     const u = Object.assign({
@@ -268,7 +268,7 @@ window.AG = window.AG || {};
     this.talentsStart(heroes);
     heroes.forEach(h => { if (h.sf) this.sfStart(h); if (h.fd) this.fdHorn(h); });
     // Kristalle: je Kristall eine Uhr für alle seine Träger (siehe „Kristalle“ weiter unten)
-    heroes.forEach(h => { for (const k in h.fd) { const f = h.fd[k]; if (f.every) (this.kr = this.kr || {})[k] = this.kr[k] || { k: f.k, id: f.id, s: f.s, every: f.every, t: 0, last: -9, n: 0 }; } });
+    heroes.forEach(h => { for (const k in h.fd) { const f = h.fd[k]; if (f.every) (this.kr = this.kr || {})[k] = this.kr[k] || Object.assign({ k: f.k, id: f.id, s: f.s, every: f.every, t: 0, last: -9, n: 0 }, f.x2 ? { x2: 1 } : null); } });
   }
   const has = (u, a) => !!(u.aff && u.aff.includes(a));
   const ABIL_T = { mend: 4, bulwark: 6, lure: 7, weave: 6, clock: 8 };   // Takt der wiederkehrenden Fähigkeiten (Sekunden)
@@ -860,16 +860,17 @@ window.AG = window.AG || {};
     if (tgt.sf && src !== tgt && !o.guarded && !o.back) d = this.sfSoften(src, tgt, d, o);
     let ab = 0;
     // Statistik: nur was wirklich ankommt (kein Überschuss beim letzten Schlag)
-    const eff = Math.min(d, Math.max(0, tgt.hp) + tgt.shield);
+    const fH = tgt.shield > 0 ? fdOf(tgt, 'hold') : null, hold = fH ? 1 + fH.hold : 1;   // Diamantherz: Schilde halten doppelt so viel aus
+    const eff = Math.min(d, Math.max(0, tgt.hp) + tgt.shield * hold);
     src.sDmg = (src.sDmg || 0) + eff; tgt.sTaken = (tgt.sTaken || 0) + eff;
     if (src.q && !o.back) src.q[(o.skill || this.casting === src || o.raw ? 's' : 'b') + (crit && !o.crit ? 'c' : 'n')] += eff;
-    if (tgt.q) { const sh = Math.min(d, tgt.shield), Q = tgt.q; Q.ab += sh; Q.hp += eff - sh; if (!o.raw && src !== tgt) Q[o.magic ? 'dm' : 'dp'] += eff; }
+    if (tgt.q) { const sh = Math.min(d, tgt.shield * hold), Q = tgt.q; Q.ab += sh; Q.hp += eff - sh; if (!o.raw && src !== tgt) Q[o.magic ? 'dm' : 'dp'] += eff; }
     if (o.amped) this.ampGain(src, 'gd', eff);
     if (fP && tgt.def > 0) fP.gd += eff * (1 - (100 + tgt.def * dm * (1 - fP.pierce)) / (100 + tgt.def * dm));
     if (src.toneV && !o.raw) { const fO = fdOf(src, 'tone'); if (fO) fO.gd += eff * src.toneV / (1 + src.toneV); }   // Klangschale: ihr Anteil am Angriff
     // Spinnenseide: Wer gebremst zuschlägt, hätte in derselben Zeit mehr angerichtet
     if (src.silkT > this.time && tgt.side === 'hero' && src.silkU) { const w = this.units.find(x => x.uid === src.silkU), f = w && w.fd && w.fd[src.silkK]; if (f) f.gb += eff * src.silkV / (1 - src.silkV); }
-    if (tgt.shield > 0) { ab = Math.min(tgt.shield, d); tgt.shield -= ab; }
+    if (tgt.shield > 0) { ab = Math.min(tgt.shield * hold, d); tgt.shield = Math.max(0, tgt.shield - ab / hold); if (fH) fH.gb += ab * (1 - 1 / hold); }
     tgt.hp -= d - ab;
     // Kristallpanzer: Treffer nagen zuerst an ihm; ist er weg, zerspringt er
     if (tgt.bigArm > 0 && ab > 0 && (tgt.bigArm = Math.max(0, tgt.bigArm - ab)) <= 0.5 && tgt.hp > 0) this.armBreak(tgt);
@@ -1019,8 +1020,10 @@ window.AG = window.AG || {};
   };
 
   /* ---------- Kristalle: laden sich auf und entladen sich für alle ihre Träger ---------- */
-  /* sim.kr = { Kristall: { k, id, s, every, t, last, n, orb } } – every = Sekunden bis zur Entladung, t = geladen, last = letzte Entladung,
+  /* sim.kr = { Kristall: { k, id, s, every, t, last, n, orb, x2, re, due, nx, nh } } – every = Sekunden bis zur Entladung, t = geladen, last = letzte Entladung,
      n = wie oft, orb = { Kristallkugel: Sekunden, die sie dazugegeben hat }.
+     Prisma: x2 = entlädt sich doppelt, re = wann die zweite Entladung kommt, nx = wie viele davon. Kristallharfe: due = die Harfe, die ihn als
+     Nächstes zusätzlich entlädt, nh = { Harfe: wie oft }. Diese Entladungen verbrauchen nicht, was er geladen hat.
      Die Träger sind die Helden mit diesem Fundstück in u.fd. Nur Zahlen, damit der Stand das Speichern übersteht.
      Am Helden: krHT/krHV/krHK = Tempo des Sonnensteins bis · wie viel · von welchem, toneV = Angriff aus der Klangschale,
      krM = Mana des Saphirs, das nach der nächsten Fähigkeit bereitliegt. */
@@ -1030,11 +1033,18 @@ window.AG = window.AG || {};
       const c = this.kr[k], us = krOf(this, k);
       if (!us.length) continue;   // kein Träger steht mehr: Er lädt nicht weiter
       c.t = Math.min(c.every, c.t + dt);
-      if (c.t >= c.every && this.time - c.last >= AG.FIND.K.min - 1e-6) this.krFire(c, us);
+      if (c.re && this.time >= c.re - 1e-6) { c.re = 0; c.nx = (c.nx || 0) + 1; this.krFire(c, us, 1); continue; }
+      if (this.time - c.last < AG.FIND.K.min - 1e-6) continue;
+      if (c.due) { const o = c.due; c.due = 0; (c.nh = c.nh || {})[o] = (c.nh[o] || 0) + 1; }
+      else if (c.t >= c.every) c.t = 0;
+      else continue;
+      c.last = this.time; if (c.x2) c.re = this.time + AG.FIND.K.again;
+      this.krFire(c, us);
     }
   };
-  P.krFire = function (c, us) {
-    c.t = 0; c.last = this.time; c.n++;
+  /* Entladung für alle Träger us. again: die zweite des Prismas */
+  P.krFire = function (c, us, again) {
+    c.n++;
     us.forEach(u => {
       const f = u.fd[c.k], t = u.target && u.target.alive && !(u.target.riseT > this.time) ? u.target : this.enemiesOf(u).filter(e => !e.bench && !(e.riseT > this.time)).sort((a, b) => cheb(a, u) - cheb(b, u))[0];
       if (!u.alive) return;
@@ -1051,7 +1061,7 @@ window.AG = window.AG || {};
         u.mana += m; if (x > 0) u.krM = (u.krM || 0) + x;
         f.gm += m + Math.max(0, x); say({ v: Math.round(m + Math.max(0, x)), kind: 'mana' });
       }
-      if (f.khaste) { u.krHT = this.time + AG.FIND.SUN_T; u.krHV = f.khaste; u.krHK = c.k; say({ text: `+${Math.round(f.khaste * 100)}\u00a0% Tempo` }); }
+      if (f.khaste) { u.krHT = (again && u.krHT > this.time ? u.krHT : this.time) + AG.FIND.SUN_T; u.krHV = f.khaste; u.krHK = c.k; say({ text: `+${Math.round(f.khaste * 100)}\u00a0% Tempo` }); }
       if (f.kice) {
         // eingefroren: wie eine volle Betäubung; die Uhr eines Großangriffs steht so lange still, springt aber nicht zurück.
         // Wer auftaut, ist ICE_T Sekunden lang geschützt (iceF) – dann trifft es den nächsten Gegner daneben. So steht niemand für immer still.
@@ -1079,6 +1089,13 @@ window.AG = window.AG || {};
     let got = 0;
     for (const k in this.kr) if (u.fd[k]) { const c = this.kr[k], t0 = c.t; c.t = Math.min(c.every, c.t + o.orb); if (c.t > t0) { got = 1; c.orb = c.orb || {}; c.orb[o.k] = (c.orb[o.k] || 0) + c.t - t0; } }
     if (got) o.c++;
+  };
+  /* Kristallharfe: Nach der Fähigkeit entladen sich alle Kristalle ihres Trägers zusätzlich, sobald ihre Pause vorbei ist */
+  P.krHarp = function (u) {
+    const o = fdOf(u, 'harp'); if (!o || !this.kr) return;
+    let got = 0;
+    for (const k in this.kr) if (u.fd[k]) { this.kr[k].due = o.k; got = 1; }
+    if (got) this.fdFire(u, o, { quiet: 1 });
   };
 
   /* ---------- Sternfelder: Wirkungen aus dem Rucksack, die im Kampf als Ereignis auslösen (AG.STAR) ---------- */
@@ -1700,7 +1717,7 @@ window.AG = window.AG || {};
     this.casting = u;
     try { S[u.skill] && S[u.skill](); } finally { this.casting = null; }
     if (u.sf && u.alive) this.sfCastEnd(u);
-    if (u.fd && u.alive) this.krOrb(u);
+    if (u.fd && u.alive) { this.krOrb(u); this.krHarp(u); }
   };
 
   P.step = function (dt) {
