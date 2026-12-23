@@ -1476,7 +1476,7 @@ Typischer Spieler der Stufe 20 mit 24 Sternfunken gegen den Kristallkoloss, zwei
 
 - **Das Legen entscheidet:** Achtlos gelegte Fundstücke sind schlechter als gar keine, gut gelegte machen die Gruppe etwa anderthalbmal so stark wie Ausrüstung allein.
 - **Eine Endlosschleife gab es im Test nicht.** Saphir, Kristallkugel und Harfe zusammen sind stark, die Grenze von 3 Sekunden hält sie im Zaum.
-- **Noch nicht im Gleichgewicht:** Der Sternentakt ist ohne Wunschstern etwas zu schwach, eine Fassung des Gewitters scheiterte ganz, der Zauber ist eher zu stark das Diamantherz ebenso, und das Prisma bringt bisher kaum etwas. Das gleiche ich beim Bau an, zusammen mit dem Kristallpanzer des Bosses. Der fehlt in dieser Messung noch.
+- **Noch nicht im Gleichgewicht:** Der Sternentakt ist ohne Wunschstern etwas zu schwach, eine Fassung des Gewitters scheiterte ganz, der Zauber und das Diamantherz sind eher zu stark, und das Prisma bringt bisher kaum etwas. Das gleiche ich beim Bau an, zusammen mit dem Kristallpanzer des Bosses. Der fehlt in dieser Messung noch.
 
 #### Einführung über die Stufen
 
