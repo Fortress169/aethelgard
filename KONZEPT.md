@@ -1431,7 +1431,8 @@ Alle Stücke sind 1×1 und wirken für die Träger der berührten Stücke. Jede 
 
 - Preise wie im Flüsterwald: 2 Sternfunken.
 - **Vereinen** geht mit den sechs Fundstücken ab Stufe 11, zum Beispiel Quarzsplitter + Zauberstab.
-- **Vier eigene Rezepte:** Blitzkristall + Eiskristall, Bergkristall + Rosenquarz, Saphir + Quarzsplitter, Echokristall + Stimmgabel. Im Spiel findet man sie selbst heraus.
+- **Vier eigene Rezepte:** Blitzkristall + Eiskristall = Frostblitz, Bergkristall + Rosenquarz = Lebenskristall, Saphir + Quarzsplitter = Sternsaphir, Echokristall + Stimmgabel = Singkristall (Arbeitsnamen). Im Spiel findet man sie selbst heraus.
+- **Sammelbild (6×4, Prompt am 23.12. geschickt), Reihenfolge:** Quarzsplitter, Grubenhacke, Tropfstein, Katzengold, Geode, Spinnenseide / Blitzkristall, Bergkristall, Rosenquarz, Saphir, Sonnenstein, Eiskristall / Stimmgabel, Echokristall, Klangschale, Kristallkugel, Prisma, Wunschstern / Kristallharfe, Diamantherz, Frostblitz, Lebenskristall, Sternsaphir, Singkristall. Der Wunschstern ist nachtblau, weil goldene Sterne im Spiel schon Sternfunken und Sternfelder sind.
 - **Wer schon weiter ist,** hat alles sofort, was zu seiner erreichten Stufe gehört.
 
 #### Vier Wege
@@ -1538,6 +1539,9 @@ Stand 23.12. Die Stufen 11 bis 20 haben jetzt feste, geeichte Gegner wie der Fl�
 | Rucksack mit Plan (12 Spieler) | 50 | 67 | 83 | 58 | 82 | 45 | 70 | 90 | 80 | 90 % | 71 % | 1,65 |
 | sorgfältig, ohne Plan (6 Spieler) | 33 | 40 | 80 | 60 | 80 | 40 | 20 | 60 | 100 | 60 % | 57 % | 2,31 |
 
+- **Korrektur zum Boss:** Die 90 % stammen von nur zehn Spielern und waren Glück. Alle Messreihen zusammen: mit Plan 34 von 46 (74 %), ohne Plan 9 von 15 (60 %) im ersten Anlauf.
+- Mit und ohne Plan liegen zu nah beieinander. Der Waldschatz passt nicht zur Grotte, und die Gegner sind nicht auf einen Weg geeicht. Die Gegner nur stärker zu machen träfe beide gleich, das wäre mehr Wiederholen statt mehr Taktik. Der richtige Zeitpunkt ist die neue Eichung mit C2.
+- Die nachgestellten Spieler prüfen bis zu sechs Aufstellungen im Voraus und nehmen die erste, die gewinnt. Ein echter Spieler kann das nicht, stellt aber gezielter auf.
 - Zum Vergleich der Flüsterwald: sorgfältig 48 bis 63 %, Boss 59 %, mit Plan am Boss 90 %.
 - Stufe 13 war im ersten Entwurf eine Mauer (17 % sorgfältig, 4 von 12 Spielern kamen in zehn Anläufen nicht durch), vor allem der Elitekampf im zweiten Abschnitt. Nach der Begrenzung der Mustergruppe: 50 % ohne Plan, 75 % mit Plan (je 16 Spieler), je einer blieb hängen.
 - Boss einzeln: Der erste Panzer bricht je nach Aufstellung in 27 bis 37 % der Fälle. Danach gewinnt man deutlich öfter (39 und 71 %) als nach einem Sturm (6 und 25 %).
@@ -1863,5 +1867,7 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 26. **Selbstverständliche Bedienung gehört ins Spiel** (Nutzer am 22.12.: „Ich will dass du solche Quality of life Sachen (für den Spieler), die eigentlich Standard sein sollten, in Spiel mit einbaust.“). Punkte 1 bis 8 der Durchsicht umgesetzt in Version 0.9.110 („Ja“), siehe „Bedienung, Paket 1“. Punkte 9 bis 13 umgesetzt in Version 0.9.111 („Ja Go“), siehe „Bedienung, Paket 2“. Bewusst nicht dabei: automatisch packen und „beste Ausrüstung anlegen“.
 27. **Konzept für die Kristallgrotte ausarbeiten** (Nutzer am 23.12.: „Ja mach mal“ auf „Soll ich das Konzept für die Kristallgrotte ausarbeiten?“). Das gilt nur für das Konzept, nicht für den Bau. Siehe „Paket C im Feinen“.
 28. **C1 bauen und veröffentlichen** (Nutzer am 23.12.: „ja mach“ auf „Soll ich den ersten Schritt bauen und veröffentlichen, also die stärkeren Gegner der Stufen 11 bis 20 mit Großangriffen und neuem Boss, dazu den Fehler mit dem Knopf „Laden“?“). Gilt nur für C1. Umgesetzt in Version 0.9.112.
+29. **C2 bauen** (Nutzer am 23.12.: „und ja schick mal den prompt für die bilder“ auf „Soll ich den Kristallschatz mit dem Aufladen bauen und dir dafür zuerst den Prompt für das Sammelbild schicken?“). C3 noch nicht.
+30. **Offen: schwerer eichen.** Nutzer am 23.12. zu den Zahlen von C1: „ist das nicht immer noch relativ leicht?“ Mein Vorschlag, erster Anlauf mit Plan / ohne Plan: Gebiets-Bosse etwa 50 / 20 %, übrige Stufen etwa 60 / 35 %, dieselben Ziele für den Boss im Flüsterwald. Umsetzen mit C2, sobald der Nutzer zustimmt.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.
