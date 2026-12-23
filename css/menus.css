@@ -521,7 +521,7 @@ button.mx-slot.empty { cursor: pointer; }
 .cx-tabs .mx-f { font-size: 12px; padding: 8px 0; }
 .cx-rh { display: flex; align-items: baseline; gap: 8px; }
 .cx-from { font: 600 10.5px var(--body); color: var(--p-muted); }
-.cx-page { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 5px; padding-top: 12px; overflow: hidden; text-align: left; }
+.cx-page { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 5px; margin: 0 -10px; padding: 12px 10px 0; overflow: hidden; text-align: left; }   /* seitlich Luft, damit der Auswahlrahmen am Rand nicht abgeschnitten wird */
 .mx-pop-in.cx > .mx-row { grid-template-columns: 1fr; }
 .cx-row { display: flex; align-items: center; gap: 11px; padding: 4px 8px; border-radius: 10px; background: rgba(255,250,235,.5); }
 .cx-row > .ic, .cx-row > .cx-stars { width: 30px; height: 30px; flex: none; }

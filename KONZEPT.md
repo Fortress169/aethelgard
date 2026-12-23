@@ -882,7 +882,7 @@ Ehrliche Antwort: mit dem Stand oben noch nicht ganz. Vier Quellen der Tiefe feh
 | Auslöser-Stücke | Fundstücke reagieren auf Ereignisse im Kampf (Treffer, Krit, Fähigkeit, Heilung, besiegter Gegner) und über gemeinsame Zustände aufeinander (Brand, Gift, Dornen, Schild, Tempo, Mana). Jedes zeigt sich als Medaillon in der Rucksack-Leiste. | Flüsterwald (wenige), Kristallgrotte (voll) |
 | Verschmelzen und Rezepte | Zwei gleiche Fundstücke nebeneinander verschmelzen wie Helden zu einem stärkeren (★★) und geben ein Feld frei. Dazu Rezepte aus zwei verschiedenen Fundstücken. Alles Entdeckte steht im Kodex. | Flüsterwald |
 | Glanzstück-Wahl | Nach dem ersten Elitekampf wählt man eins von drei Glanzstücken des Gebiets. Es prägt den Lauf (wie die Unterklasse in Backpack Battles). | Kristallgrotte |
-| Taschen im Lauf | Für Sternfunken kauft man Felder dazu, bis 6×6. Platz oder Stücke: Beides zugleich geht nicht. | Aschewacht |
+| Taschen im Lauf | Für Sternfunken kauft man Felder dazu, bis 6×6. Platz oder Stücke: Beides zugleich geht nicht. **Gemessen am 23.12.: lohnt sich heute nie. Vorschlag stattdessen: Feuerstellen (siehe „Paket D im Feinen“).** | offen |
 
 - Der Schatz je Gebiet wächst damit von 12 auf etwa 20 Fundstücke (rund 8 Grundstücke, 8 Kombi- und Auslöser-Stücke, 4 Glanzstücke).
 - „Gleiche Fundstücke stapeln nicht“ (Grundsatz 9) bekommt so seinen Sinn: Das zweite gleiche Stück ist nicht nutzlos, es verschmilzt.
@@ -897,7 +897,8 @@ Ehrliche Antwort: mit dem Stand oben noch nicht ganz. Vier Quellen der Tiefe feh
 | A | Feste Gegner ab Stufe 12: Ausgleich aus 2c raus, Sternfelder dreimal so stark, feste Tabelle für alle. **Erledigt mit Version 0.9.98.** | nichts |
 | B | Flüsterwald als Muster: Waldschatz, Verschmelzen, Mustergruppe je Stufe, Boss als Prüfung, Mitwachsen raus. **B1 erledigt mit Version 0.9.99** (siehe „Paket B1: gebaut und gemessen“), **B2 (Rezepte ab Stufe 14) erledigt mit Version 0.9.104.** | ein Sammelbild (ist da) |
 | C | Kristallgrotte: Kristallschatz mit dem Kniff „Aufladen“, Boss als Prüfung. **C1 (Gegner) erledigt mit Version 0.9.112** (siehe „Paket C1: gebaut und gemessen“), **C2 (Kristallschatz) mit Version 0.9.113** (siehe „Paket C2: gebaut und gemessen“), **C3 (Glanzstück-Wahl und Rezepte) mit Version 0.9.114** (siehe „Paket C3: gebaut und gemessen“). | ein Sammelbild |
-| D und weiter | je Gebiet ein Paket, in der Reihenfolge des Spiels | je ein Sammelbild |
+| D | Aschewacht: Schatz mit dem Kniff „Hitze“, Feuerstellen, Boss als Prüfung. Konzept steht („Paket D im Feinen“), wartet auf das Okay. | ein Sammelbild |
+| E und weiter | je Gebiet ein Paket, in der Reihenfolge des Spiels | je ein Sammelbild |
 
 - Vor jedem Gebietspaket gibt es das Feinkonzept mit Skizze und dem Nachweis der drei Wege.
 - Nach Paket B testet der Nutzer, bevor weitere Gebiete folgen.
@@ -1698,7 +1699,141 @@ Stand 23.12. Der Nutzer zu 0.9.115, in der ich die Stufen 5 bis 9 leichter gemac
 - **Ab Stufe 21** gilt noch die alte Rechnung ohne feste Gegner. Sie kommt mit den Paketen der Gebiete dran.
 - **Grenze:** Der Testspieler prüft bis zu sechs Aufstellungen im Voraus. Das kann ein Mensch nicht, für ihn ist es noch etwas schwerer.
 
+### Paket D im Feinen: Die Aschewacht (Skizzen 25 bis 28; Vorschlag vom 23.12., noch nicht gebaut)
+Gebaut wird erst nach dem Okay des Nutzers. Alle Zahlen stammen aus einer Probe-Messung: Schatz, Hitze und Großangriffe sind nur im Testlauf nachgebaut.
+
+**Paket D in fünf Sätzen**
+1. Die Stufen 21 bis 30 bekommen einen eigenen Schatz aus 20 Fundstücken und vier Rezepten.
+2. Acht davon sind Glut: Sie werden im Kampf immer heißer und damit immer stärker.
+3. In jeder Expedition glühen drei andere Felder des Rucksacks, deshalb packt man jedes Mal neu.
+4. Das Feuer nimmt auf dem Brett Platz weg: Wer dicht steht, brennt gemeinsam.
+5. Der Turmwächter ist die dritte Prüfung und ein Wettlauf: Er setzt Reihe um Reihe in Brand, während die eigene Glut heißer wird.
+
+#### Der Kniff: Hitze (neue Regel ab Stufe 21, Skizze 25)
+**Die Regel in einem Satz:** Glut wird im Kampf alle 5 Sekunden heißer, und je mehr Glut sie berührt, desto heißer kann sie werden.
+
+- Jede Glut beginnt mit Hitze 1. Allein kommt sie bis Hitze 2, mit jeder berührten Glut eine Stufe weiter, höchstens bis 5.
+- Die Wirkung zählt je Hitze. Eine Fackel mit Hitze 5 ist fünfmal so stark wie am Anfang.
+- Die höchste Hitze steht immer am Stück. Rechnen muss man nichts.
+- Ausrüstung aus Feuer zählt als berührte Glut: Glutklinge, Glutzweig, Funkenschleuder, Morgenrot, Glutherz.
+- ★★ und ★★★ verstärken die Wirkung, nicht die Hitze.
+- **Glut ist im Laden orange**, andere Fundstücke grün, Kristalle blauviolett, Glanzstücke golden.
+- **Warum das ein echtes Packrätsel ist:** Jede Seite, an der Glut liegt, fehlt für die Ausrüstung eines Helden. Heiß oder viele Helden: Beides zugleich geht nicht.
+- **Warum es sich anders kämpft als die Grotte:** Kristalle wirken im Takt, Glut ist am Anfang schwach und am Ende stark. Die Gruppe muss den Anfang überstehen.
+
+#### Feuerstellen (neue Regel ab Stufe 24, Skizze 25)
+**Die Regel in einem Satz:** In jeder Expedition glühen drei Felder deines Rucksacks, und Glut darauf startet zwei Stufen heißer.
+
+- Die Felder liegen in jeder Expedition woanders und bleiben bis zu ihrem Ende gleich.
+- In der Messung sah der beste Rucksack bei jeder Lage anders aus. Wer die Lage nutzt, wird bis zu 10 % stärker.
+- **Das ersetzt die „Taschen im Lauf“** (Felder für Sternfunken kaufen). Die Messung sprach dagegen: Knapp sind die Sternfunken, nicht der Platz. Alle elf Zusatzfelder brachten bei gleich vielen Sternfunken nichts. Fünf Sternfunken dafür auszugeben machte die Gruppe etwa 15 % schwächer. Erst mit 30 statt 24 Sternfunken brachten sie rund 10 %. Der Kauf wäre also eine Falle. Die Idee passt vielleicht in ein späteres Gebiet mit mehr Sternfunken.
+
+#### Der Schatz der Aschewacht
+Zum ersten Mal haben Fundstücke eigene Formen. Bisher waren alle 1×1.
+
+| Stück | Art | Form | ab Stufe | Wirkung mit ★ (★★ doppelt, ★★★ dreifach, wenn nichts anderes dasteht) |
+|---|---|---|---|---|
+| Kohlestück | Glut | 1×1 | 21 | +17 % Angriff je Hitze |
+| Fackel | Glut | 1×2 | 21 | Treffer setzen Gegner 3 Sekunden in Brand: 25 % Angriff je Sekunde und Hitze |
+| Ofenkachel | Glut | 1×1 | 21 | 5,5 % weniger Schaden je Hitze, zusammen höchstens 65 % |
+| Kerzenstumpf | Glut | 1×1 | 21 | jede Fähigkeit schlägt eine Stichflamme: 75 % Angriff je Hitze, auch auf Nachbarn des Ziels |
+| Wärmstein | Glut | 1×1 | 22 | heilt 0,9 % Leben je Sekunde und Hitze |
+| Feuersalamander | Glut | 2×1 | 23 | +15 % Tempo je Hitze |
+| Teekessel | Glut | 2×2 | 24 | jede Fähigkeit gibt dem Träger und seinen Nachbarn einen Schild: 4,5 % Leben je Hitze |
+| Lavastein | Glut | 2×2 | 25 | platzt alle 5 Sekunden: 160 % Angriff je Hitze um das Ziel |
+| Schürhaken | Fundstück | 1×3 | 21 | +60 % Schaden gegen Brennende |
+| Rußmaske | Fundstück | 1×1 | 21 | die ersten 10 Sekunden 30 % weniger Schaden (45 / 60 %) |
+| Löscheimer | Fundstück | 1×2 | 21 | +15 % Leben, Feuer der Gegner schadet nur halb (25 % / gar nicht) |
+| Hufeisen | Fundstück | 1×1 | 21 | +20 % Krit, +10 % Angriff |
+| Zunderdose | Fundstück | 1×1 | 23 | berührte Glut startet zwei Stufen heißer |
+| Blasebalg | Fundstück | 2×1 | 23 | heizt berührte Glut eine Sekunde schneller |
+| Aschenurne | Fundstück | 1×2 | 24 | jeder besiegte Gegner: +35 % Angriff bis Kampfende und 35 % Leben |
+| Alarmglocke | Fundstück | 1×1 | 25 | jeder Großangriff: 5 Sekunden +80 % Tempo |
+| Ewige Flamme | Glanzstück | 1×2 | 21 | berührte Glut startet mit voller Hitze |
+| Drachenherz | Glanzstück | 1×1 | 21 | berührte Glut wird immer heißer, ohne Grenze, und zwei Sekunden schneller |
+| Phönixfeder | Glanzstück | 1×2 | 21 | steht einmal mit halbem Leben wieder auf und verbrennt alle ringsum |
+| Drachenatem | Glanzstück | 1×2 | 21 | Brand springt auf die Nachbarn des Ziels über |
+
+- Preise wie bisher: 2 Sternfunken. Die Glanzstück-Wahl läuft wie in der Grotte, hier gleich ab Stufe 21.
+- **Vier eigene Rezepte:** Kohlestück + Fackel = Pechfackel (1×2), Ofenkachel + Wärmstein = Kachelofen (2×2), Kerzenstumpf + Teekessel = Stövchen (2×2), Feuersalamander + Blasebalg = Hausdrache (2×2). Im Spiel findet man sie selbst heraus.
+- **Sammelbild (6×4):** die 20 Stücke und die vier Rezepte. Den Prompt gibt es nach dem Okay.
+
+#### Vier Wege
+- **Brand:** Fackel, Lavastein, Schürhaken; dazu der Drachenatem. Alles brennt, wenig Schutz.
+- **Schmiede:** Ofenkachel, Wärmstein, Löscheimer, Teekessel; dazu die Phönixfeder. Hält aus, bis der Ofen glüht.
+- **Dampf:** Kerzenstumpf, Teekessel, Rußmaske oder Zunderdose; dazu die Ewige Flamme. Lebt von Fähigkeiten, auch für Lyra und Pippa.
+- **Asche:** Kohlestück, Feuersalamander, Aschenurne; dazu das Drachenherz. Wird mit jedem besiegten Gegner stärker.
+
+#### Der Kampf (Skizzen 26 und 27)
+- Glut liegt links in der Rucksack-Leiste. Ihr Ring füllt sich bis zum nächsten Heizen, die Zahl daneben ist die Hitze. Das Medaillon wird dabei von Rot über Orange bis Weiß heller.
+- **Lavabrocken** (Lavagolem, Feld-Angriff, ab Stufe 22): trifft neun Felder auf einmal, die Mitte härter. Wer dicht steht, verliert viel.
+- **Lauffeuer** (Glutschlange, Ziel-Angriff, ab Stufe 27): setzt einen Helden 4 Sekunden in Brand und springt auf alle über, die direkt neben ihm stehen.
+- **Leuchtfeuer** (Turmwächter): Jeder Einschlag setzt die nächste eigene Reihe in Brand, von hinten nach vorn, bis zum Ende des Kampfes. Wer ihn stört, gewinnt Zeit.
+- **Neue Kampfpläne:** Brandnest (Brandstifter und Rammbock, ab Stufe 26) und Glutwall (Schildträger und Brandstifter, ab Stufe 29). Dazu die bekannten Pläne aus Wald und Grotte.
+- **Feste Stärke bis Stufe 30**, mit dem ganzen Spieler gemessen (Beute, Training, Gebäude, gescheiterte Anläufe). Die Zielwerte aus „Das Spiel wird schwer“ gelten hier genauso.
+
+#### Der Boss als Prüfung (Probe-Messung)
+Typischer Spieler der Stufe 30 mit 24 Sternfunken gegen den Turmwächter, zwei Fassungen des Kampfes, je 40 sinnvolle Aufstellungen.
+
+| Rucksack | stärker als leer | gewinnt mit … der Aufstellungen |
+|---|---|---|
+| leer | 1,0-fach | 0 % |
+| nur Ausrüstung, gut gelegt | 2,5-fach | 1 % |
+| schlampig (vier oder fünf Fundstücke, achtlos gelegt) | 2,4- bis 2,8-fach | 0 und 1 % |
+| bunt gemischt, gut gelegt | 2,6- bis 2,9-fach | 3 und 6 % |
+| **Brand** (drei Fassungen, eine mit Drachenatem) | 3,1- bis 3,4-fach | 4, 21 und 23 % |
+| **Schmiede** (zwei Fassungen) | 2,8- bis 3,4-fach | 4 und 44 % |
+| Schmiede mit Phönixfeder | 3,6-fach | 36 % |
+| **Dampf** (drei Fassungen, eine mit Ewiger Flamme) | 3,6-fach | 54, 61 und 65 % |
+| **Asche** | 3,4-fach | 24 % |
+| Asche mit Drachenherz | 3,2-fach | 13 % |
+
+- **Alle vier Wege kommen durch, ohne Plan fast nichts.** Schlechte Fassungen eines Weges scheitern auch.
+- **Der Anfang entscheidet:** In verlorenen Kämpfen fallen Kael und Elowen nach 7 bis 9 Sekunden, gewonnene dauern im Mittel 30 Sekunden. Genau dafür sind Rußmaske, Zunderdose und Feuerstellen da.
+- **Noch nicht im Gleichgewicht:** Dampf ist zu stark, das Drachenherz bringt zu wenig. Das wird beim Bau mit dem echten Code angeglichen, und zwar nach oben: Die Gegner richten sich nach den starken Wegen.
+
+#### Einführung über die Stufen
+
+| Stufe | Neue Regel oder neuer Gegner (höchstens eins) | Neu im Angebot |
+|---|---|---|
+| 21 | **Hitze** | Kohlestück, Fackel, Ofenkachel, Kerzenstumpf, Schürhaken, Rußmaske, Löscheimer, Hufeisen, die vier Glanzstücke zur Wahl |
+| 22 | Lavabrocken | Wärmstein |
+| 23 | – (Dorf: Braukessel, heute 21) | Feuersalamander, Zunderdose, Blasebalg |
+| 24 | **Feuerstellen** | Teekessel, Aschenurne |
+| 25 | – | Lavastein, Alarmglocke |
+| 26 | Brandstifter (Kampfplan Brandnest) | – |
+| 27 | Lauffeuer | – |
+| 28 | – | – |
+| 29 | Kampfplan Glutwall | – |
+| 30 | – (die Prüfung) | – |
+
+- Der Braukessel rückt von 21 auf 23, damit Stufe 21 nur die Hitze erklärt. Wer ihn schon hat, behält ihn.
+
+#### Bedenken und ehrliche Grenzen
+- **Formen der Fundstücke:** Die Seitentasche, das Verschmelzen und die Rezepte rechnen heute damit, dass ein Fundstück ein Feld braucht. Das muss beim Bau überall geprüft werden, vor allem wenn aus zwei kleinen Stücken ein großes wird und der Platz fehlt.
+- **Drei Farben im Rucksack** (grün, orange, golden) und dazu die Feuerstellen: In der Skizze bleibt es übersichtlich, auf dem iPhone muss es sich noch zeigen.
+- Alle Werte sind Probe-Werte und werden beim Bau neu gemessen, auch die normalen Kämpfe.
+
+#### Aufteilung
+| Paket | Inhalt | braucht vom Nutzer |
+|---|---|---|
+| D1 | Gegner: Mustergruppe bis Stufe 30, feste Stärken, Kampfpläne, Lavabrocken, Lauffeuer, Leuchtfeuer. Bis D2 gilt weiter der Kristallschatz, danach wird neu geeicht. | nichts |
+| D2 | Schatz der Aschewacht (16 Stücke mit Formen), Hitze, Feuerstellen, Kampfanzeige, Kodex-Seite, Braukessel auf Stufe 23 | ein Sammelbild (24 Bilder) |
+| D3 | vier Glanzstücke der Aschewacht und vier Rezepte | nichts (dasselbe Sammelbild) |
+
+#### Skizzen
+| Nr. | Zeigt |
+|---|---|
+| 25 | Laden: Glut mit ihrer höchsten Hitze, drei Feuerstellen, Infofeld |
+| 26 | Kampf: Hitze in der Rucksack-Leiste, der Lavagolem holt zum Lavabrocken aus |
+| 27 | Boss: Zwei Reihen brennen, die dritte ist markiert |
+| 28 | Kodex, Reiter „Funde“: „Schatz der Aschewacht“ mit 20 Kacheln |
+
+Die Bilder der Fundstücke sind in den Skizzen gezeichnete Platzhalter.
+
 ## 3. Weg selbst bauen (Landschaftskarten)
+
+**Zurückgestellt** (Nutzer am 23.12.: „Ich würd mal des mit dem weg bauen erst mal weglassen. Machen wir anders weiter“). Nicht abgelehnt, aber erst wieder vorschlagen, wenn der Nutzer danach fragt.
 
 ### Spielidee
 Zu Beginn jedes Abschnitts ziehst du **4 Landschaftskarten** und legst **3** davon als Weg bis zur Elite.
@@ -2018,5 +2153,6 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 31. **C3 bauen und veröffentlichen** (Nutzer am 23.12.: „ja“ auf „Soll ich die Glanzstück-Wahl und die vier Grotten-Rezepte bauen und veröffentlichen?“). Umgesetzt in Version 0.9.114, siehe „Paket C3: gebaut und gemessen“.
 32. **Waldfunde stärken, Stufen 5 bis 15 neu einstellen** (Nutzer am 23.12.: „ja okay“ auf „Soll ich die schwachen Fundstücke im Flüsterwald stärker machen und die Stufen 5 bis 15 neu einstellen?“). Umgesetzt in Version 0.9.115, siehe „Waldfunde gestärkt, Stufen 5 bis 15 neu eingestellt“.
 33. **Das Spiel soll schwer sein** (Nutzer am 23.12.: „Nein!! Ich will ein schweres Spiel. Schreib das in deine Notizen !!“). Die Zielwerte aus Punkt 30 sind damit ersetzt. Umgesetzt in Version 0.9.116, siehe „Das Spiel wird schwer“.
+34. **Weg bauen zurückgestellt** (Nutzer am 23.12.: „Ich würd mal des mit dem weg bauen erst mal weglassen. Machen wir anders weiter“). Als Nächstes kommt die Aschewacht. Ihr Konzept steht unter „Paket D im Feinen“ und wartet auf das Okay.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.
