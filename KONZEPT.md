@@ -896,7 +896,7 @@ Ehrliche Antwort: mit dem Stand oben noch nicht ganz. Vier Quellen der Tiefe feh
 |---|---|---|
 | A | Feste Gegner ab Stufe 12: Ausgleich aus 2c raus, Sternfelder dreimal so stark, feste Tabelle für alle. **Erledigt mit Version 0.9.98.** | nichts |
 | B | Flüsterwald als Muster: Waldschatz, Verschmelzen, Mustergruppe je Stufe, Boss als Prüfung, Mitwachsen raus. **B1 erledigt mit Version 0.9.99** (siehe „Paket B1: gebaut und gemessen“), **B2 (Rezepte ab Stufe 14) erledigt mit Version 0.9.104.** | ein Sammelbild (ist da) |
-| C | Kristallgrotte: Kristallschatz mit dem Kniff „Aufladen“, Boss als Prüfung | ein Sammelbild |
+| C | Kristallgrotte: Kristallschatz mit dem Kniff „Aufladen“, Boss als Prüfung. Feinkonzept liegt vor (siehe „Paket C im Feinen“), gebaut wird erst nach dem Okay. | ein Sammelbild |
 | D und weiter | je Gebiet ein Paket, in der Reihenfolge des Spiels | je ein Sammelbild |
 
 - Vor jedem Gebietspaket gibt es das Feinkonzept mit Skizze und dem Nachweis der drei Wege.
@@ -1383,6 +1383,142 @@ Punkte 9 bis 13 der Durchsicht in IDEEN.md, freigegeben mit „Ja Go“.
 
 ---
 
+### Paket C im Feinen: Die Kristallgrotte (Skizzen 20 bis 24, wartet auf das Okay des Nutzers)
+Stand 23.12., nur Konzept, nichts davon ist im Spiel. Die Zahlen stammen aus einer Probe-Messung: Der neue Schatz ist nur im Testlauf nachgebaut und kämpft gegen den echten Kristallkoloss.
+
+**Paket C in fünf Sätzen**
+1. Die Stufen 11 bis 20 bekommen einen eigenen Schatz aus 20 Fundstücken; den Waldschatz gibt es dort nicht mehr.
+2. Sieben davon sind Kristalle: Sie laden sich im Kampf auf und entladen sich immer wieder.
+3. Goldene Sterne laden sie schneller. So greifen Sternfelder und Fundstücke zum ersten Mal ineinander.
+4. Ab Stufe 18 wählt man nach dem ersten Elitekampf eines von drei Glanzstücken.
+5. Die Gegner bekommen feste Stärken, eigene Kampfpläne und Großangriffe, und der Kristallkoloss wird die zweite Prüfung.
+
+#### Der Kniff: Aufladen (neue Regel ab Stufe 14, Skizze 20)
+**Die Regel in einem Satz:** Ein Kristall lädt sich im Kampf auf und entlädt sich dann für die Träger aller Stücke, die er berührt.
+
+- Grundzeit 8 Sekunden. Jeder goldene Stern an den berührten Stücken spart eine Sekunde, schneller als alle 3 Sekunden geht es nicht.
+- Die Sekunden stehen immer am Kristall. Beim Umräumen sieht man sofort, ob es besser wird. Rechnen muss man nichts.
+- ★★ und ★★★ verstärken die Wirkung, nicht das Tempo.
+- **Kristalle sind im Laden blauviolett**, andere Fundstücke grün, Glanzstücke golden.
+- **Warum das ein echtes Packrätsel ist:** Sternfelder wollen Ausrüstung oder freie Felder als Nachbarn, Kristalle wollen genau zwischen die Stücke mit goldenen Sternen. Beides will denselben Platz.
+- **Abweichung vom Entwurf:** Dort sollten Kristalle die Sternfelder verstärken. Das wären 25 verschiedene Wirkungen je Kristall, die niemand überblickt, und alle Kristalle wären gleich. Die alte Idee lebt im Echokristall weiter.
+
+#### Der Kristallschatz
+Alle Stücke sind 1×1 und wirken für die Träger der berührten Stücke. Jede Sorte zählt je Held einmal.
+
+| Stück | Art | ab Stufe | Wirkung | ★★ | ★★★ |
+|---|---|---|---|---|---|
+| Quarzsplitter | Fundstück | 11 | Fähigkeiten wirken 50 % stärker | 100 % | 150 % |
+| Grubenhacke | Fundstück | 11 | Treffer ignorieren 40 % der Rüstung | 70 % | 100 % |
+| Tropfstein | Fundstück | 11 | +15 % Leben | +30 % | +45 % |
+| Katzengold | Fundstück | 11 | +30 % Krit, kritische Treffer 40 % stärker | doppelt | dreifach |
+| Geode | Fundstück | 11 | Schild zu Kampfbeginn: 35 % des Lebens | 70 % | 105 % |
+| Spinnenseide | Fundstück | 11 | Treffer bremsen das Ziel um 12 % | 24 % | 36 % |
+| Blitzkristall | Kristall | 14 | trifft zwei Gegner mit 300 % Angriff | 600 % | 900 % |
+| Bergkristall | Kristall | 14 | Schild: 10 % des Lebens | 20 % | 30 % |
+| Rosenquarz | Kristall | 14 | heilt 8 % des Lebens | 16 % | 24 % |
+| Saphir | Kristall | 15 | +40 Mana | +80 | +120 |
+| Sonnenstein | Kristall | 15 | 3 Sekunden +100 % Tempo | +200 % | +300 % |
+| Eiskristall | Kristall | 16 | friert das Ziel 1,5 Sekunden ein, hält auch die Uhr eines Großangriffs an | 2,2 s | 3 s |
+| Stimmgabel | Fundstück | 16 | zählt für berührte Kristalle wie ein goldener Stern | zwei | drei |
+| Echokristall | Kristall | 17 | löst die goldenen Sternfelder der berührten Stücke sofort aus; lädt 4 Sekunden länger | zweimal | dreimal |
+| Klangschale | Fundstück | 17 | jede Entladung: +8 % Angriff bis Kampfende | +16 % | +24 % |
+| Kristallkugel | Fundstück | 17 | jede Fähigkeit lädt die Kristalle 3 Sekunden weiter auf | 6 s | 9 s |
+| Prisma | Glanzstück | 18 | berührte Kristalle entladen sich doppelt | – | – |
+| Wunschstern | Glanzstück | 18 | berührte Stücke haben nur goldene Sterne | – | – |
+| Kristallharfe | Glanzstück | 18 | nach jeder eigenen Fähigkeit entladen sich die Kristalle des Helden, auch hier höchstens alle 3 Sekunden | – | – |
+| Diamantherz | Glanzstück | 18 | Schilde halten doppelt so viel aus | – | – |
+
+- Preise wie im Flüsterwald: 2 Sternfunken.
+- **Vereinen** geht mit den sechs Fundstücken ab Stufe 11, zum Beispiel Quarzsplitter + Zauberstab.
+- **Vier eigene Rezepte:** Blitzkristall + Eiskristall, Bergkristall + Rosenquarz, Saphir + Quarzsplitter, Echokristall + Stimmgabel. Im Spiel findet man sie selbst heraus.
+- **Wer schon weiter ist,** hat alles sofort, was zu seiner erreichten Stufe gehört.
+
+#### Vier Wege
+- **Gewitter:** Blitz, Eis, Stimmgabel, Klangschale; dazu das Prisma. Viel Schaden, wenig Schutz.
+- **Kristallpanzer:** Berg, Rosenquarz, Tropfstein, Geode; dazu das Diamantherz. Hält lange aus.
+- **Zauber:** Saphir, Quarzsplitter, Kristallkugel; dazu die Harfe. Eine Fähigkeit nach der anderen.
+- **Sternentakt:** Echo, Sonnenstein, Grubenhacke, Katzengold; dazu der Wunschstern. Lebt von den Sternfeldern der Ausrüstung.
+
+#### Glanzstück-Wahl (neue Regel ab Stufe 18, Skizze 21)
+- Nach dem ersten gewonnenen Elitekampf einer Expedition stehen drei Glanzstücke zur Wahl. Eines nimmt man mit.
+- Es liegt danach kostenlos vorn im Angebot, bis man es einpackt. So klappt es auch mit vollem Rucksack und voller Seitentasche.
+- Glanzstücke der Grotte kann man nicht kaufen. Die Wahl ist der Moment, in dem man sich für einen Weg entscheidet.
+
+#### Der Kampf (Skizzen 22 und 23)
+- Kristalle liegen links in der Rucksack-Leiste. Ihr Ring ist in die Farben der Helden geteilt und füllt sich beim Laden. Ist er voll, blitzt das Medaillon auf.
+- Schaden und Heilung aus einer Entladung tragen das Bild des Kristalls. Die Bilanz nennt für jeden Kristall, wie oft er sich entladen und was er gebracht hat.
+
+**Gegner der Stufen 11 bis 20**
+- **Feste Stärke wie im Flüsterwald:** Die Mustergruppe reicht heute bis Stufe 14 und wird bis Stufe 20 verlängert. Grundlage sind 90 durchgerechnete Spieler mit Beute, Training, Gebäuden und gescheiterten Anläufen. Auf Stufe 20 hat der typische Spieler Heldenstufen von etwa 7 bis 9, Schmiede und Alchemiehütte voll ausgebaut und den 5×5-Rucksack.
+- **Heute sind die Stufen 11 bis 14 zu leicht:** Ein sorgfältiger Spieler schafft den ersten Anlauf in 100, 73, 92 und 92 % der Fälle.
+- **Kampfpläne** gibt es heute nur im Flüsterwald. Die Grotte bekommt passende davon.
+- **Eiszapfen** (Eiskobold, Feld-Angriff): trifft eine ganze Spalte. Wer seine Helden hintereinander stellt, verliert viel.
+- **Fangnetz** (Kristallspinne, Ziel-Angriff): hält einen Helden 3 Sekunden fest.
+- **Kristallsturm** (Kristallkoloss): Er hüllt sich in einen Kristallpanzer, während seine Uhr läuft. Zerbricht der Panzer vorher, fällt der Sturm aus. Sonst trifft er alle Helden.
+- **Jeder Weg hat eine eigene Antwort auf den Boss:** Gewitter und Sternentakt zerbrechen den Panzer, der Kristallpanzer hält den Sturm aus, Zauber wirft mit Fähigkeiten die Uhr zurück.
+
+#### Der Boss als Prüfung (Probe-Messung)
+Typischer Spieler der Stufe 20 mit 24 Sternfunken gegen den Kristallkoloss, zwei Fassungen des Kampfes, je 48 bis 64 sinnvolle Aufstellungen. Der Boss steht auf etwa dem Doppelten seiner heutigen Stärke. „Stärker als leer“ heißt: so viel stärkere Gegner schafft dieselbe Gruppe.
+
+| Rucksack | stärker als leer | gewinnt mit … der Aufstellungen |
+|---|---|---|
+| leer | 1,0-fach | 0 % |
+| schlampig (vier oder fünf Fundstücke, achtlos gelegt) | 1,7- bis 2,0-fach | 0 % |
+| nur Ausrüstung, gut gelegt | 2,1-fach | 0 % |
+| bunt gemischt, gut gelegt | 2,7-fach | 0 % |
+| ordentlich (Hacke, Tropfstein, Seide) | 3,1-fach | 29 % |
+| **Sternentakt** | 2,9- bis 3,1-fach | 20 bis 35 % |
+| **Gewitter** (drei Fassungen) | 2,5- bis 3,6-fach | 0, 30 und 57 % |
+| **Zauber** (zwei Fassungen) | 3,3- bis 4,2-fach | 57 und 100 % |
+| **Kristallpanzer** (zwei Fassungen) | 2,9- bis 3,5-fach | 23 und 54 % |
+| ein Weg mit seinem Glanzstück | 3,2- bis 4,9-fach | 35 bis 100 % |
+
+- **Das Legen entscheidet:** Achtlos gelegte Fundstücke sind schlechter als gar keine, gut gelegte machen die Gruppe etwa anderthalbmal so stark wie Ausrüstung allein.
+- **Eine Endlosschleife gab es im Test nicht.** Saphir, Kristallkugel und Harfe zusammen sind stark, die Grenze von 3 Sekunden hält sie im Zaum.
+- **Noch nicht im Gleichgewicht:** Der Sternentakt ist ohne Wunschstern etwas zu schwach, eine Fassung des Gewitters scheiterte ganz, der Zauber ist eher zu stark das Diamantherz ebenso, und das Prisma bringt bisher kaum etwas. Das gleiche ich beim Bau an, zusammen mit dem Kristallpanzer des Bosses. Der fehlt in dieser Messung noch.
+
+#### Einführung über die Stufen
+
+| Stufe | Neue Regel (höchstens eine) | Neu im Angebot |
+|---|---|---|
+| 11 | – (Dorf: Sternwarte) | die sechs ersten Fundstücke der Grotte |
+| 12 | Sternfelder (wie heute) | – |
+| 13 | – (Dorf: Werkstatt) | – |
+| 14 | **Aufladen** | Blitzkristall, Bergkristall, Rosenquarz |
+| 15 | – | Saphir, Sonnenstein |
+| 16 | **Rezepte** (heute 14) | Eiskristall, Stimmgabel |
+| 17 | – (Tagesprüfung, heute 16) | Echokristall, Klangschale, Kristallkugel |
+| 18 | **Glanzstück-Wahl** | die vier Glanzstücke |
+| 19 | – | – |
+| 20 | – (die Prüfung) | – |
+
+- Rezepte rücken von 14 auf 16, weil Aufladen der Kern der Grotte ist und zuerst kommen soll. Wer sie schon hat, behält sie.
+- **Weg bauen und Risiko** bleiben eigene Pakete danach. Zusammen mit dem Schatz wäre es zu viel auf einmal.
+
+#### Bedenken und ehrliche Grenzen
+- **Acht Medaillons und mehr:** Mit Sternfeldern und Kristallen wird die Leiste voll. Ab neun werden die Medaillons kleiner, wie heute schon.
+- **Mehr zu überblicken als im Flüsterwald.** Deshalb nur eine neue Regel auf einmal und die Sekunden direkt am Kristall.
+- Alle Werte sind Probe-Werte und werden beim Bau mit dem echten Code neu gemessen, auch die normalen Kämpfe.
+
+#### Aufteilung
+| Paket | Inhalt | braucht vom Nutzer |
+|---|---|---|
+| C1 | Gegner: Mustergruppe bis Stufe 20, feste Stärken, Kampfpläne, Eiszapfen, Fangnetz, Kristallsturm. Bis C2 gilt weiter der Waldschatz, danach wird neu geeicht. | nichts |
+| C2 | Kristallschatz (16 Stücke), Aufladen, Kampfanzeige, Kodex-Seite, Rezepte auf Stufe 16 | ein Sammelbild (24 Bilder) |
+| C3 | Glanzstück-Wahl mit vier Glanzstücken, vier Rezepte der Grotte | nichts (dasselbe Sammelbild) |
+
+#### Skizzen
+| Nr. | Zeigt |
+|---|---|
+| 20 | Laden: Kristalle mit ihren Sekunden, goldene Sterne an den Nachbarn, Infofeld |
+| 21 | Glanzstück-Wahl nach dem Elitekampf |
+| 22 | Kampf: Der Blitzkristall entlädt sich auf zwei Gegner, der Eiskobold markiert eine Spalte |
+| 23 | Boss: Kristallkoloss im Kristallpanzer, seine Uhr läuft |
+| 24 | Kodex, Reiter „Funde“: „Schatz der Kristallgrotte“ mit 20 Kacheln |
+
+Die Bilder der Fundstücke sind in den Skizzen gezeichnete Platzhalter.
+
 ## 3. Weg selbst bauen (Landschaftskarten)
 
 ### Spielidee
@@ -1696,5 +1832,6 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 24. **Feld-Angriffe treffen, wer beim Einschlag im Feld steht** (Nutzer am 22.12.: „wenn am feld die animation abläuft und ein charakter drinnen steht sollte er dann auch den jeweiligen schaden bekommen“; die Erklärung zur Aufstellung in den Beschreibungen fällt weg). Umgesetzt in Version 0.9.109, siehe „Geändert nach der Messung“.
 25. **Kampftempo:** Das alte 2× ist seit 0.9.108 das normale Tempo, das neue 2× ist doppelt so schnell (Nutzer am 22.12.).
 26. **Selbstverständliche Bedienung gehört ins Spiel** (Nutzer am 22.12.: „Ich will dass du solche Quality of life Sachen (für den Spieler), die eigentlich Standard sein sollten, in Spiel mit einbaust.“). Punkte 1 bis 8 der Durchsicht umgesetzt in Version 0.9.110 („Ja“), siehe „Bedienung, Paket 1“. Punkte 9 bis 13 umgesetzt in Version 0.9.111 („Ja Go“), siehe „Bedienung, Paket 2“. Bewusst nicht dabei: automatisch packen und „beste Ausrüstung anlegen“.
+27. **Konzept für die Kristallgrotte ausarbeiten** (Nutzer am 23.12.: „Ja mach mal“ auf „Soll ich das Konzept für die Kristallgrotte ausarbeiten?“). Das gilt nur für das Konzept, nicht für den Bau. Siehe „Paket C im Feinen“.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.
