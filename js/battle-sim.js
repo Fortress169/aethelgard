@@ -44,6 +44,8 @@ window.AG = window.AG || {};
     }).sort((a, b) => (b.tier - a.tier) || (b.n - a.n));
   }
 
+  /* Womit ein kritischer Treffer den Schaden malnimmt. Krit über 100 % verfällt nicht, sondern macht jeden Treffer stärker. */
+  const critMul = u => 1.6 + ((u.perks || {}).critDmg || 0) + Math.max(0, u.crit - 1);
   const FD_KEYS = ['thorns', 'healUp', 'lowShield', 'horn', 'ward', 'rise', 'pierce', 'slow', 'tone', 'orb', 'harp', 'hold'];
   function makeUnit(o) {
     const cb = AG.COMBAT[o.kind] || {};
@@ -554,11 +556,14 @@ window.AG = window.AG || {};
   P.bigHit = function (u, B) {
     const all = this.enemiesOf(u).filter(h => !h.bench && !(h.riseT > this.time)), hs = all.filter(h => h.r0 != null);
     const col = AG.BIG_KIND[B.kind].color, p = bigPlan(u, hs);
-    // Wächterauge: Wen es schützt, den verfehlt der Großangriff – so oft, wie es Sterne hat
+    // Wächterauge: Wen es schützt, den verfehlt der Großangriff – so oft, wie es Sterne hat. Dabei bekommen alle Helden
+    // einen Schild (je Großangriff einmal, egal wie viele Träger er getroffen hätte)
+    let up = 0;
     const ward = h => {
       const s = fdOf(h, 'ward');
       if (!s || s.used >= s.ward) return false;
       s.used++; if (B.dmg) s.gb += h.maxHp * B.dmg;
+      if (s.wardUp && !up++) this.alliesOf(h).filter(x => !x.bench).forEach(x => { const s0 = x.shield; this.shieldUp(h, x, x.maxHp * s.wardUp); s.gs += x.shield - s0; });
       this.fx('shard', h, { h: 0.45, s: 0.8, dur: 0.4 }); this.fdFire(h, s, { text: AG.FINDS[s.id].word });
       return true;
     };
@@ -816,7 +821,7 @@ window.AG = window.AG || {};
     // Schildträger: wer hinter ihm in seiner Spalte steht, ist vor Angriffen aus der Ferne geschützt
     if (!o.raw && tgt.side === 'foe' && cheb(src, tgt) >= 2 && heroRole(src) !== 'mage' && this.units.some(x => x.alive && x.role === 'schild' && x !== tgt && x.side === tgt.side && x.c === tgt.c && x.r > tgt.r)) base *= 0.25;
     const fP = o.raw ? null : fdOf(src, 'pierce'), dm = 3 * (o.magic ? 0.5 : 1);   // Grubenhacke: ein Teil der Rüstung zählt nicht
-    let d = o.raw ? base : base * 100 / (100 + tgt.def * dm * (fP ? 1 - fP.pierce : 1)) * rnd(0.92, 1.08) * (crit ? 1.6 + (SP.critDmg || 0) : 1);
+    let d = o.raw ? base : base * 100 / (100 + tgt.def * dm * (fP ? 1 - fP.pierce : 1)) * rnd(0.92, 1.08) * (crit ? critMul(src) : 1);
     // Raserei: zieht sich ein Kampf, schlagen alle immer härter zu – so endet jeder Kampf mit einem echten Sieger
     if (this.time > RAGE_T) d *= 1 + (this.time - RAGE_T) * 0.12;
     // Krabbenpanzer: hält viel ab, bis er bricht
@@ -1170,7 +1175,7 @@ window.AG = window.AG || {};
       if (T === 'nthPower') { s.gd += eff * (1 - 1 / f.x); this.sfFire(u, k, s); }   // Ertrag: was über einen einfachen Treffer hinausgeht
       else if (T === 'nthCrit' || T === 'lowCrit') {
         // Ertrag: der Mehrschaden gegenüber einem normalen Treffer – ganz, wenn er sonst kein Krit geworden wäre, sonst nur das „schwer“
-        const cm = 1.6 + ((u.perks || NOP).critDmg || 0), x = f.x || 1, pc = Math.min(1, u.crit);
+        const cm = critMul(u), x = f.x || 1, pc = Math.min(1, u.crit);
         s.gd += eff * (pc * (1 - 1 / x) + (1 - pc) * (1 - 1 / (x * cm)));
         this.sfFire(u, k, s);
       } else if (T === 'nthMana') {
@@ -1875,7 +1880,7 @@ window.AG = window.AG || {};
     const dif = k => (A[k] || 0) - (B[k] || 0), prk = k => (P1[k] || 0) - (P2[k] || 0), part = (k, sum) => P1[k] ? sum * prk(k) / P1[k] : 0;
     const atk = B.atk / A.atk, spd = B.spd / A.spd, hp = B.hp / A.hp, amp = (1 + (P2.amp || 0)) / (1 + (P1.amp || 0));
     // Krit: So viele der gelandeten Krits wären ohne das Stück gewöhnliche Treffer gewesen
-    const c1 = Math.min(1, Q.c0), c2 = Math.max(0, Math.min(1, Q.c0 - dif('crit'))), m1 = 1.6 + (P1.critDmg || 0), m2 = 1.6 + (P2.critDmg || 0);
+    const c1 = Math.min(1, Q.c0), c2 = Math.max(0, Math.min(1, Q.c0 - dif('crit'))), m1 = 1.6 + (P1.critDmg || 0) + Math.max(0, Q.c0 - 1), m2 = 1.6 + (P2.critDmg || 0) + Math.max(0, Q.c0 - dif('crit') - 1);
     const cr = c1 > 0 ? (c2 / c1 * m2 + (1 - c2 / c1)) / m1 : 1;
     // Mana: Anteil an allem, was die gewirkten Fähigkeiten gekostet haben
     const max = u.maxMana - 1, own = Q.m0 < max ? Q.m0 - (A.mana || 0) : (AG.COMBAT[u.kind].startMana || 0), m0 = P2.fullMana ? Q.m0 : Math.min(max, Math.max(0, own + (B.mana || 0)));

@@ -95,8 +95,8 @@
     // Fundstücke aus dem Rucksack ({ id, s, n, gr, k }): jede Sorte einmal, die stärkste. Anteilige Werte zählen am Ende auf alles;
     // was im Kampf geschieht (zurückwerfen, Schild, Tempo, Wiederaufstehen …), weckt der Kampf (u.fd)
     AG.findBest(items.filter(it => AG.FINDS[it.id])).forEach(f => {
-      const e = AG.findFx(f), w = st.fw = st.fw || { hp: 0, cd: 0 }; let live = null;
-      w.hp += e.hpP || 0; w.cd += e.critDmg || 0;   // für die Kampfkraft
+      const e = AG.findFx(f), w = st.fw = st.fw || { hp: 0, cd: 0, cr: 0, at: 0, def: 0 }; let live = null;
+      w.hp += e.hpP || 0; w.cd += e.critDmg || 0; w.cr += e.critDmg ? 0 : e.crit || 0; w.at += (e.atkP || 0) + (e.spdP || 0); w.def += e.def || 0;   // für die Kampfkraft
       for (const k in e) {
         if (k === 'atkP') atkP += e[k]; else if (k === 'hpP') hpP += e[k]; else if (k === 'spdP') spdP += e[k];
         else if (FIND_PERK[k]) st.perks[FIND_PERK[k]] = (st.perks[FIND_PERK[k]] || 0) + e[k];
@@ -141,9 +141,9 @@
   AG.heroPower = (id, gear, items, stars = 1) => AG.statPower(id, AG.heroStats(id, stars, gear, items));
   /* dieselbe Zahl aus fertigen Kampfwerten (z. B. mit Segen und Rucksack einer laufenden Expedition) */
   AG.statPower = (id, s) => {
-    const W = ROLE_W[AG.HEROES[id].role] || ROLE_W.ranger, P = s.perks || {}, FW = s.fw || { hp: 0, cd: 0 };
-    const crit = Math.min(1, (s.crit || 0) + ((AG.COMBAT[id] || {}).crit || 0));
-    const dps = s.atk * 4 * (s.spd + 0.3) * (1 + crit * (0.6 + (P.critDmg || 0) - 0.8 * FW.cd));
+    const W = ROLE_W[AG.HEROES[id].role] || ROLE_W.ranger, P = s.perks || {}, FW = s.fw || { hp: 0, cd: 0, cr: 0, at: 0, def: 0 };
+    const kt = (s.crit || 0) + ((AG.COMBAT[id] || {}).crit || 0), crit = Math.min(1, kt);   // Krit über 100 % macht kritische Treffer stärker
+    const dps = s.atk * 4 * (s.spd + 0.3) * (1 + crit * (0.6 + (P.critDmg || 0) + Math.max(0, kt - 1) - 0.8 * FW.cd));
     const tough = s.hp * 0.35 + s.def * 5;
     let p = dps * W.a + tough * W.d;
     p += (s.ls || 0) * dps * 0.8 + (s.regen || 0) * s.hp * 8 * W.d + (s.mana || 0) * W.m;
@@ -151,11 +151,13 @@
     p += ((P.thorns || 0) * 0.6 + (P.lowShield || 0) * 0.5 + (P.revive || 0) * 0.8 + (P.startShield || 0) * 0.25) * s.hp * 0.35 * W.d * 3;
     p += (P.fullMana ? 60 : 0) * W.m;
     // Fundstücke aus dem Rucksack. Die Gewichte sind an echten Kämpfen gemessen (KONZEPT.md, Paket C2): Leben zählt dort mehr, Krit weniger als oben
-    p += s.hp * 0.35 * FW.hp / (1 + FW.hp) * W.d;
+    p += s.hp * 0.35 * FW.hp / (1 + FW.hp) * W.d + FW.def * 12 * W.d;
+    // … Angriff, Tempo und reiner Krit etwa halb so viel, Rüstung deutlich mehr (KONZEPT.md, Waldfunde 0.9.115)
+    p -= dps * W.a * 0.45 * (1 - 1 / ((1 + FW.at) * (1 + FW.cr * 0.6)));
     let kr = 0, rate = 0, tone = 0, orb = 0, sh = (P.startShield || 0) * 0.25 * s.hp * 0.35 * W.d * 3;   // kr = was die Kristalle bringen, rate = Entladungen je Sekunde, sh = was davon Schilde sind
     const harp = (s.finds || []).some(f => f.harp) ? AG.FIND.HARP_W : 0, hold = (s.finds || []).reduce((a, f) => a + (f.hold || 0), 0);
     (s.finds || []).forEach(f => {
-      p += ((f.thorns || 0) * 0.6 + (f.lowShield || 0) * 0.5 + (f.rise || 0) * 0.8 + (f.healUp || 0) * 0.15 + (f.ward || 0) * 0.1) * s.hp * 0.35 * W.d * 3;
+      p += ((f.thorns || 0) * 0.35 + (f.lowShield || 0) * 0.4 + (f.rise || 0) * 0.45 + (f.healUp || 0) * 0.2 + (f.ward || 0) * 0.1 + (f.wardUp || 0) * 0.08) * s.hp * 0.35 * W.d * 3;
       p += ((f.horn || 0) * 0.35 + (f.pierce || 0) * 0.75) * dps * W.a + (f.slow || 0) * 1.3 * tough * W.d;
       tone += f.tone || 0; orb += f.orb || 0;
       if (f.every) {
@@ -200,7 +202,7 @@
   };
   /* Was ein Wert im Kampf bewirkt – mit den echten Zahlen des Helden */
   AG.statTip = (k, s, id) => {
-    const pct = v => `${String(Math.round(v * 1000) / 10).replace('.', ',')} %`, n = AG.HEROES[id].name, P = s.perks || {};
+    const pct = v => `${String(Math.round(v * 1000) / 10).replace('.', ',')} %`, n = AG.HEROES[id].name, P = s.perks || {}, kt = (s.crit || 0) + ((AG.COMBAT[id] || {}).crit || 0);
     const red = m => 1 - 100 / (100 + s.def * 3 * m);
     return ({
       power: `<b>Kampfkraft</b><br>Alle Werte, Ausrüstung und Kniffe in einer Zahl. Je höher, desto stärker ist ${n} im Kampf.`,
@@ -208,7 +210,7 @@
       atk: `<b>Angriff ${Math.round(s.atk)}</b><br>Schaden pro Treffer, bevor die Rüstung des Gegners ihn mindert. Auch die Fähigkeit wird damit stärker.`,
       def: `<b>Rüstung ${Math.round(s.def)}</b><br>Hält <span class="tip-v">${pct(red(1))}</span> des Schadens ab, bei Magie <span class="tip-v">${pct(red(0.5))}</span>.`,
       spd: `<b>Tempo ${Math.round(s.spd * 100)}</b><br><span class="tip-v">${String(Math.round(s.spd * 100) / 100).replace('.', ',')}</span> Angriffe pro Sekunde.`,
-      crit: `<b>Krit ${pct(s.crit)}</b><br>Chance auf einen kritischen Treffer mit <span class="tip-v">${Math.round((1.6 + (P.critDmg || 0)) * 100)} %</span> Schaden.`,
+      crit: `<b>Krit ${pct(s.crit)}</b><br>Chance auf einen kritischen Treffer mit <span class="tip-v">${Math.round((1.6 + (P.critDmg || 0) + Math.max(0, kt - 1)) * 100)} %</span> Schaden.${kt > 1 ? ' Was über 100 % hinausgeht, macht jeden Treffer stärker.' : ''}`,
       ls: `<b>Lebensraub ${pct(s.ls)}</b><br>${n} heilt sich um diesen Anteil des verursachten Schadens.`,
       mana: `<b>Startmana +${Math.round(s.mana)}</b><br>Jeder Kampf beginnt mit mehr Mana – die Fähigkeit kommt früher.`,
       regen: `<b>Regeneration ${pct(s.regen)}</b><br>Heilt pro Sekunde diesen Anteil des Lebens.`

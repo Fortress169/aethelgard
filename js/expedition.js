@@ -523,7 +523,7 @@
     fixedOn(stage) { const s = AG.stage(stage), R = AG.MUSTER.on(stage) && s.region; return !!(R && (R.oldPlans || Object.keys(R.plans || {}).some(k => k <= s.k))); },
     measurable(r, f) { return !!(r && f && !r.daily && AG.MUSTER.on(r.stage) && (f.plan || f.big) && f.need == null && !f.old); },
     applyCal(n, hi, stage) {
-      const f = n.fight, t = AG.planTune(stage, n.sec, this.packIndex(n) === 0);
+      const f = n.fight, t = AG.planTune(stage, n.sec || 0, this.packIndex(n));
       if (f.need != null) return;
       const r3 = v => Math.round(v * 1000) / 1000, [lo, up] = AG.PLAN_K.cal, c = Math.max(lo, Math.min(up, t / hi));
       f.cal = r3(c); f.mul = (f.mul || 1) * c; f.need = r3(hi * c); f.av = 4;

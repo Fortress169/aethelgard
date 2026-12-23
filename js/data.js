@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.114';
+AG.VERSION = '0.9.115';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -442,21 +442,20 @@ AG.PLANS = {
    Mustergruppe seiner Stufe geeicht (AG.MUSTER) – so stark, dass davon nur der Anteil share gewinnt (normaler Kampf die Hälfte bis ein
    Drittel je nach Abschnitt, Elite ein Viertel bis ein Sechstel, der Wächter der harten Stelle ein Sechstel, der Boss ein Achtel).
    In beide Richtungen, höchstens um cal. Das Ergebnis hängt nur am Kampf, nicht am Spieler: Die Gegner sind für alle gleich stark. slope: wie steil die Siegchance mit der Gegnerstärke kippt
-   (Annahme des Messverfahrens). tune: Zuschlag je Stufe, an ganzen Expeditionen vieler Spieler gemessen (Ziel für den ersten Anlauf mit und
-   ohne Plan: Gebiets-Bosse 50 und 20 %, Stufen 11 bis 19 60 und 35 %). start: Auf diesen Stufen ist der Auftaktkampf etwas milder,
-   denn vor ihm konnte man noch nichts aufbauen. */
+   (Annahme des Messverfahrens). tune: So viel stärker oder schwächer als die Mustergruppe sind die Gegner einer Stufe – im Auftaktkampf
+   (vor ihm konnte man noch nichts aufbauen), im ersten, zweiten und dritten Abschnitt und zum Schluss (letzter Kampf vor dem Ende und das
+   Ende selbst). An ganzen Expeditionen vieler Spieler gemessen: Es soll zum Schluss hin schwerer werden, nicht leichter, weil der eigene
+   Rucksack dem gerechneten davonwächst. Ziel für den ersten Anlauf mit und ohne Plan: Gebiets-Bosse 50 und 20 %, alle anderen Stufen
+   60 und 35 %, Stufe 5 (die ersten Fundstücke) etwas milder. Ab Stufe 18 steckt die Glanzstück-Wahl darin. */
 AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total: 1.12, bossTotal: 0.8,
   forms: 64, slope: 0.08, share: { fight: [0.5, 0.4, 0.333], elite: [0.25, 0.2, 0.167], guard: 0.167, boss: 0.125 }, cal: [0.5, 2.5],
-  tune: { 10: 1.03, 11: 1.04, 12: 1.05, 13: 1.03, 14: 1, 15: 1.02, 16: 1, 17: 0.94, 18: 0.92, 19: 0.97, 20: 0.95 }, start: 0.92,
-  glanz: 1.1,                       // ab dem zweiten Abschnitt, sobald es die Glanzstück-Wahl gibt: Dort hat man in der Regel schon eins
-  late: { 17: 1.06, 18: 1.14 } };   // letzter Abschnitt: Auf den langen Wegen dieser Stufen ist der Rucksack bis dahin besser als üblich
-/* So viel stärker oder schwächer als die Mustergruppe sind die Gegner einer Stufe: im Abschnitt sec, first = der Auftaktkampf
-   (vor ihm konnte man noch nichts aufbauen) */
-AG.planTune = (stage, sec, first) => {
-  const K = AG.PLAN_K, t = K.tune[stage];
-  if (!t) return 1;
-  return t * (first ? K.start : sec > 0 && stage >= AG.unlockDef('glanzwahl').at ? K.glanz : 1) * (sec > 1 && K.late[stage] || 1);
-};
+  tune: {
+    5: [0.95, 0.94, 1.04, 1.04, 1.06], 6: [0.9, 0.87, 0.98, 0.99, 1.02], 7: [0.9, 0.91, 0.96, 0.96, 1], 8: [0.94, 0.94, 1.01, 1.01, 1.04],
+    9: [0.94, 0.95, 1.02, 1.01, 1.04], 10: [1.01, 1.03, 1.09, 1.1, 1.1],
+    11: [0.91, 0.98, 1.08, 1.1, 1.18], 12: [0.97, 0.98, 1.06, 1.06, 1.14], 13: [0.95, 1, 1.04, 1.04, 1.13], 14: [0.93, 0.97, 1, 0.99, 1.1], 15: [0.95, 1.02, 0.98, 0.99, 1.1],
+    16: [0.92, 1, 1, 1, 1], 17: [0.865, 0.94, 0.94, 0.996, 0.996], 18: [0.846, 0.92, 1.012, 1.154, 1.154], 19: [0.892, 0.97, 1.067, 1.067, 1.067], 20: [0.874, 0.95, 1.045, 1.045, 1.045] } };
+/* der Wert daraus für den i-ten Kampf (0 bis 8, E.packIndex) im Abschnitt sec */
+AG.planTune = (stage, sec, i) => { const t = AG.PLAN_K.tune[stage]; return t ? t[!i ? 0 : i > 7 ? 4 : sec + 1] : 1; };
 /* Mustergruppe: ein typischer Spieler beim ersten Durchspielen, durchgerechnet mit allem, was dazugehört – Kämpfe, Niederlagen und
    neue Anläufe, Beute, Verkauf, Training, Gebäude, Tagesaufgaben, Dorfkasse (KONZEPT.md, „Mustergruppe mit echter Beute“).
    An ihr werden die Kämpfe im Flüsterwald und in der Kristallgrotte geeicht (bis Stufe LAST), und an ihr misst sich die Einschätzung auf der Karte: Wer
@@ -995,7 +994,8 @@ Object.entries({ wurzelpanzer: 'Wurzel\u00ADpanzer', drachenschuppen: 'Drachen\u
      grow:   wächst nach jedem Sieg um so viel Angriff und Leben (Keimling; der Stand steht am Stück: gr, in Prozent)
      thorns: wirft so viel des erlittenen Schadens zurück · healUp: Heilung wirkt um so viel stärker
      lowShield: unter 30 % Leben einmal je Kampf ein Schild (Anteil des Lebens) · horn: Tempo zu Kampfbeginn und nach jedem
-     besiegten Gegner (HORN_T Sekunden) · ward: so viele Großangriffe verfehlen den Träger · rise: steht einmal je Kampf wieder auf
+     besiegten Gegner (HORN_T Sekunden) · ward: so viele Großangriffe verfehlen den Träger,
+     jedes Mal bekommen alle Helden einen Schild (wardUp: Anteil des Lebens) · rise: steht einmal je Kampf wieder auf
      lift:   Glanzstück – die Fundstücke, die es berührt, zählen einen Stern höher
      amp: Fähigkeiten wirken stärker · critDmg: kritische Treffer richten mehr an · startShield: Schild zu Kampfbeginn (Anteil des Lebens)
      pierce: Treffer ignorieren so viel der Rüstung · slow: Treffer bremsen das Ziel um so viel (Angriff und Schritt, SLOW_T Sekunden)
@@ -1033,35 +1033,36 @@ AG.treasureAt = stage => Math.max(0, Math.min(AG.TREASURES.length - 1, Math.floo
   const mk = (name, at, fx, o, desc) => Object.assign({ name, at, fx, desc, price: 2 }, o);
   const val = (key, word) => ({ txt(s) { return `+${pct(lv(this.fx[key], s))} ${word}`; }, step(s) { return `+${pct(lv(this.fx[key], s))}`; } });
   AG.FINDS = {
-    f_wetzstein:    mk('Wetzstein', 5, { atkP: 0.30 }, Object.assign({ fits: ['schwert', 'axt'], to: 'heldenklinge' }, val('atkP', 'Angriff')), 'Drei Züge, und selbst ein Buttermesser macht Eindruck.'),
-    f_eschenzweig:  mk('Eschenzweig', 5, { crit: [0.35, 0.70, 1] }, Object.assign({ fits: ['bogen'], to: 'eschenbogen' }, val('crit', 'Krit')), 'Biegsam und zäh. Daraus macht man die besten Bögen.'),
-    f_gluehglas:    mk('Glühwürmchen\u00ADglas', 5, { spdP: 0.30 }, Object.assign({ fits: ['zauberstab'], to: 'gluehstab', short: 'Glühwürm\u00ADchenglas' }, val('spdP', 'Tempo')), 'Wer es schüttelt, hat es eilig.'),
+    f_wetzstein:    mk('Wetzstein', 5, { atkP: 0.5 }, Object.assign({ fits: ['schwert', 'axt'], to: 'heldenklinge' }, val('atkP', 'Angriff')), 'Drei Züge, und selbst ein Buttermesser macht Eindruck.'),
+    f_eschenzweig:  mk('Eschenzweig', 5, { crit: 0.7 }, { fits: ['bogen'], to: 'eschenbogen', note: `Krit über ${pct(1)} macht kritische Treffer stärker.`,
+      txt(s) { return `+${pct(this.fx.crit * s)} Krit${this.fx.crit * s > 1 ? `,|über ${pct(1)} treffen Krits härter` : ''}`; }, kurz(s) { return `+${pct(this.fx.crit * s)} Krit`; }, alb(s) { return `+${pct(this.fx.crit * s)} Krit`; }, step(s) { return `+${pct(this.fx.crit * s)}`; } }, 'Biegsam und zäh. Daraus macht man die besten Bögen.'),
+    f_gluehglas:    mk('Glühwürmchen\u00ADglas', 5, { spdP: 0.5 }, Object.assign({ fits: ['zauberstab'], to: 'gluehstab', short: 'Glühwürm\u00ADchenglas' }, val('spdP', 'Tempo')), 'Wer es schüttelt, hat es eilig.'),
     f_runenstein:   mk('Runenstein', 5, { hpP: 0.18 }, Object.assign({ fits: ['hammer'], to: 'klanhammer' }, val('hpP', 'Leben')), 'Die Rune bedeutet „standhaft“. Oder „Suppe“.'),
-    f_rindenstueck: mk('Rindenstück', 5, { def: 13 }, { fits: ['schild'], to: 'rindenschild',
+    f_rindenstueck: mk('Rindenstück', 5, { def: 15 }, { fits: ['schild'], to: 'rindenschild',
       txt(s) { return `+${this.fx.def * s} Rüstung`; }, step(s) { return `+${this.fx.def * s}`; } }, 'Von einer Eiche, die nichts dagegen hatte.'),
-    f_mondsplitter: mk('Mondsplitter', 5, { mana: [25, 45, 60], cast: [25, 45, 60] }, { fits: ['dolch'], to: 'mondsichel',
+    f_mondsplitter: mk('Mondsplitter', 5, { mana: [30, 45, 60], cast: [30, 45, 60] }, { fits: ['dolch'], to: 'mondsichel',
       txt(s) { return `+${this.fx.mana[s - 1]} Mana zu Kampfbeginn|und nach jeder Fähigkeit`; }, kurz(s) { return `+${this.fx.mana[s - 1]} Mana, auch je Fähigkeit`; }, alb(s) { return `+${this.fx.mana[s - 1]} Mana am Start und je Fähigkeit`; }, step(s) { return `+${this.fx.mana[s - 1]}`; } }, 'Fällt nur in klaren Nächten vom Himmel.'),
-    f_leuchtpilz:   mk('Leuchtpilz', 5, { regen: 0.012 }, { fits: ['stab'], to: 'pilzstab',
+    f_leuchtpilz:   mk('Leuchtpilz', 5, { regen: 0.018 }, { fits: ['stab'], to: 'pilzstab',
       txt(s) { return `heilt ${pct(this.fx.regen * s)} Leben je Sekunde`; }, step(s) { return pct(this.fx.regen * s); } }, 'Sein Licht heilt kleine Kratzer. Essen sollte man ihn nicht.'),
-    f_wolfsfaehrte: mk('Wolfsfährte', 6, { pack: 0.12 }, { short: 'Wolfs\u00ADfährte', note: 'Zählt jeden Helden, den sie stärkt.',
+    f_wolfsfaehrte: mk('Wolfsfährte', 6, { pack: 0.15 }, { short: 'Wolfs\u00ADfährte', note: 'Zählt jeden Helden, den sie stärkt.',
       txt(s) { return `+${pct(this.fx.pack * s)} Angriff je Held,|den sie stärkt`; }, kurz(s) { return `+${pct(this.fx.pack * s)} Angriff je Held`; }, step(s) { return `+${pct(this.fx.pack * s)}`; } }, 'Wo einer läuft, laufen bald alle.'),
-    f_dornenranke:  mk('Dornenranke', 6, { thorns: 0.20 }, { short: 'Dornen\u00ADranke', note: 'Trifft jeden, der ihre Träger verletzt.',
+    f_dornenranke:  mk('Dornenranke', 6, { thorns: 0.4 }, { short: 'Dornen\u00ADranke', note: 'Trifft jeden, der ihre Träger verletzt.',
       txt(s) { return `wirft ${pct(this.fx.thorns * s)} des|erlittenen Schadens zurück`; }, kurz(s) { return `wirft ${pct(this.fx.thorns * s)} Schaden zurück`; }, step(s) { return pct(this.fx.thorns * s); } }, 'Wer hineingreift, merkt es sich.'),
     f_keimling:     mk('Keimling', 7, { grow: 3 }, { note: 'Behält sein Wachstum die ganze Expedition über.', alb(s) { return `+${this.fx.grow * s}\u00a0% Angriff und Leben je Sieg`; },
       txt(s) { return `wächst: nach jedem Sieg|+${this.fx.grow * s}\u00a0% Angriff und Leben`; }, kurz(s) { return `wächst +${this.fx.grow * s}\u00a0% je Sieg`; }, step(s) { return `+${this.fx.grow * s}\u00a0%`; } }, 'Braucht nur Zeit. Und ein paar Siege.'),
-    f_honigwabe:    mk('Honigwabe', 8, { healUp: 0.5 }, { note: 'Gilt für jede Heilung, die ihre Träger erhalten.',
+    f_honigwabe:    mk('Honigwabe', 8, { healUp: 0.6 }, { note: 'Gilt für jede Heilung, die ihre Träger erhalten.',
       txt(s) { return `Heilung wirkt ${pct(this.fx.healUp * s)} stärker`; }, step(s) { return pct(this.fx.healUp * s); } }, 'Klebt an den Fingern und heilt fast alles.'),
-    f_moosherz:     mk('Moosherz', 8, { lowShield: 0.2 }, { med: 1, word: 'Schild', note: `Einmal je Kampf, unter ${pct(0.3)} Leben.`,
+    f_moosherz:     mk('Moosherz', 8, { lowShield: 0.25 }, { med: 1, word: 'Schild', note: `Einmal je Kampf, unter ${pct(0.3)} Leben.`,
       txt(s) { return `unter ${pct(AG.FIND.LOW)} Leben einmal je Kampf:|Schild von ${pct(this.fx.lowShield * s)} des Lebens`; }, kurz(s) { return `Schild von ${pct(this.fx.lowShield * s)} des Lebens`; }, step(s) { return pct(this.fx.lowShield * s); } }, 'Weich, grün und erstaunlich stur.'),
-    f_jagdhorn:     mk('Jagdhorn', 8, { horn: 0.5 }, { med: 1, count: 'max', note: 'Zu Kampfbeginn und je besiegtem Gegner.',
+    f_jagdhorn:     mk('Jagdhorn', 8, { horn: 1 }, { med: 1, count: 'max', note: 'Zu Kampfbeginn und je besiegtem Gegner.',
       txt(s) { return `zu Kampfbeginn und je besiegtem Gegner:|${AG.FIND.HORN_T} Sekunden +${pct(this.fx.horn * s)} Tempo`; }, kurz(s) { return `${AG.FIND.HORN_T} Sekunden +${pct(this.fx.horn * s)} Tempo`; }, step(s) { return `+${pct(this.fx.horn * s)}`; } }, 'Ein Stoß, und alle Beine werden schneller.'),
-    f_waechterauge: mk('Wächterauge', 9, { ward: 1 }, { med: 1, word: 'Verfehlt', short: 'Wächter\u00ADauge', note: 'Zählt in jedem Kampf von vorn.',
-      txt(s) { return s > 1 ? `die ersten ${s === 2 ? 'zwei' : 'drei'} Großangriffe|jedes Kampfes verfehlen die Träger` : 'der erste Großangriff jedes|Kampfes verfehlt die Träger'; },
-      kurz(s) { return s > 1 ? `${s} Großangriffe verfehlen` : '1 Großangriff verfehlt'; },
+    f_waechterauge: mk('Wächterauge', 9, { ward: 1, wardUp: [0.5, 0.5, 0.5] }, { med: 1, word: 'Abgewehrt', short: 'Wächter\u00ADauge', note: 'Zählt in jedem Kampf von vorn.',
+      txt(s) { return `wehrt ${s > 1 ? (s === 2 ? 'zwei' : 'drei') + ' Großangriffe' : 'den ersten Großangriff'} auf Träger ab,|${s > 1 ? 'je ' : 'dann '}Schild für alle: ${pct(this.fx.wardUp[0])} des Lebens`; },
+      kurz(s) { return `wehrt ${s} Großangriff${s > 1 ? 'e' : ''} ab, Schild für alle`; },
       step(s) { return String(s); } }, 'Es blinzelt nie. Wer hier wen bewacht, bleibt offen.'),
     f_feenstaub:    mk('Feenstaub', 10, { lift: 1 }, { glanz: 1, price: 3, note: 'Je Expedition nur einmal.', alb() { return 'berührte Fundstücke zählen einen Stern höher'; },
       txt() { return 'Fundstücke, die er berührt,|zählen einen Stern höher'; }, kurz() { return 'hebt Fundstücke um einen Stern'; } }, 'Eine Prise macht aus Gut noch Besser.'),
-    f_bernsteintropfen: mk('Bernsteintropfen', 10, { rise: 0.4 }, { glanz: 1, price: 3, med: 1, word: 'Steht wieder auf', short: 'Bernstein\u00ADtropfen', note: 'Je Expedition nur einmal.', alb() { return `steht einmal je Kampf mit ${pct(this.fx.rise)} Leben wieder auf`; },
+    f_bernsteintropfen: mk('Bernsteintropfen', 10, { rise: 0.6 }, { glanz: 1, price: 3, med: 1, word: 'Steht wieder auf', short: 'Bernstein\u00ADtropfen', note: 'Je Expedition nur einmal.', alb() { return `steht einmal je Kampf mit ${pct(this.fx.rise)} Leben wieder auf`; },
       txt() { return `wer fallen würde, steht einmal je|Kampf mit ${pct(this.fx.rise)} Leben wieder auf`; }, kurz() { return `steht mit ${pct(this.fx.rise)} Leben wieder auf`; } }, 'Darin schläft ein zweiter Atemzug.')
   };
   /* Der Schatz der Kristallgrotte */

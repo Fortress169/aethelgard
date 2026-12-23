@@ -979,26 +979,28 @@ Stand 21.12., vor dem Bau. Was gebaut wurde und wo es von diesem Feinkonzept abw
 5. Der Bernsteinwächter (Stufe 10) wird die erste Prüfung: Ein schlampiger Rucksack schafft ihn fast nie, ein durchgezogener Weg meist.
 
 #### Der Waldschatz
+(Werte wie im Spiel seit Version 0.9.115, siehe „Waldfunde gestärkt, Stufen 5 bis 15 neu eingestellt“.)
+
 Alle Fundstücke sind 1×1 und wirken wie bisher für die Träger der Stücke, die sie berühren. Jede Sorte wirkt je Held einmal; liegt sie mehrfach an, zählt die mit den meisten Sternen.
 
 | Fundstück | ab Stufe | Wirkung für die Träger der berührten Stücke | ★★ | ★★★ | heute |
 |---|---|---|---|---|---|
-| Wetzstein | 5 | +30 % Angriff | +60 % | +90 % | +10 % |
-| Eschenzweig | 5 | +35 % Krit | +70 % | +100 % | +10 % |
-| Glühwürmchenglas | 5 | +30 % Tempo | +60 % | +90 % | +10 % |
+| Wetzstein | 5 | +50 % Angriff | +100 % | +150 % | +10 % |
+| Eschenzweig | 5 | +70 % Krit (über 100 % werden kritische Treffer stärker) | +140 % | +210 % | +10 % |
+| Glühwürmchenglas | 5 | +50 % Tempo | +100 % | +150 % | +10 % |
 | Runenstein | 5 | +18 % Leben | +36 % | +54 % | +10 % |
-| Rindenstück | 5 | +13 Rüstung | +26 | +39 | +8 |
-| Mondsplitter | 5 | +25 Mana zu Kampfbeginn und nach jeder Fähigkeit | +50 | +75 | +12 nur am Anfang |
-| Leuchtpilz | 5 | heilt 1,2 % Leben je Sekunde | 2,4 % | 3,6 % | 0,5 % |
-| Wolfsfährte (neu) | 6 | +12 % Angriff je Held, den sie stärkt (bei vier Helden +48 %) | doppelt | dreifach | – |
-| Dornenranke (neu) | 6 | wirft 20 % des erlittenen Schadens zurück | 40 % | 60 % | – |
+| Rindenstück | 5 | +15 Rüstung | +30 | +45 | +8 |
+| Mondsplitter | 5 | +30 Mana zu Kampfbeginn und nach jeder Fähigkeit | +45 | +60 | +12 nur am Anfang |
+| Leuchtpilz | 5 | heilt 1,8 % Leben je Sekunde | 3,6 % | 5,4 % | 0,5 % |
+| Wolfsfährte (neu) | 6 | +15 % Angriff je Held, den sie stärkt (bei vier Helden +60 %) | doppelt | dreifach | – |
+| Dornenranke (neu) | 6 | wirft 40 % des erlittenen Schadens zurück | 80 % | 120 % | – |
 | Keimling (neu) | 7 | wächst: nach jedem Sieg +3 % Angriff und Leben | +6 % je Sieg | +9 % je Sieg | – |
-| Honigwabe (neu) | 8 | Heilung wirkt 50 % stärker | 100 % | 150 % | – |
-| Moosherz (neu, löst aus) | 8 | unter 30 % Leben: einmal je Kampf ein Schild in Höhe von 20 % des Lebens | 40 % | 60 % | – |
-| Jagdhorn (neu, löst aus) | 8 | zu Kampfbeginn und nach jedem besiegten Gegner: 5 Sekunden lang +50 % Tempo | +100 % | +150 % | – |
-| Wächterauge (neu, löst aus) | 9 | der erste Großangriff jedes Kampfes trifft die Träger nicht | die ersten zwei | die ersten drei | – |
+| Honigwabe (neu) | 8 | Heilung wirkt 60 % stärker | 120 % | 180 % | – |
+| Moosherz (neu, löst aus) | 8 | unter 30 % Leben: einmal je Kampf ein Schild in Höhe von 25 % des Lebens | 50 % | 75 % | – |
+| Jagdhorn (neu, löst aus) | 8 | zu Kampfbeginn und nach jedem besiegten Gegner: 5 Sekunden lang +100 % Tempo | +200 % | +300 % | – |
+| Wächterauge (neu, löst aus) | 9 | wehrt den ersten Großangriff auf seine Träger ab, dann bekommen alle Helden einen Schild von 50 % ihres Lebens | zweimal | dreimal | – |
 | Feenstaub (neu, Glanzstück) | 10 | die Fundstücke, die er berührt, zählen einen Stern höher | – | – | – |
-| Bernsteintropfen (neu, Glanzstück) | 10 | wer fallen würde, steht einmal je Kampf mit 40 % Leben wieder auf | – | – | – |
+| Bernsteintropfen (neu, Glanzstück) | 10 | wer fallen würde, steht einmal je Kampf mit 60 % Leben wieder auf | – | – | – |
 
 - **Preise:** Fundstücke 2 Sternfunken wie heute, Glanzstücke 3.
 - **Glanzstücke** gibt es je Expedition einmal. Sie haben keine Sterne und verschmelzen nicht.
@@ -1012,7 +1014,7 @@ Alle Fundstücke sind 1×1 und wirken wie bisher für die Träger der Stücke, d
 **Die Regel in einem Satz:** Liegen zwei gleiche Fundstücke nebeneinander, kannst du sie zu einem stärkeren verschmelzen.
 
 1. Zwischen den beiden erscheint dieselbe goldene Marke wie beim Vereinen. Beide Felder bekommen den goldenen Rahmen.
-2. Tippst du die Marke an, zeigt das Infofeld, was entsteht: „Wetzstein ★★ · +60 % Angriff“.
+2. Tippst du die Marke an, zeigt das Infofeld, was entsteht: „Wetzstein ★★ · +100 % Angriff“.
 3. Der Knopf „Verschmelzen“ führt es aus. Das stärkere Fundstück bleibt auf dem Feld des zuerst gepackten, das andere Feld wird frei.
 
 - **Zwei ★ ergeben ★★, zwei ★★ ergeben ★★★.** Mehr geht nicht. ★★ wirkt doppelt, ★★★ dreifach. Die Sterne stehen klein und golden am unteren Rand des Stücks.
@@ -1027,10 +1029,10 @@ Alle Fundstücke sind 1×1 und wirken wie bisher für die Träger der Stücke, d
 
 | Paar | wird zu | kann |
 |---|---|---|
-| Wetzstein + Wolfsfährte | Reißzahn | +30 % Angriff und +12 % Angriff je Held |
-| Rindenstück + Dornenranke | Dornenrinde | +13 Rüstung und 20 % Schaden zurück |
-| Leuchtpilz + Honigwabe | Honigpilz | heilt 1,2 % je Sekunde, Heilung wirkt 50 % stärker |
-| Mondsplitter + Glühwürmchenglas | Mondlaterne | +25 Mana und +30 % Tempo |
+| Wetzstein + Wolfsfährte | Reißzahn | +50 % Angriff und +15 % Angriff je Held |
+| Rindenstück + Dornenranke | Dornenrinde | +15 Rüstung und 40 % Schaden zurück |
+| Leuchtpilz + Honigwabe | Honigpilz | heilt 1,8 % je Sekunde, Heilung wirkt 60 % stärker |
+| Mondsplitter + Glühwürmchenglas | Mondlaterne | +30 Mana und +50 % Tempo |
 
 - Gleiche Marke, gleicher Knopf wie beim Verschmelzen. Beide Teile müssen gleich viele Sterne haben, das Ergebnis hat dieselben.
 - Der Gewinn ist ein freies Feld. Bei 3 bis 6 freien Feldern ist das viel.
@@ -1588,12 +1590,12 @@ Stand 23.12. Die Stufen 11 bis 20 haben ihren eigenen Schatz, und die Gegner sin
 | ohne Plan | 25 | 53 | 53 | 32 | 30 | 30 | 36 | 36 | 39 | 41 | 29 % | 39 % |
 | Ziel | 50 / 20 | | | | | | | | | | 50 / 20 | 60 / 35 |
 
-- Der Aufschlag je Stufe steht in `AG.PLAN_K.tune`. Der Auftaktkampf ist auf diesen Stufen 8 % milder (`start`): Auf Stufe 11 war er eine Mauer, obwohl man vorher noch nichts kaufen konnte.
+- Der Aufschlag je Stufe steht in `AG.PLAN_K.tune`. Der Auftaktkampf ist auf diesen Stufen 8 % milder (seit 0.9.115 der erste Wert der Tabelle `tune`): Auf Stufe 11 war er eine Mauer, obwohl man vorher noch nichts kaufen konnte.
 - Auf Stufe 11 und 12 macht Planen noch wenig Unterschied. Dort gibt es erst sechs Fundstücke und kaum Sternfelder.
 - Einschätzung auf der Karte, erster Anlauf: „Gut machbar“ 56 %, „Fordernd“ 50 %, „Sehr schwer“ 32 % (mit Plan 65, 58 und 40 %).
 - Kämpfe dauern im Mittel 45 Spielsekunden, auf den Stufen mit Kristallen nicht länger als ohne.
 - **Grenzen:** Ein einzelner Wert streut um etwa 7 Punkte. Der Testspieler prüft bis zu sechs Aufstellungen im Voraus, das kann ein Mensch nicht. Stufe 20 ist zwischen den beiden Gegenproben um 1 % angezogen worden, das Eis erst vor der zweiten geändert.
-- **Aufgefallen, nicht geändert:** Auch die Waldfunde sind einzeln schwach (★ 0 bis 6 % auf Stufe 10, die Dornenranke fast nichts).
+- **Aufgefallen, nicht geändert:** Auch die Waldfunde sind einzeln schwach (★ 0 bis 6 % auf Stufe 10, die Dornenranke fast nichts). Behoben in Version 0.9.115.
 
 ### Paket C3: gebaut und gemessen (Version 0.9.114)
 Stand 23.12. Damit ist die Kristallgrotte fertig: 20 Fundstücke, 4 Rezepte, eigene Gegner, die Wahl als neue Regel.
@@ -1617,7 +1619,7 @@ Stand 23.12. Damit ist die Kristallgrotte fertig: 20 Fundstücke, 4 Rezepte, eig
 
 - Rezepte im selben Vergleich gegen ihre beiden Teile: Frostblitz, Lebenskristall und Sternsaphir 10 bis 24 % stärker, der Singkristall etwa gleichauf (−5 und +9 %). Dazu kommt das freie Feld. Diese Zahlen streuen stark, sie sind nur eine Richtung.
 
-**Gegner nachgezogen.** Ein Glanzstück macht die Gruppe stärker, deshalb sind die Gegner ab dem zweiten Abschnitt auf den Stufen 18 bis 20 10 % stärker (`AG.PLAN_K.glanz`). Auf den Stufen 17 und 18 war der Schlusskampf geschenkt, dafür verlor man die Herzen im ersten Abschnitt, bevor das Packen etwas ausmacht. Die Stärke ist dort nach hinten verschoben (`late`).
+**Gegner nachgezogen.** Ein Glanzstück macht die Gruppe stärker, deshalb sind die Gegner ab dem zweiten Abschnitt auf den Stufen 18 bis 20 10 % stärker (seit 0.9.115 in der Tabelle `tune` enthalten). Auf den Stufen 17 und 18 war der Schlusskampf geschenkt, dafür verlor man die Herzen im ersten Abschnitt, bevor das Packen etwas ausmacht. Die Stärke ist dort nach hinten verschoben (`late`).
 
 **Schwierigkeit, erster Anlauf** (14 Spieler, 14 Karten, je Zahl 56 Expeditionen)
 
@@ -1629,6 +1631,49 @@ Stand 23.12. Damit ist die Kristallgrotte fertig: 20 Fundstücke, 4 Rezepte, eig
 
 - **Besser gemessen als bisher:** Frühere Gegenproben benutzten je Durchgang nur vier verschiedene Karten. Je nach Karte und Spieler schwankt der Erfolg aber von 0 bis 100 %. Eine Probe mit vier starken Spielern ergab am Endboss 69 %, eine mit vier schwachen 14 % (bei 6 % stärkeren Gegnern). Jetzt sind alle 14 Spieler über 14 Karten verteilt.
 - **Grenzen:** Eine einzelne Zahl schwankt um etwa 7 Punkte. Die Stufen 10 bis 15 sind nicht neu gemessen, dort hat sich nichts geändert. Der planende Testspieler verschmilzt nur in jedem fünften Lauf ein Rezept, denn dafür müssen beide Teile zufällig ausliegen. Die Kristallharfe wählt er selten, weil sie bei ihm erst mit gut gelegten Kristallen glänzt.
+
+### Waldfunde gestärkt, Stufen 5 bis 15 neu eingestellt (Version 0.9.115)
+Stand 23.12. Anlass: Die Waldfunde waren einzeln kaum zu spüren (★ 0 bis 6 %), und die Stufen 5 bis 15 waren nie mit der ausgewogenen Messung geprüft.
+
+**Neue Werte** (die Tabelle „Der Waldschatz“ oben ist nachgezogen). Gemessen auf Stufe 10: so viel stärkere Gegner schafft die Gruppe mit dem Fundstück
+
+| Fundstück | ★ vorher | ★ jetzt | ★★ vorher | ★★ jetzt | ★★★ jetzt |
+|---|---|---|---|---|---|
+| Wetzstein | 4 % | 10 % | 9 % | 15 % | 15 % |
+| Eschenzweig | 3 % | 9 % | 7 % | 13 % | 17 % |
+| Glühwürmchenglas | 6 % | 10 % | 7 % | 17 % | 16 % |
+| Rindenstück | 5 % | 10 % | 17 % | 25 % | – |
+| Leuchtpilz | 4 % | 7 % | 7 % | 14 % | – |
+| Wolfsfährte | 10 % | 10 % | 16 % | 20 % | – |
+| Dornenranke | 1 % | 8 % | 5 % | 15 % | 24 % |
+| Honigwabe | 5 % | 8 % | 9 % | 15 % | – |
+| Moosherz | 5 % | 9 % | 9 % | 13 % | – |
+| Jagdhorn | 4 % | 11 % | 7 % | 13 % | 14 % |
+| Mondsplitter | 4 % | 5 % | 15 % | 14 % | 34 % |
+| Bernsteintropfen (Glanzstück) | 12 % | 17 % | – | – | – |
+
+- Unverändert sind Runenstein (7 und 15 %), Keimling (12 und 28 %) und Feenstaub: Sie waren schon stark genug.
+- **Krit über 100 % verfällt nicht mehr.** Was darüber hinausgeht, macht jeden kritischen Treffer stärker. Vorher war ein zweiter Eschenzweig verschenkt. Die Erklärung steht am Fundstück und im Tipp zum Krit-Wert.
+- **Wächterauge mit neuer Belohnung:** Es wehrt den Großangriff ab, und alle Helden bekommen einen Schild von 50 % ihres Lebens. Mehr Angriff für den Träger brachte in der Messung fast nichts, weil das Auge erst spät im Kampf auslöst und meist auf den Beschützern liegt. Es bleibt ein Spezialist: im Mittel +4 % in Kämpfen mit Großangriff, gezielt eingesetzt etwa das Doppelte.
+- Die vier Rezepte des Waldes erben die neuen Werte. Die Wege liegen dicht beieinander: durchgezogen 0,99 bis 1,08, das Bollwerk 1,12, ohne Plan 0,92 bis 0,98.
+- Die Kampfkraft rechnet die Fundstücke jetzt so, wie sie wirken: Angriff und Dornen weniger, Rüstung mehr. Vorher zeigte das Rindenstück +1 %, obwohl es 11 % brachte.
+
+**Gegner neu eingestellt.** `AG.PLAN_K.tune` ist jetzt eine Tabelle: je Stufe fünf Werte für Auftakt, Abschnitt 1, 2, 3 und Schluss. Vorher verlor man die Herzen im ersten Abschnitt, bevor das Packen etwas ausmacht, und der Schluss war geschenkt. Jetzt beginnt eine Expedition milder und wird zum Ende hin schwerer.
+
+**Schwierigkeit, erster Anlauf** (Spieler mit allem, was sie bis dahin haben, je Zahl 60 Expeditionen)
+
+| Stufe | 5 | 6 | 7 | 8 | 9 | 10 (Boss) | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| mit Plan, vorher | 27 | 17 | 7 | 22 | 43 | 43 % | 58 | 57 | 58 | 62 | 53 |
+| mit Plan, jetzt | 70 | 58 | 55 | 60 | 60 | 47 % | 55 | 60 | 62 | 60 | 53 |
+| ohne Plan, vorher | 18 | 2 | 7 | 12 | 27 | 30 % | 52 | 57 | 40 | 43 | 30 |
+| ohne Plan, jetzt | 38 | 25 | 25 | 28 | 52 | 35 % | 43 | 55 | 37 | 43 | 32 |
+
+- Ziel: mit Plan 60, ohne 35 %, beim Gebiets-Boss 50 und 20 %. Die Stufen 5 bis 8 waren viel härter als gewollt, vor allem der erste Elitekampf.
+- Auf Stufe 12 macht Planen weiter wenig Unterschied, dort gibt es kaum Fundstücke der Grotte.
+- Die Stufen 16 bis 20 sind unverändert (Gegenprobe mit Plan 46 bis 61 %, ohne 21 bis 38 %).
+- **Einschätzung auf der Karte:** Sie vergleicht jetzt nur noch die Kampfkraft mit der Mustergruppe, der Aufschlag je Stufe steckt nicht mehr darin. In 1880 Expeditionen passt sie: „Gut machbar“ 70 % mit Plan und 48 % ohne, „Fordernd“ 64 und 32 %, „Sehr schwer“ 41 und 26 %.
+- **Grenzen:** Eine einzelne Zahl schwankt um etwa 6 Punkte. Der Testspieler prüft mehrere Aufstellungen im Voraus, das kann ein Mensch nicht.
 
 ## 3. Weg selbst bauen (Landschaftskarten)
 
@@ -1948,5 +1993,6 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 29. **C2 bauen** (Nutzer am 23.12.: „und ja schick mal den prompt für die bilder“ auf „Soll ich den Kristallschatz mit dem Aufladen bauen und dir dafür zuerst den Prompt für das Sammelbild schicken?“). C3 noch nicht. Umgesetzt in Version 0.9.113, siehe „Paket C2: gebaut und gemessen“.
 30. **Schwerer eichen** (Nutzer am 23.12. zu den Zahlen von C1: „ist das nicht immer noch relativ leicht?“, dann „ja auf jeden fall.“ auf meinen Vorschlag). Ziel für den ersten Anlauf mit Plan / ohne Plan: Gebiets-Bosse etwa 50 / 20 %, Stufen 11 bis 19 etwa 60 / 35 %, dasselbe Boss-Ziel im Flüsterwald (Stufe 10). Umgesetzt in Version 0.9.113.
 31. **C3 bauen und veröffentlichen** (Nutzer am 23.12.: „ja“ auf „Soll ich die Glanzstück-Wahl und die vier Grotten-Rezepte bauen und veröffentlichen?“). Umgesetzt in Version 0.9.114, siehe „Paket C3: gebaut und gemessen“.
+32. **Waldfunde stärken, Stufen 5 bis 15 neu einstellen** (Nutzer am 23.12.: „ja okay“ auf „Soll ich die schwachen Fundstücke im Flüsterwald stärker machen und die Stufen 5 bis 15 neu einstellen?“). Umgesetzt in Version 0.9.115, siehe „Waldfunde gestärkt, Stufen 5 bis 15 neu eingestellt“.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.
