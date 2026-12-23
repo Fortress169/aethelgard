@@ -464,8 +464,8 @@
        Um genau diesen Faktor werden sie stärker oder schwächer (fight.cal, höchstens PLAN_K.cal). Das Ergebnis hängt nur am Kampf,
        nicht am Spieler: Die Gegner sind für alle gleich stark. Wer stärker ist als die Mustergruppe oder besser packt, hat es
        leichter, wer schwächer ist, schwerer – das zeigt die Gefahr-Anzeige (AG.Battle.danger).
-       fight.need: was der Kampf danach von der Mustergruppe verlangt (1 = genau wie vorgesehen; nur wenn die Grenze griff, etwas
-       anderes). fight.av = 4 kennzeichnet dieses Verfahren.
+       Obendrauf kommt der Zuschlag der Stufe (PLAN_K.tune), an ganzen Expeditionen gemessen.
+       fight.need: was der Kampf danach von der Mustergruppe verlangt (der Zuschlag der Stufe; nur wenn die Grenze griff, etwas anderes). fight.av = 4 kennzeichnet dieses Verfahren.
        Gemessen wird im Hintergrund auf der Karte (calSoon) – und sofort, wenn ein Kampf vorher angesehen oder betreten wird. */
     calibrate(node) {
       const r = this.run(), f = node && node.fight;
@@ -475,7 +475,7 @@
       if (J) this._job = null;
       const g = J ? J.g : this.measure(r, node);
       let res; while (!(res = g.next()).done);
-      this.applyCal(f, res.value);
+      this.applyCal(node, res.value, r.stage);
     },
     /* Expedition aus einer Version vor 0.9.106: Dort waren die Kämpfe an einer Mustergruppe in grauer Grundausrüstung geeicht (davor,
        bis 0.9.98, zogen die Gegner dem eigenen Trupp nach). Schon vermessene Kämpfe bleiben, wie
@@ -522,9 +522,10 @@
     /* Feste, geeichte Gegner: überall, wo es die Mustergruppe gibt und die Kämpfe Kampfplan oder Großangriff haben (Flüsterwald ab Stufe 3) */
     fixedOn(stage) { const s = AG.stage(stage), R = AG.MUSTER.on(stage) && s.region; return !!(R && (R.oldPlans || Object.keys(R.plans || {}).some(k => k <= s.k))); },
     measurable(r, f) { return !!(r && f && !r.daily && AG.MUSTER.on(r.stage) && (f.plan || f.big) && f.need == null && !f.old); },
-    applyCal(f, hi) {
+    applyCal(n, hi, stage) {
+      const f = n.fight, T = AG.PLAN_K.tune[stage], t = T ? T * (this.packIndex(n) === 0 ? AG.PLAN_K.start : 1) : 1;   // der Auftakt: Vor ihm konnte man noch nichts aufbauen
       if (f.need != null) return;
-      const r3 = v => Math.round(v * 1000) / 1000, [lo, up] = AG.PLAN_K.cal, c = Math.max(lo, Math.min(up, 1 / hi));
+      const r3 = v => Math.round(v * 1000) / 1000, [lo, up] = AG.PLAN_K.cal, c = Math.max(lo, Math.min(up, t / hi));
       f.cal = r3(c); f.mul = (f.mul || 1) * c; f.need = r3(hi * c); f.av = 4;
       AG.Save.write();
     },
@@ -544,7 +545,7 @@
             this._job = { n, r, g: this.measure(r, n) };
           }
           const res = this._job.g.next();
-          if (res.done) { const J = this._job; this._job = null; this.applyCal(J.n.fight, res.value); }
+          if (res.done) { const J = this._job; this._job = null; this.applyCal(J.n, res.value, J.r.stage); }
         }
         this._aq = setTimeout(tick, 16);
       };

@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.112';
+AG.VERSION = '0.9.113';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -439,12 +439,15 @@ AG.PLANS = {
     tip: 'Brich den Schildträger zuerst oder schick jemanden an ihm vorbei. Und verteil deine Helden auf mehrere Reihen.' }
 };
 /* Eichung (AG.Expedition.calibrate): Jeder Kampf mit Kampfplan oder Großangriff wird einmal an forms sinnvollen Aufstellungen der
-   Mustergruppe seiner Stufe geeicht (AG.MUSTER) – so stark, dass davon nur der Anteil share gewinnt (normaler Kampf und Boss jede
-   dritte, Elite jede achte, der Wächter der harten Stelle jede fünfte). In beide Richtungen, höchstens um cal. Das Ergebnis hängt
-   nur am Kampf, nicht am Spieler: Die Gegner sind für alle gleich stark. slope: wie steil die Siegchance mit der Gegnerstärke kippt
-   (Annahme des Messverfahrens). */
+   Mustergruppe seiner Stufe geeicht (AG.MUSTER) – so stark, dass davon nur der Anteil share gewinnt (normaler Kampf die Hälfte bis ein
+   Drittel je nach Abschnitt, Elite ein Viertel bis ein Sechstel, der Wächter der harten Stelle ein Sechstel, der Boss ein Achtel).
+   In beide Richtungen, höchstens um cal. Das Ergebnis hängt nur am Kampf, nicht am Spieler: Die Gegner sind für alle gleich stark. slope: wie steil die Siegchance mit der Gegnerstärke kippt
+   (Annahme des Messverfahrens). tune: Zuschlag je Stufe, an ganzen Expeditionen vieler Spieler gemessen (Ziel für den ersten Anlauf mit und
+   ohne Plan: Gebiets-Bosse 50 und 20 %, Stufen 11 bis 19 60 und 35 %). start: Auf diesen Stufen ist der Auftaktkampf etwas milder,
+   denn vor ihm konnte man noch nichts aufbauen. */
 AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total: 1.12, bossTotal: 0.8,
-  forms: 64, slope: 0.08, share: { fight: [0.5, 0.4, 0.333], elite: [0.25, 0.2, 0.167], guard: 0.167, boss: 0.125 }, cal: [0.5, 2.5] };
+  forms: 64, slope: 0.08, share: { fight: [0.5, 0.4, 0.333], elite: [0.25, 0.2, 0.167], guard: 0.167, boss: 0.125 }, cal: [0.5, 2.5],
+  tune: { 10: 1.03, 11: 1.04, 12: 1.05, 13: 1.03, 14: 1, 15: 1.02, 16: 1, 17: 0.99, 18: 0.99, 19: 0.98, 20: 0.96 }, start: 0.92 };
 /* Mustergruppe: ein typischer Spieler beim ersten Durchspielen, durchgerechnet mit allem, was dazugehört – Kämpfe, Niederlagen und
    neue Anläufe, Beute, Verkauf, Training, Gebäude, Tagesaufgaben, Dorfkasse (KONZEPT.md, „Mustergruppe mit echter Beute“).
    An ihr werden die Kämpfe im Flüsterwald und in der Kristallgrotte geeicht (bis Stufe LAST), und an ihr misst sich die Einschätzung auf der Karte: Wer
@@ -456,7 +459,7 @@ AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total
    fifth: Die Sternfunken vom Start reichen üblicherweise für vier Helden – der fünfte steht erst ab dem Kampf mit dieser Nummer
    (ab 0) auf dem Feld (gemessen: im Mittel 4,0 / 4,3 / 4,7 Helden vor den ersten drei Kämpfen).
    Je Abschnitt ist ein Held mehr ★★ (in der Reihenfolge von ids).
-   finds: Fundstück und wessen Stücke es berührt. Gepackt wird in AG.Expedition.musterTeam.
+   finds / cave: Fundstück und wessen Stücke es berührt. Gepackt wird in AG.Expedition.musterTeam.
    findN: So viele Fundstücke trägt die Mustergruppe höchstens. Sie fangen sanft an: in Stufe 5, wo man sie kennenlernt, noch
    keins (jedes eigene ist dort ein Vorsprung), dann je Stufe eins mehr, ab Stufe 8 drei. */
 AG.MUSTER = {
@@ -498,10 +501,14 @@ AG.MUSTER = {
     19: 'lederkappe federhut lederwams handaxt jagdmesser handaxt handaxt mondtropfen rostzahn lederkappe wanderschuhe mondtropfen eisenstiefel wolfszahn lederkappe mondtropfen',
     20: 'jagdmesser handaxt handaxt mondtropfen rostzahn lederkappe wanderschuhe mondtropfen eisenstiefel wolfszahn lederkappe mondtropfen eichenklinge mooskapuze eichenklinge sternenrobe' },
   finds: [['f_wetzstein', ['kael', 'bram']], ['f_runenstein', ['bram', 'elowen']], ['f_gluehglas', ['lyra', 'kael', 'elowen']]],
+  // in der Kristallgrotte aus deren Schatz: bis Stufe 13 nur Fundstücke, ab dem Aufladen zwei davon Kristalle mit einem goldenen Stern
+  cave: { 11: [['f_grubenhacke', ['kael', 'elowen']], ['f_tropfstein', ['bram', 'kael']], ['f_quarzsplitter', ['lyra', 'pippa']]],
+    14: [['f_blitzkristall', ['kael', 'lyra']], ['f_bergkristall', ['bram', 'kael']], ['f_quarzsplitter', ['lyra', 'pippa']]] },
+  findsAt(stage) { return AG.treasureAt(stage) ? this.cave[stage >= AG.PACK.KRI_AT ? 14 : 11] : this.finds; },
   fifth: 2,
   count(stage, i) { const n = this.at(stage)[0].length; return n > 4 && i < this.fifth ? 4 : n; },
   findN: { 5: 0, 6: 1, 7: 2 },
-  maxFinds(stage) { const n = this.findN[stage]; return n == null ? this.finds.length : n; },
+  maxFinds(stage) { const n = this.findN[stage]; return n == null ? this.findsAt(stage).length : n; },
   at(stage) { return this.AT[Math.max(1, Math.min(this.LAST, stage || 1))]; },
   gear(stage) { const n = Math.max(1, Math.min(this.LAST, stage || 1)), G = this._g = this._g || {};
     return G[n] = G[n] || this.GEAR[n].split(' ').map(x => { const [h, id, plus] = x.split(/[.+]/); return { h, id, plus: +plus || 0 }; }); },
@@ -631,9 +638,11 @@ AG.UNLOCKS = [
     text: 'Seltene Stücke tragen jetzt eine Sternmarke. Liegt dort der gesuchte Nachbar, wird sie golden und das Stück bekommt im Kampf eine zweite Wirkung.' },
   { id: 'werkstatt',  at: 13, was: 11, name: 'Schmiede-Werkstatt', kicker: 'Neu in der Schmiede', img: 'int_schmiede', go: 'schmiede',
     text: 'Verbessere einzelne Ausrüstungsteile. Jede Stufe gibt +12\u00a0% auf ihre Werte.' },
-  { id: 'rezepte',    at: 14, name: 'Rezepte',         kicker: 'Neu im Rucksack', scene: 'mix',
+  { id: 'aufladen',   at: 14, name: 'Aufladen',        kicker: 'Neu im Rucksack', scene: 'charge',
+    text: 'Kristalle laden sich im Kampf auf und entladen sich für die Träger berührter Stücke. Je\u00a0mehr goldene Sterne sie berühren, desto schneller.' },
+  { id: 'rezepte',    at: 16, was: 14, name: 'Rezepte', kicker: 'Neu im Rucksack', scene: 'mix', shop: 1,   // nur im Laden: sobald zwei Fundstücke nebeneinanderliegen, die ein Rezept ergeben
     text: 'Auch verschiedene Fundstücke können verschmelzen: zu\u00a0einem neuen, das beides kann. Welche\u00a0zusammenpassen, findest du selbst heraus.' },
-  { id: 'pruefung',   at: 16, name: 'Tagesprüfung',    kicker: 'Neu auf der Karte', img: 'trial', go: 'pruefung',
+  { id: 'pruefung',   at: 17, was: 16, name: 'Tagesprüfung',    kicker: 'Neu auf der Karte', img: 'trial', go: 'pruefung',
     text: 'Jeden Tag zwei Prüfungen mit vorgegebenen Helden. Wer besteht, bekommt Sternsplitter.' },
   { id: 'brauen',     at: 21, name: 'Braukessel',      kicker: 'Neu in der Alchemiehütte', img: 'int_alchemie', go: 'alchemie',
     text: 'Braue Tränke. Beim Aufbruch nimmst du einen mit – er wirkt die ganze Expedition.' },
@@ -977,13 +986,28 @@ Object.entries({ wurzelpanzer: 'Wurzel\u00ADpanzer', drachenschuppen: 'Drachen\u
      lowShield: unter 30 % Leben einmal je Kampf ein Schild (Anteil des Lebens) · horn: Tempo zu Kampfbeginn und nach jedem
      besiegten Gegner (HORN_T Sekunden) · ward: so viele Großangriffe verfehlen den Träger · rise: steht einmal je Kampf wieder auf
      lift:   Glanzstück – die Fundstücke, die es berührt, zählen einen Stern höher
+     amp: Fähigkeiten wirken stärker · critDmg: kritische Treffer richten mehr an · startShield: Schild zu Kampfbeginn (Anteil des Lebens)
+     pierce: Treffer ignorieren so viel der Rüstung · slow: Treffer bremsen das Ziel um so viel (Angriff und Schritt, SLOW_T Sekunden)
+     fork:   zählt für berührte Kristalle wie so viele goldene Sterne · tone: Angriff je Entladung eines Kristalls, bis zum Kampfende
+     orb:    jede Fähigkeit lädt die Kristalle ihres Trägers um so viele Sekunden weiter auf
+   gb: zu welchem Gebietsschatz es gehört (AG.TREASURES; fehlt = Flüsterwald). Eine Expedition bietet nur den Schatz ihres Gebiets an.
+   kri: Kristall. Er lädt sich im Kampf auf und entlädt sich dann für die Träger aller Stücke, die er berührt – alle K.base Sekunden,
+     jeder goldene Stern (erfülltes Sternfeld) an den berührten Stücken spart eine, schneller als alle K.min geht es nicht
+     (AG.Expedition.krSecs). Seine Wirkungen, je Entladung und Träger:
+     zap: trifft das Ziel und den nächsten Gegner daneben mit so viel Angriff · kshield/kheal: Schild/Heilung (Anteil des Lebens) ·
+     kmana: Mana · khaste: SUN_T Sekunden Tempo · kice: friert das Ziel so lange ein (danach ist es ICE_T Sekunden geschützt, dann trifft es einen anderen) · kecho: löst die goldenen Sternfelder der
+     berührten Stücke so oft aus
    fits + to: Vereinen – berührt es ein graues oder gewöhnliches Stück dieser Art, wird daraus für die Expedition das Stück `to`.
      Das Fundstück steckt danach im Stück (mit seinen Sternen): Seine Wirkung behält der Träger, die anderen Nachbarn verlieren sie.
    glanz: Glanzstück – ohne Sterne, verschmilzt nicht, je Expedition höchstens eins im Rucksack.
    med: löst im Kampf aus und liegt als Medaillon in der Rucksack-Leiste.
    txt(s): die Wirkung in Worten bei s Sternen („|“ = hier darf die Zeile umbrechen) · step(s): kurz für die Sternleiter im Kodex.
    Werte gemessen mit der Mustergruppe am Boss der Stufe 10 (KONZEPT.md, Paket B). */
-AG.FIND = { name: 'Fundstück', color: '#86c25c', gname: 'Glanzstück', gcolor: '#e9b23c', MAX: 3, HORN_T: 5, LOW: 0.3 };
+AG.FIND = { name: 'Fundstück', color: '#86c25c', gname: 'Glanzstück', gcolor: '#e9b23c', kname: 'Kristall', kcolor: '#8f83dc', MAX: 3, HORN_T: 5, LOW: 0.3,
+  K: { base: 8, min: 3 }, SUN_T: 4, SLOW_T: 3, ICE_T: 3 };
+/* Jedes Gebiet hat seinen eigenen Schatz an Fundstücken. Gebiete, deren Schatz noch nicht gebaut ist, führen den letzten weiter. */
+AG.TREASURES = ['Schatz des Flüsterwalds', 'Schatz der Kristallgrotte'];
+AG.treasureAt = stage => Math.max(0, Math.min(AG.TREASURES.length - 1, Math.floor(((stage || 1) - 1) / AG.PATH_PER)));
 {
   const pct = v => `${String(Math.round(v * 1000) / 10).replace('.', ',')}\u00a0%`, lv = (v, s) => Array.isArray(v) ? v[s - 1] : v * s;
   const mk = (name, at, fx, o, desc) => Object.assign({ name, at, fx, desc, price: 2 }, o);
@@ -1020,7 +1044,44 @@ AG.FIND = { name: 'Fundstück', color: '#86c25c', gname: 'Glanzstück', gcolor: 
     f_bernsteintropfen: mk('Bernsteintropfen', 10, { rise: 0.4 }, { glanz: 1, price: 3, med: 1, word: 'Steht wieder auf', short: 'Bernstein\u00ADtropfen', note: 'Je Expedition nur einmal.', alb() { return `steht einmal je Kampf mit ${pct(this.fx.rise)} Leben wieder auf`; },
       txt() { return `wer fallen würde, steht einmal je|Kampf mit ${pct(this.fx.rise)} Leben wieder auf`; }, kurz() { return `steht mit ${pct(this.fx.rise)} Leben wieder auf`; } }, 'Darin schläft ein zweiter Atemzug.')
   };
-  /* Rezepte (ab Stufe AG.PACK.MIX_AT): Zwei verschiedene Fundstücke mit gleich vielen Sternen ergeben ein neues, das beides kann und nur
+  /* Der Schatz der Kristallgrotte */
+  const kg = (name, at, fx, o, desc) => mk(name, at, fx, Object.assign({ gb: 1 }, o), desc), kr = (name, at, fx, o, desc) => kg(name, at, fx, Object.assign({ kri: 1, med: 1, count: 'max' }, o), desc);
+  const zahl = v => String(v).replace('.', ','), mal = ['', 'zweimal', 'dreimal'];
+  Object.assign(AG.FINDS, {
+    f_quarzsplitter: kg('Quarzsplitter', 11, { amp: 0.7 }, { fits: ['zauberstab'], to: 'kristallstab', short: 'Quarz\u00ADsplitter',
+      txt(s) { return `Fähigkeiten wirken ${pct(this.fx.amp * s)} stärker`; }, alb(s) { return `Fähigkeiten ${pct(this.fx.amp * s)} stärker`; }, step(s) { return pct(this.fx.amp * s); } }, 'Er summt leise mit, wenn jemand zaubert.'),
+    f_grubenhacke:  kg('Grubenhacke', 11, { pierce: [0.5, 0.8, 1] }, { fits: ['schwert', 'axt'], to: 'heldenklinge', short: 'Gruben\u00ADhacke',
+      txt(s) { return `Treffer ignorieren ${pct(this.fx.pierce[s - 1])} der Rüstung`; }, alb(s) { return `ignoriert ${pct(this.fx.pierce[s - 1])} der Rüstung`; }, step(s) { return pct(this.fx.pierce[s - 1]); } }, 'Was Fels spaltet, spaltet auch Rüstungen.'),
+    f_tropfstein:   kg('Tropfstein', 11, { hpP: 0.2 }, Object.assign({ fits: ['hammer'], to: 'klanhammer', short: 'Tropf\u00ADstein' }, val('hpP', 'Leben')), 'Tausend Jahre Geduld in Form eines Zapfens.'),
+    f_katzengold:   kg('Katzengold', 11, { crit: 0.3, critDmg: 0.5 }, { fits: ['dolch'], to: 'mondsichel', short: 'Katzen\u00ADgold',
+      txt(s) { return `+${pct(this.fx.crit * s)} Krit, kritische Treffer|richten ${pct(this.fx.critDmg * s)} mehr an`; }, kurz(s) { return `+${pct(this.fx.crit * s)} Krit, Krits +${pct(this.fx.critDmg * s)}`; },
+      alb(s) { return `+${pct(this.fx.crit * s)} Krit, Krits +${pct(this.fx.critDmg * s)}`; }, step(s) { return s > 2 ? 'dreifach' : 'doppelt'; } }, 'Glänzt wie Gold und kratzt wie eine Katze.'),
+    f_geode:        kg('Geode', 11, { startShield: 1 }, { fits: ['schild'], to: 'rindenschild',
+      txt(s) { return `zu Kampfbeginn ein Schild:|${pct(this.fx.startShield * s)} des Lebens`; }, kurz(s) { return `Startschild: ${pct(this.fx.startShield * s)} des Lebens`; }, step(s) { return pct(this.fx.startShield * s); } }, 'Außen ein Stein. Innen ein kleiner Himmel.'),
+    f_spinnenseide: kg('Spinnenseide', 11, { slow: [0.3, 0.45, 0.6] }, { fits: ['bogen'], to: 'eschenbogen', short: 'Spinnen\u00ADseide',
+      txt(s) { return `Treffer bremsen das Ziel um ${pct(this.fx.slow[s - 1])}`; }, step(s) { return pct(this.fx.slow[s - 1]); } }, 'Reißt nie. Fragt die Fliegen.'),
+    f_blitzkristall: kr('Blitzkristall', 14, { zap: 5 }, { short: 'Blitz\u00ADkristall',
+      txt(s) { return `trifft zwei Gegner mit ${pct(this.fx.zap * s)} Angriff`; }, kurz(s) { return `trifft zwei Gegner mit ${pct(this.fx.zap * s)}`; }, step(s) { return pct(this.fx.zap * s); } }, 'Wer ihn reibt, dem stehen die Haare zu Berge.'),
+    f_bergkristall: kr('Bergkristall', 14, { kshield: 0.2 }, { short: 'Berg\u00ADkristall',
+      txt(s) { return `gibt einen Schild: ${pct(this.fx.kshield * s)} des Lebens`; }, kurz(s) { return `Schild: ${pct(this.fx.kshield * s)} des Lebens`; }, alb(s) { return `Schild: ${pct(this.fx.kshield * s)} des Lebens`; }, step(s) { return pct(this.fx.kshield * s); } }, 'Klar wie Quellwasser und genauso stur wie der Berg.'),
+    f_rosenquarz:   kr('Rosenquarz', 14, { kheal: 0.2 }, { short: 'Rosen\u00ADquarz',
+      txt(s) { return `heilt ${pct(this.fx.kheal * s)} des Lebens`; }, step(s) { return pct(this.fx.kheal * s); } }, 'Warm wie eine Hand, die man lange hält.'),
+    f_saphir:       kr('Saphir', 15, { kmana: 60 }, { txt(s) { return `gibt +${this.fx.kmana * s} Mana`; }, step(s) { return `+${this.fx.kmana * s}`; } }, 'Darin schläft ein ganzer Bergsee.'),
+    f_sonnenstein:  kr('Sonnenstein', 15, { khaste: 2.5 }, { short: 'Sonnen\u00ADstein',
+      txt(s) { return `gibt ${AG.FIND.SUN_T} Sekunden +${pct(this.fx.khaste * s)} Tempo`; }, kurz(s) { return `${AG.FIND.SUN_T} Sekunden +${pct(this.fx.khaste * s)} Tempo`; }, alb(s) { return `${AG.FIND.SUN_T} Sekunden +${pct(this.fx.khaste * s)} Tempo`; }, step(s) { return `+${pct(this.fx.khaste * s)}`; } }, 'Hat den Sommer gespeichert, für alle Fälle.'),
+    f_eiskristall:  kr('Eiskristall', 16, { kice: [1.5, 2.2, 3] }, { short: 'Eis\u00ADkristall', word: 'Eingefroren', note: 'Wer auftaut, ist kurz geschützt.',
+      txt(s) { return `friert einen Gegner ${zahl(this.fx.kice[s - 1])} Sekunden ein`; }, alb(s) { return `friert einen Gegner ${zahl(this.fx.kice[s - 1])} s ein`; }, step(s) { return `${zahl(this.fx.kice[s - 1])}${'\u00a0'}s`; } }, 'Schmilzt nicht einmal am Lagerfeuer.'),
+    f_echokristall: kr('Echokristall', 17, { kecho: 1 }, { short: 'Echo\u00ADkristall',
+      txt(s) { return `löst goldene Sternfelder ${s > 1 ? mal[s - 1] : 'sofort'} aus`; }, alb() { return 'löst Sternfelder sofort aus'; }, step(s) { return mal[s - 1]; } }, 'Sagt alles zweimal. Alles zweimal.'),
+    f_stimmgabel:   kg('Stimmgabel', 16, { fork: 1 }, { short: 'Stimm\u00ADgabel', note: 'Wirkt auf Kristalle, nicht auf Helden.',
+      txt(s) { return s > 1 ? `zählt für berührte Kristalle|wie ${s === 2 ? 'zwei' : 'drei'} goldene Sterne` : 'zählt für berührte Kristalle|wie ein goldener Stern'; },
+      kurz(s) { return `spart Kristallen ${s > 1 ? s + ' Sekunden' : 'eine Sekunde'}`; }, alb() { return 'zählt wie ein goldener Stern'; }, step(s) { return s === 2 ? 'zwei' : 'drei'; } }, 'Trifft immer den richtigen Ton.'),
+    f_klangschale:  kg('Klangschale', 17, { tone: 0.2 }, { med: 1, count: 'max', short: 'Klang\u00ADschale', note: 'Wächst bis zum Ende des Kampfes.',
+      txt(s) { return `jede Entladung: +${pct(this.fx.tone * s)} Angriff|bis zum Ende des Kampfes`; }, kurz(s) { return `je Entladung +${pct(this.fx.tone * s)} Angriff`; }, step(s) { return `+${pct(this.fx.tone * s)}`; } }, 'Ein Ton, der einfach nicht aufhören will.'),
+    f_kristallkugel: kg('Kristallkugel', 17, { orb: 2 }, { short: 'Kristall\u00ADkugel', note: 'Für die Kristalle ihrer Träger.',
+      txt(s) { return `jede Fähigkeit lädt die Kristalle|ihres Trägers ${this.fx.orb * s} Sekunden weiter auf`; }, kurz(s) { return `je Fähigkeit: Kristalle ${this.fx.orb * s}${'\u00a0'}s weiter`; }, step(s) { return `${this.fx.orb * s}${'\u00a0'}s`; } }, 'Zeigt die Zukunft. Meistens Nebel.')
+  });
+  /* Rezepte (AG.unl('rezepte')): Zwei verschiedene Fundstücke mit gleich vielen Sternen ergeben ein neues, das beides kann und nur
      ein Feld braucht. mix = die beiden Teile. Ein Rezept-Fundstück liegt nie im Laden aus; sein Preis ist, was die Teile gekostet haben.
      Es ist eine eigene Sorte: Ein Held kann es zusätzlich zu seinen Teilen haben. Zwei gleiche verschmelzen wie alle anderen. */
   const mx = (name, mix, o, desc) => mk(name, 14, Object.assign({}, ...mix.map(id => AG.FINDS[id].fx)), Object.assign({ mix, price: mix.reduce((a, id) => a + AG.FINDS[id].price, 0) }, o), desc);
@@ -1041,19 +1102,22 @@ AG.FIND = { name: 'Fundstück', color: '#86c25c', gname: 'Glanzstück', gcolor: 
   /* Sterne eines Fundstücks, wie sie zählen (Glanzstücke haben keine) */
   const stars = f => AG.FINDS[f.id].glanz ? 1 : Math.max(1, Math.min(AG.FIND.MAX, f.s || 1));
   /* Was ein Fundstück einem Helden bringt. f = { id, s, n, gr }: s = Sterne, n = wie viele Helden es stärkt (Wolfsfährte),
-     gr = Wachstum in Prozent (Keimling) → { atkP, hpP, spdP, crit, def, mana, regen, cast, thorns, healUp, lowShield, horn, ward, rise } */
+     gr = Wachstum in Prozent (Keimling) → { Wirkung: Wert } (Stimmgabel und Feenstaub: leer, sie stärken keinen Helden) */
   AG.findFx = f => {
     const fx = AG.FINDS[f.id].fx, s = stars(f), e = {}, add = (k, v) => { e[k] = (e[k] || 0) + v; };
     for (const k in fx) {
       if (k === 'pack') add('atkP', fx.pack * s * Math.max(1, f.n || 1));
       else if (k === 'grow') { add('atkP', (f.gr || 0) / 100); add('hpP', (f.gr || 0) / 100); }
       else if (k === 'rise') e.rise = fx.rise;
-      else if (k !== 'lift') add(k, lv(fx[k], s));
+      else if (k !== 'lift' && k !== 'fork') add(k, lv(fx[k], s));
     }
     return e;
   };
-  /* Jede Sorte zählt je Held einmal – die stärkste: meiste Sterne, bei der Wolfsfährte der höchste Wert, beim Keimling das meiste Wachstum */
-  AG.findRank = f => { const fx = AG.FINDS[f.id].fx, s = stars(f); return fx.pack ? s * ((fx.atkP || 0) / fx.pack + Math.max(1, f.n || 1)) : fx.grow ? (f.gr || 0) + s / 100 : s; };
+  /* Alle wie viel Sekunden entlädt sich ein Kristall der Sorte id, wenn gold goldene Sterne an den berührten Stücken liegen? */
+  AG.krSec = (id, gold) => Math.max(AG.FIND.K.min, AG.FIND.K.base - (gold || 0));
+  /* Jede Sorte zählt je Held einmal – die stärkste: meiste Sterne, bei der Wolfsfährte der höchste Wert, beim Keimling das meiste Wachstum,
+     bei Kristallen mit gleich vielen Sternen der schnellere */
+  AG.findRank = f => { const F = AG.FINDS[f.id], fx = F.fx, s = stars(f); if (F.kri) return s + (20 - (f.e || AG.krSec(f.id))) / 100; return fx.pack ? s * ((fx.atkP || 0) / fx.pack + Math.max(1, f.n || 1)) : fx.grow ? (f.gr || 0) + s / 100 : s; };
   AG.findBest = list => { const by = {}; list.forEach(f => { if (!by[f.id] || AG.findRank(f) > AG.findRank(by[f.id])) by[f.id] = f; }); return list.filter(f => by[f.id] === f); };
   /* Wirkung in Worten. f = Sorte (dann mit einem Stern) oder { id, s, n, gr } mit dem Stand im Rucksack:
      Wolfsfährte und Keimling nennen dann ihren Wert von jetzt. Ohne mode: ausführlich, „|“ ist der erlaubte Zeilenumbruch.
@@ -1084,9 +1148,12 @@ AG.sumParts = (items, finds) => {
   if (F.spdP) out.push({ t: `+${pc(F.spdP)} Tempo` });
   return out;
 };
+/* Wie heißt die Sorte von Fundstück id (Fundstück, Kristall, Glanzstück) und welche Klasse trägt sie in der Anzeige? */
+AG.findKind = id => { const F = AG.FINDS[id]; return F.glanz ? AG.FIND.gname : F.kri ? AG.FIND.kname : AG.FIND.name; };
+AG.findCls = id => { const F = AG.FINDS[id]; return F.glanz ? 'gl' : F.kri ? 'kri' : ''; };
 /* Stück oder Fundstück: Name, Bild, Farbe */
 AG.pdef = id => AG.ITEMS[id] || AG.FINDS[id];
-AG.pcolor = id => AG.FINDS[id] ? (AG.FINDS[id].glanz ? AG.FIND.gcolor : AG.FIND.color) : AG.RARITY[AG.ITEMS[id].rarity].color;
+AG.pcolor = id => AG.FINDS[id] ? (AG.FINDS[id].glanz ? AG.FIND.gcolor : AG.FINDS[id].kri ? AG.FIND.kcolor : AG.FIND.color) : AG.RARITY[AG.ITEMS[id].rarity].color;
 
 /* ---------- Expeditionsrucksack ---------- */
 /* Form eines Stücks [Breite, Höhe] – hängt nur von der Art ab */
@@ -1104,8 +1171,8 @@ AG.PACK = {
   FIT_W: 3,                                               // so viel öfter liegt ein Fundstück aus, das zu einem Stück der Gruppe passt
   MERGE_AT: 9,                                            // ab dieser erreichten Stufe: zwei gleiche Fundstücke verschmelzen
   SIDE: 2,                                                // Plätze der Seitentasche (kommt mit dem Verschmelzen). Gerechnet: Der erste bringt viel, der zweite noch etwas, der dritte nichts mehr.
-  MIX_AT: 14,                                             // ab dieser erreichten Stufe: Rezepte (zwei verschiedene Fundstücke ergeben ein neues)
-  OWN_W: 2,                                               // so viel öfter liegt aus, was man schon hat (ab MERGE_AT) und was für ein Rezept fehlt (ab MIX_AT)
+  KRI_AT: 14,                                             // ab dieser erreichten Stufe: Kristalle (Aufladen)
+  OWN_W: 2,                                               // so viel öfter liegt aus, was man schon hat (ab MERGE_AT) und was für ein Rezept fehlt
   GLANZ_W: 0.5,                                           // Glanzstücke liegen seltener aus
   /* s: Sterne eines verschmolzenen Fundstücks – darin steckt, was seine Teile gekostet haben */
   price(itemId, s) { return AG.FINDS[itemId] ? AG.FINDS[itemId].price * Math.pow(2, (s || 1) - 1) : this.PRICE[AG.ITEMS[itemId].rarity] || 1; },

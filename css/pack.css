@@ -160,6 +160,15 @@
 /* Fundstücke gehören keinem Helden: grünes Feld ohne Gesicht. Ein grüner Punkt auf der Fuge zeigt, wessen Stück sie stärken. */
 .sp-card.find .for { font-weight: 800; letter-spacing: .03em; color: #3d7a1e; }
 .sp-it.find { background: linear-gradient(165deg, #f6f9de, #cde0a0); }
+/* Kristalle: kühles Blauviolett. Oben links steht, alle wie viel Sekunden sie sich entladen */
+.sp-card.kri .for, .sp-l1 small.fnd.kri { color: #5a4bb0; }
+.sp-it.find.kri { background: linear-gradient(165deg, #f3f0ff, #c9c4f0); }
+.sp-secs { position: absolute; z-index: 3; left: 2px; top: 2px; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; display: block; text-align: center; pointer-events: none;
+  background: radial-gradient(circle at 40% 30%, #6a59c4, #3a2c86); border: 1.5px solid #d9d2ff; box-shadow: 0 1px 2px rgba(0,0,0,.5); color: #fff; font: 800 8px/17px var(--body); font-style: normal; white-space: nowrap; }
+.sp-secs b { font: 800 11px/17px var(--body); }
+.sp-secs.up { background: radial-gradient(circle at 40% 32%, #fff6c4, #f2b02e); border-color: #6b3d00; color: #5a3200; }
+.sp-it.fz.used .sp-secs { opacity: .45; }
+.sp-l4.kri .tx { white-space: nowrap; }
 .sp-link { position: absolute; z-index: 6; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; box-sizing: border-box; pointer-events: none;
   background: radial-gradient(circle at 40% 35%, #f6ffdc, #8ed45a); border: 1.5px solid #2f5a16; box-shadow: 0 0 5px 1px rgba(160,235,110,.9); }
 /* Goldene Marke: hier lassen sich Fundstück und Stück vereinen */
@@ -334,6 +343,7 @@
 .hc-pack .pics .ic { width: 24px; height: 24px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
 .hc-pack.rest .pics { filter: grayscale(.85) brightness(.9); }
 .hc-pack .pics button.find { background: linear-gradient(165deg, #f6f9de, #cde0a0); }
+.hc-pack .pics button.find.kri { background: linear-gradient(165deg, #f3f0ff, #c9c4f0); }
 .hc-pack .pics button.find.glanz { background: linear-gradient(165deg, #fff8d8, #f1d282); }
 .hc-pack .up { color: #2a6a1c; }
 /* mehr als acht Bilder: enger und kleiner, damit die Reihe nie umbricht */
@@ -356,10 +366,12 @@
   background: linear-gradient(165deg, #f6f9de, #cde0a0); box-shadow: inset 0 0 0 1.5px #86c25c; -webkit-tap-highlight-color: transparent; }
 .cx-alb button img { flex: none; width: 42px; height: 42px; display: block; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(60,35,10,.35)); }
 .cx-alb button.gl { background: linear-gradient(165deg, #fff8d8, #f1d282); box-shadow: inset 0 0 0 1.5px #d9a22c; }
+.cx-alb button.kri { background: linear-gradient(165deg, #f3f0ff, #c9c4f0); box-shadow: inset 0 0 0 1.5px #8f83dc; }
 .cx-alb button.un { background: rgba(110,67,29,.06); box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.3); }
 .cx-alb button.un img { filter: brightness(0); opacity: .2; }
 .cx-alb button.on { z-index: 1; box-shadow: inset 0 0 0 1.5px #86c25c, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
 .cx-alb button.gl.on { box-shadow: inset 0 0 0 1.5px #d9a22c, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
+.cx-alb button.kri.on { box-shadow: inset 0 0 0 1.5px #8f83dc, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
 .cx-alb button.un.on { box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.3), 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
 .cx-det { display: flex; flex-direction: column; justify-content: center; gap: 2px; height: 88px; margin-top: 4px; padding: 0 10px; box-sizing: border-box; border-radius: 12px;
   background: rgba(110,67,29,.09); box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.2); }
@@ -378,7 +390,7 @@
 .cx-tabs.n6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
 .cx-tabs.n6 .mx-f { font-size: 10.5px; letter-spacing: 0; padding: 8.5px 0; }
 
-/* ---------- Rezepte (ab Stufe 14): zwei verschiedene Fundstücke werden eins ---------- */
+/* ---------- Rezepte (ab Stufe 16): zwei verschiedene Fundstücke werden eins ---------- */
 /* noch nicht entdeckt: Das Ergebnis zeigt in der Vorschau nur seinen Schattenriss */
 .sp-it.sil .sp-im { filter: brightness(0); opacity: .5; }
 /* Einführungskarte: Fragezeichen statt Bild */
@@ -446,10 +458,14 @@
    Der Ring ist in die Farben der Helden geteilt, für die es wirkt (.lt = das leuchtende Stück, Farbe am Element). */
 .rk-m.fd .rk-d { background: radial-gradient(circle at 50% 32%, #fbfde9, #dcebb4 62%, #b5cf85); border-color: #3f5e1c; }
 .rk-m.gl .rk-d { background: radial-gradient(circle at 50% 32%, #fff9dc, #f6dc8c 62%, #dcae48); border-color: #6b4708; }
+/* Kristalle: blauviolette Scheibe; der Ring ist ihre Uhr, beim Entladen blitzt sie */
+.rk-m.fd.kri .rk-d { background: radial-gradient(circle at 50% 32%, #ffffff, #dcd6fa 62%, #b3a9ec); border-color: #3a2c86; }
 .rk-m.fd.ready { box-shadow: 0 3px 0 #1a0f07, 0 5px 9px rgba(0,0,0,.55), 0 0 9px 1px #a9dc74; }
 .rk-m.gl.ready { box-shadow: 0 3px 0 #1a0f07, 0 5px 9px rgba(0,0,0,.55), 0 0 9px 1px #f2c14e; }
 .rk-m.fd.fire, .rk-m.gl.fire { box-shadow: 0 3px 0 #1a0f07, 0 0 0 2px #fff0bd, 0 0 15px 5px rgba(255,208,96,.95); }
 .rk-m.fd.fire .rk-d, .rk-m.gl.fire .rk-d { background: radial-gradient(circle at 50% 40%, #ffffff, #fff1c4 60%, #f2d489); }
+.rk-m.fd.kri.fire { box-shadow: 0 3px 0 #1a0f07, 0 0 0 2px #efeaff, 0 0 15px 5px rgba(178,160,255,.95); }
+.rk-m.fd.kri.fire .rk-d { background: radial-gradient(circle at 50% 40%, #ffffff, #efeaff 60%, #c3b8f6); }
 .rk-m.fd.sel, .rk-m.gl.sel { box-shadow: 0 3px 0 #1a0f07, 0 0 0 2px #fff0bd, 0 5px 9px rgba(0,0,0,.55); }
 .rk-m.fd.flat, .rk-m.gl.flat { box-shadow: 0 1.5px 0 #1a0f07, 0 2px 4px rgba(0,0,0,.35); }
 /* der Träger des angetippten Medaillons: goldener Ring zu seinen Füßen. In der Pause liegt er als eigene kleine Fläche über der
@@ -462,8 +478,9 @@
 .tipbox .rk-t2 i { display: inline-block; width: 16px; font-style: normal; font-weight: 800; color: #9a6a12; }
 .tipbox .rk-t3 { display: block; padding-left: 16px; font-size: 12px; color: #8a7350; }
 /* Fundstück im Tipp: grüner Punkt (Glanzstück golden) wie die Punkte auf den Fugen im Rucksack; die zweite Zeile der Wirkung rückt ein */
-.tipbox .rk-t2.fd i, .tipbox .rk-t2.gl i { font-size: 9px; vertical-align: 1.5px; color: #5f9a3a; }
+.tipbox .rk-t2.fd i, .tipbox .rk-t2.gl i, .tipbox .rk-t2.kri i { font-size: 9px; vertical-align: 1.5px; color: #5f9a3a; }
 .tipbox .rk-t2.gl i { color: #c9901c; }
+.tipbox .rk-t2.kri i { color: #6a59c4; }
 .tipbox .rk-t2.more { padding-left: 16px; }
 .tipbox .rk-t4 { display: block; }
 .tipbox .rk-t2.wait, .tipbox .rk-t2.wait i { color: #8a7350; }
@@ -494,6 +511,7 @@
 .sp-it.aside .sp-im { opacity: .78; }
 .sp-it.aside { background: linear-gradient(165deg, #e4dac2, #c3b18a); }
 .sp-it.aside.find { background: linear-gradient(165deg, #dfe4cc, #b9c79b); }
+.sp-it.aside.find.kri { background: linear-gradient(165deg, #dcd9ea, #b1add0); }
 .sp-it.aside .sp-shape { position: absolute; right: 3px; bottom: 3px; z-index: 2; gap: 1px; padding: 2px; border-radius: 4px; background: rgba(42,26,8,.72); }
 .sp-it.aside .sp-shape u { width: 4px; height: 4px; border-radius: 1px; background: #ffe9b8; }
 /* Ziel beim Ziehen: Hier würde etwas entstehen (verschmelzen, vereinen) */

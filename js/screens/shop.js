@@ -40,14 +40,14 @@
 
   /* Bild eines Stücks in einem Feld von w × h Punkten. Lange, schräg gemalte Stücke stehen aufrecht (gedreht: liegen).
      Der Umriss des Motivs liegt mit festem Rand im Feld; oben links bleibt Platz für das Gesicht des Trägers.
-     num: Über dem Bild steht eine Zahl (Keimling) – es rückt darunter. flat: so schräg, wie es gemalt ist (großes Stück in einem Feld). */
+     num: Über dem Bild steht eine Zahl (Keimling) – es rückt darunter, beim Kristall (num = 'e') nach rechts unten neben seine Sekunden. flat: so schräg, wie es gemalt ist (großes Stück in einem Feld). */
   const picture = (id, rot, w, h, face, num, flat) => {
     const I = AG.pdef(id), F = (AG.FIT && AG.FIT[I.icon]) || [1, 1, 0, 0, 0], sh = AG.shapeOf(id), long = !flat && sh[0] !== sh[1];
     let [bw, bh, cx, cy] = F, ang = 0;
     if (long && F[4]) { ang = F[4]; [bw, bh, cx, cy] = F.slice(5); }
     if (rot) { ang += 90; [bw, bh, cx, cy] = [bh, bw, -cy, cx]; }
     const small = w <= C && h <= C;
-    const m = num ? [16, 5, 4, 5] : !face ? [5, 5, 5, 5] : small ? [9, 4, 4, 9] : w <= C ? [15, 5, 5, 5] : h <= C ? [5, 5, 5, 17] : [7, 7, 7, 7];   // oben, rechts, unten, links
+    const m = num === 'e' ? [9, 4, 4, 9] : num ? [16, 5, 4, 5] : !face ? [5, 5, 5, 5] : small ? [9, 4, 4, 9] : w <= C ? [15, 5, 5, 5] : h <= C ? [5, 5, 5, 17] : [7, 7, 7, 7];   // oben, rechts, unten, links
     const aw = w - m[1] - m[3], ah = h - m[0] - m[2], s = Math.min(aw / bw, ah / bh);
     const x = m[3] + aw / 2 - s / 2 - cx * s, y = m[0] + ah / 2 - s / 2 - cy * s, f = v => Math.round(v * 10) / 10;
     return `<img class="sp-im" src="${src(I.icon)}" alt="" draggable="false" style="width:${f(s)}px;height:${f(s)}px;left:${f(x)}px;top:${f(y)}px${ang ? `;transform:rotate(${ang}deg)` : ''}">`;
@@ -62,7 +62,9 @@
   /* Was am Fundstück selbst steht: Sterne unten (erst ab zwei, oder wenn der Feenstaub hebt), beim Keimling sein Wachstum oben */
   const findPills = (id, s, up, gr) => `${AG.FINDS[id].fx.grow && gr != null ? `<i class="pill num"><u>+${gr}\u00a0%</u></i>` : ''}${s > 1 || up ? `<i class="pill stars">${starRow(s, up)}</i>` : ''}`;
   const hasNum = id => !!(AG.FINDS[id] && AG.FINDS[id].fx.grow);
-  const findCls = id => AG.FINDS[id] ? (AG.FINDS[id].glanz ? 'find glanz' : 'find') : '';
+  const findCls = id => AG.FINDS[id] ? (AG.FINDS[id].glanz ? 'find glanz' : AG.FINDS[id].kri ? 'find kri' : 'find') : '';
+  /* Kristall: alle wie viel Sekunden er sich entlädt (e), als runde Marke oben links am Stück */
+  const secsMark = e => `<i class="sp-secs"><b>${e}</b>s</i>`;
   const faceImg = h => `<img class="sp-who" style="--c:${AG.HEROES[h].color}" src="assets/heroes/${AG.picSkin(h)}_face.webp" alt="" draggable="false">`;
   const shapeGlyph = (w, h) => `<span class="sp-shape" style="grid-template-columns:repeat(${w},5.5px)">${'<u></u>'.repeat(w * h)}</span>`;
   const statLine = (id, plus) => { const L = AG.Screens.loot, IS = AG.itemStats({ id, plus: plus || 0 });
@@ -163,10 +165,10 @@
     let h = '';
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) h += `<i class="sp-cell" style="left:${PAD + x * PITCH}px;top:${PAD + y * PITCH}px"></i>`;
     items.forEach(o => { const sh = AG.shapeOf(o.id, o.rot), w = span(sh[0]), hh = span(sh[1]);
-      h += `<div class="sp-it ${o.h ? '' : findCls(o.id)} ${o.cls || ''}" style="--el:${AG.pcolor(o.id)};left:${PAD + o.x * PITCH}px;top:${PAD + o.y * PITCH}px;width:${w}px;height:${hh}px">${o.q ? '<b class="sp-q">?</b>' : picture(o.id, o.rot, w, hh, !!o.h, hasNum(o.id) && o.gr != null)}${o.h ? faceImg(o.h) : findPills(o.id, o.s || 1, false, o.gr)}${setImg(o.f, w, hh)}</div>`; });
+      h += `<div class="sp-it ${o.h ? '' : findCls(o.id)} ${o.cls || ''}" style="--el:${AG.pcolor(o.id)};left:${PAD + o.x * PITCH}px;top:${PAD + o.y * PITCH}px;width:${w}px;height:${hh}px">${o.q ? '<b class="sp-q">?</b>' : picture(o.id, o.rot, w, hh, !!o.h, o.e ? 'e' : hasNum(o.id) && o.gr != null)}${o.h ? faceImg(o.h) : findPills(o.id, o.s || 1, false, o.gr)}${o.e ? secsMark(o.e) : ''}${setImg(o.f, w, hh)}</div>`; });
     return `<div class="sp-bag" style="${bagSize(W, H)}">${h}${extra}</div>`;
   };
-  /* Bilder der Karten „Fundstücke“, „Sternfelder“, „Verschmelzen“, „Seitentasche“, „Rezepte“ und „Vereinen“ */
+  /* Bilder der Karten „Fundstücke“, „Sternfelder“, „Verschmelzen“, „Seitentasche“, „Rezepte“, „Aufladen“ und „Vereinen“ */
   AG.packScene = full(kind => {
     if (kind === 'side')   // der volle Rucksack, daneben die Tasche mit einem Fundstück und einem großen Schild
       return `<div class="pk-side">${sceneBag(3, 3, [{ id: 'eichenklinge', h: 'bram', x: 0, y: 0 }, { id: 'f_wetzstein', x: 1, y: 0 }, { id: 'g_rezeptheft', h: 'pippa', x: 2, y: 0 },
@@ -185,6 +187,15 @@
       return sceneBag(3, 3, [{ id: 'g_lehrstab', h: 'lyra', x: 0, y: 0, rot: 1 }, { id: 'g_wurfdolch', h: 'kael', x: 2, y: 0 }, { id: 'g_rezeptheft', h: 'pippa', x: 0, y: 1 },
         { id: 'f_wetzstein', x: 1, y: 1 }, { id: 'g_schmiedehammer', h: 'borin', x: 1, y: 2, rot: 1 }],
         [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => `<i class="sp-link" style="${seam(1, 1, dx, dy)}"></i>`).join(''));
+    if (kind === 'charge') {   // vorher und nachher: Der Talisman weckt das Sternfeld der Klinge, der Kristall daneben entlädt sich schneller
+      const bag = on => {
+        const its = [{ id: 'glutklinge', h: 'kael', x: 0, y: 0 }, { id: 'f_blitzkristall', x: 1, y: 0, e: AG.krSec('f_blitzkristall', on ? 1 : 0), cls: on ? 'mate' : '' }, ...(on ? [{ id: 'runenring', h: 'kael', x: 1, y: 1 }] : [])];
+        const tiles = its.map(o => { const sh = AG.shapeOf(o.id); return { x: o.x, y: o.y, w: sh[0], h: sh[1], face: !!o.h }; });
+        const M = markLayout(2, 2, tiles, AG.Expedition.starSpots('glutklinge', 0, 0, 0).map(sp => Object.assign(sp, { on })), []);
+        return sceneBag(2, 2, its, M.stars.map(m => starMark(m.x, m.y, m.v, m.own)).join('') + `<i class="sp-link" style="${seam(1, 0, -1, 0)}"></i>`);
+      };
+      return `<div class="pk-eq">${bag(false)}<span class="pk-arrow">${svg('out')}</span>${bag(true)}</div>`;
+    }
     if (kind === 'star') {   // vorher und nachher: Der Talisman rückt an den Griff, die Sternmarke wird golden
       const bag = on => {
         const its = [{ id: 'glutklinge', h: 'kael', x: 0, y: 0 }, { id: 'runenring', h: 'kael', x: 1, y: on ? 1 : 0, cls: on ? 'mate' : '' }];
@@ -313,16 +324,17 @@
       const fp = g.h ? '' : `${g.nw ? '<i class="plus neu">Neu</i>' : ''}${findPills(g.id, g.s || 1, false, g.gr || null)}`;
       return `<button class="sp-card ${g.h ? '' : findCls(g.id)} ${blk ? 'off' : ''} ${blk === 'coins' ? 'poor' : ''} ${sel ? 'sel' : ''}" data-o="${i}" style="--el:${AG.pcolor(g.id)}">
         <span class="art">${AG.icon(I.icon)}${g.p ? `<i class="plus">+${g.p}</i>` : ''}${g.f ? `<i class="sp-set"><img src="${src(AG.FINDS[g.f].icon)}" alt=""></i>` : ''}${fp}</span><b>${I.short || I.name}</b>
-        <span class="for">${g.h ? `${faceImg(g.h)}für ${AG.HEROES[g.h].name}` : I.glanz ? AG.FIND.gname : AG.FIND.name}</span>
+        <span class="for">${g.h ? `${faceImg(g.h)}für ${AG.HEROES[g.h].name}` : AG.findKind(g.id)}</span>
         <span class="row"><span class="sh">${shapeGlyph(sh[0], sh[1])}</span><span class="pr">${coin()}${E.packPrice(k, r)}</span></span></button>`;
     };
     /* as: stattdessen dieses Stück zeigen (Vorschau beim Vereinen – noch ohne Fassung: Das Fundstück liegt ja noch daneben).
-       to: Vorschau beim Verschmelzen ({ id, s, gr }) – das Fundstück zeigt schon, was aus ihm wird; ein noch nicht entdecktes Rezept als Schattenriss */
-    const tile = (k, x, y, rot, cls = '', as, to) => {
+       to: Vorschau beim Verschmelzen ({ id, s, gr }) – das Fundstück zeigt schon, was aus ihm wird; ein noch nicht entdecktes Rezept als Schattenriss.
+       e: Kristall – alle wie viel Sekunden er sich hier entlädt */
+    const tile = (k, x, y, rot, cls = '', as, to, e) => {
       const g = E.piece(k, r), id = as || (to ? to.id : g.id), sh = AG.shapeOf(g.id, rot), w = span(sh[0]), h = span(sh[1]);
       const pills = g.h ? '' : to ? findPills(id, to.s, to.s < AG.FIND.MAX && E.lifted(k, r), to.gr) : findPills(g.id, g.s || 1, E.lifted(k, r), g.gr || 0);
       return `<div class="sp-it ${g.h ? '' : findCls(g.id)} ${cls} ${secret(to) ? 'sil' : ''}" data-k="${k}" style="--el:${AG.pcolor(id)};left:${PAD + x * PITCH}px;top:${PAD + y * PITCH}px;width:${w}px;height:${h}px">
-        ${picture(id, rot, w, h, !!g.h, hasNum(id))}${g.h ? faceImg(g.h) : pills}${setImg(g.f, w, h, ui.sel && ui.sel.p === k && ui.sel.s)}</div>`;
+        ${picture(id, rot, w, h, !!g.h, e ? 'e' : hasNum(id))}${g.h ? faceImg(g.h) : pills}${e ? secsMark(e) : ''}${setImg(g.f, w, h, ui.sel && ui.sel.p === k && ui.sel.s)}</div>`;
     };
     /* Ergibt das Verschmelzen (to = Ergebnis der Regeln) ein Rezept, das der Spielstand noch nicht kennt? Dann bleiben Bild und Name geheim, bis es passiert. */
     const secret = to => !!(to && to.mix && !E.mixKnown(to.id));
@@ -342,13 +354,13 @@
     const starsNow = (grid, field) => E.starsOn() ? r.pack.it.flatMap(it => { const rest = E.packRests(it.k, r, field), id = E.piece(it.k, r).id;
       return E.starsOf(it.k, r, grid).map((sp, i) => Object.assign(sp, { k: it.k, i, id, rest, on: sp.ok, key: it.k + ':' + i })); }) : [];
     const bagHtml = () => {
-      const [W, H] = E.packSize(), field = E.fieldArmy(r, true), fuses = E.packFuses(r), fz = fuseSel(), merges = E.packMerges(r), aside = new Set(E.sidePairs(r).map(z => z.a)), mz = mergeSel(), grid = E.packGrid(r);
+      const [W, H] = E.packSize(), field = E.fieldArmy(r, true), fuses = E.packFuses(r), fz = fuseSel(), merges = E.packMerges(r), aside = new Set(E.sidePairs(r).map(z => z.a)), mz = mergeSel(), grid = E.packGrid(r), secs = E.krSecs(r, field);
       const stars = starsNow(grid, field), sel = !fz && !mz && ui.sel && ui.sel.p && !ui.sel.s ? ui.sel.p : 0;
       // Partner: Tippt man ein Stück mit erfülltem Sternfeld an, leuchtet, was sein Sternfeld erfüllt (bei Schuhen das freie Feld)
       const mates = new Set(), air = new Set();
       stars.filter(sp => sp.k === sel && sp.ok).forEach(sp => { const o = grid.get(sp.ny * W + sp.nx); if (o) mates.add(o); else air.add(sp.nx + ',' + sp.ny); });
       // Fundstücke: grüner Punkt, wo sie einen Träger stärken – goldene Marke, wo sich vereinen oder verschmelzen lässt.
-      // Der Feenstaub stärkt Fundstücke statt Helden: Seine Punkte sind golden.
+      // Feenstaub und Stimmgabel stärken Fundstücke statt Helden: Ihre Punkte sind golden.
       // Sitzt eine goldene Marke auf der oberen oder unteren Fuge eines Fundstücks, rücken dessen Zahl bzw. Sterne zur Seite (dodge).
       const links = [], plus = [], dodge = new Map();
       const shift = (k, side) => dodge.set(k, (dodge.get(k) || '') + ' mk-' + side);
@@ -357,7 +369,7 @@
         plus.push(joint(a.x, a.y, dx, dy, W, H).at(C / 2));
         if (dy) { shift(z.a, dy > 0 ? 'b' : 't'); shift(z.b, dy > 0 ? 't' : 'b'); }
         hm += `<button class="sp-plus ${mz && mz.a === z.a && mz.b === z.b ? 'on' : ''}" data-ma="${z.a}" data-mb="${z.b}" style="${seam(a.x, a.y, dx, dy)}" aria-label="Verschmelzen">${svg('plus')}</button>`; });
-      r.pack.it.filter(it => E.isFind(it.k, r)).forEach(it => { const up = E.lifts(it.k, r) ? E.liftFor(it.k, r) : null; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+      r.pack.it.filter(it => E.isFind(it.k, r)).forEach(it => { const up = E.helps(it.k, r) ? E.helpFor(it.k, r) : null; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
         const nx = it.x + dx, ny = it.y + dy, o = nx >= 0 && ny >= 0 && nx < W && ny < H ? grid.get(ny * W + nx) : 0, g = o && E.piece(o, r);
         if (up) { if (up.includes(o) && !(mz && mz.b === o)) links.push({ x: it.x, y: it.y, dx, dy, gold: 1 }); return; }
         if (!g || !g.h) return;
@@ -372,7 +384,7 @@
         const pair = fz && (it.k === fz.f || it.k === fz.k), mp = mz && (it.k === mz.a || it.k === mz.b);
         const can = !pair && !mp && (fuses.some(z => z.f === it.k || z.k === it.k) || merges.some(z => z.a === it.k || z.b === it.k) || aside.has(it.k));
         h += tile(it.k, it.x, it.y, it.r, `${sel === it.k ? 'sel' : ''} ${mates.has(it.k) ? 'mate' : ''} ${E.packRests(it.k, r, field) && !can && !pair && !mp ? 'rest' : ''} ${can ? 'fuse' : ''} ${pair ? (it.k === fz.f ? 'fz used' : 'fz morph') : ''} ${mp ? (it.k === mz.b ? 'fz used' : 'fz') : ''}${dodge.get(it.k) || ''}`,
-          fz && it.k === fz.k ? fz.to : null, mz && it.k === mz.a ? mz.to : null);
+          fz && it.k === fz.k ? fz.to : null, mz && it.k === mz.a ? mz.to : null, secs.has(it.k) && !(mz && it.k === mz.a && !(AG.FINDS[mz.to.id] || {}).kri) ? secs.get(it.k).e : 0);
       });
       h += hm;
       const tiles = r.pack.it.map(it => { const g = E.piece(it.k, r), sh = AG.shapeOf(g.id, it.r); return { x: it.x, y: it.y, w: sh[0], h: sh[1], face: !!g.h, set: !!g.f }; });
@@ -403,9 +415,11 @@
     const kinds = F => F.fits.map(x => AG.KINDS[x].name).join(', ');
     /* Die Fassung in Worten: kleines Bild des Fundstücks, seine Sterne und seine Wirkung in der knappen Fassung */
     const setLine = (f, st = 1) => `<span class="set"><i class="sp-set"><img src="${src(AG.FINDS[f].icon)}" alt=""></i>${st > 1 ? `<span class="st">${starRow(st)}</span>` : ''}${AG.findText({ id: f, s: st }, 'kurz')}</span>`;
-    /* Kopfzeile eines Fundstücks: Name, Sterne (ab zwei, oder wenn der Feenstaub hebt) und „Fundstück“ bzw. „Glanzstück“ */
+    /* Kopfzeile eines Fundstücks: Name, Sterne (ab zwei, oder wenn der Feenstaub hebt) und „Fundstück“, „Kristall“ bzw. „Glanzstück“ */
     const findHead = (id, st, up, label = true, alias = '') => { const F = AG.FINDS[id];
-      return `<div class="sp-l1 ${label ? '' : 'mh'}"><b>${alias || esc(F.name)}</b>${st > 1 || up ? `<span class="st">${starRow(st, up)}</span>` : ''}${label ? `<small class="fnd ${F.glanz ? 'gl' : ''}">${F.glanz ? AG.FIND.gname : AG.FIND.name}</small>` : ''}</div>`; };
+      return `<div class="sp-l1 ${label ? '' : 'mh'}"><b>${alias || esc(F.name)}</b>${st > 1 || up ? `<span class="st">${starRow(st, up)}</span>` : ''}${label ? `<small class="fnd ${AG.findCls(id)}">${AG.findKind(id)}</small>` : ''}</div>`; };
+    /* Kristall: vierte Zeile mit den Sekunden bis zur Entladung (läuft beim Ziehen mit) */
+    const secsLine = e => `<div class="sp-l3 sp-l4 on kri" data-e="${e}"><span class="gl"><svg class="sg on" viewBox="0 0 24 24"><path d="${STAR_D}"/></svg></span><span class="tx">Entlädt sich alle ${e} Sekunden</span></div>`;
     /* Wirkung in ein oder zwei Zeilen; ans Ende der letzten kommt tail („für“ und die Gesichter) */
     const findLines = (state, tail) => { const t = AG.findText(state).split('|');
       return t.map((x, i) => `<div class="sp-l2 who">${x}${i === t.length - 1 && tail ? ` ${tail}` : ''}</div>`); };
@@ -433,14 +447,14 @@
     /* Infofeld für ein Fundstück: Wirkung mit dem Stand von jetzt, wen es stärkt (der Feenstaub: was er hebt), und ein Hinweis */
     const findInfo = (k, o) => {
       const g = E.piece(k, r), F = AG.FINDS[g.id], packed = !!E.packHas(k, r), side = E.sideAt(k, r) >= 0, blk = !packed && o != null ? E.packBlock(o, r) : null;
-      const live = packed && !ui.drag, field = E.fieldArmy(r, true), lift = E.lifts(k, r);   // im Zug gilt der alte Platz nicht mehr
-      const who = live && !lift ? E.findFor(k, r, field) : [], ups = live && lift ? E.liftFor(k, r) : [];
+      const live = packed && !ui.drag, field = E.fieldArmy(r, true), tune = E.tunes(k, r), lift = E.helps(k, r);   // im Zug gilt der alte Platz nicht mehr
+      const who = live && !lift ? E.findFor(k, r, field) : [], ups = live && lift ? E.helpFor(k, r) : [];
       const fz = live ? E.packFuses(r).filter(z => z.f === k) : [], mg = live || (side && !ui.drag) ? pairs().filter(z => z.a === k || z.b === k) : [], mate = side && !ui.drag ? E.fuseMates(k, r)[0] : 0;
       const st = live ? E.findState(k, r, field) : { id: g.id, s: g.s || 1, gr: g.gr || null }, up = live && E.lifted(k, r);
       const eff = AG.findText(st).split('|');
-      const tail = ups.length ? `<span class="mut">hebt</span>${ups.map(u => miniFind(E.piece(u, r).id)).join('')}`
+      const tail = ups.length ? `<span class="mut">${tune ? 'bei' : 'hebt'}</span>${ups.map(u => miniFind(E.piece(u, r).id)).join('')}`
         : who.length ? `<span class="mut">für</span>${who.map(a => faceImg(a.id)).join('')}` : eff.length === 1 && !lift ? '<span class="mut">für berührte Stücke</span>' : '';
-      const full = live && lift && !ups.length && E.packTouch(k, r).some(u => { const x = E.piece(u, r); return AG.FINDS[x.id] && !AG.FINDS[x.id].glanz; });
+      const full = live && lift && !tune && !ups.length && E.packTouch(k, r).some(u => { const x = E.piece(u, r); return AG.FINDS[x.id] && !AG.FINDS[x.id].glanz; });
       // liegt daneben das andere Teil eines bekannten Rezepts, nur mit anderen Sternen?
       const odd = live && !fz.length && !mg.length && E.mixOn() ? E.packTouch(k, r).map(o => AG.mixOf(g.id, E.piece(o, r).id)).find(id => id && E.mixKnown(id)) : null;
       const l3 = blk === 'coins' ? `<span class="warn">${lack(E.packPrice(k, r) - r.coins)}</span>`
@@ -452,14 +466,15 @@
         : mate ? `<span class="gold">Auf ${esc(brief(AG.ITEMS[E.piece(mate, r).id]))} ziehen: vereinen</span>`
         : side ? ASIDE
         : full ? '<span class="warn">Hebt hier nichts: Mehr als ★★★ geht nicht.</span>'
-        : live && lift && !ups.length ? '<span class="warn">Wirkt noch nicht: Er berührt kein Fundstück.</span>'
+        : live && lift && !ups.length ? `<span class="warn">Wirkt noch nicht: ${tune ? 'Sie berührt keinen Kristall' : 'Er berührt kein Fundstück'}.</span>`
         : live && !lift && !who.length ? '<span class="warn">Stärkt noch niemanden: Es berührt kein Stück.</span>'
+        : live && F.fx.kecho && !st.ek.length ? '<span class="warn">Bewirkt noch nichts: Kein goldener Stern daneben.</span>'
         : E.fuseOn() && F.to ? `Passt zu: <b>${kinds(F)}</b>`
         : packed ? backLine(k)
         : 'Kaufen: ziehen oder ein freies Feld antippen';
       // der Keimling nennt unter seinem Wert, wie schnell er wächst
       const grow = F.fx.grow && st.gr != null ? [`<div class="sp-l3">Wächst nach jedem Sieg: <span class="val">+${F.fx.grow * AG.findStars(st)}\u00a0%</span></div>`] : [];
-      return dt([findHead(g.id, g.s || 1, up), ...findLines(st, tail), ...grow, `<div class="sp-l3">${l3}</div>`]);
+      return dt([findHead(g.id, g.s || 1, up), ...findLines(st, tail), ...grow, ...(F.kri ? [secsLine(live ? st.e : AG.krSec(g.id))] : []), `<div class="sp-l3">${l3}</div>`]);
     };
     /* Infofeld beim Verschmelzen: was entsteht, für wen – und der Knopf dazu. Neben dem Knopf ist die Zeile schmal: knappe Fassung,
        die Gesichter in einer eigenen Zeile. Ein neues Rezept verrät seine Wirkung, aber noch nicht seinen Namen. */
@@ -521,7 +536,7 @@
         : merges.length ? fx(svg('plus'), 'gold', '<b>Verschmelzen möglich:</b> Tippe die goldene Marke an.')
         : rest.length ? fx(svg('rest'), 'rest', rest.length > 1 ? `<b>${rest.length} Stücke ruhen:</b> Ihre Träger stehen nicht auf dem Feld.`
           : `<b>${esc(brief(AG.ITEMS[rest[0].id]))} ruht:</b> ${AG.HEROES[rest[0].h].name} ${away(rest[0].h)}.`)
-        : idle.length ? fx(svg('find'), 'find', `<b>${esc(brief(AG.FINDS[idle[0].id]))} wirkt nicht:</b> ${AG.FINDS[idle[0].id].fx.lift ? 'kein Fundstück daneben.' : 'kein Träger daneben.'}`)
+        : idle.length ? fx(svg('find'), 'find', `<b>${esc(brief(AG.FINDS[idle[0].id]))} wirkt nicht:</b> ${AG.FINDS[idle[0].id].fx.lift ? 'kein Fundstück daneben.' : AG.FINDS[idle[0].id].fx.fork ? 'kein Kristall daneben.' : 'kein Träger daneben.'}`)
         : starIdle() ? fx(starSvg, 'sm', '<b>Blasse Sternmarke:</b> Antippen zeigt, was fehlt.')
         : r.gfrozen ? fx(svg('ice'), 'ice', '<b>Eingefroren:</b> Das Angebot bleibt bis nach dem Kampf.')
         : !r.army.length ? fx(svg('helm'), 'wood', 'Jeder Held bringt seine Ausrüstung mit.')
@@ -575,9 +590,9 @@
       const bc = AG.Battle && AG.Battle.active() && AG.Battle.q('coins'); if (bc) bc.textContent = r.coins;
       lesson();
     };
-    /* Fundstücke, Vereinen, Verschmelzen und Sternfelder erklärt der Laden im passenden Moment, falls die Karte dazu noch nicht kam:
+    /* Fundstücke, Vereinen, Verschmelzen, Sternfelder und Aufladen erklärt der Laden im passenden Moment, falls die Karte dazu noch nicht kam:
        sobald das erste Fundstück ausliegt, sich zum ersten Mal etwas vereinen oder verschmelzen lässt bzw. das erste Stück mit Sternmarke
-       im Rucksack oder im Angebot liegt (aber erst nach dem ersten eigenen Kauf). Die Seitentasche erklärt er beim ersten Blick darauf. */
+       im Rucksack oder der erste Kristall im Angebot liegt (aber erst nach dem ersten eigenen Kauf). Die Seitentasche erklärt er beim ersten Blick darauf. */
     let teaching = false;
     /* Karte nach kurzer Pause zeigen – nie, während der Finger gerade etwas zieht */
     const calm = (ms, fn) => setTimeout(() => { if (closed) return; if (d || ui.drag) return calm(120, fn); fn(); }, ms);
@@ -588,7 +603,8 @@
       const id = E.findsOn() && !U.fundstuecke && r.gshop.some(k => k > 0 && E.isFind(k, r)) ? 'fundstuecke' : E.sideOn() && !U.seitentasche ? 'seitentasche' : E.fuseOn() && !U.vereinen && E.packFuses(r).length ? 'vereinen'
         : E.mergeOn() && !U.verschmelzen && touching(false) ? 'verschmelzen'
         : E.mixOn() && !U.rezepte && touching(true) ? 'rezepte'
-        : E.starsOn() && !U.sternfelder && (r.pack.it.some(it => starry(it.k)) || r.gshop.some(k => k > 0 && starry(k))) ? 'sternfelder' : null;
+        : E.starsOn() && !U.sternfelder && (r.pack.it.some(it => starry(it.k)) || r.gshop.some(k => k > 0 && starry(k))) ? 'sternfelder'
+        : E.kriOn() && !U.aufladen && [...r.pack.it.map(it => it.k), ...r.gshop].some(k => k > 0 && E.isKri(k, r)) ? 'aufladen' : null;
       if (!id) return;
       U[id] = 1; AG.Save.write(); teaching = true;
       calm(350, () => AG.Unlock.card(AG.unlockDef(id), () => { teaching = false; lesson(); }));
@@ -766,7 +782,7 @@
       g.style.width = w + 'px'; g.style.height = h + 'px';
       // die Sternmarken wandern mit: an ihrer Stelle am Rand des Stücks (golden, sobald die Stelle passt)
       d.spots = g0.h && E.starsOn() ? E.starSpots(g0.id, 0, 0, rot) : [];
-      g.innerHTML = `<div class="sp-it ${g0.h ? '' : findCls(g0.id)}" style="--el:${AG.pcolor(g0.id)};left:0;top:0;width:${w}px;height:${h}px">${picture(g0.id, rot, w, h, !!g0.h, hasNum(g0.id))}${g0.h ? faceImg(g0.h) : findPills(g0.id, g0.s || 1, false, g0.gr || 0)}${setImg(g0.f, w, h)}</div>`
+      g.innerHTML = `<div class="sp-it ${g0.h ? '' : findCls(g0.id)}" style="--el:${AG.pcolor(g0.id)};left:0;top:0;width:${w}px;height:${h}px">${picture(g0.id, rot, w, h, !!g0.h, E.isKri(d.k, r) ? 'e' : hasNum(g0.id))}${g0.h ? faceImg(g0.h) : findPills(g0.id, g0.s || 1, false, g0.gr || 0)}${E.isKri(d.k, r) ? secsMark(AG.krSec(g0.id)) : ''}${setImg(g0.f, w, h)}</div>`
         + d.spots.map((sp, i) => { const v = sp.dx !== 0, e = (v ? sp.x : sp.y) * PITCH + (sp.dx + sp.dy > 0 ? C + 1.5 : -1.5), b = (v ? sp.y : sp.x) * PITCH + T_STAR[0];
           return starMark(v ? e : b, v ? b : e, v, [{ key: 'g' + i }, null]); }).join('');
       if (turn && g.animate) g.animate([{ transform: `rotate(${rot ? -93 : 87}deg)` }, { transform: 'rotate(-3deg)' }], { duration: 140, easing: 'ease-out' });
@@ -788,7 +804,7 @@
         if (it && o.side == null && !it.r === !o.r) { n.classList.add('slid'); n.style.transform = `translate(${(o.x - it.x) * PITCH}px,${(o.y - it.y) * PITCH}px)`; return; }
         n.classList.remove('slid'); n.style.transform = ''; n.classList.add('out');
         const box = document.createElement('div');
-        box.innerHTML = o.side != null ? sideTile(o.side, Object.assign({}, E.piece(o.k, r), { rot: rotOf(o.k) })) : tile(o.k, o.x, o.y, o.r);
+        box.innerHTML = o.side != null ? sideTile(o.side, Object.assign({}, E.piece(o.k, r), { rot: rotOf(o.k) })) : tile(o.k, o.x, o.y, o.r, '', null, null, E.isKri(o.k, r) ? (E.krSecs(r).get(o.k) || { e: 0 }).e : 0);
         const m = box.firstElementChild; m.removeAttribute('data-k'); m.dataset.n = o.k; m.classList.add('sp-new');
         q(o.side != null ? '.sp-side' : '.sp-bag').appendChild(m);
       });
@@ -897,7 +913,18 @@
       const mine = at ? E.starSpots(d.gid, at.x, at.y, d.rot).map(sp => E.starOk(d.gid, sp, grid, r) ? sp : null) : d.spots.map(() => null);
       mine.forEach((sp, i) => { const n = d.ghost.querySelector(`[data-s="g${i}"]`); if (n) n.classList.toggle('on', !!sp); if (sp) glow(grid.get(sp.ny * W + sp.nx)); });
       const lv = mine.filter(Boolean).length, line = d.show ? null : q('.sp-l4');   // über einem Ziel zeigt das Infofeld dessen Ergebnis
-      if (line && lv !== d.lv) { d.lv = lv; line.outerHTML = starLine(d.gid, lv); }
+      if (line && lv !== d.lv && !d.find) { d.lv = lv; line.outerHTML = starLine(d.gid, lv); }
+      // Kristalle: ihre Sekunden, läge das Stück dort – schneller leuchtet auf
+      const now = E.krSecs(r, null, after), base = d.find && AG.FINDS[d.gid].kri ? AG.krSec(d.gid) : 0;
+      after.forEach(o => { const n = now.has(o.k) && o.k !== d.k && tileOf(o.k); if (n) setSecs(n, now.get(o.k).e); });
+      if (base) { const e = now.has(d.k) ? now.get(d.k).e : base; setSecs(d.ghost, e); if (line && +line.dataset.e !== e) line.outerHTML = secsLine(e); }
+    };
+    /* Sekunden am Stück n auf e stellen; now = der echte Stand (kleiner als der: Die Marke wird golden) */
+    const setSecs = (n, e) => {
+      const m = n.querySelector('.sp-secs'); if (!m) return;
+      const b = m.firstChild, was = m.dataset.e ? +m.dataset.e : (m.dataset.e = b.textContent, +b.textContent);
+      if (+b.textContent !== e) b.textContent = e;
+      m.classList.toggle('up', e < was);
     };
     const moveDrag = e => {
       const x = e.clientX, y = e.clientY;
@@ -945,15 +972,15 @@
       });
       shove(pl.shift);
       // ein Fundstück zeigt schon beim Ziehen, wessen Stücke es hier berühren würde (golden: ließe sich vereinen oder verschmelzen).
-      // Der Feenstaub zeigt die Fundstücke, die er heben würde – und ein Fundstück den Feenstaub, der es hebt.
+      // Der Feenstaub zeigt die Fundstücke, die er heben würde – und ein Fundstück den Feenstaub, der es hebt. Ebenso Stimmgabel und Kristall.
       if (pl.ok && d.find) {
-        const grid = E.packGrid(r, [d.k], E.packAfter(d.k, ax, ay, rot, pl.shift, r)), field = E.fieldArmy(r, true), me = E.piece(d.k, r), staub = E.lifts(d.k, r);
+        const grid = E.packGrid(r, [d.k], E.packAfter(d.k, ax, ay, rot, pl.shift, r)), field = E.fieldArmy(r, true), me = E.piece(d.k, r), staub = E.lifts(d.k, r), gabel = E.tunes(d.k, r);
         const liftable = x => AG.FINDS[x.id] && !AG.FINDS[x.id].glanz && (x.s || 1) < AG.FIND.MAX;
         [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
           const nx = ax + dx, ny = ay + dy, o = nx >= 0 && ny >= 0 && nx < W && ny < H ? grid.get(ny * W + nx) : 0, g = o && E.piece(o, r), n = g && tileOf(o);
           if (!n) return;
-          if (!g.h) { if (staub ? liftable(g) : E.mergeTo(d.k, o, r) || (E.lifts(o, r) && liftable(me))) n.classList.add('near', 'gold'); return; }
-          if (staub) return;
+          if (!g.h) { if (staub ? liftable(g) : E.mergeTo(d.k, o, r) || (gabel && E.isKri(o, r)) || (E.lifts(o, r) && liftable(me)) || (E.tunes(o, r) && E.isKri(d.k, r))) n.classList.add('near', 'gold'); return; }
+          if (staub || gabel) return;
           if (E.fuseTo(d.k, o, r)) n.classList.add('near', 'gold'); else if (E.wearer(g.h, field)) n.classList.add('near');
         });
       }

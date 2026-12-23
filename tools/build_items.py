@@ -39,9 +39,14 @@ SHEETS = {
     'items_h': ['f_wolfsfaehrte', 'f_dornenranke', 'f_keimling', 'f_honigwabe',
                 'f_moosherz', 'f_jagdhorn', 'f_feenstaub', 'f_bernsteintropfen',
                 'f_reisszahn', 'f_dornenrinde', 'f_honigpilz', 'f_mondlaterne'],
+    # Schatz der Kristallgrotte (Paket C, Raster 6×4). f_prisma bis f_diamantherz sind die Glanzstücke, die letzten vier die Rezepte (C3).
+    'items_k': ['f_quarzsplitter', 'f_grubenhacke', 'f_tropfstein', 'f_katzengold', 'f_geode', 'f_spinnenseide',
+                'f_blitzkristall', 'f_bergkristall', 'f_rosenquarz', 'f_saphir', 'f_sonnenstein', 'f_eiskristall',
+                'f_stimmgabel', 'f_echokristall', 'f_klangschale', 'f_kristallkugel', 'f_prisma', 'f_wunschstern',
+                'f_kristallharfe', 'f_diamantherz', 'f_frostblitz', 'f_lebenskristall', 'f_sternsaphir', 'f_singkristall'],
 }
 # Raster je Bogen (Spalten, Zeilen); ohne Angabe 3×3
-GRID = {'items_g': (5, 2), 'items_f': (4, 3), 'items_h': (4, 3)}
+GRID = {'items_g': (5, 2), 'items_f': (4, 3), 'items_h': (4, 3), 'items_k': (6, 4)}
 
 
 # Eingeschlossener Hintergrund (Loch im Ring, Mitte vom Kranz): wie streng, und nur das größte Loch?
@@ -54,7 +59,12 @@ HOLES = {'blutstein': (6.5, True, 600), 'dornenkranz': (24.0, False, 30), 'gluec
          'f_moosherz': (0, False, 0), 'f_honigwabe': (0, False, 0), 'f_feenstaub': (0, False, 0), 'f_wolfsfaehrte': (0, False, 0),
          'f_keimling': (0, False, 0),
          # Rezepte: helle Glanzlichter an Zahn und Wabe bleiben
-         'f_reisszahn': (0, False, 0), 'f_honigpilz': (0, False, 0)}
+         'f_reisszahn': (0, False, 0), 'f_honigpilz': (0, False, 0),
+         'f_eiskristall': (7.0, False, 40),
+         # Kristallgrotte: die hellen Schliffe der Kristalle bleiben
+         **{k: (0, False, 0) for k in ('f_quarzsplitter', 'f_katzengold', 'f_geode', 'f_spinnenseide', 'f_blitzkristall', 'f_bergkristall',
+                                       'f_rosenquarz', 'f_saphir', 'f_sonnenstein', 'f_echokristall', 'f_klangschale', 'f_kristallkugel', 'f_prisma',
+                                       'f_diamantherz', 'f_frostblitz', 'f_lebenskristall', 'f_sternsaphir')}}
 # Löcher mit weichem Rand (Zahnrad, Schleife, Stirnband, Bogen): (wie nah am Hintergrund der Kern sein muss, Mindestgröße des Kerns,
 # bis zu welchem Farbabstand der Rand dazugehört). Das Loch wächst vom Kern aus, solange die Farbe hintergrundnah bleibt –
 # so verschwinden auch die hellen Säume in den Ecken, ohne dass helle Teile des Stücks angefressen werden.
@@ -63,7 +73,12 @@ SOFT = {'g_zahnrad': (9.0, 60, 44.0), 'g_gloeckchen': (9.0, 60, 44.0), 'g_jagdbo
         # Lücken zwischen Ranke und Blättern, in der Schlaufe des Horns, in der Öse des Tropfens
         'f_dornenranke': (16.0, 12, 38.0), 'f_jagdhorn': (9.0, 40, 26.0), 'f_bernsteintropfen': (20.0, 3, 44.0),
         # Lücken zwischen Ranke und Rinde, zwischen Bügel und Glas der Laterne
-        'f_dornenrinde': (12.0, 30, 44.0), 'f_mondlaterne': (9.0, 60, 40.0)}
+        'f_dornenrinde': (12.0, 30, 44.0), 'f_mondlaterne': (9.0, 60, 40.0),
+        # Lücken zwischen den Saiten der Harfe
+        'f_kristallharfe': (16.0, 3, 34.0)}
+# Lichtstrahl, der ins Weiß ausläuft (Regenbogen am Prisma): ab dieser Schräge rechts vom Stück wird das Weiß herausgerechnet, statt den
+# Strahl hart abzuschneiden. (x oben, y oben, x unten, y unten) der Kante in Anteilen des Feldes
+RAY = {'f_prisma': (0.530, 0.18, 0.800, 0.673)}
 # Blasser Schein neben dem Stück (gemalter Schimmer auf dem Weiß): alles, was von außen her heller ist als (ab hier ganz weg, bis hier
 # weich auslaufend) – der dunkle Umriss des Stücks hält die Grenze
 HALO = {'f_feenstaub': (40.0, 70.0)}
@@ -139,6 +154,19 @@ def main():
                     cell_rgb = np.where(m[..., None], np.clip((px[y0:y1, x0:x1] - (1 - aa) * bg) / aa, 0, 255), cell_rgb)
             else:
                 a = holes(px, dist[y0:y1, x0:x1], alpha[y0:y1, x0:x1], iid)
+            if iid in RAY:
+                xa, ya, xb, yb = RAY[iid]
+                H, W = a.shape
+                yy, xx = np.mgrid[0:H, 0:W]
+                right = xx / W > xa + (yy / H - ya) / (yb - ya) * (xb - xa)
+                p = px[y0:y1, x0:x1]
+                bg = np.median(border, axis=0)
+                ra = np.clip((bg - p).max(axis=2) / 150.0, 0, 1)   # wie kräftig die Farbe über dem Weiß liegt
+                ra = np.where(ra < 0.03, 0, ra)
+                fade = np.clip((0.97 - xx / W) / 0.12, 0, 1)        # am Feldrand ganz ausgelaufen
+                rc = np.clip((p - (1 - ra[..., None]) * bg) / np.maximum(ra, 1e-3)[..., None], 0, 255)
+                a = np.where(right, ra * fade, a)
+                cell_rgb = np.where(right[..., None], rc, cell_rgb)
             if iid in HALO:
                 lo, hi = HALO[iid]
                 cd = dist[y0:y1, x0:x1]

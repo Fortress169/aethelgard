@@ -30,7 +30,7 @@
      seines Trägers. o = { id, h, D, n, p, cls, k } – D = Durchmesser, n = Zählwerk mit n Stücken (ohne n ein Bogen),
      p = Stand (gefüllte Stücke bzw. Anteil 0…1), cls = Zustand (ready · spent · fire · flat). Das Motiv liegt mit seinem kleinsten
      Umkreis (AG.FITC) mittig in der Scheibe, damit kein Bild über den Rand ragt.
-     Ein Fundstück (o.hs = die Helden, für die es wirkt) hat eine grüne Scheibe, als Glanzstück eine goldene, und sein Ring ist in die
+     Ein Fundstück (o.hs = die Helden, für die es wirkt) hat eine grüne Scheibe, als Glanzstück eine goldene, als Kristall eine blauviolette, und sein Ring ist in die
      Farben dieser Helden geteilt: je Held ein Ringstück, p = [Anteil 0…1 je Ringstück] (ohne p alle voll). */
   AG.medal = o => {
     const D = o.D || 40, k = D / 40, rw = 3.4 * k, r = D / 2 - rw / 2 - 0.2 * k, C = 2 * Math.PI * r, c = D / 2, I = AG.pdef(o.id), FD = AG.FINDS[o.id];
@@ -45,7 +45,7 @@
     } else ring += circ('tr') + circ('ar', `stroke-dasharray="${(C * Math.max(0, Math.min(1, o.p || 0))).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 ${c} ${c})"`);
     // Scheibe und Bild auf ganzen Pixeln
     const dd = 2 * Math.round((D - 2 * (rw + 1.1 * k)) / 2), off = (D - dd) / 2, F = (AG.FITC && AG.FITC[I.icon]) || [0, 0, 0.5], S = (dd / 2 - 1.5 - 1.5 * k) / F[2];
-    return `<span class="rk-m ${FD ? (FD.glanz ? 'gl ' : 'fd ') : ''}${o.cls || ''}"${o.k != null ? ` data-k="${o.k}"` : ''} style="--D:${D}px;--hc:${(AG.HEROES[o.hs ? o.hs[0] : o.h] || { color: '#a08a68' }).color}" data-c="${C.toFixed(2)}"><svg viewBox="0 0 ${D} ${D}">${ring}</svg>`
+    return `<span class="rk-m ${FD ? (FD.glanz ? 'gl ' : FD.kri ? 'fd kri ' : 'fd ') : ''}${o.cls || ''}"${o.k != null ? ` data-k="${o.k}"` : ''} style="--D:${D}px;--hc:${(AG.HEROES[o.hs ? o.hs[0] : o.h] || { color: '#a08a68' }).color}" data-c="${C.toFixed(2)}"><svg viewBox="0 0 ${D} ${D}">${ring}</svg>`
       + `<i class="rk-d" style="left:${off}px;top:${off}px;width:${dd}px;height:${dd}px"></i>`
       + `<img src="${AG.iconSrc(I.icon)}" alt="" draggable="false" style="width:${S.toFixed(2)}px;height:${S.toFixed(2)}px;left:${(c - (0.5 + F[0]) * S).toFixed(2)}px;top:${(c - (0.5 + F[1]) * S).toFixed(2)}px"><b class="rk-n" hidden></b></span>`;
   };
@@ -76,6 +76,8 @@
   /* ---------- Werte ---------- */
   /* Stufe und Ausrüstung bleiben dauerhaft, Sterne gibt es nur in der Expedition (durch Verschmelzen) */
   const STAR_K = 0.4;
+  /* Wirkungen von Fundstücken, die dasselbe tun wie ein Kniff der Ausrüstung */
+  const FIND_PERK = { cast: 'manaOnCast', amp: 'amp', critDmg: 'critDmg', startShield: 'startShield' };
   /* Werte aus Stufe, Sternen und Ausrüstung (Gegenstände wie in der Tasche: { id, plus }) – ohne Dorf-Boni */
   AG.calcStats = function (id, level, stars, items) {
     const base = AG.HEROES[id].stats, lv = 1 + (level - 1) * 0.08, sm = 1 + (stars - 1) * STAR_K;   // Sterne: mehr Leben und Angriff, Rüstung bleibt
@@ -93,13 +95,15 @@
     // Fundstücke aus dem Rucksack ({ id, s, n, gr, k }): jede Sorte einmal, die stärkste. Anteilige Werte zählen am Ende auf alles;
     // was im Kampf geschieht (zurückwerfen, Schild, Tempo, Wiederaufstehen …), weckt der Kampf (u.fd)
     AG.findBest(items.filter(it => AG.FINDS[it.id])).forEach(f => {
-      const e = AG.findFx(f); let live = null;
+      const e = AG.findFx(f), w = st.fw = st.fw || { hp: 0, cd: 0 }; let live = null;
+      w.hp += e.hpP || 0; w.cd += e.critDmg || 0;   // für die Kampfkraft
       for (const k in e) {
         if (k === 'atkP') atkP += e[k]; else if (k === 'hpP') hpP += e[k]; else if (k === 'spdP') spdP += e[k];
-        else if (k === 'cast') st.perks.manaOnCast = (st.perks.manaOnCast || 0) + e[k];
+        else if (FIND_PERK[k]) st.perks[FIND_PERK[k]] = (st.perks[FIND_PERK[k]] || 0) + e[k];
         else if (k in st) st[k] += e[k];
         else (live = live || { id: f.id, k: f.k || 0, s: AG.findStars(f) })[k] = e[k];
       }
+      if (AG.FINDS[f.id].kri) Object.assign(live, { every: f.e || AG.krSec(f.id), ek: f.ek || [] });   // Kristall: Sekunden bis zur Entladung, Stücke für den Echokristall
       if (live && e.regen) live.rg = e.regen;   // Honigpilz: seine eigene Heilung je Sekunde, für den Ertrag im Tipp
       if (live) (st.finds = st.finds || []).push(live);
     });
@@ -137,20 +141,31 @@
   AG.heroPower = (id, gear, items, stars = 1) => AG.statPower(id, AG.heroStats(id, stars, gear, items));
   /* dieselbe Zahl aus fertigen Kampfwerten (z. B. mit Segen und Rucksack einer laufenden Expedition) */
   AG.statPower = (id, s) => {
-    const W = ROLE_W[AG.HEROES[id].role] || ROLE_W.ranger, P = s.perks || {};
+    const W = ROLE_W[AG.HEROES[id].role] || ROLE_W.ranger, P = s.perks || {}, FW = s.fw || { hp: 0, cd: 0 };
     const crit = Math.min(1, (s.crit || 0) + ((AG.COMBAT[id] || {}).crit || 0));
-    const dps = s.atk * 4 * (s.spd + 0.3) * (1 + crit * (0.6 + (P.critDmg || 0)));
+    const dps = s.atk * 4 * (s.spd + 0.3) * (1 + crit * (0.6 + (P.critDmg || 0) - 0.8 * FW.cd));
     const tough = s.hp * 0.35 + s.def * 5;
     let p = dps * W.a + tough * W.d;
     p += (s.ls || 0) * dps * 0.8 + (s.regen || 0) * s.hp * 8 * W.d + (s.mana || 0) * W.m;
     p += (P.critHeal || 0) * dps * crit * 1.5 + (P.amp || 0) * dps * 0.6 + (P.manaOnCast || 0) * W.m * 1.5;
-    p += ((P.thorns || 0) * 0.6 + (P.lowShield || 0) * 0.5 + (P.revive || 0) * 0.8 + (P.startShield || 0) * 0.5) * s.hp * 0.35 * W.d * 3;
+    p += ((P.thorns || 0) * 0.6 + (P.lowShield || 0) * 0.5 + (P.revive || 0) * 0.8 + (P.startShield || 0) * 0.25) * s.hp * 0.35 * W.d * 3;
     p += (P.fullMana ? 60 : 0) * W.m;
-    // Fundstücke aus dem Rucksack, die im Kampf wirken (grob geschätzt: Tempo wirkt etwa ein Drittel der Zeit)
+    // Fundstücke aus dem Rucksack. Die Gewichte sind an echten Kämpfen gemessen (KONZEPT.md, Paket C2): Leben zählt dort mehr, Krit weniger als oben
+    p += s.hp * 0.35 * FW.hp / (1 + FW.hp) * W.d;
+    let kr = 0, rate = 0, tone = 0, orb = 0;   // kr = was die Kristalle bringen, rate = Entladungen je Sekunde
     (s.finds || []).forEach(f => {
       p += ((f.thorns || 0) * 0.6 + (f.lowShield || 0) * 0.5 + (f.rise || 0) * 0.8 + (f.healUp || 0) * 0.15 + (f.ward || 0) * 0.1) * s.hp * 0.35 * W.d * 3;
-      p += (f.horn || 0) * 0.35 * dps * W.a;
+      p += ((f.horn || 0) * 0.35 + (f.pierce || 0) * 0.75) * dps * W.a + (f.slow || 0) * 1.3 * tough * W.d;
+      tone += f.tone || 0; orb += f.orb || 0;
+      if (f.every) {
+        rate += 1 / f.every;
+        kr += ((f.zap || 0) * 1.1 * s.atk * 4 * W.a + (f.kshield || 0) * s.hp * 8 * W.d + (f.kheal || 0) * s.hp * 6 * W.d + (f.kmana || 0) * 20 * W.m
+          + (f.khaste || 0) * AG.FIND.SUN_T * 0.27 * dps * W.a + (f.kice || 0) * 1.3 * tough * W.d) / f.every
+          + (f.kecho || 0) * 5 / f.every * p * AG.STAR.powSum((s.stars || []).filter(x => (f.ek || []).includes(x.k)));
+      }
     });
+    // Klangschale und Kristallkugel leben von den Kristallen ihres Trägers: ohne sie bringen sie nichts
+    p += kr * (1 + orb * 0.15) + tone * 8 * rate * dps * W.a;
     // erfüllte Sternfelder aus dem Rucksack
     if (s.stars) p *= 1 + AG.STAR.powSum(s.stars);
     // Talent (Rang III) und Meisterstück (Rang V) machen den Helden spürbar stärker
@@ -428,7 +443,7 @@
 
     /* ---------- Kodex: die Regeln auf festen Seiten, ohne Scrollen ---------- */
     codex(tab = 'run') {
-      const pg = { run: 0, perks: 0, foes: 0, roles: 0, finds: 0 };   // Blätterstand je Reiter
+      const pg = { run: 0, perks: 0, foes: 0, roles: 0, finds: -1 };   // Blätterstand je Reiter
       let alb = null;                                       // im Sammelalbum angetipptes Fundstück
       const pager = (np, cur) => np > 1 ? `<div class="cx-pager"><button class="mx-f" data-pg="-1" ${cur ? '' : 'disabled'}>‹</button><span>${Array.from({ length: np }, (_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('')}</span><button class="mx-f" data-pg="1" ${cur < np - 1 ? '' : 'disabled'}>›</button></div>` : '';
       const L = AG.Screens.loot;
@@ -487,33 +502,37 @@
                 return `<div class="cx-row sm cx-afx">${AG.affixIcon(k)}<div><b style="color:${A.color}">${A.name}</b><p>${A.text}</p></div></div>`; }).join('')
               + '<p class="cx-note">Ab der Kristallgrotte. Einen Gegner antippen zeigt seine Eigenschaften.</p>')
             + pager(np, pg.foes); },
-        // Fundstücke (ab Stufe 5): das Sammelalbum des Gebiets. Entdeckt ist, was der Laden schon einmal gezeigt hat (S.pk.fs),
-        // alles andere bleibt ein Schattenriss. Mit den Rezepten (ab Stufe 14) kommt eine zweite Seite dazu: vier Zeilen „? + ? = ?“, bis man sie findet. Sternstufen stehen erst da, wenn das Verschmelzen offen ist, „Vereinen“ erst ab Stufe 7.
-        finds: () => { const E = AG.Expedition, K = AG.Save.state.pk || {}, seen = K.fs || {}, known = K.fuse || {}, ids = Object.keys(AG.FINDS).filter(k => !AG.FINDS[k].mix), np = E.mixOn() ? 2 : 1;
+        // Fundstücke (ab Stufe 5): die Sammelalben, je Gebietsschatz (AG.TREASURES) eine Seite. Entdeckt ist, was der Laden schon einmal
+        // gezeigt hat (S.pk.fs), alles andere bleibt ein Schattenriss. Mit den Rezepten kommt eine letzte Seite dazu: vier Zeilen „? + ? = ?“, bis man sie findet. Sternstufen stehen erst da, wenn das Verschmelzen offen ist, „Vereinen“ erst ab Stufe 7.
+        finds: () => { const E = AG.Expedition, K = AG.Save.state.pk || {}, seen = K.fs || {}, known = K.fuse || {}, nt = AG.treasureAt(AG.Save.state.path.reached) + 1, np = nt + (E.mixOn() ? 1 : 0);
+          // aufgeschlagen ist zuerst der Schatz, um den es gerade geht: der dieser Expedition, sonst der des neuesten Gebiets
+          if (pg.finds < 0) pg.finds = E.run() ? E.run().ts || 0 : nt - 1;
           pg.finds = Math.min(pg.finds, np - 1);
+          const ids = Object.keys(AG.FINDS).filter(k => !AG.FINDS[k].mix && (AG.FINDS[k].gb || 0) === pg.finds);
           const nm = I => I.name.replace(/\u00ad/g, ''), st = n => `<span class="st">${'<img src="assets/ui/ic_star.webp" alt="">'.repeat(n)}</span>`;
-          if (pg.finds === 1) {
+          if (pg.finds === nt) {
             const tile = (id, on, cls = '') => `<span class="mxr ${cls} ${on ? '' : 'q'}">${on ? `<img src="${AG.iconSrc(AG.FINDS[id].icon)}" alt="" draggable="false">` : '?'}</span>`;
             return `<h4 class="cx-sub alb">Rezepte<small class="cx-from">${AG.MIXES.filter(k => seen[k]).length} von ${AG.MIXES.length} entdeckt</small></h4>`
               + `<div class="cx-mix">${AG.MIXES.map(k => { const F = AG.FINDS[k], on = !!seen[k];
                 return `<div class="cx-mr${on ? '' : ' un'}"><span class="mxr-row">${tile(F.mix[0], on)}<b>+</b>${tile(F.mix[1], on)}<b>=</b>${tile(k, on, 'to')}</span><span class="tx"><b>${on ? nm(F) : 'Noch nicht entdeckt'}</b>${on ? `<i>${F.kurz(1)}</i>` : ''}</span></div>`; }).join('')}</div>`
               + '<p class="cx-note">Leg verschiedene Fundstücke mit gleich vielen Sternen nebeneinander. Passen zwei zusammen, zeigt es die goldene Marke. Das neue Fundstück kann beides und braucht nur ein Feld.</p>'
-              + pager(np, 1);
+              + pager(np, nt);
           }
-          if (!AG.FINDS[alb]) alb = ids.find(k => seen[k]) || ids[0];
+          if (!ids.includes(alb)) alb = ids.find(k => seen[k]) || ids[0];
           const F = AG.FINDS[alb], T = AG.ITEMS[F.to], eff = n => (F.alb || F.kurz || F.txt).call(F, n).replace(/\|/g, ' ');
           const det = !seen[alb]
             ? `<div class="sp-l1"><b>Noch nicht entdeckt</b><small class="from">ab Stufe ${F.at}</small></div><div class="sp-l3">Zeigt sich im Laden einer Expedition.</div>`
-            : `<div class="sp-l1"><b>${nm(F)}</b><small class="fnd ${F.glanz ? 'gl' : ''}">${F.glanz ? AG.FIND.gname : AG.FIND.name}</small><small class="from">ab Stufe ${F.at}</small></div>`
+            : `<div class="sp-l1"><b>${nm(F)}</b><small class="fnd ${AG.findCls(alb)}">${AG.findKind(alb)}</small><small class="from">ab Stufe ${F.at}</small></div>`
               + `<div class="sp-l2">${eff(1)}${E.mergeOn() && !F.glanz ? [2, 3].map(n => `<i>·</i>${st(n)}${F.step(n)}`).join('') : ''}</div>`
               + (F.fits && E.fuseOn() ? `<div class="sp-l3">Vereinen:<b class="ar">${F.fits.map(x => AG.KINDS[x].name).join(', ')}</b><span class="ar">→</span>`
                   + (known[alb] ? `<span class="cx-ic" style="--r:${AG.RARITY[T.rarity].color}">${icon(T.icon, 'item')}</span><b>${nm(T)}</b>` : '<span class="cx-ic q">?</span>') + '</div>'
+                : F.kri ? `<div class="sp-l3">${F.note ? 'Alle' : 'Entlädt sich alle'} ${AG.krSec(alb)} bis ${AG.FIND.K.min} Sekunden.${F.note ? ' ' + F.note : ''}</div>`
                 : F.note ? `<div class="sp-l3">${F.note}</div>` : '')
               + `<div class="fl">„${F.desc}“</div>`;
-          return `<h4 class="cx-sub alb">Schatz des Flüsterwalds<small class="cx-from">${ids.filter(k => seen[k]).length} von ${ids.length} entdeckt</small></h4>`
-            + `<div class="cx-alb">${ids.map(k => `<button class="${seen[k] ? AG.FINDS[k].glanz ? 'gl' : '' : 'un'}${k === alb ? ' on' : ''}" data-f="${k}"><img src="${AG.iconSrc(AG.FINDS[k].icon)}" alt="" draggable="false"></button>`).join('')}</div>`
+          return `<h4 class="cx-sub alb">${AG.TREASURES[pg.finds]}<small class="cx-from">${ids.filter(k => seen[k]).length} von ${ids.length} entdeckt</small></h4>`
+            + `<div class="cx-alb">${ids.map(k => `<button class="${seen[k] ? AG.findCls(k) : 'un'}${k === alb ? ' on' : ''}" data-f="${k}"><img src="${AG.iconSrc(AG.FINDS[k].icon)}" alt="" draggable="false"></button>`).join('')}</div>`
             + `<div class="cx-det">${det}</div>`
-            + (np > 1 ? '<p class="cx-note">Ein Fundstück stärkt die Träger der Stücke, die es berührt. Zwei gleiche verschmelzen zu einem stärkeren.</p>' + pager(np, 0) : `<p class="cx-note">Ein Fundstück gehört keinem Helden. Es stärkt die Träger aller Stücke, die es im Rucksack berührt.${E.mergeOn() ? ' Zieh zwei gleiche aufeinander: Sie verschmelzen zu einem stärkeren.' : E.fuseOn() ? ' Neben einem passenden Stück lässt es sich mit ihm vereinen.' : ''}</p>`); },
+            + (np > 1 ? `<p class="cx-note">${pg.finds && E.kriOn() ? 'Je mehr goldene Sterne ein Kristall berührt, desto schneller lädt er sich im Kampf auf.' : 'Ein Fundstück stärkt die Träger der Stücke, die es berührt. Zwei gleiche verschmelzen zu einem stärkeren.'}</p>` + pager(np, pg.finds) : `<p class="cx-note">Ein Fundstück gehört keinem Helden. Es stärkt die Träger aller Stücke, die es im Rucksack berührt.${E.mergeOn() ? ' Zieh zwei gleiche aufeinander: Sie verschmelzen zu einem stärkeren.' : E.fuseOn() ? ' Neben einem passenden Stück lässt es sich mit ihm vereinen.' : ''}</p>`); },
         roles: () => { const all = Object.keys(AG.FOE_ROLES).sort((a, b) => AG.roleFirst(a) - AG.roleFirst(b)), N = 4, np = Math.ceil(all.length / N); pg.roles = Math.min(pg.roles, np - 1);
           return all.slice(pg.roles * N, pg.roles * N + N).map(k => { const R = AG.FOE_ROLES[k];
           return `<div class="cx-row sm cx-afx">${AG.roleIcon(k)}<div><span class="cx-rh"><b style="color:${R.color}">${R.name}</b><small class="cx-from">ab Stufe ${AG.roleFirst(k)}</small></span><p>${R.short}</p>`
