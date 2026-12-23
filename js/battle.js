@@ -569,14 +569,14 @@
       return { level: m <= K.cut[0] ? 0 : m <= K.cut[1] ? 1 : m <= K.cut[2] ? 2 : 3, m, d };
     },
 
-    /* Einschätzung einer Stufe auf der Gebietskarte → { lv: 0 „Gut machbar", 1 „Fordernd", 2 „Sehr schwer", rec, own }.
+    /* Einschätzung einer Stufe auf der Gebietskarte → { lv: 0 „Gut machbar", 1 „Fordernd", 2 „Schwer", 3 „Sehr schwer", rec, own }.
        · Flüsterwald ab Stufe 3 und Kristallgrotte (feste, an der Mustergruppe geeichte Gegner): Vergleich der Kampfkraft am Ende der Expedition –
          die typische eigene Gruppe (stärkste Helden des Trupps, zwei davon ★★, von ihrer Ausrüstung das, was bis dahin
          in den Rucksack passt, E.packBest) gegen die Mustergruppe der Stufe, beide ohne Fundstücke.
-         REC: ab welchem Verhältnis es „Gut machbar" bzw. „Fordernd" heißt (gemessen an durchgespielten Expeditionen, KONZEPT.md).
+         REC: ab welchem Verhältnis es „Gut machbar", „Fordernd" bzw. „Schwer" heißt (gemessen an durchgespielten Expeditionen, KONZEPT.md).
        · sonst eine Probe: Wie stark müsste dieser Trupp sein, um den Schlusskampf meist (≥ 60 %) zu schlagen? Angenommen wird
          dieselbe typische Gruppe, die Hälfte davon ★★. */
-    REC: { ok: 1.045, mid: 0.965 },
+    REC: [1.3, 1.2, 1],
     recPower(stage, trupp) { return seeded(7, () => this._recPower(stage, trupp)); },
     _recPower(stage, trupp) {
       const E = AG.Expedition, ids = trupp.slice().sort((a, b) => AG.heroPower(b) - AG.heroPower(a)).slice(0, E.teamSize());
@@ -584,7 +584,7 @@
       if (E.fixedOn(stage)) {
         const typ = E.packBest(ids, last), mine = ids.reduce((x, id, j) => x + AG.heroPower(id, null, typ[id], j < E.SECTIONS - 1 ? 2 : 1), 0);
         const q = mine / E.musterTeam(stage, E.SECTIONS - 1, last, true).reduce((x, m) => x + AG.statPower(m.id, m.stats), 0);
-        return { lv: q >= this.REC.ok ? 0 : q >= this.REC.mid ? 1 : 2, rec: Math.round(all / q / 50) * 50, own: Math.round(all), q };
+        return { lv: this.REC.filter(v => q < v).length, rec: Math.round(all / q / 50) * 50, own: Math.round(all), q };
       }
       const st = AG.stage(stage), fight = E._fight(st.region.id, E.SECTIONS - 1, E.PER - 1, st.kind === 'normal' ? 'elite' : 'boss', stage);
       const half = Math.floor(ids.length / 2), typ = E.packTypical(ids, E.SECTIONS * 3 - 1), fm = fight.fm || 1;   // fm: was Fundstücke typischerweise bringen
@@ -609,7 +609,7 @@
       let lo = 0.2, hi = 6;
       for (let i = 0; i < 8; i++) { const m = Math.sqrt(lo * hi); if (rate(m) >= 0.6) hi = m; else lo = m; }
       const rec = Math.round(all * hi / 50) * 50, q = rec ? all / rec : 1;
-      return { lv: q >= 0.75 ? 0 : q >= 0.55 ? 1 : 2, rec, own: Math.round(all) };
+      return { lv: q >= 0.75 ? 0 : q >= 0.55 ? 1 : 3, rec, own: Math.round(all) };
     },
     /* Eichung: Um welchen Faktor müssten die Gegner dieses Kampfes schwächer sein, damit die Mustergruppe der Stufe (AG.MUSTER,
        ordentlich gepackt, vor ihrem i-ten Kampf im Abschnitt sec) mit dem Anteil share ihrer PLAN_K.forms sinnvollen Aufstellungen
@@ -1380,7 +1380,7 @@
         const I = rw.item && AG.ITEMS[rw.item];
         box.innerHTML = `
           <div class="bt-res panel win">
-            <div class="kicker">${run.daily ? (run.over ? 'Prüfung bestanden' : f.name) : f.boss ? 'Gebiet befreit' : f.name}</div>
+            <div class="kicker">${run.daily ? (run.over ? 'Prüfung bestanden' : f.name) : f.boss && !f.guard ? 'Gebiet befreit' : f.name}</div>
             <h2 class="bt-res-title">Sieg!</h2>
             <div class="bt-loot">
               ${rw.gold ? `<span>${AG.icon('i-coin')}<b data-n="${rw.gold}">+${rw.gold}</b></span>` : ''}${rw.coins ? `<span data-fly>${AG.icon('i-star')}<b data-n="${rw.coins}">+${rw.coins}</b></span>` : ''}${run.lastInt ? `<span class="bt-int">${AG.icon('i-star')}<b>+${run.lastInt}</b><small>Zinsen</small></span>` : ''}${rw.amber ? `<span>${AG.icon('i-amber')}<b data-n="${rw.amber}">+${rw.amber}</b></span>` : ''}

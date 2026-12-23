@@ -699,7 +699,7 @@ button.mx-slot.empty { cursor: pointer; }
 .pp-tx small { font: 700 11px var(--body); color: #7a5a36; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pp-rec { display: flex; align-items: center; gap: 6px; }
 .pp-stars { letter-spacing: -1px; font-size: 12px; } .pp-stars i { font-style: normal; color: rgba(110,67,29,.35); } .pp-stars i.on { color: #e6a21a; }
-.pp-rec em { font-style: normal; } .pp-rec em.ok { color: #3f8a2c; } .pp-rec em.mid { color: #b87a12; } .pp-rec em.low { color: #b8361f; }
+.pp-rec em { font-style: normal; } .pp-rec em.ok { color: #3f8a2c; } .pp-rec em.mid { color: #9a6a10; } .pp-rec em.hard { color: #b8560f; } .pp-rec em.low { color: #b8361f; }
 .pp-foes { flex: none; display: flex; gap: 4px; }
 .pp-foes > span { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: #2a2030; border: 2px solid #3a2410; display: grid; place-items: end center; }
 .pp-foes > span.boss { border-color: #e2b04a; }

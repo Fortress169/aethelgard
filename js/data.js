@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.115';
+AG.VERSION = '0.9.116';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -444,16 +444,16 @@ AG.PLANS = {
    In beide Richtungen, höchstens um cal. Das Ergebnis hängt nur am Kampf, nicht am Spieler: Die Gegner sind für alle gleich stark. slope: wie steil die Siegchance mit der Gegnerstärke kippt
    (Annahme des Messverfahrens). tune: So viel stärker oder schwächer als die Mustergruppe sind die Gegner einer Stufe – im Auftaktkampf
    (vor ihm konnte man noch nichts aufbauen), im ersten, zweiten und dritten Abschnitt und zum Schluss (letzter Kampf vor dem Ende und das
-   Ende selbst). An ganzen Expeditionen vieler Spieler gemessen: Es soll zum Schluss hin schwerer werden, nicht leichter, weil der eigene
-   Rucksack dem gerechneten davonwächst. Ziel für den ersten Anlauf mit und ohne Plan: Gebiets-Bosse 50 und 20 %, alle anderen Stufen
-   60 und 35 %, Stufe 5 (die ersten Fundstücke) etwas milder. Ab Stufe 18 steckt die Glanzstück-Wahl darin. */
+   Ende selbst). An ganzen Expeditionen vieler Spieler gemessen, und zwar an solchen, die pro Stufe etwa drei Anläufe brauchen und
+   dadurch stärker sind als die Mustergruppe. Das Spiel soll schwer sein (CLAUDE.md): Wer gut packt, schafft etwa jede dritte
+   Expedition, einen Gebiets-Boss etwa jede vierte. Zum Schluss hin wird es schwerer, weil der eigene Rucksack dem gerechneten davonwächst. */
 AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total: 1.12, bossTotal: 0.8,
-  forms: 64, slope: 0.08, share: { fight: [0.5, 0.4, 0.333], elite: [0.25, 0.2, 0.167], guard: 0.167, boss: 0.125 }, cal: [0.5, 2.5],
+  forms: 64, slope: 0.08, share: { fight: [0.5, 0.4, 0.333], elite: [0.25, 0.2, 0.167], guard: 0.167, boss: 0.125 }, cal: [0.5, 4.5],
   tune: {
-    5: [0.95, 0.94, 1.04, 1.04, 1.06], 6: [0.9, 0.87, 0.98, 0.99, 1.02], 7: [0.9, 0.91, 0.96, 0.96, 1], 8: [0.94, 0.94, 1.01, 1.01, 1.04],
-    9: [0.94, 0.95, 1.02, 1.01, 1.04], 10: [1.01, 1.03, 1.09, 1.1, 1.1],
-    11: [0.91, 0.98, 1.08, 1.1, 1.18], 12: [0.97, 0.98, 1.06, 1.06, 1.14], 13: [0.95, 1, 1.04, 1.04, 1.13], 14: [0.93, 0.97, 1, 0.99, 1.1], 15: [0.95, 1.02, 0.98, 0.99, 1.1],
-    16: [0.92, 1, 1, 1, 1], 17: [0.865, 0.94, 0.94, 0.996, 0.996], 18: [0.846, 0.92, 1.012, 1.154, 1.154], 19: [0.892, 0.97, 1.067, 1.067, 1.067], 20: [0.874, 0.95, 1.045, 1.045, 1.045] } };
+    5: [0.99, 1.03, 1.23, 1.25, 1.27], 6: [0.94, 0.93, 1.1, 1.13, 1.16], 7: [0.94, 0.98, 1.08, 1.1, 1.14], 8: [0.99, 1.02, 1.15, 1.18, 1.21],
+    9: [1.02, 1.09, 1.28, 1.29, 1.35], 10: [1.09, 1.16, 1.31, 1.35, 1.39],
+    11: [0.97, 1.08, 1.26, 1.32, 1.41], 12: [1.03, 1.1, 1.29, 1.31, 1.41], 13: [1.02, 1.12, 1.3, 1.32, 1.43], 14: [1, 1.1, 1.24, 1.25, 1.42], 15: [1.01, 1.13, 1.16, 1.2, 1.32],
+    16: [0.97, 1.1, 1.19, 1.21, 1.35], 17: [0.92, 1.06, 1.16, 1.25, 1.32], 18: [0.91, 1.05, 1.25, 1.45, 1.55], 19: [0.95, 1.09, 1.32, 1.34, 1.34], 20: [0.92, 1.08, 1.34, 1.36, 1.36] } };
 /* der Wert daraus für den i-ten Kampf (0 bis 8, E.packIndex) im Abschnitt sec */
 AG.planTune = (stage, sec, i) => { const t = AG.PLAN_K.tune[stage]; return t ? t[!i ? 0 : i > 7 ? 4 : sec + 1] : 1; };
 /* Mustergruppe: ein typischer Spieler beim ersten Durchspielen, durchgerechnet mit allem, was dazugehört – Kämpfe, Niederlagen und

@@ -171,7 +171,7 @@ AG.Screens.map = {
       if (!e || n !== this.sel) return;
       const run = AG.Expedition.run(), t = run ? run.trupp : AG.Expedition.trupp();
       // Einschätzung statt nackter Zahl: Ein typischer Lauf macht den Trupp unterwegs deutlich stärker (★★, Segen, Training)
-      const lv = [['Gut machbar', 'ok'], ['Fordernd', 'mid'], ['Sehr schwer', 'low']][AG.Battle.recPower(n, t).lv];
+      const lv = [['Gut machbar', 'ok'], ['Fordernd', 'mid'], ['Schwer', 'hard'], ['Sehr schwer', 'low']][AG.Battle.recPower(n, t).lv];
       e.textContent = lv[0]; e.className = lv[1];
     }, 60);
   },

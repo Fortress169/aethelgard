@@ -1669,11 +1669,34 @@ Stand 23.12. Anlass: Die Waldfunde waren einzeln kaum zu spüren (★ 0 bis 6 %)
 | ohne Plan, vorher | 18 | 2 | 7 | 12 | 27 | 30 % | 52 | 57 | 40 | 43 | 30 |
 | ohne Plan, jetzt | 38 | 25 | 25 | 28 | 52 | 35 % | 43 | 55 | 37 | 43 | 32 |
 
-- Ziel: mit Plan 60, ohne 35 %, beim Gebiets-Boss 50 und 20 %. Die Stufen 5 bis 8 waren viel härter als gewollt, vor allem der erste Elitekampf.
+- Diese Einstellung hat der Nutzer noch am selben Tag verworfen: Das Spiel soll schwer sein. Es gilt der nächste Abschnitt.
 - Auf Stufe 12 macht Planen weiter wenig Unterschied, dort gibt es kaum Fundstücke der Grotte.
 - Die Stufen 16 bis 20 sind unverändert (Gegenprobe mit Plan 46 bis 61 %, ohne 21 bis 38 %).
 - **Einschätzung auf der Karte:** Sie vergleicht jetzt nur noch die Kampfkraft mit der Mustergruppe, der Aufschlag je Stufe steckt nicht mehr darin. In 1880 Expeditionen passt sie: „Gut machbar“ 70 % mit Plan und 48 % ohne, „Fordernd“ 64 und 32 %, „Sehr schwer“ 41 und 26 %.
 - **Grenzen:** Eine einzelne Zahl schwankt um etwa 6 Punkte. Der Testspieler prüft mehrere Aufstellungen im Voraus, das kann ein Mensch nicht.
+
+### Das Spiel wird schwer (Version 0.9.116)
+Stand 23.12. Der Nutzer zu 0.9.115, in der ich die Stufen 5 bis 9 leichter gemacht hatte: „Nein!! Ich will ein schweres Spiel. Schreib das in deine Notizen !!“ Die Regel steht in CLAUDE.md, alle älteren Zielwerte in diesem Dokument (60 / 35 % und 50 / 20 %) sind damit überholt.
+
+**Neues Ziel** (Zahlen von mir): Wer gut packt, schafft höchstens jede dritte Expedition, einen Gebiets-Boss höchstens jede vierte. Ohne Plan höchstens halb so oft.
+
+**Der Messfehler dahinter.** Bisher habe ich an Spielern gemessen, die etwa jeden zweiten Anlauf gewinnen. In einem schweren Spiel verliert man öfter, und jeder Anlauf bringt Beute und Gold. Wer pro Stufe rund drei Anläufe braucht, ist deshalb etwa 10 % stärker. Diese Spieler schafften selbst bei schon deutlich angezogenen Gegnern noch 44 bis 73 %. Geeicht ist jetzt an ihnen (16 Spieler, die 30 % ihrer Anläufe gewinnen).
+
+**Schwierigkeit** (je Zahl 64 Expeditionen, einzelne Zahlen schwanken um etwa 6 Punkte)
+
+| Stufe | 5 | 6 | 7 | 8 | 9 | 10 (Boss) | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 (Boss) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| mit Plan | 33 | 36 | 28 | 27 | 25 | 28 % | 31 | 34 | 25 | 19 | 33 | 33 | 30 | 30 | 31 | 27 % |
+| ohne Plan | 6 | 5 | 16 | 12 | 8 | 8 % | 23 | 20 | 6 | 14 | 17 | 12 | 9 | 8 | 14 | 19 % |
+
+- **Der Anfang bleibt schaffbar, der Rest wird hart:** Die Gegner sind im ersten Abschnitt bis zu 16 % stärker als an der Mustergruppe geeicht, ab dem zweiten 8 bis 55 %. Dort entscheidet, was man gepackt hat.
+- **Keine geschenkten Kämpfe mehr:** Die Eichung durfte Gegner höchstens 2,5-mal so stark machen (`cal`). Einzelne Kämpfe im letzten Abschnitt stießen daran und waren bis zu einem Drittel schwächer als vorgesehen, vor allem auf Stufe 9 und 10. Die Grenze liegt jetzt bei 4,5, in den geprüften Stufen erreicht sie kein Kampf.
+- **Niemand bleibt stecken:** Jede verlorene Expedition bringt Beute, Gold und Training. Bei 30 % Erfolg sind es im Mittel drei bis vier Anläufe je Stufe, im schlechtesten Fall 20.
+- **Einschätzung auf der Karte, jetzt vier Worte:** „Gut machbar“ nur noch für deutlich überlegene Trupps, „Fordernd“ (50 % mit Plan, 19 % ohne), „Schwer“ (32 / 16 %) und „Sehr schwer“ (13 / 2 %).
+- Nebenbei behoben: Nach der harten Stelle (Stufe 5, 15 …) stand über dem Sieg „Gebiet befreit“. Das steht jetzt nur noch beim Gebiets-Boss.
+- **Stufen 3 und 4 unverändert:** Sie sind schon sehr schwer, der Testspieler schafft dort 3 bis 5 % der Anläufe. Er ist dort aber schwächer gerüstet als die Mustergruppe, die Zahl ist nur eine Richtung.
+- **Ab Stufe 21** gilt noch die alte Rechnung ohne feste Gegner. Sie kommt mit den Paketen der Gebiete dran.
+- **Grenze:** Der Testspieler prüft bis zu sechs Aufstellungen im Voraus. Das kann ein Mensch nicht, für ihn ist es noch etwas schwerer.
 
 ## 3. Weg selbst bauen (Landschaftskarten)
 
@@ -1994,5 +2017,6 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 30. **Schwerer eichen** (Nutzer am 23.12. zu den Zahlen von C1: „ist das nicht immer noch relativ leicht?“, dann „ja auf jeden fall.“ auf meinen Vorschlag). Ziel für den ersten Anlauf mit Plan / ohne Plan: Gebiets-Bosse etwa 50 / 20 %, Stufen 11 bis 19 etwa 60 / 35 %, dasselbe Boss-Ziel im Flüsterwald (Stufe 10). Umgesetzt in Version 0.9.113.
 31. **C3 bauen und veröffentlichen** (Nutzer am 23.12.: „ja“ auf „Soll ich die Glanzstück-Wahl und die vier Grotten-Rezepte bauen und veröffentlichen?“). Umgesetzt in Version 0.9.114, siehe „Paket C3: gebaut und gemessen“.
 32. **Waldfunde stärken, Stufen 5 bis 15 neu einstellen** (Nutzer am 23.12.: „ja okay“ auf „Soll ich die schwachen Fundstücke im Flüsterwald stärker machen und die Stufen 5 bis 15 neu einstellen?“). Umgesetzt in Version 0.9.115, siehe „Waldfunde gestärkt, Stufen 5 bis 15 neu eingestellt“.
+33. **Das Spiel soll schwer sein** (Nutzer am 23.12.: „Nein!! Ich will ein schweres Spiel. Schreib das in deine Notizen !!“). Die Zielwerte aus Punkt 30 sind damit ersetzt. Umgesetzt in Version 0.9.116, siehe „Das Spiel wird schwer“.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.
