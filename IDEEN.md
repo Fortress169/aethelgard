@@ -84,9 +84,10 @@ Reihenfolge (meine Empfehlung): Begegnungen fertig bauen, dann das hier mit dem 
 **Früher freischalten** (Nutzer am 24.12.): „Es ist ja grundsätzlich ganz cool wenn man nach und nach Sachen freischaltet aber blöd ist's halt wenn dadurch erst relativ spät die ganze Vielfalt des Spiels freigeschaltet ist.“ Vorschlag: im Wald nach jeder Expedition etwas Neues, nach zehn ist alles offen.
 Alles zusammen steht in KONZEPT.md, „Paket V im Feinen“ (Familien heißen dort Jagd, Dorn, Pilz, Mond, Blüte).
 
-## Reiter „Rucksack“ nach dem Kampf – Notiz vom 24.12.2026 (Skizze vorgelegt, Bau wartet auf das Okay)
+## Reiter „Rucksack“ nach dem Kampf – umgesetzt in Version 0.9.119 (Fassung mit Balken)
 Nutzer: „notiz nebenbei: ich finde diese rucksack dmg heal seite nach dem kampf auch noch sehr unübersichtlich.“
-Vorschlag: statt der Liste mit bis zu 14 Zeilen der echte gepackte Rucksack. Jedes Stück trägt eine Zahl, die Farbe sagt die Art (Schaden, Schutz, Heilung, ausgelöst), das Stück mit dem meisten Schaden leuchtet golden, was nichts gebracht hat, ist grau. Alles Weitere beim Antippen.
+Umgesetzt: statt der Liste mit bis zu 14 Zeilen der echte gepackte Rucksack. Unter jedem Stück zeigt ein Balken, wie viel es gebracht hat, die Farbe sagt die Art (Schaden, Schutz, Heilung). Das beste Stück jeder Art steht mit Zahl darunter, alles Weitere kommt beim Antippen.
+Erster Vorschlag mit Zahlen auf den Bildern war ihm noch zu voll („kann man das noch übersichtlicher gestalten? also z.b. die zahlen in den waffen“). Aus zwei ruhigeren Fassungen hat er die mit Balken gewählt: „ja dann mach das mit den balken“.
 
 ## Noch offen
 - Kampfpläne für die Gebiete 11–100 (Flüsterwald zuerst testen)
