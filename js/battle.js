@@ -1442,11 +1442,12 @@
       const hearts = Array.from({ length: run.maxHearts }, (_, i) => AG.icon('i-heart', i < run.hearts ? 'on' : 'off')).join('');
       if (res === 'win') {
         const I = rw.item && AG.ITEMS[rw.item];
+        const many = [rw.gold, rw.coins, run.lastInt, rw.amber].filter(Boolean).length > 3;   // vier Belohnungen: etwas kleiner, damit sie in eine Zeile passen
         box.innerHTML = `
           <div class="bt-res panel win">
             <div class="kicker">${run.daily ? (run.over ? 'Prüfung bestanden' : f.name) : f.boss && !f.guard ? 'Gebiet befreit' : f.name}</div>
             <h2 class="bt-res-title">Sieg!</h2>
-            <div class="bt-loot">
+            <div class="bt-loot${many ? ' four' : ''}">
               ${rw.gold ? `<span>${AG.icon('i-coin')}<b data-n="${rw.gold}">+${rw.gold}</b></span>` : ''}${rw.coins ? `<span data-fly>${AG.icon('i-star')}<b data-n="${rw.coins}">+${rw.coins}</b></span>` : ''}${run.lastInt ? `<span class="bt-int">${AG.icon('i-star')}<b>+${run.lastInt}</b><small>Zinsen</small></span>` : ''}${rw.amber ? `<span>${AG.icon('i-amber')}<b data-n="${rw.amber}">+${rw.amber}</b></span>` : ''}
             </div>
             ${I ? `<div class="bt-item rar-${I.rarity}" style="--r:${AG.RARITY[I.rarity].color}"><span class="slot mini r-${I.rarity}">${AG.icon(I.icon, 'item')}</span><span><small>${AG.RARITY[I.rarity].name}</small><b>${I.name}</b></span></div>` : ''}
@@ -1472,9 +1473,9 @@
       box.hidden = false;
       // mittig, aber auf ganzen Pixeln: bei ungerader Höhe einen halben Pixel tiefer (sonst stehen Ringe und Schrift unscharf)
       const pan = box.querySelector('.bt-res');
-      // kleine Bildschirme mit sehr vollem Rucksack: die Liste enger setzen, bis alles ins Bild passt
+      // langes Ergebnis auf kleinem Bildschirm: den Rucksack kleiner zeichnen, bis alles ins Bild passt
       const bs = getComputedStyle(box), room = box.clientHeight - parseFloat(bs.paddingTop) - parseFloat(bs.paddingBottom);
-      while (pan && this._pl && this._pl.length && pan.offsetHeight > room && this._bz < 2) { this._bz++; pan.querySelector('.bs').outerHTML = this.statsBox(); }
+      while (pan && this._pl && this._pl.length && pan.offsetHeight > room && this._bz < 3) { this._bz++; pan.querySelector('.bs').outerHTML = this.statsBox(); }
       if (pan && (box.clientHeight - pan.offsetHeight) % 2) pan.style.marginTop = '1px';
       requestAnimationFrame(() => box.classList.add('show'));
       // Belohnungen zählen kurz hoch (Breite bleibt fest, damit nichts springt)
@@ -1498,20 +1499,18 @@
       this._mvp = (mvp.sDmg || 0) > 0 ? mvp : null;
       // Ab Stufe 2 zeigt ein vierter Reiter, was jedes Stück im Rucksack gebracht hat (nicht in der Tagesprüfung)
       const L = this._pl = this.packTab() ? this.packList() : [], pack = this.packTab() && (L.length > 0 || !this.run.pack.it.length), tabs = pack ? [...this.STATS.slice(0, 2), ['sHeal', 'Heilung'], ['pack', 'Rucksack']] : this.STATS;
-      // Die Liste ist so hoch wie der höchste Reiter, damit beim Umschalten nichts springt; die Helden verteilen sich auf den Platz
-      const n = hs.length, own = n * 30 + (n - 1) * 4, [rh, gap, cols] = this.bzSize(L.length), rows = Math.ceil(L.length / cols);
-      const H = Math.max(own, L.length ? rows * rh + (rows - 1) * gap + (cols > 2 ? 0 : 22) : 0), sp = n > 1 ? Math.min(36, Math.floor((H - n * 30) / (n - 1))) : 4;
+      // Alle Reiter sind so hoch wie der Rucksack, damit beim Umschalten nichts springt; die Heldenzeilen wachsen in den Platz hinein
+      const n = hs.length, H = Math.max(n * 30 + (n - 1) * 4, L.length ? this.bzSize().H : 0), rh = Math.max(30, Math.min(44, Math.floor((H - (n - 1) * 10) / n))), sp = n > 1 ? Math.min(30, Math.floor((H - n * rh) / (n - 1))) : 4;
       return `<div class="bs"><div class="bs-tabs${pack ? ' four' : ''}">${tabs.map(([k, l], i) => `<button class="${i ? '' : 'on'}" data-st="${k}">${l}</button>`).join('')}</div>
-        <div class="bs-list" data-b="stats" style="min-height:${H}px;--sp:${sp}px">${this.statsRows('sDmg')}</div></div>`;
+        <div class="bs-list" data-b="stats" style="min-height:${H}px;--sp:${sp}px;--rh:${rh}px">${this.statsRows('sDmg')}</div></div>`;
     },
     packTab() { return AG.Expedition.packOn(this.run) && AG.Save.state.path.reached >= 2; },
-    /* Zeilenhöhe, Abstand, Spalten: bis 16 Stücke wie die Helden daneben, darüber kleiner (der größte Rucksack fasst 25 Stücke).
-       _bz: 1 = eng, 2 = drei Spalten ohne Namen, wenn der Bildschirm sonst nicht reicht (showResult) */
-    bzSize(n) {
-      if (this._bz > 1) return [22, 3, 3];
-      if (n > 16 || this._bz) return [25, 4, 2];
-      const rows = Math.ceil(n / 2), hs = this.heroes.filter(u => !u.bench).length;   // wenige Stücke verteilen sich auf die Höhe der Heldenliste
-      return [30, rows > 1 ? Math.max(6, Math.min(14, Math.floor((hs * 34 - 26 - rows * 30) / (rows - 1)))) : 6, 2];
+    /* Maße des gezeichneten Rucksacks: W × H Felder zu c Punkten, Fuge g, Lederrand p; B = drei Karten darunter, H = alles zusammen.
+       _bz: um so viel Stufen kleiner gezeichnet, wenn der Bildschirm sonst nicht reicht (showResult) */
+    bzSize() {
+      const [W, H] = AG.Expedition.packSize(), g = 4, p = 10, m = Math.max(W, H), c = Math.min(61, Math.floor(([282, 250, 220, 190][this._bz || 0] - 2 * p - (m - 1) * g) / m));
+      const len = n => n * c + (n - 1) * g, B = 48;
+      return { W, H: 2 * p + len(H) + 15 + B, rows: H, c, g, p, len, w: 2 * p + len(W), h: 2 * p + len(H), B };
     },
     /* Beim Kampfbeginn: Was trägt jeder Held aus dem Rucksack? Ab hier schreibt der Kampf mit, was die Stücke bringen. */
     trackPack() {
@@ -1588,7 +1587,7 @@
     },
     /* Zählwerke von Sternfeldern und Fundstücken als Ertrag; Schilde zählen, soweit sie etwas aufgehalten haben (use) */
     liveYield(list, use = 1) { const y = { d: 0, b: 0, h: 0 }; list.forEach(s => { if (s) { y.d += s.gd || 0; y.b += (s.gb || 0) + (s.gs || 0) * use; y.h += s.gh || 0; } }); return y; },
-    BZ: { d: [0, 'Schaden'], b: [1, 'abgefangen'], h: [2, 'Heilung'] },
+    BZ: { d: [0, 'Schaden'], b: [1, 'Schutz'], h: [2, 'Heilung'] },
     /* Der größte Posten entscheidet über Gruppe, Farbe und Text */
     bzValue(m) {
       const [k, v] = Object.keys(this.BZ).map(k => [k, Math.round(m.y[k])]).sort((a, b) => b[1] - a[1])[0];
@@ -1599,16 +1598,34 @@
       if (m.old && m.find && !AG.FINDS[m.id].med) return Object.assign(m, { g: 3, v: 0, t: AG.findText(m.st).split('|')[0] });
       return Object.assign(m, { g: 4 + (m.idle ? 1 : 0), v: 0, t: m.why || (m.s || (m.find && AG.FINDS[m.id].med) ? 'nicht ausgelöst' : 'nichts gebracht') });
     },
-    /* Der Reiter „Rucksack“: zwei Spalten, von oben nach unten gelesen. Die Balken vergleichen Stücke derselben Farbe. Was nichts gebracht hat, steht blass da. */
-    packRows() {
-      const L = this._pl, n = L.length;
-      if (!n) return '<p class="bz-none">Der Rucksack war leer.<span>Nur was darin liegt, stärkt deine Helden.</span></p>';
-      const [rh, gap, cols] = this.bzSize(n), D = rh, max = [0, 1, 2].map(g => Math.max(1, ...L.filter(m => m.g === g).map(m => m.v))), name = I => (I.short || I.name).replace(/\u00ad/g, '');
-      return `<div class="bz-g${cols > 2 ? ' sm nn' : rh < 30 ? ' sm' : ''}" style="grid-template-rows:repeat(${Math.ceil(n / cols)},${rh}px);row-gap:${gap}px">` + L.map((m, i) => {
-        const us = m.find ? m.us : m.u ? [m.u] : [], who = m.h || (us.length === 1 ? us[0].kind : ''), grew = m.find && !m.idle && ((this.run.rw || {}).grew || []).find(x => x.k === m.k);
-        return `<button class="bz-c g${m.g}" data-bz="${i}"><span class="bz-m">${AG.medal(m.find ? { id: m.id, hs: us.map(u => u.kind), D, cls: 'flat' } : { id: m.id, h: who, D, p: 1, cls: 'flat' })}${who ? `<span class="bz-who" style="--c:${AG.HEROES[who].color}">${AG.face(who)}</span>` : ''}</span>
-          <span class="bz-t"><span class="bz-n">${name(AG.pdef(m.id))}${grew ? `<em>+${grew.gr}\u00a0%</em>` : ''}</span><span class="bz-v">${cols > 2 ? (m.g < 3 ? `<b>+${AG.fmt(m.v)}</b>` : m.g === 3 ? m.t : '–') : m.t}</span><span class="bz-b">${m.g < 3 ? `<i style="width:${Math.max(3, m.v / max[m.g] * 100)}%"></i>` : ''}</span></span></button>`; }).join('')
-        + `</div>${cols > 2 ? '' : '<p class="bz-cap">So viel hat jedes Stück beigetragen.</p>'}`;
+    /* Jedes Stück im Rucksack mit allem, was es gebracht hat; steckt ein Fundstück darin, zählt es mit.
+       → [{ it, ms: seine Einträge aus packList, y: { d, b, h }, g: 0–2 größter Posten, 3 nur ausgelöst, 4 nichts, v }] */
+    packCells() {
+      const K = Object.keys(this.BZ);
+      return this.run.pack.it.map(it => {
+        const ms = this._pl.filter(m => m.k === it.k).sort((a, b) => (a.find ? 1 : 0) - (b.find ? 1 : 0)), y = {};
+        K.forEach(k => { y[k] = Math.round(ms.reduce((n, m) => n + m.y[k], 0)); });
+        const k = K.slice().sort((a, b) => y[b] - y[a])[0], v = Math.max(0, y[k]);
+        return { it, ms, y, k, v, g: v ? this.BZ[k][0] : ms.some(m => m.g === 3) ? 3 : 4 };
+      });
+    },
+    /* Der Reiter „Rucksack“: der gepackte Rucksack, wie er im Kampf dabei war. Der Balken eines Stücks zeigt seinen größten Posten im Vergleich
+       zum Besten dieser Art; das Beste jeder Art hat einen farbigen Ring und steht unten mit seiner Zahl. Ein goldener Punkt: hat ausgelöst, ohne
+       eine Zahl zu hinterlassen. Grau: hat nichts gebracht. Alles Weitere steht im Tipp. */
+    packView() {
+      const E = AG.Expedition;
+      if (!this._pl.length) return '<p class="bz-none">Der Rucksack war leer.<span>Nur was darin liegt, stärkt deine Helden.</span></p>';
+      const { W, rows, c, g, p, len, w, h } = this.bzSize(), T = this._pc = this.packCells(), at = n => p + n * (c + g), low = c < 52;
+      const best = Object.keys(this.BZ).map(k => T.reduce((b, t) => t.y[k] > (b ? b.y[k] : 0) ? t : b, null));
+      let out = '';
+      for (let y = 0; y < rows; y++) for (let x = 0; x < W; x++) out += `<i class="sp-cell" style="left:${at(x)}px;top:${at(y)}px"></i>`;
+      T.forEach((t, i) => {
+        const P = E.piece(t.it.k), [sw, sh] = AG.shapeOf(P.id, t.it.r), top = best[t.g] === t ? t.g : best.indexOf(t);
+        out += `<button class="bz-it g${t.g}${top >= 0 ? ' top r' + top : ''}" data-bz="${i}" style="left:${at(t.it.x)}px;top:${at(t.it.y)}px;width:${len(sw)}px;height:${len(sh)}px" aria-label="${AG.pdef(P.id).name.replace(/\u00ad/g, '')}">${AG.packPic(P.id, t.it.r, len(sw), len(sh), false, low ? 'low' : 'bar')}`
+          + (t.g < 3 ? `<span class="bz-b"><i style="width:${Math.max(8, t.v / best[t.g].y[t.k] * 100)}%"></i></span>` : t.g === 3 ? '<span class="bz-p"></span>' : '') + '</button>'; });
+      return `<div class="sp-bag bz-bag${low ? ' low' : ''}" style="--sc:${c}px;width:${w}px;height:${h}px">${out}</div><div class="bz-top">`
+        + best.map((t, i) => { const n = Object.values(this.BZ)[i][1], k = Object.keys(this.BZ)[i];
+          return t ? `<button class="g${i}" data-bz="${T.indexOf(t)}">${AG.icon(AG.pdef(E.piece(t.it.k).id).icon, 'item')}<b>${AG.fmt(t.y[k])}</b><small>${n}</small></button>` : `<span class="g${i} none"><b>–</b><small>${n}</small></span>`; }).join('') + '</div>';
     },
     /* Antippen: Wirkung des Stücks und alle Posten, auch was es gekostet hat */
     bzHtml(m) {
@@ -1639,9 +1656,9 @@
         const pack = b.dataset.st === 'pack';
         box.querySelectorAll('[data-st]').forEach(x => x.classList.toggle('on', x === b));
         list.classList.toggle('bz', pack);
-        list.innerHTML = pack ? this.packRows() : this.statsRows(b.dataset.st);
-        // ein Eintrag der Bilanz erklärt sich beim Antippen wie das Medaillon in der Pause
-        list.querySelectorAll('[data-bz]').forEach(e => e.onclick = () => AG.UI.tip(e.querySelector('.bz-m'), this.bzHtml(this._pl[+e.dataset.bz]), 'rk-tip'));
+        list.innerHTML = pack ? this.packView() : this.statsRows(b.dataset.st);
+        // ein Stück erklärt sich beim Antippen wie das Medaillon in der Pause; steckt ein Fundstück darin, steht es darunter
+        list.querySelectorAll('[data-bz]').forEach(e => e.onclick = () => AG.UI.tip(e, this._pc[+e.dataset.bz].ms.map(m => this.bzHtml(m)).join('<span class="bz-sep"></span>') || `<b>${AG.pdef(AG.Expedition.piece(this._pc[+e.dataset.bz].it.k).id).name.replace(/\u00ad/g, '')}</b>`, 'rk-tip'));
       });
     },
 

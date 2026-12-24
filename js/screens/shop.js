@@ -42,7 +42,7 @@
 
   /* Bild eines Stücks in einem Feld von w × h Punkten. Lange, schräg gemalte Stücke stehen aufrecht (gedreht: liegen).
      Der Umriss des Motivs liegt mit festem Rand im Feld; oben links bleibt Platz für das Gesicht des Trägers.
-     num: Über dem Bild steht eine Zahl (Keimling) – es rückt darunter, beim Kristall (num = 'e') nach rechts unten neben seine Sekunden. flat: so schräg, wie es gemalt ist (großes Stück in einem Feld). */
+     num: 'bar' und 'low': Unten bleibt Platz für den Balken der Bilanz (battle.js, packView). Sonst: Über dem Bild steht eine Zahl (Keimling) – es rückt darunter, beim Kristall (num = 'e') nach rechts unten neben seine Sekunden. flat: so schräg, wie es gemalt ist (großes Stück in einem Feld). */
   const picture = (id, rot, w, h, face, num, flat) => {
     const I = AG.pdef(id), F = (AG.FIT && AG.FIT[I.icon]) || [1, 1, 0, 0, 0], sh = AG.shapeOf(id), long = !flat && sh[0] !== sh[1];
     let [bw, bh, cx, cy] = F, ang = 0;
@@ -50,11 +50,12 @@
     if (rot) { ang += 90; [bw, bh, cx, cy] = [bh, bw, -cy, cx]; }
     const small = w <= C && h <= C;
     const fam = AG.famsOf(id).length;   // Zeichen der Familie oben links (bei zweien auch oben rechts)
-    const m = num === 'e' ? [9, 4, 4, 9] : num ? [18, 5, 4, 5] : fam > 1 ? [12, 6, 4, 6] : fam ? [9, 4, 4, 9] : !face ? [5, 5, 5, 5] : small ? [9, 4, 4, 9] : w <= C ? [15, 5, 5, 5] : h <= C ? [5, 5, 5, 17] : [7, 7, 7, 7];   // oben, rechts, unten, links
+    const m = num === 'bar' ? [5, 6, 14, 6] : num === 'low' ? [4, 5, 11, 5] : num === 'e' ? [9, 4, 4, 9] : num ? [18, 5, 4, 5] : fam > 1 ? [12, 6, 4, 6] : fam ? [9, 4, 4, 9] : !face ? [5, 5, 5, 5] : small ? [9, 4, 4, 9] : w <= C ? [15, 5, 5, 5] : h <= C ? [5, 5, 5, 17] : [7, 7, 7, 7];   // oben, rechts, unten, links
     const aw = w - m[1] - m[3], ah = h - m[0] - m[2], s = Math.min(aw / bw, ah / bh);
     const x = m[3] + aw / 2 - s / 2 - cx * s, y = m[0] + ah / 2 - s / 2 - cy * s, f = v => Math.round(v * 10) / 10;
     return `<img class="sp-im" src="${src(I.icon)}" alt="" draggable="false" style="width:${f(s)}px;height:${f(s)}px;left:${f(x)}px;top:${f(y)}px${ang ? `;transform:rotate(${ang}deg)` : ''}">`;
   };
+  AG.packPic = picture;
   /* Fassung: Das Fundstück, das seit dem Vereinen im Stück steckt, als kleine runde Marke. Sie sitzt dort, wo nie eine Sternmarke
      hinkommt: bei stehenden Stücken unten links (neben dem Griff), bei liegenden oben im letzten Feld (wie dort ein Gesicht säße),
      bei großen oben rechts. */

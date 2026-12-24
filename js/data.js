@@ -1355,7 +1355,10 @@ AG.PACK = {
      nichts entscheiden konnte. Drittes Gebiet (erste Zeile): an ganzen Expeditionen der Stufen 21 bis 25 gemessen. Danach nur so viel, dass nichts leichter wird –
      jedes Gebiet bekommt mit seinem Paket eine eigene Eichung. */
   AFTER: [[1.4, 2.6, 3.3], [1.2, 1.5, 1.8]],
-  after(stage, sec, step) { const g = Math.floor((stage - 1) / AG.PATH_PER) - 2; return g < 0 || !(sec || step) ? 1 : this.AFTER[Math.min(g, this.AFTER.length - 1)][Math.max(0, Math.min(2, sec || 0))]; },
+  /* Stufe 2 hat noch keine Kampfpläne und wird deshalb nicht geeicht. Bis 0.9.118 verlor dort niemand einen Kampf. Gemessen: Ein guter Packer
+     schafft jetzt etwa zwei von drei Expeditionen, ohne Plan etwa eine von dreien. */
+  EARLY: { 2: [1.3, 1.7, 2.2] },
+  after(stage, sec, step) { if (this.EARLY[stage]) return sec || step ? this.EARLY[stage][sec || 0] : 1; const g = Math.floor((stage - 1) / AG.PATH_PER) - 2; return g < 0 || !(sec || step) ? 1 : this.AFTER[Math.min(g, this.AFTER.length - 1)][Math.max(0, Math.min(2, sec || 0))]; },
   /* Feste Tabelle für Fundstücke, für alle gleich: Um so viel sind die Gegner je Abschnitt stärker, weil eine ordentliche Gruppe
      Fundstücke packt. Flüsterwald: 1 – dort sind die Kämpfe an der Mustergruppe geeicht, die ihre Fundstücke schon trägt (AG.MUSTER).
      Ab der Kristallgrotte: gemessen mit echten Kämpfen an zwei Spielern – einer packt erst alle Ausrüstung und Fundstücke vom
