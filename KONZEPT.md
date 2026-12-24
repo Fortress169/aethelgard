@@ -1768,8 +1768,8 @@ Mittel: 85 % / 27 % / 7 %. 16, 48 und 32 Läufe je Zeile; bei 48 Läufen liegt d
 - **Mitgeliefert (Hinweis des Nutzers mit Bild vom 24.12.):** Bei sechs verschiedenen Helden schoben sich die Synergie-Schilder im Kampf in drei Reihen unter die Medaillons des Rucksacks. Jetzt sind es höchstens zwei gleich breite Reihen (nachgemessen für alle 847 Gruppen aus einem bis sechs Helden).
 - **Grenze:** Der Testspieler prüft bis zu sechs Aufstellungen im Voraus und packt sehr gut. Für einen Menschen ist es eher noch schwerer.
 
-### Paket V im Feinen: Mehr Vielfalt im Flüsterwald (Skizzen 36 bis 40; Vorschlag vom 24.12., noch nicht gebaut)
-Zwei Wünsche des Nutzers vom 24.12.: „Aktuell fühlen sich die Kämpfe noch recht eintönig an … bei oaken Tower hat man ein Unzahl an items die man miteinander kombinieren dann usw.“ und „blöd ist's halt wenn dadurch erst relativ spät die ganze Vielfalt des Spiels freigeschaltet ist“. Das Konzept hat er mit „Ja mach mal“ freigegeben, den Bau noch nicht.
+### Paket V im Feinen: Mehr Vielfalt im Flüsterwald (Skizzen 36 bis 40; V1 gebaut in 0.9.119, V2 und V3 noch nicht)
+Zwei Wünsche des Nutzers vom 24.12.: „Aktuell fühlen sich die Kämpfe noch recht eintönig an … bei oaken Tower hat man ein Unzahl an items die man miteinander kombinieren dann usw.“ und „blöd ist's halt wenn dadurch erst relativ spät die ganze Vielfalt des Spiels freigeschaltet ist“. Das Konzept hat er mit „Ja mach mal“ freigegeben, den Bau von V1 mit „Ja schick mir den Prompt und fang schon mal an“. Was beim Bau anders wurde, steht unter „V1 gebaut“.
 
 **In fünf Sätzen**
 1. Jedes Waldfundstück gehört zu einer von fünf Familien: Jagd, Dorn, Pilz, Mond oder Blüte.
@@ -2364,7 +2364,7 @@ Jedes Gebiet bekommt ein Thema:
 - Weg bauen und Risiko gelten nach der Freischaltung in allen Gebieten, auch im Flüsterwald. Die Skizzen 2 und 4 bleiben also gültig.
 - Abschnitt 1 ist daran angepasst: Der erste Großangriff kommt in Stufe 4, und Großangriffe treffen erst ab Stufe 8 mit Kampfplänen zusammen.
 - Truhen (ab 13) enthalten Fundstücke, die man sofort packen kann, und Beute fürs Lager. Deshalb kommt der Rucksack vor der Karte.
-- **Vorschlag vom 24.12. (noch nicht gebaut):** Im Flüsterwald öffnet nach jeder Expedition etwas Neues, statt an Stufen zu hängen. Siehe „Paket V im Feinen“, „Freischalten“.
+- **Seit 0.9.119:** Im Flüsterwald öffnet nach jeder Expedition etwas Neues, statt an Stufen zu hängen. Siehe „Paket V im Feinen“, „Freischalten“. Dorf und Grotte folgen erst mit V3.
 
 ### Werkstatt erst ab Stufe 13 (Version 0.9.105)
 Anlass: Frage des Nutzers, ob die Reihenfolge der Freischaltungen Sinn ergibt. In Stufe 11 öffneten Sternwarte und Werkstatt zugleich, gegen die Regel „höchstens eine neue Regel je Stufe“. Jetzt: 11 Sternwarte, 12 Sternfelder, 13 Werkstatt, 14 Rezepte.
@@ -2482,6 +2482,7 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 35. **Konzept für Begegnungen und Runen ausarbeiten, Aschewacht danach** (Nutzer am 24.12.: „schau dir mal das Spiel Oaken Tower an und schau ob wir von dieser Spielidee etwas für uns nutzen können“, dann „Okay“ auf „Soll ich zuerst das genaue Konzept für die Begegnungen und Runen ausarbeiten und die Aschewacht danach bauen?“). Das gilt nur für das Konzept, nicht für den Bau. Siehe „Begegnungen und Runen im Feinen“.
 36. **R1 bauen und veröffentlichen** (Nutzer am 24.12.: „Ja schick mir den prompt und dann kannst du schon mal anfangen. Das Bild schick ich dir dann“ auf „Soll ich die Begegnungen für die Stufen 5 bis 20 bauen und veröffentlichen und dir dafür zuerst den Prompt für das Sammelbild mit den zwölf Figuren schicken?“). Gilt für die Begegnungen. Die Runen (R2) noch nicht. Umgesetzt in Version 0.9.118, siehe „Paket R1“.
 37. **Konzept für mehr Vielfalt im Flüsterwald ausarbeiten** (Nutzer am 24.12.: „Ja mach mal“ auf „Soll ich dafür das genaue Konzept für den Flüsterwald ausarbeiten, mit allen Familien, Auslösern und Skizzen, bevor ich etwas baue?“). Dazu sein Wunsch, dass die Vielfalt früher offen ist. Das gilt nur für das Konzept, nicht für den Bau. Siehe „Paket V im Feinen“.
-38. **V1 bauen und veröffentlichen** (Nutzer am 24.12.: „Ja schick mir den Prompt und fang schon mal an“ auf die Frage, ob V1 gebaut werden soll). Das Sammelbild mit den 20 neuen Funden kam am selben Tag. V2 (Gelände, Aufgaben) und V3 (Dorf und Grotte früher) sind damit nicht freigegeben, sie brauchen je ein eigenes Okay.
+38. **V1 bauen und veröffentlichen** (Nutzer am 24.12.: „Ja schick mir den Prompt und fang schon mal an“ auf die Frage, ob V1 gebaut werden soll). Das Sammelbild mit den 20 neuen Funden kam am selben Tag. V2 (Gelände, Aufgaben) und V3 (Dorf und Grotte früher) sind damit nicht freigegeben, sie brauchen je ein eigenes Okay. V1 umgesetzt in Version 0.9.119, siehe „V1 gebaut“.
+39. **Reiter „Rucksack“ nach dem Kampf mit Balken** (Nutzer am 24.12.: „ich finde diese rucksack dmg heal seite nach dem kampf auch noch sehr unübersichtlich“, dann zu zwei ruhigeren Skizzen: „ja dann mach das mit den balken“). Umgesetzt in Version 0.9.119: der gepackte Rucksack mit einem Balken je Stück, darunter das beste Stück für Schaden, Schutz und Heilung, alles Weitere beim Antippen.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.

@@ -72,7 +72,7 @@ So funktioniert es: Laden, dann kämpft der Turm von selbst gegen den gespeicher
 Reihenfolge: erst Begegnungen und Runenfelder, dann die Aschewacht. Der Nutzer hat am 24.12. mit „Okay“ zugestimmt, zuerst das Konzept auszuarbeiten. Es steht in KONZEPT.md, „Begegnungen und Runen im Feinen“; gebaut wird erst nach seinem Okay. Punkt 3 kommt mit dem Schatz der Aschewacht.
 **Gemessen und verworfen:** Kreuzrune (ein Stück berührt auch über Eck), bringt nur 0 bis 6 %.
 
-## Mehr Vielfalt im Kampf – Wunsch vom 24.12.2026 (Konzept ausgearbeitet, Bau wartet auf das Okay)
+## Mehr Vielfalt im Kampf – Wunsch vom 24.12.2026 (V1 im Flüsterwald umgesetzt in Version 0.9.119; V2 und V3 warten auf das Okay)
 Nutzer: „Aktuell fühlen sich die Kämpfe noch recht eintönig an. Können wir bisschen an der Vielfalt arbeiten? … bei oaken Tower hat man ein Unzahl an items die man miteinander kombinieren dann usw. Kann man das irgendwie mit reinbringen?“
 **Nachgezählt (0.9.117):** vor dem letzten Kampf im Schnitt 4 bis 6 Fundstücke im Rucksack (Stufen 5 bis 20, auf echten Karten; die erste Zahl 4,3 stammte noch vom alten Messwerkzeug); 9 der 14 normalen Waldfunde ändern nur eine Zahl; außer Feenstaub, Rezepten und den Kristall-Helfern reagiert kein Fundstück auf ein anderes.
 **Vorgeschlagen, wirkt nur zusammen:**

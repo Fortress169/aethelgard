@@ -444,10 +444,13 @@ AG.PLANS = {
    In beide Richtungen, höchstens um cal. Das Ergebnis hängt nur am Kampf, nicht am Spieler: Die Gegner sind für alle gleich stark. slope: wie steil die Siegchance mit der Gegnerstärke kippt
    (Annahme des Messverfahrens). tune: So viel stärker als die Mustergruppe sind die Gegner einer Stufe – im Auftaktkampf
    (vor ihm konnte man noch nichts aufbauen), im ersten, zweiten und dritten Abschnitt und zum Schluss (letzter Kampf vor dem Ende und das
-   Ende selbst). Seit 0.9.118 an ganzen Expeditionen auf echten Karten gemessen, mit Rast, Segen, Training und Begegnungen, und zwar an
-   Spielern, die pro Stufe etwa drei Anläufe brauchen und dadurch stärker sind als die Mustergruppe. Das Spiel soll schwer sein (CLAUDE.md):
-   Wer gut packt, schafft etwa jede dritte Expedition, einen Gebiets-Boss etwa jede fünfte, ohne Plan etwa jede vierzehnte. Zum Schluss
-   hin wird es viel schwerer, weil Rucksack, Segen und Begegnungen den eigenen Trupp der Mustergruppe davonwachsen lassen. */
+   Ende selbst). An ganzen Expeditionen auf echten Karten gemessen, mit Rast, Segen, Training, Begegnungen und eins von drei nach jedem
+   Sieg, und zwar an Spielern, die pro Stufe etwa drei Anläufe brauchen und dadurch stärker sind als die Mustergruppe. Das Spiel soll schwer
+   sein (CLAUDE.md): Wer gut packt, schafft ab Stufe 5 höchstens etwa jede dritte Expedition, einen Gebiets-Boss höchstens jede vierte, ohne
+   Plan höchstens halb so oft. Zum Schluss hin wird es viel schwerer, weil Funde, Segen und Begegnungen den eigenen Trupp der Mustergruppe
+   davonwachsen lassen. Keine Stufe liegt unter der Tabelle der 0.9.118.
+   tough: Mit den Funden wächst der Schaden der Helden viel stärker als ihr Leben. Damit Kämpfe gegen starke Gegner nicht in Sekunden
+   entschieden sind, halten sie mehr aus und schlagen sanfter zu: Leben × z, Angriff ÷ z, z = tune hoch tough (Wald, Grotte; AG.Battle.foeMul). */
 AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total: 1.12, bossTotal: 0.8,
   forms: 64, slope: 0.08, share: { fight: [0.5, 0.4, 0.333], elite: [0.25, 0.2, 0.167], guard: 0.167, boss: 0.125 }, cal: [0.5, 15], tough: [0.5, 0.2],
   // Zuschlag bis 0.9.117: gilt weiter für Karten, die damals begonnen wurden (ohne Figuren, mit den alten Segen)
@@ -464,11 +467,10 @@ AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total
     15: [1.06, 1.34, 1.77, 2.17, 2.57], 16: [1.02, 1.32, 1.85, 2.26, 2.72], 17: [0.97, 1.27, 1.8, 2.33, 2.66],
     18: [0.98, 1.34, 2.27, 3.36, 3.98], 19: [1.02, 1.38, 2.33, 2.99, 3.3], 20: [0.98, 1.34, 2.27, 2.86, 3.14] },
   tune: {
-    5: [1.02, 1.14, 1.56, 1.74, 1.85], 6: [0.97, 1.03, 1.42, 1.62, 1.74], 7: [0.98, 1.12, 1.49, 1.73, 1.9], 8: [1.02, 1.14, 1.49, 1.71, 1.83],
-    9: [1.07, 1.26, 1.82, 2.13, 2.38], 10: [1.14, 1.36, 1.93, 2.34, 2.58],
-    11: [1.02, 1.29, 1.93, 2.41, 2.77], 12: [1.08, 1.31, 1.97, 2.39, 2.77], 13: [1.08, 1.35, 2.04, 2.5, 2.93], 14: [1.05, 1.33, 1.96, 2.38, 2.93],
-    15: [1.06, 1.34, 1.77, 2.17, 2.57], 16: [1.02, 1.32, 1.85, 2.26, 2.72], 17: [0.97, 1.27, 1.8, 2.33, 2.66],
-    18: [0.98, 1.34, 2.27, 3.36, 3.98], 19: [1.02, 1.38, 2.33, 2.99, 3.3], 20: [0.98, 1.34, 2.27, 2.86, 3.14] } };
+    3: [1.05, 1.29, 1.91, 2.44, 2.86], 4: [1.06, 1.35, 2.28, 3.49, 4.59], 5: [1.04, 1.37, 2.48, 3.93, 4.68], 6: [0.98, 1.17, 2.02, 3.02, 3.96], 7: [0.99, 1.27, 2.28, 3.39, 4.87],
+    8: [1.05, 1.46, 2.51, 3.29, 4.31], 9: [1.09, 1.51, 2.82, 3.78, 4.57], 10: [1.18, 1.69, 3.27, 5.01, 5.91],
+    11: [1.03, 1.46, 2.67, 3.43, 4.09], 12: [1.1, 1.47, 2.53, 3.48, 3.98], 13: [1.11, 1.44, 2.51, 3.29, 3.9], 14: [1.06, 1.5, 2.65, 3.49, 4.65], 15: [1.08, 1.48, 2.28, 2.93, 3.71],
+    16: [1.04, 1.48, 2.42, 3.16, 3.88], 17: [1, 1.46, 2.64, 3.49, 4.26], 18: [0.98, 1.37, 2.41, 3.7, 4.48], 19: [1.03, 1.48, 2.71, 3.73, 4.55], 20: [0.99, 1.5, 3.07, 3.78, 4.41] } };
 /* der Wert daraus für den i-ten Kampf (0 bis 8, E.packIndex) im Abschnitt sec */
 AG.planTune = (stage, sec, i, tab = 'tune') => { const t = AG.PLAN_K[tab][stage]; return t ? t[!i ? 0 : i > 7 ? 4 : sec + 1] : 1; };
 /* Mustergruppe: ein typischer Spieler beim ersten Durchspielen, durchgerechnet mit allem, was dazugehört – Kämpfe, Niederlagen und
@@ -1352,10 +1354,11 @@ AG.PACK = {
   EASE: [[1, 1, 1], [0.82, 0.9, 0.93], [0.7, 0.78, 0.83], [0.68, 0.76, 0.81], [0.66, 0.71, 0.78], [0.64, 0.69, 0.76], [0.6, 0.65, 0.7]],
   ease(stage, sec) { const e = this.EASE[Math.max(0, Math.min(this.EASE.length - 1, Math.floor(((stage || 1) - 1) / AG.PATH_PER)))]; return e[Math.max(0, Math.min(2, sec || 0))]; },
   /* Zuschlag für die Gebiete, die noch nicht an der Mustergruppe geeicht sind (ab Stufe 21): Segen, Training und Begegnungen machen den
-     eigenen Trupp seit 0.9.118 stärker, und die Kämpfe dort waren ohnehin leichter als auf Stufe 20. Nie im Auftaktkampf, vor dem man noch
-     nichts entscheiden konnte. Drittes Gebiet (erste Zeile): an ganzen Expeditionen der Stufen 21 bis 25 gemessen. Danach nur so viel, dass nichts leichter wird –
-     jedes Gebiet bekommt mit seinem Paket eine eigene Eichung. */
-  AFTER: [[1.4, 2.6, 3.3], [1.2, 1.5, 1.8]],
+     eigenen Trupp seit 0.9.118 stärker, eins von drei nach jedem Sieg seit 0.9.119 noch einmal, und die Kämpfe dort waren ohnehin leichter als
+     auf Stufe 20. Nie im Auftaktkampf, vor dem man noch nichts entscheiden konnte. Drittes Gebiet (erste Zeile): an ganzen Expeditionen der
+     Stufen 21 bis 25 gemessen. Danach im selben Verhältnis mitgezogen, damit nichts leichter wird – jedes Gebiet bekommt mit seinem Paket
+     eine eigene Eichung. */
+  AFTER: [[1.55, 3.4, 4.5], [1.33, 1.96, 2.46]],
   /* Stufe 2 hat noch keine Kampfpläne und wird deshalb nicht geeicht. Bis 0.9.118 verlor dort niemand einen Kampf. Gemessen: Ein guter Packer
      schafft jetzt etwa zwei von drei Expeditionen, ohne Plan etwa eine von dreien. */
   EARLY: { 2: [1.3, 1.7, 2.2] },
