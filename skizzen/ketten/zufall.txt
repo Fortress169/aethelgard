@@ -1,0 +1,12 @@
+leitwolf+klettenkranz2+baerenkralle2+honigwabe2+irrlicht2+eschenzweig+wolfsfaehrte+mondsplitter Z01
+vollmond+schlehenzweig2+gluehglas2+eschenzweig2+wachssiegel2+rindenstueck+nebelmorchel+wolfsfaehrte Z02
+kroetenkrone+keimling2+wolfsfaehrte2+runenstein2+sporenbeutel2+mondsplitter+hexenroehrling+eschenzweig Z03
+kroetenkrone+jagdhorn2+runenstein2+irrlicht2+nebelmorchel2+gluehglas+eschenzweig+leuchtpilz Z04
+vollmond+honigwabe2+eschenzweig2+runenstein2+sporenbeutel2+mondsplitter+baerenkralle+moosherz Z05
+leitwolf+baerenkralle2+mondsplitter2+jagdhorn2+gluehglas2+moosherz+sporenbeutel+natternzahn Z06
+feenstaub+gluehglas2+hexenroehrling2+irrlicht2+rindenstueck2+schlehenzweig+jagdhorn+mondsplitter Z07
+vollmond+wolfsfaehrte2+gluehglas2+eschenzweig2+waechterauge2+rindenstueck+bienenkorb+mondsplitter Z08
+urwurzel+nebelmorchel2+klettenkranz2+loewenzahn2+gluehglas2+hexenroehrling+schlehenzweig+moosherz Z09
+kroetenkrone+sporenbeutel2+natternzahn2+leuchtpilz2+runenstein2+wolfsfaehrte+gluehglas+moosherz Z10
+leitwolf+bienenkorb2+klettenkranz2+fliegenpilz2+loewenzahn2+moosherz+waechterauge+wolfsfaehrte Z11
+leitwolf+wachssiegel2+keimling2+natternzahn2+klettenkranz2+baerenkralle+bienenkorb+sporenbeutel Z12

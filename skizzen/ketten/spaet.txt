@@ -1,0 +1,11 @@
+leitwolf+baerenkralle3+eschenzweig3+wolfsfaehrte3+natternzahn3+wetzstein2+jagdhorn2 Jagd
+urwurzel+dornenranke3+rindenstueck3+runenstein3+schlehenzweig3+klettenkranz2+moosherz2 Dorn
+vollmond+irrlicht3+gluehglas3+mondsplitter3+waechterauge3+morgentau3 Mond
+bernsteintropfen+leuchtpilz2+honigwabe2+dornenranke2+bienenkorb3+keimling3+loewenzahn3+wachssiegel2 Bluete
+kroetenkrone+nebelmorchel3+fliegenpilz3+hexenroehrling2+leuchtpilz2+sporenbeutel2+eschenzweig2 Pilz
+wetzstein3+eschenzweig3+irrlicht3+nebelmorchel3+jagdhorn2+vollmond2 KritMond
+wetzstein3+eschenzweig3+bienenkorb3+loewenzahn3+dornenranke3+leitwolf2 KritBiene
+rindenstueck3+irrlicht3+jagdhorn3+loewenzahn3+runenstein2+vollmond2 DornMond
+honigwabe3+leuchtpilz3+irrlicht3+jagdhorn2+schlehenzweig3+urwurzel2 HonigMix
+sporenbeutel3+fliegenpilz3+irrlicht3+baerenkralle3+loewenzahn2+kroetenkrone2 SporenMix
+gluehglas3+fliegenpilz2+dornenranke3+baerenkralle3+moosherz2+feenstaub2 Bunt

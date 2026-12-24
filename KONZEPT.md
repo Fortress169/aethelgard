@@ -1961,6 +1961,96 @@ Empfehlung: erst V1, dann spielt der Nutzer damit. Gefällt es, folgen V2 und V3
 
 In den Skizzen sind die neuen Funde und das Gelände nur Platzhalter.
 
+### Paket K im Feinen: Ketten im Flüsterwald (Skizzen 41 bis 43; Vorschlag vom 24.12., noch nicht gebaut)
+**Wunsch des Nutzers (24.12.):** „Können wir nicht spieltiefe durch sowas reinbringen? Und nicht gefühlt 20 verschiedene Mechaniken ins Spiel bringen“ (mit einer Analyse von Oaken Tower). Zum Ausarbeiten dieses Konzepts hat er „Ja“ gesagt, gebaut wird erst nach einem weiteren Okay.
+
+**Die eine Regel:** Jedes Fundstück hat ein Wann und ein Was. Was ein Stück bewirkt, kann das Wann des nächsten sein.
+- Wie heute muss ein Fundstück Ausrüstung berühren. Diese Helden sind seine Träger: Bei ihnen passiert das Wann, und für sie alle wirkt das Was.
+- Jede Familie hat ein Stück, das seine Nachbarn auslöst: Wetzstein (Krit), Rindenstück (getroffen), Honigwabe (geheilt), Glühwürmchenglas (Fähigkeit), Sporenbeutel (vergiftet). Berührte Fundstücke lösen dann sofort mit aus, auch wenn ihr eigenes Wann gerade nicht passiert.
+- Ein Auslöser kann einen anderen auslösen, so entstehen lange Ketten. Die einzige Bremse ist seine Pause: 2,5 / 2 / 1,5 Sekunden mit ★ / ★★ / ★★★. Alle anderen Stücke lösen aus eigener Kraft höchstens alle zwei Sekunden aus.
+- Ausnahme mit eigener Uhr: Leuchtpilz und Moosherz. Alle anderen Ketten beginnen bei einem Helden.
+- Rezepte erben beide Wann und beide Was ihrer Zutaten.
+- Verwandte daneben stärken wie bisher das Was um 25 %, nicht die Pause eines Auslösers (sonst werden späte Ketten endlos).
+
+**Alle Waldfunde (Werte mit einem Stern, je Stern noch einmal so viel):**
+
+| Familie | Fundstück | Wann | Was |
+|---|---|---|---|
+| Jagd | **Wetzstein** | Krit | löst Nachbarn aus |
+| | Bärenkralle | Krit | +20 % Angriff bis Kampfende |
+| | Natternzahn | Krit | 35 % des Angriffs als Gift |
+| | Jagdhorn | Kampfbeginn, Gegner fällt | +50 % Tempo, 5 Sekunden |
+| | Wolfsfährte | Gegner fällt | +1 % Angriff bis zum Ende der Expedition |
+| | Eschenzweig | immer | +70 % Krit |
+| | Leitwolf (Glanzstück) | Gegner fällt | +10 % Angriff, +5 % Tempo |
+| Dorn | **Rindenstück** | getroffen | löst Nachbarn aus |
+| | Dornenranke | getroffen | sticht mit 8 % des Lebens |
+| | Klettenkranz | getroffen | +2 Rüstung bis Kampfende |
+| | Schlehenzweig | Schild erhalten | sticht mit 7 % des Lebens |
+| | Moosherz | alle 4 Sekunden | 2,5 % Schild |
+| | Runenstein | immer | +18 % Leben |
+| | Urwurzel (Glanzstück) | immer | Stiche treffen auch die Gegner daneben (40 %) |
+| Blüte | **Honigwabe** | geheilt | löst Nachbarn aus |
+| | Bienenkorb | geheilt | Bienen: 200 % des Angriffs |
+| | Wachssiegel | geheilt | 1,2 % Schild |
+| | Löwenzahn | Fähigkeit | 1,5 % Heilung |
+| | Keimling | nach dem Sieg | wächst weiter wie heute |
+| | Bernsteintropfen (Glanzstück) | Held fällt | steht einmal wieder auf |
+| Mond | **Glühwürmchenglas** | Fähigkeit | löst Nachbarn aus |
+| | Irrlicht | Fähigkeit | 260 % des Angriffs auf drei Gegner |
+| | Morgentau | Fähigkeit | Fähigkeiten 25 % stärker bis Kampfende |
+| | Mondsplitter | Kampfbeginn, Fähigkeit | +15 Mana |
+| | Wächterauge | Großangriff | wehrt ihn ab wie heute |
+| | Vollmond (Glanzstück) | Fähigkeit | wirkt doppelt |
+| Pilz | **Sporenbeutel** | vergiftet | löst Nachbarn aus |
+| | Hexenröhrling | vergiftet | 2 % Heilung |
+| | Fliegenpilz | Treffer | 25 % des Angriffs als Gift |
+| | Nebelmorchel | Fähigkeit | 14 % Gift auf alle Gegner |
+| | Leuchtpilz | alle 3 Sekunden | 1,5 % Heilung |
+| | Krötenkrone (Glanzstück) | immer | Gift zählt doppelt |
+| Alle | Feenstaub (Glanzstück) | immer | berührte Fundstücke: +1 Stern |
+
+**Drei Ketten als Beispiel:**
+1. Eschenzweig macht viele Krits → Wetzstein → Irrlicht und Nebelmorchel, ohne dass jemand seine Fähigkeit wirkt.
+2. Leuchtpilz heilt → Honigwabe → Irrlicht und noch einmal der Leuchtpilz, der wieder heilt.
+3. Der Tank wird getroffen → Rindenstück → Moosherz gibt ihm einen Schild → Schlehenzweig sticht.
+
+**Aus neun Regeln werden sechs:** Berühren (mit Wann und Was) · Familien · goldene Marke antippen (Verschmelzen, Rezepte und Vereinen in einem) · Seitentasche · Glanzstück-Wahl · Sternfelder. Aufladen fällt weg: Kristalle lösen einfach alle paar Sekunden aus. Danach kommt keine weitere Regel dazu. Neue Gebiete bringen neue Stücke mit anderem Wann und Was.
+
+**Es fallen weg, wenn der Nutzer zustimmt:** Runen (R2), Hitze und Feuerstellen (Aschewacht), die Kniffe der Gebiete 4 bis 10, Gelände und Aufgaben im Kampf (V2).
+
+**Was der Spieler sieht:**
+- Rucksack (Skizze 41): Vom Auslöser zeigt ein kleiner Pfeil in seiner Familienfarbe auf jeden Nachbarn, den er auslöst. Das Info-Fenster bleibt, wie es ist: groß das Was, klein darunter das Wann, unten grün, welche Nachbarn mitmachen.
+- Kampf (Skizze 42): Die Medaillons leuchten nacheinander auf, der Auslöser liegt links vor den Stücken, die er auslöst.
+- Übersicht (Skizze 43): alle Waldfunde mit Wann und Was.
+
+**Einführung:** Die ersten Fundstücke eines neuen Spielers sind einfache (heute ist der Wetzstein das Beispielbild, das ändert sich). Ein Auslöser kommt erst ins Angebot, wenn schon zwei Fundstücke im Rucksack liegen.
+
+**Probe-Messung (Aufsatz auf 0.9.121, Boss der Stufe 10 mit echter Ausrüstung; Zahl = wie stark der Gegner sein darf, ohne Fundstücke 1,07):**
+
+| Rucksack | heute | mit Ketten | ohne Auslöser | hastig gepackt |
+|---|---|---|---|---|
+| Jagd | 3,33 | 2,72 | 2,27 | 2,09 |
+| Dorn | 2,80 | 2,62 | 2,59 | 2,10 |
+| Blüte | 2,10 | 3,12 | 2,55 | 2,02 |
+| Mond | 2,49 | 2,83 | 2,37 | 1,80 |
+| Pilz | 2,26 | 2,45 | 1,78 | 1,66 |
+| Krit und Mond | 2,59 | 2,34 | 2,33 | 1,72 |
+| Krit und Bienen | 1,81 | 2,12 | 1,68 | 1,44 |
+| Honig und Mond | 1,77 | 2,15 | 1,49 | 1,52 |
+| Sporen, Krit und Mond | 2,79 | 2,80 | 1,95 | 1,74 |
+| Dorn und Mond | 2,57 | 2,23 | 1,82 | 1,52 |
+| bunt ohne Plan | 1,89 | 1,68 | 1,76 | 1,42 |
+
+- Die fünf Familien liegen näher beieinander als heute (2,45 bis 3,12 statt 2,10 bis 3,33).
+- Auslöser machen im Schnitt gut 20 % stärker, in den besten Fällen über 40 %. Ohne Plan bringen sie nichts.
+- Hastig gepackt ist im Schnitt rund 30 % schwächer. Heute sind es rund 28 %: Sauber packen lohnt sich also ähnlich wie bisher, neu ist, welche Stücke zusammenpassen.
+- Zwölf Zufalls-Sammlungen (mit den Werten kurz vor der letzten Änderung): im Mittel 2,2, heute 2,1.
+- Spät in der Expedition (★★ und ★★★, dreifach so harter Gegner): 2,8 bis 5,5, heute 2,3 bis 5,0. Mit kürzeren Pausen (2 / 1,5 / 1 Sekunde, dazu durch Verwandte verkürzt) kamen Dorn auf 9,8 und Blüte auf 7,3. Deshalb die längeren Pausen und weniger Schild und Heilung.
+- Offen fürs Bauen: Blüte, Mond und Dorn kämpfen gegen den Boss 42 bis 83 Sekunden (heute 32 bis 67), das soll kürzer werden. Der Mess-Packer findet nicht jede gute Kette. Danach alle Stufen von 2 bis 20 neu eichen, so schwer wie jetzt oder schwerer.
+
+**Umfang:** Keine neuen Bilder nötig. Zwei Pakete: K1 Wald (Regel, 33 Fundstücke, Anzeige, neu eichen), K2 Grotte (Kristalle nach derselben Regel, Vereinen und Verschmelzen zusammenlegen). Der Aufsatz mit allen Werten liegt in `skizzen/ketten/`.
+
 ### Begegnungen und Runen im Feinen (Skizzen 29 bis 35; Begegnungen gebaut in 0.9.118, Runen noch nicht)
 Idee aus Oaken Tower (Hinweis des Nutzers vom 24.12.), Konzept mit seinem „Okay“ ausgearbeitet. Das ist der Plan vor dem Bau; wo der Abschnitt „Paket R1“ darüber etwas anderes sagt, gilt der. Die Runen warten auf ein eigenes Okay.
 

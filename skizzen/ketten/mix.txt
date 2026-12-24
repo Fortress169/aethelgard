@@ -1,0 +1,6 @@
+wetzstein2+eschenzweig2+irrlicht2+nebelmorchel2+jagdhorn+vollmond KritMond
+wetzstein2+eschenzweig2+bienenkorb2+loewenzahn2+dornenranke2+leitwolf KritBiene
+rindenstueck2+irrlicht2+jagdhorn2+loewenzahn2+runenstein+vollmond DornMond
+honigwabe2+leuchtpilz2+irrlicht2+jagdhorn+schlehenzweig2+urwurzel HonigMix
+sporenbeutel2+fliegenpilz2+irrlicht2+baerenkralle2+loewenzahn+kroetenkrone SporenMix
+gluehglas2+fliegenpilz+dornenranke2+baerenkralle2+moosherz+feenstaub Bunt
