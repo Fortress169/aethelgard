@@ -8,18 +8,21 @@
                                      Fundstücke: s = Sterne nach dem Verschmelzen (fehlt = einer), gr = Wachstum des Keimlings in Prozent,
                                      nw = lag als „Neu“ im Angebot (der Spielstand hatte es noch nie gesehen)
                                      b = seit dem letzten Kampf dafür bezahlt (so viel gibt es bis zum nächsten Kampf voll zurück)
-                                     fr = geschenkt (Begegnung): liegt kostenlos im Angebot, bis man es packt · sl = Sekunden, die ein geschliffener Kristall spart
+                                     fr = geschenkt (Wahl nach dem Sieg, Begegnung): liegt kostenlos im Angebot, bis man es packt
+                                     un = das Stück, das dafür im Angebot Platz gemacht hat: Es kommt zurück, sobald das Geschenk gepackt ist · sl = Sekunden, die ein geschliffener Kristall spart
      run.pack  = { it: [{ k, x, y, r }] }   gepackte Stücke (x/y = linkes oberes Feld, r = 1 gedreht)
-                 side: [k | 0, k | 0]       Seitentasche (ab Stufe 9): je Platz ein Stück jeder Größe, es wirkt nicht im Kampf
+                 side: [k | 0, k | 0]       Seitentasche (mit dem Verschmelzen): je Platz ein Stück jeder Größe, es wirkt nicht im Kampf
      run.gshop = [k | 0 | -1, …]     Angebot: Stück, 0 = noch nie belegt (füllt sich, sobald es etwas gibt), -1 = gekauft
-                                     Ab Stufe 5 gehört der letzte Platz einem Fundstück.
-     run.gl    = Glanzstück-Wahl (ab Stufe 18, nur Schätze mit Glanzstücken zur Wahl): { opt: [Sorten] } solange sie offen ist
+                                     Sobald es Fundstücke gibt, gehört der letzte Platz einem davon.
+     run.gl    = Glanzstück-Wahl nach dem ersten gewonnenen Elitekampf: { opt: [Sorten] } solange sie offen ist
                                      (ice = das Angebot war eingefroren), danach { got: Sorte }. Das gewählte liegt kostenlos im Angebot, bis man es packt.
+     run.ch    = eins von drei nach jedem anderen Sieg: { opt: [Sorten], ice } solange die Wahl offen ist
      run.ts    = welchen Gebietsschatz der Laden anbietet (AG.TREASURES; fehlt = Waldschatz, auch in Läufen aus der Zeit davor)
    Läufe ohne run.pack stammen aus der Zeit vor dem Rucksack und laufen nach den alten Regeln zu Ende. */
 (function () {
   const E = AG.Expedition, P = AG.PACK;
   const pick = a => a[Math.floor(Math.random() * a.length)];
+  const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   Object.assign(E, {
     /* Gilt der Rucksack in diesem Lauf? (nicht in der Tagesprüfung: dort ist die Ausrüstung fest) */
@@ -27,15 +30,15 @@
     /* Ist die Rucksack-Seite schon offen? In der allerersten Expedition erst nach dem ersten Elitekampf. */
     packOpen(r = this.run()) { return this.packOn(r) && this.packKnown(); },
     /* Kennt dieser Spielstand den Rucksack schon? (Kodex, Erklärungen) */
-    packKnown() { const S = AG.Save.state; return !!((S.pk && S.pk.open) || (S.path && S.path.reached >= 2)); },
+    packKnown() { const S = AG.Save.state; return !!((S.pk && S.pk.open) || AG.unl('rucksack') || (S.path && S.path.reached >= 2)); },
     packUnlock() { const S = AG.Save.state; if (!(S.pk = S.pk || {}).open) { S.pk.open = 1; return true; } return false; },
-    /* Fundstücke im Angebot (ab Stufe 5) und Vereinen (ab Stufe 7) hängen an der erreichten Stufe, nicht an der gespielten */
-    findsOn() { return AG.Save.state.path.reached >= P.FIND_AT; },
-    fuseOn() { return AG.Save.state.path.reached >= P.FUSE_AT; },
-    mergeOn() { return AG.Save.state.path.reached >= P.MERGE_AT; },
+    /* Fundstücke, Verschmelzen und Vereinen kommen mit den gewerteten Expeditionen (AG.UNLOCKS) */
+    findsOn() { return AG.unl('fundstuecke'); },
+    fuseOn() { return AG.unl('vereinen'); },
+    mergeOn() { return AG.unl('verschmelzen'); },
     /* Kristalle (Aufladen) offen? */
     kriOn() { return AG.Save.state.path.reached >= P.KRI_AT; },
-    /* Rezepte offen (ab Stufe 16; wer sie früher schon hatte, behält sie)? Kennt der Spielstand das Rezept-Fundstück id schon? */
+    /* Rezepte offen? Kennt der Spielstand das Rezept-Fundstück id schon? */
     mixOn() { return AG.unl('rezepte'); },
     mixKnown(id) { const K = AG.Save.state.pk; return !!(K && K.fs && K.fs[id]); },
     isFind(k, r = this.run()) { const g = this.piece(k, r); return !!(g && AG.FINDS[g.id]); },
@@ -83,57 +86,95 @@
       const F = AG.FINDS[id], have = new Set(r.army.map(a => a.id));
       return F && F.to ? r.gear.filter(g => g.h && have.has(g.h) && this.fusable(F, g)) : [];
     },
-    /* Welche Fundstücke bietet der Laden an? Die aus dem Schatz des Gebiets, soweit ihre Stufe erreicht ist (AG.FINDS[id].at) */
-    findIds(r = this.run()) { const at = AG.Save.state.path.reached, ts = (r && r.ts) || 0; return Object.keys(AG.FINDS).filter(id => { const F = AG.FINDS[id]; return (F.gb || 0) === ts && F.at <= at && !F.mix && !F.pick; }); },
+    /* Welche Fundstücke kann man in dieser Expedition finden? Die aus dem Schatz des Gebiets, soweit sie offen sind (AG.findOpen) */
+    findIds(r = this.run()) { const ts = (r && r.ts) || 0; return Object.keys(AG.FINDS).filter(id => { const F = AG.FINDS[id]; return (F.gb || 0) === ts && !F.mix && !F.pick && AG.findOpen(id); }); },
     /* Wie oft liegt Sorte id aus (Gewicht)? Keins doppelt in der Auslage. Öfter: was sich mit einem Stück der Gruppe vereinen ließe,
-       ab Stufe 9, was man schon hat und was noch verschmelzen kann, und mit den Rezepten das Gegenstück dazu
-       und die Teile eines Rezept-Fundstücks, das noch Sterne bekommen kann. Glanzstücke sind seltener, und es gibt jedes nur
-       einmal: Hat man eins, kommt es nicht wieder. */
+       mit dem Verschmelzen, was man schon hat und was noch verschmelzen kann, und mit den Rezepten das Gegenstück dazu
+       und die Teile eines Rezept-Fundstücks, das noch Sterne bekommen kann. */
     findWeight(id, r = this.run()) {
-      const F = AG.FINDS[id], own = this.packOwn(r).map(k => this.piece(k, r)).filter(g => g && !g.h), mine = own.filter(g => g.id === id);
+      const own = this.packOwn(r).map(k => this.piece(k, r)).filter(g => g && !g.h), mine = own.filter(g => g.id === id);
       if (r.gshop.some(k => k > 0 && this.piece(k, r).id === id)) return 0;
-      if (F.glanz) return mine.length ? 0 : P.GLANZ_W;
       const more = g => (g.s || 1) < AG.FIND.MAX, part = this.mixOn() && own.some(g => AG.mixOf(id, g.id) || (AG.FINDS[g.id].mix || []).includes(id) && more(g));
       return Math.max(1, this.fuseOn() && this.fuseFits(id, r).length ? P.FIT_W : 1, part || this.mergeOn() && mine.some(more) ? P.OWN_W : 1);
     },
     /* ---------- Glanzstück-Wahl ---------- */
     /* Welche Glanzstücke stehen in dieser Expedition zur Wahl? (nur Gebiete, deren Schatz welche hat) */
-    giftIds(r = this.run()) { const ts = (r && r.ts) || 0; return this.packOn(r) && AG.unl('glanzwahl') ? Object.keys(AG.FINDS).filter(id => AG.FINDS[id].pick && (AG.FINDS[id].gb || 0) === ts && !this.giftOwn(id, r)) : []; },
+    giftIds(r = this.run()) { const ts = (r && r.ts) || 0; return this.packOn(r) ? Object.keys(AG.FINDS).filter(id => AG.FINDS[id].pick && (AG.FINDS[id].gb || 0) === ts && AG.findOpen(id) && !this.giftOwn(id, r)) : []; },
     /* Hat man das Glanzstück id schon (gepackt oder im Angebot)? Jedes gibt es je Expedition einmal. */
     giftOwn(id, r = this.run()) { return r.gear.some(g => g.id === id); },
-    /* Nach dem ersten gewonnenen Elitekampf: drei davon zur Wahl. Sie stehen fest, auch nach dem Neuladen. */
+    /* Familien der Fundstücke, die man dabeihat (auch was als Geschenk noch im Angebot liegt) */
+    ownKin(r = this.run()) {
+      return [...new Set([...this.packOwn(r), ...r.gshop.filter(k => this.isGift(k, r))].flatMap(k => { const g = this.piece(k, r); return g && AG.FINDS[g.id] ? AG.kinGroup(g.id) : []; }))];
+    },
+    /* n verschiedene Sorten aus ids. Eine davon ist immer verwandt mit etwas, das man schon hat; hat man noch nichts, kommen sie
+       möglichst aus verschiedenen Familien. In zufälliger Reihenfolge, damit man den Verwandten nicht am Platz erkennt. */
+    kinPick(ids, n, r = this.run()) {
+      const pool = mix(ids.slice()), kin = this.ownKin(r), out = [], take = id => { out.push(id); pool.splice(pool.indexOf(id), 1); };
+      if (kin.length) { const c = pool.find(id => AG.kinGroup(id).some(f => kin.includes(f))); if (c) take(c); }
+      while (out.length < n && pool.length) { const fresh = kin.length ? null : pool.find(id => !AG.kinGroup(id).some(f => out.some(o => AG.kinGroup(o).includes(f)))); take(fresh || pool[0]); }
+      return mix(out);
+    },
+    /* Nach einem Sieg (Station n): Glanzstück-Wahl nach dem ersten gewonnenen Elitekampf, sonst eins von drei Fundstücken.
+       Die Angebote stehen fest, auch nach dem Neuladen. Nach dem letzten Kampf gibt es keine Wahl mehr. */
+    winOpen(n, r = this.run()) {
+      if (!n.fight || n.f >= this.FLOORS - 1 || this.choice(r) || !this.packOn(r) || !this.findsOn()) return false;
+      if (!r.w3 && !r.ts) return false;
+      return (n.t === 'elite' && this.giftOpen(r)) || (!!r.w3 && this.choiceOpen(r));
+    },
+    /* Glanzstück-Wahl öffnen (je Expedition einmal) */
     giftOpen(r = this.run()) {
       const ids = r.gl ? [] : this.giftIds(r);
       if (!ids.length) return false;
-      for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
-      const opt = ids.slice(0, 3), all = Object.keys(AG.FINDS), K = AG.Save.state.pk = AG.Save.state.pk || {}, seen = K.fs = K.fs || {};
-      r.gl = { opt: opt.sort((a, b) => all.indexOf(a) - all.indexOf(b)) };
-      opt.forEach(id => { seen[id] = 1; });   // gesehen: steht ab jetzt im Kodex
+      r.gl = { opt: this.known(this.kinPick(ids, P.CHOICE, r)) };
       return true;
     },
-    giftWaits(r = this.run()) { return !!(r && r.gl && r.gl.opt); },
-    /* Wohin kommt das Glanzstück (oder ein geschenktes Fundstück)? Ins Angebot: auf einen leeren Platz, sonst vorn – nie auf ein anderes
+    /* Eins von drei öffnen. Was man schon mit drei Sternen hat, liegt nicht mehr da. */
+    choiceOpen(r = this.run()) {
+      const full = this.packOwn(r).map(k => this.piece(k, r)).filter(g => (g.s || 1) >= AG.FIND.MAX).map(g => g.id), ids = this.findIds(r).filter(id => !full.includes(id));
+      if (!ids.length) return false;
+      r.ch = { opt: this.known(this.kinPick(ids, P.CHOICE, r)) };
+      return true;
+    },
+    /* Gesehen: steht ab jetzt im Kodex */
+    known(ids) { const K = AG.Save.state.pk = AG.Save.state.pk || {}, seen = K.fs = K.fs || {}; ids.forEach(id => { seen[id] = 1; }); return ids; },
+    /* Die offene Wahl: { opt, ice } oder null. Das Glanzstück kommt zuerst. */
+    choice(r = this.run()) { return r && r.gl && r.gl.opt ? r.gl : (r && r.ch) || null; },
+    giftWaits(r = this.run()) { return !!this.choice(r); },
+    /* Wohin kommt das gewählte (oder ein geschenktes) Fundstück? Ins Angebot: auf einen leeren Platz, sonst vorn – nie auf ein anderes
        Geschenk. War das Angebot eingefroren, weicht dort nur ein Stück Ausrüstung (das kommt wieder); liegen lauter Fundstücke aus,
-       geht es in die Seitentasche. → { i } oder { side } */
+       geht es in die Seitentasche. Liegen dort und im Angebot nur noch ungepackte Geschenke, wird das älteste dafür verkauft.
+       → { i } oder { side } oder { i, sell: Stück } */
     giftSpot(r = this.run()) {
-      const free = r.gshop.findIndex(k => !(k > 0)), side = this.sideFree(r);
+      const free = r.gshop.findIndex(k => !(k > 0)), side = this.sideFree(r), ice = r.gfrozen || (this.choice(r) || {}).ice;
       if (free >= 0) return { i: free };
       const gear = r.gshop.findIndex(k => k > 0 && !this.isFind(k, r)), any = r.gshop.findIndex(k => !this.isGift(k, r));
-      if (gear < 0 && side >= 0 && (r.gfrozen || (r.gl && r.gl.ice) || any < 0)) return { side };
-      return { i: Math.max(0, r.gfrozen || (r.gl && r.gl.ice) ? (gear < 0 ? any : gear) : any) };
+      if (gear < 0 && side >= 0 && (ice || any < 0)) return { side };
+      if (any >= 0) return { i: ice && gear >= 0 ? gear : any };
+      const old = r.gshop.filter(k => !AG.FINDS[this.piece(k, r).id].pick).sort((a, b) => a - b)[0] || r.gshop[0];
+      return { i: r.gshop.indexOf(old), sell: old };
     },
-    /* Eins nehmen, es kostet nichts. → { i } oder { side }, null wenn es nicht zur Wahl steht */
-    giftTake(id) {
-      const r = this.run();
-      if (!this.giftWaits(r) || !r.gl.opt.includes(id)) return null;
-      const g = { k: this.nextK(r), h: null, id, p: 0 }, to = this.giftSpot(r);
-      r.gear.push(g); r.gl = { got: id }; r.recruit = true;
-      if (to.side != null) this.setSide(to.side, g.k, r); else r.gshop[to.i] = g.k;
+    /* Stück g als Geschenk hinlegen (giftSpot). Was dafür im Angebot Platz macht, merkt es sich (g.un) und kommt danach zurück. → wohin */
+    giftPut(g, r = this.run()) {
+      const to = this.giftSpot(r);
+      r.gear.push(g); r.recruit = true;
+      if (to.side != null) { delete g.fr; this.setSide(to.side, g.k, r); }
+      else { const o = r.gshop[to.i], p = o > 0 && this.piece(o, r); if (p && p.h) g.un = o; if (to.sell) { r.coins += P.SKIP; if (p.un) g.un = p.un; } r.gshop[to.i] = g.k; }
       const used = new Set([...this.packOwn(r), ...r.gshop.filter(k => k > 0)]);
       r.gear = r.gear.filter(x => x.h || used.has(x.k));
+      return to;
+    },
+    /* Eins nehmen, es kostet nichts. → wohin es kam (giftPut), null wenn es nicht zur Wahl steht */
+    giftTake(id) {
+      const r = this.run(), w = this.choice(r);
+      if (!w || !w.opt.includes(id)) return null;
+      const g = { k: this.nextK(r), h: null, id, p: 0 }; if (!AG.FINDS[id].pick) g.fr = 1;
+      const to = this.giftPut(g, r);
+      if (w === r.gl) r.gl = { got: id }; else delete r.ch;
       AG.Save.write();
       return to;
     },
+    /* Keins von den dreien: dafür so viel, wie es beim Zurückgeben brächte (nicht bei der Glanzstück-Wahl) */
+    choiceSkip() { const r = this.run(); if (!r.ch || this.choice(r) !== r.ch) return 0; delete r.ch; r.coins += P.SKIP; AG.Save.write(); return P.SKIP; },
     /* Das gewählte Glanzstück und Geschenktes räumt niemand weg: Es bleibt im Angebot, bis es gepackt ist */
     isGift(k, r = this.run()) { const g = this.piece(k, r); return !!(g && AG.FINDS[g.id] && (g.fr || AG.FINDS[g.id].pick)); },
 
@@ -177,8 +218,8 @@
     packAfterFight(r = this.run()) {
       if (!r.pack) return;
       r.gear.forEach(g => { delete g.b; });
-      // eingefroren und die Glanzstück-Wahl steht an: Ein gekaufter Platz bleibt für das Glanzstück frei
-      if (r.gfrozen && this.giftWaits(r)) { r.gl.ice = 1; const i = r.gshop.findIndex(k => k < 0); r.gfrozen = false; r.gshop = r.gshop.map((k, j) => k < 0 && j !== i ? 0 : k); this.packFill(r); }
+      // eingefroren und eine Wahl steht an: Ein gekaufter Platz bleibt für das gewählte Stück frei
+      if (r.gfrozen && this.giftWaits(r)) { this.choice(r).ice = 1; const i = r.gshop.findIndex(k => k < 0); r.gfrozen = false; r.gshop = r.gshop.map((k, j) => k < 0 && j !== i ? 0 : k); this.packFill(r); }
       else if (r.gfrozen) { r.gfrozen = false; r.gshop = r.gshop.map(k => k < 0 ? 0 : k); this.packFill(r); }
       else this.packFill(r, true);
     },
@@ -370,8 +411,9 @@
       if (!(k > 0) || r.coins < this.packPrice(k, r)) return false;
       const g = this.piece(k, r);
       r.coins -= g.b = this.packPrice(k, r);
-      delete g.nw; delete g.fr;
-      r.gshop[i] = -1;
+      const u = g.un && this.piece(g.un, r), back = u && r.army.some(a => a.id === u.h) && !this.packOwn(r).includes(g.un) && !r.gshop.includes(g.un);   // unter einem Geschenk liegt noch, was ihm Platz gemacht hat
+      r.gshop[i] = back ? g.un : -1;
+      delete g.nw; delete g.fr; delete g.un;
       return true;
     },
     packBuy(i, x, y, rot) {
@@ -523,7 +565,7 @@
        meisten Kampfkraft bringt, solange Geld und Platz reichen – mit einem kleinen Abschlag (luck), weil nicht immer das
        Wunschstück ausliegt. In der allerersten Expedition ist der Rucksack im ersten Abschnitt noch zu.
        Fundstücke stehen hier nicht drin: Was sie typischerweise bringen, steckt als Faktor im Kampf (fight.fm, AG.PACK.FIND).
-       Sternfelder (ab Stufe 12): Erreichbar ist ein Sternfeld, wenn die gesuchte Art mit im Rucksack liegt (Schuhe: wenn ein Feld
+       Sternfelder (AG.UNLOCKS): Erreichbar ist ein Sternfeld, wenn die gesuchte Art mit im Rucksack liegt (Schuhe: wenn ein Feld
        frei bleibt). Davon erfüllt eine ordentliche Gruppe gut zwei Drittel (star) – die der stärksten Stücke zuerst.
        → { held: [{ id, plus, k, star }] } (für die Einschätzung auf der Gebietskarte; star = erfüllte Sternfelder) */
     TYP: { perFight: 3.4, late: [0, 1.5, 5.5, 10.5], luck: 0.9, room: 0.95, star: 0.7 },
@@ -618,8 +660,8 @@
     },
 
     /* ---------- Sternfelder ---------- */
-    /* Seltene und bessere Stücke suchen an einer festen Fuge einen bestimmten Nachbarn (AG.STAR). Offen ab Stufe 12. */
-    starsOn() { return AG.Save.state.path.reached >= AG.STAR.AT; },
+    /* Seltene und bessere Stücke suchen an einer festen Fuge einen bestimmten Nachbarn (AG.STAR). */
+    starsOn() { return AG.unl('sternfelder'); },
     /* Die Sternfelder von Stück id, läge es bei (x, y, rot): [{ x, y, dx, dy, nx, ny }] – x/y = sein Feld an der Fuge, nx/ny = das Feld dahinter.
        Gedreht wird im Uhrzeigersinn (wie das Bild): Feld (cx, cy) → (h − 1 − cy, cx), Richtung (dx, dy) → (−dy, dx). */
     starSpots(id, x, y, rot) {
@@ -641,7 +683,7 @@
       const I = o && AG.ITEMS[this.piece(o, r).id];
       return !!I && I.type === want;
     },
-    /* Sternfelder eines gepackten Stücks mit ihrem Stand: [{ …, ok }] (leer vor Stufe 12 und für Stücke ohne Sternfeld) */
+    /* Sternfelder eines gepackten Stücks mit ihrem Stand: [{ …, ok }] (leer, solange es keine Sternfelder gibt, und für Stücke ohne Sternfeld) */
     starsOf(k, r = this.run(), grid) {
       const me = this.packHas(k, r), g = this.piece(k, r);
       if (!me || !g || !g.h || !this.starsOn()) return [];
@@ -724,11 +766,22 @@
     lifted(k, r = this.run()) { const g = this.piece(k, r), F = g && AG.FINDS[g.id]; return !!(F && !F.glanz && (g.s || 1) < AG.FIND.MAX && this.packHas(k, r) && this.packTouch(k, r).some(o => this.lifts(o, r))); },
     /* Sterne, mit denen Fundstück k zählt: seine eigenen, neben dem Feenstaub einer mehr (höchstens drei) */
     findStars(k, r = this.run()) { const g = this.piece(k, r); return AG.FINDS[g.id].glanz ? 1 : (g.s || 1) + (this.lifted(k, r) ? 1 : 0); },
-    /* Fundstück k mit seinem Stand von jetzt, so wie es für einen Helden zählt: { id, k, s, n, gr } (n = wie viele Helden es stärkt),
+    /* Verwandte: die Fundstücke derselben Familie, die Fundstück k berührt (Glanzstücke zählen mit). Je Verwandtem wirkt k um AG.REL stärker. */
+    kinOf(k, r = this.run(), list = r.pack.it, grid) {
+      const g = this.piece(k, r), fam = g && AG.FINDS[g.id] && AG.FINDS[g.id].fam;
+      return fam ? this.packTouch(k, r, list, grid).filter(o => { const F = AG.FINDS[this.piece(o, r).id]; return F && F.fam && F.fam.some(f => fam.includes(f)); }) : [];
+    },
+    /* Alle Paare von Verwandten, die sich berühren: [{ a, b }] (für die goldenen Laschen) */
+    kinPairs(r = this.run(), list = r.pack.it) {
+      const g = this.packGrid(r, [], list), out = [];
+      list.forEach(it => { if (this.isFind(it.k, r)) this.kinOf(it.k, r, list, g).forEach(b => { if (it.k < b) out.push({ a: it.k, b }); }); });
+      return out;
+    },
+    /* Fundstück k mit seinem Stand von jetzt, so wie es für einen Helden zählt: { id, k, s, n, gr, v } (n = wie viele Helden es stärkt, v = Verwandte daneben),
        bei einem Kristall dazu e = Sekunden bis zur Entladung, ek = berührte Stücke mit goldenem Stern und x2 = entlädt sich doppelt */
     findState(k, r = this.run(), field) {
       const g = this.piece(k, r), f = field || this.fieldArmy(r), kr = AG.FINDS[g.id].kri && (this.packHas(k, r) ? this.krSecs(r, f).get(k) : { e: AG.krSec(g.id, g.sl, g.s), ek: [] });
-      return Object.assign({ id: g.id, k, s: this.packHas(k, r) ? this.findStars(k, r) : g.s || 1, n: this.findFor(k, r, f).length, gr: g.gr || 0 }, kr ? Object.assign({ e: kr.e, ek: kr.ek }, kr.x2 ? { x2: 1 } : null) : null);
+      return Object.assign({ id: g.id, k, s: this.packHas(k, r) ? this.findStars(k, r) : g.s || 1, n: this.findFor(k, r, f).length, gr: g.gr || 0, v: this.packHas(k, r) ? this.kinOf(k, r).length : 0 }, kr ? Object.assign({ e: kr.e, ek: kr.ek }, kr.x2 ? { x2: 1 } : null) : null);
     },
     /* Gepackte Fundstücke, die für Gruppenmitglied a wirken (die liegenden) */
     packFinds(a, field, r = this.run()) {
@@ -774,7 +827,7 @@
       return to;
     },
 
-    /* ---------- Fundstücke: Verschmelzen (ab Stufe 9) ---------- */
+    /* ---------- Fundstücke: Verschmelzen ---------- */
     /* Was entsteht, wenn die Fundstücke a und b verschmelzen? Zwei gleiche mit gleich vielen Sternen ergeben eins mit einem Stern mehr
        (höchstens drei). Glanzstücke verschmelzen nicht. Zwei Keimlinge zählen ihr Wachstum zusammen.
        Rezepte: Zwei verschiedene, die zusammenpassen (AG.mixOf), ergeben mit gleich vielen Sternen ein neues mit ebenso vielen (mix: 1).

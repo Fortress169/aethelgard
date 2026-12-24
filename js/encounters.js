@@ -1,4 +1,4 @@
-/* Begegnungen auf der Expedition (ab Stufe 5; davor gelten die sechs einfachen Ereignisse E.EVENTS).
+/* Begegnungen auf der Expedition (ab Stufe 3; davor gelten die sechs einfachen Ereignisse E.EVENTS).
    Jede Karte hat zwei Ebenen, auf denen nur Begegnungen liegen: eine im ersten, eine im zweiten Abschnitt, je zwei Figuren nebeneinander.
    Der Weg entscheidet, zu wem man kommt. Jede Figur macht zwei gute Angebote, eins davon bekommt man. Niemand kommt zweimal vor.
    Zustand im Lauf:
@@ -12,6 +12,7 @@
   const E = AG.Expedition, P = AG.PACK;
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const K = AG.ENC = {
+    at: 3,                                       // ab dieser erreichten Stufe
     schuhe: 6, wachs: 5, moos: 5, erz: 4,        // Sternfunken
     glas: 3, glasN: 3, dopN: 2,                  // Funkenglas: so viel mehr, so viele Siege · Echo: so viele doppelte Siege
     stern: 3,                                    // Sternfunken, die es zu einem Stern dazugibt (Honigbaum, Steinschleifer)
@@ -24,12 +25,12 @@
   const zahl = n => ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs'][n] || String(n);
 
   Object.assign(E, {
-    /* Karten mit Figuren gibt es, sobald es Fundstücke gibt (erreichte Stufe) */
-    encOn() { return this.findsOn(); },
-    /* Wer könnte in dieser Expedition stehen? Die Figuren des Gebiets, deren Stufe erreicht ist; sind es weniger als vier, hilft der Wanderer aus. */
+    /* Karten mit Figuren gibt es ab der erreichten Stufe K.at, sobald es Fundstücke gibt */
+    encOn() { return AG.Save.state.path.reached >= K.at && this.findsOn(); },
+    /* Wer könnte in dieser Expedition stehen? Die Figuren des Gebiets, deren Stufe erreicht ist (un: und deren Freischaltung da ist); sind es weniger als vier, hilft der Wanderer aus. */
     encWho(stage) {
       const at = AG.Save.state.path.reached, gb = AG.treasureAt(stage), all = Object.keys(AG.ENCOUNTERS);
-      const ids = all.filter(k => AG.ENCOUNTERS[k].gb === gb && AG.ENCOUNTERS[k].at <= at);
+      const ids = all.filter(k => { const W = AG.ENCOUNTERS[k]; return W.gb === gb && W.at <= at && (!W.un || AG.unl(W.un)); });
       if (ids.length < 4 && !ids.includes('wanderer')) ids.push('wanderer');
       return ids;
     },
@@ -55,13 +56,9 @@
 
     /* Ein Fundstück geschenkt bekommen: Es liegt kostenlos im Angebot und bleibt dort, bis es gepackt ist. → { i } oder { side } */
     giveFind(r, id, o = {}) {
-      const g = { k: this.nextK(r), h: null, id, p: 0, fr: 1 }, to = this.giftSpot(r);
+      const g = { k: this.nextK(r), h: null, id, p: 0, fr: 1 };
       if (o.s > 1) g.s = o.s; if (o.gr) g.gr = o.gr; if (o.sl) g.sl = o.sl;
-      r.gear.push(g); r.recruit = true;
-      if (to.side != null) { delete g.fr; this.setSide(to.side, g.k, r); } else r.gshop[to.i] = g.k;
-      const used = new Set([...this.packOwn(r), ...r.gshop.filter(k => k > 0)]);
-      r.gear = r.gear.filter(x => x.h || used.has(x.k));
-      return to;
+      return this.giftPut(g, r);
     },
     /* Fundstück k um n Sterne heben (höchstens drei) → neue Sterne */
     findUp(r, k, n = 1) { const g = this.piece(k, r); return g.s = Math.min(AG.FIND.MAX, s1(g) + n); },
@@ -118,30 +115,30 @@
 
   /* gb = Gebietsschatz (AG.TREASURES), at = ab dieser erreichten Stufe. Das Bild liegt unter assets/encounters/<id>.webp */
   AG.ENCOUNTERS = {
-    wanderer: { gb: 0, at: 5, name: 'Der müde Wanderer', say: '„Meine armen Füße! Der Korb ist auch viel zu schwer.“', a: [
+    wanderer: { gb: 0, at: 3, name: 'Der müde Wanderer', say: '„Meine armen Füße! Der Korb ist auch viel zu schwer.“', a: [
       { t: 'In den Korb greifen', d: () => E.mergeOn() ? 'Eins von drei Fundstücken, schon mit zwei Sternen.' : 'Eins von drei Fundstücken nehmen.', ic: 'itm-f_gluehglas', tone: 'find', ok: 'Nehmen',
-        ask(r, n) { const s = E.mergeOn() ? 2 : 1; return [{ q: 'Was nimmst du?', list: E.encRoll(n, 'a', () => shuffle(E.encFinds(r)).slice(0, 3)).map(f => ({ f, s })) }]; },
+        ask(r, n) { const s = E.mergeOn() ? 2 : 1; return [{ q: 'Was nimmst du?', list: E.encRoll(n, 'a', () => E.kinPick(E.encFinds(r), 3, r)).map(f => ({ f, s })) }]; },
         say: (r, [a]) => ({ n: plain(a.f), l: [eff(a.f, a.s)] }),
         run(r, [a]) { const to = E.giveFind(r, a.f, { s: a.s }); return { toast: `<b>${plain(a.f)}</b> liegt ${where(to)}` }; } },
       coins('Seine Schuhe flicken', K.schuhe, `Zum Dank bekommst du ${K.schuhe} Sternfunken.`)] },
-    honigbaum: { gb: 0, at: 5, name: 'Der Honigbaum', say: 'Goldener Honig tropft aus dem Stamm. Die Bienen teilen gern.', a: [
+    honigbaum: { gb: 0, at: 3, name: 'Der Honigbaum', say: 'Goldener Honig tropft aus dem Stamm. Die Bienen teilen gern.', a: [
       { t: 'Honig naschen', d: '+1 Herz, auch über das Maximum hinaus.', ic: 'i-heart', run(r) { r.hearts++; r.maxHearts = Math.max(r.maxHearts, r.hearts); return { toast: '+1 Herz' }; } },
       { t: 'Wachs mitnehmen', two: () => E.mergeOn() ? WACHS : FUNKEN }] },
-    brunnen: { gb: 0, at: 5, name: 'Der Wunschbrunnen', say: 'Tief unten leuchtet es. Einen Wunsch hast du frei.', a: [
+    brunnen: { gb: 0, at: 3, name: 'Der Wunschbrunnen', say: 'Tief unten leuchtet es. Einen Wunsch hast du frei.', a: [
       { t: 'Fundstück wünschen', d: () => E.mergeOn() ? 'Eins deiner Wahl, schon mit zwei Sternen und kostenlos.' : 'Eins deiner Wahl liegt kostenlos in deinem Angebot.', ic: 'itm-f_mondsplitter', tone: 'find', ok: 'Wünschen',
         ask: r => [{ q: 'Was wünschst du dir?', list: E.encFinds(r).map(f => ({ f, s: E.mergeOn() ? 2 : 1 })) }],
         say: (r, [a]) => ({ n: plain(a.f), l: [eff(a.f, a.s)] }),
         run(r, [a]) { const to = E.giveFind(r, a.f, { s: a.s }); return { toast: `<b>${plain(a.f)}</b> liegt ${where(to)}` }; } },
       segen('Um Segen bitten', 'Der Wunschbrunnen')] },
-    reigen: { gb: 0, at: 5, name: 'Der Lichterreigen', say: 'Hunderte Lichter tanzen im Kreis und winken dich näher.', a: [
+    reigen: { gb: 0, at: 3, name: 'Der Lichterreigen', say: 'Hunderte Lichter tanzen im Kreis und winken dich näher.', a: [
       held('Ihnen folgen', 'Ein Held mit einem Stern steigt auf zwei Sterne.', 'Folgen'),
       { t: 'Ein Glas füllen', d: `Die nächsten ${zahl(K.glasN)} Siege bringen je ${K.glas} Sternfunken mehr.`, ic: 'i-star', run(r) { r.glas = (r.glas || 0) + K.glasN; return { toast: `Die nächsten ${zahl(K.glasN)} Siege: je +${K.glas} Sternfunken` }; } }] },
-    truhe: { gb: 0, at: 5, name: 'Die moosige Truhe', say: 'Das Schloss ist alt. Und es sieht hungrig aus.', a: [
+    truhe: { gb: 0, at: 3, name: 'Die moosige Truhe', say: 'Das Schloss ist alt. Und es sieht hungrig aus.', a: [
       { t: 'Aufbrechen', d: 'Seltene oder epische Beute. In einem von vier Fällen kostet es ein Herz.', ic: 'i-chest', risk: 1, no: needHeart,
         run(r) { const id = E.giveItem(['rare', 'rare', 'rare', 'epic']), bad = Math.random() < K.falle && E.heartPay(r);
           return { res: { item: id, t: AG.ITEMS[id].name, x: bad ? 'Die Beute gehört dir. Doch das Schloss schnappt zu: −1 Herz.' : 'Das Schloss gibt nach. Die Beute gehört dir.', bad } }; } },
       coins('Das Moos durchsuchen', K.moos)] },
-    pilzkreis: { gb: 0, at: 9, late: 1, name: 'Der Pilzkreis', say: 'Die Pilze summen. Was hineinfällt, kommt anders heraus.', a: [
+    pilzkreis: { gb: 0, at: 3, un: 'verschmelzen', late: 1, name: 'Der Pilzkreis', say: 'Die Pilze summen. Was hineinfällt, kommt anders heraus.', a: [
       { t: 'Fundstück hineinlegen', d: 'In drei von vier Fällen steigt es um zwei Sterne, sonst ist es fort.', ic: 'i-star', tone: 'find', risk: 1, no: needLow, ok: 'Hineinlegen',
         ask: r => [{ q: 'Was legst du hinein?', list: E.encOwn(r, g => s1(g) < AG.FIND.MAX).map(tile) }],
         say: (r, [a]) => { const s = Math.min(AG.FIND.MAX, a.s + K.pilzS); return { n: plain(a.f), l: [eff(a.f, a.s, a.gr), Object.assign(eff(a.f, s, a.gr), { up: 1 })] }; },
@@ -160,7 +157,7 @@
       held('Held spiegeln', 'Ein Held mit einem Stern steigt auf zwei Sterne.', 'Spiegeln')] },
     tausch: { gb: 1, at: 11, name: 'Die Tauschhändlerin', say: '„Kopfüber sieht man erst, was etwas wert ist, Liebes.“', a: [
       { t: 'Tauschen', d: `Ein Fundstück gegen ein anderes mit einem Stern mehr, dazu ${K.tausch} Sternfunken.`, ic: 'i-shop', tone: 'find', no: needFind, ok: 'Tauschen',
-        ask(r, n) { return [{ q: 'Was gibst du her?', list: E.encOwn(r).map(tile) }, { q: 'Was nimmst du dafür?', list: E.encRoll(n, 'a', () => shuffle(E.encFinds(r)).slice(0, 3)).map(f => ({ f })) }]; },
+        ask(r, n) { return [{ q: 'Was gibst du her?', list: E.encOwn(r).map(tile) }, { q: 'Was nimmst du dafür?', list: E.encRoll(n, 'a', () => E.kinPick(E.encFinds(r), 3, r)).map(f => ({ f })) }]; },
         say: (r, [a, b]) => ({ n: b ? (a ? `${plain(a.f)} › ${plain(b.f)}` : plain(b.f)) : plain(a.f), l: [a && eff(a.f, a.s, a.gr), b && Object.assign(eff(b.f, a ? more(a.s) : 1), a && { up: 1 })].filter(Boolean) }),
         run(r, [a, b]) { const g = E.piece(a.k, r); g.s = more(s1(g)); g.id = b.f; ['gr', 'sl', 'nw', 'b'].forEach(x => delete g[x]); r.coins += K.tausch; E.findSeen(g.k, r); delete g.nw; return { toast: `<b>${plain(b.f)}</b> liegt jetzt an derselben Stelle, dazu +${K.tausch} Sternfunken` }; } },
       { t: 'Handeln', d: 'Fundstücke kosten bis zum Ende der Expedition nur noch 1 Sternfunken.', ic: 'i-star', run(r) { r.rab = K.rab; return { toast: 'Fundstücke kosten jetzt weniger' }; } }] },
@@ -182,7 +179,7 @@
         run(r, [a]) { const to = E.giveFind(r, a.f), K0 = AG.Save.state.pk = AG.Save.state.pk || {}; (K0.fs = K0.fs || {})[a.f] = 1; return { toast: `<b>${plain(a.f)}</b> liegt ${where(to)}` }; } },
       coins('Erz sammeln', K.erz)] }
   };
-  /* Der Honigbaum: Wachs hebt ein Fundstück, sobald es Sterne gibt (ab Stufe 9), vorher bringt es Sternfunken */
+  /* Der Honigbaum: Wachs hebt ein Fundstück, sobald es Sterne gibt (mit dem Verschmelzen), vorher bringt es Sternfunken */
   const WACHS = stern('Wachs mitnehmen', 'Einreiben'), FUNKEN = coins('Wachs mitnehmen', K.wachs);
   for (const k in AG.ENCOUNTERS) { const F = AG.ENCOUNTERS[k]; F.id = k; F.img = `assets/encounters/${k}.webp`; }
   /* Die zwei Angebote einer Figur, so wie sie gerade gelten */

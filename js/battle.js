@@ -151,6 +151,34 @@
   const AIM_N = 3;           // Feld-Angriffe: so viele Proben sagen voraus, wo die Gruppe beim ersten Einschlag steht
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
+  /* Kleine Bilder aus dem Rucksack, einmal gemalt und dann nur noch kopiert: Biene, Schlehendorn, Irrlicht, Spore und Giftblase */
+  const FLY = { bee: { dur: 0.36, n: 3, lag: 0.13, size: 0.3, bow: 0.12, arc: 0.12 }, thorn: { dur: 0.26, n: 3, lag: 0.1, size: 0.34, bow: 0, arc: 0, turn: 1 },
+    wisp: { dur: 0.42, n: 1, lag: 0, size: 0.46, bow: 0.3, arc: 0.3 }, spore: { dur: 0.5, n: 3, lag: 0.12, size: 0.26, bow: 0.2, arc: 0.4 } };
+  const SPRITES = {};
+  function spriteOf(kind) {
+    if (SPRITES[kind]) return SPRITES[kind];
+    const cv = document.createElement('canvas'), N = 96; cv.width = cv.height = N;
+    const c = cv.getContext('2d'), el = (x, y, rx, ry, fill, st, lw) => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 6.283); if (fill) { c.fillStyle = fill; c.fill(); } if (st) { c.strokeStyle = st; c.lineWidth = lw; c.stroke(); } };
+    const ball = (x, y, r, stops) => { const g = c.createRadialGradient(x, y, 0, x, y, r); stops.forEach(([p, col]) => g.addColorStop(p, col)); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); };
+    c.lineCap = c.lineJoin = 'round';
+    if (kind === 'bee') {
+      el(40, 26, 12, 19, 'rgba(234,246,255,.95)', '#2a1408', 4); el(57, 26, 11, 17, 'rgba(234,246,255,.95)', '#2a1408', 4);
+      el(48, 55, 30, 21, '#ffcf3f', '#2a1408', 5); c.strokeStyle = '#2a1408'; c.lineWidth = 7; [[41, 18], [57, 17]].forEach(([x, h]) => { c.beginPath(); c.moveTo(x, 55 - h); c.lineTo(x, 55 + h); c.stroke(); }); el(68, 50, 3.6, 3.6, '#2a1408');
+    } else if (kind === 'thorn') {
+      c.beginPath(); c.moveTo(88, 48); c.lineTo(16, 36); c.quadraticCurveTo(28, 48, 16, 60); c.closePath(); c.fillStyle = '#7b5a3c'; c.fill(); c.strokeStyle = '#2a1408'; c.lineWidth = 5; c.stroke();
+      c.beginPath(); c.moveTo(80, 47); c.lineTo(26, 40); c.strokeStyle = '#c9a77c'; c.lineWidth = 4; c.stroke();
+    } else if (kind === 'wisp') {
+      ball(48, 52, 44, [[0, 'rgba(190,240,255,.95)'], [0.4, 'rgba(96,176,255,.6)'], [1, 'rgba(70,130,255,0)']]);
+      c.beginPath(); c.moveTo(48, 12); c.bezierCurveTo(62, 32, 74, 42, 72, 60); c.bezierCurveTo(70, 80, 26, 80, 24, 60); c.bezierCurveTo(22, 44, 38, 34, 48, 12); c.fillStyle = '#5fb4ff'; c.fill(); c.strokeStyle = '#2b5fae'; c.lineWidth = 3.5; c.stroke();
+      ball(48, 60, 20, [[0, '#f4ffff'], [0.6, 'rgba(190,245,255,.9)'], [1, 'rgba(150,225,255,0)']]); el(40, 60, 3.4, 5, '#1f4d8f'); el(56, 60, 3.4, 5, '#1f4d8f');
+    } else {   // Giftblase und Spore
+      const b = kind === 'bubble';
+      el(48, 48, 36, 36, b ? 'rgba(164,82,208,.62)' : 'rgba(150,72,196,.85)', '#ecd0ff', b ? 6 : 4); el(36, 34, 9, 7, 'rgba(255,255,255,.9)');
+      if (!b) { el(60, 58, 7, 7, 'rgba(230,190,255,.8)'); el(42, 62, 5, 5, 'rgba(230,190,255,.7)'); }
+    }
+    return SPRITES[kind] = cv;
+  }
+
   AG.Battle = {
     /* Kampf-Station der Expedition öffnen */
     openNode(node) {
@@ -217,7 +245,7 @@
 
     restoreFight() {
       const run = this.run;
-      this.fx = []; this.nums = []; this.shouts = []; this.bigFlash = []; this.embers = []; this.shatter = []; this.starQ = []; this.endT = 0; this.acc = 0;
+      this.fx = []; this.nums = []; this.shouts = []; this.bigFlash = []; this.embers = []; this.shatter = []; this.flies = []; this.starQ = []; this.endT = 0; this.acc = 0;
       this.sim = AG.Sim.restore(run.snap);
       this.heroes = this.sim.units.filter(u => u.side === 'hero');
       this.foes = this.sim.units.filter(u => u.side === 'foe');
@@ -241,7 +269,7 @@
           <button class="bx-ib" data-b="retreat" aria-label="Zur Karte">${AG.icon('i-map')}</button>
           <div class="bx-title">
             <div class="bx-l1"><small data-b="region"></small><div class="bx-hearts" data-b="dots"></div></div><b data-b="name"></b>
-            <div class="bt-boss" data-b="boss" hidden><span data-b="bossname"></span><div class="bt-bossbar"><i data-b="bosshp"></i><em data-b="bosssh"></em></div><div class="bt-baff" data-b="bossaff"></div></div>
+            <div class="bt-boss" data-b="boss" hidden><span data-b="bossname"></span><div class="bt-bossbar"><i data-b="bosshp"></i><u data-b="bosspo"></u><em data-b="bosssh"></em></div><div class="bt-baff" data-b="bossaff"></div></div>
             <div class="bx-bands"><button class="bx-plan" data-b="plan" hidden></button><button class="bx-plan bx-big" data-b="big" hidden></button></div>
           </div>
           <div class="bx-side"><div class="bx-coins">${AG.icon('i-star')}<b data-b="coins"></b></div>
@@ -644,7 +672,7 @@
     setupFight(quiet) {
       const S = AG.Save.state, run = this.run, fight = this.fight;
       this.phase = 'prep'; run.phase = 'prep'; delete run.snap; delete run.res;
-      this.fx = []; this.nums = []; this.shouts = []; this.bigFlash = []; this.embers = []; this.shatter = []; this.starQ = []; this.sim = null; this.endT = 0; this.resultShown = false;
+      this.fx = []; this.nums = []; this.shouts = []; this.bigFlash = []; this.embers = []; this.shatter = []; this.flies = []; this.starQ = []; this.sim = null; this.endT = 0; this.resultShown = false;
       this.q('result').hidden = true; this.q('pack').hidden = false;
 
       const T = this.makeTeams(fight);
@@ -939,7 +967,7 @@
       const st = `<span class="${gain < 0 ? 'neg' : 'up'}">${gain < 0 ? '−' : '+'}${Math.abs(gain)}\u00a0% Kampfkraft</span> · Bild antippen zeigt die Werte`;
       // Stücke mit Sternfeld tragen ihre Sternmarke: golden = erfüllt, blass = wartet
       const lv = E.starLevels(r), mark = g => g.h && E.starsOn() && AG.STAR.count(g.id) ? `<i class="hc-sm${lv.get(g.k) ? ' on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8 5.9 21.1l1.2-6.9-5-4.8 6.9-.9z"/></svg></i>` : '';
-      const pics = [...mine, ...finds].map(g => `<button data-g="${g.k}" ${g.h ? '' : `data-f="${g.id}" `}class="${g.h ? '' : AG.FINDS[g.id].glanz ? 'find glanz' : AG.FINDS[g.id].kri ? 'find kri' : 'find'}" style="--r:${AG.pcolor(g.id)}" aria-label="${AG.pdef(g.id).name.replace(/\u00ad/g, '')}">${AG.icon(AG.pdef(g.id).icon)}${mark(g)}</button>`).join('');
+      const pics = [...mine, ...finds].map(g => `<button data-g="${g.k}" ${g.h ? '' : `data-f="${g.id}" `}class="${g.h ? '' : (AG.FINDS[g.id].glanz ? 'find glanz' : AG.FINDS[g.id].kri ? 'find kri' : 'find') + (AG.famsOf(g.id).length ? ' fam' : '')}" style="--r:${AG.pcolor(g.id)};${AG.famVars(g.id)}" aria-label="${AG.pdef(g.id).name.replace(/\u00ad/g, '')}">${AG.icon(AG.pdef(g.id).icon)}${mark(g)}</button>`).join('');
       return `<div class="hc-pack ${on ? 'on' : 'rest'}"><b>Rucksack <em>· ${on ? 'wirkt' : 'ruht'}</em></b><span class="pics${n > 8 ? ' many' : ''}" style="--n:${n}">${pics}</span>
         <span>${on ? st : u.bench ? 'Die Ausrüstung wirkt nur auf dem Feld.' : 'Bei zwei gleichen Helden wirkt sie nur für den stärkeren.'}</span></div>`;
     },
@@ -964,7 +992,7 @@
         const g = E.piece(+b.dataset.g), F = AG.FINDS[b.dataset.f], I = g && AG.ITEMS[g.id], L = AG.Screens.loot;
         // ein Fundstück: liegt es im Rucksack, oder steckt es seit dem Vereinen in einem Stück?
         if (F) { const f = finds.find(x => x.k === +b.dataset.g && x.id === b.dataset.f) || { id: b.dataset.f }, s = AG.findStars(f);
-          return AG.UI.tip(b, `<b>${F.name.replace(/\u00ad/g, '')}${s > 1 ? ' ' + AG.starStr(s) : ''}</b> · ${AG.findKind(b.dataset.f)}<br>${AG.findText(f).split('|').map(t => t.replace(/ /g, '\u00a0')).join('<br>')}<br>${f.e ? `Entlädt sich alle ${f.e}\u00a0Sekunden.<br>` : ''}${I ? `Steckt in: ${I.name.replace(/\u00ad/g, '')}.` : 'Berührt im Rucksack ein Stück dieses Helden.'}`); }
+          return AG.UI.tip(b, `<b>${F.name.replace(/\u00ad/g, '')}${s > 1 ? ' ' + AG.starStr(s) : ''}</b> · ${AG.famText(b.dataset.f)}<br>${AG.findText(f).split('|').map(t => t.replace(/ /g, '\u00a0')).join('<br>')}<br>${f.e ? `Entlädt sich alle ${f.e}\u00a0Sekunden.<br>` : ''}${I ? `Steckt in: ${I.name.replace(/\u00ad/g, '')}.` : 'Berührt im Rucksack ein Stück dieses Helden.'}`); }
         if (!I) return;
         const IS = AG.itemStats({ id: g.id, plus: g.p }), perk = L.perkText(I);
         // Sternfeld: erfüllt mit goldener Wirkung, sonst blass mit dem, was noch fehlt
@@ -1035,6 +1063,7 @@
       this.fx = this.fx.filter(f => (f.t += rdt) < f.dur);
       this.bigFlash = this.bigFlash.filter(f => (f.t += rdt) < f.dur);
       if (this.shatter.length) this.shatter = this.shatter.filter(f => (f.t += rdt) < f.dur);
+      if (this.flies.length) this.flies = this.flies.filter(f => (f.t += rdt) < f.dur);
       // Großangriff: die angezeigte Uhr gleitet der echten nach (beim Stören dreht der Ring sichtbar zurück)
       for (const u of this.foes) if (u.bigT != null) {
         u._bigShow = u._bigShow == null || u.bigT < u._bigShow ? u.bigT : u._bigShow + (u.bigT - u._bigShow) * Math.min(1, dt * 9);
@@ -1050,6 +1079,9 @@
         // nur bei Änderung anfassen – sonst rechnet der Browser jedes Bild das Layout neu
         const hp = Math.round(b.hp / b.maxHp * 400) / 4, shd = Math.round(Math.min(100, b.shield / b.maxHp * 100) * 4) / 4;
         if (hp !== this._bossHp) { this._bossHp = hp; this.q('bosshp').style.transform = `scaleX(${hp / 100})`; }
+        // Gift am Boss: der violette Teil am Ende seines Lebens (siehe poiPart)
+        const po = Math.round(this.poiPart(b) * 400) / 4, pk = po ? hp + '/' + po : 0;
+        if (pk !== this._bossPo) { this._bossPo = pk; this.q('bosspo').style.transform = `translateX(${Math.max(0, hp - po)}%) scaleX(${Math.min(hp, po) / 100})`; }
         if (shd !== this._bossSh) { this._bossSh = shd; this.q('bosssh').style.transform = `scaleX(${shd / 100})`; this.q('bosssh').classList.toggle('kr', b.bigArm > 0); }
       }
     },
@@ -1062,6 +1094,7 @@
         if (e.src && e.src.boss) this.shake = Math.max(this.shake, 3);
       } else if (e.t === 'star') this.onStar(e);
       else if (e.t === 'find') this.onFind(e);
+      else if (e.t === 'fly') this.flies.push({ t: 0, dur: FLY[e.kind].dur, kind: e.kind, u: e.u, to: e.to, r: e.u.py, c: e.u.px, tr: e.to.py, tc: e.to.px, k: Math.random() * 2 - 1 });
       else if (e.t === 'heal') this.addNum(e.u, e.v, 'heal', false);
       else if (e.t === 'shake') this.shake = Math.max(this.shake, Math.min(4, e.v * 0.6));
       else if (e.t === 'shout') { this.shouts = this.shouts.filter(s => s.u !== e.u); this.shouts.push({ u: e.u, text: e.text, t: 0, col: e.col, big: e.big }); }
@@ -1094,7 +1127,7 @@
         if (n) { if (kind !== 'word') n.v += v; return; }
       }
       const word = kind === 'word';
-      this.nums.push({ u, r: u.py, c: u.px, v, crit, t: pic ? -this.starWait(u) : 0, life: crit || pic ? 1.05 : 0.85, kind, pic,
+      this.nums.push({ u, r: u.py, c: u.px, v, crit, t: pic ? -Math.max(this.starWait(u), this.flyWait(u, kind)) : 0, life: crit || pic ? 1.05 : 0.85, kind, pic,
         jx: word || pic && kind !== 'dmg' && kind !== 'hurt' ? 0 : kind === 'heal' ? 0.25 : (Math.random() - 0.5) * 0.3 });
     },
 
@@ -1320,7 +1353,7 @@
       const F = AG.FINDS[m.id], st = m.st || AG.Expedition.findState(m.k), s = AG.findStars(st), names = m.us.map(u => AG.HEROES[u.kind].name);
       const who = names.length > 1 ? names.slice(0, -1).join(', ') + ' und ' + names[names.length - 1] : names[0];
       const lines = AG.findText(st).split('|');
-      return `<b>${F.name.replace(/\u00ad/g, '')}${s > 1 ? ' ' + AG.starStr(s) : ''}</b> · ${AG.findKind(m.id)}`
+      return `<b>${F.name.replace(/\u00ad/g, '')}${s > 1 ? ' ' + AG.starStr(s) : ''}</b> · ${AG.famText(m.id)}`
         + lines.map((t, i) => `<span class="rk-t2 ${AG.findCls(m.id) || 'fd'}${i ? ' more' : ''}">${i ? '' : '<i>●</i>'}${t}</span>`).join('')
         + (F.kri ? `<span class="rk-t2"><i>★</i>Entlädt sich alle ${st.e} Sekunden${st.x2 ? ' doppelt' : ''}</span>` : '')
         + `<span class="rk-t3">${st.set ? 'Steckt in ' + AG.ITEMS[AG.Expedition.piece(m.k).id].name.replace(/\u00ad/g, '') + ' · wirkt' : 'Wirkt'} für ${who}</span>${end != null ? end : this.sim ? this.findGain(m) : ''}`;
@@ -1340,6 +1373,8 @@
     },
     /* Bild des Stücks hinter einem Sternfeld- oder Kristall-Ereignis (für die Zahl am Ziel) */
     starPic(u, k) { const s = u && u.sf && u.sf[k], f = !s && u && u.fd && u.fd[k]; return s ? AG.ITEMS[s.id].icon : f ? AG.FINDS[f.id].icon : null; },
+    /* Bienen, Schlehen und Irrlichter sind noch unterwegs: Die Zahl am Ziel erscheint, wenn sie ankommen */
+    flyWait(u, kind) { if (kind !== 'dmg') return 0; let w = 0; for (const f of this.flies) if (f.to === u && f.kind !== 'spore') w = Math.max(w, f.dur * 0.85 - f.t); return w; },
     /* Je Figur höchstens ein Zeichen aus dem Rucksack zur selben Zeit: Das nächste wartet kurz, auch auf einen Ruf über ihrem Kopf */
     starWait(u) {
       let w = 0;
@@ -1582,7 +1617,7 @@
       let end = m.why ? `<span class="rk-t3 rk-t4">${m.h ? `Wirkt nur, wenn ${AG.HEROES[m.h].name} auf dem Feld steht.` : AG.FINDS[m.id].fx.lift ? 'Berührt kein Fundstück, das gewirkt hat.' : AG.FINDS[m.id].fx.wish ? 'Berührt kein Stück mit Sternmarke.' : AG.FINDS[m.id].fx.fork || AG.FINDS[m.id].fx.prism ? 'Berührt keinen Kristall, der gewirkt hat.' : 'Berührt kein Stück eines Helden auf dem Feld.'}</span>`
         : parts.length ? `<span class="tip-v rk-t4">${parts.slice(0, 2).join(' · ')}${parts.length > 2 ? '<br>' + parts.slice(2).join(' · ') : ''}</span>` : m.g === 3 && m.find && m.t.includes('<b>') ? `<span class="tip-v rk-t4">${m.t}</span>` : m.old ? '' : '<span class="rk-t3 rk-t4">In diesem Kampf nichts gebracht</span>';
       if (m.find) { if (c && AG.FINDS[m.id].med && !AG.FINDS[m.id].fx.tone) end += `<span class="rk-t3">${c}× ${AG.FINDS[m.id].kri ? 'entladen' : 'ausgelöst'}</span>`; if (grew) end += `<span class="rk-t3">Durch den Sieg gewachsen: +${grew.gr - grew.by}\u00a0% → +${grew.gr}\u00a0%</span>`;
-        return m.us.length ? this.findHtml(m, end) : `<b>${AG.FINDS[m.id].name.replace(/\u00ad/g, '')}</b> · ${AG.findKind(m.id)}` + end; }
+        return m.us.length ? this.findHtml(m, end) : `<b>${AG.FINDS[m.id].name.replace(/\u00ad/g, '')}</b> · ${AG.famText(m.id)}` + end; }
       const I = AG.ITEMS[m.id], perk = AG.Screens.loot.perkText(I), head = `<b>${I.name.replace(/\u00ad/g, '')}${m.p ? ' +' + m.p : ''}</b> · ${AG.HEROES[m.h || m.u.kind].name}`;
       const x = m.s && m.s.c ? AG.STAR.gain(m.s) : '';
       return head + `<span class="rk-t3 bz-st">${AG.sumParts([{ id: m.id, plus: m.p }], []).map(q => q.t).join(' · ')}</span>${perk ? `<span class="rk-t3 bz-st">${perk}</span>` : ''}${end}`
@@ -1686,6 +1721,8 @@
       if (RP.length && this.phase === 'prep') this.drawRoleArrows(c, t, RP);
       if (RP.length) this.drawRoleTop(c, t, RP);
       this.drawProj(c, t);
+      this.drawPoison(c, t, list);
+      if (this.flies.length) this.drawFlies(c);
       this.drawFx(c, false);
       for (const it of list) this.drawBars(c, it);
       if (bigOn) this.drawBigTop(c, t, BP, list);
@@ -2780,6 +2817,9 @@
       c.fillStyle = u.side === 'hero' ? '#8fd16a' : '#e2675a';
       if (u.side === 'hero' && f < 0.35) c.fillStyle = '#f0c040';
       roundRect(c, x, y, w * f, h, 2); c.fill();
+      // Gift: der violette Teil am Ende des Lebens – so viel nimmt es in den nächsten Sekunden
+      const po = Math.min(f, this.poiPart(u));
+      if (po * w >= 1) { c.fillStyle = '#b05fe0'; roundRect(c, x + w * (f - po), y, w * po, h, 2); c.fill(); }
       c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(x, y, w * f, 1.5);
       if (u.shield > 1) {
         const sw = clamp(u.shield / u.maxHp, 0, 1) * w;
@@ -2804,6 +2844,39 @@
         c.globalAlpha = 1;
       }
       c.restore();
+    },
+
+    /* So viel vom ganzen Leben nimmt das Gift dieser Figur in den nächsten drei Sekunden (0…1) */
+    poiPart(u) { if (!u.po || !u.alive) return 0; let v = 0; for (const e of u.po) v += e[3]; return Math.min(1, v * 3 / u.maxHp); },
+    /* Vergiftete: ein paar violette Blasen steigen um die Figur auf (je stärker das Gift, desto mehr, höchstens fünf) */
+    drawPoison(c, t, list) {
+      for (const it of list) {
+        const u = it.u, k = this.poiPart(u);
+        if (!(k > 0.002) || u.bench) continue;
+        const H = this.unitH(u, it), n = Math.min(5, 2 + Math.floor(k * 20)), im = spriteOf('bubble');
+        for (let i = 0; i < n; i++) {
+          const p = (t * 0.55 + i * 0.618 + u.uid * 0.37) % 1, x = it.x + Math.sin(i * 2.4 + u.uid) * it.tw * 0.27 + Math.sin(t * 2 + i * 1.7) * 1.5, s = it.tw * (0.15 + (i % 3) * 0.04) * (0.7 + p * 0.4);
+          c.globalAlpha = Math.min(1, p * 6, (1 - p) * 3.5) * 0.9;
+          c.drawImage(im, x - s / 2, it.y - H * (0.05 + p * 0.62) - s / 2, s, s);
+        }
+        c.globalAlpha = 1;
+      }
+    },
+    /* Was aus dem Rucksack zum Gegner fliegt: Bienen, Schlehendornen, Irrlichter, Sporen */
+    drawFlies(c) {
+      for (const f of this.flies) {
+        const F = FLY[f.kind], a = this.tile(f.r, f.c), b = this.tile(f.to.alive ? f.to.py : f.tr, f.to.alive ? f.to.px : f.tc), h0 = a.tw * 1.22 * a.s * 0.5, h1 = b.tw * 1.22 * b.s * 0.42;
+        const x0 = a.x, y0 = a.y - h0, x1 = b.x, y1 = b.y - h1, dx = x1 - x0, dy = y1 - y0, im = spriteOf(f.kind);
+        for (let i = 0; i < F.n; i++) {
+          const p = clamp((f.t / f.dur - i * F.lag) / (1 - (F.n - 1) * F.lag), 0, 1);
+          if (p <= 0 || p >= 1) continue;
+          const side = (i - (F.n - 1) / 2) * 0.16 + f.k * F.bow, w = Math.sin(p * Math.PI) * side, s = a.tw * F.size;
+          const x = x0 + dx * p - dy * w + (f.kind === 'bee' ? Math.sin(f.t * 34 + i * 2) * 2 : 0), y = y0 + dy * p + dx * w - Math.sin(p * Math.PI) * a.tw * F.arc;
+          c.save(); c.globalAlpha = Math.min(1, p * 8, (1 - p) * 8); c.translate(x, y);
+          if (F.turn) c.rotate(Math.atan2(dy, dx)); else if (dx < 0) c.scale(-1, 1);
+          c.drawImage(im, -s / 2, -s / 2, s, s); c.restore();
+        }
+      }
     },
 
     drawFx(c, ground) {

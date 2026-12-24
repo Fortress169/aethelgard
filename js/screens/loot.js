@@ -230,7 +230,7 @@ AG.Screens.loot = {
   },
   best(b) { return AG.ITEMS[b.id].type === 'material' ? -1 : Math.max(-1, ...this.ranking(b.uid).map(x => x.d)); },
 
-  /* Sternfeld eines Stücks auf der Karte (ab Stufe 12): ein Stern je Sternfeld und die Wirkung, die im Rucksack erwacht.
+  /* Sternfeld eines Stücks auf der Karte (sobald Sternfelder offen sind, AG.UNLOCKS): ein Stern je Sternfeld und die Wirkung, die im Rucksack erwacht.
      Antippen sagt, welchen Nachbarn es dort sucht. */
   starLine(id) {
     const n = AG.Expedition.starsOn() ? AG.STAR.count(id) : 0;

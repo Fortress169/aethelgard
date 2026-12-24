@@ -44,9 +44,16 @@ SHEETS = {
                 'f_blitzkristall', 'f_bergkristall', 'f_rosenquarz', 'f_saphir', 'f_sonnenstein', 'f_eiskristall',
                 'f_stimmgabel', 'f_echokristall', 'f_klangschale', 'f_kristallkugel', 'f_prisma', 'f_wunschstern',
                 'f_kristallharfe', 'f_diamantherz', 'f_frostblitz', 'f_lebenskristall', 'f_sternsaphir', 'f_singkristall'],
+    # Die Familien des Flüsterwalds (Paket V1, Raster 5×4). Leitwolf bis Vollmond sind Glanzstücke, die letzten drei die Brücken-Rezepte.
+    'items_v': ['f_baerenkralle', 'f_natternzahn', 'f_klettenkranz', 'f_schlehenzweig', 'f_fliegenpilz',
+                'f_nebelmorchel', 'f_sporenbeutel', 'f_hexenroehrling', 'f_irrlicht', 'f_morgentau',
+                'f_bienenkorb', 'f_wachssiegel', 'f_loewenzahn', 'f_leitwolf', 'f_urwurzel',
+                'f_kroetenkrone', 'f_vollmond', 'f_giftpfeil', 'f_stachelwabe', 'f_sternenhorn'],
 }
 # Raster je Bogen (Spalten, Zeilen); ohne Angabe 3×3
-GRID = {'items_g': (5, 2), 'items_f': (4, 3), 'items_h': (4, 3), 'items_k': (6, 4)}
+GRID = {'items_g': (5, 2), 'items_f': (4, 3), 'items_h': (4, 3), 'items_k': (6, 4), 'items_v': (5, 4)}
+# Bögen, auf denen die Stücke nicht genau im Raster sitzen: geschnitten wird in der Mitte der breitesten Lücke nahe der Rasterlinie
+FREE = {'items_v'}
 
 
 # Eingeschlossener Hintergrund (Loch im Ring, Mitte vom Kranz): wie streng, und nur das größte Loch?
@@ -64,7 +71,11 @@ HOLES = {'blutstein': (6.5, True, 600), 'dornenkranz': (24.0, False, 30), 'gluec
          # Kristallgrotte: die hellen Schliffe der Kristalle bleiben
          **{k: (0, False, 0) for k in ('f_quarzsplitter', 'f_katzengold', 'f_geode', 'f_spinnenseide', 'f_blitzkristall', 'f_bergkristall',
                                        'f_rosenquarz', 'f_saphir', 'f_sonnenstein', 'f_echokristall', 'f_klangschale', 'f_kristallkugel', 'f_prisma',
-                                       'f_diamantherz', 'f_frostblitz', 'f_lebenskristall', 'f_sternsaphir')}}
+                                       'f_diamantherz', 'f_frostblitz', 'f_lebenskristall', 'f_sternsaphir')},
+         # Familien des Flüsterwalds: helle Stellen (Zahn, Stiele, Pusteblume, Mond, Glanzlichter) bleiben
+         **{k: (0, False, 0) for k in ('f_baerenkralle', 'f_natternzahn', 'f_fliegenpilz', 'f_nebelmorchel', 'f_sporenbeutel', 'f_hexenroehrling',
+                                       'f_irrlicht', 'f_morgentau', 'f_bienenkorb', 'f_wachssiegel', 'f_loewenzahn', 'f_leitwolf', 'f_giftpfeil',
+                                       'f_sternenhorn')}}
 # Löcher mit weichem Rand (Zahnrad, Schleife, Stirnband, Bogen): (wie nah am Hintergrund der Kern sein muss, Mindestgröße des Kerns,
 # bis zu welchem Farbabstand der Rand dazugehört). Das Loch wächst vom Kern aus, solange die Farbe hintergrundnah bleibt –
 # so verschwinden auch die hellen Säume in den Ecken, ohne dass helle Teile des Stücks angefressen werden.
@@ -75,13 +86,20 @@ SOFT = {'g_zahnrad': (9.0, 60, 44.0), 'g_gloeckchen': (9.0, 60, 44.0), 'g_jagdbo
         # Lücken zwischen Ranke und Rinde, zwischen Bügel und Glas der Laterne
         'f_dornenrinde': (12.0, 30, 44.0), 'f_mondlaterne': (9.0, 60, 40.0),
         # Lücken zwischen den Saiten der Harfe
-        'f_kristallharfe': (16.0, 3, 34.0)}
+        'f_kristallharfe': (16.0, 3, 34.0),
+        # Mitte des Kletten- und Zweigwerks, Lücken zwischen Wurzeln, Kronenzacken und in der Öse des Vollmonds
+        'f_klettenkranz': (16.0, 4, 44.0), 'f_schlehenzweig': (12.0, 20, 44.0), 'f_urwurzel': (12.0, 20, 44.0), 'f_kroetenkrone': (12.0, 40, 40.0),
+        'f_vollmond': (9.0, 60, 40.0), 'f_stachelwabe': (14.0, 8, 44.0)}
 # Lichtstrahl, der ins Weiß ausläuft (Regenbogen am Prisma): ab dieser Schräge rechts vom Stück wird das Weiß herausgerechnet, statt den
 # Strahl hart abzuschneiden. (x oben, y oben, x unten, y unten) der Kante in Anteilen des Feldes
 RAY = {'f_prisma': (0.530, 0.18, 0.800, 0.673)}
 # Blasser Schein neben dem Stück (gemalter Schimmer auf dem Weiß): alles, was von außen her heller ist als (ab hier ganz weg, bis hier
 # weich auslaufend) – der dunkle Umriss des Stücks hält die Grenze
 HALO = {'f_feenstaub': (40.0, 70.0)}
+
+
+# Runde, fast weiße Fläche, die beim Freistellen nicht löchrig werden darf (Pusteblume): (Mitte x, Mitte y, Halbmesser) in Anteilen der Bogenbreite
+DISC = {'f_loewenzahn': (0.4998, 0.4612, 0.0405)}
 
 
 def soft_holes(cell_dist, region_a, iid):
@@ -128,6 +146,19 @@ def holes(px, cell_dist, region_a, iid):
     return a
 
 
+def gap(line, at, end, cell):
+    """Mitte der breitesten leeren Stelle höchstens ein Fünftel Feld neben der Rasterlinie at."""
+    if at <= 0 or at >= end:
+        return max(0, min(end, at))
+    lo, hi = at - cell // 5, min(end, at + cell // 5)
+    lab, n = ndimage.label(line[lo:hi] < 0.03)
+    if not n:
+        return at
+    k = 1 + int(np.argmax(ndimage.sum(np.ones(hi - lo), lab, range(1, n + 1))))
+    xs = np.nonzero(lab == k)[0]
+    return lo + int((xs[0] + xs[-1]) // 2)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     only = sys.argv[1:]   # nur diese Bögen neu schneiden (ohne Angabe: alle)
@@ -145,6 +176,10 @@ def main():
                 continue
             r, c = divmod(i, cols)
             y0, y1, x0, x1 = r * h // rows, (r + 1) * h // rows, c * w // cols, (c + 1) * w // cols
+            if sheet in FREE:
+                y0, y1 = gap(alpha.max(axis=1), y0, h, h // rows), gap(alpha.max(axis=1), y1, h, h // rows)
+                line = alpha[y0:y1].max(axis=0)
+                x0, x1 = gap(line, x0, w, w // cols), gap(line, x1, w, w // cols)
             cell_rgb = rgb[y0:y1, x0:x1]
             if iid in SOFT:
                 a, m = soft_holes(dist[y0:y1, x0:x1], alpha[y0:y1, x0:x1], iid)
@@ -154,6 +189,12 @@ def main():
                     cell_rgb = np.where(m[..., None], np.clip((px[y0:y1, x0:x1] - (1 - aa) * bg) / aa, 0, 255), cell_rgb)
             else:
                 a = holes(px, dist[y0:y1, x0:x1], alpha[y0:y1, x0:x1], iid)
+            if iid in DISC:
+                mx, my, rad = (v * w for v in DISC[iid])
+                yy, xx = np.mgrid[y0:y1, x0:x1]
+                k = np.clip((rad - np.hypot(xx - mx, yy - my)) / 5.0, 0, 1)
+                a = np.maximum(a, k)
+                cell_rgb = np.where(k[..., None] > 0, px[y0:y1, x0:x1], cell_rgb)
             if iid in RAY:
                 xa, ya, xb, yb = RAY[iid]
                 H, W = a.shape

@@ -31,6 +31,7 @@
       chal: { day: '', won: {}, loss: {} },
       shards: 0, shardBack: 1,
       unl: {},
+      ex: 0,
       pk: { b1: 1 }
     };
   }
@@ -48,7 +49,9 @@
     M.gear(N).filter(g => !AG.ITEMS[g.id].base).forEach(({ h, id, plus }) => { const g = s.heroes[h].gear; g[AG.slotsFor(h, id).find(sl => g[sl] == null)] = own(id, plus); });
     (M.FREE[N] || '').split(' ').filter(Boolean).forEach(id => own(id));
     s.path.reached = N; for (let k = 1; k < N; k++) s.path.stars[k] = 2;
-    AG.UNLOCKS.forEach(u => { if (u.at < N) s.unl[u.id] = 1; });
+    // gewertete Expeditionen: so viele hat man bis dahin üblicherweise hinter sich (AG.MUSTER.EX); was die letzte davon brachte, ist noch neu
+    s.ex = M.ex(N);
+    AG.UNLOCKS.forEach(u => { if (u.ex ? u.ex < s.ex : u.at < N) s.unl[u.id] = 1; });
     // Einführungen: alles, was vor dieser Stufe schon vorkam
     const seen = s.tut.seen; s.tut.done = 1;
     ['heroes', 'loot', 'map', 'hero', 'pos', 'forge', 'village', 'prep', 'shop', 'rk'].forEach(k => { seen[k] = 1; });
@@ -60,8 +63,8 @@
       Object.keys(R.bigs || {}).forEach(k => { if (at + +k < N) { seen.big = 1; seen['big_' + R.bigs[k]] = 1; } }); });
     Object.keys(AG.FOE_ROLES).forEach(k => { if (AG.roleFirst(k) < N) seen['role_' + k] = 1; });
     // Rucksack: bekannt, Fundstücke früherer Stufen entdeckt
-    s.pk = { b1: 1, open: 1, seen: 2, fs: {} }; if (N > AG.PACK.FIND_AT) seen.rkF = 1;
-    Object.keys(AG.FINDS).forEach(id => { if (AG.FINDS[id].at < N && !AG.FINDS[id].mix) s.pk.fs[id] = 1; });
+    s.pk = { b1: 1, open: 1, seen: 2, fs: {} }; if (s.unl.fundstuecke) seen.rkF = 1;
+    Object.keys(AG.FINDS).forEach(id => { const F = AG.FINDS[id]; if (!F.mix && (F.fam || F.gb ? F.fam ? F.fam.every(f => s.unl[AG.FAMS[f].un]) : F.at < N : true) && (!F.pick || s.unl.glanzwahl)) s.pk.fs[id] = 1; });
     return s;
   }
 
@@ -82,7 +85,7 @@
       if (s.run && !s.run.stage) s.run.stage = (AG.pathRegions().findIndex(r => r.id === s.run.region) + 1) * AG.PATH_PER;
     }
     // v0.9.63: schrittweise Freischaltung – was nach dem Fortschritt schon offen ist, gilt als gesehen (keine Karten nachträglich)
-    if (!s.unl) { s.unl = {}; const at = (s.path && s.path.reached) || 1; AG.UNLOCKS.forEach(u => { if (at >= u.at) s.unl[u.id] = 1; }); }
+    if (!s.unl) { s.unl = {}; const at = (s.path && s.path.reached) || 1; AG.UNLOCKS.forEach(u => { if (u.at ? at >= u.at : at > 1 && !u.shop) s.unl[u.id] = 1; }); }
     // Altlasten: Ton-Schalter gibt es nicht mehr, Anlegedatum wurde nie gelesen
     if (s.settings) { delete s.settings.music; delete s.settings.sfx; delete s.settings.speed; }   // speed: Kampftempo bis 0.9.107, jetzt tempo
     delete s.created;
@@ -91,9 +94,17 @@
     // Laden, sobald dort zum ersten Mal zwei gleiche Fundstücke nebeneinander liegen.
     if (!(s.pk && s.pk.b1)) {
       const at = (s.path && s.path.reached) || 1, K = s.pk = s.pk || {};
-      if (at > AG.PACK.FIND_AT) { K.fs = K.fs || {}; Object.keys(AG.FINDS).forEach(id => { if (AG.FINDS[id].at <= AG.PACK.FIND_AT) K.fs[id] = 1; }); }
-      if (at > AG.PACK.MERGE_AT) K.mwait = 1;
+      if (at > 5) { K.fs = K.fs || {}; ['wetzstein', 'eschenzweig', 'gluehglas', 'runenstein', 'rindenstueck', 'mondsplitter', 'leuchtpilz'].forEach(id => { K.fs['f_' + id] = 1; }); }
+      if (at > 9) K.mwait = 1;
       K.b1 = 1;
+    }
+    // v0.9.119 (Paket V1): Die Rucksack-Regeln und Waldfunde hängen an den gewerteten Expeditionen (s.ex), nicht mehr an der Stufe. Wer die Stufe 5
+    // erreicht hat, bekommt im Wald alles sofort: Die drei neuen Familien erklären sich dann im Laden (Karte „Familien“), eigene Karten dafür
+    // gibt es nicht mehr. Was sonst noch neu ist, kommt wie bei allen mit einer Karte je Expedition.
+    if (!('ex' in s)) {
+      const at = (s.path && s.path.reached) || 1;
+      s.ex = at >= 5 ? Math.max(AG.EX_ALL, at) : Math.min(2, at - 1);
+      if (at >= 5) ['rucksack', 'bluete', 'mond', 'pilz'].forEach(id => { s.unl[id] = 1; });
     }
     const base = fresh();
     // v0.9.93: Rucksack – bestehende Spielstände bekommen die Sattlerei so weit ausgebaut, wie es zu ihrer erreichten Stufe passt

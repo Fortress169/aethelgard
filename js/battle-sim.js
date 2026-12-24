@@ -46,7 +46,8 @@ window.AG = window.AG || {};
 
   /* Womit ein kritischer Treffer den Schaden malnimmt. Krit über 100 % verfällt nicht, sondern macht jeden Treffer stärker. */
   const critMul = u => 1.6 + ((u.perks || {}).critDmg || 0) + Math.max(0, u.crit - 1);
-  const FD_KEYS = ['thorns', 'healUp', 'lowShield', 'horn', 'ward', 'rise', 'pierce', 'slow', 'tone', 'orb', 'harp', 'hold'];
+  const FD_KEYS = ['thorns', 'healUp', 'lowShield', 'horn', 'ward', 'rise', 'pierce', 'slow', 'tone', 'orb', 'harp', 'hold',
+    'poi', 'poiCast', 'critPoi', 'spread', 'poiHeal', 'crown', 'critAtk', 'lead', 'hitDef', 'shThorn', 'root', 'wisp', 'dew', 'full', 'bees', 'over', 'castHeal'];
   function makeUnit(o) {
     const cb = AG.COMBAT[o.kind] || {};
     const u = Object.assign({
@@ -268,7 +269,7 @@ window.AG = window.AG || {};
     });
     this.abilStart();
     this.talentsStart(heroes);
-    heroes.forEach(h => { if (h.sf) this.sfStart(h); if (h.fd) this.fdHorn(h); });
+    heroes.forEach(h => { if (h.sf) this.sfStart(h); if (h.fd) { this.fdHorn(h); if (h.shield > 0) this.fdShield(h, h.shield); } });
     // Kristalle: je Kristall eine Uhr für alle seine Träger (siehe „Kristalle“ weiter unten)
     heroes.forEach(h => { for (const k in h.fd) { const f = h.fd[k]; if (f.every) (this.kr = this.kr || {})[k] = this.kr[k] || Object.assign({ k: f.k, id: f.id, s: f.s, every: f.every, t: 0, last: -9, n: 0 }, f.x2 ? { x2: 1 } : null); } });
   }
@@ -872,6 +873,8 @@ window.AG = window.AG || {};
     if (tgt.q) { const sh = Math.min(d, tgt.shield * hold), Q = tgt.q; Q.ab += sh; Q.hp += eff - sh; if (!o.raw && src !== tgt) Q[o.magic ? 'dm' : 'dp'] += eff; }
     if (o.amped) this.ampGain(src, 'gd', eff);
     if (fP && tgt.def > 0) fP.gd += eff * (1 - (100 + tgt.def * dm * (1 - fP.pierce)) / (100 + tgt.def * dm));
+    if (src.fdUp && !o.raw) this.fdUpGain(src, eff);
+    if (tgt.fdDef && !o.raw) { const f = fdOf(tgt, 'hitDef'); if (f) f.gb += eff * ((100 + tgt.def * dm) / (100 + (tgt.def - tgt.fdDef) * dm) - 1); }
     if (src.toneV && !o.raw) { const fO = fdOf(src, 'tone'); if (fO) fO.gd += eff * src.toneV / (1 + src.toneV); }   // Klangschale: ihr Anteil am Angriff
     // Spinnenseide: Wer gebremst zuschlägt, hätte in derselben Zeit mehr angerichtet
     if (src.silkT > this.time && tgt.side === 'hero' && src.silkU) { const w = this.units.find(x => x.uid === src.silkU), f = w && w.fd && w.fd[src.silkK]; if (f) f.gb += eff * src.silkV / (1 - src.silkV); }
@@ -879,18 +882,18 @@ window.AG = window.AG || {};
     tgt.hp -= d - ab;
     // Kristallpanzer: Treffer nagen zuerst an ihm; ist er weg, zerspringt er
     if (tgt.bigArm > 0 && ab > 0 && (tgt.bigArm = Math.max(0, tgt.bigArm - ab)) <= 0.5 && tgt.hp > 0) this.armBreak(tgt);
-    tgt.flash = 0.16;
+    if (!o.dot) tgt.flash = 0.16;
     // Seelenband: der gebundene Partner leidet mit (halber Schaden)
     if (!o.soul && tgt.soul && tgt.soul.alive && tgt.soulSrc && tgt.soulSrc.alive && d >= 2) {
       const p = tgt.soul;
       this.timers.push({ t: 0.05, soul: 1, src: tgt.soulSrc, tgt: p, v: Math.round(d * 0.5 * this.shelter(p)) });
     }
     const dx = tgt.px - src.px, dy = tgt.py - src.py, l = Math.hypot(dx, dy) || 1;
-    tgt.knock = 0.18; tgt.kx = dx / l; tgt.ky = dy / l;
+    if (!o.dot) { tgt.knock = 0.18; tgt.kx = dx / l; tgt.ky = dy / l; }
     // Mana nur aus echten Treffern – nicht aus Gift-, Brand- und Feuerticks (sonst zaubert man auf einer Pfütze ohne Pause)
     if (tgt.maxMana && !(o.raw && o.guarded)) tgt.mana = Math.min(tgt.maxMana, tgt.mana + 6);
-    if (!tgt.anim || tgt.anim.pose === 'run' || tgt.anim.pose === 'hit') this.anim(tgt, 'hit', 0.24);
-    this.emit({ t: 'dmg', u: tgt, v: d, crit, shield: ab, src, star: o.star });
+    if (!o.dot && (!tgt.anim || tgt.anim.pose === 'run' || tgt.anim.pose === 'hit')) this.anim(tgt, 'hit', 0.24);
+    if (!o.dot) this.emit({ t: 'dmg', u: tgt, v: d, crit, shield: ab, src, star: o.star });
     // Kniffe des Getroffenen: Notschild, Wiederaufstehen
     if (TP.lowShield && !tgt.lowUsed && tgt.hp > 0 && tgt.hp < tgt.maxHp * 0.3) {
       const s0 = tgt.shield; tgt.lowUsed = 1; this.shieldUp(tgt, tgt, tgt.maxHp * TP.lowShield); if (tgt.q) tgt.q.lo += tgt.shield - s0;
@@ -961,7 +964,10 @@ window.AG = window.AG || {};
       this.fx('rune', tgt, { h: 0.02, s: 1.3, dur: 0.9, flat: true });
       this.emit({ t: 'shout', u: tgt, text: AG.FOE_ABIL.phase.name, col: AG.FOE_ABIL.phase.color });
     }
+    // Fundstücke des Angreifers: Treffer und kritische Treffer (Irrlichter treffen auch, Kristallblitze, Bienen und Gift nicht)
+    if (src.fd && !o.raw && (!o.kri || o.hit) && eff > 0 && src !== tgt) this.fdHit(src, tgt, crit);
     if (o.raw) return d;
+    if (tgt.fd && eff > 0 && src !== tgt) this.fdTaken(tgt);
     // Spiegelglanz: ein Teil kommt zum Angreifer zurück, egal aus welcher Entfernung
     if (tgt.ab === 'mirror' && src.alive && src !== tgt && eff > 0) this.damage(tgt, src, Math.max(1, Math.round(eff * 0.3)), { raw: true, noCrit: true, back: true });
     // Eiskörper: Nahkämpfer, die ihn treffen, werden langsamer
@@ -991,6 +997,7 @@ window.AG = window.AG || {};
       this.damage(tgt, src, Math.max(1, Math.round(eff * th)), { raw: true, noCrit: true, back: true });
       if (fT) fT.forEach(f => { f.gd += ((tgt.sDmg || 0) - d0) * f.thorns / th; });
       if (tgt.q) tgt.q.th += ((tgt.sDmg || 0) - d0) * (TP.thorns || 0) / th;
+      if (tgt.fd) this.fdRoot(tgt, src, eff * th);
     }
     if (has(tgt, 'dornen') && src.alive && src !== tgt && eff > 0 && cheb(src, tgt) <= 1) this.damage(tgt, src, Math.max(1, Math.round(eff * 0.2)), { raw: true, noCrit: true, back: true });
     return d;
@@ -1017,11 +1024,137 @@ window.AG = window.AG || {};
   /* Jagdhorn: zu Kampfbeginn und nach jedem besiegten Gegner eine Weile mehr Tempo. Das Wort steht nur da, wenn das Tempo neu
      einsetzt – läuft es noch, wird es verlängert und nur das Medaillon leuchtet. */
   P.fdHorn = function (u) {
-    const s = fdOf(u, 'horn');
-    if (!s || !u.alive) return;
+    const all = fdAll(u, 'horn');
+    if (!all || !u.alive) return;
     const was = u.fdHT > this.time;
-    u.fdHT = this.time + AG.FIND.HORN_T; u.fdHV = s.horn;
-    this.fdFire(u, s, was ? { quiet: 1 } : { text: `+${Math.round(s.horn * 100)}\u00a0% Tempo` });
+    u.fdHT = this.time + AG.FIND.HORN_T; u.fdHV = fdSum(all, 'horn');   // Jagdhorn und Sternenhorn zusammen
+    all.forEach((s, i) => this.fdFire(u, s, was || i ? { quiet: 1 } : { text: `+${Math.round(u.fdHV * 100)}\u00a0% Tempo` }));
+  };
+
+  /* ---------- Fundstücke der fünf Familien: „wenn …, dann …“ ---------- */
+  /* Am Anfang jeder Kette steht ein Held: ein Treffer, eine Fähigkeit, eine Heilung, ein Schild. Was ein Fundstück auslöst, ist selbst kein
+     Treffer und keine Fähigkeit (raw oder kri) – so kann kein Auslöser sich selbst wieder anstoßen.
+     Am Helden: fdUp = { Fundstück: [Angriff, Tempo] } Zuwachs in diesem Kampf (Bärenkralle, Leitwolf), fdUA/fdUS = beides zusammengezählt,
+       fdDef = Rüstung aus dem Klettenkranz, fdSw = es sammeln sich Bienen oder Schlehen (f.acc), again = seine Fähigkeit wirkt gerade zum zweiten Mal.
+     Am Vergifteten: po = [[wer, Träger, Fundstück, Schaden je Sekunde], …] – wer = wem der Schaden gehört, Träger und Fundstück = wem er gutgeschrieben
+       wird (der Sporenbeutel eines anderen kann ihn weitergetragen haben), poN = wann er das nächste Mal wirkt.
+     Nur Zahlen und Listen, damit der Stand das Speichern übersteht. */
+  /* Auslösen, das oft vorkommt: zählt jedes Mal, das Medaillon leuchtet höchstens zweimal je Sekunde */
+  P.fdTap = function (u, f) { f.c++; if (!(f.em > this.time)) { f.em = this.time + 0.5; this.emit({ t: 'find', u, k: f.k, quiet: 1 }); } };
+  /* Auslösen mit einer Zahl am Helden (Mana, Heilung): Was ein Fundstück in zweieinhalb Sekunden bringt, steht in einer Zahl */
+  P.fdPool = function (u, f, v, kind) { const E = this.fdE || (this.fdE = {}), e = E[f.k] || (E[f.k] = { v: 0, t: 0 }); e.v += v; if (e.v >= 1 && e.t <= this.time) { e.t = this.time + 2.5; this.fdFire(u, f, { v: Math.round(e.v), kind }); e.v = 0; } else f.c++; };
+  /* Alle Helden auf dem Feld, für die dieses Fundstück wirkt */
+  const fdMates = (sim, k) => sim.units.filter(h => h.alive && !h.bench && h.side === 'hero' && h.fd && h.fd[k]);
+  /* Die n nächsten Gegner, die man treffen kann */
+  const nearest = (sim, u, n) => sim.enemiesOf(u).filter(e => !e.bench && !(e.riseT > sim.time)).sort((a, b) => Math.hypot(a.px - u.px, a.py - u.py) - Math.hypot(b.px - u.px, b.py - u.py) || a.uid - b.uid).slice(0, n);
+
+  /* Gift: Schaden je Sekunde bis zum Ende des Kampfes, mehrere Vergiftungen zählen zusammen. Die Krötenkrone legt ihren Teil obendrauf. */
+  const poiAdd = (t, a, b, k, v) => { const e = t.po.find(x => x[0] === a && x[1] === b && x[2] === k); if (e) e[3] += v; else t.po.push([a, b, k, v]); };
+  P.poison = function (u, t, dps, f) {
+    if (!t.alive || t.side === u.side) return;
+    if (!t.po) { t.po = []; t.poN = this.time + AG.FIND.POI_T; }
+    poiAdd(t, u.uid, u.uid, f.k, dps);
+    const c = fdOf(u, 'crown'); if (c) { poiAdd(t, u.uid, u.uid, c.k, dps * c.crown); this.fdTap(u, c); }
+    this.fdTap(u, f);
+  };
+  P.poiTick = function (t) {
+    if (this.time < t.poN || t.riseT > this.time) return;
+    t.poN = this.time + AG.FIND.POI_T;
+    const by = new Map(); t.po.forEach(e => { const l = by.get(e[0]); if (l) l.push(e); else by.set(e[0], [e]); });
+    for (const [id, list] of by) {
+      const u = this.units.find(x => x.uid === id); if (!u) continue;
+      const dps = list.reduce((a, e) => a + e[3], 0), d0 = u.sDmg || 0;
+      this.damage(u, t, Math.max(1, Math.round(dps * AG.FIND.POI_T)), { raw: true, noCrit: true, guarded: true, dot: 1 });
+      const got = (u.sDmg || 0) - d0;
+      list.forEach(e => { const w = e[1] === id ? u : this.units.find(x => x.uid === e[1]), f = w && w.fd && w.fd[e[2]]; if (f) f.gd += got * e[3] / dps; });
+      // Hexenröhrling: Das Gift heilt den, dem es gehört (in Schüben, damit nicht jede Kleinigkeit zählt)
+      const h = got > 0 && u.alive ? fdOf(u, 'poiHeal') : null;
+      if (h) { h.acc = (h.acc || 0) + got * h.poiHeal; if (h.acc >= 8) { const h0 = u.hp; this.heal(u, u, h.acc, true, true); h.acc = 0; h.gh += u.hp - h0; if (u.hp > h0) this.fdTap(u, h); } }
+      if (!t.alive) return;
+    }
+  };
+  /* Sporenbeutel: Fällt ein vergifteter Gegner, springt ein Teil seines Gifts auf zwei andere (der stärkste Beutel zählt) */
+  P.fdSpread = function (t) {
+    const w = this.units.filter(h => h.alive && !h.bench && h.side !== t.side && fdOf(h, 'spread')).sort((a, b) => fdOf(b, 'spread').spread - fdOf(a, 'spread').spread)[0]; if (!w) return;
+    const s = fdOf(w, 'spread'), es = this.units.filter(x => x !== t && x.alive && !x.bench && x.side === t.side).sort((a, b) => Math.hypot(a.px - t.px, a.py - t.py) - Math.hypot(b.px - t.px, b.py - t.py)).slice(0, 2);
+    es.forEach(e => { if (!e.po) { e.po = []; e.poN = this.time + AG.FIND.POI_T; } t.po.forEach(x => poiAdd(e, x[0], w.uid, s.k, x[3] * s.spread)); this.emit({ t: 'fly', kind: 'spore', u: t, to: e }); });
+    if (es.length) this.fdTap(w, s);
+  };
+
+  /* Zuwachs an Angriff und Tempo bis zum Kampfende: Bärenkralle je kritischem Treffer, Leitwolf je besiegtem Gegner */
+  P.fdGrow = function (u, f, a, s) {
+    const U = u.fdUp = u.fdUp || {}, e = U[f.k] = U[f.k] || [0, 0], a0 = 1 + (u.fdUA || 0), s0 = 1 + (u.fdUS || 0);
+    e[0] += a; e[1] += s; u.fdUA = a0 - 1 + a; u.fdUS = s0 - 1 + s;
+    u.atk *= (a0 + a) / a0; u.spd *= (s0 + s) / s0;
+  };
+  P.fdUpGain = function (u, eff) { for (const k in u.fdUp) { const e = u.fdUp[k], f = u.fd && u.fd[k]; if (f) f.gd += eff * (1 - 1 / ((1 + e[0] / (1 + u.fdUA - e[0])) * (1 + e[1] / (1 + u.fdUS - e[1])))); } };
+  P.fdLead = function (u) { const f = fdOf(u, 'lead'); if (!f) return; this.fdGrow(u, f, f.lead, f.lead / 2);
+    // das Wort steht nur über einem der Träger, die anderen leuchten mit
+    this.fdFire(u, f, fdMates(this, f.k)[0] !== u ? { quiet: 1 } : { text: `+${Math.round((u.fdUp[f.k][0]) * 100)}\u00a0% Angriff` }); };
+  /* Treffer landen: Angriffe, Fähigkeiten und Irrlichter */
+  P.fdHit = function (u, t, crit) {
+    if (crit) {
+      const a = fdOf(u, 'critAtk'); if (a && (a.n = (a.n || 0) + 1) <= AG.FIND.CRIT_N) { this.fdGrow(u, a, a.critAtk, 0); this.fdTap(u, a); }
+      const p = fdOf(u, 'critPoi'); if (p) this.poison(u, t, u.atk * p.critPoi, p);
+    }
+    const l = fdAll(u, 'poi'); if (l) l.forEach(f => this.poison(u, t, u.atk * f.poi, f));
+  };
+  /* Treffer einstecken: Klettenkranz */
+  P.fdTaken = function (u) { const h = fdOf(u, 'hitDef'); if (h && (h.n = (h.n || 0) + 1) <= AG.FIND.HIT_N) { u.def += h.hitDef; u.fdDef = (u.fdDef || 0) + h.hitDef; this.fdTap(u, h); } };
+  /* Urwurzel: Was zurückgeworfen wird, trifft auch die Gegner neben dem Angreifer */
+  P.fdRoot = function (u, src, v) {
+    const f = fdOf(u, 'root'); if (!f) return;
+    const d0 = u.sDmg || 0, es = this.enemiesOf(u).filter(e => e !== src && !e.bench && !(e.riseT > this.time) && cheb(e, src) <= 1);
+    es.forEach(e => this.damage(u, e, Math.max(1, Math.round(v * f.root)), { raw: true, noCrit: true, back: true, guarded: true }));
+    f.gd += (u.sDmg || 0) - d0; if (es.length) this.fdTap(u, f);
+  };
+  /* Heilung kommt an: Bienen sammeln sich, was zu viel ist, wird mit dem Wachssiegel zum Schild */
+  P.fdHeal = function (u, real, over) {
+    const l = real > 0 ? fdAll(u, 'bees') : null; if (l) { l.forEach(f => { f.acc = (f.acc || 0) + real * f.bees; }); u.fdSw = 1; }
+    const w = over > 0 ? fdOf(u, 'over') : null;
+    if (w) { const v = Math.min(over * w.over, u.maxHp * AG.FIND.WAX - u.shield); if (v >= 1) { const s0 = u.shield; this.shieldUp(u, u, v); w.gs += u.shield - s0; this.fdTap(u, w); } }
+  };
+  /* Schild bekommen: Der Schlehenzweig trifft mit dessen Stärke */
+  P.fdShield = function (u, v) { const f = fdOf(u, 'shThorn'); if (f && v > 0) { f.acc = (f.acc || 0) + v * f.shThorn; u.fdSw = 1; } };
+  /* Bienen und Schlehen fliegen gesammelt los, höchstens einmal je Sekunde: ein Schwarm, eine Zahl */
+  P.fdSwarm = function (u) {
+    let rest = 0;
+    for (const k in u.fd) {
+      const f = u.fd[k]; if (!(f.acc > 0) || !(f.bees || f.shThorn)) continue;
+      if (f.acc < Math.max(5, u.maxHp * 0.01) || f.nx > this.time) { rest = 1; continue; }
+      const e = nearest(this, u, 1)[0]; if (!e) { rest = 1; continue; }
+      const d0 = u.sDmg || 0; f.nx = this.time + AG.FIND.SWARM_T;
+      this.emit({ t: 'fly', kind: f.bees ? 'bee' : 'thorn', u, to: e });
+      this.damage(u, e, Math.round(f.acc), { raw: true, noCrit: true, guarded: true, star: f.k }); f.acc = 0;
+      f.gd += (u.sDmg || 0) - d0; this.fdTap(u, f);
+    }
+    if (!rest) u.fdSw = 0;
+  };
+  /* Nach jeder Fähigkeit */
+  P.fdCast = function (u) {
+    const p = fdOf(u, 'poiCast'); if (p) this.enemiesOf(u).filter(e => !e.bench).forEach(e => this.poison(u, e, u.atk * p.poiCast, p));
+    const w = fdOf(u, 'wisp');
+    if (w) {
+      const d0 = u.sDmg || 0;
+      nearest(this, u, AG.FIND.WISP_N).forEach(e => { this.emit({ t: 'fly', kind: 'wisp', u, to: e }); this.damage(u, e, u.atk * w.wisp, { magic: true, noCrit: true, back: true, kri: 1, hit: 1, star: w.k }); });
+      w.gd += (u.sDmg || 0) - d0; this.fdTap(u, w);
+    }
+    if (!u.alive) return;
+    const dews = fdAll(u, 'dew');
+    if (dews) dews.forEach(f => { let m = 0; fdMates(this, f.k).forEach(h => { if (h === u || !h.maxMana) return; const x = Math.min(f.dew, h.maxMana - h.mana); h.mana += x; m += x; }); if (m > 0) { f.gm += m; this.fdPool(u, f, m, 'mana'); } });
+    const l = fdOf(u, 'castHeal');
+    if (l) { const h0 = u.sHeal || 0; fdMates(this, l.k).forEach(h => { this.heal(u, h, h.maxHp * l.castHeal, true, true); this.fx('heal', h, { s: 0.8, dur: 0.7, rise: true }); }); const v = (u.sHeal || 0) - h0; l.gh += v; this.fdPool(u, l, v, 'heal'); }
+    const f = fdOf(u, 'full'); if (f && u.alive) { this.timers.push({ t: 0.45, again: f.k, src: u, tgt: u }); }
+  };
+  /* Vollmond: Die Fähigkeit wirkt gleich noch einmal, neben Verwandten stärker. Sie löst dabei nichts Weiteres aus. */
+  P.fdAgain = function (u, k) {
+    const f = u.fd && u.fd[k]; if (!f || u.bench) return;
+    const p0 = u.perks, x = Math.max(0, f.full - 1), d0 = u.sDmg || 0, h0 = u.sHeal || 0;
+    if (x) u.perks = Object.assign({}, p0, { amp: (1 + (p0.amp || 0)) * (1 + x) - 1 });
+    const n0 = this.timers.length; u.again = 1; u.glow = 0.8;
+    try { this.skill(u); } finally { u.again = 0; u.perks = p0; }
+    this.timers.slice(n0).forEach(t => { t.fk = k; t.more = 1 + x; });   // Geschosse: ihr Treffer kommt erst noch
+    f.gd += (u.sDmg || 0) - d0; f.gh += (u.sHeal || 0) - h0; this.fdTap(u, f);
   };
 
   /* ---------- Kristalle: laden sich auf und entladen sich für alle ihre Träger ---------- */
@@ -1202,9 +1335,9 @@ window.AG = window.AG || {};
   const hasteOf = (sim, u) => 1 + (u.sfHT > sim.time ? u.sfHV : 0) + (u.fdHT > sim.time ? u.fdHV : 0) + (u.krHT > sim.time ? u.krHV : 0);
   const silkOf = (sim, u) => u.silkT > sim.time ? 1 - u.silkV : 1;
   P.hasteGain = function (u, eff) {
-    const a = u.sfHT > this.time && u.sf && u.sf[u.sfHK] ? u.sfHV : 0, h = u.fdHT > this.time ? fdOf(u, 'horn') : null, b = h ? u.fdHV : 0, e = u.krHT > this.time && u.fd && u.fd[u.krHK] ? u.krHV : 0;
+    const a = u.sfHT > this.time && u.sf && u.sf[u.sfHK] ? u.sfHV : 0, h = u.fdHT > this.time ? fdAll(u, 'horn') : null, b = h ? u.fdHV : 0, e = u.krHT > this.time && u.fd && u.fd[u.krHK] ? u.krHV : 0;
     if (a) { const g = eff * a / (1 + a + b + e); u.sf[u.sfHK].gd += g; if (u.sfHE) this.echoGain(u, u.sfHE, 'gd', g); }
-    if (b) h.gd += eff * b / (1 + a + b + e);
+    if (b) h.forEach(f => { f.gd += eff * f.horn / (1 + a + b + e); });
     if (e) u.fd[u.krHK].gd += eff * e / (1 + a + b + e);
   };
   /* Fähigkeit: vorher (verstärken) … */
@@ -1411,6 +1544,7 @@ window.AG = window.AG || {};
     tgt.hp += real;
     if (up) hu.forEach(f => { f.gh += real * f.healUp / (1 + up); });
     src.sHeal = (src.sHeal || 0) + real;
+    if (tgt.fd && tgt.side === 'hero') this.fdHeal(tgt, real, amt - real);
     if (src.q && this.casting === src && !plain) { src.q.sh += real; src.q.sa += real * (this.healAtk || 0); }
     if (amped) this.ampGain(src, 'gh', real);
     if (real >= 1 && !quiet) this.emit({ t: 'heal', u: tgt, v: Math.round(real) });
@@ -1424,6 +1558,7 @@ window.AG = window.AG || {};
     if (tgt.curseT > this.time) amt *= 0.5;
     tgt.shield += amt; src.sHeal = (src.sHeal || 0) + amt;
     if (tgt.q) tgt.q.sg += amt;
+    if (tgt.fd) this.fdShield(tgt, amt);
     if (src.q && this.casting === src) src.q.ss += amt;
     if (amped) this.ampGain(src, 'gs', amt);
   };
@@ -1452,7 +1587,8 @@ window.AG = window.AG || {};
     u.alive = false; u.hp = 0; u.shield = 0; u.wind = null; u.stun = 0;
     this.anim(u, 'ko', 99); u.koT = 0;
     this.emit({ t: 'ko', u });
-    if (u.side === 'foe') for (const h of this.units) if (h.alive && h.side === 'hero') { if (h.sf) this.sfKill(h); if (h.fd) this.fdHorn(h); }
+    if (u.side === 'foe') for (const h of this.units) if (h.alive && h.side === 'hero') { if (h.sf) this.sfKill(h); if (h.fd) { this.fdHorn(h); this.fdLead(h); } }
+    if (u.po) this.fdSpread(u);
   };
 
   P.attack = function (u) {
@@ -1483,9 +1619,9 @@ window.AG = window.AG || {};
   };
 
   P.hitProj = function (p) {
-    const u = p.src, t = p.tgt;
+    const u = p.src, t = p.tgt, f2 = p.fk && u.fd && u.fd[p.fk], dA = u.sDmg || 0;
     if (p.eff === 'star') {
-      const amp = ampOf(this, u);
+      const amp = ampOf(this, u) * (p.more || 1);
       this.damage(u, t, u.atk * 2 * amp, { magic: true, skill: true });
       this.fx('levelup', t, { s: 1.1, dur: 0.45 });
     } else if (p.mult) {
@@ -1495,6 +1631,7 @@ window.AG = window.AG || {};
       if (p.stun) t.stun = Math.max(t.stun, p.stun);
       this.fx('impact', t, { s: 0.8, dur: 0.32 });
     } else { const dealt = this.basic(u, t); this.onHit(u, t, dealt); this.splash(u, t); }
+    if (f2) f2.gd += (u.sDmg || 0) - dA;   // Vollmond: die zweite Fähigkeit
   };
 
   /* Wucht: normale Treffer streifen alle direkt neben dem Ziel */
@@ -1522,7 +1659,7 @@ window.AG = window.AG || {};
   };
 
   P.skill = function (u) {
-    if (u.sf) this.sfCast(u);
+    if (u.sf && !u.again) this.sfCast(u);
     const amp = ampOf(this, u);
     const near = (c, r) => this.enemiesOf(u).filter(e => cheb(e, c) <= r);
     const S = {
@@ -1721,8 +1858,9 @@ window.AG = window.AG || {};
     };
     this.casting = u;
     try { S[u.skill] && S[u.skill](); } finally { this.casting = null; }
+    if (u.again) return;   // das zweite Mal durch den Vollmond löst nichts Weiteres aus
     if (u.sf && u.alive) this.sfCastEnd(u);
-    if (u.fd && u.alive) { this.krOrb(u); this.krHarp(u); }
+    if (u.fd && u.alive) { this.krOrb(u); this.krHarp(u); this.fdCast(u); }
   };
 
   P.step = function (dt) {
@@ -1733,9 +1871,10 @@ window.AG = window.AG || {};
       if ((x.t -= dt) > 0) return true;
       const e = x.tgt;
       if (!e.alive || !x.src.alive) return false;
+      if (x.again) { this.fdAgain(x.src, x.again); return false; }
       if (x.soul) { if (x.v > 0) { this.damage(x.src, e, x.v, { raw: true, noCrit: true, guarded: true, soul: true }); this.fx('rune', e, { h: 0.4, s: 0.6, dur: 0.3 }); } return false; }
-      if (x.kind) this.shoot(x.src, e, x.kind, 'skill', x.sky ? { r: e.py - 2.8, c: e.px + 0.3, h: 1.5 } : null, { mult: x.mult, magic: !x.sf, stun: x.stun, pas: x.pas, sf: x.sf, ek: x.ek });
-      else this.shoot(x.src, e, 'star', 'star', { r: e.py - 2.6, c: e.px + 0.7, h: 1.2 });
+      if (x.kind) this.shoot(x.src, e, x.kind, 'skill', x.sky ? { r: e.py - 2.8, c: e.px + 0.3, h: 1.5 } : null, { mult: x.mult, magic: !x.sf, stun: x.stun, pas: x.pas, sf: x.sf, ek: x.ek, fk: x.fk });
+      else this.shoot(x.src, e, 'star', 'star', { r: e.py - 2.6, c: e.px + 0.7, h: 1.2 }, x.fk ? { fk: x.fk, more: x.more } : null);
       return false;
     });
     for (const u of this.units) {
@@ -1759,6 +1898,8 @@ window.AG = window.AG || {};
           // Honigpilz: gq = was er selbst heilt, ohne den Teil, um den er sich dabei verstärkt (gp – der steckt schon in gh)
           for (const k in u.fd) { const f = u.fd[k]; if (!f.rg) continue; const own = got * f.rg / rg, dbl = own * f.healUp / (1 + fdSum(fdAll(u, 'healUp'), 'healUp')); f.gq = (f.gq || 0) + own - dbl; f.gp = (f.gp || 0) + dbl; } }
       }
+      if (u.po) { this.poiTick(u); if (!u.alive) continue; }
+      if (u.fdSw) this.fdSwarm(u);
       // Brand: Schaden über Zeit in kleinen Schüben
       if (u.burnT > this.time) {
         u.burnAcc = (u.burnAcc || 0) + u.burnDps * dt;

@@ -3,14 +3,20 @@
 AG.Unlock = {
   start() { if (!this.timer) this.timer = setInterval(() => this.check(), 400); },
 
-  /* Karten zum Rucksack (Fundstücke, Vereinen, Verschmelzen) kommen nicht direkt hintereinander: frühestens drei Minuten nach der
-     letzten. Was bis dahin im Laden auftaucht, erklärt der Laden selbst im passenden Moment (shop: immer erst dort).
+  /* Höchstens eine Karte je Expedition: Die nächste kommt erst, wenn wieder eine gewertet ist (S.ex). Was bis dahin im Laden auftaucht,
+     erklärt der Laden selbst im passenden Moment (shop: immer erst dort). Der Rucksack und die Waldfunde kommen vor allem anderen.
+     Neues in Mooswinkel (places) muss darauf nicht warten: Solange der Wald noch aufgeht, leuchtet am Reiter „Dorf“ der Punkt, und die
+     Karte kommt beim Betreten des Dorfs.
      Spielstände, die beim Erscheinen von „Verschmelzen“ schon weiter waren (pk.mwait), sehen die Karte nur im Laden. */
-  PACK_GAP: 180000,
-  pending() {
+  open() {
     const S = AG.Save.state; if (!S || !S.unl) return [];
-    const wait = Date.now() - ((S.pk && S.pk.card) || 0) < this.PACK_GAP;
-    return AG.UNLOCKS.filter(u => AG.unl(u.id) && !S.unl[u.id] && !u.shop && !(wait && u.scene) && !(u.id === 'verschmelzen' && S.pk && S.pk.mwait));
+    return AG.UNLOCKS.filter(u => AG.unl(u.id) && !S.unl[u.id] && !u.shop && !(u.id === 'verschmelzen' && S.pk && S.pk.mwait));
+  },
+  places() { return this.open().filter(u => u.go && u.go !== 'pruefung'); },
+  pending(scr) {
+    const S = AG.Save.state, P = this.places();
+    if (scr === 'village' && P.length) return P;
+    return !S || (S.pk && S.pk.cardEx === (S.ex || 0)) ? [] : this.open().filter(u => (S.ex || 0) >= AG.EX_ALL || !P.includes(u));
   },
 
   check() {
@@ -19,17 +25,17 @@ AG.Unlock = {
     const c = document.querySelector('.content'), scr = c && (c.className.match(/screen-(\w+)/) || [])[1];
     const busy = document.querySelector('.sheet-wrap, .tipbox, .toast') || !['map', 'village'].includes(scr);
     if (busy) { this.calm = 0; return; }
-    const u = this.pending()[0];
+    const u = this.pending(scr)[0];
     if (!u) return;
     // erst wenn der Bildschirm einen Moment ruhig steht
     if ((this.calm = (this.calm || 0) + 1) < 3) return;
     this.calm = 0;
-    this.show(u);
+    this.show(u, scr);
   },
 
-  show(u) {
+  show(u, scr) {
     const S = AG.Save.state;
-    S.unl[u.id] = 1;
+    S.unl[u.id] = 1; if (scr !== 'village' || !u.go) (S.pk = S.pk || {}).cardEx = S.ex || 0;
     // die Dorfkasse startet nicht leer: zwei Stunden Gold liegen schon bereit
     if (u.id === 'kasse') S.till = Date.now() - 2 * 3600000;
     // der Rucksack ist kein Ort: seine Karte zeigt ihn selbst, gepackt wird im nächsten Laden
@@ -42,8 +48,6 @@ AG.Unlock = {
 
   /* Die Karte selbst (auch der Laden zeigt sie, wenn dort zum ersten Mal ein Fundstück liegt oder sich etwas vereinen lässt) */
   card(u, onClose) {
-    const S = AG.Save.state;
-    if (u.pack || u.scene) { (S.pk = S.pk || {}).card = Date.now(); AG.Save.write(); }
     const pic = u.scene ? `<div class="ul-pic pk-pic">${AG.packScene(u.scene)}<i class="ul-shine"></i></div>`
       : u.pack ? `<div class="ul-pic pk-pic">${AG.packDemo(AG.Expedition.trupp().flatMap(h => AG.wornBy(h).map(w => ({ h, id: w.id }))))}<i class="ul-shine"></i></div>`
       : `<div class="ul-pic"><img src="assets/backgrounds/${u.img}.webp" alt="" draggable="false"><i class="ul-shine"></i></div>`;

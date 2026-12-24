@@ -30,7 +30,7 @@
      seines Trägers. o = { id, h, D, n, p, cls, k } – D = Durchmesser, n = Zählwerk mit n Stücken (ohne n ein Bogen),
      p = Stand (gefüllte Stücke bzw. Anteil 0…1), cls = Zustand (ready · spent · fire · flat). Das Motiv liegt mit seinem kleinsten
      Umkreis (AG.FITC) mittig in der Scheibe, damit kein Bild über den Rand ragt.
-     Ein Fundstück (o.hs = die Helden, für die es wirkt) hat eine grüne Scheibe, als Glanzstück eine goldene, als Kristall eine blauviolette, und sein Ring ist in die
+     Ein Fundstück (o.hs = die Helden, für die es wirkt) hat eine Scheibe in der Farbe seiner Familie, als Glanzstück eine goldene, als Kristall eine blauviolette, und sein Ring ist in die
      Farben dieser Helden geteilt: je Held ein Ringstück, p = [Anteil 0…1 je Ringstück] (ohne p alle voll). */
   AG.medal = o => {
     const D = o.D || 40, k = D / 40, rw = 3.4 * k, r = D / 2 - rw / 2 - 0.2 * k, C = 2 * Math.PI * r, c = D / 2, I = AG.pdef(o.id), FD = AG.FINDS[o.id];
@@ -45,7 +45,7 @@
     } else ring += circ('tr') + circ('ar', `stroke-dasharray="${(C * Math.max(0, Math.min(1, o.p || 0))).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 ${c} ${c})"`);
     // Scheibe und Bild auf ganzen Pixeln
     const dd = 2 * Math.round((D - 2 * (rw + 1.1 * k)) / 2), off = (D - dd) / 2, F = (AG.FITC && AG.FITC[I.icon]) || [0, 0, 0.5], S = (dd / 2 - 1.5 - 1.5 * k) / F[2];
-    return `<span class="rk-m ${FD ? (FD.glanz ? 'gl ' : FD.kri ? 'fd kri ' : 'fd ') : ''}${o.cls || ''}"${o.k != null ? ` data-k="${o.k}"` : ''} style="--D:${D}px;--hc:${(AG.HEROES[o.hs ? o.hs[0] : o.h] || { color: '#a08a68' }).color}" data-c="${C.toFixed(2)}"><svg viewBox="0 0 ${D} ${D}">${ring}</svg>`
+    return `<span class="rk-m ${FD ? (FD.glanz ? 'gl ' : FD.kri ? 'fd kri ' : FD.fam ? 'fd fam ' : 'fd ') : ''}${o.cls || ''}"${o.k != null ? ` data-k="${o.k}"` : ''} style="--D:${D}px;${FD ? AG.famVars(o.id) + ';' : ''}--hc:${(AG.HEROES[o.hs ? o.hs[0] : o.h] || { color: '#a08a68' }).color}" data-c="${C.toFixed(2)}"><svg viewBox="0 0 ${D} ${D}">${ring}</svg>`
       + `<i class="rk-d" style="left:${off}px;top:${off}px;width:${dd}px;height:${dd}px"></i>`
       + `<img src="${AG.iconSrc(I.icon)}" alt="" draggable="false" style="width:${S.toFixed(2)}px;height:${S.toFixed(2)}px;left:${(c - (0.5 + F[0]) * S).toFixed(2)}px;top:${(c - (0.5 + F[1]) * S).toFixed(2)}px"><b class="rk-n" hidden></b></span>`;
   };
@@ -159,6 +159,11 @@
     (s.finds || []).forEach(f => {
       p += ((f.thorns || 0) * 0.35 + (f.lowShield || 0) * 0.4 + (f.rise || 0) * 0.45 + (f.healUp || 0) * 0.2 + (f.ward || 0) * 0.1 + (f.wardUp || 0) * 0.08) * s.hp * 0.35 * W.d * 3;
       p += ((f.horn || 0) * 0.35 + (f.pierce || 0) * 0.75) * dps * W.a + (f.slow || 0) * 1.3 * tough * W.d;
+      // die fünf Familien des Waldes (gemessen gegen den Boss der Stufe 10; cast = wie oft jemand mit dieser Rolle zaubert)
+      const D = dps * W.a, T = s.hp * 0.35 * W.d * 3, kc = crit, cast = ['mage', 'support'].includes(AG.HEROES[id].role) ? 1.3 : 0.8;
+      p += D * ((f.poi || 0) * 5 + (f.critAtk || 0) * 3 * kc + (f.critPoi || 0) * 3 * kc + (f.spread || 0) * 0.08 + (f.crown || 0) * 0.2 + (f.lead || 0) * 0.8
+        + ((f.poiCast || 0) * 2 + (f.wisp || 0) * 0.15 + (f.full || 0) * 0.4) * cast);
+      p += T * ((f.poiHeal || 0) * 0.1 + (f.hitDef || 0) * 0.06 + (f.shThorn || 0) * 0.08 + (f.bees || 0) * 0.06 + (f.over || 0) * 0.06 + (f.root || 0) * 0.12 + (f.castHeal || 0) * 1.5 * cast) + (f.dew || 0) * 0.6 * W.m * cast;
       tone += f.tone || 0; orb += f.orb || 0;
       if (f.every) {
         // Kristallharfe: Entladungen nach jeder Fähigkeit dazu, zusammen höchstens eine alle K.min Sekunden · Prisma: jede doppelt
@@ -192,7 +197,7 @@
       return AG.GEAR_SLOTS.some(sl => !st.gear[sl] && !(sl === 'offhand' && two) && S.bag.some(x => AG.slotsFor(id, x.id).includes(sl) && !L.owner(x.uid)
         && (r => r[0] && r[0].h === id && r[0].slot === sl && r[0].d > 0)(L.ranking(x.uid)))) ? 'gear' : null;
     },
-    village() { const D = AG.Daily; return AG.ALCH.ready() || AG.GUILD.ready() || Object.keys(AG.BUILDINGS).some(id => this.building(id)) || this.ascend() || (AG.unl('kasse') && (D.claimable() || D.stash() >= D.cap())); },
+    village() { const D = AG.Daily; return AG.Unlock.places().length || AG.ALCH.ready() || AG.GUILD.ready() || Object.keys(AG.BUILDINGS).some(id => this.building(id)) || this.ascend() || (AG.unl('kasse') && (D.claimable() || D.stash() >= D.cap())); },
     /* Ein Held kann in der Sternwarte aufsteigen */
     ascendHero(id) { const S = AG.Save.state, st = S.heroes[id], n = AG.RANKS[AG.rankOf(id)]; return !!(AG.unl('sternwarte') && st && st.unlocked && n && (S.shards || 0) >= n.cost); },
     ascend() { return Object.keys(AG.HEROES).some(id => this.ascendHero(id)); },
@@ -455,7 +460,7 @@
       const row = (ic, t, d) => `<div class="cx-row">${ic}<div><b>${t}</b><p>${d}</p></div></div>`;
       const pages = {
         // Ablauf: mit dem Rucksack sind es acht Zeilen – dann auf zwei Seiten zu je vier.
-        // Mit den Sternfeldern (ab Stufe 12) zwei Seiten zu je fünf: erst der große Kreislauf, dann alles, was den Kampf entscheidet.
+        // Mit den Sternfeldern zwei Seiten zu je fünf: erst der große Kreislauf, dann alles, was den Kampf entscheidet.
         run: () => { const E = AG.Expedition, pack = E.packKnown(), stars = pack && E.starsOn(), R = {
           exp: row(icon('i-map'), 'Expedition', 'Jede Stufe der Karte ist eine Expedition. In jedem Gebiet ist Stufe 5 eine harte Stelle, Stufe 10 der Boss.'),
           coin: row(icon('i-star'), 'Sternfunken', 'Damit heuerst du Helden an. Was du sparst, bringt nach jedem Kampf Zinsen.'),
@@ -507,8 +512,10 @@
                 return `<div class="cx-row sm cx-afx">${AG.affixIcon(k)}<div><b style="color:${A.color}">${A.name}</b><p>${A.text}</p></div></div>`; }).join('')
               + '<p class="cx-note">Ab der Kristallgrotte. Einen Gegner antippen zeigt seine Eigenschaften.</p>')
             + pager(np, pg.foes); },
-        // Fundstücke (ab Stufe 5): die Sammelalben, je Gebietsschatz (AG.TREASURES) eine Seite. Entdeckt ist, was der Laden schon einmal
-        // gezeigt hat (S.pk.fs), alles andere bleibt ein Schattenriss. Mit den Rezepten kommt eine letzte Seite dazu: vier Zeilen „? + ? = ?“, bis man sie findet. Sternstufen stehen erst da, wenn das Verschmelzen offen ist, „Vereinen“ erst ab Stufe 7.
+        // Fundstücke: die Sammelalben, je Gebietsschatz (AG.TREASURES) eine Seite. Entdeckt ist, was der Laden oder eine Wahl schon einmal gezeigt
+        // hat (S.pk.fs), alles andere bleibt ein Schattenriss. Der Waldschatz steht nach Familien: je Familie eine Reihe, vorn ihr Zeichen
+        // (antippen erklärt sie). Mit den Rezepten kommt je Gebiet eine Seite dazu: Zeilen „? + ? = ?“, bis man sie findet. Sternstufen stehen
+        // erst da, wenn das Verschmelzen offen ist, „Vereinen“ ebenso.
         finds: () => { const E = AG.Expedition, K = AG.Save.state.pk || {}, seen = K.fs || {}, known = K.fuse || {}, nt = AG.treasureAt(AG.Save.state.path.reached) + 1, np = nt * (E.mixOn() ? 2 : 1);   // erst je Gebiet sein Schatz, dann je Gebiet seine Rezepte
           // aufgeschlagen ist zuerst der Schatz, um den es gerade geht: der dieser Expedition, sonst der des neuesten Gebiets
           if (pg.finds < 0) pg.finds = E.run() ? E.run().ts || 0 : nt - 1;
@@ -517,18 +524,32 @@
           const nm = I => I.name.replace(/\u00ad/g, ''), st = n => `<span class="st">${'<img src="assets/ui/ic_star.webp" alt="">'.repeat(n)}</span>`;
           if (pg.finds >= nt) {
             const mixes = AG.MIXES.filter(k => (AG.FINDS[k].gb || 0) === pg.finds - nt);
-            const tile = (id, on, cls = '') => `<span class="mxr ${cls} ${on ? AG.FINDS[id].kri ? 'kri' : '' : 'q'}">${on ? `<img src="${AG.iconSrc(AG.FINDS[id].icon)}" alt="" draggable="false">` : '?'}</span>`;
+            const tile = (id, on, cls = '') => `<span class="mxr ${cls} ${on ? AG.FINDS[id].kri ? 'kri' : AG.famsOf(id).length ? 'fam' : '' : 'q'}" style="${on ? AG.famVars(id) : ''}">${on ? `<img src="${AG.iconSrc(AG.FINDS[id].icon)}" alt="" draggable="false">` : '?'}</span>`;
             return `<h4 class="cx-sub alb">${AG.TREASURES[pg.finds - nt].replace('Schatz', 'Rezepte')}<small class="cx-from">${mixes.filter(k => seen[k]).length} von ${mixes.length} entdeckt</small></h4>`
-              + `<div class="cx-mix">${mixes.map(k => { const F = AG.FINDS[k], on = !!seen[k];
+              + `<div class="cx-mix${mixes.length > 4 ? ' many' : ''}">${mixes.map(k => { const F = AG.FINDS[k], on = !!seen[k];
                 return `<div class="cx-mr${on ? '' : ' un'}"><span class="mxr-row">${tile(F.mix[0], on)}<b>+</b>${tile(F.mix[1], on)}<b>=</b>${tile(k, on, 'to')}</span><span class="tx"><b>${on ? nm(F) : 'Noch nicht entdeckt'}</b>${on ? `<i>${F.kurz(1)}</i>` : ''}</span></div>`; }).join('')}</div>`
               + '<p class="cx-note">Leg verschiedene Fundstücke mit gleich vielen Sternen nebeneinander. Passen zwei zusammen, zeigt es die goldene Marke. Das neue Fundstück kann beides und braucht nur ein Feld.</p>'
               + pager(np, nt);
           }
-          if (!ids.includes(alb)) alb = ids.find(k => seen[k]) || ids[0];
+          const rows = !pg.finds, fams = Object.keys(AG.FAMS), open = f => AG.unl(AG.FAMS[f].un);
+          if (!ids.includes(alb) && !(rows && AG.FAMS[alb])) alb = ids.find(k => seen[k]) || ids[0];
+          // wann kommt, was noch nicht zu finden ist? (Waldfamilien und Glanzstücke nach Expeditionen, die Grotte nach Stufen)
+          const when = u => { const n = AG.unlockDef(u).ex, S = AG.Save.state; return `nach ${n} Expeditionen${S.ex ? ` (${Math.min(S.ex, n)}/${n})` : ''}`; };
+          const cell = k => `<button class="${seen[k] ? AG.findCls(k) + (AG.famsOf(k).length ? ' fam' : '') : 'un'}${k === alb ? ' on' : ''}" style="${AG.famVars(k)}" data-f="${k}" aria-label="${seen[k] ? nm(AG.FINDS[k]) : 'Noch nicht entdeckt'}"><img src="${AG.iconSrc(AG.FINDS[k].icon)}" alt="" draggable="false"></button>`;
+          const FA = rows && AG.FAMS[alb];
+          if (FA) return `<h4 class="cx-sub alb">${AG.TREASURES[0]}<small class="cx-from">${ids.filter(k => seen[k]).length} von ${ids.length} entdeckt</small></h4>` + album() + `<div class="cx-det"><div class="sp-l1"><b>Familie ${FA.name}</b>${open(alb) ? '' : `<small class="from">${when(FA.un)}</small>`}</div>
+              <div class="sp-l2">${FA.line}</div><div class="sp-l3">Berühren sich zwei Verwandte, wirkt jeder ${Math.round(AG.REL * 100)}\u00a0% stärker.</div></div>` + foot();
+          function album() {
+            if (!rows) return `<div class="cx-alb${ids.length > 16 ? ' five' : ''}">${ids.map(cell).join('')}</div>`;
+            const loose = ids.filter(k => !AG.famsOf(k).length);
+            return `<div class="cx-fams">${fams.map(f => `<div class="cx-fam"><button class="cx-sg${open(f) ? '' : ' un'}${alb === f ? ' on' : ''}" style="--c:${AG.FAMS[f].col}" data-f="${f}" aria-label="Familie ${AG.FAMS[f].name}">${AG.famSvg(f)}</button>${ids.filter(k => AG.famsOf(k)[0] === f).map(cell).join('')}</div>`).join('')}
+              ${loose.length ? `<div class="cx-fam"><span class="cx-sg no"></span>${loose.map(cell).join('')}<small>gehört zu keiner Familie</small></div>` : ''}</div>`;
+          }
+          function foot() { return `<p class="cx-note">${pg.finds && E.kriOn() ? 'Je mehr goldene Sterne ein Kristall berührt, desto schneller lädt er sich im Kampf auf.' : `Ein Fundstück stärkt die Träger der Stücke, die es berührt.${E.mergeOn() ? ' Zwei gleiche verschmelzen zu einem stärkeren.' : ''}`}</p>` + (np > 1 ? pager(np, pg.finds) : ''); }
           const F = AG.FINDS[alb], T = AG.ITEMS[F.to], eff = n => (F.alb || F.kurz || F.txt).call(F, n).replace(/\|/g, ' ');
           const det = !seen[alb]
-            ? `<div class="sp-l1"><b>Noch nicht entdeckt</b><small class="from">ab Stufe ${F.at}</small></div><div class="sp-l3">${F.pick ? 'Zeigt sich nach dem ersten Elitekampf.' : 'Zeigt sich im Laden einer Expedition.'}</div>`
-            : `<div class="sp-l1"><b>${nm(F)}</b><small class="fnd ${AG.findCls(alb)}">${AG.findKind(alb)}</small><small class="from">ab Stufe ${F.at}</small></div>`
+            ? `<div class="sp-l1"><b>Noch nicht entdeckt</b>${AG.findOpen(alb) ? '' : `<small class="from">${F.fam && !F.fam.every(open) ? when(AG.FAMS[F.fam.find(f => !open(f))].un) : 'ab Stufe ' + F.at}</small>`}</div><div class="sp-l3">${F.pick ? 'Zeigt sich nach dem ersten Elitekampf.' : 'Zeigt sich im Laden oder nach einem Sieg.'}</div>`
+            : `<div class="sp-l1"><b>${nm(F)}</b>${AG.famTags(alb)}${AG.famsOf(alb).length && !F.glanz ? '' : `<small class="fnd ${AG.findCls(alb)}">${AG.findKind(alb)}</small>`}${F.gb ? `<small class="from">ab Stufe ${F.at}</small>` : ''}</div>`
               + `<div class="sp-l2">${eff(1)}${E.mergeOn() && !F.glanz ? [2, 3].map(n => `<i>·</i>${st(n)}${F.step(n)}`).join('') : ''}</div>`
               + (F.fits && E.fuseOn() ? `<div class="sp-l3">Vereinen:<b class="ar">${F.fits.map(x => AG.KINDS[x].name).join(', ')}</b><span class="ar">→</span>`
                   + (known[alb] ? `<span class="cx-ic" style="--r:${AG.RARITY[T.rarity].color}">${icon(T.icon, 'item')}</span><b>${nm(T)}</b>` : '<span class="cx-ic q">?</span>') + '</div>'
@@ -536,9 +557,7 @@
                 : F.rule || F.note ? `<div class="sp-l3">${F.rule || F.note}</div>` : '')
               + `<div class="fl">„${F.desc}“</div>`;
           return `<h4 class="cx-sub alb">${AG.TREASURES[pg.finds]}<small class="cx-from">${ids.filter(k => seen[k]).length} von ${ids.length} entdeckt</small></h4>`
-            + `<div class="cx-alb${ids.length > 16 ? ' five' : ''}">${ids.map(k => `<button class="${seen[k] ? AG.findCls(k) : 'un'}${k === alb ? ' on' : ''}" data-f="${k}"><img src="${AG.iconSrc(AG.FINDS[k].icon)}" alt="" draggable="false"></button>`).join('')}</div>`
-            + `<div class="cx-det">${det}</div>`
-            + (np > 1 ? `<p class="cx-note">${pg.finds && E.kriOn() ? 'Je mehr goldene Sterne ein Kristall berührt, desto schneller lädt er sich im Kampf auf.' : 'Ein Fundstück stärkt die Träger der Stücke, die es berührt. Zwei gleiche verschmelzen zu einem stärkeren.'}</p>` + pager(np, pg.finds) : `<p class="cx-note">Ein Fundstück gehört keinem Helden. Es stärkt die Träger aller Stücke, die es im Rucksack berührt.${E.mergeOn() ? ' Zieh zwei gleiche aufeinander: Sie verschmelzen zu einem stärkeren.' : E.fuseOn() ? ' Neben einem passenden Stück lässt es sich mit ihm vereinen.' : ''}</p>`); },
+            + album() + `<div class="cx-det">${det}</div>` + foot(); },
         roles: () => { const all = Object.keys(AG.FOE_ROLES).sort((a, b) => AG.roleFirst(a) - AG.roleFirst(b)), N = 4, np = Math.ceil(all.length / N); pg.roles = Math.min(pg.roles, np - 1);
           return all.slice(pg.roles * N, pg.roles * N + N).map(k => { const R = AG.FOE_ROLES[k];
           return `<div class="cx-row sm cx-afx">${AG.roleIcon(k)}<div><span class="cx-rh"><b style="color:${R.color}">${R.name}</b><small class="cx-from">ab Stufe ${AG.roleFirst(k)}</small></span><p>${R.short}</p>`
@@ -558,7 +577,7 @@
           <div class="mx-row"><button class="mx-btn gold" data-a="x">Schließen</button></div>`;
         box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
         box.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { pg[tab] += +b.dataset.pg; draw(); });
-        box.querySelectorAll('.cx-alb [data-f]').forEach(b => b.onclick = () => { alb = b.dataset.f; draw(); });
+        box.querySelectorAll('.cx-alb [data-f], .cx-fam [data-f]').forEach(b => b.onclick = () => { alb = b.dataset.f; draw(); });
         box.querySelector('[data-a=x]').onclick = s.close;
       };
       draw();

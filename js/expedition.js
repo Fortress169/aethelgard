@@ -455,6 +455,7 @@
       S.run = { v: 2, sx: 1, mg: 2, bg: 2, region: regionId, stage, floors: generate(regionId, stage), at: null, done: [], lost: [], lostHearts: 0,
         hearts: HEARTS, maxHearts: HEARTS, coins: START_COINS, blessings: [], gold: 0, amber: 0, items: [], phase: 'map' };
       if (this.encOn()) S.run.enc = 1;
+      S.run.w3 = 1;   // seit 0.9.119: nach jedem Sieg eins von drei. Ältere laufende Expeditionen enden nach ihren alten Regeln, denn ihre Gegner sind darauf geeicht
       // Tränke aus dem Regal: werden beim Aufbruch verbraucht und wirken die ganze Expedition
       const A = AG.ALCH.st(); S.run.pots = [];
       pots.forEach(i => { const id = A.shelf[i]; if (id) S.run.pots.push(id); });
@@ -535,8 +536,8 @@
     applyCal(n, hi, stage) {
       const f = n.fight, i = this.packIndex(n), r = this.run();
       if (f.need != null) return;
-      // Karte aus einer Version vor 0.9.118 (ohne Figuren, mit den alten Segen): Was dort noch ungeeicht ist, bekommt den Zuschlag von damals
-      const t = AG.planTune(stage, n.sec || 0, i, r && !r.enc);
+      // Karte aus einer älteren Version: Was dort noch ungeeicht ist, bekommt den Zuschlag von damals
+      const t = AG.planTune(stage, n.sec || 0, i, !r || r.w3 ? 'tune' : r.enc ? 'tune118' : 'before');
       const r3 = v => Math.round(v * 1000) / 1000, [lo, up] = AG.PLAN_K.cal, c = Math.max(lo, Math.min(up, t / hi));
       f.cal = r3(c); f.mul = (f.mul || 1) * c; f.need = r3(hi * c); f.av = 4;
       AG.Save.write();
@@ -709,7 +710,8 @@
       const r = this.run();
       r.at = id; r.done.push(id); if (lost) r.lost.push(id); else AG.Daily.track('node');
       const n = this.node(id);
-      if (!lost && n.t === 'elite' && n.f < FLOORS - 1) { r.bless = this.rollBlessings(); this.giftOpen(r); }
+      if (!lost && n.t === 'elite' && n.f < FLOORS - 1) r.bless = this.rollBlessings();
+      if (!lost) this.winOpen(n, r);
       // allererste Expedition: nach dem ersten gewonnenen Elitekampf öffnet der Rucksack
       if (!lost && (n.t === 'elite' || n.t === 'boss') && this.packOn(r)) this.packUnlock();
       AG.Save.write();
@@ -846,8 +848,11 @@
       return out;
     },
 
+    /* Gewertet wird eine Expedition mit mindestens einem gewonnenen Kampf – auch eine verlorene oder abgebrochene. Nach jeder kommt etwas Neues dazu (AG.UNLOCKS ex). */
+    counts(r) { return !!r && !r.daily && r.done.some(id => { const n = r.floors.flat().find(x => x.id === id); return n && n.fight && !(r.lost || []).includes(id); }); },
     end() {
       const S = AG.Save.state;
+      if (this.counts(S.run)) S.ex = (S.ex || 0) + 1;
       if (S.run && S.run.daily) AG.Challenge.leave(); else delete S.run;
       AG.Save.write();
       AG.UI.refreshTop();

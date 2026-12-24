@@ -269,7 +269,7 @@ AG.Screens.expedition = {
     /* Kachel eines Fundstücks oder Helden */
     const tile = (t, l, j) => t.h
       ? `<button class="en-t hero" data-l="${l}" data-j="${j}" style="--c:${AG.HEROES[t.h].color}" aria-label="${AG.HEROES[t.h].name}">${AG.face(t.h)}<i class="pill stars"><img src="${src('i-star')}" alt=""></i></button>`
-      : `<button class="en-t ${AG.findCls(t.f)}" data-l="${l}" data-j="${j}" aria-label="${AG.FINDS[t.f].name.replace(/\u00ad/g, '')}"><img class="en-im" src="${src(AG.FINDS[t.f].icon)}" alt="" draggable="false">${t.e ? `<i class="sp-secs"><b>${t.e}</b>s</i>` : ''}${t.gr != null ? `<i class="pill num"><u>+${t.gr}\u00a0%</u></i>` : ''}${t.s > 1 ? `<i class="pill stars">${`<img src="${src('i-star')}" alt="">`.repeat(t.s)}</i>` : ''}</button>`;
+      : `<button class="en-t ${AG.findCls(t.f)}${AG.famsOf(t.f).length ? ' fam' : ''}" style="${AG.famVars(t.f)}" data-l="${l}" data-j="${j}" aria-label="${AG.FINDS[t.f].name.replace(/\u00ad/g, '')}"><img class="en-im" src="${src(AG.FINDS[t.f].icon)}" alt="" draggable="false">${t.e ? `<i class="sp-secs"><b>${t.e}</b>s</i>` : ''}${t.gr != null ? `<i class="pill num"><u>+${t.gr}\u00a0%</u></i>` : ''}${t.s > 1 ? `<i class="pill stars">${`<img src="${src('i-star')}" alt="">`.repeat(t.s)}</i>` : ''}</button>`;
     const asks = O.map((o, i) => open && o.ask && !why[i] ? o.ask(r, n) : null);
     const size = k => k <= 8 ? 'a' : k <= 18 ? 'b' : 'c';
     const page = (A, i) => A ? `<div class="en-p en-ask" data-p="${i}">${A.map((q, l) => `<p class="en-q">${q.q}</p><div class="en-ts ${size(A.length > 1 ? Math.max(q.list.length, 9) : q.list.length)}">${q.list.map((t, j) => tile(t, l, j)).join('')}</div>`).join('')}<div class="en-say"></div></div>` : '';
@@ -328,7 +328,7 @@ AG.Screens.expedition = {
       if (!out.res) { if (out.toast) AG.UI.toast(out.toast, 'good'); return done(); }
       // Der Ausgang war ungewiss: eine eigene Seite zeigt, wie es ausging
       const R = out.res, I = R.item && AG.ITEMS[R.item];
-      q('.en-ps').insertAdjacentHTML('beforeend', `<div class="en-p en-res ${R.bad ? 'bad' : ''}" data-p="res">${I ? `<span class="slot en-big r-${I.rarity}">${AG.icon(I.icon, 'item')}</span>` : `<span class="en-t en-big ${AG.findCls(R.f)} ${R.gone ? 'gone' : ''}"><img class="en-im" src="${src(AG.FINDS[R.f].icon)}" alt="">${R.gone ? '' : `<i class="pill stars">${`<img src="${src('i-star')}" alt="">`.repeat(R.s)}</i>`}</span>`}
+      q('.en-ps').insertAdjacentHTML('beforeend', `<div class="en-p en-res ${R.bad ? 'bad' : ''}" data-p="res">${I ? `<span class="slot en-big r-${I.rarity}">${AG.icon(I.icon, 'item')}</span>` : `<span class="en-t en-big ${AG.findCls(R.f)}${AG.famsOf(R.f).length ? ' fam' : ''} ${R.gone ? 'gone' : ''}" style="${AG.famVars(R.f)}"><img class="en-im" src="${src(AG.FINDS[R.f].icon)}" alt="">${R.gone ? '' : `<i class="pill stars">${`<img src="${src('i-star')}" alt="">`.repeat(R.s)}</i>`}</span>`}
         <b>${R.t}</b>${I ? `<small>${AG.RARITY[I.rarity].name} · liegt in deinem Beutel</small>` : ''}<p>${R.x}</p></div>`);
       show('res'); const row = q('.mx-row'); row.className = 'mx-row one'; row.innerHTML = '<button class="mx-btn gold">Weiter</button>'; row.firstChild.onclick = back.onclick = done;
     };
@@ -389,31 +389,49 @@ AG.Screens.expedition = {
     return AG.Sim.TRAIT_TIERS[t].includes(n);
   },
 
-  /* ---------- Glanzstück-Wahl ---------- */
-  /* Nach dem ersten gewonnenen Elitekampf: Antippen wählt aus, „Nehmen“ entscheidet. Vorher darf man in den Rucksack schauen. */
+  /* ---------- Wahl nach dem Sieg ---------- */
+  /* Eins von drei Fundstücken (nach jedem Sieg) oder eins von drei Glanzstücken (nach dem ersten gewonnenen Elitekampf).
+     Antippen wählt aus, noch einmal Antippen wählt ab, „Nehmen“ entscheidet. Vorher darf man in den Rucksack schauen.
+     Auf ein Fundstück kann man verzichten, dafür gibt es Sternfunken. */
   chooseGift() {
-    const E = AG.Expedition, r = E.run();
-    if (!E.giftWaits(r) || document.querySelector('.sheet.gift, .sheet.recruit')) return;
-    const nm = id => AG.FINDS[id].name.replace(/\u00ad/g, ''), where = t => t.side != null ? 'in deiner Seitentasche' : 'in deinem Angebot';
+    const E = AG.Expedition, r = E.run(), w = E.choice(r);
+    if (!w || document.querySelector('.sheet.gift, .sheet.recruit')) return;
+    const big = w === r.gl, nm = id => AG.FINDS[id].name.replace(/\u00ad/g, ''), where = t => t.side != null ? 'in deiner Seitentasche' : 'in deinem Angebot';
+    const say = id => { const F = AG.FINDS[id]; if (F.wahl) return F.wahl;
+      const t = AG.findText(id).split('|'); if (F.kri) t.push(`entlädt sich alle ${AG.krSec(id)} Sekunden`);
+      return t.map((x, i) => i ? x : x.replace(/^./, c => c.toUpperCase())).join('<br>'); };
+    // Schild rechts oben: die Familie, in der Grotte Kristall oder Fundstück
+    const pill = id => { const F = AG.FINDS[id]; return AG.famTags(id) || (F.glanz ? '' : `<i class="fa" style="--c:${F.kri ? '#6a59c4' : '#5f8a2e'}">${AG.findKind(id)}</i>`); };
+    const ring = id => { const F = AG.FINDS[id], f = AG.famOf(id); return F.glanz ? '' : `--c:${f ? f.col : F.kri ? '#6a59c4' : '#5f8a2e'};--bg:${f ? f.bg : F.kri ? '#e4defb' : '#e3f0cc'}`; };
+    const to = E.giftSpot(r), old = to.sell && E.piece(to.sell, r);
     const s = AG.UI.sheet(`
-      <div class="kicker center">Elite besiegt</div>
-      <h2 class="sheet-title">Wähle ein Glanzstück</h2>
-      <div class="gf-list">${r.gl.opt.map(id => `
-        <button class="gf" data-g="${id}" aria-pressed="false"><span class="gd"><img src="${AG.iconSrc(AG.FINDS[id].icon)}" alt="" draggable="false"></span>
-          <span class="gf-tx"><b>${nm(id)}</b><small>${AG.FINDS[id].wahl}</small></span></button>`).join('')}</div>
-      <p class="gf-note">Es liegt danach kostenlos ${where(E.giftSpot(r))}.</p>
-      <div class="mx-row"><button class="mx-btn wood" data-a="bag">Rucksack</button><button class="mx-btn gold" data-a="take" disabled>Nehmen</button></div>`,
+      <div class="kicker center">${big ? 'Elite besiegt' : 'Kampf gewonnen'}</div>
+      <h2 class="sheet-title">Wähle ein ${big ? 'Glanzstück' : 'Fundstück'}</h2>
+      <div class="gf-list">${w.opt.map(id => `
+        <button class="gf${big ? '' : ' fnd'}" data-g="${id}" aria-pressed="false" style="${ring(id)}"><span class="gd"><img src="${AG.iconSrc(AG.FINDS[id].icon)}" alt="" draggable="false"></span>
+          <span class="gf-tx"><b><span>${nm(id)}</span>${pill(id)}</b><small>${say(id)}</small></span></button>`).join('')}</div>
+      <p class="gf-note">${old ? `Dafür geht ${nm(old.id)} aus dem Angebot: +${AG.PACK.SKIP} ${AG.icon('i-star')}` : `Es liegt danach kostenlos ${where(to)}.`}</p>
+      <div class="mx-row"><button class="mx-btn wood" data-a="bag">Rucksack</button><button class="mx-btn" data-a="take"></button></div>`,
       { center: true, noClose: true, cls: 'narrow station gift' });
-    let sel = null;
     const take = s.el.querySelector('[data-a=take]'), cards = [...s.el.querySelectorAll('[data-g]')];
-    cards.forEach(b => b.onclick = () => { sel = b.dataset.g; cards.forEach(c => { c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', c === b); }); take.disabled = false; });
-    take.onclick = () => {
-      const to = sel && E.giftTake(sel);
-      if (!to) return;
-      s.close(); AG.UI.toast(`<b>${nm(sel)}</b> liegt ${where(to)}`, 'good'); this.refresh();
+    let sel = null;
+    const mark = id => {
+      sel = id;
+      cards.forEach(c => { const on = c.dataset.g === id; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
+      const skip = !sel && !big;
+      take.className = `mx-btn ${skip ? 'wood' : 'gold'}`; take.disabled = !sel && big;
+      take.innerHTML = skip ? `Keins <small>+${AG.PACK.SKIP}</small>${AG.icon('i-star')}` : 'Nehmen';
     };
-    // Rucksack ansehen: Nach dem Schließen steht die Wahl wieder da (refresh)
-    s.el.querySelector('[data-a=bag]').onclick = () => { s.close(); setTimeout(() => this.recruit(null, 'p'), 60); };
+    mark(w.opt.includes(this._pick) ? this._pick : null); this._pick = null;
+    cards.forEach(b => b.onclick = () => mark(sel === b.dataset.g ? null : b.dataset.g));
+    take.onclick = () => {
+      if (!sel) { const n = big ? 0 : E.choiceSkip(); if (n) { s.close(); AG.UI.toast(`+${n} Sternfunke${n > 1 ? 'n' : ''}`, 'good'); this.refresh(); } return; }
+      const at = E.giftTake(sel);
+      if (!at) return;
+      s.close(); AG.UI.toast(`<b>${nm(sel)}</b> liegt ${where(at)}`, 'good'); this.refresh();
+    };
+    // Rucksack ansehen: Nach dem Schließen steht die Wahl wieder da (refresh), auch was schon angetippt war
+    s.el.querySelector('[data-a=bag]').onclick = () => { this._pick = sel; s.close(); setTimeout(() => this.recruit(null, 'p'), 60); };
   },
 
   /* ---------- Segen ---------- */
