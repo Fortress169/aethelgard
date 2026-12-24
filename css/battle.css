@@ -238,9 +238,6 @@ body.in-battle .exp-scene { visibility: hidden; }
 .bz-top b { font: 700 17px/21px var(--head); color: color-mix(in srgb, var(--g) 80%, #2a1a08); white-space: nowrap; }
 .bz-top small { font: 600 11.5px/14px var(--body); color: #6e5232; }
 .bz-top .none { grid-template-columns: 1fr; text-align: center; opacity: .5; }
-.bz-sep { display: block; height: 1px; margin: 7px 0; background: rgba(110,67,29,.25); }
-.tipbox .rk-t4 .neg { color: #b04a34; }
-.tipbox .rk-t3.bz-st { padding-left: 0; }
 .bz-none { margin: 0; text-align: center; font: 700 12.5px/1.4 var(--body); color: var(--ink); }
 .bz-none span { display: block; font-weight: 500; font-size: 11.5px; color: #6e5232; }
 

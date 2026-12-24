@@ -989,16 +989,10 @@
       sh.el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => AG.UI.toast(AG.Sim.traitInfo(b.dataset.t, +b.dataset.n || 0)));
       // ein gepacktes Stück antippen: Name, Werte und Kniff
       sh.el.querySelectorAll('.hc-pack [data-g]').forEach(b => b.onclick = () => {
-        const g = E.piece(+b.dataset.g), F = AG.FINDS[b.dataset.f], I = g && AG.ITEMS[g.id], L = AG.Screens.loot;
+        const k = +b.dataset.g, id = b.dataset.f, g = E.piece(k), on = b.closest('.hc-pack').classList.contains('on');
         // ein Fundstück: liegt es im Rucksack, oder steckt es seit dem Vereinen in einem Stück?
-        if (F) { const f = finds.find(x => x.k === +b.dataset.g && x.id === b.dataset.f) || { id: b.dataset.f }, s = AG.findStars(f);
-          return AG.UI.tip(b, `<b>${F.name.replace(/\u00ad/g, '')}${s > 1 ? ' ' + AG.starStr(s) : ''}</b> · ${AG.famText(b.dataset.f)}<br>${AG.findText(f).split('|').map(t => t.replace(/ /g, '\u00a0')).join('<br>')}<br>${f.e ? `Entlädt sich alle ${f.e}\u00a0Sekunden.<br>` : ''}${I ? `Steckt in: ${I.name.replace(/\u00ad/g, '')}.` : 'Berührt im Rucksack ein Stück dieses Helden.'}`); }
-        if (!I) return;
-        const IS = AG.itemStats({ id: g.id, plus: g.p }), perk = L.perkText(I);
-        // Sternfeld: erfüllt mit goldener Wirkung, sonst blass mit dem, was noch fehlt
-        const n = E.starsOn() ? AG.STAR.count(g.id) : 0, lv = n ? E.starsOf(g.k).filter(sp => sp.ok).length : 0;
-        const star = !n ? '' : `<span class="rk-t2${lv ? '' : ' wait'}"><i>${lv ? '★' : '☆'}</i>${AG.STAR.text(g.id, lv)}</span><span class="rk-t3">${lv ? 'Sternfeld' : 'Sternfeld wartet'}: ${AG.STAR.where(g.id, lv)}</span>`;
-        AG.UI.tip(b, `<b>${I.name.replace(/\u00ad/g, '')}${g.p ? ' +' + g.p : ''}</b><br>${L.stats(I).map(k => `${L.fmt(k, IS[k])}\u00a0${AG.STATS[k].name}`).join(' · ')}${perk ? `<br>✦ ${perk}` : ''}${star}`, n ? 'hc-tip' : '');
+        if (id) return AG.Info.open(b, this.findHtml(this.findList(true).find(m => m.k === k && m.id === id) || { k, id, us: [u], st: finds.find(x => x.k === k && x.id === id) || { id, s: 1 } }, true));
+        if (g && AG.ITEMS[g.id]) AG.Info.open(b, this.gearHtml(g, on));
       });
       sh.el.querySelector('[data-a=ok]').onclick = sh.close;
       const sb = sh.el.querySelector('[data-a=sell]');
@@ -1234,7 +1228,7 @@
       if (!S) return;
       if (AG.UI._tip !== S.tip) return this.medOff();
       const v = this.medGain(S);
-      if (v !== S.gain) { S.gain = v; const e = S.tip.t.querySelector('.rk-t4'); if (e) e.outerHTML = v; }
+      if (v !== S.gain) { S.gain = v; const e = S.tip.t.querySelector('.if-g'); if (e) e.innerHTML = v; }
       // In der Pause ist die Kampffläche abgedunkelt: Dann liegt der Ring auf einer eigenen kleinen Fläche darüber (sonst zeichnet ihn
       // drawShadow) – bei einem Fundstück unter jedem Helden, für den es wirkt
       const us = this.userPaused ? this.medHeroes(S).filter(u => !sim || u.alive) : [];
@@ -1315,12 +1309,11 @@
       this.medSel = null; this.hlAll().forEach(cv => { cv.hidden = true; });
       if (S) { S.el.classList.remove('sel'); if (AG.UI._tip === S.tip) AG.UI.untip(); }
     },
-    /* Ertrag in einer Zeile: „Bisher 3× · +429 Schaden“ (vor dem Kampf gibt es die Zeile nicht) */
+    /* Ertrag in einer Zeile: „Bisher 3×: +429 Schaden“ (vor dem Kampf gibt es die Zeile nicht) */
     medGain(m) {
       if (!this.sim) return '';
       if (m.find) return this.findGain(m);
-      const g = AG.STAR.gain(m.s);
-      return m.s.c ? `<span class="tip-v rk-t4">Bisher ${m.s.c}×${g ? ' · ' + g : ''}</span>` : '<span class="rk-t3 rk-t4">Noch nicht ausgelöst</span>';
+      return this.gainLine(m.s.c, AG.STAR.gain(m.s));
     },
     /* Ertrag eines Fundstücks über alle seine Helden: „+537 Schild“ (leer ohne Ertrag) */
     findYield(m) {
@@ -1331,32 +1324,34 @@
     /* dasselbe als Zeile im Tipp. Dornenranke und Honigwabe (und was aus ihnen wird) wirken ständig: Bei ihnen zählt nur der Ertrag. Reine Werte haben keine Zeile. */
     findGain(m) {
       const F = AG.FINDS[m.id], g = this.findYield(m);
-      if (F.med) { const c = this.findCount(m, m.lag); return c ? `<span class="tip-v rk-t4">Bisher ${c}×${g ? ' · ' + g : ''}</span>` : '<span class="rk-t3 rk-t4">Noch nicht ausgelöst</span>'; }
+      if (F.med) return this.gainLine(this.findCount(m, m.lag), g);
       if (!F.fx.thorns && !F.fx.healUp && !F.fx.hold) return '';
-      return g ? `<span class="tip-v rk-t4">Bisher ${g}</span>` : `<span class="rk-t3 rk-t4">Noch ${F.fx.thorns ? 'nichts zurückgeworfen' : F.fx.hold ? 'kein Schild getroffen' : 'keine Heilung verstärkt'}</span>`;
+      return g ? `Bisher <b>${g}</b>` : `Noch ${F.fx.thorns ? 'nichts zurückgeworfen' : F.fx.hold ? 'kein Schild getroffen' : 'keine Heilung verstärkt'}`;
     },
+    gainLine(c, g) { return c ? `Bisher ${c}×${g ? `: <b>${g}</b>` : ' ausgelöst'}` : 'Noch nicht ausgelöst'; },
     /* Antippen erklärt ein Medaillon: Name und Träger, die Wirkung, die Ursache im Rucksack und der Ertrag bisher. Nur Auskunft. */
     medTip(m) {
       this.medOff();
-      AG.UI.tip(m.el, this.medHtml(m), 'rk-tip');
-      m.tip = AG.UI._tip; m.gain = this.medGain(m); m.el.classList.add('sel'); this.medSel = m;
+      m.tip = AG.Info.open(m.el, this.medHtml(m)); m.gain = this.medGain(m); m.el.classList.add('sel'); this.medSel = m;
       this.syncPack();
     },
     medHtml(m) {
       if (m.find) return this.findHtml(m);
-      const I = AG.ITEMS[m.id], g = AG.Expedition.piece(m.k);
-      return `<b>${I.name.replace(/\u00ad/g, '')}${g && g.p ? ' +' + g.p : ''}</b> · ${AG.HEROES[m.u.kind].name}`
-        + `<span class="rk-t2"><i>★</i>${AG.STAR.text(m.id, m.s.lv)}</span><span class="rk-t3">Sternfeld: ${AG.STAR.where(m.id, m.s.lv)}</span>${this.medGain(m)}`;
+      const IF = AG.Info, g = AG.Expedition.piece(m.k), a = IF.star(m.id, m.s.lv), n = AG.STAR.count(m.id);
+      return IF.head({ id: m.id, p: g && g.p, who: [m.u.kind], line: n < 2 ? 'Sternfeld aktiv' : m.s.lv > 1 ? 'Beide Sternfelder aktiv' : 'Eins von zwei Sternfeldern aktiv' })
+        + IF.body(IF.say(a[0], a[1]) + this.gainHtml(m), 'on');
     },
-    /* Tipp zu einem Fundstück: Name mit Sternen, die Wirkung (höchstens zwei Zeilen), für wen es wirkt und der Ertrag bisher */
-    findHtml(m, end) {
-      const F = AG.FINDS[m.id], st = m.st || AG.Expedition.findState(m.k), s = AG.findStars(st), names = m.us.map(u => AG.HEROES[u.kind].name);
-      const who = names.length > 1 ? names.slice(0, -1).join(', ') + ' und ' + names[names.length - 1] : names[0];
-      const lines = AG.findText(st).split('|');
-      return `<b>${F.name.replace(/\u00ad/g, '')}${s > 1 ? ' ' + AG.starStr(s) : ''}</b> · ${AG.famText(m.id)}`
-        + lines.map((t, i) => `<span class="rk-t2 ${AG.findCls(m.id) || 'fd'}${i ? ' more' : ''}">${i ? '' : '<i>●</i>'}${t}</span>`).join('')
-        + (F.kri ? `<span class="rk-t2"><i>★</i>Entlädt sich alle ${st.e} Sekunden${st.x2 ? ' doppelt' : ''}</span>` : '')
-        + `<span class="rk-t3">${st.set ? 'Steckt in ' + AG.ITEMS[AG.Expedition.piece(m.k).id].name.replace(/\u00ad/g, '') + ' · wirkt' : 'Wirkt'} für ${who}</span>${end != null ? end : this.sim ? this.findGain(m) : ''}`;
+    gainHtml(m) { const g = this.medGain(m); return g ? `<div class="if-g">${g}</div>` : ''; },
+    /* Tipp zu einem Fundstück: für wen es wirkt, die Wirkung groß, im Kampf der Ertrag bisher (nicht im Heldenblatt: card) */
+    findHtml(m, card) {
+      const IF = AG.Info, E = AG.Expedition, st = m.st || E.findState(m.k), how = IF.how(st), g = E.piece(m.k);
+      return IF.head({ id: m.id, s: AG.findStars(st), who: m.us.map(u => u.kind), line: st.set && g ? `Steckt in ${IF.name(g.id)}` : how ? how[0].toUpperCase() + how.slice(1) : AG.famText(m.id) })
+        + IF.body(IF.effect(st) + (card ? '' : this.gainHtml(m)), 'on');
+    },
+    /* Tipp zu einem Stück im Heldenblatt: Werte und Sternfeld wie im Laden (on: sein Held steht auf dem Feld und trägt es) */
+    gearHtml(g, on) {
+      const IF = AG.Info, E = AG.Expedition, n = E.starsOn() ? AG.STAR.count(g.id) : 0;
+      return IF.head({ id: g.id, p: g.p, who: [g.h], line: IF.perk(g.id) || IF.kind(g.id) }) + IF.body(IF.stats(g.id, g.p) + (n ? IF.stars(g.id, IF.spots(g.k), on ? '' : 'off') : ''), 'val');
     },
     /* Ein Fundstück löst aus: Sein Medaillon blitzt, unter dem Helden leuchtet der goldene Ring, und über ihm steht das Wort mit dem
        Bild des Fundstücks (quiet: ohne Wort – das Jagdhorn, wenn sein Tempo noch läuft). */
@@ -1627,18 +1622,29 @@
         + best.map((t, i) => { const n = Object.values(this.BZ)[i][1], k = Object.keys(this.BZ)[i];
           return t ? `<button class="g${i}" data-bz="${T.indexOf(t)}">${AG.icon(AG.pdef(E.piece(t.it.k).id).icon, 'item')}<b>${AG.fmt(t.y[k])}</b><small>${n}</small></button>` : `<span class="g${i} none"><b>–</b><small>${n}</small></span>`; }).join('') + '</div>';
     },
-    /* Antippen: Wirkung des Stücks und alle Posten, auch was es gekostet hat */
-    bzHtml(m) {
-      const parts = Object.keys(this.BZ).map(k => [Math.round(m.y[k]), this.BZ[k][1]]).filter(x => Math.abs(x[0]) >= 1).sort((a, b) => b[0] - a[0]).map(([v, w]) => `<span class="${v < 0 ? 'neg' : ''}">${v < 0 ? '−' : '+'}${AG.fmt(Math.abs(v))}\u00a0${w}</span>`);
-      const c = m.find ? (m.idle ? 0 : this.findCount(m)) : m.s ? m.s.c : 0, grew = m.find && ((this.run.rw || {}).grew || []).find(x => x.k === m.k);
-      let end = m.why ? `<span class="rk-t3 rk-t4">${m.h ? `Wirkt nur, wenn ${AG.HEROES[m.h].name} auf dem Feld steht.` : AG.FINDS[m.id].fx.lift ? 'Berührt kein Fundstück, das gewirkt hat.' : AG.FINDS[m.id].fx.wish ? 'Berührt kein Stück mit Sternmarke.' : AG.FINDS[m.id].fx.fork || AG.FINDS[m.id].fx.prism ? 'Berührt keinen Kristall, der gewirkt hat.' : 'Berührt kein Stück eines Helden auf dem Feld.'}</span>`
-        : parts.length ? `<span class="tip-v rk-t4">${parts.slice(0, 2).join(' · ')}${parts.length > 2 ? '<br>' + parts.slice(2).join(' · ') : ''}</span>` : m.g === 3 && m.find && m.t.includes('<b>') ? `<span class="tip-v rk-t4">${m.t}</span>` : m.old ? '' : '<span class="rk-t3 rk-t4">In diesem Kampf nichts gebracht</span>';
-      if (m.find) { if (c && AG.FINDS[m.id].med && !AG.FINDS[m.id].fx.tone) end += `<span class="rk-t3">${c}× ${AG.FINDS[m.id].kri ? 'entladen' : 'ausgelöst'}</span>`; if (grew) end += `<span class="rk-t3">Durch den Sieg gewachsen: +${grew.gr - grew.by}\u00a0% → +${grew.gr}\u00a0%</span>`;
-        return m.us.length ? this.findHtml(m, end) : `<b>${AG.FINDS[m.id].name.replace(/\u00ad/g, '')}</b> · ${AG.famText(m.id)}` + end; }
-      const I = AG.ITEMS[m.id], perk = AG.Screens.loot.perkText(I), head = `<b>${I.name.replace(/\u00ad/g, '')}${m.p ? ' +' + m.p : ''}</b> · ${AG.HEROES[m.h || m.u.kind].name}`;
-      const x = m.s && m.s.c ? AG.STAR.gain(m.s) : '';
-      return head + `<span class="rk-t3 bz-st">${AG.sumParts([{ id: m.id, plus: m.p }], []).map(q => q.t).join(' · ')}</span>${perk ? `<span class="rk-t3 bz-st">${perk}</span>` : ''}${end}`
-        + (m.s ? `<span class="rk-t2"><i>★</i>${AG.STAR.text(m.id, m.s.lv)}</span><span class="rk-t3">${m.s.c ? `${m.s.c}× ausgelöst${x ? ': ' + x.replace('+', '') : ''}` : 'nicht ausgelöst'}</span>` : '');
+    /* Antippen: groß, was das Stück gebracht hat (dieselbe Zahl wie sein Balken), klein darunter, was es sonst gebracht oder gekostet hat;
+       unten seine Wirkung und wie oft sie ausgelöst hat. t = Eintrag aus packCells */
+    bzHtml(t) {
+      const IF = AG.Info, E = AG.Expedition, P = E.piece(t.it.k), I = AG.ITEMS[P.id], ms = t.ms, m = ms[0], K = Object.keys(this.BZ), NB = '\u00a0', L = AG.Screens.loot;
+      const parts = K.map((k, i) => [t.y[k], this.BZ[k][1], i]).filter(x => x[0]).sort((a, b) => b[0] - a[0]), top = parts.length && parts[0][0] > 0 ? parts.shift() : null;
+      const rest = parts.map(([v, w], i) => v > 0 ? `${i ? '' : 'dazu '}${AG.fmt(v)}${NB}${w}` : `−${AG.fmt(-v)}${NB}${w}`).join(', ');
+      // „3× ausgelöst, davon 429 Schaden“ – was die Wirkung selbst gebracht hat, soweit es nicht schon oben steht
+      const times = x => { const F = x.find && AG.FINDS[x.id], c = x.find ? (x.idle ? 0 : this.findCount(x)) : x.s ? x.s.c : 0;
+        if (F && (!F.med || F.fx.tone)) return '';
+        if (!c) return F && F.kri ? 'nicht entladen' : 'nicht ausgelöst';
+        let g = (x.find ? this.findYield(x) : AG.STAR.gain(x.s)).replace('+', ''); if (/Schild$/.test(g) && t.y.b > 0) g = '';   // steht schon als Schutz da: Es zählt, was der Schild aufgehalten hat
+        const in0 = g && top && g.endsWith(top[1]);
+        return `${c}× ${F && F.kri ? 'entladen' : 'ausgelöst'}${!g || in0 && g === `${AG.fmt(top[0])}${NB}${top[1]}` ? '' : in0 ? `, davon ${g}` : `, +${g}`}`; };
+      const grew = !I && ((this.run.rw || {}).grew || []).find(x => x.k === t.it.k), S = I && AG.itemStats({ id: P.id, plus: P.p });
+      const why = m && m.why ? m.h ? `${AG.HEROES[m.h].name} stand nicht auf dem Feld` : (F => F.fx.lift ? 'Berührt kein Fundstück, das gewirkt hat' : F.fx.wish ? 'Berührt kein Stück mit Sternmarke' : F.fx.fork || F.fx.prism ? 'Berührt keinen Kristall, der gewirkt hat' : 'Berührt kein Stück eines Helden auf dem Feld')(AG.FINDS[m.id]) : '';
+      // groß: die Zahl · Entladungen, Mana, Betäubung · sonst nichts
+      const other = !top && !why && ms.find(x => x.g === 3), more = other && other.more != null && Math.round(other.more);
+      const big = top ? [`+${AG.fmt(top[0])} ${top[1]}`, 'k' + top[2]] : more ? [`+${more} Entladung${more > 1 ? 'en' : ''}`, 'k3'] : other ? [(g => g || `${other.v}× ausgelöst`)(other.find && other.us.length ? this.findYield(other) : other.s ? AG.STAR.gain(other.s) : ''), 'k3'] : ['Nichts gebracht', 'k4'];
+      const foot = ms.map(x => x.find ? IF.findFoot(x.st, times(x), I ? IF.mini(x.id) : '') : x.s ? IF.starFoot(x.id, x.s.lv, times(x)) : '').join('');
+      const head = I ? IF.head({ id: P.id, p: P.p, who: [P.h], line: L.stats(I).map(k => `${L.fmt(k, S[k])}${NB}${AG.STATS[k].name}`).join(', ') })
+        : IF.head({ id: P.id, s: m && m.st ? AG.findStars(m.st) : P.s || 1, who: m ? m.us.map(u => u.kind) : [], line: AG.famText(P.id) });
+      return head + IF.body(IF.say(big[0], why || rest, big[1]) + (grew ? `<div class="if-g">Durch den Sieg gewachsen auf <b>+${grew.gr}${NB}%</b></div>` : ''), 'sum')
+        + (foot || (I && IF.perk(P.id)) ? `<div class="if-f">${I && IF.perk(P.id) ? `<p>${IF.perk(P.id)}</p>` : ''}${foot}</div>` : '');
     },
     statsRows(k) {
       const hs = this.heroes.filter(h => !h.bench).slice().sort((a, b) => (b[k] || 0) - (a[k] || 0));
@@ -1658,7 +1664,7 @@
         list.classList.toggle('bz', pack);
         list.innerHTML = pack ? this.packView() : this.statsRows(b.dataset.st);
         // ein Stück erklärt sich beim Antippen wie das Medaillon in der Pause; steckt ein Fundstück darin, steht es darunter
-        list.querySelectorAll('[data-bz]').forEach(e => e.onclick = () => AG.UI.tip(e, this._pc[+e.dataset.bz].ms.map(m => this.bzHtml(m)).join('<span class="bz-sep"></span>') || `<b>${AG.pdef(AG.Expedition.piece(this._pc[+e.dataset.bz].it.k).id).name.replace(/\u00ad/g, '')}</b>`, 'rk-tip'));
+        list.querySelectorAll('[data-bz]').forEach(e => e.onclick = () => AG.Info.open(e, this.bzHtml(this._pc[+e.dataset.bz])));
       });
     },
 

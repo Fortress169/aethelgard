@@ -449,7 +449,7 @@
     const away = h => `<span class="no"><b>Fehlt:</b> ${AG.HEROES[h].name} ${r.army.some(a => a.id === h) ? 'auf dem Feld' : 'in der Gruppe'}</span>`;
     const ASIDE = '<span class="no">Wirkt nicht in der Seitentasche</span>';
     /* Die Fassung in Worten: kleines Bild des Fundstücks und seine Wirkung */
-    const setLine = (f, st = 1) => { const b = IF.find({ id: f, s: st }).cols; return `<span class="if-mini"><img src="${src(AG.FINDS[f].icon)}" alt=""></span>${b.map(c => c.join(' ')).join(', ')}`; };
+    const setLine = (f, st = 1) => { const b = IF.find({ id: f, s: st }).cols; return `${IF.mini(f)}${b.map(c => c.join(' ')).join(', ')}`; };
     /* Zeile unter dem Namen eines Fundstücks: seine Art, dazu wann es wirkt oder womit es sich vereinen lässt (few: wenig Platz neben den Gesichtern) */
     const findLine = (st, few) => { const F = AG.FINDS[st.id], fam = AG.famsOf(st.id), how = IF.how(st), big = how && how.replace(/^./, c => c.toUpperCase());
       const art = F.glanz ? 'Glanzstück' : F.kri ? 'Kristall' : fam.length > 1 ? `${AG.FAMS[fam[0]].name} und ${AG.FAMS[fam[1]].name}` : fam.length ? `Familie ${AG.FAMS[fam[0]].name}` : 'Fundstück';
@@ -465,9 +465,7 @@
       return 'zum Kaufen in den Rucksack ziehen';
     };
     /* Die Sternfelder von Stück k an seinem Platz, mit dem, was dort liegt */
-    const spots = k => { const it = E.packHas(k, r), id = E.piece(k, r).id, [W, H] = E.packSize(), grid = E.packGrid(r), wish = E.wished(k, r, r.pack.it, grid);
-      return E.starSpots(id, it.x, it.y, it.r).map(sp => { const out = sp.nx < 0 || sp.ny < 0 || sp.nx >= W || sp.ny >= H, o = out ? 0 : grid.get(sp.ny * W + sp.nx), real = E.starOk(id, sp, grid, r);
-        return { ok: real || !!wish, wish: !real && !!wish, out, by: real && o ? E.piece(o, r).id : null, o }; }); };
+    const spots = k => IF.spots(k, r);
     /* Ein Stück ohne eigenes Sternfeld kann das eines Nachbarn erfüllen: → { id, n } des Nachbarn */
     const wakes = k => { if (!E.starsOn()) return null; const field = E.fieldArmy(r, true);
       for (const it of r.pack.it) { if (it.k === k || !E.piece(it.k, r).h || E.packRests(it.k, r, field)) continue; const sp = spots(it.k); if (sp.some(x => x.ok && x.o === k && !x.wish)) return { k: it.k, id: E.piece(it.k, r).id, n: sp.filter(x => x.ok).length }; }

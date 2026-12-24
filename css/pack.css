@@ -133,9 +133,6 @@
 .sp-set.bl { left: 3px; bottom: 3px; }
 .sp-set.br { right: 3px; bottom: 3px; }
 .sp-card .art .sp-set { left: 4px; top: 4px; }
-.sp-l3 .set { display: inline-flex; align-items: center; gap: 4px; color: #3d7a1e; font-weight: 700; }
-.sp-l3 .set .sp-set { position: relative; flex: none; width: 15px; height: 15px; border-width: 1px; box-shadow: 0 0 0 1px #5f9a3a; }
-.sp-l3 .set .sp-set img { width: 11px; height: 11px; }
 .sp-l2 .up { color: #2a6a1c; }
 .sp-it.sel { z-index: 3; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--el) 70%, #fff8e6), 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
 .sp-it.rest { filter: grayscale(.85) brightness(.82); }
@@ -173,7 +170,6 @@
 .sp-it.fz.used .sp-x2 { opacity: .45; }
 .sp-secs.up { background: radial-gradient(circle at 40% 32%, #fff6c4, #f2b02e); border-color: #6b3d00; color: #5a3200; }
 .sp-it.fz.used .sp-secs { opacity: .45; }
-.sp-l4.kri .tx { white-space: nowrap; }
 .sp-link { position: absolute; z-index: 6; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; box-sizing: border-box; pointer-events: none;
   background: radial-gradient(circle at 40% 35%, #f6ffdc, #8ed45a); border: 1.5px solid #2f5a16; box-shadow: 0 0 5px 1px rgba(160,235,110,.9); }
 /* Goldene Marke: hier lassen sich Fundstück und Stück vereinen */
@@ -223,21 +219,7 @@
 .sp-card .art .pill.num { top: 3px; right: auto; left: 3px; }
 .sp-card .art .pill.stars { bottom: 1px; }
 /* der Stern, den der Feenstaub dazugibt, schimmert rosa wie der Staub */
-.pill.stars img.up, .sp-l1 .st img.up { filter: hue-rotate(-75deg) saturate(1.2) brightness(1.15); }
-.sp-l1 .st { flex: none; display: flex; gap: 1px; }
-.sp-l1 .st img { width: 13px; height: 13px; display: block; }
-.sp-l3 .set .st { flex: none; display: flex; }
-.sp-l3 .set .st img { width: 11px; height: 11px; display: block; }
-.sp-l2.who .sp-set { position: relative; flex: none; margin: 0 1px; width: 16px; height: 16px; border-width: 1px; box-shadow: 0 0 0 1px #5f9a3a; }
-.sp-l2.who .sp-set.gr { background: linear-gradient(165deg, #fdf6e6, #e4d3ae); box-shadow: 0 0 0 1px #8a6f48; }
-.sp-l2.who .sp-set.kr { background: linear-gradient(165deg, #f3f0ff, #c9c4f0); box-shadow: 0 0 0 1px #8f83dc; }
-.sp-l4 .tx.who { display: flex; align-items: center; gap: 4px; }
-.sp-l4 .tx.who .mut { font-weight: 600; color: var(--p-muted); }
-.sp-l4 .tx.who .sp-who { position: static; flex: none; width: 15px; height: 15px; box-shadow: none; border: 1.5px solid var(--c); }
-.sp-info.det.four .sp-l2.who .sp-who, .sp-info.det.four .sp-l2.who .sp-set { width: 15px; height: 15px; }
-.sp-info.det.four .sp-l2.who .sp-set img { width: 11px; height: 11px; }
-.sp-turn.gold.wide { width: 90px; }
-.sp-l1.mh { gap: 4px; }
+.pill.stars img.up { filter: hue-rotate(-75deg) saturate(1.2) brightness(1.15); }
 /* Glanzstücke: goldene Karte, goldenes Feld; der Feenstaub stärkt Fundstücke – seine Punkte sind golden */
 .sp-card.glanz .for, .sp-l1 small.fnd.gl { color: #9a6a08; }
 .sp-it.find.glanz { background: linear-gradient(165deg, #fff8d8, #f1d282); }
@@ -250,17 +232,6 @@
 }
 @media (max-height: 655px) { #sheet-layer .sheet.shop { --th: 187px; } }
 .sheet.shop .sp-info { height: 84px; }
-.sp-info.det.four .sp-l1 { height: 16px; }
-.sp-info.det.four .sp-l1 b, .sp-info.det.four .sp-l1 small { line-height: 16px; }
-.sp-info.det.four .sp-l2 { height: 15px; line-height: 15px; }
-.sp-l4 { gap: 4px; }
-.sp-l4 .gl { flex: none; display: flex; gap: 1px; }
-.sp-l4 .sg { width: 12px; height: 12px; display: block; fill: none; stroke: #8a7350; stroke-width: 2.2; stroke-linejoin: round; }
-.sp-l4 .sg.on { fill: #8a5600; stroke: #8a5600; stroke-width: 1; }
-.sp-l4 .sk { flex: none; width: 14px; height: 14px; object-fit: contain; }
-.sp-l4 i.sk.free { width: 10px; height: 10px; margin: 0 2px; border-radius: 2.5px; box-sizing: border-box; border: 1.5px dashed #8a7350; }
-.sp-l4 .tx { min-width: 0; font-weight: 800; color: #8a5600; }
-.sp-l4.wait .tx { font-weight: 600; color: #8a7350; }
 
 /* ---------- Infofeld ---------- */
 .sp-info { height: 68px; margin: 0; padding: 0 10px; box-sizing: border-box; border-radius: 12px; background: rgba(110,67,29,.09); box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.2);
@@ -283,8 +254,6 @@
 .sp-l1 { display: flex; align-items: center; gap: 6px; min-width: 0; height: 17px; white-space: nowrap; }
 .sp-l1 b { font: 700 13.5px/17px var(--head); color: var(--ink); }
 .sp-l1 small { font: 600 11.5px/17px var(--body); color: var(--p-muted); }
-.sp-l1 .sp-who { position: static; flex: none; width: 15px; height: 15px; margin-left: 2px; box-shadow: none; border: 1.5px solid var(--c); }
-.sp-l1 .sp-who + small { margin-left: -2px; }
 .sp-pip { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1.5px var(--ink2); }
 .sp-l2 { min-width: 0; height: 16px; font: 700 12px/16px var(--body); color: var(--ink); white-space: nowrap; }
 .sp-l2 i { font-style: normal; margin: 0 5px; color: var(--p-muted); }
@@ -297,28 +266,19 @@
 .sp-l3 b { color: var(--ink); }
 .sp-l3 .ic { width: 13px; height: 13px; flex: none; }
 .sp-l3 .val { margin-left: 3px; font-weight: 800; color: var(--ink); }
-.sp-l3 .perk { color: #6a3d9a; font-weight: 700; }
 .sp-l3 .warn { font-weight: 700; }
 .sp-turn { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 60px; height: 46px; margin: 0; padding: 0; border: 0; border-radius: 10px; cursor: pointer;
   background: linear-gradient(180deg, #9a6732, var(--wood)); color: #ffe9b8; box-shadow: 0 2px 0 var(--wood2), inset 0 1px 0 rgba(255,255,255,.25); }
 .sp-turn svg { width: 18px; height: 18px; fill: currentColor; }
 .sp-turn span { font: 700 9.5px/10px var(--head); letter-spacing: .05em; text-transform: uppercase; }
 .sp-turn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--wood2); }
-.sp-turn.gold { background: linear-gradient(180deg, #ffe08a, #e9a92c); color: #4a2c00; box-shadow: 0 2px 0 #8a5a10, inset 0 1px 0 rgba(255,255,255,.55); }
-.sp-turn.gold:active { box-shadow: 0 1px 0 #8a5a10; }
-.sp-turn.gold span { font-size: 9px; letter-spacing: .03em; }
 .sp-l1 small.fnd { font-weight: 800; color: #3d7a1e; }
-.sp-l2.who { display: flex; align-items: center; gap: 4px; }
-.sp-l2.who .sp-who { position: static; flex: none; width: 16px; height: 16px; box-shadow: none; border: 1.5px solid var(--c); }
-.sp-l3 .gold { color: #8a5600; font-weight: 800; }
 .sp-fx .g.gold { background: radial-gradient(circle at 40% 35%, #fff3b8, #f0ae2c); box-shadow: 0 0 0 1.5px #6b3d00; }
 .sp-fx .g.gold svg { fill: #5a3200; }
 .sp-fx .g.find { background: #4f9a2c; }
 .sp-fx .g.sm { background: #eadfc6; box-shadow: 0 0 0 1.5px #8a6f48; }
 .sp-fx .g.sm svg { fill: none; stroke: #8a6f48; stroke-width: 2.2; stroke-linejoin: round; }
 
-/* Einführung: im Infofeld steht vor dem ersten Kauf, was das erste Stück bringt (mit dem Gesicht des Trägers) */
-.sp-fx > .sp-who { position: static; flex: none; width: 20px; height: 20px; box-shadow: 0 0 0 1.5px rgba(255,255,255,.7); border: 1.5px solid var(--c); }
 /* Karte „Der Rucksack“: statt eines Bildes der Rucksack selbst, schon gepackt */
 .ul-pic.pk-pic { height: 188px; display: flex; align-items: center; justify-content: center;
   background: radial-gradient(ellipse at 50% 46%, #6a4a2a 0, #3a2412 62%, #24150a 100%); }
@@ -484,22 +444,9 @@
    abgedunkelten Kampffläche (battle.js drawHl), sonst zeichnet ihn die Kampffläche selbst. */
 .rk-hl { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
 .rk-hl[hidden] { display: none; }
-/* Erklärung eines Medaillons: vier Zeilen, keine bricht um (der Kasten wird so breit wie die längste) */
+/* Hinweis „Der Rucksack kämpft mit“: keine Zeile bricht um */
 .tipbox.rk-tip { max-width: 373px; white-space: nowrap; }
-.tipbox .rk-t2 { display: block; }
-.tipbox .rk-t2 i { display: inline-block; width: 16px; font-style: normal; font-weight: 800; color: #9a6a12; }
-.tipbox .rk-t3 { display: block; padding-left: 16px; font-size: 12px; color: #8a7350; }
-/* Fundstück im Tipp: grüner Punkt (Glanzstück golden) wie die Punkte auf den Fugen im Rucksack; die zweite Zeile der Wirkung rückt ein */
-.tipbox .rk-t2.fd i, .tipbox .rk-t2.gl i, .tipbox .rk-t2.kri i { font-size: 9px; vertical-align: 1.5px; color: #5f9a3a; }
-.tipbox .rk-t2.gl i { color: #c9901c; }
-.tipbox .rk-t2.kri i { color: #6a59c4; }
-.tipbox .rk-t2.more { padding-left: 16px; }
-.tipbox .rk-t4 { display: block; }
-.tipbox .rk-t2.wait, .tipbox .rk-t2.wait i { color: #8a7350; }
-/* Heldenblatt im Kampf: Tipp zu einem Stück mit Sternfeld (breiter, damit die Wirkung in einer Zeile bleibt) */
-.tipbox.hc-tip { max-width: 330px; }
-.tipbox.hc-tip .rk-t2, .tipbox.hc-tip .rk-t3 { white-space: nowrap; }
-/* … und die Sternmarke an seinem Bild */
+/* Heldenblatt im Kampf: Sternmarke am Bild eines Stücks */
 .hc-pack .pics button { position: relative; }
 .hc-sm { position: absolute; right: -3px; bottom: -3px; width: 13px; height: 13px; border-radius: 50%; box-sizing: border-box; display: grid; place-items: center; background: #eadfc6; border: 1.5px solid #8a6f48; }
 .hc-sm svg { width: 7px; height: 7px; display: block; fill: none; stroke: #8a6f48; stroke-width: 2.6; stroke-linejoin: round; }
@@ -540,8 +487,7 @@
   .sp-l1 small { font-size: 11px; }
   .sp-l3 { font-size: 10.6px; }
   .sp-turn { width: 54px; }
-  .sp-turn span, .sp-turn.gold span { font-size: 8.5px; letter-spacing: .02em; }
-  .sp-turn.gold.wide { width: 80px; }
+.sp-turn span { font-size: 8.5px; letter-spacing: .02em; }
 }
 
 /* ---------- Familien der Waldfunde ---------- */
@@ -565,8 +511,6 @@
 .fa.bare svg { width: 14px; height: 14px; }
 .sp-card .for .fa + .fa { margin-left: 3px; }
 .sp-l1 .fa { font-size: 12.5px; }
-.sp-info .sp-l3.rel { gap: 5px; font-weight: 800; color: var(--c); }
-.sp-l3.rel svg { flex: none; width: 13px; height: 13px; fill: currentColor; }
 /* Waldfunde in Medaillons, Kodex, Heldenblatt, Begegnungen und Rezepten: heller Grund und Rahmen in der Farbe der Familie */
 .rk-m.fd.fam .rk-d { background: radial-gradient(circle at 50% 32%, #fffdf2, color-mix(in srgb, var(--bg) 88%, var(--fc)) 62%, color-mix(in srgb, var(--bg2) 62%, var(--fc))); border-color: color-mix(in srgb, var(--fc) 60%, #1a0f07); }
 .rk-m.fd.fam.ready { box-shadow: 0 3px 0 #1a0f07, 0 5px 9px rgba(0,0,0,.55), 0 0 9px 1px color-mix(in srgb, var(--fc) 70%, #fff); }
@@ -606,7 +550,7 @@
 /* ---------- Wahl nach dem Sieg: eins von drei Fundstücken oder Glanzstücken ---------- */
 .gd { flex: none; width: 54px; height: 54px; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 42% 34%, #fffbe6, #f4d785 78%); border: 2.5px solid #8a5a10; }
 .gd img { width: 34px; height: 34px; display: block; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(60,35,10,.35)); }
-.gf-list { display: grid; gap: 8px; margin-top: 10px; }
+.gf-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 10px; }
 .gf { position: relative; height: 78px; margin: 0; padding: 0 12px; display: flex; align-items: center; gap: 12px; text-align: left; border: 0; border-radius: 14px; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent;
   background: linear-gradient(165deg, #fffaf0, #f7e3a6); box-shadow: inset 0 0 0 1.5px #d9a22c, 0 2px 0 rgba(110,67,29,.25); }
 .gf:active { transform: translateY(1px); }
@@ -615,6 +559,7 @@
 .gf-tx b { font: 700 17px/1.15 var(--head); color: var(--p-ink-deep, var(--ink)); }
 .gf-tx small { font: 600 12.5px/1.3 var(--body); color: #6e5232; text-wrap: balance; }
 .gf-tx b { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gf-tx b .lang { font-size: 14.4px; line-height: 20px; }   /* langer Name neben dem Schild */
 .gf .gf-tx b .fa { height: 20px; padding: 0 9px 0 7px; border-radius: 10px; background: var(--c); color: #fff; font: 800 11px/20px var(--body); }
 .gf-tx b .fa + .fa { margin-left: -4px; }
 .sheet.gift .gf-tx small { height: 32.5px; }   /* immer zwei Zeilen hoch: Namen und Schilder sitzen auf allen Karten gleich */

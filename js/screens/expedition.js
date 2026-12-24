@@ -409,7 +409,7 @@ AG.Screens.expedition = {
       <h2 class="sheet-title">Wähle ein ${big ? 'Glanzstück' : 'Fundstück'}</h2>
       <div class="gf-list">${w.opt.map(id => `
         <button class="gf${big ? '' : ' fnd'}" data-g="${id}" aria-pressed="false" style="${ring(id)}"><span class="gd"><img src="${AG.iconSrc(AG.FINDS[id].icon)}" alt="" draggable="false"></span>
-          <span class="gf-tx"><b><span>${nm(id)}</span>${pill(id)}</b><small>${say(id)}</small></span></button>`).join('')}</div>
+          <span class="gf-tx"><b><span${AG.Info.clean(nm(id)).length > 14 ? ' class="lang"' : ''}>${nm(id)}</span>${pill(id)}</b><small>${say(id)}</small></span></button>`).join('')}</div>
       <p class="gf-note">${old ? `Dafür geht ${nm(old.id)} aus dem Angebot: +${AG.PACK.SKIP} ${AG.icon('i-star')}` : `Es liegt danach kostenlos ${where(to)}.`}</p>
       <div class="mx-row"><button class="mx-btn wood" data-a="bag">Rucksack</button><button class="mx-btn" data-a="take"></button></div>`,
       { center: true, noClose: true, cls: 'narrow station gift' });

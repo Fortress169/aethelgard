@@ -238,7 +238,7 @@ AG.Screens.loot = {
   },
   starTip(el) {
     const id = el.dataset.star, n = AG.STAR.count(id), k = AG.pieceKind(id);
-    AG.UI.tip(el, `<b>${n > 1 ? 'Zwei Sternfelder' : 'Sternfeld'}</b><br>Gesucht im Rucksack: ${k === 'helm' && n > 1 ? 'Rüstung darunter und daneben' : AG.STAR.WHERE[k]}${n > 1 ? `<br>Mit beiden: ${AG.STAR.text(id, 2)}` : ''}`, 'mx-star-tip');
+    AG.UI.tip(el, `<b>${n > 1 ? 'Zwei Sternfelder' : 'Sternfeld'}</b><br>Braucht im Rucksack: ${k === 'helm' && n > 1 ? 'Rüstung darunter und daneben' : AG.STAR.WHERE[k]}${n > 1 ? `<br>Mit beiden: ${AG.STAR.text(id, 2)}` : ''}`, 'mx-star-tip');
   },
   /* Gegenstand als Karte mit fester Höhe */
   card(b) {

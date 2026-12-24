@@ -181,5 +181,24 @@
   const kind = id => { const k = AG.pieceKind(id), K = AG.KINDS[k]; return K ? K.name : { helm: 'Helm', armor: 'Rüstung', boots: 'Schuhe', trinket: 'Talisman' }[k]; };
   /* So heißen die Fundstücke einer Familie: durch …, zwei …, neben anderen … */
   const KIN = { jagd: ['einen Jagdfund', 'Jagdfunde', 'Jagdfunden'], dorn: ['einen Dornfund', 'Dornfunde', 'Dornfunden'], bluete: ['eine Blüte', 'Blüten', 'Blüten'], mond: ['einen Mondfund', 'Mondfunde', 'Mondfunden'], pilz: ['einen Pilz', 'Pilze', 'Pilzen'] };
-  AG.Info = { kind, name, KIN, find, star, starLine, perk, head, cols, say, effect, how, stats, row, stars, place, clean, N, pct };
+  /* Stand der Sternfelder eines gepackten Stücks für stars(): erfüllt, durch den Wunschstern, hinter dem Rand, von welchem Stück (o = seine Nummer) */
+  const spots = (k, r = AG.Expedition.run()) => { const E = AG.Expedition, it = E.packHas(k, r), id = E.piece(k, r).id, [W, H] = E.packSize(), grid = E.packGrid(r), wish = E.wished(k, r, r.pack.it, grid);
+    return E.starSpots(id, it.x, it.y, it.r).map(sp => { const out = sp.nx < 0 || sp.ny < 0 || sp.nx >= W || sp.ny >= H, o = out ? 0 : grid.get(sp.ny * W + sp.nx), real = E.starOk(id, sp, grid, r);
+      return { ok: real || !!wish, wish: !real && !!wish, out, by: real && o ? E.piece(o, r).id : null, o }; }); };
+
+  /* ---------- Blase (Kampf, Bilanz, Heldenblatt): derselbe Kopf, darunter eine Fläche ---------- */
+  const mini = id => `<span class="if-mini"><img src="${AG.iconSrc(AG.pdef(id).icon)}" alt=""></span>`;
+  /* Fläche unter dem Kopf. cls 'on' = grün, 'sum' = Ertrag der Bilanz, 'off' = zählt gerade nicht */
+  const body = (html, cls = '') => `<div class="if-b${cls ? ' ' + cls : ''}">${html}</div>`;
+  /* Eine Zeile Kleingedrucktes: Wirkung fett, dann wann sie gilt; n = wie oft ausgelöst */
+  const foot = (n, t, c, pic = '') => `<p>${pic}<b>${n}</b>${t ? ' ' + t : ''}${c ? `<small>${c}</small>` : ''}</p>`;
+  const starFoot = (id, n, c) => { const a = star(id, n); return foot(a[0], a[1], c); };
+  const findFoot = (f, c, pic) => { const b = find(f); return foot(b.cols.map(x => x.join(' ')).join(', ') + (b.t && b.cols.length > 1 ? ',' : ''), b.t, c, pic); };
+  /* Langer Name neben Sternen und vielen Gesichtern: erst rücken die Gesichter zusammen, dann wird der Name kleiner */
+  const fit = t => { const h = t.querySelector('.if-h'), n = h.querySelector('.if-n'), d = n.firstElementChild, b = d.querySelector('b'), over = () => d.scrollWidth - n.clientWidth;
+    d.classList.remove('eng'); if (over() > 0) h.classList.add('eng'); if (over() > 0) d.classList.add('eng');
+    const w = over(); if (w > 0) b.style.setProperty('font-size', `${Math.max(11, 13.6 * (1 - (w + 1) / b.offsetWidth)).toFixed(2)}px`, 'important');
+    const u = n.querySelector('.if-u'), x = u ? u.scrollWidth - n.clientWidth : 0; if (x > 0) u.style.fontSize = `${Math.max(12, 13.5 * (1 - (x + 1) / u.scrollWidth)).toFixed(2)}px`; };
+  const open = (el, html) => { AG.UI.tip(el, html, 'if'); const t = AG.UI._tip.t; fit(t); t.style.setProperty('--c', t.querySelector('.if-h').style.getPropertyValue('--c')); return AG.UI._tip; };
+  AG.Info = { spots, mini, body, foot, starFoot, findFoot, open, fit, kind, name, KIN, find, star, starLine, perk, head, cols, say, effect, how, stats, row, stars, place, clean, N, pct };
 })();
