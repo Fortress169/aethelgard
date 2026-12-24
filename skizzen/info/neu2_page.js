@@ -1,0 +1,3 @@
+window.N2 = (() => { const N = NF, STAR = '<svg class="nf-star" viewBox="0 0 24 24"><path d="M12 2.200l3 6.300 6.900.9-5.100 4.800 1.300 6.900L12 17.700l-6.100 3.400 1.300-6.900L2.100 9.400 9 8.500z"/></svg>';
+  return { head: N.head, m: (c, n, s) => `<div class="nf-m ${c}"><div class="n">${n}</div><div class="s">${s}</div></div>`, x: (c, b, t) => `<div class="nf-x ${c}"><b>${b}</b> ${t}</div>`,
+    bs: l => `<div class="nf-bs" style="grid-template-columns:repeat(${l.length},1fr)">${l.join('')}</div>`, bar: (c, b, t, s) => `<div class="nf-bar ${c}">${s ? STAR : ''}<span><b>${b}</b>${t ? ' ' + t : ''}</span></div>` }; })();

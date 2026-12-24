@@ -1,0 +1,21 @@
+/* Zweite Fassung: alles mittig, je Fenster eine große Zahl, die Art sagt nur die Farbe */
+.nk-r { --k: #b83a26; --kb: #fbdfd6; } .nk-b { --k: #2c60b0; --kb: #dbe7f8; } .nk-g { --k: #2a7a2c; --kb: #dcefd4; } .nk-v { --k: #6d3eae; --kb: #eadff8; } .nk-o { --k: #966300; --kb: #fdebb8; }
+.nf-m { text-align: center; white-space: nowrap; }
+.nf-m .n { font: 700 23px/28px var(--head); word-spacing: -.1em; color: var(--k); }
+.nf-m .s { font: 500 14px/18px var(--body); color: #4f371c; }
+.nf-x { text-align: center; white-space: nowrap; font: 500 13.500px/18px var(--body); color: #4f371c; } .nf-x b { font-weight: 700; color: var(--k); }
+.tipbox.nf .nf-h { height: 40px; }
+.tipbox.nf .nf-m { padding: 10px 12px 9px; background: var(--kb); }
+.tipbox.nf .nf-x { padding: 7px 12px 8px; border-radius: 0 0 10.500px 10.500px; }
+.nf-bs { display: grid; gap: 5px; }
+.nf-bar { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 5px; height: 22px; border-radius: 7px; background: var(--kb); white-space: nowrap; font: 500 13.500px/22px var(--body); color: #4a3218; }
+.nf-bar b { font: 700 14px/22px var(--body); color: var(--k); }
+.nf-bar .nf-star { width: 14px; height: 14px; }
+.nf-bar.st { background: linear-gradient(180deg, #ffe48f, #ffd563); color: #5a3a08; } .nf-bar.st b { color: #663a00; }
+.nf-bar.wa { background: #e9dcbf; color: #6e5232; } .nf-bar.wa b { color: #5a4022; } .nf-bar.wa .nf-star { fill: #fff8e6; stroke: #8a7350; }
+.nf-bar.mi { background: #fffaf0; box-shadow: inset 0 0 0 1.5px #c9402c; color: #2a1206; font-weight: 700; } .nf-bar.mi b { color: #b3261a; }
+.sheet.shop.stars .sp-info.nf-in .nf-m { margin-top: -1px; }
+.nf-two { align-items: stretch; } .nf-two .sp-turn { height: 46px; }
+.tipbox.nf .nf-x b { font: 700 13.500px/18px var(--body); }
+.sheet.shop.stars .sp-info.nf-in .nf-m { margin: 0; background: var(--kb); border-radius: 7px; height: 49px; box-sizing: border-box; padding-top: 1px; }
+.sheet.shop.stars .sp-info.nf-in .nf-m .n { font-size: 22px; line-height: 28px; }
