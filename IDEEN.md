@@ -57,7 +57,7 @@ Gemessen: Nur rund 40 % aller Züge auf belegte Felder gehen (große Stücke 12 
 
 Bewusst nicht vorgeschlagen: automatisch packen und „beste Ausrüstung anlegen“ (nähme dem Rucksack das Rätsel; die Kampfkraft allein sagt nicht, was je Feld am meisten bringt).
 
-## Ideen aus Oaken Tower – 24.12.2026 (Vorschlag, noch keine Antwort des Nutzers)
+## Ideen aus Oaken Tower – 24.12.2026 (Punkte 1 und 2: Konzept liegt vor)
 Nutzer: „schau dir mal das Spiel Oaken Tower an und schau ob wir von dieser Spielidee etwas für uns nutzen können? Das Spiel finde ich auch cool“
 Quelle: nur Zusammenfassungen der Websuche (Wiki, Steam, Testberichte); die Seiten selbst waren von hier nicht erreichbar. Zahlen dort widersprechen sich teilweise.
 So funktioniert es: Laden, dann kämpft der Turm von selbst gegen den gespeicherten Turm eines anderen Spielers. Zehn Siege, bevor die Herzen weg sind. An festen Tagen Begegnungen mit zwei Angeboten, 21 Arten besonderer Plätze, vier Vorteile vor dem Lauf, Stücke lösen ihre Nachbarn aus.
@@ -69,7 +69,8 @@ So funktioniert es: Laden, dann kämpft der Turm von selbst gegen den gespeicher
 
 **Für später:** Vorteil vor der Expedition wählen, freigespielt durch Aufgaben (passt zum Prestige); Endlos-Modus („wie weit kommst du?“).
 **Nicht empfohlen:** Kämpfe gegen andere Spieler (braucht einen Server, und Glück und Balance sind dort die häufigste Klage), Felder, die Stücke zufällig verwandeln, Waffen, die selbst kämpfen (vom Nutzer schon abgelehnt).
-Empfohlene Reihenfolge: erst Begegnungen und Runenfelder, dann die Aschewacht.
+Reihenfolge: erst Begegnungen und Runenfelder, dann die Aschewacht. Der Nutzer hat am 24.12. mit „Okay“ zugestimmt, zuerst das Konzept auszuarbeiten. Es steht in KONZEPT.md, „Begegnungen und Runen im Feinen“; gebaut wird erst nach seinem Okay. Punkt 3 kommt mit dem Schatz der Aschewacht.
+**Gemessen und verworfen:** Kreuzrune (ein Stück berührt auch über Eck), bringt nur 0 bis 6 %.
 
 ## Noch offen
 - Kampfpläne für die Gebiete 11–100 (Flüsterwald zuerst testen)

@@ -1699,6 +1699,136 @@ Stand 23.12. Der Nutzer zu 0.9.115, in der ich die Stufen 5 bis 9 leichter gemac
 - **Ab Stufe 21** gilt noch die alte Rechnung ohne feste Gegner. Sie kommt mit den Paketen der Gebiete dran.
 - **Grenze:** Der Testspieler prüft bis zu sechs Aufstellungen im Voraus. Das kann ein Mensch nicht, für ihn ist es noch etwas schwerer.
 
+### Begegnungen und Runen im Feinen (Skizzen 29 bis 35; Vorschlag vom 24.12., noch nicht gebaut)
+Idee aus Oaken Tower (Hinweis des Nutzers vom 24.12.), Konzept mit seinem „Okay“ ausgearbeitet. Gebaut wird erst nach einem weiteren Okay. Alle Zahlen stammen aus einer Probe-Messung.
+
+**In fünf Sätzen**
+1. Jede Expedition hat genau zwei Begegnungen, eine im ersten und eine im zweiten Abschnitt.
+2. Dort stehen jeweils zwei Figuren nebeneinander auf der Karte, und dein Weg entscheidet, zu wem du kommst.
+3. Jede Figur macht zwei gute Angebote, und du bekommst nur eines davon.
+4. Fast alle Angebote verändern den Rucksack, die Helden oder die Herzen dieser Expedition.
+5. Ab Stufe 19 näht die Runenstickerin eine Rune auf ein Feld deiner Wahl, und um dieses Feld herum packst du den Rest der Expedition.
+
+**Warum das dem Spiel guttut:** Heute liegt auf einem Weg im Schnitt etwa eine Begegnung, manchmal gar keine. Es gibt sechs, in jedem Gebiet dieselben, und keine berührt den Rucksack. Vorher sieht man nur „eine unbekannte Begegnung“. So wird aus einem Zufall eine Entscheidung, die man planen kann.
+
+#### Die Regel auf der Karte (Skizzen 31 und 32)
+- Abschnitt 1: Ebene 2 oder 3 besteht nur aus zwei Begegnungen. Abschnitt 2: ebenso Ebene 2 oder 3. Abschnitt 3 hat keine, dort zeigt sich, was man daraus gemacht hat.
+- Auf den übrigen Ebenen gibt es keine Begegnungen mehr, dafür mehr Kämpfe.
+- Jede Figur steht mit ihrem Bild auf der Karte. Antippen zeigt beide Angebote schon vorher, auch wenn sie noch nicht erreichbar ist.
+- Niemand begegnet dir in einer Expedition zweimal.
+- Gerechnet über 40.000 Wege:
+
+| Je Expedition im Schnitt | Kämpfe | Begegnungen | Lagerfeuer und Händler |
+|---|---|---|---|
+| heute | 7,5 | 1,1 | 2,4 |
+| neu | 7,2 | 2,0 | 1,9 |
+
+- Weniger Lagerfeuer heißt weniger Herzen. Das ist gewollt.
+
+#### Die Figuren im Flüsterwald (ab Stufe 5)
+Bis Stufe 4 bleiben die heutigen sechs Begegnungen, weil es dort noch keine Fundstücke gibt.
+
+| Figur | Angebot 1 | Angebot 2 | ab Stufe |
+|---|---|---|---|
+| Der müde Wanderer | **In den Korb greifen:** eins von drei Fundstücken, ab Stufe 9 mit ★★ | **Seine Schuhe flicken:** +6 Sternfunken | 5 |
+| Der Honigbaum | **Honig naschen:** +1 Herz, auch über drei hinaus | **Wachs mitnehmen:** ein Fundstück deiner Wahl steigt um einen Stern (vor Stufe 9: +5 Sternfunken) | 5 |
+| Der Wunschbrunnen | **Ein Fundstück wünschen:** eines deiner Wahl liegt kostenlos im nächsten Angebot | **Um Segen bitten:** einen von drei Segen wählen | 5 |
+| Der Glühwürmchen-Reigen | **Ihnen folgen:** ein Held mit einem Stern steigt auf zwei | **Ein Glas füllen:** die nächsten drei Siege bringen je 3 Sternfunken mehr | 5 |
+| Die moosige Truhe (riskant) | **Aufbrechen:** Beute für zu Hause, selten oder episch; in einem von vier Fällen kostet es ein Herz | **Das Moos durchsuchen:** +5 Sternfunken | 5 |
+| Der Pilzkreis (riskant) | **Ein Fundstück hineinlegen:** in zwei von drei Fällen steigt es um zwei Sterne, sonst verschwindet es | **Selbst hineintreten:** kostet ein Herz, dafür die ganze Gruppe +20 % Leben | 9 |
+
+#### Die Figuren in der Kristallgrotte
+
+| Figur | Angebot 1 | Angebot 2 | ab Stufe |
+|---|---|---|---|
+| Der Spiegelsee | **Ein Fundstück spiegeln:** du bekommst es ein zweites Mal, mit gleich vielen Sternen | **Einen Helden spiegeln:** ein Held mit einem Stern steigt auf zwei | 11 |
+| Die Tauschhändlerin, eine alte Fledermaus | **Tauschen:** ein Fundstück gegen ein anderes deiner Wahl mit gleich vielen Sternen, dazu 3 Sternfunken | **Handeln:** Fundstücke kosten bis zum nächsten Elitekampf 1 statt 2 Sternfunken | 11 |
+| Das Echo | **Einen Segen rufen:** einen von drei Segen wählen | **Den Sieg rufen:** die nächsten zwei Siege zahlen doppelte Sternfunken | 11 |
+| Der Steinschleifer (Skizze 33) | **Kristall schleifen:** ein Kristall deiner Wahl lädt 2 Sekunden schneller | **Fundstück polieren:** ein Fundstück deiner Wahl steigt um einen Stern | 14 |
+| Der alte Schacht (riskant) | **Hinabsteigen:** kostet ein Herz, dafür wählst du ein zweites Glanzstück aus zweien | **Erz sammeln:** +6 Sternfunken | 18 |
+
+- Ein Angebot nimmt nie das letzte Herz. Wer nur noch eines hat, kann diese Angebote nicht wählen.
+- „Riskant“ steht am Angebot, die Folge steht im Text. Nichts davon ist versteckt.
+- **Aschewacht** (kommt mit Paket D2), erste Ideen: Der Köhler hebt eine Glut um einen Stern oder versetzt eine Feuerstelle auf ein Feld deiner Wahl.
+- Gebiete ohne eigene Figuren nutzen bis zu ihrem Paket die der Grotte.
+
+#### Runen (neue Regel ab Stufe 19, Skizzen 29, 30, 34 und 35)
+**Die Regel in einem Satz:** Eine Rune gehört zu einem Feld im Rucksack und wirkt auf das Fundstück, das dort liegt.
+
+| Rune | Wirkung | Wozu |
+|---|---|---|
+| **Kraftrune** | Das Fundstück wirkt anderthalbmal so stark. | sofort stark |
+| **Wuchsrune** | Das Fundstück wird nach jedem Sieg 20 % stärker, höchstens doppelt so stark. | anfangs nichts, ab dem dritten Sieg besser als die Kraftrune |
+| **Bannerrune** | Das Fundstück stärkt die ganze Gruppe. | für Stücke, die sonst wenige Helden erreichen |
+| **Taktrune** | Der Kristall lädt schneller und ist zu Beginn schon voll. | nur, wo es Kristalle gibt |
+
+- Die Runenstickerin steht ab Stufe 19 in jeder Expedition bei der ersten Begegnung, neben einer anderen Figur. Sie bietet zwei der vier Runen an.
+- Höchstens eine Rune je Expedition. Das Feld suchst du aus, danach bleibt sie dort bis zum Ende.
+- Das Fundstück darauf darfst du jederzeit wechseln. Ausrüstung und Glanzstücke nehmen keine Rune an.
+- **Warum das ein echtes Packrätsel ist:** Das beste Feld für die Rune ist das mit den richtigen Nachbarn, und genau dort liegt meist schon ein Stück.
+- **Die Feuerstellen der Aschewacht (ab 24) sind dieselbe Technik.** Wer Runen kennt, versteht sie sofort.
+- **Ausnahme von einer alten Regel:** Bisher wirkt nichts im Rucksack auf die ganze Gruppe (Entscheidung 4). Die Bannerrune tut es, aber nur für ein Fundstück und nur, wenn man dafür auf die anderen Runen verzichtet.
+
+#### Probe-Messung
+Verfahren: ein gut gepackter Rucksack der Mustergruppe, dann derselbe Rucksack mit dem Angebot auf dem besten Feld oder Stück. Gemessen wird, um wie viel stärker die Gegner sein dürfen (Aufstellungen im Kampf gegen den Boss und zwei weitere Kämpfe). Acht Wege: vier der Grotte auf Stufe 20 (Gewitter, Panzer, Zauber, Takt), vier des Waldes auf Stufe 10 (Rudel, Bollwerk, Zauber, Wachstum).
+
+| Angebot | Stufe 20, vier Wege | Stufe 10, vier Wege |
+|---|---|---|
+| Fundstück +1 Stern | 4 / 10 / 3 / 12 % | 5 / 13 / 5 / 0 % |
+| Held steigt auf zwei Sterne | 2 / 24 / 5 / 9 % | 5 / 6 / 4 / 1 % |
+| Kristall 2 Sekunden schneller | 6 / 6 / 11 / 12 % | – |
+| Kraftrune (anderthalbfach) | 6 / 10 / 7 / 8 % | 8 / 13 / 12 / 10 % |
+| Wuchsrune, voll gewachsen (doppelt) | 13 / 27 / 2 / 12 % | 16 / 28 / 38 / 17 % |
+| Bannerrune | 21 / 5 / 15 / 2 % | 8 / 1 / 7 / 1 % |
+| Taktrune (2 Sekunden schneller und voll) | 9 / 9 / 25 / 12 % | – |
+
+- **Die Angebote lohnen sich, und keines ist immer das beste.** Beim Panzer-Weg ist es der Held oder die Wuchsrune, beim Gewitter die Bannerrune, beim Zauber die Taktrune.
+- **Kurz gegen lang geht auf:** Die Kraftrune hilft ab dem nächsten Kampf, die Wuchsrune ist am Ende etwa doppelt so viel wert.
+- **Die Taktrune ist beim Zauber-Weg zu stark** (25 %). Beim Bau prüfe ich 1 statt 2 Sekunden.
+- **Verworfen:** eine Kreuzrune, mit der ein Stück auch über Eck berührt. Sie brachte 0 bis 6 %, das spürt niemand.
+- **Nebenbei gefunden:** Angriff und Tempo für die ganze Gruppe bringen heute fast nichts. Das Training am Lagerfeuer (+8 % Angriff) liegt bei höchstens 2 %, +16 % Angriff bei 1 bis 6 %, der Segen „Flinke Pfoten“ bei höchstens 4 %. „Eichenkraft“ (+20 % Leben) bringt 7 bis 19 %. Damit eine Segen-Wahl eine echte Wahl ist, hebe ich die schwachen auf das Niveau der Eichenkraft, zusammen mit den Begegnungen.
+- **Noch nicht gemessen:** das zweite Glanzstück aus dem Schacht, das Wünschen, Tauschen und Handeln und alle Sternfunken-Beträge. Sie werden beim Bau so eingestellt, dass beide Angebote einer Figur ungefähr gleich viel wert sind.
+- **Grenze:** Je Weg ist es ein einziger Rucksack, einzelne Zahlen schwanken um einige Punkte.
+
+#### Das Spiel bleibt schwer
+Alles, was man hier gewinnt, wird in die Gegner eingerechnet. Die Stufen 5 bis 20 werden danach neu geeicht, mit den Zielen aus „Das Spiel wird schwer“: mit gutem Packen höchstens jede dritte Expedition, beim Boss höchstens jede vierte. Wer an den Begegnungen vorbeispielt, hat es also schwerer als heute.
+
+#### Einführung
+| Stufe | Neu |
+|---|---|
+| 5 | Begegnungen mit zwei Angeboten. Keine neue Regel, deshalb keine Karte. |
+| 9 | Angebote mit Sternen, Pilzkreis (die Regel „Verschmelzen“ kommt ohnehin hier) |
+| 11, 14, 18 | Figuren der Grotte, sobald ihre Regel offen ist |
+| **19** | **Runen**, mit eigener Karte. Die einzige freie Stufe der Grotte; bis zur Hitze (21) liegen zwei Stufen dazwischen. |
+
+- Auf Stufe 18 kommt die Glanzstück-Wahl, direkt davor. Sie ist eine Belohnung und keine Packregel, deshalb halte ich den Abstand für vertretbar.
+
+#### Bedenken
+- **Mehr Tipps:** Manche Angebote brauchen einen zweiten Schritt, die Wahl des Stücks oder Feldes. Er bleibt deshalb im selben Fenster (Skizze 33), nur das Einnähen zeigt den Rucksack.
+- **Noch eine Farbe im Rucksack:** Türkis für Runen neben Grün, Blauviolett und Gold. In der Skizze bleibt es ruhig, weil es nur ein Feld ist.
+- **Laufende Expeditionen** behalten ihre alte Karte bis zum Ende.
+
+#### Aufteilung
+| Paket | Inhalt | braucht vom Nutzer |
+|---|---|---|
+| R1 | Kartenregel, elf Figuren mit ihren Angeboten, Vorschau auf der Karte, Fenster mit Wahl des Stücks, Segen und Training angleichen, Stufen 5 bis 20 neu eichen | ein Sammelbild (4×3: elf Figuren und die Runenstickerin) |
+| R2 | vier Runen ab Stufe 19, Einnähen, Anzeige im Laden, im Kampf und in der Bilanz, Kodex-Seite, Stufen 19 und 20 neu eichen | nichts (dasselbe Sammelbild) |
+
+Danach folgt die Aschewacht (D1 bis D3).
+
+#### Skizzen
+| Nr. | Zeigt |
+|---|---|
+| 29 | Die Runenstickerin bietet zwei Runen an |
+| 30 | Laden: Fundstück auf der Bannerrune, freies Feld mit Wuchsrune (nur zum Zeigen; im Spiel gibt es eine Rune je Expedition) |
+| 31 | Karte: zwei Begegnungen nebeneinander, der Weg entscheidet |
+| 32 | Vorschau auf der Karte: beide Angebote des Steinschleifers |
+| 33 | Begegnung: Angebot gewählt, Kristall ausgesucht, vorher und nachher |
+| 34 | Rune einnähen: Feld antippen, die Wirkung steht darunter |
+| 35 | Kodex: die vier Runen |
+
+In den Skizzen fehlen noch die Bilder der Figuren.
+
 ### Paket D im Feinen: Die Aschewacht (Skizzen 25 bis 28; Vorschlag vom 23.12., noch nicht gebaut)
 Gebaut wird erst nach dem Okay des Nutzers. Alle Zahlen stammen aus einer Probe-Messung: Schatz, Hitze und Großangriffe sind nur im Testlauf nachgebaut.
 
@@ -2154,5 +2284,6 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 32. **Waldfunde stärken, Stufen 5 bis 15 neu einstellen** (Nutzer am 23.12.: „ja okay“ auf „Soll ich die schwachen Fundstücke im Flüsterwald stärker machen und die Stufen 5 bis 15 neu einstellen?“). Umgesetzt in Version 0.9.115, siehe „Waldfunde gestärkt, Stufen 5 bis 15 neu eingestellt“.
 33. **Das Spiel soll schwer sein** (Nutzer am 23.12.: „Nein!! Ich will ein schweres Spiel. Schreib das in deine Notizen !!“). Die Zielwerte aus Punkt 30 sind damit ersetzt. Umgesetzt in Version 0.9.116, siehe „Das Spiel wird schwer“.
 34. **Weg bauen zurückgestellt** (Nutzer am 23.12.: „Ich würd mal des mit dem weg bauen erst mal weglassen. Machen wir anders weiter“). Als Nächstes kommt die Aschewacht. Ihr Konzept steht unter „Paket D im Feinen“ und wartet auf das Okay.
+35. **Konzept für Begegnungen und Runen ausarbeiten, Aschewacht danach** (Nutzer am 24.12.: „schau dir mal das Spiel Oaken Tower an und schau ob wir von dieser Spielidee etwas für uns nutzen können“, dann „Okay“ auf „Soll ich zuerst das genaue Konzept für die Begegnungen und Runen ausarbeiten und die Aschewacht danach bauen?“). Das gilt nur für das Konzept, nicht für den Bau. Siehe „Begegnungen und Runen im Feinen“.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.
