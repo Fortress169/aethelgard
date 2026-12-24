@@ -57,6 +57,20 @@ Gemessen: Nur rund 40 % aller Züge auf belegte Felder gehen (große Stücke 12 
 
 Bewusst nicht vorgeschlagen: automatisch packen und „beste Ausrüstung anlegen“ (nähme dem Rucksack das Rätsel; die Kampfkraft allein sagt nicht, was je Feld am meisten bringt).
 
+## Ideen aus Oaken Tower – 24.12.2026 (Vorschlag, noch keine Antwort des Nutzers)
+Nutzer: „schau dir mal das Spiel Oaken Tower an und schau ob wir von dieser Spielidee etwas für uns nutzen können? Das Spiel finde ich auch cool“
+Quelle: nur Zusammenfassungen der Websuche (Wiki, Steam, Testberichte); die Seiten selbst waren von hier nicht erreichbar. Zahlen dort widersprechen sich teilweise.
+So funktioniert es: Laden, dann kämpft der Turm von selbst gegen den gespeicherten Turm eines anderen Spielers. Zehn Siege, bevor die Herzen weg sind. An festen Tagen Begegnungen mit zwei Angeboten, 21 Arten besonderer Plätze, vier Vorteile vor dem Lauf, Stücke lösen ihre Nachbarn aus.
+
+**Vorgeschlagen**
+1. **Begegnungen, die den Rucksack prägen:** je Gebiet eigene, mit zwei guten Angeboten. Heute gibt es sechs, in jedem Gebiet dieselben, und keine berührt den Rucksack. Auf einem zufälligen Weg liegt etwa eine je Expedition (gerechnet aus der Kartenregel: 2,9 auf der Karte, 1,1 auf dem Weg).
+2. **Runenfelder:** Eine Begegnung näht eine Rune auf ein Feld nach Wahl, sie bleibt bis zum Ende der Expedition. Bannerrune (Fundstück darauf stärkt die ganze Gruppe), Wuchsrune (Fundstück darauf wird nach jedem Sieg stärker). Die Feuerstellen der Aschewacht wären dieselbe Technik.
+3. **Kettenreaktionen:** je Gebiet ein bis zwei Stücke, die ihre Nachbarn auslösen. Beispiel Aschewacht: Platzt der Lavastein, heizt er berührte Glut sofort eine Stufe weiter.
+
+**Für später:** Vorteil vor der Expedition wählen, freigespielt durch Aufgaben (passt zum Prestige); Endlos-Modus („wie weit kommst du?“).
+**Nicht empfohlen:** Kämpfe gegen andere Spieler (braucht einen Server, und Glück und Balance sind dort die häufigste Klage), Felder, die Stücke zufällig verwandeln, Waffen, die selbst kämpfen (vom Nutzer schon abgelehnt).
+Empfohlene Reihenfolge: erst Begegnungen und Runenfelder, dann die Aschewacht.
+
 ## Noch offen
 - Kampfpläne für die Gebiete 11–100 (Flüsterwald zuerst testen)
 - Spätere Gebiete nachmessen (Rammbock-Wucht, Fallen-Beute gelten überall)
