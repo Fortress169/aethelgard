@@ -89,6 +89,12 @@ Nutzer: „notiz nebenbei: ich finde diese rucksack dmg heal seite nach dem kamp
 Umgesetzt: statt der Liste mit bis zu 14 Zeilen der echte gepackte Rucksack. Unter jedem Stück zeigt ein Balken, wie viel es gebracht hat, die Farbe sagt die Art (Schaden, Schutz, Heilung). Das beste Stück jeder Art steht mit Zahl darunter, alles Weitere kommt beim Antippen.
 Erster Vorschlag mit Zahlen auf den Bildern war ihm noch zu voll („kann man das noch übersichtlicher gestalten? also z.b. die zahlen in den waffen“). Aus zwei ruhigeren Fassungen hat er die mit Balken gewählt: „ja dann mach das mit den balken“.
 
+## Info-Fenster übersichtlicher – Wunsch vom 24.12.2026 (Skizzen geschickt, wartet auf das Okay)
+Nutzer: „Kann man diese Info Fenster irgendwie übersichtlicher gestalten? … farblich oder so … Ich will irgendwie schneller und leichter die wichtigen Infos sehen. Die sollen "herausstechen".“ (Bilder: Infofeld im Laden, Blase in der Aufstellung, Blase nach dem Kampf)
+Vorschlag: überall derselbe Aufbau. Kopf mit Bild, Name, Sternen und Gesichtern der Träger; große Zahl mit Zeichen und Stichwort, daneben klein, wann es wirkt; Farbe sagt die Art (rot Schaden, blau Schutz, grün Heilung, violett Tempo und Mana); Sternfeld als goldene Zeile, wartet es, grau mit „Fehlt: …“; Ertrag nach dem Kampf als farbige Fußzeile.
+Entwurf (Aussehen und Beispieldaten) in skizzen/info/. Beim Bau: alle 64 Fundstücke, alle Ausrüstungsteile, alle Hinweise und Knöpfe des Infofelds, Heldenkarte, Kodex und die Wahl nach dem Sieg im selben Stil; der Laden wird 18 px höher, die Rucksack-Fläche 14 px flacher.
+Dabei gefunden: Beim ersten Öffnen des Ladens nach dem Start steht der breite Rucksack (5 Felder mit Seitentasche) in voller Größe und ragt 2,5 px über seine Fläche; nach dem ersten Tippen springt er auf die richtige Größe (`fitCell` läuft, bevor das Fenster da ist). Mit beheben.
+
 ## Noch offen
 - Kampfpläne für die Gebiete 11–100 (Flüsterwald zuerst testen)
 - Spätere Gebiete nachmessen (Rammbock-Wucht, Fallen-Beute gelten überall)
