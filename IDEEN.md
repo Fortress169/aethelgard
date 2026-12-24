@@ -72,6 +72,16 @@ So funktioniert es: Laden, dann kämpft der Turm von selbst gegen den gespeicher
 Reihenfolge: erst Begegnungen und Runenfelder, dann die Aschewacht. Der Nutzer hat am 24.12. mit „Okay“ zugestimmt, zuerst das Konzept auszuarbeiten. Es steht in KONZEPT.md, „Begegnungen und Runen im Feinen“; gebaut wird erst nach seinem Okay. Punkt 3 kommt mit dem Schatz der Aschewacht.
 **Gemessen und verworfen:** Kreuzrune (ein Stück berührt auch über Eck), bringt nur 0 bis 6 %.
 
+## Mehr Vielfalt im Kampf – Wunsch vom 24.12.2026 (Vorschlag gemacht, noch keine Antwort)
+Nutzer: „Aktuell fühlen sich die Kämpfe noch recht eintönig an. Können wir bisschen an der Vielfalt arbeiten? … bei oaken Tower hat man ein Unzahl an items die man miteinander kombinieren dann usw. Kann man das irgendwie mit reinbringen?“
+**Nachgezählt (0.9.117):** am Ende einer Expedition im Schnitt 4,3 Fundstücke im Rucksack (90 simulierte Läufe, Stufe 10); 9 der 14 normalen Waldfunde ändern nur eine Zahl; außer Feenstaub, Rezepten und den Kristall-Helfern reagiert kein Fundstück auf ein anderes.
+**Vorgeschlagen, wirkt nur zusammen:**
+1. **Familien:** Jedes Fundstück gehört zu einer (Wald: Pilz, Wolf, Dorn, Licht, Honig), Wirkungen zählen berührte Mitglieder einer Familie.
+2. **Auslöser statt Zahlen:** sichtbare Wirkungen, die sich gegenseitig auslösen; am Anfang der Kette steht immer ein Held. Waffen kämpfen nicht selbst.
+3. **Mehr Funde je Expedition:** nach jedem Sieg eins von drei wählen, Ziel etwa acht statt vier.
+4. **Andere Kämpfe:** Gelände auf dem Brett, ab und zu ein Kampf mit eigener Aufgabe (beides hatte der Nutzer schon gewünscht).
+Reihenfolge (meine Empfehlung): Begegnungen fertig bauen, dann das hier mit dem Flüsterwald als Muster, dann Runen und Aschewacht.
+
 ## Noch offen
 - Kampfpläne für die Gebiete 11–100 (Flüsterwald zuerst testen)
 - Spätere Gebiete nachmessen (Rammbock-Wucht, Fallen-Beute gelten überall)
