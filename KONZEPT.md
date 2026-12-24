@@ -2045,7 +2045,7 @@ In den Skizzen sind die neuen Funde und das Gelände nur Platzhalter.
 - Die fünf Familien liegen näher beieinander als heute (2,45 bis 3,12 statt 2,10 bis 3,33).
 - Auslöser machen im Schnitt gut 20 % stärker, in den besten Fällen über 40 %. Ohne Plan bringen sie nichts.
 - Hastig gepackt ist im Schnitt rund 30 % schwächer. Heute sind es rund 28 %: Sauber packen lohnt sich also ähnlich wie bisher, neu ist, welche Stücke zusammenpassen.
-- Zwölf Zufalls-Sammlungen (mit den Werten kurz vor der letzten Änderung): im Mittel 2,2, heute 2,1.
+- Zwölf Zufalls-Sammlungen (mit den Werten kurz vor der letzten Änderung): im Mittel 2,1, heute genauso.
 - Spät in der Expedition (★★ und ★★★, dreifach so harter Gegner): 2,8 bis 5,5, heute 2,3 bis 5,0. Mit kürzeren Pausen (2 / 1,5 / 1 Sekunde, dazu durch Verwandte verkürzt) kamen Dorn auf 9,8 und Blüte auf 7,3. Deshalb die längeren Pausen und weniger Schild und Heilung.
 - Offen fürs Bauen: Blüte, Mond und Dorn kämpfen gegen den Boss 42 bis 83 Sekunden (heute 32 bis 67), das soll kürzer werden. Der Mess-Packer findet nicht jede gute Kette. Danach alle Stufen von 2 bis 20 neu eichen, so schwer wie jetzt oder schwerer.
 
