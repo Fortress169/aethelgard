@@ -1873,6 +1873,72 @@ Boss der Stufe 10, alle Aufbauten mit derselben Ausrüstung. Die Zahl sagt, wie 
 - **Jagd-Kämpfe sind nach etwa 8 Sekunden vorbei**, die Wirkungen zum Aufbauen kommen dann kaum zum Tragen. Mit den neu eingestellten Gegnern dauern sie länger; das wird nachgemessen.
 - **Zu viel Text:** Jeder Fund hat höchstens zwei kurze Zeilen, die Familie steht als Zeichen am Stück.
 
+#### V1 gebaut (Version 0.9.119)
+**Festgelegt beim Bau** (stand so nicht im Konzept):
+- Der Zähler der gewerteten Expeditionen läuft auch nach der zehnten weiter.
+- **Keins von den dreien:** Wer nichts nehmen will, bekommt 1 Sternfunken. Ein zweites Antippen hebt die Auswahl auf. Bei der Glanzstück-Wahl gibt es kein „Keins“.
+- Hat man noch kein Fundstück, kommen die drei aus drei verschiedenen Familien. Sonst ist eins davon immer verwandt mit dem, was man schon hat. Wanderer und Tauschhändlerin bieten nach derselben Regel an.
+- Ist im Angebot kein Platz für das gewählte Stück, weicht ein Stück Ausrüstung und kommt danach zurück.
+- **Kristallgrotte:** Auch dort gibt es nach jedem Sieg eins von drei. Ihre Funde bekommen erst mit V3 Familien. Die Glanzstücke der Grotte sind ab Stufe 14 dabei.
+- Die Karten der Gebäude (Schmiede, Sattlerei, Alchemiehütte, Dorfkasse) warten nicht hinter den Karten des Waldes: Der Reiter „Dorf“ zeigt einen roten Punkt, die Karte kommt beim Betreten des Dorfs.
+- Die Karte „Familien“ zeigt der Laden, sobald zwei Verwandte beisammen sind.
+- Prozentwerte ab 10 % stehen gerundet da.
+- „Treffer vergiften“ zählt alle Treffer. Die Urwurzel trifft die Gegner neben dem Angreifer. Der violette Teil des Lebensbalkens zeigt, was das Gift in den nächsten drei Sekunden nimmt. Rezepte aus zwei Familien tragen beide Zeichen.
+- **Laufende Expeditionen** aus älteren Versionen enden nach ihren alten Regeln (kein eins von drei, Gegner nach der alten Tabelle `PLAN_K.tune118`).
+
+**Zähere Gegner, dafür mit weniger Wucht** (`PLAN_K.tough`): Mit den neuen Funden wächst der Schaden der Helden viel stärker als ihr Leben. Gegner, die einfach nur mit einem Faktor stärker werden, fallen dann in Sekunden oder töten in Sekunden: Im letzten Abschnitt des Waldes war die Hälfte der Siege nach 8 Sekunden vorbei. Seitdem hält ein Gegner umso mehr aus und schlägt umso sanfter zu, je stärker er eingestellt ist (Leben × k, Angriff ÷ k, k = Faktor der Tabelle hoch 0,5 im Wald, hoch 0,2 in der Grotte). Die Schwierigkeit bleibt gleich, der Kampf dauert länger. Laufende ältere Expeditionen und die Gebiete ab Stufe 21 sind davon nicht betroffen.
+
+**Werte nach dem Ausgleich** (ein Stern, abweichend von der Tabelle im Konzept):
+| Fund | Konzept | gebaut |
+|---|---|---|
+| Natternzahn | 25 % Angriff je Sekunde | 30 % |
+| Klettenkranz, Bärenkralle, Leitwolf | – | wie im Konzept |
+| Dornenranke | – | wirft 40 % zurück |
+| Schlehenzweig | volle Schildstärke | 80 % |
+| Urwurzel | halb so stark | 40 % |
+| Fliegenpilz, Giftpfeil | 8 % | 11 % |
+| Nebelmorchel | 10 % | 15 % |
+| Hexenröhrling | 50 % des Schadens | dazu eine Grenze: höchstens 3 % Leben je Sekunde und Stern. Gift wächst ohne Ende, ohne Grenze war man irgendwann unbesiegbar |
+| Irrlicht | 320 % Angriff | 500 % |
+| Morgentau | 25 Mana | 35 Mana |
+| Honigwabe | – | Heilung wirkt 25 % stärker |
+| Leuchtpilz, Honigpilz | – | heilen 1 % Leben je Sekunde |
+| Bienenkorb | 50 % | 40 % |
+| Wachssiegel | höchstens das halbe Leben | höchstens 30 % des Lebens |
+| Löwenzahn | 6 % | 4 % |
+| Bernsteintropfen | – | steht mit 30 % Leben auf, je Verwandtem 20 % mehr |
+
+**Familien im Vergleich** (Boss der Stufe 10, alle mit derselben Ausrüstung; so viel stärker als die Eichung dürfen die Gegner sein, damit man noch gewinnt; Mittel aus drei Suchläufen je Familie, mit der Zähigkeit oben. Bei der Jagd kam danach noch eine kleine Änderung an der Bärenkralle dazu):
+| Familie | früh im Lauf (meist ein bis zwei Sterne) | spät im Lauf (zwei bis drei Sterne) |
+|---|---|---|
+| Jagd | 3,1 bis 3,7 | 4,5 |
+| Dorn | 3,0 | 4,2 |
+| Pilz | 2,7 | 4,2 |
+| Mond | 2,6 | 5,1 |
+| Blüte | 2,5 | 5,0 |
+
+Früh ist die Jagd die einfachste und stärkste Familie, spät ziehen Mond und Blüte vorbei. Das darf so sein: Es gibt keinen Weg, der immer der beste ist.
+
+**Schwierigkeit** (ganze Expeditionen auf echten Karten, je Stufe 32 bis 48 mit gutem Rucksack und 16 ohne Plan; so viele gelingen):
+| Stufe | 0.9.118, gut gepackt | 0.9.119, gut gepackt | 0.9.119, ohne Plan |
+|---|---|---|---|
+| 2 | 100 % | 56 % | 38 % |
+| 3 | 47 % | 38 % | 19 % |
+| 4 | 31 % | 28 % | 0 % |
+| 5 bis 9 | Stufen 5 bis 20: 21 bis 33 %, im Schnitt 27 % | 31 / 31 / 21 / 21 / 34 % | im Schnitt 1 % |
+| 10 (Boss) | 21 % | 19 % | 0 % |
+| 11 bis 19 | siehe oben | 28 / 19 / 31 / 31 / 21 / 22 / 28 / 28 / 28 % | im Schnitt 5 % |
+| 20 (Boss) | 21 % | 19 % | 12 % |
+
+- Bei 32 bis 48 Expeditionen je Stufe schwankt eine einzelne Zahl um etwa 8 Punkte.
+- **Stufe 2** verlor vorher niemand. Seit 0.9.119 fordert auch sie (`PACK.EARLY`), weil man dort schon packen und wählen kann.
+- **Keine Stufe von 5 bis 20 liegt unter der Tabelle der 0.9.118.**
+- **Ab Stufe 21** hätten die zusätzlichen Funde das Spiel leichter gemacht (Stufe 21: 19 → 62 %, Stufe 24: 31 → 50 %). Der Zuschlag `PACK.AFTER` ist deshalb höher: jetzt 19 und 25 %. Die Gebiete ab Stufe 31 sind im selben Verhältnis mitgezogen, dort ist nichts gemessen.
+- **Kampfdauer im Wald, letzter Abschnitt:** im Schnitt 18 Sekunden Spielzeit, wie in 0.9.118 (19). Mit den neuen Funden, aber ohne die zäheren Gegner, wären es 9 gewesen.
+- Die Einschätzung auf der Gebietskarte passt noch: Wo „Schwer“ steht, gelangen 35 % im Wald und 28 % in der Grotte, bei „Sehr schwer“ 21 und 12 %.
+
+**Nebenbei behoben:** Das Siegfenster war nach rechts verschoben, wenn es vier Belohnungen zugleich gab, und lange Kampfnamen schauten hinter dem Band „Sieg!“ hervor.
+
 #### Pakete
 | Paket | Inhalt | brauche ich vom Nutzer |
 |---|---|---|
