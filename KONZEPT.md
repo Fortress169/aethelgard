@@ -1275,6 +1275,8 @@ Mustergruppe der Stufe 10 gegen den Bernsteinwächter in seiner geeichten Stärk
 - **Ab der Kristallgrotte sind die Kämpfe nicht an einer Mustergruppe geeicht.** Dort gilt weiter die Kurve mit festen Tabellen, bis jedes Gebiet sein eigenes Paket bekommt.
 
 ### Reiter „Rucksack“: was jedes Stück beiträgt (Version 0.9.102)
+
+**Die Darstellung ist seit 0.9.119 eine andere:** Der Reiter zeigt den Rucksack so, wie du ihn gepackt hast. Jedes Stück trägt einen Balken (rot Schaden, blau Schutz, grün Heilung), Stücke ohne eigenen Ertrag sind grau, das beste jeder Art steht mit seiner Zahl darunter. Wie der Ertrag berechnet wird, gilt weiter wie hier beschrieben.
 Anlass: „Und wann soll der Schadensbildschirm nach dem Kampf von den Waffen kommen?“ Freigegeben vom Nutzer mit „ja bitte“.
 
 - **Ab Stufe 2** (sobald es den Rucksack gibt) zeigt der vierte Reiter nach jedem Kampf **jedes gepackte Stück mit seinem Anteil**: Waffen zusätzlichen Schaden, Rüstung und Schilde, was sie abgefangen haben, andere die Heilung.
