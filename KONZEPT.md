@@ -1768,6 +1768,131 @@ Mittel: 85 % / 27 % / 7 %. 16, 48 und 32 Läufe je Zeile; bei 48 Läufen liegt d
 - **Mitgeliefert (Hinweis des Nutzers mit Bild vom 24.12.):** Bei sechs verschiedenen Helden schoben sich die Synergie-Schilder im Kampf in drei Reihen unter die Medaillons des Rucksacks. Jetzt sind es höchstens zwei gleich breite Reihen (nachgemessen für alle 847 Gruppen aus einem bis sechs Helden).
 - **Grenze:** Der Testspieler prüft bis zu sechs Aufstellungen im Voraus und packt sehr gut. Für einen Menschen ist es eher noch schwerer.
 
+### Paket V im Feinen: Mehr Vielfalt im Flüsterwald (Skizzen 36 bis 40; Vorschlag vom 24.12., noch nicht gebaut)
+Zwei Wünsche des Nutzers vom 24.12.: „Aktuell fühlen sich die Kämpfe noch recht eintönig an … bei oaken Tower hat man ein Unzahl an items die man miteinander kombinieren dann usw.“ und „blöd ist's halt wenn dadurch erst relativ spät die ganze Vielfalt des Spiels freigeschaltet ist“. Das Konzept hat er mit „Ja mach mal“ freigegeben, den Bau noch nicht.
+
+**In fünf Sätzen**
+1. Jedes Waldfundstück gehört zu einer von fünf Familien: Jagd, Dorn, Pilz, Mond oder Blüte.
+2. Berühren sich Verwandte im Rucksack, wirkt jeder von beiden 25 % stärker.
+3. Viele neue Funde lösen etwas aus („wenn …, dann …“), und die Auslöser greifen ineinander.
+4. Nach jedem Sieg wählst du eins von drei Fundstücken, eins davon passt immer zu dem, was du schon hast.
+5. Nach jeder Expedition kommt etwas Neues dazu, auch nach einer verlorenen, und nach zehn Expeditionen ist im Wald alles offen.
+
+**Warum es heute eintönig ist (nachgezählt):** Vor dem letzten Kampf liegen nur 4 bis 6 Fundstücke im Rucksack. 9 der 14 normalen Waldfunde ändern nur eine Zahl. Je Kampf lösen die Funde 0- bis 7-mal etwas Sichtbares aus.
+
+#### Regeln
+- Wie bisher wirkt ein Fundstück nur für die Träger der Stücke, die es berührt.
+- Jeder berührte Verwandte macht es 25 % stärker. Eine goldene Lasche verbindet die beiden, das Infofeld nennt die Zahl (Skizze 37).
+- Am Anfang jeder Kette steht ein Held: ein Treffer, eine Fähigkeit, ein Schild, eine Heilung. Fundstücke kämpfen nie selbst.
+- Ein Auslöser kann keinen gleichartigen Auslöser starten (Bienen heilen nicht, Gift löst keinen Treffer aus). So entsteht keine Endlosschleife.
+- **Gift** ist das einzige neue Wort: Schaden jede Sekunde bis zum Ende des Kampfes, mehrere Vergiftungen zählen zusammen.
+- Jede Familie hat Farbe und Zeichen, damit man sie nicht nur an der Farbe erkennt.
+
+#### Die Funde
+Neu sind 13 normale, 4 Glanzstücke und 3 Rezepte. Zusammen sind es 27 normale, 6 Glanzstücke und 7 Rezepte (heute 14, 2 und 4). Zahlen für einen Stern, vor dem Ausgleich.
+
+| Familie | schon da | neu | Glanzstück |
+|---|---|---|---|
+| **Jagd** (rotorange, Pfote): schneller und härter, je länger der Kampf dauert | Wetzstein, Eschenzweig, Wolfsfährte, Jagdhorn | **Bärenkralle:** jeder kritische Treffer +12 % Angriff bis zum Kampfende (höchstens 20-mal). **Natternzahn:** kritische Treffer vergiften (25 % Angriff je Sekunde) | **Leitwolf** (neu): je besiegtem Gegner +20 % Angriff, +10 % Tempo |
+| **Dorn** (grün, Dornblatt): einstecken und zurückgeben | Rindenstück, Runenstein, Dornenranke, Moosherz | **Klettenkranz:** jeder erlittene Treffer +1 Rüstung (höchstens 30-mal). **Schlehenzweig:** ein Schild trifft den nächsten Gegner mit seiner Stärke | **Urwurzel** (neu): zurückgeworfener Schaden trifft auch die Gegner daneben, halb so stark |
+| **Pilz** (violett, Pilz): Gift | Leuchtpilz | **Fliegenpilz:** Treffer vergiften (8 % Angriff je Sekunde). **Nebelmorchel:** jede Fähigkeit vergiftet alle Gegner (10 %). **Sporenbeutel:** fällt ein vergifteter Gegner, springt 60 % seines Gifts auf zwei andere. **Hexenröhrling:** Gift heilt seine Träger um 50 % des Schadens | **Krötenkrone** (neu): Gift zählt doppelt |
+| **Mond** (blau, Sichel): Fähigkeiten | Mondsplitter, Glühwürmchenglas, Wächterauge | **Irrlicht:** jede Fähigkeit trifft drei Gegner zusätzlich (320 % Angriff). **Morgentau:** jede Fähigkeit gibt den anderen Trägern 25 Mana | **Vollmond** (neu): Fähigkeiten wirken doppelt |
+| **Blüte** (gold, Blüte): Heilung, die auch angreift | Honigwabe, Keimling | **Bienenkorb:** jede Heilung schickt Bienen (50 % davon als Schaden). **Wachssiegel:** Heilung über das volle Leben hinaus wird zum Schild (höchstens das halbe Leben). **Löwenzahn:** jede Fähigkeit heilt alle Träger um 6 % | Bernsteintropfen |
+
+- Ohne Familie bleibt der **Feenstaub** (Glanzstück).
+- **Rezepte:** Reißzahn (Jagd), Dornenrinde (Dorn), Mondlaterne (Mond) und Honigpilz (Pilz und Blüte) gibt es schon. Neu sind drei Brücken, die für beide Familien zählen: **Giftpfeil** (Fliegenpilz + Eschenzweig), **Stachelwabe** (Dornenranke + Bienenkorb), **Sternenhorn** (Jagdhorn + Morgentau). Das Spiel verrät sie nicht.
+- Beispiel für eine Kette: Lyra wirkt ihre Fähigkeit → Löwenzahn heilt alle Träger → der Bienenkorb schickt für jede Heilung Bienen los → was zu viel geheilt wurde, macht das Wachssiegel zum Schild → der Schlehenzweig trifft damit den nächsten Gegner.
+
+#### Eins von drei (Skizze 36)
+- Nach jedem gewonnenen Kampf, kostenlos. Einer der drei Funde ist immer ein Verwandter von etwas im Rucksack.
+- Das gewählte Stück liegt danach im Angebot, bis es eingepackt wird. „Rucksack“ zeigt vorher, ob es passt.
+- Der Fundstück-Platz im Laden bleibt (2 Sternfunken).
+- Nach dem ersten gewonnenen Elitekampf wählt man stattdessen ein Glanzstück, jetzt auch im Wald.
+- Durchgerechnet mit 20.000 Expeditionen, vor dem letzten Kampf:
+
+| | Funde gesammelt | aus der Hauptfamilie | mindestens fünf Verwandte |
+|---|---|---|---|
+| mit Plan | 8,5 | 6,6 | 86 % der Expeditionen |
+| mit Plan, aber ohne die Regel „eins passt immer“ | – | 4,4 | 47 % |
+| ohne Plan | 9,6 | 3,2 | 17 % |
+
+- Die Regel sorgt also dafür, dass ein Plan fast immer aufgeht. Wer keinen hat, bekommt mehr Stücke, aber nichts, was zusammenpasst.
+- Größere Rucksäcke braucht es nicht: Durch Verschmelzen belegen die Funde im Schnitt 6 Felder.
+
+#### Freischalten: nach jeder Expedition etwas Neues (Skizze 39)
+Heute hängt fast jede Regel an einer Stufe, und die Stufen sind schwer. Nachgerechnet, wie viele Expeditionen es bis dahin mindestens braucht (guter Packer: 27 % gewonnen, mittlerer Spieler: 15 %):
+
+| Neu nach Expedition | Was | heute, guter Packer | heute, mittlerer Spieler |
+|---|---|---|---|
+| 1 | Rucksack | 1 | 1 |
+| 2 | Fundstücke der Familien Jagd und Dorn, eins von drei | 5 | 6 |
+| 3 | Verschmelzen und Seitentasche | 20 | 33 |
+| 4 | Familie Blüte | neu | neu |
+| 5 | Rezepte | 46 | 80 |
+| 6 | Familie Mond | neu | neu |
+| 7 | Glanzstück-Wahl | 53 | 93 |
+| 8 | Familie Pilz | neu | neu |
+| 9 | Sternfelder | 31 | 53 |
+| 10 | Vereinen | 12 | 20 |
+
+- **Es zählt jede Expedition, auch eine verlorene.** Wer an einer schweren Stufe hängt, bekommt trotzdem etwas Neues zum Ausprobieren. Gezählt werden nur Expeditionen mit mindestens einem gewonnenen Kampf, damit sofortiges Abbrechen nichts bringt.
+- Höchstens eine Karte je Expedition, mit Bild und einem Satz. Das ersetzt die Regel „zwei Stufen Abstand zwischen zwei Rucksack-Regeln“ aus dem Fahrplan.
+- Was zu den Gegnern gehört, bleibt an den Stufen: Kampfpläne 3, Großangriffe 4, Gelände 6, Aufgaben 7. Die Begegnungen rücken von 5 auf 3.
+- Dorf und Grotte rücken ebenfalls vor (Paket V3): Dorfkasse 8 → 6, Aufladen 14 → 11, Tagesprüfung 17 → 12, Runen 19 → 13, Braukessel 21 → 14, Gildenaufträge 31 → 16. Schmiede 3, Sattlerei 4, Sternwarte 11 und Werkstatt 13 bleiben, die Alchemiehütte rückt von 6 auf 5.
+- **Bestehende Spielstände:** Wer Stufe 5 erreicht hat, bekommt im Wald alles sofort. Niemand verliert etwas.
+
+#### Andere Kämpfe (Paket V2, Skizze 40)
+Beides steht als gewollt im Ideen-Speicher. Die Zahlen werden erst vor dem Bau von V2 gemessen.
+- **Gelände im Wald**, in etwa jedem dritten Kampf, höchstens zwei Arten zugleich. Es liegt schon bei der Aufstellung da und gilt für beide Seiten:
+  - **Umgestürzter Baum:** sperrt zwei Felder, alle müssen herum. So entsteht ein Engpass.
+  - **Mondlicht:** Wer darauf steht, lädt Mana doppelt so schnell.
+  - **Dornenhecke:** Wer hindurchgeht, nimmt Schaden und wird langsamer.
+- **Aufgaben**, etwa eine je Expedition, mit eigener Belohnung: einen Dieb erwischen, bevor er flieht; eine Zeit lang durchhalten; einen Wanderer beschützen. Scheitert nur die Aufgabe, geht die Belohnung verloren, sonst nichts.
+
+#### Gemessen in einer Kopie des Spiels
+Boss der Stufe 10, alle Aufbauten mit derselben Ausrüstung. Die Zahl sagt, wie stark der Boss sein darf, damit man ihn noch schlägt (1,0 = heute, ganz ohne Funde 0,73).
+
+| Aufbau | ohne Verwandten-Regel | mit Verwandten-Regel |
+|---|---|---|
+| Jagd | 1,66 | 2,11 |
+| Dorn | 1,80 | 2,13 |
+| Pilz | 1,85 | 1,91 |
+| Mond | 1,88 | 1,85 bis 2,11 |
+| Blüte | 1,89 | 2,30 |
+| acht zufällige Mischungen, bestmöglich gepackt | – | 1,22 bis 2,02, im Schnitt 1,56 |
+| gute Aufbauten von heute | 1,11 / 1,22 / 1,57 | – |
+
+- Je Kampf lösen die Funde jetzt 20- bis 110-mal etwas aus, heute 0- bis 7-mal.
+- Jede Familie ist für sich ein guter Weg, und ein klarer Plan schlägt eine zufällige Mischung um etwa ein Drittel.
+- **Alle Stufen von 2 bis 20 werden danach neu eingestellt.** Ziel: Mit gutem Rucksack mindestens so schwer wie heute (höchstens jede dritte Expedition gelingt), ohne Plan höchstens halb so oft.
+
+#### Bedenken und wie ich sie löse
+- **Dorn wird zu stark**, wenn neun Funde auf wenigen Trägern liegen (3,24). Das gleiche ich beim Bau aus.
+- **Der Bernsteintropfen ist fast überall das beste Glanzstück.** Er wird umgebaut, sodass er in der Blüte glänzt und nicht in jedem Rucksack.
+- **Zu viel los im Kampf:** Gift zeigt sich nur als violetter Teil des Lebensbalkens und mit ein paar Blasen (Skizze 38), ohne eigene Zahl. Bienen und Irrlichter fliegen gebündelt. Die Bildrate wird auf dem iPhone-Maß gemessen.
+- **Jagd-Kämpfe sind nach etwa 8 Sekunden vorbei**, die Wirkungen zum Aufbauen kommen dann kaum zum Tragen. Mit den neu eingestellten Gegnern dauern sie länger; das wird nachgemessen.
+- **Zu viel Text:** Jeder Fund hat höchstens zwei kurze Zeilen, die Familie steht als Zeichen am Stück.
+
+#### Pakete
+| Paket | Inhalt | brauche ich vom Nutzer |
+|---|---|---|
+| V1 | fünf Familien mit allen Funden und Rezepten, eins von drei, Glanzstück-Wahl im Wald, neuer Freischalt-Plan im Wald, Kodex, Anzeige im Laden, im Kampf und in der Bilanz, Stufen 2 bis 20 neu einstellen | ein Sammelbild mit 20 Funden (5 × 4) |
+| V2 | Gelände und Aufgaben im Wald | ein Sammelbild mit dem Gelände |
+| V3 | Dorf und Grotte früher, Familien für den Schatz der Grotte | ein Sammelbild |
+
+Empfehlung: erst V1, dann spielt der Nutzer damit. Gefällt es, folgen V2 und V3, danach Runen (R2) und Aschewacht, die dann gleich mit Familien gebaut werden.
+
+#### Skizzen
+| Nr. | Zeigt |
+|---|---|
+| 36 | Nach dem Sieg: eins von drei, mit Familie |
+| 37 | Rucksack mit Familien: Zeichen am Stück, goldene Laschen zwischen Verwandten |
+| 38 | Kampf: Gift im Lebensbalken, Bienen |
+| 39 | Freischalt-Plan des Waldes, neu gegen heute |
+| 40 | Gelände: umgestürzter Baum, Mondlicht, Dornenhecke |
+
+In den Skizzen sind die neuen Funde und das Gelände nur Platzhalter.
+
 ### Begegnungen und Runen im Feinen (Skizzen 29 bis 35; Begegnungen gebaut in 0.9.118, Runen noch nicht)
 Idee aus Oaken Tower (Hinweis des Nutzers vom 24.12.), Konzept mit seinem „Okay“ ausgearbeitet. Das ist der Plan vor dem Bau; wo der Abschnitt „Paket R1“ darüber etwas anderes sagt, gilt der. Die Runen warten auf ein eigenes Okay.
 
@@ -2239,6 +2364,7 @@ Jedes Gebiet bekommt ein Thema:
 - Weg bauen und Risiko gelten nach der Freischaltung in allen Gebieten, auch im Flüsterwald. Die Skizzen 2 und 4 bleiben also gültig.
 - Abschnitt 1 ist daran angepasst: Der erste Großangriff kommt in Stufe 4, und Großangriffe treffen erst ab Stufe 8 mit Kampfplänen zusammen.
 - Truhen (ab 13) enthalten Fundstücke, die man sofort packen kann, und Beute fürs Lager. Deshalb kommt der Rucksack vor der Karte.
+- **Vorschlag vom 24.12. (noch nicht gebaut):** Im Flüsterwald öffnet nach jeder Expedition etwas Neues, statt an Stufen zu hängen. Siehe „Paket V im Feinen“, „Freischalten“.
 
 ### Werkstatt erst ab Stufe 13 (Version 0.9.105)
 Anlass: Frage des Nutzers, ob die Reihenfolge der Freischaltungen Sinn ergibt. In Stufe 11 öffneten Sternwarte und Werkstatt zugleich, gegen die Regel „höchstens eine neue Regel je Stufe“. Jetzt: 11 Sternwarte, 12 Sternfelder, 13 Werkstatt, 14 Rezepte.
@@ -2355,5 +2481,6 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 34. **Weg bauen zurückgestellt** (Nutzer am 23.12.: „Ich würd mal des mit dem weg bauen erst mal weglassen. Machen wir anders weiter“). Als Nächstes kommt die Aschewacht. Ihr Konzept steht unter „Paket D im Feinen“ und wartet auf das Okay.
 35. **Konzept für Begegnungen und Runen ausarbeiten, Aschewacht danach** (Nutzer am 24.12.: „schau dir mal das Spiel Oaken Tower an und schau ob wir von dieser Spielidee etwas für uns nutzen können“, dann „Okay“ auf „Soll ich zuerst das genaue Konzept für die Begegnungen und Runen ausarbeiten und die Aschewacht danach bauen?“). Das gilt nur für das Konzept, nicht für den Bau. Siehe „Begegnungen und Runen im Feinen“.
 36. **R1 bauen und veröffentlichen** (Nutzer am 24.12.: „Ja schick mir den prompt und dann kannst du schon mal anfangen. Das Bild schick ich dir dann“ auf „Soll ich die Begegnungen für die Stufen 5 bis 20 bauen und veröffentlichen und dir dafür zuerst den Prompt für das Sammelbild mit den zwölf Figuren schicken?“). Gilt für die Begegnungen. Die Runen (R2) noch nicht. Umgesetzt in Version 0.9.118, siehe „Paket R1“.
+37. **Konzept für mehr Vielfalt im Flüsterwald ausarbeiten** (Nutzer am 24.12.: „Ja mach mal“ auf „Soll ich dafür das genaue Konzept für den Flüsterwald ausarbeiten, mit allen Familien, Auslösern und Skizzen, bevor ich etwas baue?“). Dazu sein Wunsch, dass die Vielfalt früher offen ist. Das gilt nur für das Konzept, nicht für den Bau. Siehe „Paket V im Feinen“.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.
