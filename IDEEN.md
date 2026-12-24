@@ -74,11 +74,11 @@ Reihenfolge: erst Begegnungen und Runenfelder, dann die Aschewacht. Der Nutzer h
 
 ## Mehr Vielfalt im Kampf – Wunsch vom 24.12.2026 (Vorschlag gemacht, noch keine Antwort)
 Nutzer: „Aktuell fühlen sich die Kämpfe noch recht eintönig an. Können wir bisschen an der Vielfalt arbeiten? … bei oaken Tower hat man ein Unzahl an items die man miteinander kombinieren dann usw. Kann man das irgendwie mit reinbringen?“
-**Nachgezählt (0.9.117):** am Ende einer Expedition im Schnitt 4,3 Fundstücke im Rucksack (90 simulierte Läufe, Stufe 10); 9 der 14 normalen Waldfunde ändern nur eine Zahl; außer Feenstaub, Rezepten und den Kristall-Helfern reagiert kein Fundstück auf ein anderes.
+**Nachgezählt (0.9.117):** vor dem letzten Kampf im Schnitt 4 bis 6 Fundstücke im Rucksack (Stufen 5 bis 20, auf echten Karten; die erste Zahl 4,3 stammte noch vom alten Messwerkzeug); 9 der 14 normalen Waldfunde ändern nur eine Zahl; außer Feenstaub, Rezepten und den Kristall-Helfern reagiert kein Fundstück auf ein anderes.
 **Vorgeschlagen, wirkt nur zusammen:**
 1. **Familien:** Jedes Fundstück gehört zu einer (Wald: Pilz, Wolf, Dorn, Licht, Honig), Wirkungen zählen berührte Mitglieder einer Familie.
 2. **Auslöser statt Zahlen:** sichtbare Wirkungen, die sich gegenseitig auslösen; am Anfang der Kette steht immer ein Held. Waffen kämpfen nicht selbst.
-3. **Mehr Funde je Expedition:** nach jedem Sieg eins von drei wählen, Ziel etwa acht statt vier.
+3. **Mehr Funde je Expedition:** nach jedem Sieg eins von drei wählen, Ziel etwa acht bis zehn statt vier bis sechs.
 4. **Andere Kämpfe:** Gelände auf dem Brett, ab und zu ein Kampf mit eigener Aufgabe (beides hatte der Nutzer schon gewünscht).
 Reihenfolge (meine Empfehlung): Begegnungen fertig bauen, dann das hier mit dem Flüsterwald als Muster, dann Runen und Aschewacht.
 
