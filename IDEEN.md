@@ -84,6 +84,17 @@ Reihenfolge (meine Empfehlung): Begegnungen fertig bauen, dann das hier mit dem 
 **Früher freischalten** (Nutzer am 24.12.): „Es ist ja grundsätzlich ganz cool wenn man nach und nach Sachen freischaltet aber blöd ist's halt wenn dadurch erst relativ spät die ganze Vielfalt des Spiels freigeschaltet ist.“ Vorschlag: im Wald nach jeder Expedition etwas Neues, nach zehn ist alles offen.
 Alles zusammen steht in KONZEPT.md, „Paket V im Feinen“ (Familien heißen dort Jagd, Dorn, Pilz, Mond, Blüte).
 
+## Tiefe durch Stücke statt durch Regeln – Wunsch vom 24.12.2026 (Richtung vorgeschlagen, wartet auf das Okay)
+Nutzer, mit einer Analyse von Oaken Tower: „Können wir nicht spieltiefe durch sowas reinbringen? Und nicht gefühlt 20 verschiedene Mechaniken ins Spiel bringen“
+**Gilt ab sofort: keine neuen Regeln vorschlagen.** Neues kommt als Stück, Gegner oder Held ins Spiel, nicht als weitere Mechanik.
+**Nachgezählt (0.9.121):** neun Rucksack-Regeln mit eigener Einführung (Berühren, Familien, Verschmelzen, Seitentasche, Rezepte, Glanzstück-Wahl, Sternfelder, Vereinen, Aufladen). Geplant waren je Gebiet ein weiterer Kniff, dazu Runen, Feuerstellen, Gelände und Aufgaben. Von 64 Fundstücken ändern 23 nur eine Zahl, 9 reagieren direkt auf ein anderes Fundstück.
+**Vorschlag:**
+1. Eine Regel für alles: Jedes Fundstück hat ein Wann und ein Was, und was es auslöst, kann das nächste Stück auslösen. Am Anfang der Kette steht immer ein Held (Waffen kämpfen nicht selbst).
+2. Zusammenlegen: Verschmelzen, Rezepte und Vereinen werden eine Regel (goldene Marke antippen). Aufladen fällt weg, Kristalle lösen einfach alle paar Sekunden aus.
+3. Neue Arten von Stücken statt Regeln: löst Nachbarn noch einmal aus, wächst bis zum Ende der Expedition, zählt andere Stücke.
+4. Gestrichen, wenn der Nutzer zustimmt: Runen, Hitze, Feuerstellen, die Kniffe der Gebiete 4 bis 10, Gelände (V2) und Aufgaben im Kampf (V2).
+**Aus Oaken Tower nicht übernehmen:** Kämpfe gegen andere Spieler, nur sechs Plätze (unser Packrätsel ist mehr), Waffen, die selbst kämpfen, ständiges Neu-Würfeln.
+
 ## Reiter „Rucksack“ nach dem Kampf – umgesetzt in Version 0.9.119 (Fassung mit Balken)
 Nutzer: „notiz nebenbei: ich finde diese rucksack dmg heal seite nach dem kampf auch noch sehr unübersichtlich.“
 Umgesetzt: statt der Liste mit bis zu 14 Zeilen der echte gepackte Rucksack. Unter jedem Stück zeigt ein Balken, wie viel es gebracht hat, die Farbe sagt die Art (Schaden, Schutz, Heilung). Das beste Stück jeder Art steht mit Zahl darunter, alles Weitere kommt beim Antippen.
