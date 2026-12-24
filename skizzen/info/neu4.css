@@ -1,0 +1,11 @@
+/* Vierte Fassung: Die Farbe der Fläche sagt nur noch, ob etwas gilt: grün = gilt, rot = gilt nicht, hell = noch nicht gekauft */
+.nk-on { --k: #2a7a2c; --kb: #d8edcf; } .nk-off { --k: #b3261a; --kb: #fbdcd4; } .nk-of { --k: #4a2a10; --kb: #efe2c6; }
+.n3-c.nk-off .neg b, .n3-c.nk-on .neg b { color: var(--k); }
+.n3-s.nk-on { background: var(--kb); color: #1f5a21; } .n3-s.nk-off { background: var(--kb); color: #8e2015; } .n3-s.nk-of { background: var(--kb); color: #4a2a10; }
+.n3-s.nk-on small, .n3-s.nk-off small, .n3-s.nk-of small { color: #4f371c; }
+.n3-s.nk-off small b { font: 700 13px/16px var(--body); color: #b3261a; } .n3-s.nk-off .nf-star, .n3-s.nk-of .nf-star { fill: #fff8e6; stroke: #8a7350; }
+.n3-u .no { color: #b3261a; font-weight: 700; }
+.nf-m.er { background: #fffaf0 !important; } .tipbox.nf .nf-m.er + .nf-x { border-top: 1.5px solid rgba(110,67,29,.14); }
+.nf-x.nk-on { --k: #2a7a2c; }
+.n3-s small b { font: 700 13px/16px var(--body); } .n3-s.nk-on small b { color: #2a7a2c; } .n3-s.nk-of small b { color: #4a2a10; }
+.tipbox.nf:has(.nk-on.nf-m:last-child).up::after { background: #d8edcf; }
