@@ -1067,9 +1067,12 @@ window.AG = window.AG || {};
       this.damage(u, t, Math.max(1, Math.round(dps * AG.FIND.POI_T)), { raw: true, noCrit: true, guarded: true, dot: 1 });
       const got = (u.sDmg || 0) - d0;
       list.forEach(e => { const w = e[1] === id ? u : this.units.find(x => x.uid === e[1]), f = w && w.fd && w.fd[e[2]]; if (f) f.gd += got * e[3] / dps; });
-      // Hexenröhrling: Das Gift heilt den, dem es gehört (in Schüben, damit nicht jede Kleinigkeit zählt)
+      // Hexenröhrling: Das Gift heilt den, dem es gehört – einmal je Sekunde, mit einer Grenze (Gift wächst ohne Ende, die Heilung nicht)
       const h = got > 0 && u.alive ? fdOf(u, 'poiHeal') : null;
-      if (h) { h.acc = (h.acc || 0) + got * h.poiHeal; if (h.acc >= 8) { const h0 = u.hp; this.heal(u, u, h.acc, true, true); h.acc = 0; h.gh += u.hp - h0; if (u.hp > h0) this.fdTap(u, h); } }
+      if (h) {
+        h.acc = (h.acc || 0) + got * h.poiHeal; if (!h.hN) h.hN = this.time + 1;
+        if (this.time >= h.hN - 1e-6) { const h0 = u.hp; this.heal(u, u, Math.min(h.acc, u.maxHp * AG.FIND.POI_H * h.poiHeal), true, true); h.acc = 0; h.hN = this.time + 1; h.gh += u.hp - h0; if (u.hp > h0) this.fdTap(u, h); }
+      }
       if (!t.alive) return;
     }
   };

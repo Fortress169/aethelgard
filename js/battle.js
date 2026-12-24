@@ -411,6 +411,8 @@
       });
     },
 
+    /* Stärke eines Kampfes auf Leben und Angriff: mul auf beide, zh macht zäher und dafür sanfter (gleich schwer, aber länger; PLAN_K.tough) */
+    foeMul(fight, st) { const m = fight.mul || 1, z = fight.zh || 1; st.hp *= m * z; st.atk *= m / z; return st; },
     /* Ein Gegner: el = 1 Champion (Elite), el = 2 Anführer (Boss eines Gebiets ohne eigenen Boss) */
     foeUnit(fight, [k, r, c, el, aff, role, fire, big]) {
       const u = this._foeUnit(fight, k, r, c, el);
@@ -432,7 +434,7 @@
       if (role === 'fallensteller' && fire) u.traps = fire.map(x => [x[0], x[1], 1]);
       // Endboss: die Echos, die er bei der Verwandlung ruft, wachsen mit der Stufe
       if (AG.COMBAT[k].next && fight.echoes) u.echoes = fight.echoes.map(ek => {
-        const es = AG.Sim.foeStats(ek, fight.scale || 1), mul = fight.mul || 1; es.hp *= mul; es.atk *= mul;
+        const es = this.foeMul(fight, AG.Sim.foeStats(ek, fight.scale || 1));
         return { kind: ek, stats: es };
       });
       if (aff && aff.length) {
@@ -441,8 +443,7 @@
         const k = Math.pow(0.92, aff.length); u.maxHp *= k; u.hp = u.maxHp; u.atk *= k;
         // Rufer: die Schergen sind die schwächsten Bewohner des Gebiets
         if (aff.includes('rufer')) {
-          const ck = fight.call || k, cs = AG.Sim.foeStats(ck, fight.scale || 1), mul = fight.mul || 1;
-          cs.hp *= mul; cs.atk *= mul; u.call = { kind: ck, stats: cs };
+          const ck = fight.call || k; u.call = { kind: ck, stats: this.foeMul(fight, AG.Sim.foeStats(ck, fight.scale || 1)) };
         }
       }
       return u;
@@ -526,8 +527,7 @@
       return b ? Math.sqrt((fight.boss && !fight.guard ? AG.PLAN_K.bossTotal : AG.PLAN_K.total) * a / b) : 1;
     },
     _foeUnit(fight, k, r, c, el) {
-      const st = AG.Sim.foeStats(k, fight.scale || 1), mul = fight.mul || 1, size = AG.COMBAT[k].size || 1;
-      st.hp *= mul; st.atk *= mul;
+      const st = this.foeMul(fight, AG.Sim.foeStats(k, fight.scale || 1)), size = AG.COMBAT[k].size || 1;
       if (!el) return AG.Sim.makeUnit({ kind: k, side: 'foe', r, c, stats: st });
       if (el === 2) {
         st.hp *= 2.2; st.atk *= 1.25; st.def *= 1.2;

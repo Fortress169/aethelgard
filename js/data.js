@@ -449,7 +449,7 @@ AG.PLANS = {
    Wer gut packt, schafft etwa jede dritte Expedition, einen Gebiets-Boss etwa jede fünfte, ohne Plan etwa jede vierzehnte. Zum Schluss
    hin wird es viel schwerer, weil Rucksack, Segen und Begegnungen den eigenen Trupp der Mustergruppe davonwachsen lassen. */
 AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total: 1.12, bossTotal: 0.8,
-  forms: 64, slope: 0.08, share: { fight: [0.5, 0.4, 0.333], elite: [0.25, 0.2, 0.167], guard: 0.167, boss: 0.125 }, cal: [0.5, 15],
+  forms: 64, slope: 0.08, share: { fight: [0.5, 0.4, 0.333], elite: [0.25, 0.2, 0.167], guard: 0.167, boss: 0.125 }, cal: [0.5, 15], tough: [0.5, 0.2],
   // Zuschlag bis 0.9.117: gilt weiter für Karten, die damals begonnen wurden (ohne Figuren, mit den alten Segen)
   before: {
     5: [0.99, 1.03, 1.23, 1.25, 1.27], 6: [0.94, 0.93, 1.1, 1.13, 1.16], 7: [0.94, 0.98, 1.08, 1.1, 1.14], 8: [0.99, 1.02, 1.15, 1.18, 1.21],
@@ -1059,8 +1059,9 @@ AG.FIND = { name: 'Fundstück', color: '#86c25c', gname: 'Glanzstück', gcolor: 
   /* Zählt nicht in Teilen: Berührte Verwandte ändern daran nichts */
   WHOLE: ['ward', 'lift', 'fork', 'prism', 'wish', 'harp', 'kecho'],
   /* Höchstens so oft je Kampf: Bärenkralle, Klettenkranz · so viel des Lebens hält das Wachssiegel höchstens
-     · Bienen und Schlehen fliegen gesammelt, höchstens einmal in so vielen Sekunden · alle so viel Sekunden wirkt Gift · so viele trifft ein Irrlicht */
-  CRIT_N: 20, HIT_N: 30, WAX: 0.5, SWARM_T: 1, POI_T: 0.5, WISP_N: 3 };
+     · Bienen und Schlehen fliegen gesammelt, höchstens einmal in so vielen Sekunden · alle so viel Sekunden wirkt Gift
+     · so viel seines Lebens heilt ein Träger des Hexenröhrlings je Sekunde höchstens (mal poiHeal: 3 % je Stern) · so viele trifft ein Irrlicht */
+  CRIT_N: 20, HIT_N: 30, WAX: 0.3, SWARM_T: 1, POI_T: 0.5, POI_H: 0.06, WISP_N: 3 };
 /* Jedes Gebiet hat seinen eigenen Schatz an Fundstücken. Gebiete, deren Schatz noch nicht gebaut ist, führen den letzten weiter. */
 AG.TREASURES = ['Schatz des Flüsterwalds', 'Schatz der Kristallgrotte'];
 AG.treasureAt = stage => Math.max(0, Math.min(AG.TREASURES.length - 1, Math.floor(((stage || 1) - 1) / AG.PATH_PER)));
@@ -1099,17 +1100,17 @@ AG.famSvg = f => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="e
       txt(s) { return `+${pct(this.fx.pack * s)} Angriff je Held,|den sie stärkt`; }, kurz(s) { return `+${pct(this.fx.pack * s)} Angriff je Held`; }, step(s) { return `+${pct(this.fx.pack * s)}`; } }, 'Wo einer läuft, laufen bald alle.'),
     f_jagdhorn:     fw('jagd', 'Jagdhorn', { horn: 1 }, { med: 1, count: 'max', note: 'Zu Kampfbeginn und je besiegtem Gegner.',
       txt(s) { return `zu Kampfbeginn und je besiegtem Gegner:|${AG.FIND.HORN_T} Sekunden +${pct(this.fx.horn * s)} Tempo`; }, kurz(s) { return `${AG.FIND.HORN_T} Sekunden +${pct(this.fx.horn * s)} Tempo`; }, step(s) { return `+${pct(this.fx.horn * s)}`; } }, 'Ein Stoß, und alle Beine werden schneller.'),
-    f_baerenkralle: fw('jagd', 'Bärenkralle', { critAtk: 0.18 }, { med: 1, count: 'max', short: 'Bären\u00ADkralle', note: `Höchstens ${AG.FIND.CRIT_N}-mal je Kampf.`,
+    f_baerenkralle: fw('jagd', 'Bärenkralle', { critAtk: 0.12 }, { med: 1, count: 'max', short: 'Bären\u00ADkralle', note: `Höchstens ${AG.FIND.CRIT_N}-mal je Kampf.`,
       txt(s) { return `jeder kritische Treffer:|+${pct(this.fx.critAtk * s)} Angriff bis zum Kampfende`; }, kurz(s) { return `je Krit +${pct(this.fx.critAtk * s)} Angriff`; }, step(s) { return `+${pct(this.fx.critAtk * s)}`; } }, 'Der Bär wollte sie nicht zurück.'),
     f_natternzahn: fw('jagd', 'Natternzahn', { critPoi: 0.3 }, { med: 1, count: 'max', short: 'Nattern\u00ADzahn', note: GIFT,
       txt(s) { return `kritische Treffer vergiften:|${pct(this.fx.critPoi * s)} Angriff je Sekunde`; }, kurz(s) { return `Krits vergiften: ${pct(this.fx.critPoi * s)} je Sekunde`; }, step(s) { return pct(this.fx.critPoi * s); } }, 'Klein, hohl und sehr nachtragend.'),
-    f_leitwolf: fg('jagd', 'Leitwolf', { lead: 0.3 }, { med: 1, count: 'max', wahl: 'Jeder besiegte Gegner gibt 30\u00a0% Angriff und 15\u00a0% Tempo bis zum Kampfende.',
+    f_leitwolf: fg('jagd', 'Leitwolf', { lead: 0.2 }, { med: 1, count: 'max', wahl: 'Jeder besiegte Gegner gibt 20\u00a0% Angriff und 10\u00a0% Tempo bis zum Kampfende.',
       txt() { return `je besiegtem Gegner bis zum Kampfende:|+${pct(this.fx.lead)} Angriff, +${pct(this.fx.lead / 2)} Tempo`; }, kurz() { return `je Sieg +${pct(this.fx.lead)} Angriff, +${pct(this.fx.lead / 2)} Tempo`; }, alb() { return 'je besiegtem Gegner stärker und schneller'; } }, 'Er heult nie. Er wartet.'),
     /* Dorn */
     f_rindenstueck: fw('dorn', 'Rindenstück', { def: 15 }, { fits: ['schild'], to: 'rindenschild',
       txt(s) { return `+${rd(this.fx.def * s)} Rüstung`; }, step(s) { return `+${rd(this.fx.def * s)}`; } }, 'Von einer Eiche, die nichts dagegen hatte.'),
     f_runenstein:   fw('dorn', 'Runenstein', { hpP: 0.18 }, Object.assign({ fits: ['hammer'], to: 'klanhammer' }, val('hpP', 'Leben')), 'Die Rune bedeutet „standhaft“. Oder „Suppe“.'),
-    f_dornenranke:  fw('dorn', 'Dornenranke', { thorns: 0.35 }, { short: 'Dornen\u00ADranke', note: 'Trifft jeden, der ihre Träger verletzt.',
+    f_dornenranke:  fw('dorn', 'Dornenranke', { thorns: 0.4 }, { short: 'Dornen\u00ADranke', note: 'Trifft jeden, der ihre Träger verletzt.',
       txt(s) { return `wirft ${pct(this.fx.thorns * s)} des|erlittenen Schadens zurück`; }, kurz(s) { return `wirft ${pct(this.fx.thorns * s)} Schaden zurück`; }, step(s) { return pct(this.fx.thorns * s); } }, 'Wer hineingreift, merkt es sich.'),
     f_moosherz:     fw('dorn', 'Moosherz', { lowShield: 0.25 }, { med: 1, word: 'Schild', note: `Einmal je Kampf, unter ${pct(0.3)} Leben.`,
       txt(s) { return `unter ${pct(AG.FIND.LOW)} Leben einmal je Kampf:|Schild von ${pct(this.fx.lowShield * s)} des Lebens`; }, kurz(s) { return `Schild von ${pct(this.fx.lowShield * s)} des Lebens`; }, step(s) { return pct(this.fx.lowShield * s); } }, 'Weich, grün und erstaunlich stur.'),
@@ -1120,17 +1121,17 @@ AG.famSvg = f => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="e
     f_urwurzel: fg('dorn', 'Urwurzel', { root: 0.4 }, { med: 1, count: 'max', wahl: 'Zurückgeworfener Schaden trifft auch die Gegner daneben, zu 40\u00a0%.',
       txt() { return `zurückgeworfener Schaden trifft auch|die Gegner daneben, zu ${pct(this.fx.root)}`; }, kurz() { return `Dornen treffen auch daneben: ${pct(this.fx.root)}`; }, alb() { return 'Zurückgeworfenes trifft auch daneben'; } }, 'Älter als der Wald, sagt der Wald.'),
     /* Blüte */
-    f_honigwabe:    fw('bluete', 'Honigwabe', { healUp: 0.4 }, { note: 'Gilt für jede Heilung, die ihre Träger erhalten.',
+    f_honigwabe:    fw('bluete', 'Honigwabe', { healUp: 0.25 }, { note: 'Gilt für jede Heilung, die ihre Träger erhalten.',
       txt(s) { return `Heilung wirkt ${pct(this.fx.healUp * s)} stärker`; }, step(s) { return pct(this.fx.healUp * s); } }, 'Klebt an den Fingern und heilt fast alles.'),
     f_keimling:     fw('bluete', 'Keimling', { grow: 3 }, { note: 'Behält sein Wachstum die ganze Expedition über.', alb(s) { return `+${zahl(this.fx.grow * s)}\u00a0% Angriff und Leben je Sieg`; },
       txt(s) { return `wächst: nach jedem Sieg|+${zahl(this.fx.grow * s)}\u00a0% Angriff und Leben`; }, kurz(s) { return `wächst +${zahl(this.fx.grow * s)}\u00a0% je Sieg`; }, step(s) { return `+${zahl(this.fx.grow * s)}\u00a0%`; } }, 'Braucht nur Zeit. Und ein paar Siege.'),
-    f_loewenzahn: fw('bluete', 'Löwenzahn', { castHeal: 0.05 }, { med: 1, count: 'max', short: 'Löwen\u00ADzahn',
+    f_loewenzahn: fw('bluete', 'Löwenzahn', { castHeal: 0.04 }, { med: 1, count: 'max', short: 'Löwen\u00ADzahn',
       txt(s) { return `jede Fähigkeit heilt alle Träger|um ${pct(this.fx.castHeal * s)} ihres Lebens`; }, kurz(s) { return `je Fähigkeit: Träger +${pct(this.fx.castHeal * s)} Leben`; }, step(s) { return pct(this.fx.castHeal * s); } }, 'Einmal pusten, und alles wird gut.'),
     f_bienenkorb: fw('bluete', 'Bienenkorb', { bees: 0.4 }, { med: 1, count: 'max', short: 'Bienen\u00ADkorb',
       txt(s) { return `jede Heilung schickt Bienen los:|${pct(this.fx.bees * s)} davon als Schaden`; }, kurz(s) { return `Heilung schickt Bienen: ${pct(this.fx.bees * s)}`; }, step(s) { return pct(this.fx.bees * s); } }, 'Fleißig, pünktlich und leicht reizbar.'),
     f_wachssiegel: fw('bluete', 'Wachssiegel', { over: 1 }, { med: 1, count: 'max', short: 'Wachs\u00ADsiegel', note: `Hält höchstens ${pct(AG.FIND.WAX)} des Lebens.`,
       txt(s) { return `Heilung über das volle Leben hinaus|wird zu ${pct(this.fx.over * s)} ein Schild`; }, kurz(s) { return `zu viel Heilung: ${pct(this.fx.over * s)} Schild`; }, step(s) { return pct(this.fx.over * s); } }, 'Hält Briefe zu. Und Wunden.'),
-    f_bernsteintropfen: fg('bluete', 'Bernsteintropfen', { rise: 0.2 }, { med: 1, word: 'Steht wieder auf', short: 'Bernstein\u00ADtropfen', kin: 0.2, wahl: 'Wer fallen würde, steht einmal je Kampf wieder auf, besser neben Verwandten.',
+    f_bernsteintropfen: fg('bluete', 'Bernsteintropfen', { rise: 0.3 }, { med: 1, word: 'Steht wieder auf', short: 'Bernstein\u00ADtropfen', kin: 0.2, wahl: 'Wer fallen würde, steht einmal je Kampf wieder auf, besser neben Verwandten.',
       txt() { return `wer fallen würde, steht einmal auf, mit|${pct(this.fx.rise)} Leben, je Verwandtem +${pct(this.kin)}`; }, kurz() { return `steht mit ${pct(this.fx.rise)} Leben wieder auf`; }, alb() { return 'steht einmal je Kampf wieder auf'; } }, 'Darin schläft ein zweiter Atemzug.'),
     /* Mond */
     f_mondsplitter: fw('mond', 'Mondsplitter', { mana: [30, 45, 60], cast: [30, 45, 60] }, { fits: ['dolch'], to: 'mondsichel',
@@ -1140,13 +1141,13 @@ AG.famSvg = f => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="e
       txt(s) { return `wehrt ${s > 1 ? (s === 2 ? 'zwei' : 'drei') + ' Großangriffe' : 'den ersten Großangriff'} auf Träger ab,|${s > 1 ? 'je ' : 'dann '}Schild für alle: ${pct(this.fx.wardUp[0])} des Lebens`; },
       kurz(s) { return `wehrt ${s} Großangriff${s > 1 ? 'e' : ''} ab, Schild für alle`; },
       step(s) { return String(s); } }, 'Es blinzelt nie. Wer hier wen bewacht, bleibt offen.'),
-    f_irrlicht: fw('mond', 'Irrlicht', { wisp: 4 }, { med: 1, count: 'max', txt(s) { return `jede Fähigkeit trifft drei Gegner|zusätzlich mit ${pct(this.fx.wisp * s)} Angriff`; }, kurz(s) { return `je Fähigkeit: 3 Gegner, ${pct(this.fx.wisp * s)}`; }, step(s) { return pct(this.fx.wisp * s); } }, 'Folge ihm nicht. Lass es vorgehen.'),
+    f_irrlicht: fw('mond', 'Irrlicht', { wisp: 5 }, { med: 1, count: 'max', txt(s) { return `jede Fähigkeit trifft drei Gegner|zusätzlich mit ${pct(this.fx.wisp * s)} Angriff`; }, kurz(s) { return `je Fähigkeit: 3 Gegner, ${pct(this.fx.wisp * s)}`; }, step(s) { return pct(this.fx.wisp * s); } }, 'Folge ihm nicht. Lass es vorgehen.'),
     f_morgentau: fw('mond', 'Morgentau', { dew: 35 }, { med: 1, count: 'max', short: 'Morgen\u00ADtau',
       txt(s) { return `jede Fähigkeit gibt den anderen|Trägern ${rd(this.fx.dew * s)} Mana`; }, kurz(s) { return `je Fähigkeit: andere +${rd(this.fx.dew * s)} Mana`; }, step(s) { return `+${rd(this.fx.dew * s)}`; } }, 'Gesammelt, bevor die Sonne ihn fand.'),
     f_vollmond: fg('mond', 'Vollmond', { full: 1 }, { med: 1, count: 'max', wahl: 'Fähigkeiten seiner Träger wirken zweimal hintereinander.',
       txt() { return this.fx.full > 1 ? `Fähigkeiten wirken zweimal,|beim zweiten Mal ${pct(this.fx.full - 1)} stärker` : 'Fähigkeiten seiner Träger|wirken zweimal'; }, kurz() { return 'Fähigkeiten wirken zweimal'; } }, 'Alles ist heute ein bisschen mehr.'),
     /* Pilz */
-    f_leuchtpilz:   fw('pilz', 'Leuchtpilz', { regen: 0.014 }, { fits: ['stab'], to: 'pilzstab',
+    f_leuchtpilz:   fw('pilz', 'Leuchtpilz', { regen: 0.01 }, { fits: ['stab'], to: 'pilzstab',
       txt(s) { return `heilt ${pct(this.fx.regen * s)} Leben je Sekunde`; }, step(s) { return pct(this.fx.regen * s); } }, 'Sein Licht heilt kleine Kratzer. Essen sollte man ihn nicht.'),
     f_fliegenpilz: fw('pilz', 'Fliegenpilz', { poi: 0.11 }, { med: 1, count: 'max', short: 'Fliegen\u00ADpilz', note: GIFT,
       txt(s) { return `Treffer vergiften:|${pct(this.fx.poi * s)} Angriff je Sekunde`; }, kurz(s) { return `Treffer vergiften: ${pct(this.fx.poi * s)} je Sekunde`; }, step(s) { return pct(this.fx.poi * s); } }, 'Schön anzusehen. Mehr bitte nicht.'),
@@ -1154,7 +1155,7 @@ AG.famSvg = f => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="e
       txt(s) { return `jede Fähigkeit vergiftet alle Gegner:|${pct(this.fx.poiCast * s)} Angriff je Sekunde`; }, kurz(s) { return `Fähigkeiten vergiften alle: ${pct(this.fx.poiCast * s)}`; }, step(s) { return pct(this.fx.poiCast * s); } }, 'Wer sie sucht, findet nur Nebel.'),
     f_sporenbeutel: fw('pilz', 'Sporenbeutel', { spread: [0.6, 0.9, 1.2] }, { med: 1, count: 'max', short: 'Sporen\u00ADbeutel',
       txt(s) { return `fällt ein vergifteter Gegner, springt|${pct(this.fx.spread[s - 1])} seines Gifts auf zwei andere`; }, kurz(s) { return `${pct(this.fx.spread[s - 1])} Gift springt auf zwei andere`; }, step(s) { return pct(this.fx.spread[s - 1]); } }, 'Einmal drücken, dann schnell weg.'),
-    f_hexenroehrling: fw('pilz', 'Hexenröhrling', { poiHeal: 0.5 }, { med: 1, count: 'max', short: 'Hexen\u00ADröhrling',
+    f_hexenroehrling: fw('pilz', 'Hexenröhrling', { poiHeal: 0.5 }, { med: 1, count: 'max', short: 'Hexen\u00ADröhrling', note: 'Höchstens 3\u00a0% Leben je Sekunde und Stern.',
       txt(s) { return `Gift heilt seine Träger|um ${pct(this.fx.poiHeal * s)} des Schadens`; }, kurz(s) { return `Gift heilt: ${pct(this.fx.poiHeal * s)} des Schadens`; }, step(s) { return pct(this.fx.poiHeal * s); } }, 'Die Hexe schwört darauf. Sie ist dreihundert.'),
     f_kroetenkrone: fg('pilz', 'Krötenkrone', { crown: 1 }, { short: 'Kröten\u00ADkrone', med: 1, count: 'max', wahl: 'Gift ihrer Träger zählt doppelt.',
       txt() { return this.fx.crown > 1 ? `Gift ihrer Träger ist|${pct(this.fx.crown)} stärker` : 'Gift ihrer Träger|zählt doppelt'; }, kurz() { return this.fx.crown > 1 ? `Gift ist ${pct(this.fx.crown)} stärker` : 'Gift zählt doppelt'; } }, 'Geküsst wurde sie nie. Sie hat es überlebt.'),

@@ -504,7 +504,7 @@
       const here = r.at == null ? null : r.floors.flat().find(n => n.id === r.at), at = here ? here.f : -1;
       r.floors.flat().forEach(n => { const f = n.fight;
         if (!f || n.f <= at || f.need == null || !(f.big || []).some(id => AG.BIG[id] && AG.BIG[id].kind === 'feld')) return;
-        f.mul = (f.mul || 1) / (f.cal || 1); delete f.cal; delete f.need; delete f.av;
+        f.mul = (f.mul || 1) / (f.cal || 1); delete f.cal; delete f.need; delete f.av; delete f.zh;
       });
       AG.Save.write();
     },
@@ -537,9 +537,10 @@
       const f = n.fight, i = this.packIndex(n), r = this.run();
       if (f.need != null) return;
       // Karte aus einer älteren Version: Was dort noch ungeeicht ist, bekommt den Zuschlag von damals
-      const t = AG.planTune(stage, n.sec || 0, i, !r || r.w3 ? 'tune' : r.enc ? 'tune118' : 'before');
-      const r3 = v => Math.round(v * 1000) / 1000, [lo, up] = AG.PLAN_K.cal, c = Math.max(lo, Math.min(up, t / hi));
+      const tab = !r || r.w3 ? 'tune' : r.enc ? 'tune118' : 'before', t = AG.planTune(stage, n.sec || 0, i, tab);
+      const r3 = v => Math.round(v * 1000) / 1000, K = AG.PLAN_K, [lo, up] = tab === 'tune' ? K.cal : [0.5, 4.5], c = Math.max(lo, Math.min(up, t / hi));
       f.cal = r3(c); f.mul = (f.mul || 1) * c; f.need = r3(hi * c); f.av = 4;
+      if (tab === 'tune' && t > 1) f.zh = r3(Math.pow(t, K.tough[Math.floor((stage - 1) / AG.PATH_PER)] || 0));
       AG.Save.write();
     },
     /* Hintergrund: alle Kämpfe, die noch kommen, vorab eichen – pro Bild höchstens ein paar Millisekunden, nie während eines Kampfes */
