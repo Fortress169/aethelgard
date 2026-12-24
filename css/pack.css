@@ -12,7 +12,7 @@
 .sat-tx { flex: 1 1 0; min-width: 0; display: grid; gap: 2px; }
 
 /* ================= Laden mit zwei Reitern ================= */
-#sheet-layer .sheet.shop { display: flex; flex-direction: column; width: 100%; height: 702px; max-height: calc(100dvh - 40px); overflow: hidden; box-sizing: border-box; padding: 16px 14px 14px; text-align: left;
+#sheet-layer .sheet.shop { display: flex; flex-direction: column; width: 100%; height: 744px; max-height: calc(100dvh - 40px); overflow: hidden; box-sizing: border-box; padding: 16px 14px 14px; text-align: left;
   touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .sheet.shop > * { flex: none; }
 .sheet.shop img { -webkit-user-drag: none; pointer-events: none; }
@@ -112,7 +112,7 @@
 .sp-offers.hit .sp-back { background: #fbe1d6; border-style: solid; border-color: var(--red); box-shadow: 0 0 0 3px rgba(200,67,47,.25); }
 
 /* Rucksack: liegt mittig auf einer festen Fläche und wächst mit der Sattlerei hinein */
-.sp-table { width: 100%; height: var(--th, 268px); box-sizing: border-box; border-radius: 14px; background: rgba(110,67,29,.07); box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.16); display: flex; align-items: center; justify-content: center; gap: 6px; }
+.sp-table { width: 100%; height: var(--th, 234px); box-sizing: border-box; border-radius: 14px; background: rgba(110,67,29,.07); box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.16); display: flex; align-items: center; justify-content: center; gap: 6px; }
 .sp-bag { position: relative; flex: none; border-radius: 14px; box-sizing: border-box;
   background: linear-gradient(180deg, #94633a, #6b4426); box-shadow: inset 0 0 0 2px #3d2410, inset 0 2px 0 2px rgba(255,220,170,.18), 0 3px 0 #3d2410; }
 .sp-bag::before { content: ''; position: absolute; inset: 4.5px; border-radius: 10px; border: 1.5px dashed rgba(255,226,170,.5); pointer-events: none; }
@@ -242,7 +242,6 @@
 .sp-card.glanz .for, .sp-l1 small.fnd.gl { color: #9a6a08; }
 .sp-it.find.glanz { background: linear-gradient(165deg, #fff8d8, #f1d282); }
 .sp-link.gold { background: radial-gradient(circle at 40% 35%, #fffbe0, #f2c14e); border-color: #6b4708; box-shadow: 0 0 5px 1px rgba(255,205,90,.95); }
-#sheet-layer .sheet.shop.stars { height: 718px; }
 /* niedrige Schirme (iPhone SE): Das Fenster nutzt die ganze Höhe, die Fläche für den Rucksack wird flacher (cellFor passt die Felder an) */
 @media (max-height: 740px) {
   #sheet-layer .sheet.shop { --th: 214px; max-height: calc(100dvh - 16px); }
@@ -250,7 +249,7 @@
   .sheet.recruit.shop .rc-btns .btn { height: 50px; min-height: 50px; }
 }
 @media (max-height: 655px) { #sheet-layer .sheet.shop { --th: 187px; } }
-.sheet.shop.stars .sp-info { height: 84px; }
+.sheet.shop .sp-info { height: 84px; }
 .sp-info.det.four .sp-l1 { height: 16px; }
 .sp-info.det.four .sp-l1 b, .sp-info.det.four .sp-l1 small { line-height: 16px; }
 .sp-info.det.four .sp-l2 { height: 15px; line-height: 15px; }

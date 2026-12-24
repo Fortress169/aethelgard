@@ -1277,6 +1277,8 @@ AG.famSvg = f => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="e
   /* Fundstück mit v berührten Verwandten: dieselbe Sorte, aber mit den Zahlen, die dann gelten */
   const withKin = (F, v) => { if (!v) return F; const m = 1 + AG.REL * v, fx = {}, up = (k, x) => AG.FIND.WHOLE.includes(k) ? x : F.kin ? x + F.kin * v : x * m;
     for (const k in F.fx) fx[k] = Array.isArray(F.fx[k]) ? F.fx[k].map(x => up(k, x)) : up(k, F.fx[k]); return Object.assign(Object.create(F), { fx }); };
+  /* Fundstück f = { id, v } mit den Zahlen, die neben v Verwandten gelten (für die Info-Fenster, js/info.js) */
+  AG.findAt = f => withKin(AG.FINDS[f.id], f.v);
   AG.findText = (f, mode) => {
     const o = typeof f === 'string' ? { id: f } : f, F = withKin(AG.FINDS[o.id], o.v), s = stars(o), kurz = mode === 'kurz', gr = (o.gr || 0) * (1 + AG.REL * (o.v || 0));
     if (F.fx.pack && o.n) return `+${pct(((F.fx.atkP || 0) + F.fx.pack * o.n) * s)} Angriff`;
@@ -1412,6 +1414,8 @@ AG.pieceKind = id => { const I = AG.ITEMS[id]; return I ? (I.type === 'weapon' |
     WHERE: { schwert: 'Talisman am Griff', dolch: 'Talisman am Griff', axt: 'Talisman am Griff', hammer: 'Talisman am Griff', bogen: 'Talisman an der Sehne', schleuder: 'Talisman an der Schlinge',
       zweihammer: 'Talisman am Griff', zweiaxt: 'Talisman am Griff', zauberstab: 'Talisman an der Spitze', stab: 'Talisman an der Spitze',
       schild: 'Rüstung an der Seite', buch: 'Waffe an der Seite', leuchte: 'Waffe an der Seite', helm: 'Rüstung darunter', armor: 'Schuhe darunter', boots: 'freies Feld daneben' },
+    /* Als was wird Stück id von anderen gesucht? (Helme, Schilde, Bücher und Leuchten sucht niemand) */
+    SOUGHT(id) { const t = AG.ITEMS[id].type; return ['trinket', 'armor', 'weapon', 'boots'].includes(t) ? t : ''; },
     SEEK_ICON: { trinket: 'it-amulet', armor: 'it-armor', weapon: 'it-sword', boots: 'it-boots' },
     SEEK_NAME: { trinket: 'Talisman', armor: 'Rüstung', weapon: 'Waffe', boots: 'Schuhe', free: 'freies Feld' },
     /* Wirkung seltener Stücke nach ihrer Art */

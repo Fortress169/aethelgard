@@ -1,0 +1,115 @@
+/* Info-Fenster: gemeinsame Bausteine für Laden, Kampf, Bilanz und Heldenblatt (js/info.js) */
+
+/* ---------- Kopf: Bild, Name, eine Zeile, Gesichter ---------- */
+.if-h { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 10px; align-items: center; height: 36px; text-align: left; box-sizing: border-box; }
+.if-pic { position: relative; width: 36px; height: 36px; border-radius: 9px; background: linear-gradient(165deg, #fffaf0, color-mix(in srgb, var(--c) 30%, #fff)); box-shadow: inset 0 0 0 1.5px var(--c); }
+.if-pic img { position: absolute; left: 3px; top: 3px; width: 30px; height: 30px; object-fit: contain; display: block; }
+.if-pic > b { display: grid; place-items: center; height: 36px; font: 700 20px/1 var(--head); color: #6b4a14; }
+.if-pic em { position: absolute; left: -5px; top: -5px; width: 16px; height: 16px; border-radius: 50%; background: var(--c); display: grid; place-items: center; box-shadow: 0 0 0 1.5px #fff8e6; }
+.if-pic em.r { left: auto; right: -5px; }
+.if-pic em svg { width: 10px; height: 10px; fill: #fff; display: block; }
+.if-n { min-width: 0; }
+.if-n > div:first-child { display: flex; align-items: center; gap: 6px; height: 20px; white-space: nowrap; }
+.if-n > div:first-child > b { font: 700 16px/20px var(--head); color: #2a1206; }
+.if-n > .eng { gap: 4px !important; } .if-n > .eng > b { font-size: 13.6px !important; letter-spacing: -.025em; } .if-n > .eng .if-st { gap: 0; } .if-n > .eng .if-star { width: 12px; height: 12px; }
+.if-u { height: 17px; font: 500 13.5px/17px var(--body); color: #4f371c; white-space: nowrap; }
+.if-u b { font: 700 13.5px/17px var(--body); color: inherit; }
+.if-u .no, .if-u .no b { color: #b3261a; }
+.if-u .if-mini { display: inline-block; width: 17px; height: 17px; margin-right: 4px; vertical-align: -4px; border-radius: 50%; background: linear-gradient(165deg, #f6f9de, #cde0a0); box-shadow: inset 0 0 0 1px #5f9a3a; }
+.if-u .if-mini img { width: 13px; height: 13px; margin: 2px; display: block; object-fit: contain; }
+.if-star { flex: none; width: 14px; height: 14px; fill: #f0ae2c; stroke: #8a5600; stroke-width: 2; stroke-linejoin: round; paint-order: stroke; display: block; }
+.if-star.up { fill: #ff9ad2; stroke: #93316b; }
+.if-st { flex: none; display: flex; gap: 1px; }
+.if-who { display: flex; gap: 5px; }
+.if-who i { box-sizing: border-box; width: 26px; height: 26px; border-radius: 50%; overflow: hidden; border: 2px solid var(--c); background: var(--c); display: block; }
+.if-who.many { gap: 0; } .if-who.m3 i + i { margin-left: -11px !important; } .if-who.m4 i + i { margin-left: -14px !important; } .if-who.many i + i { margin-left: -8px; box-shadow: 0 0 0 1.5px #fbf1d8; }
+.if-who i img { position: static; width: 100%; height: 100%; display: block; object-fit: cover; }
+
+/* ---------- Werte: helle Fläche, große Zahlen ---------- */
+.if-c { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); align-items: center; height: 44px; border-radius: 9px; background: #f3e7cb; text-align: center; white-space: nowrap; box-sizing: border-box; }
+.if-c > div + div { box-shadow: -1.5px 0 0 rgba(110,67,29,.15); }
+.if-c b { display: block; font: 700 21px/23px var(--head); word-spacing: -.1em; color: #4a2a10; }
+.if-c .neg b { color: #7d6242; }
+.if-c small { display: block; font: 500 13.5px/15px var(--body); color: #4f371c; }
+
+/* ---------- Zeile: gilt es? ---------- */
+.if-r { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; height: 52px; border-radius: 10px; box-sizing: border-box; white-space: nowrap; text-align: center; }
+.if-r.two { grid-template-columns: 91px minmax(0, 1fr); }
+.if-r.two .if-p { width: 38px; height: 38px; } .if-r.two .if-p > img { width: 32px; height: 32px; }
+.if-r[data-go] { cursor: pointer; }
+.if-ps { display: flex; gap: 9px; padding-left: 6px; }
+.if-t { min-width: 0; padding-right: 6px; }
+.if-t > b { display: block; font: 700 15px/20px var(--body); }
+.if-t > small { display: block; font: 500 14px/18px var(--body); }
+.if-t > small b { font: 700 14px/18px var(--body); }
+.if-r.two .if-t > b { font-size: 14px; }
+.if-p { position: relative; flex: none; width: 40px; height: 40px; border-radius: 9px; box-sizing: border-box; display: grid; place-items: center; font-style: normal; background: #fffaf0; }
+.if-p > img { width: 34px; height: 34px; object-fit: contain; display: block; }
+.if-p > svg { width: 24px; height: 24px; display: block; fill: #8a6f48; }
+.if-p > u { position: absolute; right: -7px; bottom: -4px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 2px #fbf1d8; text-decoration: none; }
+.if-p > u svg { width: 13px; height: 13px; display: block; }
+.if-p.ok { box-shadow: 0 0 0 2px #3c8b3a; } .if-p.ok > u { background: #3c8b3a; }
+.if-p.no { background: rgba(255,250,240,.6); border: 2px dashed #c53f2c; } .if-p.no > u { background: #c53f2c; right: -9px; bottom: -6px; }
+.if-p.no > img, .sp-miss img { filter: grayscale(1) contrast(.6) brightness(1.15) !important; opacity: .55 !important; }
+.if-p.of { background: rgba(255,250,240,.6); box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.3); } .if-p.of > img { filter: grayscale(.75); opacity: .75; }
+.if-p.add { box-shadow: 0 0 0 2px #d9951c; } .if-p.add > u { background: #b97708; }
+/* ein leeres Feld des Rucksacks */
+.if-p.free { background: #a57a52; }
+.if-p.free::before { content: ''; width: 28px; height: 28px; border-radius: 5px; background: rgba(34,18,7,.45); box-shadow: inset 0 2px 3px rgba(0,0,0,.45); }
+.if-p.free.no, .if-p.free.of { background: rgba(255,250,240,.6); } .if-p.free.no::before, .if-p.free.of::before { opacity: .4; }
+.if-r.on { background: linear-gradient(180deg, #d4f0c6, #b5e2a2); box-shadow: inset 0 0 0 2px #3c8b3a, 0 0 10px 1px rgba(90,180,70,.55); color: #164a18; }
+.if-r.on .if-t > small { color: #2a5a20; }
+.if-r.on.part .if-t > small, .if-r.on.part .if-t > small b { color: #9c1f13; }
+.if-r.no { background: #e8dfcd; color: #74654e; }
+.if-r.no .if-t > small, .if-r.no .if-t > small b { color: #b3261a; }
+.if-r.of { background: #efe5cf; color: #4a2a10; } .if-r.of .if-t > small { color: #5f4a2e; }
+.if-r.gold { background: linear-gradient(180deg, #ffeeb4, #ffdc80); box-shadow: inset 0 0 0 2px #c88a06; color: #4a2c00; } .if-r.gold .if-t > small { color: #6b4708; }
+/* gerade erfüllt: Die Zeile leuchtet kurz auf, der Haken springt herein */
+.if-r.pop::after { content: ''; position: absolute; inset: 0; border-radius: 10px; background: #fff; pointer-events: none; animation: ifFlash .6s ease-out both; }
+.if-r.pop .if-p.ok > u { animation: ifPop .42s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes ifFlash { 0% { opacity: .95; } 100% { opacity: 0; } }
+@keyframes ifPop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+
+/* ---------- Laden: das Feld unter dem Rucksack ---------- */
+.sheet.shop .sp-info.if { height: 152px; padding: 0 9px; gap: 5px; background: #fbf1d8; align-items: stretch; }
+/* ohne Zeile füllen die Werte den Platz und sind größer */
+.sp-info.if .if-c.big { height: 101px; } .if-c.big b { font-size: 32px; line-height: 38px; } .if-c.big small { font-size: 16px; line-height: 20px; }
+/* zählt gerade nicht (Held fehlt, Seitentasche): das ganze Fenster ist blass */
+.sp-info.if.aus { background: #e6dfd1; } .sp-info.if.aus .if-c { background: #dbd2c0; } .sp-info.if.aus .if-c b, .sp-info.if.aus .if-c .neg b { color: #7b6d57; } .sp-info.if.aus .if-c small { color: #6b5d48; }
+.sp-info.if.aus .if-r { background: #dbd2c0; color: #6b5d48; } .sp-info.if.aus .if-r .if-t > small { color: #6b5d48; } .sp-info.if.aus .if-pic img { filter: grayscale(.85); opacity: .75; } .sp-info.if.aus .if-n > div:first-child > b { color: #57493a; }
+.sp-info.if.aus .if-p.of > img { filter: grayscale(1); }
+/* Vorschau: unten links die Werte oder wer es bekommt, rechts der Knopf */
+.if-go { display: grid; grid-template-columns: minmax(0, 1fr) 124px; gap: 6px; height: 46px; }
+.if-go .if-c { height: 46px; } .if-go .if-c small { font-size: 13px; }
+.if-go button, .if-go .drop { box-sizing: border-box; margin: 0; padding: 0; height: 44px; border: 0; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(180deg, #ffe08a, #e9a92c); color: #4a2c00; font: 700 13px/1 var(--head); letter-spacing: .02em; box-shadow: 0 2px 0 #8a5a10, inset 0 1px 0 rgba(255,255,255,.55); cursor: pointer; }
+.if-go button:active { transform: translateY(1px); box-shadow: 0 1px 0 #8a5a10; }
+.if-go .drop { background: none; box-shadow: inset 0 0 0 2px #c88a06; height: 46px; }
+/* Hinweise ohne Auswahl */
+.if-say { text-align: center; font: 700 16px/36px var(--body); color: #2a1206; white-space: nowrap; }
+.sheet.shop .sp-info.if.idle { gap: 8px; }
+
+/* Wo der fehlende Nachbar hingehört: rot gestricheltes Feld im Rucksack, ist es leer, mit dem blassen Umriss darin */
+.sp-miss { position: absolute; z-index: 5; box-sizing: border-box; border: 2.5px dashed #ff6a4d; border-radius: 7px; display: grid; place-items: center; box-shadow: 0 0 10px 2px rgba(255,90,60,.65); pointer-events: none; }
+.sp-miss.leer { background: rgba(255,240,215,.9); }
+.sp-miss img { width: 74%; height: 74%; object-fit: contain; display: block; }
+.drag-piece .sp-miss, .drag-offer .sp-miss { display: none; }
+
+/* „Drehen“ hängt unter der Seitentasche und ist so breit wie sie; ohne Tasche steht es rechts neben dem Rucksack */
+.sp-side > .sp-turn { position: absolute; left: 0; top: calc(100% + 11px); width: 100%; }
+.sp-bag > .sp-turn { position: absolute; left: calc(100% + 11px); bottom: 0; width: 58px; }
+.drag-piece .sp-turn, .drag-offer .sp-turn { visibility: hidden; }
+
+/* Der Laden sitzt mittig zwischen Kameraaussparung und Streifen am unteren Rand */
+.sheet-wrap.center.shop-wrap { padding: max(20px, var(--sat)) 20px max(20px, var(--sab)); }
+/* Zeile rechts neben „Angebot“ */
+.sp-h .ht { display: flex; align-items: center; }
+.sp-h .ht b { font: 800 12.5px/18px var(--body); color: var(--ink); margin-left: 3px; letter-spacing: 0; }
+.sp-h .ht .ic { width: 14px; height: 14px; }
+#sheet-layer .sp-h .ht i.no { color: #b3261a; font-weight: 800; }
+/* Eine Sternmarke ist gerade golden geworden */
+.sp-star.lit { animation: ifLit .5s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes ifLit { 0% { transform: scale(2.1); } 100% { transform: scale(1); } }
+
+/* ---------- Blase (Kampf, Bilanz, Heldenblatt) ---------- */
+.tipbox.if { width: 292px; max-width: none; padding: 0; box-sizing: border-box; border-color: #6e431d; }
+.tipbox.if .if-h { height: 52px; padding: 0 10px; border-radius: 10.5px 10.5px 0 0; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 26%, #fff8e6), #fff8e6); border-bottom: 1.5px solid color-mix(in srgb, var(--c) 45%, #fff8e6); }
