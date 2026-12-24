@@ -1,0 +1,25 @@
+/* Dritte Fassung: Ausrüstung mit großen Zahlen in Spalten, Sternfeld als goldene Fläche, Kopf mit zweiter Zeile */
+.n3-h { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; column-gap: 10px; align-items: center; height: 38px; text-align: left; }
+.n3-h .nf-pic { width: 38px; height: 38px; border-radius: 9px; } .n3-h .nf-pic img { left: 3px; top: 3px; width: 32px; height: 32px; }
+.n3-h .nf-pic em { width: 16px; height: 16px; } .n3-h .nf-pic em svg { width: 10px; height: 10px; }
+.n3-n { display: flex; align-items: center; gap: 6px; height: 20px; white-space: nowrap; } .n3-n b { font: 700 16px/20px var(--head); color: #2a1206; }
+.n3-u { height: 17px; font: 500 13.500px/17px var(--body); color: #4f371c; white-space: nowrap; } .n3-u b { font: 700 13.500px/17px var(--body) !important; color: inherit; }
+.n3-h .nf-who i { width: 26px; height: 26px; }
+.n3-c { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; height: 44px; border-radius: 9px; background: var(--kb); text-align: center; white-space: nowrap; }
+.n3-c > div + div { box-shadow: -1.5px 0 0 rgba(110,67,29,.15); }
+.n3-c b { display: block; font: 700 21px/23px var(--head); word-spacing: -.1em; color: var(--k); } .n3-c .neg b { color: #7d6242; }
+.n3-c small { display: block; font: 500 13.500px/15px var(--body); color: #4f371c; }
+.n3-s { box-sizing: border-box; height: 40px; border-radius: 9px; display: flex; flex-direction: column; justify-content: center; text-align: center; white-space: nowrap; background: linear-gradient(180deg, #ffe697, #ffd765); color: #5a3a08; }
+.n3-s b { font: 700 14.500px/18px var(--body); } .n3-s small { font: 500 13px/16px var(--body); } .n3-s .nf-star { display: inline-block; width: 12px; height: 12px; vertical-align: -1.5px; margin-right: 4px; }
+.n3-s.wa { background: #eadfc6; color: #5a4022; } .n3-s.wa .nf-star { fill: #fff8e6; stroke: #8a7350; } .n3-s.wa small b { font-size: 13px; line-height: 16px; color: #b3261a; }
+#sheet-layer .sheet.shop.stars { height: 744px; --th: 246px; } .sheet.shop.stars .sp-table { height: 246px; position: relative; }
+.sheet.shop.stars .sp-info.nf-in { height: 140px; padding: 0 9px; gap: 5px; background: #fbf1d8; }
+.sheet.shop.stars .sp-info.nf-in .nf-m { height: 56px; border-radius: 9px; padding-top: 4px; } .sheet.shop.stars .sp-info.nf-in .nf-bar { height: 26px; border-radius: 9px; }
+.sp-table .sp-turn { position: absolute; right: 8px; bottom: 9px; width: 56px; height: 46px; margin: 0; }
+.tipbox.nf .n3-h { height: 52px; padding: 0 10px 0 10px; border-radius: 10.500px 10.500px 0 0; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 26%, #fff8e6), #fff8e6); border-bottom: 1.5px solid color-mix(in srgb, var(--c) 45%, #fff8e6); }
+.nk-s { --k: #7a4a00; --kb: #ffe08a; }
+.nk-s.nf-m .s { color: #5a3a08; }
+.nf-in .n3-h { height: 36px; } .nf-in .n3-h .nf-pic { width: 36px; height: 36px; } .nf-in .n3-h .nf-pic img { width: 30px; height: 30px; }
+.nf-in .n3-h { grid-template-columns: 36px minmax(0, 1fr) auto; }
+.tipbox.nf .nf-m:last-child { border-radius: 0 0 10.500px 10.500px; }
+.tipbox.nf:has(.nk-s.nf-m:last-child).up::after { background: #ffe08a; }
