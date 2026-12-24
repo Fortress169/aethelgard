@@ -1,4 +1,4 @@
-/* Info-Fenster: Laden, Kampf, Bilanz und Heldenblatt erklären ein Stück überall mit denselben Bausteinen.
+/* Info-Fenster: Laden, Fund-Wahl, Kampf, Bilanz, Heldenblatt und Kodex erklären ein Stück überall mit denselben Bausteinen.
    Kopf: Bild, Name, eine kurze Zeile, rechts die Gesichter der Träger.
    Werte: eine helle Fläche mit großen Zahlen, darunter das Wort. Eine einzelne Wirkung steht als Überschrift da, darunter, wann sie gilt.
    Zeile: ob es gilt. Grün mit Haken und dem Bild des Nachbarn = aktiv. Blass mit rot gestricheltem Umriss und Ausrufezeichen = es fehlt etwas.
@@ -152,12 +152,19 @@
       + `<div class="if-n"><div${eng ? ' class="eng"' : ''}><b>${nm}</b>${n ? `<span class="if-st">${Array.from({ length: n }, (_, i) => STAR_SVG(o.up && i === n - 1 ? 'up' : '')).join('')}</span>` : ''}</div>${o.line ? `<div class="if-u">${o.line}</div>` : ''}</div>`
       + `${who.length ? `<span class="if-who${who.length > 2 ? ` many m${who.length}` : ''}">${who.map(h => `<i style="--c:${AG.HEROES[h].color}">${AG.face(h)}</i>`).join('')}</span>` : '<span></span>'}</div>`;
   };
+  /* Kopf einer Familie: statt des Bildes ihr Zeichen */
+  const famHead = (f, line) => `<div class="if-h" style="--c:${AG.FAMS[f].col}"><span class="if-pic fam">${AG.famSvg(f)}</span><div class="if-n"><div><b>Familie ${AG.FAMS[f].name}</b></div><div class="if-u">${line}</div></div><span></span></div>`;
   /* Werte: [[Zahl, Wort]]; eine einzelne mit t wird zur Überschrift */
   const cols = (list, cls = '') => `<div class="if-c${cls ? ' ' + cls : ''}" style="--n:${list.length}">${list.map(([n, w]) => `<div class="${/^−/.test(n) && cls !== 'big' ? 'neg' : ''}"><b>${n}</b><small>${w}</small></div>`).join('')}</div>`;
   const say = (n, t, cls = '') => `<div class="if-c one${cls ? ' ' + cls : ''}"><div><b>${n}</b>${t ? `<small>${t}</small>` : ''}</div></div>`;
   /* Fundstück: eine Wirkung als Überschrift, zwei als Spalten */
   const effect = (f, cls) => { const b = find(f); return b.cols.length > 1 ? cols(b.cols, cls) : say(b.cols[0].join(' '), b.t, cls); };
   const how = f => { const b = find(f); return b.cols.length > 1 ? b.t : ''; };
+  /* Zeile unter dem Namen eines Fundstücks: seine Art, dazu wann es wirkt (few: wenig Platz neben den Gesichtern) */
+  const line = (f, few) => { const art = AG.famText(f.id), t = how(f); return !t ? art : few || art.length + t.length > 32 ? t.replace(/^./, c => c.toUpperCase()) : `${art} · ${t}`; };
+  /* Zwei gleich breite Felder: was es mit zwei und mit drei Sternen bringt */
+  const steps = id => { const at = s => find({ id, s }).cols, w = n => n + (/^−\d+$/.test(n) ? NB + 's' : /^\d+$/.test(n) ? '×' : '');
+    return `<div class="if-s${at(3).length > 1 ? ' zwei' : ''}">${[2, 3].map(s => `<span><span class="if-st">${STAR_SVG().repeat(s)}</span><b>${at(s).map(c => w(c[0])).join(' · ')}</b></span>`).join('')}</div>`; };
   /* Werte eines Stücks als Spalten */
   const stats = (id, p, cls) => { const L = AG.Screens.loot, S = AG.itemStats({ id, plus: p || 0 }), l = L.stats(AG.ITEMS[id]).map(k => [L.fmt(k, S[k]), k === 'regen' ? 'Leben je Sekunde' : AG.STATS[k].name]); return l.length ? cols(l, cls) : ''; };
   /* Bild links in der Zeile. s: 'ok' Haken · 'no' es fehlt (Umriss) · 'of' blass, ohne Urteil · 'add' goldenes Plus. free: ein leeres Feld; g: Zeichen als SVG */
@@ -200,5 +207,5 @@
     const w = over(); if (w > 0) b.style.setProperty('font-size', `${Math.max(11, 13.6 * (1 - (w + 1) / b.offsetWidth)).toFixed(2)}px`, 'important');
     const u = n.querySelector('.if-u'), x = u ? u.scrollWidth - n.clientWidth : 0; if (x > 0) u.style.fontSize = `${Math.max(12, 13.5 * (1 - (x + 1) / u.scrollWidth)).toFixed(2)}px`; };
   const open = (el, html) => { AG.UI.tip(el, html, 'if'); const t = AG.UI._tip.t; fit(t); t.style.setProperty('--c', t.querySelector('.if-h').style.getPropertyValue('--c')); return AG.UI._tip; };
-  AG.Info = { spots, mini, body, foot, starFoot, findFoot, open, fit, kind, name, KIN, find, star, starLine, perk, head, cols, say, effect, how, stats, row, stars, place, clean, N, pct };
+  AG.Info = { spots, mini, body, foot, starFoot, findFoot, open, fit, kind, name, KIN, find, star, starLine, perk, head, famHead, cols, say, effect, how, line, steps, stats, row, stars, place, clean, N, pct };
 })();

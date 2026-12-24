@@ -94,6 +94,7 @@ Wunsch des Nutzers zu Laden, Tipp im Kampf und Tipp nach dem Kampf: „Ich will 
 - **Gebaut:** Kopf mit Bild, Name und Gesicht des Trägers, darunter die Werte als große Zahlen, darunter eine Zeile, ob es gilt. Grün mit Haken und dem Bild des Nachbarn = aktiv. Grau mit rot gestricheltem Umriss, Ausrufezeichen und „Fehlt: …“ = es fehlt etwas. Im Rucksack ist das Feld markiert, auf das der fehlende Nachbar gehört. Beim Angebot steht „Braucht: …“ ohne Rot.
 - Steht der Held nicht auf dem Feld oder liegt das Stück in der Seitentasche, ist das ganze Fenster grau.
 - Kampf: große grüne Wirkung, darunter der Ertrag bisher. Bilanz: eine große Zahl in der Farbe ihrer Art, klein darunter der Rest und die Wirkung.
+- **Fund-Wahl und Kodex „Funde“ (0.9.121, Nutzer: „Ja“):** je Karte derselbe Kopf und dieselbe große Zahl wie im Laden. Im Kodex liegt unten ein gleich großes Feld: Wirkung, daneben gleich breit, was zwei und drei Sterne bringen, eine Zeile Kleingedrucktes und der Spruch. Die Rezepte stehen als „a + b = c“ in zwei Spalten und lassen sich antippen. Noch nicht Entdecktes ist grau und sagt, wo es zu finden ist.
 - **Verworfen auf dem Weg dorthin:** Zeilen aus Zeichen, Prozentzahl und Text (Proportionen gefielen nicht), Lila für die Wirkung, Rot und Grün nur als Schriftfarbe (nicht deutlich genug).
 - Alle Texte stehen an einer Stelle: `js/info.js` (Fundstücke `FIND`, Sternfelder `STAR`, Kniffe `PERK`), das Aussehen in `css/info.css`. Neue Stücke brauchen dort ihren Eintrag.
 

@@ -450,10 +450,8 @@
     const ASIDE = '<span class="no">Wirkt nicht in der Seitentasche</span>';
     /* Die Fassung in Worten: kleines Bild des Fundstücks und seine Wirkung */
     const setLine = (f, st = 1) => { const b = IF.find({ id: f, s: st }).cols; return `${IF.mini(f)}${b.map(c => c.join(' ')).join(', ')}`; };
-    /* Zeile unter dem Namen eines Fundstücks: seine Art, dazu wann es wirkt oder womit es sich vereinen lässt (few: wenig Platz neben den Gesichtern) */
-    const findLine = (st, few) => { const F = AG.FINDS[st.id], fam = AG.famsOf(st.id), how = IF.how(st), big = how && how.replace(/^./, c => c.toUpperCase());
-      const art = F.glanz ? 'Glanzstück' : F.kri ? 'Kristall' : fam.length > 1 ? `${AG.FAMS[fam[0]].name} und ${AG.FAMS[fam[1]].name}` : fam.length ? `Familie ${AG.FAMS[fam[0]].name}` : 'Fundstück';
-      return how ? few || art.length + how.length > 32 ? big : `${art} · ${how}` : F.to && E.fuseOn() && !few ? `${art} · passt zu ${list(F.fits.map(x => AG.KINDS[x].name))}` : art; };
+    /* Zeile unter dem Namen eines Fundstücks: seine Art und wann es wirkt, sonst womit es sich vereinen lässt (few: wenig Platz neben den Gesichtern) */
+    const findLine = (st, few) => { const F = AG.FINDS[st.id]; return IF.line(st, few) + (F.to && E.fuseOn() && !few && !IF.how(st) ? ` · passt zu ${list(F.fits.map(x => AG.KINDS[x].name))}` : ''); };
     const lack = n => n === 1 ? 'Dir fehlt 1 Sternfunke.' : `Dir fehlen ${n} Sternfunken.`;
     /* Was fehlt für den Kauf von Platz i im Angebot? */
     const lacks = i => E.packBlock(i, r) === 'coins' ? lack(E.packPrice(r.gshop[i], r) - r.coins) : 'Kein Platz im Rucksack.';

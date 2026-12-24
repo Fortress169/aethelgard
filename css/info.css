@@ -1,4 +1,4 @@
-/* Info-Fenster: gemeinsame Bausteine für Laden, Kampf, Bilanz und Heldenblatt (js/info.js) */
+/* Info-Fenster: gemeinsame Bausteine für Laden, Fund-Wahl, Kampf, Bilanz, Heldenblatt und Kodex (js/info.js) */
 
 /* ---------- Kopf: Bild, Name, eine Zeile, Gesichter ---------- */
 .if-h { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 10px; align-items: center; height: 36px; text-align: left; box-sizing: border-box; }
@@ -134,3 +134,35 @@
 .if-f .if-mini img, .if-u .if-mini img { width: 13px; height: 13px; margin: 2px; display: block; object-fit: contain; }
 /* Heldenblatt: Werte und Sternfeld wie im Laden */
 .tipbox.if:has(> .if-b.val) { width: 316px; } .if-b.val { padding: 8px; display: grid; gap: 6px; } .if-b.val .if-c { background: #f3e7cb; height: 50px; padding-top: 1px; }
+
+/* ---------- Fund-Wahl nach dem Sieg: je Karte Kopf und Wirkung wie im Laden ---------- */
+.gf.fd { height: 106px; padding: 0 9px; flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; }
+.gf.fd .if-c { height: 46px; }
+.gf.fd.on .if-c { background: rgba(255,250,235,.75); }
+
+/* ---------- Kodex „Funde“: oben Album oder Rezepte, unten das angetippte Stück ---------- */
+.mx-pop .mx-pop-in.fixed.cx { height: 624px; }
+.cx-top { flex: none; height: 239px; display: flex; flex-direction: column; }
+.cx-top .cx-fams { flex: 1; align-content: space-between; }
+.cx-det { flex: none; height: 176px; margin-top: 7px; padding: 8px 9px 7px; box-sizing: border-box; display: flex; flex-direction: column; gap: 5px; border-radius: 12px; background: #fbf1d8; box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.2); }
+.cx-det .if-h { flex: none; } .cx-det .if-c { flex: 1; height: auto; min-height: 0; } .cx-det .if-c.big b { font-size: 25px; line-height: 31px; } .cx-det .if-c.big small { font-size: 14.5px; line-height: 18px; }
+.if-pic.fam { display: grid; place-items: center; background: var(--c); box-shadow: inset 0 0 0 1px var(--c), inset 0 0 0 2.5px #fffaf0; border-radius: 50%; } .if-pic.fam svg { width: 23px; height: 23px; fill: #fff; display: block; }
+/* Sternleiter: zwei gleich breite Felder */
+.if-s { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; height: 27px; }
+.if-s > span { display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 8px; background: #f3e7cb; white-space: nowrap; }
+.if-s b { font: 700 15.5px/27px var(--head); word-spacing: -.1em; color: #4a2a10; } .if-s.zwei > span { gap: 4px; } .if-s.zwei b { font-size: 13.5px; } .if-s.zwei .if-star { width: 12px; height: 12px; } .if-s.zwei .if-st { gap: 0; }
+.cx-det p { flex: none; margin: 0; height: 18px; font: 500 13px/18px var(--body); color: #4f371c; text-align: center; white-space: nowrap; display: flex; align-items: center; justify-content: center; }
+.cx-det p b { font-weight: 700; margin: 0 4px; } .cx-det p .cx-ic { width: 18px; height: 18px; border-radius: 5px; margin-left: 5px; } .cx-det p .cx-ic .ic { width: 14px; height: 14px; } .cx-det p .cx-ic.q { font-size: 11px; }
+.cx-det p + p { margin-top: -4px; } .cx-det p.fl { height: 16px; font: italic 500 11.5px/16px var(--body); color: #7a6243; }
+.cx-det p.two { height: 36px; padding: 0 14px; display: grid; place-items: center; white-space: normal; text-wrap: balance; }
+.cx-det.aus { background: #e6dfd1; } .cx-det.aus .if-c { background: #dbd2c0; } .cx-det.aus .if-c b { color: #7b6d57; } .cx-det.aus .if-c small, .cx-det.aus p { color: #6b5d48; } .cx-det.aus .if-n > div:first-child > b { color: #57493a; } .cx-det.aus .if-pic { filter: grayscale(.85); }
+/* Rezepte: zwei Spalten „a + b = c“ */
+.cx-mix { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 45px; gap: 5px; }
+.cx-mr { margin: 0; padding: 0; border: 0; border-radius: 11px; background: #fbf1d8; box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.18); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cx-mix:not(.few) .cx-mr:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 2.5px); }
+.cx-mr.on { box-shadow: inset 0 0 0 1.5px #c98a12, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
+.cx-mr .mxr-row { --m: 34px; gap: 4px; } .cx-mr .mxr-row > b { width: 10px; font-size: 14px; color: var(--p-muted); }
+.cx-mr .mxr { border-radius: 9px; box-shadow: inset 0 0 0 1.5px #86c25c; } .cx-mr .mxr.kri { box-shadow: inset 0 0 0 1.5px #8f83dc; } .cx-mr .mxr.fam:not(.to) { box-shadow: inset 0 0 0 1.5px var(--fc); }
+.cx-mr .mxr.to { box-shadow: inset 0 0 0 1.5px #d9a22c, 0 0 0 1.5px rgba(255,210,74,.75); } .cx-mr .mxr.q { background: rgba(110,67,29,.06); box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.3); color: rgba(110,67,29,.5); }
+.cx-mix.few { grid-auto-rows: 88px; } .cx-mix.few .mxr-row { --m: 36px; gap: 3px; } .cx-mr .n { font: 700 14px/18px var(--head); color: #2a1206; } .cx-mr.un .n { color: rgba(110,67,29,.5); }
+.cx-top .cx-note { margin: auto 0; }

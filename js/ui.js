@@ -521,43 +521,38 @@
           if (pg.finds < 0) pg.finds = E.run() ? E.run().ts || 0 : nt - 1;
           pg.finds = Math.min(pg.finds, np - 1);
           const ids = Object.keys(AG.FINDS).filter(k => !AG.FINDS[k].mix && (AG.FINDS[k].gb || 0) === pg.finds && (!AG.FINDS[k].pick || AG.unl('glanzwahl')));
-          const nm = I => I.name.replace(/\u00ad/g, ''), st = n => `<span class="st">${'<img src="assets/ui/ic_star.webp" alt="">'.repeat(n)}</span>`;
-          if (pg.finds >= nt) {
-            const mixes = AG.MIXES.filter(k => (AG.FINDS[k].gb || 0) === pg.finds - nt);
-            const tile = (id, on, cls = '') => `<span class="mxr ${cls} ${on ? AG.FINDS[id].kri ? 'kri' : AG.famsOf(id).length ? 'fam' : '' : 'q'}" style="${on ? AG.famVars(id) : ''}">${on ? `<img src="${AG.iconSrc(AG.FINDS[id].icon)}" alt="" draggable="false">` : '?'}</span>`;
-            return `<h4 class="cx-sub alb">${AG.TREASURES[pg.finds - nt].replace('Schatz', 'Rezepte')}<small class="cx-from">${mixes.filter(k => seen[k]).length} von ${mixes.length} entdeckt</small></h4>`
-              + `<div class="cx-mix${mixes.length > 4 ? ' many' : ''}">${mixes.map(k => { const F = AG.FINDS[k], on = !!seen[k];
-                return `<div class="cx-mr${on ? '' : ' un'}"><span class="mxr-row">${tile(F.mix[0], on)}<b>+</b>${tile(F.mix[1], on)}<b>=</b>${tile(k, on, 'to')}</span><span class="tx"><b>${on ? nm(F) : 'Noch nicht entdeckt'}</b>${on ? `<i>${F.kurz(1)}</i>` : ''}</span></div>`; }).join('')}</div>`
-              + '<p class="cx-note">Leg verschiedene Fundstücke mit gleich vielen Sternen nebeneinander. Passen zwei zusammen, zeigt es die goldene Marke. Das neue Fundstück kann beides und braucht nur ein Feld.</p>'
-              + pager(np, nt);
-          }
-          const rows = !pg.finds, fams = Object.keys(AG.FAMS), open = f => AG.unl(AG.FAMS[f].un);
-          if (!ids.includes(alb) && !(rows && AG.FAMS[alb])) alb = ids.find(k => seen[k]) || ids[0];
+          const IF = AG.Info, nm = I => IF.clean(I.name), rec = pg.finds >= nt, merge = E.mergeOn(), ab = rec ? pg.finds - nt : pg.finds;
+          const list = rec ? AG.MIXES.filter(k => (AG.FINDS[k].gb || 0) === ab) : ids, rows = !pg.finds, fams = Object.keys(AG.FAMS), open = f => AG.unl(AG.FAMS[f].un);
+          if (!list.includes(alb) && !(rows && AG.FAMS[alb])) alb = list.find(k => seen[k]) || list[0];
           // wann kommt, was noch nicht zu finden ist? (Waldfamilien und Glanzstücke nach Expeditionen, die Grotte nach Stufen)
-          const when = u => { const n = AG.unlockDef(u).ex, S = AG.Save.state; return `nach ${n} Expeditionen${S.ex ? ` (${Math.min(S.ex, n)}/${n})` : ''}`; };
+          const when = u => { const n = AG.unlockDef(u).ex, S = AG.Save.state; return `Nach ${n} Expeditionen${S.ex ? ` (${Math.min(S.ex, n)} von ${n})` : ''}`; };
           const cell = k => `<button class="${seen[k] ? AG.findCls(k) + (AG.famsOf(k).length ? ' fam' : '') : 'un'}${k === alb ? ' on' : ''}" style="${AG.famVars(k)}" data-f="${k}" aria-label="${seen[k] ? nm(AG.FINDS[k]) : 'Noch nicht entdeckt'}"><img src="${AG.iconSrc(AG.FINDS[k].icon)}" alt="" draggable="false"></button>`;
-          const FA = rows && AG.FAMS[alb];
-          if (FA) return `<h4 class="cx-sub alb">${AG.TREASURES[0]}<small class="cx-from">${ids.filter(k => seen[k]).length} von ${ids.length} entdeckt</small></h4>` + album() + `<div class="cx-det"><div class="sp-l1"><b>Familie ${FA.name}</b>${open(alb) ? '' : `<small class="from">${when(FA.un)}</small>`}</div>
-              <div class="sp-l2">${FA.line}</div><div class="sp-l3">Berühren sich zwei Verwandte, wirkt jeder ${Math.round(AG.REL * 100)}\u00a0% stärker.</div></div>` + foot();
-          function album() {
+          const tile = (id, on, cls = '') => `<span class="mxr ${cls} ${on ? AG.FINDS[id].kri ? 'kri' : AG.famsOf(id).length ? 'fam' : '' : 'q'}" style="${on ? AG.famVars(id) : ''}">${on ? `<img src="${AG.iconSrc(AG.FINDS[id].icon)}" alt="" draggable="false">` : '?'}</span>`;
+          // oben: das Album (Wald: je Familie eine Reihe, vorn ihr Zeichen) oder die Rezepte als „a + b = c“
+          const top = () => {
+            if (rec) { const few = list.length < 5; return `<div class="cx-mix${few ? ' few' : ''}">${list.map(k => { const F = AG.FINDS[k], on = !!seen[k];
+              return `<button class="cx-mr${on ? '' : ' un'}${k === alb ? ' on' : ''}" data-f="${k}" aria-label="${on ? nm(F) : 'Noch nicht entdeckt'}"><span class="mxr-row">${tile(F.mix[0], on)}<b>+</b>${tile(F.mix[1], on)}<b>=</b>${tile(k, on, 'to')}</span>${few ? `<b class="n">${on ? nm(F) : '?'}</b>` : ''}</button>`; }).join('')}</div>`
+              + '<p class="cx-note">Passen zwei verschiedene Fundstücke mit gleich vielen Sternen zusammen, zeigt es die goldene Marke.</p>'; }
             if (!rows) return `<div class="cx-alb${ids.length > 16 ? ' five' : ''}">${ids.map(cell).join('')}</div>`;
             const loose = ids.filter(k => !AG.famsOf(k).length);
             return `<div class="cx-fams">${fams.map(f => `<div class="cx-fam"><button class="cx-sg${open(f) ? '' : ' un'}${alb === f ? ' on' : ''}" style="--c:${AG.FAMS[f].col}" data-f="${f}" aria-label="Familie ${AG.FAMS[f].name}">${AG.famSvg(f)}</button>${ids.filter(k => AG.famsOf(k)[0] === f).map(cell).join('')}</div>`).join('')}
-              ${loose.length ? `<div class="cx-fam"><span class="cx-sg no"></span>${loose.map(cell).join('')}<small>gehört zu keiner Familie</small></div>` : ''}</div>`;
-          }
-          function foot() { return `<p class="cx-note">${pg.finds && E.kriOn() ? 'Je mehr goldene Sterne ein Kristall berührt, desto schneller lädt er sich im Kampf auf.' : `Ein Fundstück stärkt die Träger der Stücke, die es berührt.${E.mergeOn() ? ' Zwei gleiche verschmelzen zu einem stärkeren.' : ''}`}</p>` + (np > 1 ? pager(np, pg.finds) : ''); }
-          const F = AG.FINDS[alb], T = AG.ITEMS[F.to], eff = n => (F.alb || F.kurz || F.txt).call(F, n).replace(/\|/g, ' ');
-          const det = !seen[alb]
-            ? `<div class="sp-l1"><b>Noch nicht entdeckt</b>${AG.findOpen(alb) ? '' : `<small class="from">${F.fam && !F.fam.every(open) ? when(AG.FAMS[F.fam.find(f => !open(f))].un) : 'ab Stufe ' + F.at}</small>`}</div><div class="sp-l3">${F.pick ? 'Zeigt sich nach dem ersten Elitekampf.' : 'Zeigt sich im Laden oder nach einem Sieg.'}</div>`
-            : `<div class="sp-l1"><b>${nm(F)}</b>${AG.famTags(alb)}${AG.famsOf(alb).length && !F.glanz ? '' : `<small class="fnd ${AG.findCls(alb)}">${AG.findKind(alb)}</small>`}${F.gb ? `<small class="from">ab Stufe ${F.at}</small>` : ''}</div>`
-              + `<div class="sp-l2">${eff(1)}${E.mergeOn() && !F.glanz ? [2, 3].map(n => `<i>·</i>${st(n)}${F.step(n)}`).join('') : ''}</div>`
-              + (F.fits && E.fuseOn() ? `<div class="sp-l3">Vereinen:<b class="ar">${F.fits.map(x => AG.KINDS[x].name).join(', ')}</b><span class="ar">→</span>`
-                  + (known[alb] ? `<span class="cx-ic" style="--r:${AG.RARITY[T.rarity].color}">${icon(T.icon, 'item')}</span><b>${nm(T)}</b>` : '<span class="cx-ic q">?</span>') + '</div>'
-                : F.kri ? `<div class="sp-l3">${F.note ? 'Alle' : 'Entlädt sich alle'} ${AG.krSec(alb)} bis ${AG.FIND.K.min} Sekunden.${F.note ? ' ' + F.note : ''}</div>`
-                : F.rule || F.note ? `<div class="sp-l3">${F.rule || F.note}</div>` : '')
-              + `<div class="fl">„${F.desc}“</div>`;
-          return `<h4 class="cx-sub alb">${AG.TREASURES[pg.finds]}<small class="cx-from">${ids.filter(k => seen[k]).length} von ${ids.length} entdeckt</small></h4>`
-            + album() + `<div class="cx-det">${det}</div>` + foot(); },
+              ${loose.length ? `<div class="cx-fam"><span class="cx-sg no"></span>${loose.map(cell).join('')}<small>gehört zu keiner Familie</small></div>` : ''}</div>`; };
+          // unten: das angetippte Fundstück mit denselben Bausteinen wie im Laden, dazu die Sternleiter und das Kleingedruckte
+          const det = () => {
+            const FA = AG.FAMS[alb];
+            if (FA) return [IF.famHead(alb, open(alb) ? 'Verwandte stärken sich gegenseitig' : when(FA.un)) + IF.say(`+${IF.pct(AG.REL)} Wirkung`, 'für jeden Verwandten, der einen anderen berührt', 'big') + `<p class="two">${FA.line}</p>`, open(alb) ? '' : 'aus'];
+            const F = AG.FINDS[alb], T = AG.ITEMS[F.to], fuse = F.fits && E.fuseOn();
+            if (!seen[alb]) { const lock = F.fam && F.fam.find(f => !open(f)), free = AG.findOpen(alb);
+              return [IF.head({ id: alb, q: 1, name: 'Noch nicht entdeckt', line: rec ? 'Rezept' : free ? 'Schon zu finden' : lock ? when(AG.FAMS[lock].un) : `Ab Stufe ${F.at}` })
+                + (rec ? IF.say('Zwei verschiedene', 'mit gleich vielen Sternen nebeneinander legen', 'big') : F.pick ? IF.say('Eins von drei', 'nach dem ersten Elitekampf', 'big') : IF.say('Im Laden', 'oder nach einem Sieg', 'big')), 'aus']; }
+            const st = { id: alb, s: 1 }, b = IF.find(st), step = merge && !F.glanz, big = step ? '' : 'big';
+            return [IF.head({ id: alb, line: rec ? `Aus ${F.mix.map(k => IF.name(k)).join(' und ')}` : IF.line(st) })
+              + (b.cols.length > 1 ? IF.cols(b.cols, big) : IF.say(b.cols[0].join(' '), b.t || (fuse && F.note || '').replace(/\.$/, ''), big)) + (step ? IF.steps(alb) : '')
+              + `<p>${fuse ? `Vereinen mit <b>${F.fits.map(x => AG.KINDS[x].name).join(' oder ')}</b> ergibt ${known[alb] ? `<span class="cx-ic" style="--r:${AG.RARITY[T.rarity].color}">${icon(T.icon, 'item')}</span><b>${nm(T)}</b>` : '<span class="cx-ic q">?</span>'}`
+                : F.note || (F.kri ? 'Goldene Sterne daneben laden ihn schneller auf.' : `Stärkt die Träger der Stücke, die es berührt.`)}</p><p class="fl">„${F.desc}“</p>`, '']; };
+          const [html, cls] = det();
+          return `<h4 class="cx-sub alb">${rec ? AG.TREASURES[ab].replace('Schatz', 'Rezepte') : AG.TREASURES[ab]}<small class="cx-from">${list.filter(k => seen[k]).length} von ${list.length} entdeckt</small></h4>`
+            + `<div class="cx-top">${top()}</div><div class="cx-det if ${cls}">${html}</div>` + pager(np, pg.finds); },
         roles: () => { const all = Object.keys(AG.FOE_ROLES).sort((a, b) => AG.roleFirst(a) - AG.roleFirst(b)), N = 4, np = Math.ceil(all.length / N); pg.roles = Math.min(pg.roles, np - 1);
           return all.slice(pg.roles * N, pg.roles * N + N).map(k => { const R = AG.FOE_ROLES[k];
           return `<div class="cx-row sm cx-afx">${AG.roleIcon(k)}<div><span class="cx-rh"><b style="color:${R.color}">${R.name}</b><small class="cx-from">ab Stufe ${AG.roleFirst(k)}</small></span><p>${R.short}</p>`
@@ -577,7 +572,7 @@
           <div class="mx-row"><button class="mx-btn gold" data-a="x">Schließen</button></div>`;
         box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
         box.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { pg[tab] += +b.dataset.pg; draw(); });
-        box.querySelectorAll('.cx-alb [data-f], .cx-fam [data-f]').forEach(b => b.onclick = () => { alb = b.dataset.f; draw(); });
+        box.querySelectorAll('.cx-top [data-f]').forEach(b => b.onclick = () => { alb = b.dataset.f; draw(); });
         box.querySelector('[data-a=x]').onclick = s.close;
       };
       draw();

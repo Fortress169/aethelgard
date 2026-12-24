@@ -397,19 +397,12 @@ AG.Screens.expedition = {
     const E = AG.Expedition, r = E.run(), w = E.choice(r);
     if (!w || document.querySelector('.sheet.gift, .sheet.recruit')) return;
     const big = w === r.gl, nm = id => AG.FINDS[id].name.replace(/\u00ad/g, ''), where = t => t.side != null ? 'in deiner Seitentasche' : 'in deinem Angebot';
-    const say = id => { const F = AG.FINDS[id]; if (F.wahl) return F.wahl;
-      const t = AG.findText(id).split('|'); if (F.kri) t.push(`entlädt sich alle ${AG.krSec(id)} Sekunden`);
-      return t.map((x, i) => i ? x : x.replace(/^./, c => c.toUpperCase())).join('<br>'); };
-    // Schild rechts oben: die Familie, in der Grotte Kristall oder Fundstück
-    const pill = id => { const F = AG.FINDS[id]; return AG.famTags(id) || (F.glanz ? '' : `<i class="fa" style="--c:${F.kri ? '#6a59c4' : '#5f8a2e'}">${AG.findKind(id)}</i>`); };
-    const ring = id => { const F = AG.FINDS[id], f = AG.famOf(id); return F.glanz ? '' : `--c:${f ? f.col : F.kri ? '#6a59c4' : '#5f8a2e'};--bg:${f ? f.bg : F.kri ? '#e4defb' : '#e3f0cc'}`; };
     const to = E.giftSpot(r), old = to.sell && E.piece(to.sell, r);
     const s = AG.UI.sheet(`
       <div class="kicker center">${big ? 'Elite besiegt' : 'Kampf gewonnen'}</div>
       <h2 class="sheet-title">Wähle ein ${big ? 'Glanzstück' : 'Fundstück'}</h2>
       <div class="gf-list">${w.opt.map(id => `
-        <button class="gf${big ? '' : ' fnd'}" data-g="${id}" aria-pressed="false" style="${ring(id)}"><span class="gd"><img src="${AG.iconSrc(AG.FINDS[id].icon)}" alt="" draggable="false"></span>
-          <span class="gf-tx"><b><span${AG.Info.clean(nm(id)).length > 14 ? ' class="lang"' : ''}>${nm(id)}</span>${pill(id)}</b><small>${say(id)}</small></span></button>`).join('')}</div>
+        <button class="gf fd" data-g="${id}" aria-pressed="false">${AG.Info.head({ id, line: AG.Info.line({ id, s: 1 }) })}${AG.Info.effect({ id, s: 1 })}</button>`).join('')}</div>
       <p class="gf-note">${old ? `Dafür geht ${nm(old.id)} aus dem Angebot: +${AG.PACK.SKIP} ${AG.icon('i-star')}` : `Es liegt danach kostenlos ${where(to)}.`}</p>
       <div class="mx-row"><button class="mx-btn wood" data-a="bag">Rucksack</button><button class="mx-btn" data-a="take"></button></div>`,
       { center: true, noClose: true, cls: 'narrow station gift' });
