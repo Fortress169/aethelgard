@@ -37,19 +37,23 @@
 .battle:not(.is-prep) [data-b=retreat] { visibility: hidden; }
 
 /* Fußleiste: Synergien links, Knöpfe rechts */
-.bx-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; align-items: flex-end; gap: 10px;
+.bx-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; align-items: flex-end; gap: 8px;
   padding: 0 10px max(10px, calc(var(--sab) - 8px)); pointer-events: none; }
 .bx-bottom > * { pointer-events: auto; }
-.bx-traits { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 5px; align-content: flex-end; }
-.bx-trait { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px 0 0; border-radius: 13px; cursor: pointer;
+.bx-bottom > .bx-traits { flex: 1; min-width: 0; pointer-events: none; }
+.bx-tbox { display: flex; flex-direction: column; gap: 6px; width: max-content; pointer-events: auto; }   /* höchstens zwei Reihen, gleich breit (AG.Battle.layTraits) */
+.bx-tbox > div { display: flex; gap: 4px; }
+.bx-trait { display: inline-flex; align-items: center; flex: 0 0 auto; gap: 3px; height: 26px; padding: 0 5px 0 0; border-radius: 13px; cursor: pointer; white-space: nowrap;
   background: linear-gradient(180deg, var(--pp), var(--pp2)); border: 1.5px solid var(--ink2); box-shadow: 0 2px 0 var(--wood2);
-  font: 700 10.5px var(--head); color: var(--ink2); opacity: .8; }
-.bx-trait i { display: grid; place-items: center; min-width: 30px; height: 26px; margin-left: -1.5px; font-style: normal; font: 800 11px var(--head);
+  font: 700 10px var(--head); color: var(--ink2); opacity: .8; }
+.bx-trait span { flex: 1; text-align: center; }
+.bx-traits.eng .bx-trait { font-size: 9.5px; } .bx-traits.eng .bx-trait.on { padding-right: 4px; } .bx-traits.eng .bx-trait i { min-width: 24px; font-size: 10px; }
+.bx-trait i { display: grid; place-items: center; flex: none; min-width: 26px; height: 26px; margin-left: -1.5px; font-style: normal; font: 800 11px var(--head);
   clip-path: polygon(22% 0, 78% 0, 100% 50%, 78% 100%, 22% 100%, 0 50%); background: #9b8b70; color: #fff6e2; }
-.bx-trait.on { opacity: 1; color: var(--ink); }
+.bx-trait.on { flex-grow: 1; opacity: 1; color: var(--ink); }
 .bx-trait.on i { background: var(--c); color: #1e140a; }
 .bx-act { flex: none; display: flex; gap: 8px; align-items: flex-end; }
-.bx-go { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 112px; height: 74px; border-radius: 14px; cursor: pointer;
+.bx-go { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 108px; height: 74px; border-radius: 14px; cursor: pointer;
   background: linear-gradient(180deg, #e8604a, var(--red) 55%, var(--red2)); border: 2.5px solid var(--wood2); color: #fff3dc;
   box-shadow: inset 0 2px 0 rgba(255,200,170,.5), 0 4px 0 #4a160c, 0 8px 18px rgba(0,0,0,.5); text-shadow: 0 2px 0 #5a160c; }
 .bx-shop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 56px; height: 54px; margin: 0; padding: 0; box-sizing: border-box; border-radius: 14px; cursor: pointer;

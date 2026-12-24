@@ -2,9 +2,9 @@
    Programmcode (HTML/JS/CSS): Netz zuerst, damit Updates sofort da sind; bei langsamem Netz nach kurzer Zeit aus dem Speicher.
    Bilder & Schriften: immer sofort aus dem Speicher. Jede Datei hat einen Fingerabdruck – nur Geändertes wird neu geladen.
    Bei jeder Veröffentlichung CACHE-Version erhöhen; nach Änderungen an assets/ zusätzlich: python3 tools/build_sw.py */
-const CACHE = 'aethelgard-v0.9.117';
+const CACHE = 'aethelgard-v0.9.118';
 const ASSET_CACHE = 'aethelgard-assets';
-const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "css/pack.css", "js/data.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/heroes.js", "js/screens/sternwarte.js", "js/screens/loot.js", "js/combat-data.js", "js/battle-sim.js", "js/expedition.js", "js/pack.js", "js/fit.js", "js/screens/shop.js", "js/challenges.js", "js/challenge.js", "js/battle.js", "js/tutorial.js", "js/unlock.js", "js/screens/expedition.js"];
+const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "css/pack.css", "js/data.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/heroes.js", "js/screens/sternwarte.js", "js/screens/loot.js", "js/combat-data.js", "js/battle-sim.js", "js/expedition.js", "js/pack.js", "js/encounters.js", "js/fit.js", "js/screens/shop.js", "js/challenges.js", "js/challenge.js", "js/battle.js", "js/tutorial.js", "js/unlock.js", "js/screens/expedition.js"];
 /* ASSETS-BEGIN */
 const ASSETS = {
   "assets/backgrounds/abspann.webp": "ca8b07d3ad",
@@ -48,6 +48,17 @@ const ASSETS = {
   "assets/backgrounds/trial.webp": "4839bdedee",
   "assets/backgrounds/village.webp": "0901a09a6f",
   "assets/backgrounds/worldmap.webp": "e3caea099a",
+  "assets/encounters/brunnen.webp": "cc6eddd5b2",
+  "assets/encounters/echo.webp": "5204b27e6d",
+  "assets/encounters/honigbaum.webp": "1cc33e6d8e",
+  "assets/encounters/pilzkreis.webp": "c6f03d9ffc",
+  "assets/encounters/reigen.webp": "88beb9f07a",
+  "assets/encounters/schacht.webp": "ef4945854d",
+  "assets/encounters/schleifer.webp": "89db55c56f",
+  "assets/encounters/spiegelsee.webp": "563ae17fe8",
+  "assets/encounters/tausch.webp": "c5b8c5053c",
+  "assets/encounters/truhe.webp": "888aec774b",
+  "assets/encounters/wanderer.webp": "e56cc6b861",
   "assets/fonts/alegreya-sans-latin-400-normal.woff2": "123cd4a1e1",
   "assets/fonts/alegreya-sans-latin-700-normal.woff2": "403b09118b",
   "assets/fonts/cinzel-decorative-latin-700-normal.woff2": "1a21ed4ee2",

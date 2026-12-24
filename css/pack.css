@@ -562,3 +562,54 @@
 .pk-pick .gd { width: 74px; height: 74px; box-shadow: 0 3px 8px rgba(0,0,0,.5); }
 .ul-pic.pk-pic .pk-pick .gd img { width: 48px; height: 48px; object-fit: contain; }
 .pk-pick .gd.on { box-shadow: 0 0 0 3px #ffd24a, 0 0 18px 6px rgba(255,200,80,.75); }
+
+/* ---------- Begegnungen (js/encounters.js) ---------- */
+/* Auf der Karte: das Bild der Figur füllt den runden Knoten */
+.exp-node.who { overflow: visible; }
+.en-face { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; display: block; object-fit: cover; }
+/* Alle Seiten liegen in derselben Rasterzelle: Die höchste bestimmt die Höhe des Fensters, beim Umschalten springt nichts */
+.en-ps { display: grid; grid-template-columns: minmax(0, 1fr); }
+.en-p { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; visibility: hidden; opacity: 0; transition: opacity .16s; }
+.en-p.on { visibility: visible; opacity: 1; }
+.en-pic { display: block; width: 124px; height: 124px; box-sizing: border-box; border-radius: 50%; overflow: hidden; border: 3px solid #8a5a10; box-shadow: 0 0 0 2px #e2b55c, 0 5px 12px rgba(40,20,5,.4); margin: 4px auto 12px; }
+.en-pic img { width: 100%; height: 100%; display: block; object-fit: cover; }
+#app #sheet-layer .en .en-flv { height: 38px; margin: 0 4px; display: flex; align-items: center; justify-content: center; text-align: center; font: italic 500 14px/1.35 var(--body); color: #4a3218; text-wrap: balance; }
+.en .gf-list { margin-top: 10px; }
+.en-o { width: 100%; box-sizing: border-box; }
+.en-o.still { cursor: default; } .en-o.still:active { transform: none; }
+.en-o.off { filter: grayscale(.75); opacity: .62; }
+.en-ic { flex: none; width: 54px; height: 54px; box-sizing: border-box; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(165deg, #fffbe6, #f4d785); border: 2px solid #c98a12; }
+.en-ic.find { background: linear-gradient(165deg, #f4fbe9, #cfe6ae); border-color: #6ea24a; }
+.en-ic.kri { background: linear-gradient(165deg, #f3f0ff, #c9c4f0); border-color: #8f83dc; }
+.en-ic img { width: 38px; height: 38px; display: block; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(60,35,10,.35)); }
+.en-risk { position: absolute; top: -7px; right: 12px; height: 18px; padding: 0 8px; border-radius: 9px; background: #a5381f; color: #ffeeda; font: 800 10.5px/18px var(--body); letter-spacing: .04em; box-shadow: 0 1px 2px rgba(40,20,5,.4); }
+.en .gf-note { height: 17px; } .en .gf-note .far { color: #8a3a22; }
+/* Zweite Seite: ein Stück oder einen Helden auswählen */
+.en-ask { justify-content: center; }
+#app #sheet-layer .en .en-q { margin: 0 0 10px; text-align: center; font: 700 16px/1.2 var(--head); color: var(--ink); } #app #sheet-layer .en .en-ts + .en-q { margin-top: 18px; }
+.en-ts { --t: 62px; --i: 42px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.en-ts.a { max-width: 278px; align-self: center; }
+.en-ts.b { --t: 46px; --i: 32px; gap: 7px; } .en-ts.c { --t: 39px; --i: 28px; gap: 6px; }
+.en-t { position: relative; flex: none; width: var(--t); height: var(--t); box-sizing: border-box; padding: 0; margin: 0; border-radius: 12px; border: 2px solid #6ea24a; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  background: linear-gradient(165deg, #f4fbe9, #cfe6ae); box-shadow: 0 2px 4px rgba(40,20,5,.28); }
+.en-t.kri { background: linear-gradient(165deg, #f3f0ff, #c9c4f0); border-color: #8f83dc; }
+.en-t.gl { background: linear-gradient(165deg, #fffbe6, #f4d785); border-color: #c98a12; }
+.en-im { width: var(--i); height: var(--i); display: block; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(60,35,10,.35)); }
+.en-t.hero { border-radius: 50%; border: 3px solid var(--c); background: var(--c); } .en-t.hero .face { width: 100%; height: 100%; border-radius: 50%; display: block; object-fit: cover; }
+.en-t.on { box-shadow: 0 0 0 3px #ffd24a, 0 0 0 4.5px #8a5a10, 0 0 12px 5px rgba(255,190,60,.75); }
+.en-t.same { opacity: .4; filter: grayscale(.8); }
+.en-t .pill { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; display: flex; justify-content: center; pointer-events: none; }
+.en-t .pill.stars { bottom: -6px; } .en-t .pill.num { top: -7px; bottom: auto; } .en-ts.b .pill.stars img { width: 11px; height: 11px; }
+.en-t .sp-secs { left: -5px; top: -5px; }
+/* Was es bewirkt: Name und bis zu zwei Zeilen, immer gleich hoch */
+.en-say { flex: none; height: 84px; margin-top: 18px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; background: rgba(110,67,29,.09); display: flex; flex-direction: column; justify-content: center; gap: 4px; color: var(--ink); text-align: center; }
+.en-say b { font: 700 15px/1.2 var(--head); white-space: nowrap; }
+.en-say span { display: flex; align-items: center; justify-content: center; gap: 6px; height: 18px; white-space: nowrap; color: #6e5232; } .en-say span.up { color: #35701a; }
+.en-say em { font: 700 12.5px/1 var(--body); font-style: normal; } .en-say small { font: 600 12.5px/1.3 var(--body); color: #6e5232; }
+.en-st { display: inline-flex; flex: none; } .en-st img { width: 13px; height: 13px; display: block; }
+/* Ausgang eines riskanten Angebots */
+.en-res { align-items: center; justify-content: center; text-align: center; color: var(--ink); }
+.en-big { --t: 92px; --i: 64px; cursor: default; } .slot.en-big { width: 92px; height: 92px; } .en-big .pill.stars { bottom: -7px; } .en-big .pill.stars img { width: 18px; height: 18px; } .en-big.gone { filter: grayscale(1); opacity: .5; }
+.en-res b { margin-top: 18px; font: 700 20px/1.2 var(--head); } .en-res small { margin-top: 3px; font: 600 12.5px/1.3 var(--body); color: #6e5232; }
+.en-res p { margin: 12px 10px 0; font: 500 15px/1.4 var(--body); color: #35701a; text-wrap: balance; } .en-res.bad p { color: #8a3a22; }
+.bless-ic.en-g { overflow: hidden; } .bless-ic.en-g img { width: 100%; height: 100%; display: block; object-fit: cover; }

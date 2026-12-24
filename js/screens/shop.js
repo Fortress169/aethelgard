@@ -486,7 +486,7 @@
         : 'Kaufen: ziehen oder ein freies Feld antippen';
       // der Keimling nennt unter seinem Wert, wie schnell er wächst
       const grow = F.fx.grow && st.gr != null ? [`<div class="sp-l3">Wächst nach jedem Sieg: <span class="val">+${F.fx.grow * AG.findStars(st)}\u00a0%</span></div>`] : [];
-      return dt([findHead(g.id, g.s || 1, up), ...(duo ? [`<div class="sp-l2">${eff[0]}</div>`] : findLines(st, tail)), ...grow, ...(F.kri ? [secsLine(live ? st.e : AG.krSec(g.id, 0, g.s), live && st.x2, duo && who.length ? tail : '')] : []), `<div class="sp-l3">${l3}</div>`]);
+      return dt([findHead(g.id, g.s || 1, up), ...(duo ? [`<div class="sp-l2">${eff[0]}</div>`] : findLines(st, tail)), ...grow, ...(F.kri ? [secsLine(live ? st.e : AG.krSec(g.id, g.sl, g.s), live && st.x2, duo && who.length ? tail : '')] : []), `<div class="sp-l3">${l3}</div>`]);
     };
     /* Infofeld beim Verschmelzen: was entsteht, für wen – und der Knopf dazu. Neben dem Knopf ist die Zeile schmal: knappe Fassung,
        die Gesichter in einer eigenen Zeile. Ein neues Rezept verrät seine Wirkung, aber noch nicht seinen Namen. */
@@ -927,7 +927,7 @@
       const lv = mine.filter(Boolean).length, line = d.show ? null : q('.sp-l4');   // über einem Ziel zeigt das Infofeld dessen Ergebnis
       if (line && lv !== d.lv && !d.find) { d.lv = lv; line.outerHTML = starLine(d.gid, lv); }
       // Kristalle: ihre Sekunden, läge das Stück dort – schneller leuchtet auf
-      const now = E.krSecs(r, null, after), base = d.find && AG.FINDS[d.gid].kri ? AG.krSec(d.gid, 0, (E.piece(d.k, r) || {}).s) : 0;
+      const now = E.krSecs(r, null, after), base = d.find && AG.FINDS[d.gid].kri ? AG.krSec(d.gid, (E.piece(d.k, r) || {}).sl, (E.piece(d.k, r) || {}).s) : 0;
       after.forEach(o => { const n = now.has(o.k) && o.k !== d.k && tileOf(o.k); if (n) setSecs(n, now.get(o.k).e, now.get(o.k).x2); });
       if (base) { const e = now.has(d.k) ? now.get(d.k).e : base; const x2 = now.has(d.k) && now.get(d.k).x2; setSecs(d.ghost, e, x2); if (line && line.dataset.e !== `${e}${x2 ? 'x' : ''}`) line.outerHTML = secsLine(e, x2); }
     };

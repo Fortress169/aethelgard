@@ -20,7 +20,7 @@ AG.Screens.expedition = {
     const sec = cur ? Math.min(E.SECTIONS, cur.sec + (cur.step === E.PER - 1 ? 2 : 1)) : 1;
     const hearts = Array.from({ length: r.maxHearts }, (_, i) => AG.icon('i-heart', i < r.hearts ? 'on' : 'off')).join('');
     if (r.daily) return this.renderDaily(root, r, reach, hearts);
-    const kicker = `Stufe ${r.stage} · Abschnitt ${sec} von ${E.SECTIONS}`, bless = r.blessings.length + (r.pots || []).length;
+    const kicker = `Stufe ${r.stage} · Abschnitt ${sec} von ${E.SECTIONS}`, bless = r.blessings.length + (r.pots || []).length + E.encGifts(r).length + (r.training ? 1 : 0);
     const stay = this.stays(root), pic = this.BG[r.region];
     if (!stay) {
       root.innerHTML = `
@@ -140,10 +140,10 @@ AG.Screens.expedition = {
     })));
     if (r.at === null) reach.forEach(m => { const b = pos(E.node(m)); lead([W / 2, H - 8], [W / 2, H - 30], [b.x, b.y + 30], [b.x, b.y]); });
     const nodes = floors.flat().map(n => {
-      const p = pos(n), K = E.KINDS[n.t];
+      const p = pos(n), K = E.KINDS[n.t], who = n.who && AG.ENCOUNTERS[n.who];
       const st = lost.has(n.id) ? 'lost' : done.has(n.id) ? 'done' : reach.includes(n.id) ? 'open' : '';
-      return `<button class="exp-node t-${n.t} ${st} ${n.id === r.at ? 'here' : ''}" data-n="${n.id}" style="left:${p.x}px;top:${p.y}px"
-                aria-label="${K.name}">${AG.icon(K.icon)}${st === 'done' ? '<i class="ok"></i>' : ''}${st === 'open' ? this.roleChips(n) : ''}</button>`;
+      return `<button class="exp-node t-${n.t} ${who ? 'who' : ''} ${st} ${n.id === r.at ? 'here' : ''}" data-n="${n.id}" style="left:${p.x}px;top:${p.y}px"
+                aria-label="${who ? who.name : K.name}">${who ? `<img class="en-face" src="${who.img}" alt="" draggable="false">` : AG.icon(K.icon)}${st === 'done' ? '<i class="ok"></i>' : ''}${st === 'open' ? this.roleChips(n) : ''}</button>`;
     }).join('');
     // Abschnitts-Marken
     const marks = r.daily ? '' : Array.from({ length: E.SECTIONS }, (_, s) => {
@@ -153,7 +153,7 @@ AG.Screens.expedition = {
     track.querySelector('.exp-way').innerHTML = `<svg class="exp-paths" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${paths}</svg>${marks}${sparks}${nodes}`;
     track.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
       const id = +b.dataset.n, n = E.node(id);
-      if (done.has(id)) return AG.UI.toast(`${E.KINDS[n.t].name} – erledigt`);
+      if (done.has(id)) return AG.UI.toast(`${n.who ? AG.ENCOUNTERS[n.who].name : E.KINDS[n.t].name} – erledigt`);
       this.preview(n, reach.includes(id));
     });
     // zur aktuellen Höhe scrollen
@@ -169,9 +169,9 @@ AG.Screens.expedition = {
   /* ---------- Stationen ---------- */
   /* Vorschau einer Station: wer wartet, wie gefährlich, was es gibt – erst „Los“ betritt sie */
   INFO: {
-    rest: 'Ruht euch aus (+1 Herz) oder trainiert (+8 % Angriff für den Rest der Expedition).',
-    event: 'Eine unbekannte Begegnung. Oft winkt ein Fund, manchmal ein Handel – du entscheidest vor Ort.',
-    shop: 'Ein wandernder Händler: Heiltee, Beutestücke und Segenstränke gegen Sternfunken.'
+    rest: () => `Ruht euch aus (+1 Herz) oder trainiert (${AG.Expedition.trainText()} für den Rest der Expedition).`,
+    event: () => 'Eine unbekannte Begegnung. Oft winkt ein Fund, manchmal ein Handel – du entscheidest vor Ort.',
+    shop: () => 'Ein wandernder Händler: Heiltee, Beutestücke und Segenstränke gegen Sternfunken.'
   },
   DANGER: [['Leicht', '#4f9e45', 'Dein Trupp ist diesem Kampf klar überlegen.'], ['Machbar', '#c8902a', 'Stark genug – jetzt kommt es auf die Aufstellung an.'],
     ['Gefährlich', '#d0702c', 'Stell dich gut auf oder verstärke deinen Trupp vorher.'], ['Sehr gefährlich', '#c0392b', 'Dein Trupp ist dafür zu schwach – verstärke ihn vorher.']],
@@ -183,6 +183,7 @@ AG.Screens.expedition = {
   },
 
   preview(n, open) {
+    if (n.who) return this.encounter(n, open);
     AG.Expedition.calibrate(n);   // auch spätere Kämpfe erst eichen, dann zeigen – sonst stünden hier Gegner und Gefahr von vor der Eichung
     const E = AG.Expedition, K = E.KINDS[n.t], f = n.fight, dr = E.run().daily;
     const kicker = dr ? `Tagesprüfung · Kampf ${n.f + 1} von ${E.run().floors.length}` : `Abschnitt ${n.sec + 1} · ${K.name}`;
@@ -208,11 +209,11 @@ AG.Screens.expedition = {
         <p class="np-note">${none ? 'Vor dem Kampf heuerst du deine ersten Helden an.' : dr === 'n' && (!open || d.level >= 2) ? 'Die Truppe steht fest – hier entscheidet die Aufstellung.' : !open ? 'Mit deinem jetzigen Trupp – bis dahin wirst du stärker.' : this.DANGER[d.level][2]}</p>
         ${dr ? `<div class="np-line"><span class="np-lab">Belohnung</span><span class="np-loot"><span><b>${n.f === E.run().floors.length - 1 ? 'Am Ziel' : dr === 'h' ? `${AG.icon('i-star')} ${w.coins}` : 'Am Ziel'}</b></span></span></div>` : `<div class="np-line"><span class="np-lab">Beute</span><span class="np-loot">
           ${w.gold ? `<span>${AG.icon('i-coin')}<b>${w.gold}</b></span>` : ''}
-          ${w.coins ? `<span>${AG.icon('i-star')}<b>${w.coins + (E.has('gluecksfund') ? 2 : 0)}</b></span>` : ''}
+          ${E.winCoins(f, open) ? `<span>${AG.icon('i-star')}<b>${E.winCoins(f, open)}</b></span>` : ''}
           ${w.amber ? `<span>${AG.icon('i-amber')}<b>${w.amber}</b></span>` : ''}
           ${w.item ? `<span>${AG.icon('i-bag')}<b>${f.boss ? 'Episch+' : 'Selten+'}</b></span>` : w.chance ? `<span class="maybe">${AG.icon('i-bag')}<b>Chance</b></span>` : ''}</span></div>`}`;
     } else {
-      body = `<div class="np-station">${AG.icon(K.icon)}</div><p class="np-text">${this.INFO[n.t]}</p>`;
+      body = `<div class="np-station">${AG.icon(K.icon)}</div><p class="np-text">${this.INFO[n.t]()}</p>`;
     }
     const s = AG.UI.sheet(`<div class="mx-pop-in np">
         <div class="np-kicker">${kicker}</div>
@@ -234,7 +235,7 @@ AG.Screens.expedition = {
 
   station(n) {
     if (n.t === 'rest') return this.rest(n);
-    if (n.t === 'event') return this.event(n);
+    if (n.t === 'event') return n.who ? this.encounter(n, true) : this.event(n);
     if (n.t === 'shop') return this.shop(n);
   },
 
@@ -246,13 +247,91 @@ AG.Screens.expedition = {
       <p class="muted center">Das Feuer knistert. Deine Gruppe kann sich ausruhen oder trainieren.</p>
       <div class="st-choices">
         <button class="btn primary" data-c="heal" ${full ? 'disabled' : ''}>${AG.icon('i-heart')} Ausruhen <small>+1 Herz</small></button>
-        <button class="btn ghost" data-c="train">${AG.icon('i-swords')} Trainieren <small>+8 % Angriff</small></button>
+        <button class="btn ghost" data-c="train">${AG.icon('i-swords')} Trainieren <small>${E.trainText()}</small></button>
       </div>`, { center: true, cls: 'narrow station' });
     s.el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
       if (b.dataset.c === 'heal') { r.hearts++; AG.UI.toast('+1 Herz', 'good'); }
-      else { r.training = (r.training || 0) + 1; AG.UI.toast('Deine Helden fühlen sich stärker: +8 % Angriff', 'good'); }
+      else { r.training = (r.training || 0) + 1; AG.UI.toast(`Deine Helden fühlen sich stärker: ${E.trainText()}`, 'good'); }
       E.complete(n.id); s.close(); this.refresh();
     });
+  },
+
+  /* ---------- Begegnung mit einer Figur (js/encounters.js) ----------
+     Ein Fenster für alles: Auf der Karte angetippt zeigt es beide Angebote. Antippen wählt aus, erst der goldene Knopf nimmt. Braucht das Angebot
+     noch ein Stück oder einen Helden, folgt eine zweite Seite. Alle Seiten liegen übereinander im selben Raster, das Fenster springt deshalb nie. */
+  encounter(n, open) {
+    const E = AG.Expedition, r = E.run(), F = AG.ENCOUNTERS[n.who], O = E.encOffers(n.who), src = i => (AG.icon(i).match(/src="([^"]+)"/) || [])[1];
+    if (document.querySelector('.sheet.en')) return;
+    const why = O.map(o => open && o.no ? o.no(r) : ''), text = o => typeof o.d === 'function' ? o.d(r) : o.d, stars = s => s ? `<span class="en-st">${`<img src="${src('i-star')}" alt="">`.repeat(s)}</span>` : '';
+    const card = (o, i) => { const tag = open ? 'button' : 'div';
+      return `<${tag} class="gf en-o ${why[i] ? 'off' : ''} ${open ? '' : 'still'}" data-o="${i}" ${open ? 'aria-pressed="false"' : ''}><span class="en-ic ${o.tone || ''}"><img src="${src(o.ic)}" alt="" draggable="false"></span>
+        <span class="gf-tx"><b>${o.t}</b><small>${why[i] || text(o)}</small></span>${o.risk ? '<i class="en-risk">riskant</i>' : ''}</${tag}>`; };
+    /* Kachel eines Fundstücks oder Helden */
+    const tile = (t, l, j) => t.h
+      ? `<button class="en-t hero" data-l="${l}" data-j="${j}" style="--c:${AG.HEROES[t.h].color}" aria-label="${AG.HEROES[t.h].name}">${AG.face(t.h)}<i class="pill stars"><img src="${src('i-star')}" alt=""></i></button>`
+      : `<button class="en-t ${AG.findCls(t.f)}" data-l="${l}" data-j="${j}" aria-label="${AG.FINDS[t.f].name.replace(/\u00ad/g, '')}"><img class="en-im" src="${src(AG.FINDS[t.f].icon)}" alt="" draggable="false">${t.e ? `<i class="sp-secs"><b>${t.e}</b>s</i>` : ''}${t.gr != null ? `<i class="pill num"><u>+${t.gr}\u00a0%</u></i>` : ''}${t.s > 1 ? `<i class="pill stars">${`<img src="${src('i-star')}" alt="">`.repeat(t.s)}</i>` : ''}</button>`;
+    const asks = O.map((o, i) => open && o.ask && !why[i] ? o.ask(r, n) : null);
+    const size = k => k <= 8 ? 'a' : k <= 18 ? 'b' : 'c';
+    const page = (A, i) => A ? `<div class="en-p en-ask" data-p="${i}">${A.map((q, l) => `<p class="en-q">${q.q}</p><div class="en-ts ${size(A.length > 1 ? Math.max(q.list.length, 9) : q.list.length)}">${q.list.map((t, j) => tile(t, l, j)).join('')}</div>`).join('')}<div class="en-say"></div></div>` : '';
+    const s = AG.UI.sheet(`
+      <div class="kicker center">Abschnitt ${n.sec + 1} · Begegnung</div>
+      <h2 class="sheet-title">${F.name}</h2>
+      <span class="en-pic"><img src="${F.img}" alt="" draggable="false"></span>
+      <div class="en-ps">
+        <div class="en-p on" data-p="m">
+          <p class="en-flv">${F.say}</p>
+          <div class="gf-list">${O.map(card).join('')}</div>
+          <p class="gf-note">${!open ? '<span class="far">Noch nicht erreichbar – folge dem Pfad.</span>' : why.every(Boolean) ? 'Gerade passt keins der Angebote. Du kannst weiterziehen.' : 'Eins von beiden kannst du haben.'}</p>
+        </div>${asks.map(page).join('')}
+      </div>
+      <div class="mx-row ${open ? '' : 'one'}"><button class="mx-btn wood" data-a="x">Schließen</button>${open ? `<button class="mx-btn gold" data-a="go" ${why.every(Boolean) ? '' : 'disabled'}>${why.every(Boolean) ? 'Weiterziehen' : 'Nehmen'}</button>` : ''}</div>`,
+      { center: true, noClose: true, cls: 'narrow station en' });
+    const q = x => s.el.querySelector(x), x = q('[data-a=x]'), go = q('[data-a=go]'), back = s.el.parentNode.querySelector('.sheet-backdrop');
+    const L = { cur: null, on: 'm', pick: [], busy: 0 };
+    back.onclick = x.onclick = () => s.close();
+    if (!open) return;
+    const none = why.every(Boolean), done = () => { s.close(); this.refresh(); };
+    const show = p => { L.on = p; s.el.querySelectorAll('.en-p').forEach(e => { const on = e.dataset.p === String(p); e.classList.toggle('on', on); e.toggleAttribute('inert', !on); }); };
+    const face = () => {   // Beschriftung der Knöpfe
+      const o = O[L.cur], A = asks[L.cur];
+      x.textContent = L.on === 'm' ? 'Schließen' : 'Zurück';
+      go.textContent = none ? 'Weiterziehen' : L.on !== 'm' ? o.ok || 'Nehmen' : A ? 'Weiter' : 'Nehmen';
+      go.disabled = !none && (L.on === 'm' ? L.cur == null : A.some((_, l) => !L.pick[l]));
+    };
+    const say = () => { const o = O[L.cur], box = q(`.en-p[data-p="${L.cur}"] .en-say`), any = L.pick.some(Boolean), t = any && o.say(r, L.pick);
+      box.innerHTML = t ? `<b>${t.n}</b>${t.l.map(l => `<span class="${l.up ? 'up' : ''}">${stars(l.s)}<em>${l.x}</em></span>`).join('')}` : '<small>Tippe an, was du auswählen willst.</small>'; };
+    show('m'); face();
+    s.el.querySelectorAll('.en-o').forEach(b => b.onclick = () => {
+      const i = +b.dataset.o;
+      if (why[i]) return AG.UI.toast(why[i]);
+      if (L.cur !== i) L.pick = [];
+      L.cur = i; s.el.querySelectorAll('.en-o').forEach(c => { c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', c === b); }); face();
+    });
+    s.el.querySelectorAll('.en-t').forEach(b => b.onclick = () => {
+      const l = +b.dataset.l, A = asks[L.cur], p = b.closest('.en-p'), t = A[l].list[+b.dataset.j];
+      if (b.classList.contains('same')) return AG.UI.toast('Das gibst du gerade her');
+      L.pick[l] = t;
+      // Tauschen: dasselbe Fundstück noch einmal zu nehmen, bringt nichts
+      if (A.length > 1) { const same = L.pick[0] && L.pick[0].f; if (L.pick[1] && L.pick[1].f === same) L.pick[1] = null; p.querySelectorAll('[data-l="1"]').forEach(e => e.classList.toggle('same', A[1].list[+e.dataset.j].f === same)); }
+      p.querySelectorAll('.en-t').forEach(e => { const on = L.pick[+e.dataset.l] === A[+e.dataset.l].list[+e.dataset.j]; e.classList.toggle('on', on); e.setAttribute('aria-pressed', on); });
+      say(); face();
+    });
+    x.onclick = () => { if (L.on === 'm') return s.close(); show('m'); face(); };
+    go.onclick = () => {
+      if (L.busy) return;
+      if (none) { L.busy = 1; E.complete(n.id); return done(); }
+      const A = asks[L.cur];
+      if (L.on === 'm' && A) { L.pick = A.map((a, l) => a.list.length === 1 ? a.list[0] : L.pick[l]); show(L.cur); s.el.querySelectorAll(`.en-p[data-p="${L.cur}"] .en-t`).forEach(e => e.classList.toggle('on', L.pick[+e.dataset.l] === A[+e.dataset.l].list[+e.dataset.j])); say(); return face(); }
+      L.busy = 1;
+      const out = O[L.cur].run(r, L.pick, n);
+      E.complete(n.id);
+      if (!out.res) { if (out.toast) AG.UI.toast(out.toast, 'good'); return done(); }
+      // Der Ausgang war ungewiss: eine eigene Seite zeigt, wie es ausging
+      const R = out.res, I = R.item && AG.ITEMS[R.item];
+      q('.en-ps').insertAdjacentHTML('beforeend', `<div class="en-p en-res ${R.bad ? 'bad' : ''}" data-p="res">${I ? `<span class="slot en-big r-${I.rarity}">${AG.icon(I.icon, 'item')}</span>` : `<span class="en-t en-big ${AG.findCls(R.f)} ${R.gone ? 'gone' : ''}"><img class="en-im" src="${src(AG.FINDS[R.f].icon)}" alt="">${R.gone ? '' : `<i class="pill stars">${`<img src="${src('i-star')}" alt="">`.repeat(R.s)}</i>`}</span>`}
+        <b>${R.t}</b>${I ? `<small>${AG.RARITY[I.rarity].name} · liegt in deinem Beutel</small>` : ''}<p>${R.x}</p></div>`);
+      show('res'); const row = q('.mx-row'); row.className = 'mx-row one'; row.innerHTML = '<button class="mx-btn gold">Weiter</button>'; row.firstChild.onclick = back.onclick = done;
+    };
   },
 
   event(n) {
@@ -342,11 +421,11 @@ AG.Screens.expedition = {
     const E = AG.Expedition, r = E.run();
     if (!r || !r.bless) return;
     const s = AG.UI.sheet(`
-      <div class="kicker center">Abschnitt geschafft</div>
+      <div class="kicker center">${r.bf || 'Abschnitt geschafft'}</div>
       <h2 class="sheet-title">Wähle einen Segen</h2>
       <div class="bless-list">${r.bless.map(b => { const B = E.BLESSINGS[b]; return `
         <button class="bless" data-b="${b}"><span class="bless-ic">${AG.icon(B.icon)}</span>
-          <span class="bless-tx"><b>${B.name}</b><small>${B.desc}</small></span></button>`; }).join('')}</div>`,
+          <span class="bless-tx"><b>${B.name}</b><small>${E.blessText(b)}</small></span></button>`; }).join('')}</div>`,
       { center: true, noClose: true, cls: 'narrow station' });
     s.el.querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
       E.takeBlessing(b.dataset.b); s.close();
@@ -356,12 +435,13 @@ AG.Screens.expedition = {
   },
 
   showBlessings() {
-    const E = AG.Expedition, r = E.run();
-    AG.UI.sheet(`<h2 class="sheet-title">${r.pots && r.pots.length ? 'Segen und Tränke' : 'Deine Segen'}</h2>
+    const E = AG.Expedition, r = E.run(), G = E.encGifts(r);
+    AG.UI.sheet(`<h2 class="sheet-title">${G.length ? 'Segen und Gaben' : r.pots && r.pots.length ? 'Segen und Tränke' : 'Deine Segen'}</h2>
       <div class="bless-list">${(r.pots || []).map(id => { const P = AG.POTIONS[id]; return `
         <div class="bless"><span class="bless-ic pot-ic">${AG.potionIcon(id)}</span><span class="bless-tx"><b>${P.name}</b><small>${P.text}</small></span></div>`; }).join('')}${r.blessings.map(b => { const B = E.BLESSINGS[b]; return `
-        <div class="bless"><span class="bless-ic">${AG.icon(B.icon)}</span><span class="bless-tx"><b>${B.name}</b><small>${B.desc}</small></span></div>`; }).join('')}
-      ${r.training ? `<div class="bless"><span class="bless-ic">${AG.icon('i-swords')}</span><span class="bless-tx"><b>Training ×${r.training}</b><small>+${r.training * 8} % Angriff</small></span></div>` : ''}</div>`,
+        <div class="bless"><span class="bless-ic">${AG.icon(B.icon)}</span><span class="bless-tx"><b>${B.name}</b><small>${E.blessText(b)}</small></span></div>`; }).join('')}${G.map(g => `
+        <div class="bless"><span class="bless-ic en-g"><img src="${AG.ENCOUNTERS[g.who].img}" alt=""></span><span class="bless-tx"><b>${g.name}</b><small>${g.desc}</small></span></div>`).join('')}
+      ${r.training ? `<div class="bless"><span class="bless-ic">${AG.icon('i-swords')}</span><span class="bless-tx"><b>Training${r.training > 1 ? ` ×${r.training}` : ''}</b><small>${E.trainText(r.training)}</small></span></div>` : ''}</div>`,
       { center: true, cls: 'narrow station' });
   },
 

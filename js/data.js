@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.117';
+AG.VERSION = '0.9.118';
 
 AG.TRAITS = {
   sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
@@ -442,20 +442,28 @@ AG.PLANS = {
    Mustergruppe seiner Stufe geeicht (AG.MUSTER) – so stark, dass davon nur der Anteil share gewinnt (normaler Kampf die Hälfte bis ein
    Drittel je nach Abschnitt, Elite ein Viertel bis ein Sechstel, der Wächter der harten Stelle ein Sechstel, der Boss ein Achtel).
    In beide Richtungen, höchstens um cal. Das Ergebnis hängt nur am Kampf, nicht am Spieler: Die Gegner sind für alle gleich stark. slope: wie steil die Siegchance mit der Gegnerstärke kippt
-   (Annahme des Messverfahrens). tune: So viel stärker oder schwächer als die Mustergruppe sind die Gegner einer Stufe – im Auftaktkampf
+   (Annahme des Messverfahrens). tune: So viel stärker als die Mustergruppe sind die Gegner einer Stufe – im Auftaktkampf
    (vor ihm konnte man noch nichts aufbauen), im ersten, zweiten und dritten Abschnitt und zum Schluss (letzter Kampf vor dem Ende und das
-   Ende selbst). An ganzen Expeditionen vieler Spieler gemessen, und zwar an solchen, die pro Stufe etwa drei Anläufe brauchen und
-   dadurch stärker sind als die Mustergruppe. Das Spiel soll schwer sein (CLAUDE.md): Wer gut packt, schafft etwa jede dritte
-   Expedition, einen Gebiets-Boss etwa jede vierte. Zum Schluss hin wird es schwerer, weil der eigene Rucksack dem gerechneten davonwächst. */
+   Ende selbst). Seit 0.9.118 an ganzen Expeditionen auf echten Karten gemessen, mit Rast, Segen, Training und Begegnungen, und zwar an
+   Spielern, die pro Stufe etwa drei Anläufe brauchen und dadurch stärker sind als die Mustergruppe. Das Spiel soll schwer sein (CLAUDE.md):
+   Wer gut packt, schafft etwa jede dritte Expedition, einen Gebiets-Boss etwa jede fünfte, ohne Plan etwa jede vierzehnte. Zum Schluss
+   hin wird es viel schwerer, weil Rucksack, Segen und Begegnungen den eigenen Trupp der Mustergruppe davonwachsen lassen. */
 AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total: 1.12, bossTotal: 0.8,
   forms: 64, slope: 0.08, share: { fight: [0.5, 0.4, 0.333], elite: [0.25, 0.2, 0.167], guard: 0.167, boss: 0.125 }, cal: [0.5, 4.5],
-  tune: {
+  // Zuschlag bis 0.9.117: gilt weiter für Karten, die damals begonnen wurden (ohne Figuren, mit den alten Segen)
+  before: {
     5: [0.99, 1.03, 1.23, 1.25, 1.27], 6: [0.94, 0.93, 1.1, 1.13, 1.16], 7: [0.94, 0.98, 1.08, 1.1, 1.14], 8: [0.99, 1.02, 1.15, 1.18, 1.21],
     9: [1.02, 1.09, 1.28, 1.29, 1.35], 10: [1.09, 1.16, 1.31, 1.35, 1.39],
     11: [0.97, 1.08, 1.26, 1.32, 1.41], 12: [1.03, 1.1, 1.29, 1.31, 1.41], 13: [1.02, 1.12, 1.3, 1.32, 1.43], 14: [1, 1.1, 1.24, 1.25, 1.42], 15: [1.01, 1.13, 1.16, 1.2, 1.32],
-    16: [0.97, 1.1, 1.19, 1.21, 1.35], 17: [0.92, 1.06, 1.16, 1.25, 1.32], 18: [0.91, 1.05, 1.25, 1.45, 1.55], 19: [0.95, 1.09, 1.32, 1.34, 1.34], 20: [0.92, 1.08, 1.34, 1.36, 1.36] } };
+    16: [0.97, 1.1, 1.19, 1.21, 1.35], 17: [0.92, 1.06, 1.16, 1.25, 1.32], 18: [0.91, 1.05, 1.25, 1.45, 1.55], 19: [0.95, 1.09, 1.32, 1.34, 1.34], 20: [0.92, 1.08, 1.34, 1.36, 1.36] },
+  tune: {
+    5: [1.02, 1.14, 1.56, 1.74, 1.85], 6: [0.97, 1.03, 1.42, 1.62, 1.74], 7: [0.98, 1.12, 1.49, 1.73, 1.9], 8: [1.02, 1.14, 1.49, 1.71, 1.83],
+    9: [1.07, 1.26, 1.82, 2.13, 2.38], 10: [1.14, 1.36, 1.93, 2.34, 2.58],
+    11: [1.02, 1.29, 1.93, 2.41, 2.77], 12: [1.08, 1.31, 1.97, 2.39, 2.77], 13: [1.08, 1.35, 2.04, 2.5, 2.93], 14: [1.05, 1.33, 1.96, 2.38, 2.93],
+    15: [1.06, 1.34, 1.77, 2.17, 2.57], 16: [1.02, 1.32, 1.85, 2.26, 2.72], 17: [0.97, 1.27, 1.8, 2.33, 2.66],
+    18: [0.98, 1.34, 2.27, 3.36, 3.98], 19: [1.02, 1.38, 2.33, 2.99, 3.3], 20: [0.98, 1.34, 2.27, 2.86, 3.14] } };
 /* der Wert daraus für den i-ten Kampf (0 bis 8, E.packIndex) im Abschnitt sec */
-AG.planTune = (stage, sec, i) => { const t = AG.PLAN_K.tune[stage]; return t ? t[!i ? 0 : i > 7 ? 4 : sec + 1] : 1; };
+AG.planTune = (stage, sec, i, before) => { const t = AG.PLAN_K[before ? 'before' : 'tune'][stage]; return t ? t[!i ? 0 : i > 7 ? 4 : sec + 1] : 1; };
 /* Mustergruppe: ein typischer Spieler beim ersten Durchspielen, durchgerechnet mit allem, was dazugehört – Kämpfe, Niederlagen und
    neue Anläufe, Beute, Verkauf, Training, Gebäude, Tagesaufgaben, Dorfkasse (KONZEPT.md, „Mustergruppe mit echter Beute“).
    An ihr werden die Kämpfe im Flüsterwald und in der Kristallgrotte geeicht (bis Stufe LAST), und an ihr misst sich die Einschätzung auf der Karte: Wer
@@ -1219,14 +1227,21 @@ AG.PACK = {
   OWN_W: 2,                                               // so viel öfter liegt aus, was man schon hat (ab MERGE_AT) und was für ein Rezept fehlt
   GLANZ_W: 0.5,                                           // Glanzstücke liegen seltener aus
   /* s: Sterne eines verschmolzenen Fundstücks – darin steckt, was seine Teile gekostet haben */
-  price(itemId, s) { return AG.FINDS[itemId] ? AG.FINDS[itemId].price * Math.pow(2, (s || 1) - 1) : this.PRICE[AG.ITEMS[itemId].rarity] || 1; },
-  refund(itemId, s) { return Math.ceil(this.price(itemId, s) / 2); },  // die Hälfte, aufgerundet: ein Stück für 1 gibt man ohne Verlust zurück
+  /* off: Nachlass auf Fundstücke (Tauschhändlerin); ein Rezept-Fundstück besteht aus zweien */
+  price(itemId, s, off) { const F = AG.FINDS[itemId]; return F ? (F.price ? Math.max(1, F.price - (off || 0) * (F.mix ? 2 : 1)) : 0) * Math.pow(2, (s || 1) - 1) : this.PRICE[AG.ITEMS[itemId].rarity] || 1; },
+  refund(itemId, s, off) { return Math.ceil(this.price(itemId, s, off) / 2); },  // die Hälfte, aufgerundet: ein Stück für 1 gibt man ohne Verlust zurück
   /* Ausgleich: Helden starten ohne Ausrüstung und packen im Lauf nur einen Teil davon ein. Die Gegner sind deshalb je Gebiet und
      Abschnitt um so viel schwächer, wie eine Gruppe mit typischer Ausrüstung und typischem Rucksack gegenüber „alles wirkt“ verliert.
      Gemessen je Gebiet (nötige Kraft mit Rucksack ÷ nötige Kraft mit voller Ausrüstung, Mittel über alle Kämpfe eines Abschnitts).
      Im Flüsterwald gleicht die Grundausrüstung den kleinen Unterschied aus. Fundstücke (2b) gleicht FIND aus; mit 2c bis 2e (mehr Kraft aus dem Rucksack) neu messen. */
   EASE: [[1, 1, 1], [0.82, 0.9, 0.93], [0.7, 0.78, 0.83], [0.68, 0.76, 0.81], [0.66, 0.71, 0.78], [0.64, 0.69, 0.76], [0.6, 0.65, 0.7]],
   ease(stage, sec) { const e = this.EASE[Math.max(0, Math.min(this.EASE.length - 1, Math.floor(((stage || 1) - 1) / AG.PATH_PER)))]; return e[Math.max(0, Math.min(2, sec || 0))]; },
+  /* Zuschlag für die Gebiete, die noch nicht an der Mustergruppe geeicht sind (ab Stufe 21): Segen, Training und Begegnungen machen den
+     eigenen Trupp seit 0.9.118 stärker, und die Kämpfe dort waren ohnehin leichter als auf Stufe 20. Nie im Auftaktkampf, vor dem man noch
+     nichts entscheiden konnte. Drittes Gebiet (erste Zeile): an ganzen Expeditionen der Stufen 21 bis 25 gemessen. Danach nur so viel, dass nichts leichter wird –
+     jedes Gebiet bekommt mit seinem Paket eine eigene Eichung. */
+  AFTER: [[1.4, 2.6, 3.3], [1.2, 1.5, 1.8]],
+  after(stage, sec, step) { const g = Math.floor((stage - 1) / AG.PATH_PER) - 2; return g < 0 || !(sec || step) ? 1 : this.AFTER[Math.min(g, this.AFTER.length - 1)][Math.max(0, Math.min(2, sec || 0))]; },
   /* Feste Tabelle für Fundstücke, für alle gleich: Um so viel sind die Gegner je Abschnitt stärker, weil eine ordentliche Gruppe
      Fundstücke packt. Flüsterwald: 1 – dort sind die Kämpfe an der Mustergruppe geeicht, die ihre Fundstücke schon trägt (AG.MUSTER).
      Ab der Kristallgrotte: gemessen mit echten Kämpfen an zwei Spielern – einer packt erst alle Ausrüstung und Fundstücke vom

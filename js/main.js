@@ -19,6 +19,7 @@
   Object.keys(AG.HEROES).forEach(h => warm(`assets/heroes/${h}_face.webp`));
   // alle gemalten Symbole und Gegenstände – klein, aber überall zu sehen
   (AG.iconSources ? AG.iconSources() : []).forEach(warm);
+  ['btn_gold', 'btn_wood', 'btn_round'].forEach(k => warm(`assets/ui/${k}.webp`));   // sonst steht ein Knopf im ersten Fenster kurz ohne Rahmen da
   // Porträts etwas später, damit der Start nicht wartet
   setTimeout(() => Object.keys(AG.HEROES).forEach(h => warm(`assets/heroes/${h}_portrait.webp`)), 1500);
 

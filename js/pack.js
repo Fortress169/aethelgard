@@ -8,6 +8,7 @@
                                      Fundstücke: s = Sterne nach dem Verschmelzen (fehlt = einer), gr = Wachstum des Keimlings in Prozent,
                                      nw = lag als „Neu“ im Angebot (der Spielstand hatte es noch nie gesehen)
                                      b = seit dem letzten Kampf dafür bezahlt (so viel gibt es bis zum nächsten Kampf voll zurück)
+                                     fr = geschenkt (Begegnung): liegt kostenlos im Angebot, bis man es packt · sl = Sekunden, die ein geschliffener Kristall spart
      run.pack  = { it: [{ k, x, y, r }] }   gepackte Stücke (x/y = linkes oberes Feld, r = 1 gedreht)
                  side: [k | 0, k | 0]       Seitentasche (ab Stufe 9): je Platz ein Stück jeder Größe, es wirkt nicht im Kampf
      run.gshop = [k | 0 | -1, …]     Angebot: Stück, 0 = noch nie belegt (füllt sich, sobald es etwas gibt), -1 = gekauft
@@ -97,7 +98,9 @@
     },
     /* ---------- Glanzstück-Wahl ---------- */
     /* Welche Glanzstücke stehen in dieser Expedition zur Wahl? (nur Gebiete, deren Schatz welche hat) */
-    giftIds(r = this.run()) { const ts = (r && r.ts) || 0; return this.packOn(r) && AG.unl('glanzwahl') ? Object.keys(AG.FINDS).filter(id => AG.FINDS[id].pick && (AG.FINDS[id].gb || 0) === ts) : []; },
+    giftIds(r = this.run()) { const ts = (r && r.ts) || 0; return this.packOn(r) && AG.unl('glanzwahl') ? Object.keys(AG.FINDS).filter(id => AG.FINDS[id].pick && (AG.FINDS[id].gb || 0) === ts && !this.giftOwn(id, r)) : []; },
+    /* Hat man das Glanzstück id schon (gepackt oder im Angebot)? Jedes gibt es je Expedition einmal. */
+    giftOwn(id, r = this.run()) { return r.gear.some(g => g.id === id); },
     /* Nach dem ersten gewonnenen Elitekampf: drei davon zur Wahl. Sie stehen fest, auch nach dem Neuladen. */
     giftOpen(r = this.run()) {
       const ids = r.gl ? [] : this.giftIds(r);
@@ -109,14 +112,15 @@
       return true;
     },
     giftWaits(r = this.run()) { return !!(r && r.gl && r.gl.opt); },
-    /* Wohin kommt das Glanzstück? Ins Angebot: auf einen leeren Platz, sonst vorn. War das Angebot eingefroren, weicht dort nur ein Stück
-       Ausrüstung (das kommt wieder); liegen lauter Fundstücke aus, geht es in die Seitentasche. → { i } oder { side } */
+    /* Wohin kommt das Glanzstück (oder ein geschenktes Fundstück)? Ins Angebot: auf einen leeren Platz, sonst vorn – nie auf ein anderes
+       Geschenk. War das Angebot eingefroren, weicht dort nur ein Stück Ausrüstung (das kommt wieder); liegen lauter Fundstücke aus,
+       geht es in die Seitentasche. → { i } oder { side } */
     giftSpot(r = this.run()) {
-      const free = r.gshop.findIndex(k => !(k > 0));
+      const free = r.gshop.findIndex(k => !(k > 0)), side = this.sideFree(r);
       if (free >= 0) return { i: free };
-      if (!r.gfrozen && !r.gl.ice) return { i: 0 };
-      const gear = r.gshop.findIndex(k => k > 0 && !this.isFind(k, r)), side = this.sideFree(r);
-      return gear < 0 && side >= 0 ? { side } : { i: Math.max(0, gear) };
+      const gear = r.gshop.findIndex(k => k > 0 && !this.isFind(k, r)), any = r.gshop.findIndex(k => !this.isGift(k, r));
+      if (gear < 0 && side >= 0 && (r.gfrozen || (r.gl && r.gl.ice) || any < 0)) return { side };
+      return { i: Math.max(0, r.gfrozen || (r.gl && r.gl.ice) ? (gear < 0 ? any : gear) : any) };
     },
     /* Eins nehmen, es kostet nichts. → { i } oder { side }, null wenn es nicht zur Wahl steht */
     giftTake(id) {
@@ -130,8 +134,8 @@
       AG.Save.write();
       return to;
     },
-    /* Das gewählte Glanzstück räumt niemand weg: Es bleibt im Angebot, bis es gepackt ist */
-    isGift(k, r = this.run()) { const g = this.piece(k, r); return !!(g && AG.FINDS[g.id] && AG.FINDS[g.id].pick); },
+    /* Das gewählte Glanzstück und Geschenktes räumt niemand weg: Es bleibt im Angebot, bis es gepackt ist */
+    isGift(k, r = this.run()) { const g = this.piece(k, r); return !!(g && AG.FINDS[g.id] && (g.fr || AG.FINDS[g.id].pick)); },
 
     /* Ein neues Fundstück fürs Angebot */
     newFind(r) {
@@ -341,12 +345,12 @@
     fuseMates(k, r = this.run()) { return this.packOwn(r).filter(o => o !== k && this.fuseTo(k, o, r)); },
 
     /* ---------- Kaufen, Umräumen, Drehen, Zurückgeben ---------- */
-    packPrice(k, r = this.run()) { const g = this.piece(k, r); return P.price(g.id, g.s); },
+    packPrice(k, r = this.run()) { const g = this.piece(k, r); return g.fr ? 0 : P.price(g.id, g.s, r.rab); },
     /* Zurückgeben bringt den halben Preis – was seit dem letzten Kampf dafür bezahlt wurde, kommt voll zurück (verkauft, umentschieden).
        Mehr als bezahlt gibt es nie. */
-    packRefund(k, r = this.run()) { const g = this.piece(k, r), v = P.price(g.id, g.s), b = Math.min(g.b || 0, v); return Math.max(P.refund(g.id, g.s), b + Math.floor((v - b) / 2)); },
+    packRefund(k, r = this.run()) { const g = this.piece(k, r), v = P.price(g.id, g.s, r.rab), b = Math.min(g.b || 0, P.price(g.id, g.s)); return Math.max(P.refund(g.id, g.s, r.rab), b + Math.max(0, Math.floor((v - b) / 2))); },
     /* Seit dem letzten Kampf gekauft? Dann gibt es den ganzen Preis zurück */
-    packFresh(k, r = this.run()) { const g = this.piece(k, r); return !!g.b && this.packRefund(k, r) >= P.price(g.id, g.s); },
+    packFresh(k, r = this.run()) { const g = this.piece(k, r); return !!g.b && this.packRefund(k, r) >= P.price(g.id, g.s, r.rab); },
     /* Warum geht der Kauf nicht? 'coins' | 'room' | null */
     packBlock(i, r = this.run()) {
       const k = r.gshop[i];
@@ -366,7 +370,7 @@
       if (!(k > 0) || r.coins < this.packPrice(k, r)) return false;
       const g = this.piece(k, r);
       r.coins -= g.b = this.packPrice(k, r);
-      delete g.nw;
+      delete g.nw; delete g.fr;
       r.gshop[i] = -1;
       return true;
     },
@@ -397,6 +401,7 @@
       if (to.mix) { to.from = [g.id, this.piece(k, r).id]; const seen = K.fs = K.fs || {}; if (!seen[to.id]) { seen[to.id] = 1; to.neu = 1; } g.id = to.id; }
       else K.merge = 1;
       g.s = to.s; if (to.gr) g.gr = to.gr; delete g.nw;
+      const sl = Math.max(g.sl || 0, this.piece(k, r).sl || 0); if (sl && AG.FINDS[g.id].kri) g.sl = sl;   // geschliffen bleibt geschliffen
       const paid = (g.b || 0) + (this.piece(k, r).b || 0); if (paid) g.b = paid;
       this.packTake(k, r);
       r.gear = r.gear.filter(x => x.k !== k);
@@ -711,7 +716,7 @@
       kr.forEach(it => {
         const ek = [], t = this.packTouch(it.k, r, list, G); let n = 0, x2 = 0;
         t.forEach(o => { if (gold.has(o)) { n += gold.get(o); ek.push(o); } else if (this.tunes(o, r)) n += AG.findStars(this.piece(o, r)); else if (this.gives('prism', o, r)) x2 = 1; });
-        out.set(it.k, { e: AG.krSec(this.piece(it.k, r).id, n, AG.findStars(this.piece(it.k, r))), gold: n, ek, x2 });
+        out.set(it.k, { e: AG.krSec(this.piece(it.k, r).id, n + (this.piece(it.k, r).sl || 0), AG.findStars(this.piece(it.k, r))), gold: n, ek, x2 });
       });
       return out;
     },
@@ -722,7 +727,7 @@
     /* Fundstück k mit seinem Stand von jetzt, so wie es für einen Helden zählt: { id, k, s, n, gr } (n = wie viele Helden es stärkt),
        bei einem Kristall dazu e = Sekunden bis zur Entladung, ek = berührte Stücke mit goldenem Stern und x2 = entlädt sich doppelt */
     findState(k, r = this.run(), field) {
-      const g = this.piece(k, r), f = field || this.fieldArmy(r), kr = AG.FINDS[g.id].kri && (this.packHas(k, r) ? this.krSecs(r, f).get(k) : { e: AG.krSec(g.id, 0, g.s), ek: [] });
+      const g = this.piece(k, r), f = field || this.fieldArmy(r), kr = AG.FINDS[g.id].kri && (this.packHas(k, r) ? this.krSecs(r, f).get(k) : { e: AG.krSec(g.id, g.sl, g.s), ek: [] });
       return Object.assign({ id: g.id, k, s: this.packHas(k, r) ? this.findStars(k, r) : g.s || 1, n: this.findFor(k, r, f).length, gr: g.gr || 0 }, kr ? Object.assign({ e: kr.e, ek: kr.ek }, kr.x2 ? { x2: 1 } : null) : null);
     },
     /* Gepackte Fundstücke, die für Gruppenmitglied a wirken (die liegenden) */

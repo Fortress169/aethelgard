@@ -28,15 +28,20 @@
     shop:  { name: 'Händler', icon: 'i-shop' }
   };
 
+  /* v: [Wert auf Karten mit den einfachen Ereignissen, Wert auf Karten mit Figuren (run.enc)] – dort sind alle Segen etwa so viel wert wie
+     Eichenkraft. Welcher gilt: AG.Expedition.blessVal · txt(Wert) = der Satz dazu (AG.Expedition.blessText) */
+  const pc = v => `+${Math.round(v * 100)}\u00a0%`;
   const BLESSINGS = {
-    eichenkraft:  { name: 'Eichenkraft',    desc: '+20 % Leben für alle Helden.',          icon: 'i-heart' },
-    funkenklinge: { name: 'Funkenklinge',   desc: '+15 % Angriff für alle Helden.',        icon: 'i-swords' },
-    flinkepfoten: { name: 'Flinke Pfoten',  desc: '+15 % Angriffstempo für alle Helden.',  icon: 'it-boots' },
-    sternenstaub: { name: 'Sternenstaub',   desc: 'Helden starten jeden Kampf mit +35 Mana.', icon: 'it-crystal' },
-    rindenhaut:   { name: 'Rindenhaut',     desc: '+12 Rüstung für alle Helden.',          icon: 'it-shield' },
-    zweitesherz:  { name: 'Zweites Herz',   desc: '+1 Herz (auch über das Maximum).',      icon: 'i-heart' },
-    gluecksfund:  { name: 'Glücksfund',     desc: 'Jeder Sieg bringt +2 Sternfunken extra.', icon: 'i-coin' }
+    eichenkraft:  { name: 'Eichenkraft',    v: [0.2, 0.2],   txt: v => `${pc(v)} Leben für alle Helden.`,          icon: 'i-heart' },
+    funkenklinge: { name: 'Funkenklinge',   v: [0.15, 0.4],  txt: v => `${pc(v)} Angriff für alle Helden.`,        icon: 'i-swords' },
+    flinkepfoten: { name: 'Flinke Pfoten',  v: [0.15, 0.4],  txt: v => `${pc(v)} Angriffstempo für alle Helden.`,  icon: 'it-boots' },
+    sternenstaub: { name: 'Sternenstaub',   v: [35, 30],     txt: (v, enc) => enc ? `Helden starten mit voller Mana. Nach\u00a0jeder Fähigkeit +${v}\u00a0Mana.` : `Helden starten jeden Kampf mit +${v} Mana.`, icon: 'it-crystal' },
+    rindenhaut:   { name: 'Rindenhaut',     v: [12, 22],     txt: v => `+${v} Rüstung für alle Helden.`,          icon: 'it-shield' },
+    zweitesherz:  { name: 'Zweites Herz',   v: [1, 1],       txt: () => '+1 Herz (auch über das Maximum).',      icon: 'i-heart' },
+    gluecksfund:  { name: 'Glücksfund',     v: [2, 2],       txt: v => `Jeder Sieg bringt +${v} Sternfunken extra.`, icon: 'i-coin' }
   };
+  /* Training am Lagerfeuer, je Mal: [Angriff, Leben] ohne und mit Figuren auf der Karte */
+  const TRAIN = [[0.08, 0], [0.1, 0.1]];
 
   /* Monoton verbinden: jede Station bekommt Vorgänger, Linien kreuzen sich nie */
   function link(a, b) {
@@ -126,7 +131,7 @@
     // Gegner wachsen mit: später hat man meist schon verschmolzene ★★-Helden. Dazu der Ausgleich für den Rucksack (AG.PACK.EASE),
     // für die Fundstücke (AG.PACK.FIND; fm merkt sich der Kampf, damit die Probe ihn der Gruppe zurechnen kann) und der feste
     // Aufschlag für Sternfelder (AG.PACK.STARS; für alle gleich, sx merkt sich der Kampf)
-    const fm = AG.PACK.finds(st.n, sec), sx = AG.PACK.stars(st.n, sec), mul = (1 + sec * 0.1) * AG.PACK.ease(st.n, sec) * fm * sx;
+    const fm = AG.PACK.finds(st.n, sec), sx = AG.PACK.stars(st.n, sec), mul = (1 + sec * 0.1) * AG.PACK.ease(st.n, sec) * AG.PACK.after(st.n, sec, step) * fm * sx;
     const out = { name, plan: hasPlan ? plan : undefined, big: big.length ? big : undefined, boss: kind === 'boss', guard, elite: kind === 'elite', scale, mul, fm: fm > 1 ? fm : undefined, sx: sx > 1 ? sx : undefined, foes, reward, aff, call: [...P0.base].sort((a, b) => AG.COMBAT[a].hp - AG.COMBAT[b].hp)[0] };
     // Endboss: welche zwei Echos er bei der Verwandlung ruft
     if (kind === 'boss' && P.boss && AG.COMBAT[P.boss].next) out.echoes = echoesFor(st);
@@ -387,7 +392,9 @@
 
   function generate(regionId, stage) {
     const fin = AG.stage(stage).kind === 'normal' ? 'elite' : 'boss';   // Ende der Stufe: Elite, Wächter oder Boss
-    const floors = [];
+    const floors = [], X = AG.Expedition;
+    // Mit Figuren (js/encounters.js): Im ersten und im zweiten Abschnitt liegt auf Ebene 2 oder 3 je eine Reihe aus zwei Begegnungen, sonst nirgends eine
+    const enc = X.encOn() ? { at: [0, 1].map(s => s * PER + 1 + Math.floor(Math.random() * 2)), who: X.encPick(stage) } : null;
     let id = 0;
     for (let f = 0; f < FLOORS; f++) {
       const sec = Math.floor(f / PER), step = f % PER;
@@ -395,11 +402,12 @@
       let kinds;
       if (last) kinds = [sec === SECTIONS - 1 ? fin : 'elite'];
       else if (f === 0) kinds = ['fight', 'fight', 'fight'];
+      else if (enc && enc.at.includes(f)) kinds = ['event', 'event'];
       else {
         const n = Math.random() < 0.5 ? 3 : 2;
         kinds = Array.from({ length: n }, () => {
           const x = Math.random();
-          return x < 0.5 ? 'fight' : x < 0.7 ? 'event' : x < 0.85 ? 'rest' : 'shop';
+          return x < 0.5 ? 'fight' : x < 0.7 ? (enc ? 'fight' : 'event') : x < 0.85 ? 'rest' : 'shop';
         });
         if (!kinds.includes('fight')) kinds[0] = 'fight';
         if (step === PER - 2 && !kinds.includes('rest') && Math.random() < 0.6) kinds[kinds.length - 1] = 'rest';
@@ -409,6 +417,7 @@
       floors.push(kinds.map((t, i) => {
         const node = { id: id++, f, sec, step, t, x: kinds.length === 1 ? 0.5 : 0.18 + 0.64 * i / (kinds.length - 1) + rnd(-0.05, 0.05), next: [] };
         if (t === 'fight' || t === 'elite' || t === 'boss') node.fight = fightFor(regionId, sec, step, t, stage);
+        if (enc && t === 'event') node.who = enc.who[enc.at.indexOf(f)][i];
         return node;
       }));
     }
@@ -445,6 +454,7 @@
       const S = AG.Save.state, trupp = this.trupp(), regionId = AG.stage(stage).region.id;
       S.run = { v: 2, sx: 1, mg: 2, bg: 2, region: regionId, stage, floors: generate(regionId, stage), at: null, done: [], lost: [], lostHearts: 0,
         hearts: HEARTS, maxHearts: HEARTS, coins: START_COINS, blessings: [], gold: 0, amber: 0, items: [], phase: 'map' };
+      if (this.encOn()) S.run.enc = 1;
       // Tränke aus dem Regal: werden beim Aufbruch verbraucht und wirken die ganze Expedition
       const A = AG.ALCH.st(); S.run.pots = [];
       pots.forEach(i => { const id = A.shelf[i]; if (id) S.run.pots.push(id); });
@@ -523,8 +533,10 @@
     fixedOn(stage) { const s = AG.stage(stage), R = AG.MUSTER.on(stage) && s.region; return !!(R && (R.oldPlans || Object.keys(R.plans || {}).some(k => k <= s.k))); },
     measurable(r, f) { return !!(r && f && !r.daily && AG.MUSTER.on(r.stage) && (f.plan || f.big) && f.need == null && !f.old); },
     applyCal(n, hi, stage) {
-      const f = n.fight, t = AG.planTune(stage, n.sec || 0, this.packIndex(n));
+      const f = n.fight, i = this.packIndex(n), r = this.run();
       if (f.need != null) return;
+      // Karte aus einer Version vor 0.9.118 (ohne Figuren, mit den alten Segen): Was dort noch ungeeicht ist, bekommt den Zuschlag von damals
+      const t = AG.planTune(stage, n.sec || 0, i, r && !r.enc);
       const r3 = v => Math.round(v * 1000) / 1000, [lo, up] = AG.PLAN_K.cal, c = Math.max(lo, Math.min(up, t / hi));
       f.cal = r3(c); f.mul = (f.mul || 1) * c; f.need = r3(hi * c); f.av = 4;
       AG.Save.write();
@@ -648,16 +660,30 @@
 
     /* Segen wirken auf die Werte der Helden während der Expedition */
     applyStats(st) {
-      if (this.has('eichenkraft')) st.hp *= 1.2;
-      if (this.has('funkenklinge')) st.atk *= 1.15;
+      const r = r2(), V = b => this.has(b) ? this.blessVal(b, r) : 0;
+      st.hp *= 1 + V('eichenkraft');
+      st.atk *= 1 + V('funkenklinge');
       if (this.pot('kraftbruehe')) st.atk *= 1 + 0.15 * this.pot('kraftbruehe');
       if (this.pot('rindensud')) st.hp *= 1 + 0.2 * this.pot('rindensud');
-      if (this.has('flinkepfoten')) st.spd *= 1.15;
-      if (this.has('rindenhaut')) st.def += 12;
-      if (r2().training) st.atk *= 1 + r2().training * 0.08;
+      st.spd *= 1 + V('flinkepfoten');
+      st.def += V('rindenhaut');
+      if (r.training) { const [a, h] = this.trainVal(r); st.atk *= 1 + r.training * a; st.hp *= 1 + r.training * h; }
+      if (r.leben) st.hp *= 1 + r.leben;   // Pilzkreis
       return st;
     },
-    startMana() { return this.has('sternenstaub') ? 35 : 0; },
+    /* Sternenstaub: Mana zu Beginn, auf Karten mit Figuren volle Mana und dazu Mana nach jeder Fähigkeit */
+    startMana() { const r = this.run(); return !this.has('sternenstaub') ? 0 : r && r.enc ? 100 : this.blessVal('sternenstaub'); },
+    startUp(u) {
+      const m = u.maxMana ? this.startMana() : 0, r = this.run(); if (!m) return u;
+      u.mana = Math.min(u.maxMana - 1, u.mana + m);
+      if (r && r.enc) u.perks = Object.assign({}, u.perks, { manaOnCast: ((u.perks || {}).manaOnCast || 0) + this.blessVal('sternenstaub') });
+      return u;
+    },
+    blessVal(b, r = this.run()) { return BLESSINGS[b].v[r && r.enc ? 1 : 0]; },
+    blessText(b, r = this.run()) { return BLESSINGS[b].txt(this.blessVal(b, r), !!(r && r.enc)); },
+    /* Training: [Angriff, Leben] je Mal, und in Worten für n Mal */
+    trainVal(r = this.run()) { return TRAIN[r && r.enc ? 1 : 0]; },
+    trainText(n = 1, r = this.run()) { const [a, h] = this.trainVal(r); return h ? (a === h ? `${pc(a * n)} Angriff und Leben` : `${pc(a * n)} Angriff, ${pc(h * n)} Leben`) : `${pc(a * n)} Angriff`; },
     /* Kampfwerte eines Helden der Gruppe (in der Tagesprüfung: feste Werte).
        Mit Rucksack zählt nur, was dort für ihn liegt – und nur, solange er auf dem Feld steht (field = wer dort steht). */
     unitStats(a, field) {
@@ -697,7 +723,7 @@
 
     takeBlessing(b) {
       const r = this.run();
-      r.blessings.push(b); delete r.bless;
+      r.blessings.push(b); delete r.bless; delete r.bf;
       if (b === 'zweitesherz') { r.hearts++; r.maxHearts++; }
       AG.Save.write();
     },
@@ -705,7 +731,7 @@
     /* Belohnung eines gewonnenen Kampfes */
     reward(fight) {
       const S = AG.Save.state, r = this.run(), w = fight.reward;
-      const coins = w.coins + (this.has('gluecksfund') ? 2 : 0);
+      const coins = this.winCoins(fight); this.winUsed(r);
       const gold = Math.round(w.gold * (this.master(r.region) ? 1.1 : 1) * (1 + 0.4 * this.pot('glueckstropfen')));
       S.gold += gold; S.amber += w.amber || 0;
       r.gold += gold; r.amber += w.amber || 0; r.coins += coins;

@@ -347,7 +347,7 @@
         const st = AG.Expedition.unitStats(a);
         const u = AG.Sim.makeUnit({ kind: a.id, side: 'hero', r: ROWS - 1, c: 0, stats: st,
           traits: AG.HEROES[a.id].traits, stars: a.st, au: a.u });
-        if (u.maxMana) u.mana = Math.min(u.maxMana - 1, u.mana + AG.Expedition.startMana());
+        AG.Expedition.startUp(u);
         const f = a.at;
         if (f && f[0] >= HERO_ROW && f[0] < ROWS && onBoard < max && !used.has(f[0] * COLS + f[1])) {
           u.r = f[0]; u.c = f[1]; used.add(u.r * COLS + u.c); onBoard++;
@@ -378,7 +378,7 @@
       heroes.forEach(h => {
         const a = of(h); if (!a) return;
         const n = AG.Sim.makeUnit({ kind: h.kind, side: 'hero', r: h.r, c: h.c, stats: E.unitStats(a, field), traits: h.traits, stars: h.stars });
-        if (n.maxMana) n.mana = Math.min(n.maxMana - 1, n.mana + E.startMana());
+        E.startUp(n);
         ['stats', 'hp', 'maxHp', 'atk', 'def', 'spd', 'crit', 'ls', 'regen', 'perks', 'mana', 'sf'].forEach(k => { h[k] = n[k]; });
       });
     },
@@ -543,7 +543,7 @@
       const units = k => order.map((a, i) => {
         const st = Object.assign({}, base[i]); st.hp *= k; st.atk *= k;
         const u = AG.Sim.makeUnit({ kind: a.id, side: 'hero', r: ROWS - 1, c: 0, stats: st, traits: AG.HEROES[a.id].traits, stars: a.st });
-        if (u.maxMana) u.mana = Math.min(u.maxMana - 1, u.mana + E.startMana());
+        E.startUp(u);
         return u;
       });
       const aimed = (f.big || []).length ? this.aimedCopy(f, formSpots(units(1), 0)) : f;
@@ -755,14 +755,43 @@
       AG.Save.write();
     },
 
+    /* Synergien unten links: passt alles in eine Reihe, bleibt es dabei. Sonst zwei Reihen, so aufgeteilt, dass beide möglichst
+       gleich lang sind (der Rest wird gestreckt) – nie mehr, denn darüber liegen die Medaillons des Rucksacks. */
+    layTraits() {
+      const el = this.q('bottom'), box = el.firstElementChild, one = box.firstElementChild, B = [...one.children], G = 4;
+      el.classList.remove('eng');
+      if (B.length < 2) return;
+      const best = () => {
+        const w = B.map(b => b.getBoundingClientRect().width), max = el.getBoundingClientRect().width + .5;
+        if (w.reduce((a, x) => a + x + G, -G) <= max) return { m: 0, ok: true };
+        // Das erste (stärkste) Schild steht immer oben. Nur erfüllte Synergien lassen sich strecken: Die kürzere Reihe soll eine haben.
+        const on = B.map(b => b.classList.contains('on'));
+        let m = 0, len = 0, cost = 1e9;
+        for (let i = 2; i < 1 << w.length; i += 2) {
+          let a = -G, b = -G, oa = false, ob = false;
+          w.forEach((x, k) => { if (i >> k & 1) { b += x + G; ob = ob || on[k]; } else { a += x + G; oa = oa || on[k]; } });
+          const L = Math.max(a, b), c = L + (L > max ? 1000 : 0) + (Math.abs(a - b) > .6 && !(a < b ? oa : ob) ? 200 : 0);
+          if (c < cost - .5) { cost = c; len = L; m = i; }
+        }
+        return { m, ok: len <= max };
+      };
+      let p = best();
+      if (!p.ok) { el.classList.add('eng'); p = best(); }
+      if (!p.m) return;
+      const two = document.createElement('div');
+      B.forEach((b, k) => { if (p.m >> k & 1) two.appendChild(b); });
+      box.appendChild(two);
+    },
+
     renderPrep() {
       const n = this.boardHeroes().length, max = this.teamSize(), prep = this.phase === 'prep';
       this.el.classList.toggle('is-prep', prep);
       const traits = AG.Sim.traitCounts(this.boardHeroes().map(h => h.kind));
-      this.q('bottom').innerHTML = traits.map(t => {
+      this.q('bottom').innerHTML = `<div class="bx-tbox"><div>${traits.map(t => {
         const T = AG.TRAITS[t.id];
         return `<button class="bx-trait ${t.on ? 'on' : ''} ${t.tier > 1 ? 'tier2' : ''}" style="--c:${T.color}" data-t="${t.id}" data-n="${t.n}">
-          <i>${t.next ? t.n + '/' + t.next : t.n}</i><span>${T.name}</span></button>`; }).join('');
+          <i>${t.next ? t.n + '/' + t.next : t.n}</i><span>${T.name}</span></button>`; }).join('')}</div></div>`;
+      this.layTraits();
       this.q('bottom').querySelectorAll('.bx-trait').forEach(b => b.onclick = () => {
         const T = AG.TRAITS[b.dataset.t];
         AG.UI.toast(AG.Sim.traitInfo(b.dataset.t, +b.dataset.n || 0));
@@ -1480,7 +1509,7 @@
           m.find = 1; m.us = []; m.st = E.findState(it.k, r); m.why = 'ohne Wirkung';
           // Stimmgabel: die Entladungen, die es ohne sie nicht gegeben hätte · Prisma: jede zweite Entladung
           const cr = finds.filter(f => !f.st.set && E.tuneFor(it.k, r).includes(f.k));
-          if (E.tunes(it.k, r)) this.krGain(m, cr, live, (c, f) => 1 - c.every / Math.min(AG.krSec(f.id, 0, AG.findStars(f.st)), c.every + AG.findStars(m.st)));
+          if (E.tunes(it.k, r)) this.krGain(m, cr, live, (c, f) => 1 - c.every / Math.min(AG.krSec(f.id, (E.piece(f.k, r) || {}).sl, AG.findStars(f.st)), c.every + AG.findStars(m.st)));
           if (E.gives('prism', it.k, r)) this.krGain(m, cr, live, c => (c.nx || 0) / c.n);
           if (E.gives('wish', it.k, r)) this.wishGain(m, hs, finds, live);
           // Feenstaub: der letzte Stern der Fundstücke, die er hebt

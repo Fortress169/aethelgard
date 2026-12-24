@@ -1697,10 +1697,79 @@ Stand 23.12. Der Nutzer zu 0.9.115, in der ich die Stufen 5 bis 9 leichter gemac
 - Nebenbei behoben: Nach der harten Stelle (Stufe 5, 15 …) stand über dem Sieg „Gebiet befreit“. Das steht jetzt nur noch beim Gebiets-Boss.
 - **Stufen 3 und 4 unverändert:** Sie sind schon sehr schwer, der Testspieler schafft dort 3 bis 5 % der Anläufe. Er ist dort aber schwächer gerüstet als die Mustergruppe, die Zahl ist nur eine Richtung.
 - **Ab Stufe 21** gilt noch die alte Rechnung ohne feste Gegner. Sie kommt mit den Paketen der Gebiete dran.
+- **Nachtrag vom 24.12.:** Diese Zahlen waren falsch gemessen, das Spiel war viel leichter. Berichtigt mit 0.9.118, siehe „Paket R1“.
 - **Grenze:** Der Testspieler prüft bis zu sechs Aufstellungen im Voraus. Das kann ein Mensch nicht, für ihn ist es noch etwas schwerer.
 
-### Begegnungen und Runen im Feinen (Skizzen 29 bis 35; Vorschlag vom 24.12., noch nicht gebaut)
-Idee aus Oaken Tower (Hinweis des Nutzers vom 24.12.), Konzept mit seinem „Okay“ ausgearbeitet. Gebaut wird erst nach einem weiteren Okay. Alle Zahlen stammen aus einer Probe-Messung.
+### Paket R1: Begegnungen, gebaut und gemessen (Version 0.9.118)
+Gebaut nach dem Feinkonzept darunter. Hier steht, was anders geworden ist und was die Messung ergab.
+
+**Geänderte Angebote** (damit beide Angebote einer Figur etwas wert sind)
+
+| Figur | Geändert |
+|---|---|
+| Der Lichterreigen | hieß „Glühwürmchen-Reigen“, der Name war für die Karte zu lang |
+| Der Honigbaum, der Steinschleifer | Ein Stern bringt zusätzlich 3 Sternfunken. |
+| Der Wunschbrunnen | Das gewünschte Fundstück hat ab Stufe 9 schon zwei Sterne. |
+| Der Pilzkreis | Gelingt in drei von vier Fällen (statt zwei von drei). Hineintreten bringt +30 % Leben (statt 20 %). Steht erst im zweiten Abschnitt, vorher hat man oft noch kein Fundstück. |
+| Der Spiegelsee | Das Spiegelbild hat einen Stern mehr, dazu 3 Sternfunken. |
+| Die Tauschhändlerin | Das eingetauschte Fundstück hat einen Stern mehr, dazu 5 statt 3 Sternfunken. Der Nachlass gilt bis zum Ende der Expedition. |
+| Der Steinschleifer | Der Kristall lädt 3 statt 2 Sekunden schneller. Steht erst im zweiten Abschnitt. |
+| Der alte Schacht | Das Glanzstück kostet kein Herz mehr. Erz bringt 4 statt 6 Sternfunken. |
+
+**Segen und Training** (nur auf Karten mit Figuren)
+
+| | vorher | jetzt | erspart im Lauf so viele Herzen (Stufe 10 / 20) |
+|---|---|---|---|
+| Eichenkraft | +20 % Leben | gleich | 2,1 / 1,1 |
+| Funkenklinge | +15 % Angriff | +40 % | 1,7 / 1,6 |
+| Flinke Pfoten | +15 % Tempo | +40 % | 1,7 / 1,2 |
+| Sternenstaub | +35 Mana zu Beginn | volle Mana zu Beginn, dazu +30 Mana nach jeder Fähigkeit | 2,3 / 1,5 |
+| Rindenhaut | +12 Rüstung | +22 | 3,3 / 2,2 |
+| Glücksfund | +2 Sternfunken je Sieg | gleich | 3,1 / 3,6 |
+| Training am Lagerfeuer | +8 % Angriff | +10 % Angriff und Leben | 1,9 / 1,5 |
+
+**Wert der Angebote** (ersparte Herzen, wenn man das Angebot an beiden Begegnungen bekommt; auf echten Karten, 32 Läufe je Zeile, ±0,5)
+- Stufe 10: Fundstück aus dem Korb 3,0 · Schuhe flicken 3,3 · Wachs 2,3 · Fundstück wünschen 3,3 · Segen 3,2 · Held 2,5 · Funkenglas 3,2 · Moos 2,3. Pilzkreis (nur einmal, im zweiten Abschnitt) 0,6 und 1,6.
+- Stufe 20: Spiegelsee 0,2 und 1,3 · Tauschen 0,6, Handeln 2,4 · Segen 2,6 · Ruf des Sieges 4,3 mit drei Siegen, deshalb zurück auf zwei · Schleifen 0,8, Polieren 1,1 (nur einmal) · Glanzstück 0,8 (±1,1), Erz 2,3 mit 5 Sternfunken, deshalb 4. Spiegelsee und Tauschen haben danach noch Sternfunken dazubekommen.
+- **Bleibt schwächer:** die Angebote der Grotte, die ein Fundstück verändern. Auf Stufe 20 steckt mehr Stärke in Ausrüstung und Helden als in einem einzelnen Stück. Das gehört zum Paket „Mehr Vielfalt im Kampf“ (IDEEN.md).
+
+**Auf der Karte** (je Weg, 1.650 Karten): 8,2 Kämpfe, 2,0 Begegnungen, 1,8 Lagerfeuer und Händler.
+
+#### Neu geeicht – und ein Fehler in meinen alten Zahlen
+- **Der Fehler:** Das Messwerkzeug hat für benachbarte Startwerte fast denselben Zufall benutzt. Auf den Stufen 5 und 8 bis 11 hatte dadurch jede gemessene Expedition nur vier Kämpfe statt acht. Segen, Training, Rast und Heiltee waren gar nicht dabei. Die Angabe „höchstens jede dritte Expedition“ aus 0.9.116 war deshalb falsch.
+- **Nachgemessen auf echten Karten:** Version 0.9.117 schaffte ein guter Packer in 75 bis 100 % der Läufe, im Mittel in 85 %.
+- **Jetzt geeicht** auf echten Karten des Spiels, der Weg Ebene für Ebene gewählt, mit allem, was ein Spieler bekommt (16 Spieler, 14 Karten je Stufe, 48 Läufe je Stufe mit Plan und 32 ohne, ±7 Punkte):
+
+| Stufe | 0.9.117, guter Packer | 0.9.118, guter Packer | 0.9.118, ohne Plan |
+|---|---|---|---|
+| 5 | 94 % | 27 % | 16 % |
+| 6 | 88 % | 29 % | 22 % |
+| 7 | 75 % | 25 % | 12 % |
+| 8 | 81 % | 31 % | 9 % |
+| 9 | 75 % | 27 % | 12 % |
+| 10 | 75 % | 21 % | 0 % |
+| 11 | 100 % | 29 % | 12 % |
+| 12 | 75 % | 31 % | 6 % |
+| 13 | 88 % | 27 % | 3 % |
+| 14 | 81 % | 27 % | 9 % |
+| 15 | 81 % | 21 % | 9 % |
+| 16 | 94 % | 29 % | 3 % |
+| 17 | 88 % | 31 % | 0 % |
+| 18 | 94 % | 33 % | 0 % |
+| 19 | 88 % | 27 % | 3 % |
+| 20 | 81 % | 21 % | 3 % |
+
+Mittel: 85 % / 27 % / 7 %. 16, 48 und 32 Läufe je Zeile; bei 48 Läufen liegt der wahre Wert meist innerhalb von ±7 Punkten.
+
+- **Wo man verliert:** Auftakt 0,1 Niederlagen je Lauf, Abschnitt 1 etwa 1,1, Abschnitt 2 etwa 1,8, Abschnitt 3 etwa 1,4. Jeder Abschnitt fordert, keiner ist eine Mauer vor der ersten Entscheidung.
+- **Packen entscheidet:** Mit Plan schafft man etwa viermal so viele Expeditionen wie ohne.
+- **Ab Stufe 21** ein fester Zuschlag (`AG.PACK.AFTER`): im dritten Gebiet an den Stufen 21 bis 23 gemessen (ein guter Packer schafft dort 34 bis 50 %, vorher 94 bis 100 %), danach nur so viel, dass nichts leichter wird. Jedes Gebiet bekommt mit seinem Paket eine eigene Eichung.
+- **Laufende Expeditionen** behalten Karte, Segen und Gegnerstärke von vorher.
+- **Mitgeliefert (Hinweis des Nutzers mit Bild vom 24.12.):** Bei sechs verschiedenen Helden schoben sich die Synergie-Schilder im Kampf in drei Reihen unter die Medaillons des Rucksacks. Jetzt sind es höchstens zwei gleich breite Reihen (nachgemessen für alle 847 Gruppen aus einem bis sechs Helden).
+- **Grenze:** Der Testspieler prüft bis zu sechs Aufstellungen im Voraus und packt sehr gut. Für einen Menschen ist es eher noch schwerer.
+
+### Begegnungen und Runen im Feinen (Skizzen 29 bis 35; Begegnungen gebaut in 0.9.118, Runen noch nicht)
+Idee aus Oaken Tower (Hinweis des Nutzers vom 24.12.), Konzept mit seinem „Okay“ ausgearbeitet. Das ist der Plan vor dem Bau; wo der Abschnitt „Paket R1“ darüber etwas anderes sagt, gilt der. Die Runen warten auf ein eigenes Okay.
 
 **In fünf Sätzen**
 1. Jede Expedition hat genau zwei Begegnungen, eine im ersten und eine im zweiten Abschnitt.
@@ -2285,6 +2354,6 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 33. **Das Spiel soll schwer sein** (Nutzer am 23.12.: „Nein!! Ich will ein schweres Spiel. Schreib das in deine Notizen !!“). Die Zielwerte aus Punkt 30 sind damit ersetzt. Umgesetzt in Version 0.9.116, siehe „Das Spiel wird schwer“.
 34. **Weg bauen zurückgestellt** (Nutzer am 23.12.: „Ich würd mal des mit dem weg bauen erst mal weglassen. Machen wir anders weiter“). Als Nächstes kommt die Aschewacht. Ihr Konzept steht unter „Paket D im Feinen“ und wartet auf das Okay.
 35. **Konzept für Begegnungen und Runen ausarbeiten, Aschewacht danach** (Nutzer am 24.12.: „schau dir mal das Spiel Oaken Tower an und schau ob wir von dieser Spielidee etwas für uns nutzen können“, dann „Okay“ auf „Soll ich zuerst das genaue Konzept für die Begegnungen und Runen ausarbeiten und die Aschewacht danach bauen?“). Das gilt nur für das Konzept, nicht für den Bau. Siehe „Begegnungen und Runen im Feinen“.
-36. **R1 bauen und veröffentlichen** (Nutzer am 24.12.: „Ja schick mir den prompt und dann kannst du schon mal anfangen. Das Bild schick ich dir dann“ auf „Soll ich die Begegnungen für die Stufen 5 bis 20 bauen und veröffentlichen und dir dafür zuerst den Prompt für das Sammelbild mit den zwölf Figuren schicken?“). Gilt für die Begegnungen. Die Runen (R2) noch nicht.
+36. **R1 bauen und veröffentlichen** (Nutzer am 24.12.: „Ja schick mir den prompt und dann kannst du schon mal anfangen. Das Bild schick ich dir dann“ auf „Soll ich die Begegnungen für die Stufen 5 bis 20 bauen und veröffentlichen und dir dafür zuerst den Prompt für das Sammelbild mit den zwölf Figuren schicken?“). Gilt für die Begegnungen. Die Runen (R2) noch nicht. Umgesetzt in Version 0.9.118, siehe „Paket R1“.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.
