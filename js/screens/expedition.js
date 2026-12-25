@@ -299,7 +299,8 @@ AG.Screens.expedition = {
       go.disabled = !none && (L.on === 'm' ? L.cur == null : A.some((_, l) => !L.pick[l]));
     };
     const say = () => { const o = O[L.cur], box = q(`.en-p[data-p="${L.cur}"] .en-say`), any = L.pick.some(Boolean), t = any && o.say(r, L.pick);
-      box.innerHTML = t ? `<b>${t.n}</b>${t.l.map(l => `<span class="${l.up ? 'up' : ''}">${stars(l.s)}<em>${l.x}</em></span>`).join('')}` : '<small>Tippe an, was du auswählen willst.</small>'; };
+      const w = t && t.l[t.l.length - 1].f, f0 = asks[L.cur][0].list[0].f, wd = !!f0 && !!AG.FINDS[f0].wald; box.classList.toggle('wd', wd);
+      box.innerHTML = wd && w ? `<span class="en-n"><b>${t.n}</b>${t.l.map(l => stars(l.s)).join('<i>→</i>')}</span>${AG.Info.chain(w)}` : t ? `<b>${t.n}</b>${t.l.map(l => `<span class="${l.up ? 'up' : ''}">${stars(l.s)}<em>${l.x}</em></span>`).join('')}` : '<small>Tippe an, was du auswählen willst.</small>'; };
     show('m'); face();
     s.el.querySelectorAll('.en-o').forEach(b => b.onclick = () => {
       const i = +b.dataset.o;

@@ -1181,6 +1181,7 @@
        Einführungen und Laden weg sind). Liegen beide zum ersten Mal da, kommt das Fundstück zuerst, das Sternfeld im nächsten Kampf. */
     PACK_HINT: {
       rkF: '<b>Der Rucksack kämpft mit</b><br>Fundstücke, die im Kampf auslösen, liegen hier.<br>Die Ringfarben zeigen, für wen. Antippen erklärt es.',
+      wald: '<b>Der Rucksack kämpft mit</b><br>Fundstücke, die im Kampf auslösen, liegen hier.<br>Ist der Ring voll, sind sie bereit. Antippen erklärt es.',
       rk: '<b>Der Rucksack kämpft mit</b><br>Jedes erfüllte Sternfeld liegt hier als Medaillon.<br>Der Ring zeigt, wann es auslöst. Antippen erklärt es.'
     },
     packHint() {
@@ -1191,7 +1192,7 @@
         const m = next();
         if (this.phase !== 'prep' || !this.active() || n > 200 || !m) return;
         if (document.querySelector('.sheet-wrap, .tipbox') || performance.now() < (this._banT || 0) + 300) { this._rkT = setTimeout(() => tryIt(n + 1), 600); return; }
-        AG.UI.tip(m.el, this.PACK_HINT[key(m)], 'rk-tip');
+        AG.UI.tip(m.el, this.PACK_HINT[m.find && AG.Expedition.waldOn(this.run) ? 'wald' : key(m)], 'rk-tip');
         (tut.seen = tut.seen || {})[key(m)] = 1; AG.Save.write();
       };
       this._rkT = setTimeout(() => tryIt(0), 900);

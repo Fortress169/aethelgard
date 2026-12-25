@@ -52,6 +52,11 @@
     /* Fundstücke, die man bekommen kann: der Schatz des Gebiets, soweit offen, ohne Leitstücke */
     encFinds(r) { return this.findIds(r).filter(id => !AG.FINDS[id].glanz); },
     /* Einmal gewürfelt, bleibt es dabei – auch wer das Fenster schließt und wieder öffnet, sieht dieselben */
+    /* Der Wunschbrunnen: zwölf Fundstücke, die Hälfte davon verwandt mit denen, die man schon hat */
+    encWish(r) {
+      const own = new Set(this.encOwn(r).flatMap(g => AG.famsOf(g.id))), all = this.encFinds(r), kin = shuffle(all.filter(id => AG.famsOf(id).some(f => own.has(f)))).slice(0, 6);
+      const got = new Set([...kin, ...shuffle(all.filter(id => !kin.includes(id)))].slice(0, 12)); return all.filter(id => got.has(id));
+    },
     encRoll(n, key, make) { n.roll = n.roll || {}; if (!n.roll[key]) { n.roll[key] = make(); AG.Save.write(); } return n.roll[key]; },
 
     /* Ein Fundstück geschenkt bekommen: Es liegt kostenlos im Angebot und bleibt dort, bis es gepackt ist. → { i } oder { side } */
@@ -97,7 +102,7 @@
   const tile = g => Object.assign({ f: g.id, s: s1(g), k: g.k }, AG.FINDS[g.id].fx.grow ? { gr: g.gr || 0 } : null, AG.FINDS[g.id].kri ? { e: E.findState(g.k).e } : null);
   const where = to => to.side != null ? 'in deiner Seitentasche' : 'kostenlos in deinem Angebot';
   /* Zeile „★★ Wirkung“ */
-  const eff = (id, s, gr) => ({ s: AG.FINDS[id].glanz ? 0 : s, x: AG.findText({ id, s, gr }, 'kurz') });
+  const eff = (id, s, gr) => ({ s: AG.FINDS[id].glanz ? 0 : s, x: AG.findText({ id, s, gr }, 'kurz'), f: { id, s, gr } });   // f: Waldfunde zeigen stattdessen ihr Wann und Was
   const more = s => E.mergeOn() ? Math.min(AG.FIND.MAX, (s || 1) + 1) : s || 1;   // ein Stern mehr, sobald es Sterne gibt
   const needFind = r => E.encOwn(r).length ? '' : 'Dafür brauchst du ein Fundstück.';
   const needLow = r => E.encOwn(r, g => s1(g) < AG.FIND.MAX).length ? '' : needFind(r) || 'Deine Fundstücke haben schon alle Sterne.';
@@ -126,8 +131,8 @@
       { t: 'Honig naschen', d: '+1 Herz, auch über das Maximum hinaus.', ic: 'i-heart', run(r) { r.hearts++; r.maxHearts = Math.max(r.maxHearts, r.hearts); return { toast: '+1 Herz' }; } },
       { t: 'Wachs mitnehmen', two: () => E.mergeOn() ? WACHS : FUNKEN }] },
     brunnen: { gb: 0, at: 3, name: 'Der Wunschbrunnen', say: 'Tief unten leuchtet es. Einen Wunsch hast du frei.', a: [
-      { t: 'Fundstück wünschen', d: () => E.mergeOn() ? 'Eins deiner Wahl, schon mit zwei Sternen und kostenlos.' : 'Eins deiner Wahl liegt kostenlos in deinem Angebot.', ic: 'itm-f_mondsplitter', tone: 'find', ok: 'Wünschen',
-        ask: r => [{ q: 'Was wünschst du dir?', list: E.encFinds(r).map(f => ({ f, s: E.mergeOn() ? 2 : 1 })) }],
+      { t: 'Fundstück wünschen', d: () => E.mergeOn() ? 'Eins von zwölf Fundstücken, schon mit zwei Sternen und kostenlos.' : 'Eins von zwölf Fundstücken liegt kostenlos in deinem Angebot.', ic: 'itm-f_mondsplitter', tone: 'find', ok: 'Wünschen',
+        ask: (r, n) => [{ q: 'Was wünschst du dir?', list: E.encRoll(n, 'a', () => E.encWish(r)).map(f => ({ f, s: E.mergeOn() ? 2 : 1 })) }],
         say: (r, [a]) => ({ n: plain(a.f), l: [eff(a.f, a.s)] }),
         run(r, [a]) { const to = E.giveFind(r, a.f, { s: a.s }); return { toast: `<b>${plain(a.f)}</b> liegt ${where(to)}` }; } },
       segen('Um Segen bitten', 'Der Wunschbrunnen')] },

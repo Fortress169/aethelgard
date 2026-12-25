@@ -24,9 +24,9 @@
   const F = AG.FINDS, Q = AG.FIND, sz = [0, 1, 1.9, 2.8, 3.6, 4.3];
   /* Übliche Stärke jeder Wirkung für ein kleines Stück mit einem Stern, das höchstens alle drei Sekunden auslöst. Große Stücke bekommen mehr
      (sz), seltenere im gleichen Maß. Die Zahl am Stück ist die, die im Kampf gilt. */
-  const STD = AG.CHAIN_STD = { atk: 0.09, krit: 0.07, tempo: 0.45, gift: 0.23, nebel: 0.055, stich: 0.11, biene: 2.4, irr: 2.2, hieb: 0.9, heil: 0.027, schild: 0.025, def: 2, mana: 17, amp: 0.18, wolf: 0.015, knall: 1.4, stachel: 3.5 };
+  const STD = AG.CHAIN_STD = { atk: 0.022, krit: 0.022, tempo: 0.13, gift: 0.045, nebel: 0.009, stich: 0.028, biene: 0.6, irr: 0.48, hieb: 0.18, heil: 0.018, schild: 0.017, def: 1.3, mana: 8, amp: 0.035, wolf: 0.01, knall: 0.42, stachel: 1.3 };
   /* Ausgleich der Familien */
-  const FAM = AG.CHAIN_FAM = { jagd: 1.5, dorn: 1.1, bluete: 0.7, mond: 1.15, pilz: 0.9 };
+  const FAM = AG.CHAIN_FAM = { jagd: 1.35, dorn: 0.95, bluete: 0.85, mond: 1.25, pilz: 0.9 };
   const MIX = 0.85;   // so stark ist das Was eines Rezepts, gemessen an seinen Teilen
   const round = (k, v) => { const u = k === 'def' ? 0.5 : k === 'mana' ? 1 : k === 'stachel' || k === 'knall' ? 0.1 : v >= 0.995 ? 0.1 : v >= 0.095 ? 0.01 : 0.005; return Math.max(u, Math.round(v / u) * u); };
   const famK = f => f.length ? f.reduce((a, q) => a * FAM[q], 1) ** (1 / f.length) : 1;
