@@ -252,7 +252,7 @@
       preload([...[...this.heroes, ...this.foes].map(skinOf), ...later(this.foes)]);
       this.setHeader();
       this.q('result').hidden = true; this.q('pack').hidden = false;
-      if (run.phase === 'result') { this.phase = 'done'; this.q('bottom').innerHTML = ''; this.showResult(run.res); return; }
+      if (run.phase === 'result') { this.phase = 'done'; this.showResult(run.res); return; }
       this.phase = this.sim.over ? 'end' : 'fight';
       this.resultShown = false;
       this.renderPrep();
@@ -1410,7 +1410,6 @@
       const run = this.run, f = this.fight, rw = run.rw || {};
       const box = this.q('result');
       this.resultShown = true;
-      this.q('bottom').innerHTML = '';
       this.medOff(); this.q('pack').hidden = true; this._bz = 0;
       const hearts = Array.from({ length: run.maxHearts }, (_, i) => AG.icon('i-heart', i < run.hearts ? 'on' : 'off')).join('');
       if (res === 'win') {
