@@ -215,7 +215,7 @@
   };
   /* Was ein Wert im Kampf bewirkt – mit den echten Zahlen des Helden */
   AG.statTip = (k, s, id) => {
-    const pct = v => `${String(Math.round(v * 1000) / 10).replace('.', ',')} %`, n = AG.HEROES[id].name, P = s.perks || {}, kt = (s.crit || 0) + ((AG.COMBAT[id] || {}).crit || 0);
+    const pct = v => `${String(Math.round(v * 1000) / 10).replace('.', ',')} %`, n = AG.HEROES[id].name, P = s.perks || {}, kt = (s.crit || 0) + ((AG.COMBAT[id] || {}).crit || 0);
     const red = m => 1 - 100 / (100 + s.def * 3 * m);
     return ({
       power: `<b>Kampfkraft</b><br>Alle Werte, Ausrüstung und Kniffe in einer Zahl. Je höher, desto stärker ist ${n} im Kampf.`,
@@ -223,7 +223,7 @@
       atk: `<b>Angriff ${Math.round(s.atk)}</b><br>Schaden pro Treffer, bevor die Rüstung des Gegners ihn mindert. Auch die Fähigkeit wird damit stärker.`,
       def: `<b>Rüstung ${Math.round(s.def)}</b><br>Hält <span class="tip-v">${pct(red(1))}</span> des Schadens ab, bei Magie <span class="tip-v">${pct(red(0.5))}</span>.`,
       spd: `<b>Tempo ${Math.round(s.spd * 100)}</b><br><span class="tip-v">${String(Math.round(s.spd * 100) / 100).replace('.', ',')}</span> Angriffe pro Sekunde.`,
-      crit: `<b>Krit ${pct(s.crit)}</b><br>Chance auf einen kritischen Treffer mit <span class="tip-v">${Math.round((1.6 + (P.critDmg || 0) + Math.max(0, kt - 1)) * 100)} %</span> Schaden.${kt > 1 ? ' Was über 100 % hinausgeht, macht jeden Treffer stärker.' : ''}`,
+      crit: `<b>Krit ${pct(s.crit)}</b><br>Chance auf einen kritischen Treffer mit <span class="tip-v">${Math.round((1.6 + (P.critDmg || 0) + Math.max(0, kt - 1)) * 100)} %</span> Schaden.${kt > 1 ? ' Was über 100 % hinausgeht, macht jeden Treffer stärker.' : ''}`,
       ls: `<b>Lebensraub ${pct(s.ls)}</b><br>${n} heilt sich um diesen Anteil des verursachten Schadens.`,
       mana: `<b>Startmana +${Math.round(s.mana)}</b><br>Jeder Kampf beginnt mit mehr Mana – die Fähigkeit kommt früher.`,
       regen: `<b>Regeneration ${pct(s.regen)}</b><br>Heilt pro Sekunde diesen Anteil des Lebens.`
@@ -361,12 +361,14 @@
 
     /* ---------- Toast ---------- */
     toast(msg, kind = '') {
-      const t = document.createElement('div');
-      t.className = 'toast ' + kind;
-      t.innerHTML = msg;
-      $('#toast-layer').appendChild(t);
-      setTimeout(() => t.classList.add('out'), 2200);
-      setTimeout(() => t.remove(), 2700);
+      // dieselbe Meldung noch einmal: Sie bleibt einfach länger stehen, statt sich zu stapeln
+      let t = [...$('#toast-layer').children].find(n => n._msg === msg && !n.classList.contains('out'));
+      if (t) t._t.forEach(clearTimeout);
+      else {
+        t = document.createElement('div'); t.className = 'toast ' + kind; t.innerHTML = msg; t._msg = msg;
+        $('#toast-layer').appendChild(t);
+      }
+      t._t = [setTimeout(() => t.classList.add('out'), 2200), setTimeout(() => t.remove(), 2700)];
     },
 
     /* ---------- Erklär-Blase: kurz antippen, erscheint direkt am Element, nächster Tipp schließt sie ---------- */
@@ -490,7 +492,7 @@
         stats: () => [
           ['hp', 'Wie viel Schaden ein Held aushält.'], ['atk', 'Schaden pro Treffer – stärkt auch die Fähigkeit.'],
           ['def', 'Mindert erlittenen Schaden, bei Magie nur halb so stark.'], ['spd', 'Angriffe pro Sekunde (100 = einer pro Sekunde).'],
-          ['crit', 'Chance auf einen Treffer mit 160 % Schaden.'], ['ls', 'Heilt um einen Teil des verursachten Schadens.'],
+          ['crit', 'Chance auf einen Treffer mit 160 % Schaden.'], ['ls', 'Heilt um einen Teil des verursachten Schadens.'],
           ['mana', 'Mehr Mana zu Beginn – die Fähigkeit kommt früher.'], ['regen', 'Heilt jede Sekunde einen Teil des Lebens.']
         ].map(([k, d]) => row(icon(AG.STATS[k].icon), k === 'regen' ? 'Regeneration' : AG.STATS[k].name, d)).join('')
           + '<p class="cx-note">Tipp: Auf der Heldenseite jeden Wert antippen.</p>',
@@ -499,7 +501,7 @@
             amp: ['Fähigkeiten wirken stärker', v => '+' + pc(v)], manaOnCast: ['Mana nach jeder Fähigkeit', v => '+' + v],
             fullMana: ['Startet mit voller Mana', () => ''], critDmg: ['Krits treffen härter', v => '+' + pc(v)],
             critHeal: ['Krits heilen', v => pc(v) + ' des Schadens'], thorns: ['Dornen: Schaden zurück', v => pc(v)],
-            startShield: ['Schild zu Kampfbeginn', v => pc(v) + ' Leben'], lowShield: ['Notschild unter 30 % Leben', v => pc(v) + ' Leben'],
+            startShield: ['Schild zu Kampfbeginn', v => pc(v) + ' Leben'], lowShield: ['Notschild unter 30 % Leben', v => pc(v) + ' Leben'],
             revive: ['Steht einmal wieder auf', v => 'mit ' + pc(v) + ' Leben'] }, by = {};
           Object.keys(AG.ITEMS).filter(k => AG.ITEMS[k].perk).forEach(k => { const t = Object.keys(AG.ITEMS[k].perk)[0]; (by[t] = by[t] || []).push(k); });
           // zwei Seiten; die Bilder je Kniff stehen in höchstens zwei gleich langen Reihen (bis zu drei nebeneinander)

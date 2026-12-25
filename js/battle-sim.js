@@ -44,11 +44,11 @@ window.AG = window.AG || {};
 
   /* Positions-Stärken der Helden: hängen von der Rolle und dem Startfeld ab */
   const POS = {
-    tank:     { name: 'Beschützer', where: 'vordersten Reihe', text: '+20 % Leben und fängt 25 % des Schadens ab, den Verbündete direkt neben ihm erleiden.', ok: (r, c) => r === HERO_ROW },
-    ranger:   { name: 'Ruhige Hand', where: 'hintersten Reihe', text: '+15 % Angriff.', ok: (r, c) => r === ROWS - 1 },
-    mage:     { name: 'Ruhige Hand', where: 'hintersten Reihe', text: '+15 % Angriff.', ok: (r, c) => r === ROWS - 1 },
-    assassin: { name: 'Flanke', where: 'äußeren Spalte', text: '+15 % kritische Trefferchance.', ok: (r, c) => c === 0 || c === COLS - 1 },
-    support:  { name: 'Nahe Hand', where: 'neben Verbündeten', text: 'Heilt und schützt direkte Nachbarn 30 % stärker.', ok: null }
+    tank:     { name: 'Beschützer', where: 'vordersten Reihe', text: '+20 % Leben und fängt 25 % des Schadens ab, den Verbündete direkt neben ihm erleiden.', ok: (r, c) => r === HERO_ROW },
+    ranger:   { name: 'Ruhige Hand', where: 'hintersten Reihe', text: '+15 % Angriff.', ok: (r, c) => r === ROWS - 1 },
+    mage:     { name: 'Ruhige Hand', where: 'hintersten Reihe', text: '+15 % Angriff.', ok: (r, c) => r === ROWS - 1 },
+    assassin: { name: 'Flanke', where: 'äußeren Spalte', text: '+15 % kritische Trefferchance.', ok: (r, c) => c === 0 || c === COLS - 1 },
+    support:  { name: 'Nahe Hand', where: 'neben Verbündeten', text: 'Heilt und schützt direkte Nachbarn 30 % stärker.', ok: null }
   };
   /* Für die Anzeige: Stärke eines Helden auf einem Feld (allies: Felder der anderen Helden auf dem Brett) */
   function posInfo(kind, r, c, allies) {

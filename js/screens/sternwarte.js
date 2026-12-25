@@ -12,9 +12,9 @@ AG.Screens.sternwarte = {
     const T = AG.TALENTS[id], R0 = AG.RANKS[r - 1], R1 = AG.RANKS[r];
     const row = (ic, b, s, cls = '') => `<div class="sw-row ${cls}"><span class="sw-ic${ic[0] === '<' && ic.includes('pic') ? ' art' : ''}">${ic}</span><span><b>${b}</b><small>${s}</small></span></div>`;
     const tal = AG.icon(T.icon), mas = '✦', gem = AG.icon('i-rank'), W = AG.AWAKE[id];
-    if (!R1) return row(gem, W ? `Erwacht: ${W.name}` : 'Höchster Rang erreicht', `+${Math.round((r - 1) * AG.RANK_K * 100)} % Leben und Angriff · Stufengrenze ${R0.cap}`)
+    if (!R1) return row(gem, W ? `Erwacht: ${W.name}` : 'Höchster Rang erreicht', `+${Math.round((r - 1) * AG.RANK_K * 100)} % Leben und Angriff · Stufengrenze ${R0.cap}`)
       + row(tal, `Talent: ${T.name}`, T.desc) + row(mas, AG.MASTER.name, AG.MASTER.desc, 'gold');
-    return row(gem, `+${Math.round(AG.RANK_K * 100)} % Leben und Angriff`, `insgesamt +${Math.round(r * AG.RANK_K * 100)} %`)
+    return row(gem, `+${Math.round(AG.RANK_K * 100)} % Leben und Angriff`, `insgesamt +${Math.round(r * AG.RANK_K * 100)} %`)
       + row('▲', `Stufengrenze ${R0.cap} → ${R1.cap}`, 'Training geht weiter')
       + (r + 1 === 3 ? row(tal, `Neues Talent: ${T.name}`, T.desc, 'new')
         : r + 1 === 5 ? (W ? row(mas, `Erwachen: ${W.name}`, `Neue Gestalt · ${AG.MASTER.desc}`, 'new gold') : row(mas, `${AG.MASTER.name}`, AG.MASTER.desc, 'new gold'))

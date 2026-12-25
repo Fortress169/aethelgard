@@ -357,7 +357,7 @@
           const gain = Math.round((AG.heroPower(a.id, null, E.packItems(a, fld, r), a.st) / AG.heroPower(a.id, null, [], a.st) - 1) * 100);
           const cnt = `${mine.length} ${mine.length === 1 ? 'Stück' : 'Stücke'}${nf ? `<i>·</i>${nf} ${nf === 1 ? 'Fundstück' : 'Fundstücke'}` : ''}`;
           lines.push(`<div class="sp-l2">${!mine.length ? '<span class="mut">Im Rucksack liegt noch nichts für diesen Helden.</span>'
-            : wears ? `<span class="mut">Rucksack:</span> ${cnt}<i>·</i><span class="up">${gain < 0 ? '−' : '+'}${Math.abs(gain)} % Kampfkraft</span>` : '<span class="warn">Steht nicht auf dem Feld – die Ausrüstung im Rucksack ruht.</span>'}</div>`);
+            : wears ? `<span class="mut">Rucksack:</span> ${cnt}<i>·</i><span class="up">${gain < 0 ? '−' : '+'}${Math.abs(gain)} % Kampfkraft</span>` : '<span class="warn">Steht nicht auf dem Feld – die Ausrüstung im Rucksack ruht.</span>'}</div>`);
         }
         lines.push(`<div class="sp-l3">${can ? `Verkaufen: auf <b>Verkauf</b> ziehen oder dort antippen <span class="val">+${E.sellValue(a)}</span>${coin()}` : 'Dein letzter Held – er bleibt bei dir.'}</div>`);
         return `<div class="sp-info det"><div class="sp-dt">${lines.join('')}</div></div>`;
@@ -878,7 +878,7 @@
           <div class="np-kicker">Rezept entdeckt</div>
           <h3>${esc(F.name)}</h3>
           <div class="ul-pic pk-pic"><div class="mxr-row">${pic(to.from[0])}<b>+</b>${pic(to.from[1])}<b>=</b>${pic(to.id, 'to')}</div><i class="ul-shine"></i></div>
-          <p class="np-text">${F.txt(to.s).replace('|', ' ').replace(/ (?=\S+$)/, '\u00a0').replace(/^./, c => c.toUpperCase())}.</p>
+          ${F.wald ? `<div class="mxr-say">${IF.chain({ id: to.id, s: to.s })}</div>` : `<p class="np-text">${F.txt(to.s).replace('|', ' ').replace(/ (?=\S+$)/, '\u00a0').replace(/^./, c => c.toUpperCase())}.</p>`}
           <div class="mx-row one"><button class="mx-btn gold" data-a="ok">Weiter</button></div>
         </div>`, { center: true, cls: 'mx-pop ul-pop', onClose: () => { teaching = false; lesson(); } });
       c.el.querySelector('[data-a=ok]').onclick = c.close;

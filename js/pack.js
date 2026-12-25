@@ -64,7 +64,7 @@
        Fundstücke haben jetzt Formen: Was nicht mehr passt, rückt auf den nächsten freien Platz, sonst in die Seitentasche, sonst gibt es
        den vollen Preis zurück. Was noch an Kämpfen kommt, wird neu geeicht. */
     waldFix(r) {
-      r.gr = 1; r.w3 = 1;   // die Gegner sind auf den großen Rucksack geeicht, dazu gehört eins von drei nach jedem Sieg
+      r.gr = 1; r.w3 = 1;   // eins von drei nach jedem Sieg gehört zum großen Rucksack dazu
       const old = r.pack.it, is = it => AG.FINDS[(this.piece(it.k, r) || {}).id];
       r.pack.it = old.filter(it => !is(it));
       old.filter(is).forEach(it => {
@@ -79,6 +79,7 @@
       if (r.gl && !r.gl.opt && !r.gl.got) delete r.gl;
       if (!r.gear.some(g => AG.FINDS[g.id] && AG.FINDS[g.id].glanz)) { delete r.gl; this.giftOpen(r); }
       const here = r.at == null ? null : r.floors.flat().find(n => n.id === r.at), at = here ? here.f : -1;
+      if (here && (here.sec || here.step === 3)) r.tt = 'tune121';   // erster Abschnitt schon vorbei: Die Gegner bleiben so stark wie in der Version, in der er gepackt wurde
       r.floors.flat().forEach(n => { const f = n.fight; if (!f || n.f <= at) return;
         if (f.need != null) f.mul = (f.mul || 1) / (f.cal || 1);
         ['cal', 'need', 'av', 'zh', 'old'].forEach(k => { delete f[k]; }); });

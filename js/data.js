@@ -96,7 +96,7 @@ AG.BUILDINGS = {
                  desc: 'Hier werben die Helden von Mooswinkel neue Gefährten an.',
                  // Trupp und Feld wachsen nur bis Stufe 5, danach: mehr und bessere Aufträge
                  bonus: l => { const m = Math.min(5, l);
-                   return `Trupp ${4 + m} Helden · ${3 + Math.ceil(m / 2)} aufs Feld · ${AG.GUILD.count(l)} Aufträge täglich` + (l > 1 ? ` · Belohnung +${Math.round((AG.GUILD.mult(l) - 1) * 100)} %` : ''); },
+                   return `Trupp ${4 + m} Helden · ${3 + Math.ceil(m / 2)} aufs Feld · ${AG.GUILD.count(l)} Aufträge täglich` + (l > 1 ? ` · Belohnung +${Math.round((AG.GUILD.mult(l) - 1) * 100)} %` : ''); },
                  cost: l => ({ gold: 120 * l * l, amber: l > 5 ? 3 * (l - 1) : l > 1 ? 2 * (l - 1) : 0 }),
                  spot: { x: 77, y: 41 }, area: [58, 28, 98, 53] },
   schmiede:    { name: 'Schmiede', icon: 'b-forge', maxLevel: 10,
@@ -216,21 +216,21 @@ AG.stage = n => {
 
 /* Gegner-Eigenschaften: Elite-Gegner, harte Stellen und Bosse ab dem 2. Gebiet. Jede hat Farbe und Zeichen (24er-Raster) */
 AG.AFFIX = {
-  dornen:     { name: 'Dornen',     color: '#4fae3a', text: 'Wer ihn im Nahkampf trifft, bekommt 20 % des Schadens zurück.', tip: 'Fernkämpfer meiden die Dornen.',
+  dornen:     { name: 'Dornen',     color: '#4fae3a', text: 'Wer ihn im Nahkampf trifft, bekommt 20 % des Schadens zurück.', tip: 'Fernkämpfer meiden die Dornen.',
     d: 'M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z' },
-  eisenhaut:  { name: 'Eisenhaut',  color: '#8d9bb0', text: 'Startet mit einem Schild von 30 % seines Lebens.', tip: 'Viel Schaden bricht den Schild schnell.',
+  eisenhaut:  { name: 'Eisenhaut',  color: '#8d9bb0', text: 'Startet mit einem Schild von 30 % seines Lebens.', tip: 'Viel Schaden bricht den Schild schnell.',
     d: 'M12 2l8.5 3.2v6.3c0 5.2-3.6 9.2-8.5 10.9-4.9-1.7-8.5-5.7-8.5-10.9V5.2z' },
-  raserei:    { name: 'Raserei',    color: '#f07a1a', text: 'Unter halbem Leben greift er 50 % schneller an.', tip: 'Schnell zu Ende bringen.',
+  raserei:    { name: 'Raserei',    color: '#f07a1a', text: 'Unter halbem Leben greift er 50 % schneller an.', tip: 'Schnell zu Ende bringen.',
     d: 'M12.5 1.5c.8 4.4 6.5 6.6 6.5 13a7 7 0 0 1-14 0c0-3.4 2-5.6 3.3-6.8.1 2.3 1 3.6 2.3 3.8-.4-3.6-.4-6.9 1.9-10z' },
-  lebensraub: { name: 'Lebensraub', color: '#c4213f', text: 'Heilt sich um 25 % des Schadens, den er austeilt.', tip: 'Gut schützen, damit er wenig trifft.',
+  lebensraub: { name: 'Lebensraub', color: '#c4213f', text: 'Heilt sich um 25 % des Schadens, den er austeilt.', tip: 'Gut schützen, damit er wenig trifft.',
     d: 'M12 1.8c4.4 6.3 7.4 9.8 7.4 13.6a7.4 7.4 0 0 1-14.8 0c0-3.8 3-7.3 7.4-13.6z' },
-  flink:      { name: 'Flink',      color: '#d9489f', text: 'Läuft und greift 30 % schneller an.', tip: 'Er erreicht die hintere Reihe schnell.',
+  flink:      { name: 'Flink',      color: '#d9489f', text: 'Läuft und greift 30 % schneller an.', tip: 'Er erreicht die hintere Reihe schnell.',
     d: 'M14 1.5L4 13.6h6.6L9 22.5l11-13h-6.8z' },
   rufer:      { name: 'Rufer',      color: '#8a52d6', text: 'Ruft bei halbem Leben zwei Schergen herbei.', tip: 'Flächenschaden hilft gegen die Schergen.',
     d: 'M2.5 9.2h3.6L18.5 3v18L6.1 14.8H2.5zM7 15.5h3.2l1.4 5.5H8.4z' },
   frost:      { name: 'Frost',      color: '#3fa9ec', text: 'Seine Treffer verlangsamen das Ziel kurz.', tip: 'Ein Beschützer vorne fängt das ab.',
     d: 'M10.6 1.5h2.8v6.1l4.4-3.4 1.7 2.2-5 3.9 6.2.9-.4 2.8-6.3-.9 3.8 5-2.2 1.7-3.6-4.7-3.6 4.7-2.2-1.7 3.8-5-6.3.9-.4-2.8 6.2-.9-5-3.9 1.7-2.2 4.4 3.4z' },
-  anfuehrer:  { name: 'Anführer',   color: '#e9b320', text: 'Gegner direkt neben ihm machen 20 % mehr Schaden.', tip: 'Ihn zuerst ausschalten.',
+  anfuehrer:  { name: 'Anführer',   color: '#e9b320', text: 'Gegner direkt neben ihm machen 20 % mehr Schaden.', tip: 'Ihn zuerst ausschalten.',
     d: 'M2.5 18.5L1.5 6.5l6 4.8L12 3l4.5 8.3 6-4.8-1 12zM3 20h18v2.2H3z' }
 };
 /* Angeborene Fähigkeiten der Gebietsbewohner: gleiche Form wie die Eigenschaften, damit Anzeige und Symbole gleich funktionieren */
@@ -241,7 +241,7 @@ AG.FOE_ABIL = {
     d: 'M9.5 2.5h5v7h7v5h-7v7h-5v-7h-7v-5h7z' },
   leap:    { name: 'Sprung',       color: '#c46be0', text: 'Springt gezielt die hinteren Helden an.', tip: 'Hinten nicht nur zerbrechliche Helden aufstellen.',
     d: 'M3 20c3-9 8-14 15-15l-1.5-2.5L22 4l-2 5.5-2-2.4C12 8.5 8 12.5 6 20z' },
-  mirror:  { name: 'Spiegelglanz', color: '#4a9fd4', text: 'Wirft 30 % des erlittenen Schadens zum Angreifer zurück.', tip: 'Mit Fähigkeiten statt vieler kleiner Treffer angreifen.',
+  mirror:  { name: 'Spiegelglanz', color: '#4a9fd4', text: 'Wirft 30 % des erlittenen Schadens zum Angreifer zurück.', tip: 'Mit Fähigkeiten statt vieler kleiner Treffer angreifen.',
     d: 'M12 1.5l7.5 10.5L12 22.5 4.5 12zM12 5.5 7.5 12 12 18.5z' },
   burn:    { name: 'Glutbiss',     color: '#f0662a', text: 'Treffer setzen das Ziel in Brand: Schaden über drei Sekunden.', tip: 'Heiler halten den Brand gut aus.',
     d: 'M12.5 1.5c.8 4.4 6.5 6.6 6.5 13a7 7 0 0 1-14 0c0-3.4 2-5.6 3.3-6.8.1 2.3 1 3.6 2.3 3.8-.4-3.6-.4-6.9 1.9-10z' },
@@ -265,7 +265,7 @@ AG.FOE_ABIL = {
     d: 'M2 9.5h10V5l7.5 7-7.5 7v-4.5H2zM20.5 3h2.5v18h-2.5z' },
   chain:   { name: 'Kettenblitz',  color: '#c89400', text: 'Seine Blitze springen auf bis zu zwei Helden neben dem Ziel über.', tip: 'Helden nicht zu dicht aneinander stellen.',
     d: 'M13.5 1.5 4 13.5h6.5L9 22.5l10-12.5h-6.5z' },
-  shell:   { name: 'Krabbenpanzer', color: '#cf4f36', text: 'Nimmt 40 % weniger Schaden, bis er unter halbes Leben fällt. Dann bricht der Panzer.', tip: 'Viel Schaden auf einmal knackt ihn schneller.',
+  shell:   { name: 'Krabbenpanzer', color: '#cf4f36', text: 'Nimmt 40 % weniger Schaden, bis er unter halbes Leben fällt. Dann bricht der Panzer.', tip: 'Viel Schaden auf einmal knackt ihn schneller.',
     d: 'M12 2l9 4v6c0 5-4 9-9 10.5C7 21 3 17 3 12V6zM6 9h12v2H6zm0 4h12v2H6z', fill: 'evenodd' },
   nettle:  { name: 'Nesselgift',   color: '#b54fcf', text: 'Wer ihn im Nahkampf trifft, wird kurz gelähmt.', tip: 'Fernkämpfer haben es leichter.',
     d: 'M12 3a8 8 0 0 1 8 8H4a8 8 0 0 1 8-8zM6 12h2v8l-1 2-1-2zm5 0h2v9l-1 2-1-2zm5 0h2v8l-1 2-1-2z' },
@@ -281,7 +281,7 @@ AG.FOE_ABIL = {
     d: 'M12 2c3 4.5 5 7 5 9.5a5 5 0 0 1-10 0C7 9 9 6.5 12 2zM2 19.5c0-1.7 4.5-3 10-3s10 1.3 10 3-4.5 3-10 3-10-1.3-10-3z' },
   undying: { name: 'Ruhelos',      color: '#5f8a4a', text: 'Steht nach dem ersten Fall noch einmal mit halbem Leben auf.', tip: 'Er muss zweimal fallen.',
     d: 'M5 22v-9a7 7 0 0 1 14 0v9zm6-14v3H8v2h3v5h2v-5h3v-2h-3V8z', fill: 'evenodd' },
-  oath:    { name: 'Schwurbund',   color: '#6f7fd8', text: 'Nimmt 35 % weniger Schaden, solange ein Verbündeter direkt neben ihm steht.', tip: 'Erst seine Nachbarn besiegen oder ihn von ihnen trennen.',
+  oath:    { name: 'Schwurbund',   color: '#6f7fd8', text: 'Nimmt 35 % weniger Schaden, solange ein Verbündeter direkt neben ihm steht.', tip: 'Erst seine Nachbarn besiegen oder ihn von ihnen trennen.',
     d: 'M12 2l8.5 3.2v6.3c0 5.2-3.6 9.2-8.5 10.9-4.9-1.7-8.5-5.7-8.5-10.9V5.2zM12 5.5a4.5 4.5 0 1 0 0 9 3.6 3.6 0 1 1 0-9z', fill: 'evenodd' },
   weave:   { name: 'Schattenfaden', color: '#a24fe0', text: 'Verbindet alle paar Sekunden zwei Verbündete: Schaden auf einen trifft zur Hälfte den anderen.', tip: 'Flächenschaden trifft beide voll – oder sie zuerst ausschalten.',
     d: 'M5.5 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm13 12a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM7.6 8.3c2.4 1.6 3.4 3.4 4 5.4.6 1.9 1.6 2.6 4.6 2.6v2.4c-4 0-5.9-1.5-6.9-4.2-.5-1.6-1.2-2.8-3-4.1z' },
@@ -312,8 +312,8 @@ AG.FOE_ROLES = {
     tip: 'Achte auf den Pfeil: Stell einen Verteidiger in seine Spalte oder einen zähen Helden nach hinten.',
     d: 'M20 2h2v2L11.7 14.3l-2-2zM8.3 12.9l2.8 2.8-1.4 1.4-.7-.7-4.2 4.2a1.5 1.5 0 0 1-2.1-2.1L6.9 14.3l-.7-.7z' },
   banner:    { name: 'Bannerträger', color: '#d2a11f', from: 12,
-    short: 'Gegner direkt neben ihm schlagen 50 % härter zu.',
-    text: 'Gegner direkt neben ihm schlagen 50 % härter zu.',
+    short: 'Gegner direkt neben ihm schlagen 50 % härter zu.',
+    text: 'Gegner direkt neben ihm schlagen 50 % härter zu.',
     tip: 'Schalte ihn zuerst aus – stell deine Angreifer in seine Spalte.',
     d: 'M5 2h2.2v20H5zM8.5 3H21l-3.2 4.5L21 12H8.5z' },
   belagerer: { name: 'Belagerer',    color: '#e08a1e', from: 17,
@@ -323,22 +323,22 @@ AG.FOE_ROLES = {
     d: 'M3 20h18v2H3zM5.5 18.5l9.8-11.2 1.6 1.4-9.8 11.2zM17.5 1.5a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4z' },
   schild:    { name: 'Schildträger', color: '#4c86d8', from: 22,
     short: 'Schützt die Gegner hinter sich vor Angriffen aus der Ferne.',
-    text: 'Gegner hinter ihm in seiner Spalte nehmen 75 % weniger Schaden aus der Ferne.',
+    text: 'Gegner hinter ihm in seiner Spalte nehmen 75 % weniger Schaden aus der Ferne.',
     tip: 'Schalte ihn zuerst aus oder greif die Gegner dahinter im Nahkampf an.',
     d: 'M12 2l8.5 3.2v6.3c0 5.2-3.6 9.2-8.5 10.9-4.9-1.7-8.5-5.7-8.5-10.9V5.2z' },
   brandstifter: { name: 'Brandstifter', color: '#e8452c', from: 26,
     short: 'Setzt drei Felder auf deiner Seite in Brand. Wer dort steht, brennt, bis er fällt.',
-    text: 'Setzt vor dem Kampf drei Felder auf deiner Seite in Brand. Wer darauf steht oder hindurchläuft, verliert jede Sekunde 10 % Leben – bis der Brandstifter fällt.',
+    text: 'Setzt vor dem Kampf drei Felder auf deiner Seite in Brand. Wer darauf steht oder hindurchläuft, verliert jede Sekunde 10 % Leben – bis der Brandstifter fällt.',
     tip: 'Stell niemanden auf die glühenden Felder – oder schalte ihn schnell aus.',
     d: 'M12.6 1.5c.7 3 4.6 4.4 4.6 8.4a5.2 5.2 0 0 1-10.4 0c0-2.4 1.4-3.8 2.3-4.6.1 1.6.7 2.5 1.6 2.6-.3-2.4-.2-4.6 1.9-6.4zM7.5 16.5h9l-1.8 2.2H9.3zM10.2 19.6h3.6l-.6 2.9h-2.4z' },
   priester:  { name: 'Priester',     color: '#a46be0', from: 32,
     short: 'Heilt alle 4 Sekunden sich und alle Gegner in seinem Kreis.',
-    text: 'Heilt alle 4 Sekunden sich und alle Gegner direkt um ihn herum um 10 % ihres Lebens. Sein Kreis leuchtet auf dem Brett.',
+    text: 'Heilt alle 4 Sekunden sich und alle Gegner direkt um ihn herum um 10 % ihres Lebens. Sein Kreis leuchtet auf dem Brett.',
     tip: 'Schalte ihn zuerst aus – oder lass Magier auf ihn zielen, das unterbricht sein Gebet.',
     d: 'M10 2h4v6h6v4h-6v10h-4V12H4V8h6z' },
   spiegler:  { name: 'Spiegler',     color: '#35b5cf', from: 36, fill: 'evenodd',
     short: 'Wirft Zauber zurück: Magier verletzen vor allem sich selbst.',
-    text: 'Nimmt von Zaubern nur 30 % Schaden und wirft den Rest auf den Zaubernden zurück. Auf dem Brett siehst du, welcher Magier ihn ins Visier nehmen würde.',
+    text: 'Nimmt von Zaubern nur 30 % Schaden und wirft den Rest auf den Zaubernden zurück. Auf dem Brett siehst du, welcher Magier ihn ins Visier nehmen würde.',
     tip: 'Stell deine Magier so, dass ein anderer Gegner näher steht.',
     d: 'M12 1.5a6.2 7.2 0 1 1 0 14.4 6.2 7.2 0 0 1 0-14.4zm0 2.6a3.6 4.6 0 1 0 0 9.2 3.6 4.6 0 0 0 0-9.2zM10.7 16.2h2.6v6.3h-2.6z' },
   frostweber: { name: 'Frostweber',  color: '#6fc3ef', from: 42,
@@ -388,7 +388,7 @@ AG.FOE_ROLES = {
     d: 'M3 9.5A4.5 4.5 0 0 1 7.5 5h4a4.5 4.5 0 0 1 0 9h-1v-2.4h1a2.1 2.1 0 0 0 0-4.2h-4a2.1 2.1 0 0 0 0 4.2V14A4.5 4.5 0 0 1 3 9.5zM21 14.5a4.5 4.5 0 0 1-4.5 4.5h-4a4.5 4.5 0 0 1 0-9h1v2.4h-1a2.1 2.1 0 0 0 0 4.2h4a2.1 2.1 0 0 0 0-4.2V10a4.5 4.5 0 0 1 4.5 4.5z' },
   totenrufer: { name: 'Totenrufer',  color: '#7f9a3a', from: 86, fill: 'evenodd',
     short: 'Holt den ersten gefallenen Gegner zurück ins Leben.',
-    text: 'Fällt ein Gegner, solange der Totenrufer lebt, steht dieser nach 2,5 Sekunden mit 60 % Leben wieder auf – aber nur einmal.',
+    text: 'Fällt ein Gegner, solange der Totenrufer lebt, steht dieser nach 2,5 Sekunden mit 60 % Leben wieder auf – aber nur einmal.',
     tip: 'Schalte ihn zuerst aus – Klingentänzer und Fernkämpfer jagen ihn.',
     d: 'M12 2.5c5 0 8.5 3.5 8.5 8 0 2.6-1.3 4.4-3 5.4V19h-3v-2h-1.3v2h-2.4v-2H9.5v2h-3v-3.1c-1.7-1-3-2.8-3-5.4 0-4.5 3.5-8 8.5-8zM8.5 9.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z' }
 };
@@ -415,7 +415,7 @@ AG.PLANS = {
     text: 'Zwei Meuchler springen von beiden Seiten in deine hintere Reihe und bleiben danach kurz im Schatten.',
     tip: 'Ein Verteidiger fängt nur ab, wer in seine Spalte springt. Folge den Pfeilen – sie ändern sich, während du ziehst.' },
   kriegsbanner: { name: 'Kriegsbanner', roles: ['banner', 'rammbock'], cols: [null, [1, 2, 3]],
-    text: 'Ein Bannerträger feuert seine Nachbarn an (+50 % Schaden), ein Rammbock eröffnet den Kampf.',
+    text: 'Ein Bannerträger feuert seine Nachbarn an (+50 % Schaden), ein Rammbock eröffnet den Kampf.',
     tip: 'Schalte den Bannerträger zuerst aus und halte die Spalte des Rammbocks frei.' },
   hinterhalt: { name: 'Hinterhalt', roles: ['meuchler', 'rammbock', 'fallensteller'], traps: 2, cols: [[0, 4], [1, 2, 3]],
     text: 'Meuchler, Rammbock und Fallen zugleich: Vorne, hinten und dazwischen wird es eng.',
@@ -431,17 +431,19 @@ AG.PLANS = {
    Mustergruppe seiner Stufe geeicht (AG.MUSTER) – so stark, dass davon nur der Anteil share gewinnt (normaler Kampf die Hälfte bis ein
    Drittel je nach Abschnitt, Elite ein Viertel bis ein Sechstel, der Wächter der harten Stelle ein Sechstel, der Boss ein Achtel).
    In beide Richtungen, höchstens um cal. Das Ergebnis hängt nur am Kampf, nicht am Spieler: Die Gegner sind für alle gleich stark. slope: wie steil die Siegchance mit der Gegnerstärke kippt
-   (Annahme des Messverfahrens). tune: So viel stärker als die Mustergruppe sind die Gegner einer Stufe – im Auftaktkampf
-   (vor ihm konnte man noch nichts aufbauen), im ersten, zweiten und dritten Abschnitt und zum Schluss (letzter Kampf vor dem Ende und das
-   Ende selbst). An ganzen Expeditionen auf echten Karten gemessen, mit Rast, Segen, Training, Begegnungen und eins von drei nach jedem
-   Sieg, und zwar an Spielern, die pro Stufe etwa drei Anläufe brauchen und dadurch stärker sind als die Mustergruppe. Das Spiel soll schwer
-   sein (CLAUDE.md): Wer gut packt, schafft ab Stufe 5 höchstens etwa jede dritte Expedition, einen Gebiets-Boss höchstens jede vierte, ohne
+   (Annahme des Messverfahrens). tune: So viel stärker als die Mustergruppe sind die Gegner einer Stufe. Im Flüsterwald sieben Werte: der
+   Auftaktkampf (vor ihm konnte man noch nichts aufbauen), dann je Abschnitt die Kämpfe und sein letzter (Elite, Boss). Der große Rucksack
+   wächst nach jedem Abschnitt, deshalb steigt die Kurve steil: So kostet jeder Abschnitt Herzen, und der Schlusskampf ist der schwerste.
+   Ab Stufe 11 fünf Werte: Auftakt, erster, zweiter und dritter Abschnitt, Schluss (letzter Kampf vor dem Ende und das Ende selbst).
+   An ganzen Expeditionen auf echten Karten gemessen, mit Rast, Segen, Training, Begegnungen und eins von drei nach jedem Sieg, und zwar an
+   Spielern, die pro Stufe etwa drei Anläufe brauchen und dadurch stärker sind als die Mustergruppe. Das Spiel soll schwer sein
+   (CLAUDE.md): Wer gut packt, schafft ab Stufe 5 höchstens etwa jede dritte Expedition, einen Gebiets-Boss höchstens jede vierte, ohne
    Plan höchstens halb so oft. Zum Schluss hin wird es viel schwerer, weil Funde, Segen und Begegnungen den eigenen Trupp der Mustergruppe
-   davonwachsen lassen. Keine Stufe liegt unter der Tabelle der 0.9.118.
+   davonwachsen lassen.
    tough: Mit den Funden wächst der Schaden der Helden viel stärker als ihr Leben. Damit Kämpfe gegen starke Gegner nicht in Sekunden
    entschieden sind, halten sie mehr aus und schlagen sanfter zu: Leben × z, Angriff ÷ z, z = tune hoch tough (Wald, Grotte; AG.Battle.foeMul). */
 AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total: 1.12, bossTotal: 0.8,
-  forms: 64, slope: 0.08, share: { fight: [0.5, 0.4, 0.333], elite: [0.25, 0.2, 0.167], guard: 0.167, boss: 0.125 }, cal: [0.5, 15], tough: [0.5, 0.2],
+  forms: 64, slope: 0.08, share: { fight: [0.5, 0.4, 0.333], elite: [0.25, 0.2, 0.167], guard: 0.167, boss: 0.125 }, cal: [0.5, 40], tough: [0.42, 0.2],
   // Zuschlag bis 0.9.117: gilt weiter für Karten, die damals begonnen wurden (ohne Figuren, mit den alten Segen)
   before: {
     5: [0.99, 1.03, 1.23, 1.25, 1.27], 6: [0.94, 0.93, 1.1, 1.13, 1.16], 7: [0.94, 0.98, 1.08, 1.1, 1.14], 8: [0.99, 1.02, 1.15, 1.18, 1.21],
@@ -455,9 +457,14 @@ AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total
     11: [1.02, 1.29, 1.93, 2.41, 2.77], 12: [1.08, 1.31, 1.97, 2.39, 2.77], 13: [1.08, 1.35, 2.04, 2.5, 2.93], 14: [1.05, 1.33, 1.96, 2.38, 2.93],
     15: [1.06, 1.34, 1.77, 2.17, 2.57], 16: [1.02, 1.32, 1.85, 2.26, 2.72], 17: [0.97, 1.27, 1.8, 2.33, 2.66],
     18: [0.98, 1.34, 2.27, 3.36, 3.98], 19: [1.02, 1.38, 2.33, 2.99, 3.3], 20: [0.98, 1.34, 2.27, 2.86, 3.14] },
-  tune: {
+  // Zuschlag der 0.9.119 bis 0.9.121: gilt weiter für Expeditionen im Flüsterwald, die damals begonnen wurden und den ersten Abschnitt
+  // schon hinter sich haben – ihr Rucksack ist noch der kleine von damals (AG.Expedition.waldFix)
+  tune121: {
     3: [1.05, 1.29, 1.91, 2.44, 2.86], 4: [1.06, 1.35, 2.28, 3.49, 4.59], 5: [1.04, 1.37, 2.48, 3.93, 4.68], 6: [0.98, 1.17, 2.02, 3.02, 3.96], 7: [1, 1.3, 2.42, 3.66, 5.3],
-    8: [1.05, 1.48, 2.58, 3.4, 4.47], 9: [1.09, 1.51, 2.82, 3.78, 4.57], 10: [1.18, 1.69, 3.27, 5.01, 5.91],
+    8: [1.05, 1.48, 2.58, 3.4, 4.47], 9: [1.09, 1.51, 2.82, 3.78, 4.57], 10: [1.18, 1.69, 3.27, 5.01, 5.91] },
+  tune: {
+    3: [0.97, 1.02, 1.1, 1.45, 2.2, 3.3, 4.7], 4: [1, 1.08, 1.28, 2.1, 3.7, 5.6, 7.8], 5: [0.98, 1.12, 1.35, 2.5, 3.9, 6.3, 9], 6: [0.96, 1.22, 1.52, 2.7, 4.4, 7, 9.6],
+    7: [0.98, 1.23, 1.52, 2.8, 4.6, 7.2, 9.8], 8: [1.01, 1.27, 1.65, 2.9, 4.6, 8, 11.2], 9: [1.05, 1.36, 1.72, 3.15, 5.1, 8.8, 11.8], 10: [1.15, 1.6, 2, 3.5, 6, 11, 14.5],
     11: [1.03, 1.46, 2.67, 3.43, 4.09], 12: [1.1, 1.47, 2.53, 3.48, 3.98], 13: [1.11, 1.44, 2.51, 3.29, 3.9], 14: [1.06, 1.5, 2.65, 3.49, 4.65], 15: [1.09, 1.51, 2.4, 3.13, 3.99],
     16: [1.04, 1.48, 2.42, 3.16, 3.88], 17: [1, 1.46, 2.64, 3.49, 4.26], 18: [0.98, 1.37, 2.41, 3.7, 4.48], 19: [1.03, 1.48, 2.71, 3.73, 4.55], 20: [0.99, 1.5, 3.07, 3.78, 4.41] } };
 /* der Wert daraus für den i-ten Kampf (0 bis 8, E.packIndex) im Abschnitt sec, end = der letzte Kampf des Abschnitts.
@@ -562,22 +569,22 @@ AG.BIG_KIND = {
 };
 AG.BIG = {
   funkenregen:    { name: 'Funkenregen', kind: 'feld', by: 'feuerkobold', dmg: 0.35, rain: true,
-    text: 'Lässt Funken auf fünf markierte Felder regnen. Wer dann dort steht, verliert 35 % seines Lebens.',
-    short: 'Lässt Funken auf fünf markierte Felder regnen. Wer dort steht, verliert 35 % seines Lebens.' },
+    text: 'Lässt Funken auf fünf markierte Felder regnen. Wer dann dort steht, verliert 35 % seines Lebens.',
+    short: 'Lässt Funken auf fünf markierte Felder regnen. Wer dort steht, verliert 35 % seines Lebens.' },
   aschenmal:      { name: 'Aschenmal', kind: 'ziel', by: 'aschegeist', mark: 4,
     text: 'Zeichnet den hintersten Helden seiner Spalte: 4 Sekunden lang greifen alle Gegner nur ihn an. Steht dort keiner, zählt die nächste Spalte.',
     short: 'Zeichnet den hintersten Helden seiner Spalte. 4 Sekunden lang greifen alle Gegner nur ihn an.',
     tip: 'Die Zielmarke wandert mit, während du ziehst. Stell ihm jemanden gegenüber, der das aushält.' },
   kriegsgeheul:   { name: 'Kriegsgeheul', kind: 'ruf', by: 'funkenkobold', elite: true, hold: true, atk: 0.4, dur: 5,
-    text: 'Feuert alle Gegner an: 5 Sekunden lang schlagen sie 40 % härter zu.',
-    short: 'Nur in Elitekämpfen. Alle Gegner schlagen 5 Sekunden lang 40 % härter zu.',
+    text: 'Feuert alle Gegner an: 5 Sekunden lang schlagen sie 40 % härter zu.',
+    short: 'Nur in Elitekämpfen. Alle Gegner schlagen 5 Sekunden lang 40 % härter zu.',
     tip: 'Schalte ihn früh aus oder wirf seine Uhr zurück.' },
   bernsteinflut:  { name: 'Bernsteinflut', kind: 'feld', by: 'bernsteinwaechter', boss: true, stun: 2.5, dmg: 0.1, haste: 1.5, rows: true,
-    text: 'Versiegelt die markierte Reihe in Bernstein. Wer dann dort steht, verliert 10 % seines Lebens und ist 2,5 Sekunden betäubt. Danach ist die Reihe dran, in der die meisten Helden stehen. Unter halbem Leben läuft seine Uhr schneller.',
-    short: 'Nur beim Boss. Wer in der markierten Reihe steht, verliert 10 % Leben und ist 2,5 Sekunden betäubt.' },
+    text: 'Versiegelt die markierte Reihe in Bernstein. Wer dann dort steht, verliert 10 % seines Lebens und ist 2,5 Sekunden betäubt. Danach ist die Reihe dran, in der die meisten Helden stehen. Unter halbem Leben läuft seine Uhr schneller.',
+    short: 'Nur beim Boss. Wer in der markierten Reihe steht, verliert 10 % Leben und ist 2,5 Sekunden betäubt.' },
   eiszapfen:      { name: 'Eiszapfen', kind: 'feld', by: 'eiskobold', column: true, ice: true, dmg: 0.3, stun: 1.5, word: 'Eingefroren',
-    text: 'Lässt Eiszapfen auf die markierte Spalte stürzen. Wer dann dort steht, verliert 30 % seines Lebens und ist 1,5 Sekunden eingefroren.',
-    short: 'Lässt Eiszapfen auf eine ganze Spalte stürzen. Wer dort steht, verliert 30 % seines Lebens und ist 1,5 Sekunden eingefroren.' },
+    text: 'Lässt Eiszapfen auf die markierte Spalte stürzen. Wer dann dort steht, verliert 30 % seines Lebens und ist 1,5 Sekunden eingefroren.',
+    short: 'Lässt Eiszapfen auf eine ganze Spalte stürzen. Wer dort steht, verliert 30 % seines Lebens und ist 1,5 Sekunden eingefroren.' },
   fangnetz:       { name: 'Fangnetz', kind: 'ziel', by: 'kristallspinne', front: true, net: 3, word: 'Gefangen',
     text: 'Wirft ein Netz über den vordersten Helden seiner Spalte: 3 Sekunden lang kann er nichts tun. Steht dort keiner, zählt die nächste Spalte.',
     short: 'Wirft ein Netz über den vordersten Helden seiner Spalte. 3 Sekunden lang kann er nichts tun.',
@@ -585,8 +592,8 @@ AG.BIG = {
   /* arm: So viel hält sein Panzer aus (Anteil an seinem Leben). Bricht er, taumelt der Boss daze Sekunden und ruht sich broken Sekunden aus;
      entlädt sich der Sturm, sind es rest Sekunden. Dann wächst ein neuer Panzer, und mit ihm läuft die Uhr wieder. */
   kristallsturm:  { name: 'Kristallsturm', kind: 'panzer', by: 'kristallkoloss', boss: true, arm: 0.12, dmg: 0.35, daze: 1.5, broken: 5, rest: 3,
-    text: 'Hüllt sich in einen Kristallpanzer und sammelt Kraft. Zerbricht der Panzer vorher, fällt der Sturm aus und der Koloss taumelt. Sonst verlieren alle Helden 35 % ihres Lebens.',
-    short: 'Nur beim Boss. Zerbricht sein Kristallpanzer nicht rechtzeitig, verlieren alle Helden 35 % ihres Lebens.' }
+    text: 'Hüllt sich in einen Kristallpanzer und sammelt Kraft. Zerbricht der Panzer vorher, fällt der Sturm aus und der Koloss taumelt. Sonst verlieren alle Helden 35 % ihres Lebens.',
+    short: 'Nur beim Boss. Zerbricht sein Kristallpanzer nicht rechtzeitig, verlieren alle Helden 35 % ihres Lebens.' }
 };
 // Zahl und Einheit bleiben in einer Zeile
 Object.values(AG.BIG).forEach(B => ['text', 'short', 'tip'].forEach(k => { if (B[k]) B[k] = B[k].replace(/(\d) (%|Sekunden)/g, '$1\u00a0$2'); }));
@@ -623,10 +630,10 @@ AG.SMITH = {
 /* Alchemiehütte: Tränke für die nächste Expedition. hue färbt das Fläschchen, bis es eigene Bilder gibt */
 AG.POTIONS = {
   lebenstrank:    { name: 'Lebenstrank',    text: '+1 Herz',                   lv: 1, min: 15, gold: 80,  color: '#ff6b6b', hue: 225 },
-  kraftbruehe:    { name: 'Kraftbrühe',     text: '+15 % Angriff',             lv: 2, min: 20, gold: 120, color: '#ff9a3c', hue: 250 },
-  rindensud:      { name: 'Rindensud',      text: '+20 % Leben',               lv: 3, min: 30, gold: 120, color: '#7fd36b', hue: 0 },
+  kraftbruehe:    { name: 'Kraftbrühe',     text: '+15 % Angriff',             lv: 2, min: 20, gold: 120, color: '#ff9a3c', hue: 250 },
+  rindensud:      { name: 'Rindensud',      text: '+20 % Leben',               lv: 3, min: 30, gold: 120, color: '#7fd36b', hue: 0 },
   funkenelixier:  { name: 'Funkenelixier',  text: '+5 Sternfunken zum Start',  lv: 4, min: 45, gold: 150, color: '#7aa8ff', hue: 95 },
-  glueckstropfen: { name: 'Glückstropfen',  text: '+40 % Gold aus Kämpfen',    lv: 5, min: 60, gold: 100, color: '#c98cff', hue: 150 }
+  glueckstropfen: { name: 'Glückstropfen',  text: '+40 % Gold aus Kämpfen',    lv: 5, min: 60, gold: 100, color: '#c98cff', hue: 150 }
 };
 /* Schrittweise Freischaltung. Beim ersten Öffnen erscheint eine Karte (js/unlock.js), höchstens eine je Expedition.
    ex: nach so vielen gewerteten Expeditionen (S.ex; gewertet wird jede mit mindestens einem gewonnenen Kampf, auch eine verlorene oder
@@ -1439,13 +1446,13 @@ AG.STATS = {
 };
 AG.PERKS = {
   manaOnCast:  v => `Nach jeder Fähigkeit +${v} Mana`,
-  critHeal:    v => `Krits heilen ${Math.round(v * 100)} % des Schadens`,
-  critDmg:     v => `Krits treffen ${Math.round(v * 100)} % härter`,
-  amp:         v => `Fähigkeiten wirken ${Math.round(v * 100)} % stärker`,
-  thorns:      v => `Dornen: ${Math.round(v * 100)} % des erlittenen Schadens zurück`,
-  startShield: v => `Beginnt den Kampf mit einem Schild (${Math.round(v * 100)} % Leben)`,
-  lowShield:   v => `Unter 30 % Leben einmal ein Schild (${Math.round(v * 100)} % Leben)`,
-  revive:      v => `Steht nach dem ersten K.o. mit ${Math.round(v * 100)} % Leben wieder auf`,
+  critHeal:    v => `Krits heilen ${Math.round(v * 100)} % des Schadens`,
+  critDmg:     v => `Krits treffen ${Math.round(v * 100)} % härter`,
+  amp:         v => `Fähigkeiten wirken ${Math.round(v * 100)} % stärker`,
+  thorns:      v => `Dornen: ${Math.round(v * 100)} % des erlittenen Schadens zurück`,
+  startShield: v => `Beginnt den Kampf mit einem Schild (${Math.round(v * 100)} % Leben)`,
+  lowShield:   v => `Unter 30 % Leben einmal ein Schild (${Math.round(v * 100)} % Leben)`,
+  revive:      v => `Steht nach dem ersten K.o. mit ${Math.round(v * 100)} % Leben wieder auf`,
   fullMana:    () => 'Die erste Fähigkeit ist sofort bereit'
 };
 
@@ -1465,17 +1472,17 @@ AG.levelCap = id => AG.RANKS[AG.rankOf(id) - 1].cap;
 /* Talente ab Rang III, Meisterstück auf Rang V */
 AG.TALENTS = {
   bram:   { name: 'Wurzelgriff',     icon: 'tal-bram',   desc: 'Zu Kampfbeginn hält er die zwei nächsten Gegner 1,5 s fest.' },
-  borin:  { name: 'Standhaft',       icon: 'tal-borin',  desc: 'Fällt er unter 30 % Leben, bekommt er einmal einen Schild (35 % Leben).' },
-  kael:   { name: 'Blutrausch',      icon: 'tal-kael',   desc: 'Besiegt er einen Gegner, greift er 3 s lang 40 % schneller an.' },
+  borin:  { name: 'Standhaft',       icon: 'tal-borin',  desc: 'Fällt er unter 30 % Leben, bekommt er einmal einen Schild (35 % Leben).' },
+  kael:   { name: 'Blutrausch',      icon: 'tal-kael',   desc: 'Besiegt er einen Gegner, greift er 3 s lang 40 % schneller an.' },
   rhen:   { name: 'Schattenschritt', icon: 'tal-rhen',   desc: 'Springt zu Kampfbeginn hinter die gegnerische Reihe.' },
   elowen: { name: 'Adlerauge',       icon: 'tal-elowen', desc: '+1 Reichweite. Ihr erster Treffer ist immer kritisch.' },
-  tilda:  { name: 'Streufeuer',      icon: 'tal-tilda',  desc: 'Jeder 4. Schuss trifft auch die Nachbarn des Ziels (60 %).' },
-  lyra:   { name: 'Sternenstaub',    icon: 'tal-lyra',   desc: 'Startet mit 40 % mehr Mana – ihr Sternenregen kommt früher.' },
+  tilda:  { name: 'Streufeuer',      icon: 'tal-tilda',  desc: 'Jeder 4. Schuss trifft auch die Nachbarn des Ziels (60 %).' },
+  lyra:   { name: 'Sternenstaub',    icon: 'tal-lyra',   desc: 'Startet mit 40 % mehr Mana – ihr Sternenregen kommt früher.' },
   selene: { name: 'Mondsegen',       icon: 'tal-selene', desc: 'Ihr Mondstrahl heilt den schwächsten Verbündeten um die Hälfte des Schadens.' },
-  pippa:  { name: 'Notfalltrank',    icon: 'tal-pippa',  desc: 'Fällt ein Nachbar unter 30 % Leben, heilt sie ihn einmal um 35 %.' },
-  lumi:   { name: 'Lichtschild',     icon: 'tal-lumi',   desc: 'Zu Kampfbeginn bekommen ihre Nachbarn einen Schild (15 % Leben).' }
+  pippa:  { name: 'Notfalltrank',    icon: 'tal-pippa',  desc: 'Fällt ein Nachbar unter 30 % Leben, heilt sie ihn einmal um 35 %.' },
+  lumi:   { name: 'Lichtschild',     icon: 'tal-lumi',   desc: 'Zu Kampfbeginn bekommen ihre Nachbarn einen Schild (15 % Leben).' }
 };
-AG.MASTER = { name: 'Meisterstück', desc: 'Die Hauptfähigkeit wirkt 40 % stärker.' };
+AG.MASTER = { name: 'Meisterstück', desc: 'Die Hauptfähigkeit wirkt 40 % stärker.' };
 /* Erwachte Gestalt ab Rang V: eigene Bilder (Kampf, Porträt, Gesicht) mit der Endung 5
    pic: false = Porträt/Gesicht der erwachten Form fehlen noch, bis dahin die normalen Bilder */
 AG.AWAKE = {

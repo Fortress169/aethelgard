@@ -228,7 +228,7 @@ AG.Screens.map = {
     const s = AG.UI.sheet('<div class="mx-pop-in cp"></div>', { center: true, cls: 'mx-pop', onClose: () => { this.keep = true; this.keepTop = this.lastTop; AG.UI.rerender(); } });
     const box = s.el.querySelector('.mx-pop-in');
     const desc = w => [w.gold ? `${AG.icon('i-coin')}${w.gold}` : '', w.amber ? `${AG.icon('i-amber')}${w.amber}` : '', w.shards ? `${AG.icon('i-shard')}${w.shards}` : '',
-      w.item ? `${w.item === 'epic' ? 'Epischer' : 'Seltener'} Gegenstand` : ''].filter(Boolean).join(' · ') + (w.master ? '<br><em>Titel „Meister“ · +10 % Gold hier</em>' : '');
+      w.item ? `${w.item === 'epic' ? 'Epischer' : 'Seltener'} Gegenstand` : ''].filter(Boolean).join(' · ') + (w.master ? '<br><em>Titel „Meister“ · +10 % Gold hier</em>' : '');
     const draw = (msg) => {
       const got = E.starsIn(id), ch = E.chests(id);
       box.innerHTML = `<h3>Sternentruhen · ${r.name}</h3>

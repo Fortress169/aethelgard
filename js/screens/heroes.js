@@ -93,7 +93,7 @@ AG.Screens.hero = {
           </div>
           <div class="mx-stats">${stat('hp', 'Leben')}${stat('atk', 'Angriff')}${stat('def', 'Rüstung')}${stat('spd', 'Tempo')}</div>
           <div class="mx-skills">
-            <button class="mx-skill" data-a="skill"><span class="mx-orb">✦</span><span><b${long(sk.name)}>${sk.name}</b><small>${rank >= 5 ? 'Meisterstück · +40 %' : 'Fähigkeit'}</small></span></button>
+            <button class="mx-skill" data-a="skill"><span class="mx-orb">✦</span><span><b${long(sk.name)}>${sk.name}</b><small>${rank >= 5 ? 'Meisterstück · +40 %' : 'Fähigkeit'}</small></span></button>
             <button class="mx-skill tal ${rank >= 3 && st.unlocked ? '' : 'off'}" data-a="talent"><span class="mx-orb">${AG.icon(T.icon)}${rank >= 3 && st.unlocked ? '' : `<i class="mx-orb-lock">${AG.icon('i-lock')}</i>`}</span><span><b${long(T.name)}>${T.name}</b><small>${rank >= 3 && st.unlocked ? 'Talent' : 'Talent ab Rang III'}</small></span></button>
           </div>
           ${st.unlocked

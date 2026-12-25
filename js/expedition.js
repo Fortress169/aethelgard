@@ -537,10 +537,10 @@
       const f = n.fight, i = this.packIndex(n), r = this.run();
       if (f.need != null) return;
       // Karte aus einer älteren Version: Was dort noch ungeeicht ist, bekommt den Zuschlag von damals
-      const tab = !r || r.w3 ? 'tune' : r.enc ? 'tune118' : 'before', t = AG.planTune(stage, n.sec || 0, i, n.step === 3, tab);
-      const r3 = v => Math.round(v * 1000) / 1000, K = AG.PLAN_K, [lo, up] = tab === 'tune' ? K.cal : [0.5, 4.5], c = Math.max(lo, Math.min(up, t / hi));
+      const tab = r && r.tt ? r.tt : !r || r.w3 ? 'tune' : r.enc ? 'tune118' : 'before', t = AG.planTune(stage, n.sec || 0, i, n.step === 3, tab);
+      const r3 = v => Math.round(v * 1000) / 1000, K = AG.PLAN_K, neu = /^tune(121)?$/.test(tab), [lo, up] = neu ? K.cal : [0.5, 4.5], c = Math.max(lo, Math.min(up, t / hi));
       f.cal = r3(c); f.mul = (f.mul || 1) * c; f.need = r3(hi * c); f.av = 4;
-      if (tab === 'tune' && t > 1) f.zh = r3(Math.pow(t, K.tough[Math.floor((stage - 1) / AG.PATH_PER)] || 0));
+      if (neu && t > 1) f.zh = r3(Math.pow(t, K.tough[Math.floor((stage - 1) / AG.PATH_PER)] || 0));
       AG.Save.write();
     },
     /* Hintergrund: alle Kämpfe, die noch kommen, vorab eichen – pro Bild höchstens ein paar Millisekunden, nie während eines Kampfes */
@@ -876,7 +876,7 @@
             { label: 'Freundlich grüßen', run: r => { r.coins += 1; return 'Er lächelt und schenkt dir einen Sternfunken.'; } }] },
       { id: 'pilzkreis', title: 'Der Pilzkreis',
         text: 'Ein Ring aus leuchtenden Pilzen summt leise. Man sagt, wer hineintritt, wird stärker – oder müder.',
-        a: [{ label: 'Hineintreten', risk: 1, run: r => { if (Math.random() < 0.65) { r.training = (r.training || 0) + 1; return 'Kraft durchströmt deine Helden. +8 % Angriff für diese Expedition.'; } return [`Dir wird schwindelig … ${hurt(r)}`, true]; } },
+        a: [{ label: 'Hineintreten', risk: 1, run: r => { if (Math.random() < 0.65) { r.training = (r.training || 0) + 1; return 'Kraft durchströmt deine Helden. +8 % Angriff für diese Expedition.'; } return [`Dir wird schwindelig … ${hurt(r)}`, true]; } },
             { label: 'Vorsichtig umgehen', run: () => 'Du lässt den Kreis in Ruhe. Sicher ist sicher.' }] },
       { id: 'truhe', title: 'Die moosige Truhe',
         text: 'Halb im Moos versunken steht eine alte Truhe. Das Schloss ist verrostet.',

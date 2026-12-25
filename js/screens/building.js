@@ -266,7 +266,7 @@ AG.Screens.building = {
         ${o ? `<span class="ws-who" style="--c:${AG.HEROES[o].color}">${AG.face(o)}</span>` : ''}${can ? '<span class="ws-can">▲</span>' : ''}</button>`;
     });
     while (cells.length < this.PER) cells.push('<div class="mx-slot empty"></div>');
-    return `<div class="ws-head"><b>Ausrüstung schmieden</b><span>Bis +${cap} · jede Stufe +${Math.round(AG.SMITH.K * 100)} % Werte</span></div>
+    return `<div class="ws-head"><b>Ausrüstung schmieden</b><span>Bis +${cap} · jede Stufe +${Math.round(AG.SMITH.K * 100)} % Werte</span></div>
       ${list.length ? `<div class="ws-grid">${cells.join('')}</div>` : `<div class="ws-lock"><p>Noch keine Ausrüstung.<br>Beute findest du auf Expeditionen.</p></div>`}
       <div class="ws-pager">${pages > 1 ? `<button class="mx-nav" data-p="-1" ${this.page ? '' : 'disabled'} aria-label="Zurückblättern">‹</button>
         <span class="pdots">${Array.from({ length: pages }, (_, i) => `<i class="${i === this.page ? 'on' : ''}"></i>`).join('')}</span>

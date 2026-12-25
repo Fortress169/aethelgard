@@ -79,24 +79,24 @@ AG.COMBAT = {
 };
 
 AG.SKILLS = {
-  barkwall: { name: 'Borkenwall',     desc: 'Schild aus Rinde für sich selbst (25 % Leben) und kleinere Schilde für Nachbarn.' },
-  starfall: { name: 'Sternenregen',   desc: 'Sterne stürzen auf das Ziel und alle Gegner daneben (250 % Angriff).' },
+  barkwall: { name: 'Borkenwall',     desc: 'Schild aus Rinde für sich selbst (25 % Leben) und kleinere Schilde für Nachbarn.' },
+  starfall: { name: 'Sternenregen',   desc: 'Sterne stürzen auf das Ziel und alle Gegner daneben (250 % Angriff).' },
   spores:   { name: 'Sporenwolke',    desc: 'Heilt die zwei am stärksten verletzten Verbündeten.' },
-  whirl:    { name: 'Klingenwirbel',  desc: 'Trifft alle angrenzenden Gegner (150 % Angriff).' },
-  runebash: { name: 'Runenwall',      desc: 'Schild für sich selbst (20 % Leben), betäubt und trifft alle angrenzenden Gegner.' },
-  volley:   { name: 'Blättersalve',   desc: 'Drei Pfeile auf drei verschiedene Gegner (je 150 % Angriff).' },
-  salvo:    { name: 'Zahnradhagel',   desc: 'Fünf schnelle Bolzen auf ein Ziel (je 75 % Angriff).' },
+  whirl:    { name: 'Klingenwirbel',  desc: 'Trifft alle angrenzenden Gegner (150 % Angriff).' },
+  runebash: { name: 'Runenwall',      desc: 'Schild für sich selbst (20 % Leben), betäubt und trifft alle angrenzenden Gegner.' },
+  volley:   { name: 'Blättersalve',   desc: 'Drei Pfeile auf drei verschiedene Gegner (je 150 % Angriff).' },
+  salvo:    { name: 'Zahnradhagel',   desc: 'Fünf schnelle Bolzen auf ein Ziel (je 75 % Angriff).' },
   radiance: { name: 'Lichtregen',     desc: 'Heilt alle Verbündeten ein wenig.' },
-  moonbeam: { name: 'Mondstrahl',     desc: 'Starker Zauber auf ein Ziel (300 % Angriff), betäubt es kurz.' },
-  shadowstrike: { name: 'Schattenstoß', desc: 'Springt zum schwächsten Gegner und trifft ihn hart (230 % Angriff).' },
+  moonbeam: { name: 'Mondstrahl',     desc: 'Starker Zauber auf ein Ziel (300 % Angriff), betäubt es kurz.' },
+  shadowstrike: { name: 'Schattenstoß', desc: 'Springt zum schwächsten Gegner und trifft ihn hart (230 % Angriff).' },
   eruption: { name: 'Bernsteinbruch', desc: 'Kristalle brechen aus dem Boden, Schaden und Betäubung in der Nähe.' },
   crystalquake: { name: 'Kristallbeben', desc: 'Kristallsäulen brechen um das Ziel hervor, Schaden und Betäubung in der Nähe.' },
   lanternsweep: { name: 'Laternenschwung', desc: 'Ein weiter Hieb mit der Hellebarde trifft alle Gegner in zwei Feldern Umkreis.' },
   moonhowl: { name: 'Mondgeheul', desc: 'Ein Heulen lähmt alle Gegner kurz, der Heuler leckt dabei seine Wunden.' },
-  thunderstorm: { name: 'Gewittersturm', desc: 'Blitze schlagen auf vier Helden ein (130 % Angriff) und lähmen sie kurz.' },
-  tentacles: { name: 'Tentakelschlag', desc: 'Tentakel brechen unter drei Helden hervor (120 % Angriff) und werfen sie um.' },
+  thunderstorm: { name: 'Gewittersturm', desc: 'Blitze schlagen auf vier Helden ein (130 % Angriff) und lähmen sie kurz.' },
+  tentacles: { name: 'Tentakelschlag', desc: 'Tentakel brechen unter drei Helden hervor (120 % Angriff) und werfen sie um.' },
   venombreath: { name: 'Giftatem', desc: 'Alle drei Köpfe speien Gift: Schaden um das Ziel, dazu Giftpfützen.' },
-  duskreap: { name: 'Dämmerschnitt', desc: 'Eine Sichel aus Zwielicht trifft alle Helden in der Reihe des Ziels (130 % Angriff).' },
+  duskreap: { name: 'Dämmerschnitt', desc: 'Eine Sichel aus Zwielicht trifft alle Helden in der Reihe des Ziels (130 % Angriff).' },
   duskfall: { name: 'Ewige Dämmerung', desc: 'Dunkelheit legt sich über das Brett: Schaden an allen Helden, und vier Sekunden lang treffen sie nur noch direkt neben sich.' }
 };
 
