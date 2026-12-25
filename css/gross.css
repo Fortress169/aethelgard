@@ -92,3 +92,8 @@
 .if-w .up::after { content: ''; display: inline-block; margin-left: 3px; vertical-align: 2px; border: 4px solid transparent; border-top: 0; border-bottom: 6.5px solid #1f8f2c; } .if-w.no .up::after, .if-w.aus .up::after { border-bottom-color: #857661; }
 .if-w.no { background: #e8dfcd; box-shadow: none; color: #74654e; } .if-w.no small { color: #857661; } .if-w.no > i { background: #c53f2c; } .if-w.no > i svg { width: 16px; height: 16px; }
 .if-w.aus { background: #dbd2c0; color: #7b6d57; } .if-w.aus small { color: #6b5d48; } .if-w.aus > i svg { fill: #a3957d; }
+
+/* Seitentasche: Sterne links, Form rechts – auch bei drei Sternen und drei Feldern Breite liegt nichts übereinander */
+.gross .sp-side .sp-it .pill.stars { left: 2px; right: auto; bottom: 4px; gap: 0; }
+.gross .sp-side .sp-it .pill.stars img { width: 9px; height: 9px; margin: 0; }
+.gross .sp-side .sp-it .sp-shape { right: 2px; bottom: 2px; padding: 1.5px; }

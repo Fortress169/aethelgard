@@ -45,7 +45,7 @@
   /* Fundstück f = { id, s, v, n, gr, e, x2 } → { cols: [[Zahl, Wort]], t: wann } */
   const find = f => {
     if (AG.FINDS[f.id].wald) { const w = AG.waldSay(f); return { cols: w.a.map(x => x.length > 1 ? x : [x[0], '']), t: AG.waldText(f, 1).split(':')[0] }; }
-    const F = AG.FINDS[f.id], o = F.kri && f.e == null ? Object.assign({}, f, { e: AG.krSec(f.id, 0, f.s) }) : f, a = FIND[f.id](AG.findAt(f).fx, AG.findStars(f), o);
+    const F = AG.FINDS[f.id], o = F.kri && f.e == null ? Object.assign({}, f, { e: AG.krSec(f.id, 0, f.s) }) : f, a = FIND[f.id](F.fx, AG.findStars(f), o);
     return Array.isArray(a[0]) ? { cols: a.filter(Array.isArray), t: a.find(x => typeof x === 'string') || '' } : { cols: [[a[0], a[1]]], t: a[2] || '' };
   };
 
@@ -160,7 +160,7 @@
   /* So heißen die Fundstücke einer Familie: durch …, zwei …, neben anderen … */
   const KIN = { jagd: ['einen Jagdfund', 'Jagdfunde', 'Jagdfunden'], dorn: ['einen Dornfund', 'Dornfunde', 'Dornfunden'], bluete: ['eine Blüte', 'Blüten', 'Blüten'], mond: ['einen Mondfund', 'Mondfunde', 'Mondfunden'], pilz: ['einen Pilz', 'Pilze', 'Pilzen'] };
   /* Stand der Sternfelder eines gepackten Stücks für stars(): erfüllt, durch den Wunschstern, hinter dem Rand, von welchem Stück (o = seine Nummer) */
-  const spots = (k, r = AG.Expedition.run()) => { const E = AG.Expedition, it = E.packHas(k, r), id = E.piece(k, r).id, [W, H] = E.packSize(), grid = E.packGrid(r), wish = E.wished(k, r, r.pack.it, grid);
+  const spots = (k, r = AG.Expedition.run()) => { const E = AG.Expedition, it = E.packHas(k, r), id = E.piece(k, r).id, [W, H] = E.packSize(r), grid = E.packGrid(r), wish = E.wished(k, r, r.pack.it, grid);
     return E.starSpots(id, it.x, it.y, it.r).map(sp => { const out = sp.nx < 0 || sp.ny < 0 || sp.nx >= W || sp.ny >= H, o = out ? 0 : grid.get(sp.ny * W + sp.nx), real = E.starOk(id, sp, grid, r);
       return { ok: real || !!wish, wish: !real && !!wish, out, by: real && o ? E.piece(o, r).id : null, o }; }); };
 
