@@ -384,12 +384,13 @@
       requestAnimationFrame(() => t.classList.add('on'));
       const off = () => this.untip();
       setTimeout(() => document.addEventListener('pointerdown', off, { capture: true, once: true }), 0);
-      this._tip = { t, off, timer: setTimeout(() => this.untip(), 7000) };
+      el.classList.add('tip-on');   // solange die Blase offen ist, trägt ihr Element den goldenen Rand der Auswahl
+      this._tip = { t, el, off, timer: setTimeout(() => this.untip(), 7000) };
     },
     untip() {
       const T = this._tip; if (!T) return;
       this._tip = null; clearTimeout(T.timer); document.removeEventListener('pointerdown', T.off, { capture: true });
-      T.t.classList.remove('on'); setTimeout(() => T.t.remove(), 160);
+      T.el.classList.remove('tip-on'); T.t.classList.remove('on'); setTimeout(() => T.t.remove(), 160);
     },
 
     /* ---------- Bottom-Sheet ---------- */

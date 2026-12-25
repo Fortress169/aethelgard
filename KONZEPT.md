@@ -2190,6 +2190,15 @@ Gebaut nach dem Vorschlag darunter. Hier steht, was dabei anders geworden ist, d
 
 Ohne Plan wurde nicht neu gemessen: In 0.9.122 kam ab Stufe 3 niemand durch, und die Gegner sind seither nur stärker geworden.
 
+### Auswahl immer sichtbar (Version 0.9.126)
+
+Anlass: Ein graues (ruhendes) Stück zeigte beim Antippen keinen goldenen Rand, weil der Grau-Filter auf dem ganzen Stück lag und den Rand mitfärbte. Seitdem gilt im ganzen Spiel:
+
+- **Gewählt heißt weiß-goldener Rand mit Leuchten**, bei Stücken jeder Form, Angebotskarten (auch eingefroren), Helden im Laden, Medaillons (auch verbrauchten), Bildern im Heldenblatt und Stücken in der Bilanz. Auf der Karte ist es der grüne Ring, auch auf der aktuellen Stufe und auf dem Boss.
+- **Nur eins trägt diesen Rand.** Partner des gewählten Stücks leuchten schwächer und nur golden.
+- **Grau ist der Inhalt, nie das ganze Stück** (pack.css, `.sp-it.rest`).
+- **Infoblasen markieren ihr Element** (`AG.UI.tip` setzt `tip-on`), solange sie offen sind.
+
 ### Paket G im Feinen: Der große Rucksack (Skizzen 44 bis 47; Vorschlag vom 25.12., gebaut in Version 0.9.122, siehe oben)
 **Wunsch des Nutzers (24.12., zum Ketten-Konzept):** „Ja das ist ja schon mal ganz Gut. Aber ich will eine Vielfalt in meinen Kombinationen. … Ich will eine Spieltiefe wie in oaken Tower oder Backpack Battle. Also warum schlägst du mir immer nur so halbe Lösungen vor?“ Paket G ersetzt Paket K als Ganzes. Die Regel „Wann und Was“ von dort bleibt der Kern.
 

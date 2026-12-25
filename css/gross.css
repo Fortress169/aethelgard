@@ -49,10 +49,12 @@
 .sp-it.poly .sp-im, .sp-it.poly .pill { pointer-events: none; }
 .sp-it.poly .fsg { left: calc(1px + var(--sl)); } .sp-it.poly .fsg.r { left: auto; right: calc(1px + var(--sr)); }
 .sp-it.poly .pill.stars { left: var(--bl); right: var(--br); }
-.sp-it.poly.sel, .sp-it.poly.hit, .sp-it.poly.slid, .sp-it.poly.sp-new, .sp-it.poly.fz, .sp-it.poly.near.gold, .sp-it.poly.mate, .sp-it.poly.goal { --ring: #ffd24a; --glow: drop-shadow(0 0 4px rgba(255,180,60,.9)); }
+.sp-it.poly.hit, .sp-it.poly.slid, .sp-it.poly.sp-new, .sp-it.poly.fz, .sp-it.poly.near.gold, .sp-it.poly.mate, .sp-it.poly.goal { --ring: #ffd24a; --glow: drop-shadow(0 0 4px rgba(255,180,60,.9)); }
 .sp-it.poly.near { --ring: #9be07f; --glow: drop-shadow(0 0 4px rgba(140,230,110,.9)); }
 .sp-it.poly.near.gold { --ring: #ffd24a; --glow: drop-shadow(0 0 4px rgba(255,180,60,.9)); }
 .sp-it.poly.fuse, .sp-it.poly.fz, .sp-it.poly.near.gold, .sp-it.poly.mate, .sp-it.poly.goal { --rim: #e9a92c; }
+.sp-it.poly.mate { --glow: drop-shadow(0 0 2.5px rgba(255,180,60,.7)); }
+.sp-it.poly.sel { --ring: #ffc62e; --rim: #fffdf4; --glow: drop-shadow(0 0 5px rgba(255,190,60,1)); } .sp-it.poly.sel .ring { stroke-width: 6; } .sp-it.poly.sel .rim { stroke-width: 2.5; }
 .sp-ghost > .sp-it.poly { --glow: drop-shadow(0 8px 7px rgba(0,0,0,.5)); } .sp-fly .sp-poly .bg { pointer-events: none; }
 
 /* ---------- Pfeile: was löst was aus? ---------- */
@@ -115,6 +117,7 @@
 .bz-it.poly { background: none; box-shadow: none; border-radius: 0; overflow: visible; pointer-events: none; --bg: #fdf4dc; --bg2: #ecd9ad; --rim: rgba(120,80,30,.45); --ring: transparent; --glow: drop-shadow(0 1.5px 1.2px rgba(0,0,0,.5)); }
 .bz-it.poly.g4 { --bg: #9b8f80; --bg2: #82766a; }
 .bz-it.poly.top { --ring: var(--r); --rim: #fff3cf; --glow: drop-shadow(0 1.5px 2.5px rgba(0,0,0,.45)); }
+.bz-it.poly.tip-on { z-index: 4; box-shadow: none !important; --ring: #ffc62e; --rim: #fffdf4; --glow: drop-shadow(0 0 5px rgba(255,190,60,1)); } .bz-it.poly.tip-on .ring { stroke-width: 6; } .bz-it.poly.tip-on .rim { stroke-width: 2.5; }
 .bz-it.poly > * { pointer-events: none; }
 .bz-it.poly .bz-b { left: calc(7px + var(--sl)); right: calc(7px + var(--sr)); } .bz-bag.low .bz-it.poly .bz-b { left: calc(6px + var(--sl)); right: calc(6px + var(--sr)); }
 .bz-it.poly .bz-p { left: calc(var(--sl) + (100% - var(--sl) - var(--sr)) / 2 - 3px); }

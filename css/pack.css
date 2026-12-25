@@ -54,7 +54,7 @@
 .sp-slot.hero .f img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .sp-slot.hero .f b { font: 700 18px var(--head); color: #fff; }
 .sp-slot.hero .st { position: absolute; left: 0; right: 0; bottom: -5px; text-align: center; font: 700 12px/1 var(--head); font-style: normal; letter-spacing: -1px; color: #ffcc3a; text-shadow: 0 0 2px #3a2206, 0 0 2px #3a2206, 0 1px 1px #3a2206; }
-.sp-slot.hero.sel { box-shadow: 0 0 0 2.5px #fff4dc, 0 0 0 5px var(--red), 0 2px 6px rgba(0,0,0,.35); }
+.sp-slot.hero.sel { box-shadow: 0 0 0 2.5px #fffdf4, 0 0 0 5.5px #e9a92c, 0 0 10px 6px rgba(240,172,34,.55); }
 .sp-slot.hero.lifted { opacity: .28; box-shadow: none; }
 .sp-slot.free { background: rgba(110,67,29,.07); border: 2px dashed var(--p-line-2); }
 .sp-slot.lock { background: rgba(110,67,29,.07); border: 2px solid rgba(110,67,29,.16); cursor: pointer; }
@@ -92,9 +92,10 @@
 .sp-card.off:not(.poor) .pr { opacity: .45; }
 .sp-card.off:not(.poor) .sh { opacity: 1; }
 .sp-card.off:not(.poor) .sh u { background: var(--red2); }
-.sp-card.sel { box-shadow: 0 0 0 2px #fff4dc, 0 0 0 4.5px #e9a92c, 0 3px 8px rgba(0,0,0,.3); }
 .sp-card.lifted { opacity: .3; }
 .sp-offers.frozen .sp-card:not(.gone) { border-color: #6fb3e6; box-shadow: 0 0 0 2px #cfeaff, 0 0 12px rgba(120,190,255,.7), 0 3px 0 var(--wood2); }
+/* ausgewählt – auch auf einer eingefrorenen Karte */
+.sp-offers .sp-card.sel:not(.gone) { z-index: 2; box-shadow: 0 0 0 2px #fffdf4, 0 0 0 5px #f0ac22, 0 0 11px 6px rgba(240,172,34,.6); }
 /* Rückgabe: liegt beim Ziehen eines gepackten Stücks über der Kartenreihe */
 .sp-back { position: absolute; z-index: 5; inset: -4px; border-radius: 13px; display: none; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box;
   background: rgba(255,244,220,.9); border: 2.5px dashed rgba(142,36,24,.6); color: var(--red2); font: 700 14px var(--head); letter-spacing: .03em; }
@@ -127,8 +128,16 @@
 .sp-set.br { right: 3px; bottom: 3px; }
 .sp-card .art .sp-set { left: 4px; top: 4px; }
 .sp-l2 .up { color: #2a6a1c; }
-.sp-it.sel { z-index: 3; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--el) 70%, #fff8e6), 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
-.sp-it.rest { filter: grayscale(.85) brightness(.82); }
+/* Ausgewählt: weißer und goldener Rand – wie die gewählte Karte im Angebot, in jedem Zustand gleich deutlich.
+   Es gibt immer nur ein Stück mit weißem Rand; seine Partner (.mate) leuchten nur golden. Steht über allen anderen Rändern (.fuse, .slid …). */
+.sp-table .sp-it.sel, .sp-side .sp-it.sel { z-index: 4; box-shadow: inset 0 0 0 2px #fffdf4, 0 0 0 3px #ffc62e, 0 0 11px 4px rgba(255,190,60,.95); }
+/* Ruht: Grau ist der Inhalt, nie das ganze Stück – sonst würden Rand und Leuchten der Auswahl mit grau.
+   Was beim Ziehen aufleuchtet (würde hier wirken oder verschmelzen), ist nicht grau. */
+.sp-it.rest:not(.near):not(.goal) { --el: #8d8882 !important; --bg: #c9c6c1 !important; --bg2: #aaa6a0 !important; }
+.sp-it.rest:not(.near):not(.goal):not(.poly) { background: linear-gradient(165deg, #c9c6c1, #a39f98) !important; }
+.sp-it.rest:not(.near):not(.goal) > :not(.sp-poly):not(.sp-set.on) { filter: grayscale(.85) brightness(.82); }
+.sp-it.rest:not(.near):not(.goal) > .sp-im { filter: grayscale(.85) brightness(.82) drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+.sp-it.rest:not(.near):not(.goal) > .pill.stars { filter: grayscale(.85) brightness(.82) drop-shadow(0 1px 1px rgba(40,20,0,.75)); }
 .sp-it.lifted { opacity: .25; }
 .sp-it.hit { box-shadow: 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
 /* Verdrängtes: gleitet beim Ziehen an seinen neuen Platz (muss es sich drehen oder in die Tasche, erscheint es dort neu) */
@@ -171,7 +180,6 @@
 .sp-it.fz.used .sp-im { opacity: .45; }
 .sp-it.near { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--el) 70%, #fff8e6), 0 0 0 2.5px #9be07f, 0 0 9px 2px rgba(140,230,110,.9); }
 .sp-it.near.gold { box-shadow: inset 0 0 0 1.5px #e9a92c, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
-.sp-it.rest.near, .sp-it.rest.goal { filter: none; }   /* was beim Ziehen aufleuchtet (würde hier wirken oder verschmelzen): nicht mehr grau */
 .drag-piece .sp-link, .drag-offer .sp-link { display: none; }
 @keyframes spBorn { 0% { filter: brightness(2.2); scale: 1.12; } 100% { filter: none; scale: 1; } }
 .sp-it.born { z-index: 5; animation: spBorn .45s ease-out; }
@@ -190,7 +198,7 @@
 .sp-star.h b { clip-path: inset(50% 0 0 0); }
 .sp-star.rest, .sp-star b.rest { filter: grayscale(.85) brightness(.9); }
 /* der Partner eines erfüllten Sternfelds leuchtet, wenn das Stück angetippt ist */
-.sp-it.mate { z-index: 3; box-shadow: inset 0 0 0 1.5px #e9a92c, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
+.sp-it.mate { z-index: 3; box-shadow: inset 0 0 0 1.5px #e9a92c, 0 0 0 2px #ffd24a, 0 0 6px 1px rgba(255,180,60,.6); }
 .sp-cell.mate { box-shadow: inset 0 0 0 2px #ffd24a, inset 0 0 8px 1px rgba(255,190,70,.55), 0 0 7px 1px rgba(255,180,60,.75); }
 /* ---------- Paket B: Sterne am Fundstück, Verschmelzen, Glanzstücke ---------- */
 /* Sterne und die Zahl des Keimlings stehen mittig am Stück: eine Zeile über die ganze Breite, der Inhalt in der Mitte */
@@ -300,7 +308,8 @@
 .hc-pack .pics button { width: 30px; height: 30px; margin: 0; padding: 0; border: 0; border-radius: 7px; box-sizing: border-box; display: grid; place-items: center; cursor: pointer;
   background: linear-gradient(165deg, #fbf0d2, #dcc594); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--r) 70%, #fff8e6), 0 1px 2px rgba(0,0,0,.4); }
 .hc-pack .pics .ic { width: 24px; height: 24px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
-.hc-pack.rest .pics { filter: grayscale(.85) brightness(.9); }
+.hc-pack .pics button.tip-on, .bz-it.tip-on { z-index: 4; box-shadow: inset 0 0 0 2px #fffdf4, 0 0 0 3px #e9a92c, 0 0 9px 3px rgba(233,169,44,.6) !important; }
+.hc-pack.rest .pics button { --r: #8d8882 !important; background: linear-gradient(165deg, #dcd8d2, #b9b4ac) !important; } .hc-pack.rest .pics button > * { filter: grayscale(.85) brightness(.9); }   /* der Inhalt ist grau, nicht der Rand der Auswahl */
 .hc-pack .pics button.find { background: linear-gradient(165deg, #f6f9de, #cde0a0); }
 .hc-pack .pics button.find.kri { background: linear-gradient(165deg, #f3f0ff, #c9c4f0); }
 .hc-pack .pics button.find.glanz { background: linear-gradient(165deg, #fff8d8, #f1d282); }
@@ -386,10 +395,11 @@
 .rk.s22 .rk-n, .rk.s20 .rk-n, .rk.s18 .rk-n { display: none; }   /* mehr als 14 Medaillons: die Zahl steht nur noch im Tipp */
 /* Zustände: bereit leuchtet in der Farbe des Trägers · verbraucht ist grau · beim Auslösen blitzt es golden */
 .rk-m.ready { box-shadow: 0 3px 0 #1a0f07, 0 5px 9px rgba(0,0,0,.55), 0 0 9px 1px var(--hc); }
-.rk-m.spent { opacity: .7; filter: grayscale(1) brightness(.78); }
+.rk-m.spent:not(.sel) { opacity: .7; filter: grayscale(1) brightness(.78); }
+.rk-m.spent.sel > * { filter: grayscale(1) brightness(.78); }   /* angetippt: Der goldene Rand bleibt golden */
 .rk-m.fire { z-index: 2; box-shadow: 0 3px 0 #1a0f07, 0 0 0 2px #fff0bd, 0 0 15px 5px rgba(255,208,96,.95); transition: none; }
 .rk-m.fire .rk-d { background: radial-gradient(circle at 50% 40%, #ffffff, #fff1c4 60%, #f2d489); }
-.rk-m.sel { z-index: 3; box-shadow: 0 3px 0 #1a0f07, 0 0 0 2px #fff0bd, 0 5px 9px rgba(0,0,0,.55); }
+.rk-m.sel, .rk-m.tip-on { z-index: 3; transition: none; box-shadow: 0 0 0 2px #fffdf4, 0 0 0 4.5px #ffc62e, 0 0 12px 5px rgba(255,190,60,.85) !important; }
 .rk-m.flat { box-shadow: 0 1.5px 0 #1a0f07, 0 2px 4px rgba(0,0,0,.35); }
 /* Fundstück-Medaillon: Scheibe im Grün der Fundstücke, Glanzstück golden; bereit leuchtet es in dieser Farbe.
    Der Ring ist in die Farben der Helden geteilt, für die es wirkt (.lt = das leuchtende Stück, Farbe am Element). */
@@ -403,7 +413,6 @@
 .rk-m.fd.fire .rk-d, .rk-m.gl.fire .rk-d { background: radial-gradient(circle at 50% 40%, #ffffff, #fff1c4 60%, #f2d489); }
 .rk-m.fd.kri.fire { box-shadow: 0 3px 0 #1a0f07, 0 0 0 2px #efeaff, 0 0 15px 5px rgba(178,160,255,.95); }
 .rk-m.fd.kri.fire .rk-d { background: radial-gradient(circle at 50% 40%, #ffffff, #efeaff 60%, #c3b8f6); }
-.rk-m.fd.sel, .rk-m.gl.sel { box-shadow: 0 3px 0 #1a0f07, 0 0 0 2px #fff0bd, 0 5px 9px rgba(0,0,0,.55); }
 .rk-m.fd.flat, .rk-m.gl.flat { box-shadow: 0 1.5px 0 #1a0f07, 0 2px 4px rgba(0,0,0,.35); }
 /* der Träger des angetippten Medaillons: goldener Ring zu seinen Füßen. In der Pause liegt er als eigene kleine Fläche über der
    abgedunkelten Kampffläche (battle.js drawHl), sonst zeichnet ihn die Kampffläche selbst. */

@@ -59,7 +59,7 @@ AG.Screens.map = {
     const leader = (run ? run.trupp : E.trupp())[0];
     const nodes = pts.map(([x, y], j) => {
       const n = first + j, st = AG.stage(n), d = done(n), now = n === cur, sel = n === this.sel;
-      const cls = [d ? 'done' : now ? 'now' : 'next', st.kind, sel && !now ? 'sel' : ''].join(' ');
+      const cls = [d ? 'done' : now ? 'now' : 'next', st.kind, sel ? 'sel' : ''].join(' ');
       const pool = E.pool(r.id), boss = st.kind === 'boss' && pool.boss;
       const inner = boss ? `<img src="assets/units/${boss}_idle.webp" alt="">` : st.kind === 'guard' ? AG.icon('i-skull', 'sk') : `<b>${n}</b>`;
       const stars = d ? `<span class="pm-st">${[0, 1, 2].map(k => `<i class="${k < (P.stars[n] || 0) ? 'on' : ''}">★</i>`).join('')}</span>` : '';
@@ -92,7 +92,7 @@ AG.Screens.map = {
     if (n > S.path.reached) return AG.UI.toast(`Schaffe zuerst Stufe ${n - 1}.`);
     this.sel = n;
     this.root.querySelectorAll('.pm-n.sel').forEach(b => b.classList.remove('sel'));
-    const b = this.root.querySelector(`[data-n="${n}"]`); if (!b.classList.contains('now')) b.classList.add('sel');
+    const b = this.root.querySelector(`[data-n="${n}"]`); b.classList.add('sel');
     this.panel();
   },
 

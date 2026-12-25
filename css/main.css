@@ -671,6 +671,8 @@ img { -webkit-user-drag: none; }
   border: solid rgba(110,67,29,.4); border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
 .tipbox.up::after { bottom: -6.5px; }
 .tipbox.down::after { top: -6.5px; rotate: 225deg; }
+/* Wozu gehört die Blase? Das angetippte Element trägt solange den Rand der Auswahl (weiß und gold). Stücke im Rucksack und Medaillons haben ihre eigene Form davon (pack.css, gross.css). */
+.tip-on:not(.btn) { box-shadow: 0 0 0 2px #fffdf4, 0 0 0 4.5px #e9a92c, 0 0 9px 4px rgba(233,169,44,.45) !important; }
 /* kleines „i“ für Erklärungen */
 
   /* größere Trefferfläche */
@@ -709,6 +711,7 @@ img { -webkit-user-drag: none; }
 .vl-bar[hidden] { display: none; }
 .hotspot.locked .hs-glow { display: none; }
 .hotspot.locked .hs-tag { color: #d8ccb8; filter: drop-shadow(0 3px 4px rgba(0,0,0,.55)) grayscale(.75) brightness(.9); }
+.hotspot.locked .hs-tag.tip-on { filter: none; }
 .hs-tag i.hs-sub.lk { color: #e6d6b6; }
 .hs-sub.lk .ic { width: 11px; height: 11px; }
 .b-area.locked { background: radial-gradient(closest-side, rgba(12,10,28,.5), rgba(12,10,28,.25) 60%, rgba(12,10,28,0)); }

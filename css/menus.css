@@ -611,7 +611,6 @@ button.mx-slot.empty { cursor: pointer; }
   box-shadow: 0 0 30px 10px rgba(255,210,110,.6); opacity: 0; animation: pmNow 2.2s ease-in-out infinite; will-change: opacity; }
 .pm-n.boss.now::before { left: -38px; top: -38px; width: 76px; height: 76px; }
 @keyframes pmNow { 50% { opacity: 1; } }
-.pm-n.sel .pm-md { box-shadow: 0 0 0 3px #fff6dc, 0 0 0 6px #6cbf52, 0 4px 10px rgba(0,0,0,.6); }
 .pm-n.guard .pm-md { background: radial-gradient(circle at 50% 35%, #e98a6a, #a8321e 65%, #5e160c); }
 .pm-n.guard.next .pm-md { background: radial-gradient(circle at 50% 35%, #a8685c, #5e2a22 70%); }
 .pm-md .sk { width: 28px; height: 28px; }
@@ -620,6 +619,8 @@ button.mx-slot.empty { cursor: pointer; }
 .pm-n.boss.next .pm-md img { filter: brightness(.55) saturate(.5); }
 .pm-n.boss .pm-md img { width: 92%; margin-top: 16%; }
 .pm-n.boss.now .pm-md { left: -38px; top: -38px; width: 76px; height: 76px; }
+/* gewählte Stufe: auf jeder Art von Stufe derselbe grüne Ring – auch auf der aktuellen und auf dem Boss (steht darum nach allen anderen) */
+.pm-n.sel .pm-md.pm-md { box-shadow: 0 0 0 3px #fff6dc, 0 0 0 6.5px #5fbe46, 0 0 14px 6px rgba(140,235,105,.6), 0 4px 10px rgba(0,0,0,.6); }
 .pm-st { position: absolute; left: -25px; width: 50px; top: 16px; text-align: center; font-size: 12px; line-height: 1; letter-spacing: -1px; white-space: nowrap; }
 .pm-st i { font-style: normal; color: rgba(40,25,10,.6); -webkit-text-stroke: .5px #2a170a; }
 .pm-st i.on { color: #ffd44a; text-shadow: 0 0 4px rgba(255,200,60,.8); }
