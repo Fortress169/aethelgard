@@ -64,7 +64,7 @@
        Fundstücke haben jetzt Formen: Was nicht mehr passt, rückt auf den nächsten freien Platz, sonst in die Seitentasche, sonst gibt es
        den vollen Preis zurück. Was noch an Kämpfen kommt, wird neu geeicht. */
     waldFix(r) {
-      r.gr = 1;
+      r.gr = 1; r.w3 = 1;   // die Gegner sind auf den großen Rucksack geeicht, dazu gehört eins von drei nach jedem Sieg
       const old = r.pack.it, is = it => AG.FINDS[(this.piece(it.k, r) || {}).id];
       r.pack.it = old.filter(it => !is(it));
       old.filter(is).forEach(it => {
@@ -958,17 +958,17 @@
       C.m.set(sig, out);
       return out;
     },
-    /* Schätzung, wie oft jedes Stück je Sekunde auslöst (n.rt), für die Kampfkraft: So oft passiert ein Ereignis einem Helden von allein (EV),
-       dazu, was andere Stücke auslösen – ein paar Runden, bis es sich einpendelt */
+    /* Schätzung, wie oft jedes Stück je Sekunde auslöst (n.rt), für die Kampfkraft: So oft passiert ein Ereignis einem Helden von allein (EV,
+       gemessen in ganzen Kämpfen), dazu, was andere Stücke auslösen (KETTE: so viel davon kommt an) – ein paar Runden, bis es sich einpendelt */
     waldRate(L, N) {
-      const EV = { treffer: 0.2, krit: 0.05, getroffen: 0.4, faehig: 0.14, heil: 0.3, schild: 0.04, gift: 0, faellt: 0.06, start: 0.03, uhr: 2, nachbar: 0 }, act = L.filter(n => n.d.w.length && n.hs.length);
+      const EV = { treffer: 0.2, krit: 0.07, getroffen: 0.2, faehig: 0.14, heil: 0.3, schild: 0.04, gift: 0, faellt: 0.06, start: 0.03, uhr: 0.7, nachbar: 0 }, KETTE = 0.75, act = L.filter(n => n.d.w.length && n.hs.length);
       L.forEach(n => { n.rt = 0; });
       const both = (o, n) => o.hs.filter(h => n.hs.includes(h)).length;
       const from = (n, w) => { let v = EV[w] * (w === 'uhr' || w === 'faellt' ? 1 : n.hs.length); const key = { heil: ['heil'], schild: ['schild'], gift: ['gift', 'nebel'] }[w];
-        act.forEach(o => { if (o === n) return; if (w === 'nachbar') { if (o.nb.includes(n.k) && !o.d.z) v += o.rt; } else if (key && key.some(x => o.d.a[x])) v += o.rt * both(o, n); });
+        act.forEach(o => { if (o === n) return; if (w === 'nachbar') { if (o.nb.includes(n.k) && !o.d.z) v += o.rt * KETTE; } else if (key && key.some(x => o.d.a[x])) v += o.rt * both(o, n) * KETTE; });
         return v; };
       for (let t = 0; t < 5; t++) act.forEach(n => { const p = n.d.p / n.fl, rest = l => l > 0 ? 1 / (p + 1 / l) : 0; let z = 0;
-        act.forEach(o => { if (o !== n && o.d.z && o.nb.includes(n.k)) z += o.rt; });
+        act.forEach(o => { if (o !== n && o.d.z && o.nb.includes(n.k)) z += o.rt * KETTE; });
         n.rt = n.d.w.reduce((a, w) => a + rest(from(n, w)), 0) + Object.keys(n.eq || {}).filter(e => n.d.w.includes(n.eq[e]) && !n.d.w.includes(e)).reduce((a, e) => a + rest(from(n, e)), 0) + (n.d.z ? rest(z) : z); });
     },
     /* Was fehlt einem gepackten Waldstück, damit es wirkt? → Text für „Fehlt: …“ oder '' (es wirkt) */
