@@ -186,8 +186,8 @@
      Was bis zum Kampfende bleibt, zählt mit dem, was sich in etwa 10 Sekunden ansammelt. */
   AG.chainPower = (a, r, s, D, T, M) => {
     const A = s.atk * 3.2, V = k => (a[k] || 0) * r;
-    return D * (V('atk') * 6 + V('krit') * 4 + V('tempo') * 2.5 + V('amp') * 2 + V('wolf') * 10) + A * (V('gift') * 9 + V('nebel') * 24 + V('biene') + V('hieb') + V('irr') * 1.9 + V('knall') * 0.6)
-      + s.hp * 3.2 * V('stich') + s.def * 3 * V('stachel') + T * 11 * (V('heil') + V('schild') * 1.2) + V('def') * 40 + V('mana') * M * 4;
+    return D * (V('atk') * 6 + V('krit') * 7 + V('tempo') * 1.2 + V('amp') * 2 + V('wolf') * 20) + A * (V('gift') * 7 + V('nebel') * 24 + V('biene') * 0.7 + V('hieb') * 0.7 + V('irr') * 1.1 + V('knall') * 0.6)
+      + s.hp * 3.2 * V('stich') + s.def * 2.2 * V('stachel') + T * (18 * V('heil') + 40 * V('schild')) + V('def') * 60 + V('mana') * M * 9;
   };
   AG.teamPower = () => Object.keys(AG.Save.state.heroes).filter(k => AG.Save.state.heroes[k].unlocked)
     .reduce((a, k) => a + AG.heroPower(k), 0);

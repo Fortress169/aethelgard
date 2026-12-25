@@ -32,7 +32,7 @@
       shards: 0, shardBack: 1,
       unl: {},
       ex: 0,
-      pk: { b1: 1 }
+      pk: { b1: 1, gr: 1 }
     };
   }
 
@@ -90,12 +90,10 @@
     if (s.settings) { delete s.settings.music; delete s.settings.sfx; delete s.settings.speed; }   // speed: Kampftempo bis 0.9.107, jetzt tempo
     delete s.created;
     // v0.9.99 (Paket B): der Waldschatz. Wer die Stufe 5 hinter sich hat, kennt die sieben alten Fundstücke schon (Sammelalbum, keine
-    // Marke „Neu“). Wer schon über Stufe 9 hinaus ist, bekommt die Karte „Verschmelzen“ nicht nachträglich auf der Karte, sondern im
-    // Laden, sobald dort zum ersten Mal zwei gleiche Fundstücke nebeneinander liegen.
+    // Marke „Neu“).
     if (!(s.pk && s.pk.b1)) {
       const at = (s.path && s.path.reached) || 1, K = s.pk = s.pk || {};
       if (at > 5) { K.fs = K.fs || {}; ['wetzstein', 'eschenzweig', 'gluehglas', 'runenstein', 'rindenstueck', 'mondsplitter', 'leuchtpilz'].forEach(id => { K.fs['f_' + id] = 1; }); }
-      if (at > 9) K.mwait = 1;
       K.b1 = 1;
     }
     // v0.9.119 (Paket V1): Die Rucksack-Regeln und Waldfunde hängen an den gewerteten Expeditionen (s.ex), nicht mehr an der Stufe. Wer die Stufe 5
@@ -105,6 +103,12 @@
       const at = (s.path && s.path.reached) || 1;
       s.ex = at >= 5 ? Math.max(AG.EX_ALL, at) : Math.min(2, at - 1);
       if (at >= 5) ['rucksack', 'bluete', 'mond', 'pilz'].forEach(id => { s.unl[id] = 1; });
+    }
+    // v0.9.122 (Paket G): der große Rucksack im Flüsterwald. Wer schon Fundstücke kennt, sieht einmal die Karte dazu (vet). Wann und Was sowie
+    // die Auslöser erklärt ihm danach der Laden, die Leitstücke erklären sich in ihrem Wahl-Fenster.
+    if (!s.pk.gr) {
+      s.pk.gr = 1;
+      if (s.ex >= 2) { s.pk.vet = 1; delete s.unl.fundstuecke; delete s.unl.ausloeser; ['glanzwahl', 'leit2'].forEach(id => { if (s.ex >= AG.unlockDef(id).ex) s.unl[id] = 1; }); }
     }
     const base = fresh();
     // v0.9.93: Rucksack – bestehende Spielstände bekommen die Sattlerei so weit ausgebaut, wie es zu ihrer erreichten Stufe passt

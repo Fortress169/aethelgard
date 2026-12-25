@@ -645,6 +645,8 @@ AG.POTIONS = {
    was: früher schon ab dieser Stufe offen – wer es dort schon kennt (Karte gesehen), behält es.
    shop: Die Karte zeigt nur der Laden, sobald sie dort gebraucht wird. */
 AG.UNLOCKS = [
+  { id: 'gross', vet: 1, name: 'Der große Rucksack', kicker: 'Neu im Flüsterwald', scene: 'gross',
+    text: '120 Fundstücke in vielen Formen warten auf dich. Dein Rucksack wächst jetzt nach jedem Abschnitt, und ein Leitstück gibt ihm die Richtung vor.' },
   { id: 'rucksack',   ex: 1,  name: 'Der Rucksack',    kicker: 'Neu auf Expeditionen', pack: 1,
     text: 'Deine Helden haben ihre Ausrüstung dabei. Im Kampf wirkt nur, was du im Laden in den Rucksack packst. Nach jedem Abschnitt wird er größer.' },
   { id: 'fundstuecke', ex: 2, name: 'Fundstücke',      kicker: 'Neu auf Expeditionen', scene: 'find',

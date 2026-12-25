@@ -229,7 +229,8 @@
       h += `<div class="sp-it ${o.h ? '' : findCls(o.id)} ${o.q ? '' : polyCls(o.id)} ${o.cls || ''}" style="${look(o.id)}${polyVars(o.id, o.rot)};left:${PAD + o.x * PITCH}px;top:${PAD + o.y * PITCH}px;width:${w}px;height:${hh}px">${o.q ? '<b class="sp-q">?</b>' : picture(o.id, o.rot, w, hh, !!o.h, o.e ? 'e' : hasNum(o.id) && o.gr != null)}${o.h ? faceImg(o.h) : (o.q ? '' : signs(o.id)) + findPills(o.id, o.s || 1, false, o.gr)}${o.e ? secsMark(o.e) : ''}${setImg(o.f, w, hh)}</div>`; });
     return `<div class="sp-bag" style="${bagSize(W, H)}">${h}${extra}</div>`;
   };
-  /* Bilder der Karten „Fundstücke“, „Familien“, „Familie Blüte“ (Mond, Pilz), „Sternfelder“, „Verschmelzen“, „Seitentasche“, „Rezepte“, „Aufladen“, „Glanzstück-Wahl“ und „Vereinen“ */
+  const ARR2 = ['M12 0.6L19.800 10.600H4.200Z', 'M12 23.400L4.200 13.400H19.800Z'], ARR = 'M12 4.2L20.5 14.8Q21.6 18.8 17.8 18.6L12 16.4 6.2 18.6Q2.4 18.8 3.5 14.8Z';   // Pfeil von einem Stück zum nächsten, einfach und in beide Richtungen
+  /* Bilder der Karten „Fundstücke“, „Familien“, „Auslöser“, „Sternfelder“, „Verschmelzen“, „Seitentasche“, „Rezepte“, „Aufladen“, „Leitstücke“, „Der große Rucksack“ und „Vereinen“ */
   AG.packScene = full(kind => {
     if (kind === 'side')   // der volle Rucksack, daneben die Tasche mit einem Fundstück und einem großen Schild
       return `<div class="pk-side">${sceneBag(3, 3, [{ id: 'eichenklinge', h: 'bram', x: 0, y: 0 }, { id: 'f_wetzstein', x: 1, y: 0 }, { id: 'g_rezeptheft', h: 'pippa', x: 2, y: 0 },
@@ -249,14 +250,9 @@
         { id: 'f_wetzstein', x: 1, y: 1 }, { id: 'g_schmiedehammer', h: 'borin', x: 1, y: 2, rot: 1 }],
         [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => `<i class="sp-link" style="${seam(1, 1, dx, dy)}"></i>`).join(''));
     if (kind === 'kin') {   // drei Verwandte, zwei goldene Laschen, außen herum die Stücke der Helden
-      const its = [{ id: 'eichenklinge', h: 'bram', x: 0, y: 0 }, { id: 'f_wetzstein', x: 1, y: 0 }, { id: 'f_baerenkralle', x: 2, y: 0 }, { id: 'f_wolfsfaehrte', x: 1, y: 1 },
+      const its = [{ id: 'eichenklinge', h: 'bram', x: 0, y: 0 }, { id: 'f_wetzstein', x: 1, y: 0 }, { id: 'f_keilermaske', x: 2, y: 0 }, { id: 'f_wolfsfaehrte', x: 1, y: 1 },
         { id: 'g_wurfdolch', h: 'kael', x: 2, y: 1 }, { id: 'g_schmiedehammer', h: 'borin', x: 0, y: 2, rot: 1 }];
       return sceneBag(3, 3, its, [2, 3].map(i => lasche(seams(felder(its[1].id, its[1]), felder(its[i].id, its[i]))[0])).join(''));
-    }
-    if (kind.startsWith('fam:')) {   // das Zeichen der neuen Familie, darunter ihre Fundstücke
-      const f = kind.slice(4), F = AG.FAMS[f];
-      return `<div class="pk-fam" style="--c:${F.col};--bg:${F.bg}"><span class="pk-sign">${AG.famSvg(f)}</span><span class="pk-row">${Object.keys(AG.FINDS).filter(id => AG.famsOf(id)[0] === f && !AG.FINDS[id].mix && !AG.FINDS[id].glanz).slice(0, 5)
-        .map(id => `<i><img src="${src(AG.FINDS[id].icon)}" alt="" draggable="false"></i>`).join('')}</span></div>`;
     }
     if (kind === 'charge') {   // vorher und nachher: Der Talisman weckt das Sternfeld der Klinge, der Kristall daneben entlädt sich schneller
       const bag = on => {
@@ -267,8 +263,18 @@
       };
       return `<div class="pk-eq">${bag(false)}<span class="pk-arrow">${svg('out')}</span>${bag(true)}</div>`;
     }
-    if (kind === 'pick')   // drei goldene Scheiben, eine davon leuchtet: Eins nimmt man mit
-      return `<div class="pk-pick">${['f_leitwolf', 'f_vollmond', 'f_bernsteintropfen'].map((id, i) => `<span class="gd${i === 1 ? ' on' : ''}"><img src="${src(AG.FINDS[id].icon)}" alt="" draggable="false"></span>`).join('')}</div>`;
+    if (kind === 'chain') {   // ein Auslöser in der Mitte, ringsum vier Fundstücke, die er auslöst
+      const arr = ([dx, dy, turn]) => `<svg class="sp-arr" viewBox="0 0 24 24" style="--c:${AG.FAMS.jagd.col};left:${PAD + PITCH + C / 2 + dx * PITCH / 2 - 8}px;top:${PAD + PITCH + C / 2 + dy * PITCH / 2 - 8}px;width:16px;height:16px;transform:rotate(${turn}deg)"><path d="${ARR}"/><path d="${ARR}"/></svg>`;
+      return sceneBag(3, 3, [{ id: 'f_jagdhorn', x: 0, y: 0 }, { id: 'f_phoenixfeder', x: 2, y: 0 }, { id: 'f_giftphiole', x: 0, y: 1 }, { id: 'f_wetzstein', x: 1, y: 1 }, { id: 'f_dornenranke', x: 1, y: 2, rot: 1 }],
+        [[1, 0, 90], [-1, 0, 270], [0, 1, 180], [0, -1, 0]].map(arr).join(''));
+    }
+    if (kind === 'gross') {   // ein Rucksack von 5×5 Feldern, voll mit Stücken in vielen Formen
+      setCell(28);
+      return `<div class="pk-voll">${sceneBag(5, 5, [['feenfluegel', 0, 0], ['drachenfalle', 3, 0], ['jungbrunnen', 2, 3], ['baerenkralle', 3, 2], ['moosherz', 0, 3], ['giftphiole', 0, 2], ['phoenixfeder', 2, 2], ['irrlicht', 0, 0], ['trollblut', 2, 0]]
+        .map(([id, x, y]) => ({ id: 'f_' + id, x, y })))}</div>`;
+    }
+    if (kind === 'pick' || kind === 'pick2')   // drei goldene Scheiben, eine davon leuchtet: Eins nimmt man mit · die vier neuen
+      return `<div class="pk-pick ${kind === 'pick2' ? 'four' : ''}">${(kind === 'pick2' ? ['f_mondwolf', 'f_igelkoenig', 'f_bienenkoenigin', 'f_feenstaub'] : ['f_leitwolf', 'f_vollmond', 'f_bernsteintropfen']).map((id, i) => `<span class="gd${kind === 'pick' && i === 1 ? ' on' : ''}"><img src="${src(AG.FINDS[id].icon)}" alt="" draggable="false"></span>`).join('')}</div>`;
     if (kind === 'star') {   // vorher und nachher: Der Talisman rückt an den Griff, die Sternmarke wird golden
       const bag = on => {
         const its = [{ id: 'glutklinge', h: 'kael', x: 0, y: 0 }, { id: 'runenring', h: 'kael', x: 1, y: on ? 1 : 0, cls: on ? 'mate' : '' }];
@@ -282,6 +288,13 @@
     return `<div class="pk-eq">${sceneBag(2, 2, [{ id: 'eichenklinge', h: 'bram', x: 0, y: 0, cls: 'fuse' }, { id: 'f_wetzstein', x: 1, y: 0, cls: 'fuse' }], `<i class="sp-plus" style="${seam(0, 0, 1, 0)}">${svg('plus')}</i>`)}
       <span class="pk-arrow">${svg('out')}</span>${sceneBag(2, 2, [{ id: 'heldenklinge', h: 'bram', x: 0, y: 0, cls: 'fz', f: 'f_wetzstein' }])}</div>`;
   });
+
+  /* Die Waldfunde, die mit der Expedition ex dazukommen, als Reihe kleiner Bilder für die Karte (höchstens acht nebeneinander, die Reihen gleich lang) */
+  AG.newFinds = ex => {
+    const l = Object.keys(AG.FINDS).filter(id => { const F = AG.FINDS[id]; return F.wald && !F.mix && !F.glanz && F.ex === ex; }), fam = id => { const i = Object.keys(AG.FAMS).indexOf(AG.famsOf(id)[0]); return i < 0 ? 9 : i; }; l.sort((a, b) => fam(a) - fam(b)); if (!l.length) return '';
+    const cols = Math.ceil(l.length / Math.ceil(l.length / 8));
+    return `<div class="ul-new"><b>${l.length} neue Fundstücke</b><span style="--n:${cols}">${l.map(id => `<i style="${AG.famVars(id)}"><img src="${src(AG.FINDS[id].icon)}" alt="" draggable="false"></i>`).join('')}</span></div>`;
+  };
 
   /* onClose: was nach dem Schließen passiert (Kampf: Aufstellung auffrischen) · tab: Seite, die offen ist ('h' Helden, 'p' Rucksack) */
   X.recruit = function (onClose, tab) {
@@ -534,7 +547,6 @@
       });
       return { html, at, pair };
     };
-    const ARR2 = ['M12 0.6L19.800 10.600H4.200Z', 'M12 23.400L4.200 13.400H19.800Z'], ARR = 'M12 4.2L20.5 14.8Q21.6 18.8 17.8 18.6L12 16.4 6.2 18.6Q2.4 18.8 3.5 14.8Z';
     /* Die Seitentasche. Die goldene Marke sitzt immer zwischen Rucksack und Tasche, damit sie kein Bild verdeckt: auf dem Riemen, wenn das
        gleiche Fundstück im Rucksack liegt, zwischen den Riemen, wenn beide hier liegen. */
     const sideHtml = (fz, mz, turn) => {
@@ -785,7 +797,7 @@
       neu.forEach(x => { const n = q(`.sp-marks [data-s="${x}"]`); if (n) n.classList.add('lit'); });
       const row = q('.sp-info .if-r.on'); if (row) row.classList.add('pop');
     };
-    /* Fundstücke, Familien, Vereinen, Verschmelzen, Sternfelder und Aufladen erklärt der Laden im passenden Moment, falls die Karte dazu noch nicht kam:
+    /* Fundstücke, Familien, Auslöser, Vereinen, Verschmelzen, Sternfelder und Aufladen erklärt der Laden im passenden Moment, falls die Karte dazu noch nicht kam:
        sobald das erste Fundstück ausliegt, zwei Verwandte beisammen sind, sich zum ersten Mal etwas vereinen oder verschmelzen lässt bzw. das erste Stück mit Sternmarke
        im Rucksack oder der erste Kristall im Angebot liegt (aber erst nach dem ersten eigenen Kauf). Die Seitentasche erklärt er beim ersten Blick darauf. */
     let teaching = false;
@@ -798,6 +810,7 @@
       // zwei Verwandte beisammen: beide gepackt, in der Tasche oder als Geschenk im Angebot
       const relatives = () => { const f = [...E.packOwn(r), ...r.gshop.filter(k => E.isGift(k, r))].flatMap(k => AG.famsOf(E.piece(k, r).id)); return new Set(f).size < f.length; };
       const id = E.findsOn() && !U.fundstuecke && r.gshop.some(k => k > 0 && E.isFind(k, r)) ? 'fundstuecke' : E.findsOn() && !U.familien && relatives() ? 'familien' : E.sideOn() && !U.seitentasche ? 'seitentasche' : E.fuseOn() && !U.vereinen && E.packFuses(r).length ? 'vereinen'
+        : GR && AG.unl('ausloeser') && !U.ausloeser && r.pack.it.some(it => (AG.FINDS[E.piece(it.k, r).id] || {}).z) ? 'ausloeser'
         : E.mergeOn() && !U.verschmelzen && touching(false) ? 'verschmelzen'
         : E.mixOn() && !U.rezepte && touching(true) ? 'rezepte'
         : E.starsOn() && !U.sternfelder && (r.pack.it.some(it => starry(it.k)) || r.gshop.some(k => k > 0 && starry(k))) ? 'sternfelder'

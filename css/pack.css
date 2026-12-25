@@ -510,13 +510,6 @@
 .cx-fam .cx-sg.on { box-shadow: 0 0 0 1px var(--c), 0 0 0 3.5px #ffd24a, 0 0 9px 3px rgba(255,180,60,.9); }
 .cx-fam .cx-sg.no { background: none; border: 1.5px dashed rgba(110,67,29,.35); box-shadow: none; }
 .cx-fam small { grid-column: 3 / -1; padding-left: 6px; font: 600 12px/1.2 var(--body); color: var(--p-muted); }
-/* Karte „Familie Blüte“: großes Zeichen, darunter ihre Fundstücke */
-.pk-fam { display: grid; justify-items: center; gap: 16px; }
-.pk-sign { width: 74px; height: 74px; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center; background: var(--c); border: 3px solid #fffaf0; box-shadow: 0 0 0 2px var(--c), 0 0 22px 6px color-mix(in srgb, var(--c) 70%, transparent), 0 4px 9px rgba(0,0,0,.5); }
-.pk-sign svg { width: 44px; height: 44px; display: block; fill: #fff; }
-.pk-row { display: flex; gap: 9px; }
-.pk-row i { width: 46px; height: 46px; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 32%, #fffdf2, var(--bg) 75%); border: 2.5px solid var(--c); box-shadow: 0 2px 5px rgba(0,0,0,.45); }
-.ul-pic.pk-pic .pk-row img { width: 31px; height: 31px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(60,35,10,.35)); }
 
 /* ---------- Wahl nach dem Sieg: eins von drei Fundstücken oder Glanzstücken ---------- */
 .gd { flex: none; width: 54px; height: 54px; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 42% 34%, #fffbe6, #f4d785 78%); border: 2.5px solid #8a5a10; }

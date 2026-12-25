@@ -142,3 +142,15 @@
 .cx-det.wd .if-w { flex: 1; height: auto; min-height: 0; background: #f0e3c4; }
 .cx-det.wd .mxr-row { flex: none; --m: 36px; gap: 5px; } .cx-det.wd .mxr { border-radius: 9px; box-shadow: inset 0 0 0 1.5px #86c25c; } .cx-det.wd .mxr.fam:not(.to) { box-shadow: inset 0 0 0 1.5px var(--fc); }
 .cx-det.wd .mxr.to { box-shadow: inset 0 0 0 1.5px #d9a22c, 0 0 0 1.5px rgba(255,210,74,.75); } .cx-det.wd .mxr.q { background: rgba(110,67,29,.06); box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.3); color: rgba(110,67,29,.5); } .cx-det.wd .mxr-row > b { color: #7a5a34; font-size: 17px; }
+
+/* Einführungskarte: was mit dieser Expedition dazukommt, in gleich langen Reihen */
+.ul-new { margin: 6px 0 8px; text-align: center; }
+.ul-new b { display: block; margin-bottom: 7px; font: 700 13px/1.2 var(--head); letter-spacing: .06em; color: #7a4a1c; }
+.ul-new span { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; width: calc(var(--n) * 35px - 5px); margin: 0 auto; }
+.ul-new i { flex: none; width: 30px; height: 30px; box-sizing: border-box; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: linear-gradient(120deg, var(--bg, #f3ead2) 50%, var(--bg2, #f3ead2)); box-shadow: inset 0 0 0 1.5px var(--fc, #b99a5e); }
+.ul-new img { flex: none; width: 24px; height: 24px; display: block; object-fit: contain; }
+/* vier Leitstücke nebeneinander */
+.pk-pick.four { gap: 10px; }
+.pk-pick.four .gd { width: 66px; height: 66px; }
+.ul-pic.pk-pic .pk-pick.four .gd img { width: 44px; height: 44px; }
+.pk-voll .fsg { display: none; }

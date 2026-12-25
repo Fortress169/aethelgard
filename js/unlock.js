@@ -7,10 +7,10 @@ AG.Unlock = {
      erklärt der Laden selbst im passenden Moment (shop: immer erst dort). Der Rucksack und die Waldfunde kommen vor allem anderen.
      Neues in Mooswinkel (places) muss darauf nicht warten: Solange der Wald noch aufgeht, leuchtet am Reiter „Dorf“ der Punkt, und die
      Karte kommt beim Betreten des Dorfs.
-     Spielstände, die beim Erscheinen von „Verschmelzen“ schon weiter waren (pk.mwait), sehen die Karte nur im Laden. */
+     vet: nur für Spielstände von vor dem großen Rucksack (pk.vet). */
   open() {
     const S = AG.Save.state; if (!S || !S.unl) return [];
-    return AG.UNLOCKS.filter(u => AG.unl(u.id) && !S.unl[u.id] && !u.shop && !(u.id === 'verschmelzen' && S.pk && S.pk.mwait));
+    return AG.UNLOCKS.filter(u => (u.vet ? S.pk && S.pk.vet : AG.unl(u.id)) && !S.unl[u.id] && !u.shop);
   },
   places() { return this.open().filter(u => u.go && u.go !== 'pruefung'); },
   pending(scr) {
@@ -56,6 +56,7 @@ AG.Unlock = {
         <h3>${u.name}</h3>
         ${pic}
         <p class="np-text">${u.text}</p>
+        ${u.ex && !u.shop && !AG.Save.state.pk.vet ? AG.newFinds(u.ex) : ''}
         <div class="mx-row${u.go ? '' : ' one'}">${u.go ? '<button class="mx-btn wood" data-a="later">Später</button><button class="mx-btn gold" data-a="visit">Hingehen</button>' : '<button class="mx-btn gold" data-a="later">Verstanden</button>'}</div>
       </div>`, { center: true, cls: 'mx-pop ul-pop', onClose });
     s.el.querySelector('[data-a=later]').onclick = s.close;

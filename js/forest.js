@@ -24,9 +24,9 @@
   const F = AG.FINDS, Q = AG.FIND, sz = [0, 1, 1.9, 2.8, 3.6, 4.3];
   /* Übliche Stärke jeder Wirkung für ein kleines Stück mit einem Stern, das höchstens alle drei Sekunden auslöst. Große Stücke bekommen mehr
      (sz), seltenere im gleichen Maß. Die Zahl am Stück ist die, die im Kampf gilt. */
-  const STD = AG.CHAIN_STD = { atk: 0.09, krit: 0.07, tempo: 0.45, gift: 0.23, nebel: 0.055, stich: 0.11, biene: 2.4, irr: 2.2, hieb: 0.9, heil: 0.027, schild: 0.028, def: 2, mana: 17, amp: 0.18, wolf: 0.015, knall: 1.4, stachel: 3.5 };
+  const STD = AG.CHAIN_STD = { atk: 0.09, krit: 0.07, tempo: 0.45, gift: 0.23, nebel: 0.055, stich: 0.11, biene: 2.4, irr: 2.2, hieb: 0.9, heil: 0.027, schild: 0.025, def: 2, mana: 17, amp: 0.18, wolf: 0.015, knall: 1.4, stachel: 3.5 };
   /* Ausgleich der Familien */
-  const FAM = AG.CHAIN_FAM = { jagd: 1.35, dorn: 1.1, bluete: 0.72, mond: 1.15, pilz: 0.95 };
+  const FAM = AG.CHAIN_FAM = { jagd: 1.5, dorn: 1.1, bluete: 0.7, mond: 1.15, pilz: 0.9 };
   const MIX = 0.85;   // so stark ist das Was eines Rezepts, gemessen an seinen Teilen
   const round = (k, v) => { const u = k === 'def' ? 0.5 : k === 'mana' ? 1 : k === 'stachel' || k === 'knall' ? 0.1 : v >= 0.995 ? 0.1 : v >= 0.095 ? 0.01 : 0.005; return Math.max(u, Math.round(v / u) * u); };
   const famK = f => f.length ? f.reduce((a, q) => a * FAM[q], 1) ** (1 / f.length) : 1;
@@ -37,42 +37,42 @@
     // ---------- Jagd ----------
     ['wetzstein', 'Wetzstein', 'jagd', '1x1', 'krit', 3, {}, { z: 1, ex: 3, fits: ['schwert', 'axt'], to: 'heldenklinge' }, 'Drei Züge, und selbst ein Buttermesser macht Eindruck.'],
     ['eschenzweig', 'Eschenzweig', 'jagd', '1x2', '', 0, {}, { je: { t: 'waffe', fx: { crit: 0.4 } }, ex: 2, fits: ['bogen'], to: 'eschenbogen' }, 'Biegsam und zäh. Daraus macht man die besten Bögen.'],
-    ['baerenkralle', 'Bären\u00ADkralle', 'jagd', 'XX/.X', 'krit', 5, { atk: 1.5 }, { ex: 2 }, 'Der Bär wollte sie nicht zurück.'],
-    ['jagdhorn', 'Jagdhorn', 'jagd', '2x1', 'start faellt uhr', 5, { tempo: 0.5 }, { ex: 2 }, 'Ein Stoß, und alle Beine werden schneller.'],
-    ['wolfsfaehrte', 'Wolfs\u00ADfährte', 'jagd', '1x1', 'faellt', 3, { wolf: 1.3 }, { ex: 2 }, 'Wo einer läuft, laufen bald alle.'],
+    ['baerenkralle', 'Bären\u00ADkralle', 'jagd', 'XX/.X', 'krit', 5, { atk: 1.35 }, { ex: 2 }, 'Der Bär wollte sie nicht zurück.'],
+    ['jagdhorn', 'Jagdhorn', 'jagd', '2x1', 'start faellt uhr', 5, { tempo: 0.65 }, { ex: 2 }, 'Ein Stoß, und alle Beine werden schneller.'],
+    ['wolfsfaehrte', 'Wolfs\u00ADfährte', 'jagd', '1x1', 'faellt', 3, { wolf: 2.5 }, { ex: 2 }, 'Wo einer läuft, laufen bald alle.'],
     ['phoenixfeder', 'Phönix\u00ADfeder', 'jagd', '1x2', 'uhr', 3, { krit: 1 }, { ex: 2 }, 'Einmal verbrannt, dreimal wiedergekommen.'],
-    ['geisterkoecher', 'Geister\u00ADköcher', 'jagd', '1x2', '', 0, {}, { nb: { f: 'jagd', fl: 0.35 }, ex: 5 }, 'Leer ist er nie. Das macht die Leute nervös.'],
+    ['geisterkoecher', 'Geister\u00ADköcher', 'jagd', '1x2', '', 0, {}, { nb: { f: 'jagd', fl: 0.5 }, ex: 5 }, 'Leer ist er nie. Das macht die Leute nervös.'],
     ['wolfsmantel', 'Wolfsmantel', 'jagd', '2x2', '', 0, {}, { je: { t: 'sack', f: 'jagd', fx: { atkP: 0.09 } }, ex: 5 }, 'Warm und weich. Nur die Augen gucken mit.'],
-    ['sturmfalke', 'Sturmfalke', 'jagd', '.X./XXX/.X.', 'nachbar', 3, { krit: 0.8 }, { ex: 6 }, 'Erst der Schatten, dann der Donner.'],
-    ['drachenfalle', 'Drachen\u00ADfalle', 'jagd', '2x2', 'krit', 5, { hieb: 1.7 }, { ex: 4 }, 'Bitte nicht hineintreten. Außer du bist gemeint.'],
+    ['sturmfalke', 'Sturmfalke', 'jagd', '.X./XXX/.X.', 'nachbar', 3, { krit: 1 }, { ex: 6 }, 'Erst der Schatten, dann der Donner.'],
+    ['drachenfalle', 'Drachen\u00ADfalle', 'jagd', '2x2', 'krit', 5, { hieb: 1.6 }, { ex: 4 }, 'Bitte nicht hineintreten. Außer du bist gemeint.'],
     // ---------- Dorn ----------
     ['rindenstueck', 'Rinden\u00ADstück', 'dorn', '1x1', 'getroffen', 3, {}, { z: 1, ex: 3, fits: ['schild'], to: 'rindenschild' }, 'Von einer Eiche, die nichts dagegen hatte.'],
-    ['dornenranke', 'Dornen\u00ADranke', 'dorn', '1x2', 'getroffen', 3, { stich: 1 }, { ex: 2 }, 'Wer hineingreift, merkt es sich.'],
-    ['klettenkranz', 'Kletten\u00ADkranz', 'dorn', '1x1', 'getroffen', 3, { def: 1 }, { ex: 2 }, 'Man wird ihn nie wieder los. Das ist der Plan.'],
-    ['schlehenzweig', 'Schlehen\u00ADzweig', 'dorn', '1x1', 'schild', 3, { stich: 1 }, { ex: 2 }, 'Die Beeren sind sauer. Die Dornen auch.'],
-    ['moosherz', 'Moosherz', 'dorn', '.X/XX', 'uhr', 5, { schild: 1 }, { ex: 2 }, 'Weich, grün und erstaunlich stur.'],
+    ['dornenranke', 'Dornen\u00ADranke', 'dorn', '1x2', 'getroffen', 3, { stich: 1.2 }, { ex: 2 }, 'Wer hineingreift, merkt es sich.'],
+    ['klettenkranz', 'Kletten\u00ADkranz', 'dorn', '1x1', 'getroffen', 3, { def: 2 }, { ex: 2 }, 'Man wird ihn nie wieder los. Das ist der Plan.'],
+    ['schlehenzweig', 'Schlehen\u00ADzweig', 'dorn', '1x1', 'schild', 3, { stich: 1.6 }, { ex: 2 }, 'Die Beeren sind sauer. Die Dornen auch.'],
+    ['moosherz', 'Moosherz', 'dorn', '.X/XX', 'uhr', 5, { schild: 0.65 }, { ex: 2 }, 'Weich, grün und erstaunlich stur.'],
     ['runenstein', 'Runenstein', 'dorn', '2x2', '', 0, {}, { je: { t: 'zeug', fx: { hpP: 0.06 } }, ex: 2, fits: ['hammer'], to: 'klanhammer' }, 'Die Rune bedeutet „standhaft“. Oder „Suppe“.'],
-    ['stachelgolem', 'Stachel\u00ADgolem', 'dorn', '2x2', 'getroffen', 5, { stachel: 1 }, { ex: 4 }, 'Er schläft. Bitte nicht wecken. Zu spät.'],
+    ['stachelgolem', 'Stachel\u00ADgolem', 'dorn', '2x2', 'getroffen', 5, { stachel: 1.3 }, { ex: 4 }, 'Er schläft. Bitte nicht wecken. Zu spät.'],
     ['drachenschuppe', 'Drachen\u00ADschuppe', 'dorn', '1x1', '', 0, {}, { nb: { f: 'dorn', st: 0.35 }, ex: 4 }, 'Freiwillig abgegeben, sagt der Finder.'],
     ['totempfahl', 'Totem\u00ADpfahl', 'dorn', '1x3', '', 0, {}, { je: { t: 'sack', f: 'dorn', fx: { hpP: 0.03 } }, ex: 5 }, 'Drei Gesichter, und alle schauen dich an.'],
-    ['moosling', 'Moosling', 'dorn', '1x1', 'nachbar', 3, { schild: 1.1 }, { ex: 6 }, 'Klein, grün und fest entschlossen.'],
+    ['moosling', 'Moosling', 'dorn', '1x1', 'nachbar', 3, { schild: 1.8 }, { ex: 6 }, 'Klein, grün und fest entschlossen.'],
     // ---------- Blüte ----------
     ['honigwabe', 'Honigwabe', 'bluete', '1x1', 'heil', 3, {}, { z: 1, ex: 3 }, 'Klebt an den Fingern und heilt fast alles.'],
     ['bienenkorb', 'Bienenkorb', 'bluete', '2x2', 'heil', 3, { biene: 1 }, { ex: 2 }, 'Fleißig, pünktlich und leicht reizbar.'],
-    ['keimling', 'Keimling', 'bluete', '1x1', '', 0, {}, { fx: { grow: 3 }, ex: 2 }, 'Braucht nur Zeit. Und ein paar Siege.'],
+    ['keimling', 'Keimling', 'bluete', '1x1', '', 0, {}, { fx: { grow: 4 }, ex: 2 }, 'Braucht nur Zeit. Und ein paar Siege.'],
     ['jungbrunnen', 'Jung\u00ADbrunnen', 'bluete', '.X./XXX', 'uhr', 5, { heil: 1 }, { ex: 2 }, 'Bitte nur nippen. Sonst schreist du wieder.'],
     ['feenglocke', 'Feenglocke', 'bluete', '1x2', '', 0, {}, { nb: { f: 'bluete', fl: 0.35 }, ex: 5 }, 'Läutet, wenn niemand hinhört.'],
     ['honigdrache', 'Honigdrache', 'bluete', '2x1', 'heil', 5, { heil: 0.8, atk: 0.3 }, { ex: 4 }, 'Speit kein Feuer. Klebt trotzdem.'],
-    ['bienenritter', 'Bienen\u00ADritter', 'bluete', '1x1', 'nachbar', 3, { biene: 1.2 }, { ex: 6 }, 'Für die Königin! Und für den Honig.'],
+    ['bienenritter', 'Bienen\u00ADritter', 'bluete', '1x1', 'nachbar', 3, { biene: 2.2 }, { ex: 6 }, 'Für die Königin! Und für den Honig.'],
     ['sonnenzepter', 'Sonnen\u00ADzepter', 'bluete', '1x3', '', 0, {}, { je: { t: 'sack', f: 'bluete', fx: { healUp: 0.06, hpP: 0.02 } }, ex: 5 }, 'Dreht sich zu dem, der gerade gewinnt.'],
     ['schnappmaul', 'Schnapp\u00ADmaul', 'bluete', '2x2', 'heil', 5, { hieb: 0.9, heil: 0.3 }, { ex: 6 }, 'Gießen auf eigene Gefahr.'],
     ['feenfluegel', 'Feenflügel', 'bluete', '.X./XXX/.X.', 'treffer', 5, { heil: 1.3 }, { ex: 3 }, 'Die Fee hat noch ein zweites Paar.'],
     // ---------- Mond ----------
     ['gluehglas', 'Glühwürmchen\u00ADglas', 'mond', '1x1', 'faehig', 3, {}, { z: 1, ex: 3, fits: ['zauberstab'], to: 'gluehstab', short: 'Glühwürm\u00ADchenglas' }, 'Wer es schüttelt, hat es eilig.'],
     ['mondsplitter', 'Mondsplitter', 'mond', 'X./XX', 'start faehig', 3, { mana: 1.6 }, { ex: 2, fits: ['dolch'], to: 'mondsichel' }, 'Fällt nur in klaren Nächten vom Himmel.'],
-    ['irrlicht', 'Irrlicht', 'mond', '1x1', 'faehig', 3, { irr: 1.6 }, { ex: 2 }, 'Folge ihm nicht. Lass es vorgehen.'],
+    ['irrlicht', 'Irrlicht', 'mond', '1x1', 'faehig', 3, { irr: 2.2 }, { ex: 2 }, 'Folge ihm nicht. Lass es vorgehen.'],
     ['morgentau', 'Morgentau', 'mond', '.X/XX', 'faehig', 3, { amp: 1.6 }, { ex: 2 }, 'Gesammelt, bevor die Sonne ihn fand.'],
-    ['waechterauge', 'Wächter\u00ADauge', 'mond', '1x1', '', 0, {}, { fx: { ward: 1, wardUp: 0.5 }, med: 1, word: 'Abgewehrt', ex: 4 }, 'Es blinzelt nie. Wer hier wen bewacht, bleibt offen.'],
+    ['waechterauge', 'Wächter\u00ADauge', 'mond', '1x1', '', 0, {}, { fx: { ward: 1, wardUp: 0.75 }, med: 1, word: 'Abgewehrt', ex: 4 }, 'Es blinzelt nie. Wer hier wen bewacht, bleibt offen.'],
     ['sternensand', 'Sternensand', 'mond', '1x2', 'uhr', 3, { mana: 1 }, { ex: 2 }, 'Läuft in beide Richtungen, wenn man wegsieht.'],
     ['zauberspiegel', 'Zauber\u00ADspiegel', 'mond', '1x2', '', 0, {}, { nb: { f: 'mond', st: 0.45 }, ex: 5 }, 'Er sagt die Wahrheit. Ungefragt.'],
     ['seelenfalter', 'Seelen\u00ADfalter', 'mond', '2x1', 'nachbar', 3, { irr: 0.85 }, { ex: 6 }, 'Verwechselt alles, was leuchtet.'],
@@ -80,42 +80,42 @@
     ['mondspeer', 'Mondspeer', 'mond', '1x3', 'faehig', 5, { hieb: 1.2 }, { ex: 4 }, 'Trifft am besten bei Vollmond. Bei Neumond nur beim Zielen.'],
     // ---------- Pilz ----------
     ['sporenbeutel', 'Sporen\u00ADbeutel', 'pilz', '1x1', 'gift', 3, {}, { z: 1, ex: 3 }, 'Einmal drücken, dann schnell weg.'],
-    ['fliegenpilz', 'Fliegen\u00ADpilz', 'pilz', 'XXX/.X.', 'treffer', 3, { gift: 1 }, { ex: 2 }, 'Schön anzusehen. Mehr bitte nicht.'],
-    ['leuchtpilz', 'Leuchtpilz', 'pilz', '1x1', 'uhr', 4, { heil: 0.6, gift: 0.4 }, { ex: 2, fits: ['stab'], to: 'pilzstab' }, 'Sein Licht heilt kleine Kratzer. Essen sollte man ihn nicht.'],
+    ['fliegenpilz', 'Fliegen\u00ADpilz', 'pilz', 'XXX/.X.', 'treffer', 3, { gift: 0.8 }, { ex: 2 }, 'Schön anzusehen. Mehr bitte nicht.'],
+    ['leuchtpilz', 'Leuchtpilz', 'pilz', '1x1', 'uhr', 4, { heil: 1, gift: 0.7 }, { ex: 2, fits: ['stab'], to: 'pilzstab' }, 'Sein Licht heilt kleine Kratzer. Essen sollte man ihn nicht.'],
     ['giftphiole', 'Giftphiole', 'pilz', '1x2', 'uhr', 3, { gift: 1 }, { ex: 2 }, 'Etikett unleserlich. Totenkopf deutlich.'],
     ['hexenbesen', 'Hexen\u00ADbesen', 'pilz', '1x3', '', 0, {}, { nb: { f: 'pilz', fl: 0.45 }, ex: 5 }, 'Kennt den Heimweg. Und jede Abkürzung.'],
-    ['hexenring', 'Hexenring', 'pilz', '2x2', '', 0, {}, { je: { t: 'sack', f: 'pilz', st: 0.05 }, ex: 5 }, 'Tanzen auf eigene Gefahr.'],
+    ['hexenring', 'Hexenring', 'pilz', '2x2', '', 0, {}, { je: { t: 'sack', f: 'pilz', st: 0.07 }, ex: 5 }, 'Tanzen auf eigene Gefahr.'],
     ['bombenpilz', 'Bombenpilz', 'pilz', '2x2', 'gift', 5, { knall: 1 }, { ex: 4 }, 'Wartet. Und wartet. Und …'],
-    ['schleimling', 'Schleimling', 'pilz', '1x1', 'nachbar', 3, { gift: 1.1 }, { ex: 6 }, 'Den Knochen hat er schon mitgebracht.'],
-    ['tintenteufel', 'Tinten\u00ADteufel', 'pilz', '1x1', 'start faellt', 3, { nebel: 3 }, { ex: 2 }, 'Schreibt nur schlechte Nachrichten.'],
-    ['basilisk', 'Basilisk', 'pilz', 'X./XX/.X', 'getroffen', 3, { nebel: 1 }, { ex: 4 }, 'Nicht hinsehen. Wirklich nicht.'],
+    ['schleimling', 'Schleimling', 'pilz', '1x1', 'nachbar', 3, { gift: 2.2 }, { ex: 6 }, 'Den Knochen hat er schon mitgebracht.'],
+    ['tintenteufel', 'Tinten\u00ADteufel', 'pilz', '1x1', 'start faellt', 3, { nebel: 5 }, { ex: 2 }, 'Schreibt nur schlechte Nachrichten.'],
+    ['basilisk', 'Basilisk', 'pilz', 'X./XX/.X', 'getroffen', 3, { nebel: 0.85 }, { ex: 4 }, 'Nicht hinsehen. Wirklich nicht.'],
     // ---------- Brücken: jede Richtung zwischen zwei Familien ----------
     ['keilermaske', 'Keiler\u00ADmaske', 'jagd dorn', '1x1', 'krit', 5, { schild: 1.5 }, { ex: 3 }, 'Wer sie trägt, läuft nur noch geradeaus.'],
     ['blutfledermaus', 'Blutfleder\u00ADmaus', 'jagd bluete', 'XXX/.X.', 'krit', 5, { heil: 1.4 }, { ex: 3 }, 'Nimmt nur, was die anderen nicht brauchen.'],
-    ['zauberkauz', 'Zauberkauz', 'jagd mond', '1x1', 'krit', 5, { mana: 1.2 }, { ex: 3 }, 'Der Hut war seine Idee.'],
-    ['natternzahn', 'Natternzahn', 'jagd pilz', '..X/XXX', 'krit', 5, { gift: 1.1 }, { ex: 3 }, 'Klein, hohl und sehr nachtragend.'],
+    ['zauberkauz', 'Zauberkauz', 'jagd mond', '1x1', 'krit', 5, { mana: 2.2 }, { ex: 3 }, 'Der Hut war seine Idee.'],
+    ['natternzahn', 'Natternzahn', 'jagd pilz', '..X/XXX', 'krit', 5, { gift: 1 }, { ex: 3 }, 'Klein, hohl und sehr nachtragend.'],
     ['runengeweih', 'Runen\u00ADgeweih', 'dorn jagd', '2x1', 'getroffen', 3, { atk: 1 }, { ex: 4 }, 'Die Zeichen sind älter als der Hirsch.'],
     ['trollblut', 'Trollblut', 'dorn bluete', '1x1', 'getroffen', 5, { heil: 1 }, { ex: 3 }, 'Wächst nach. Leider auch der Troll.'],
     ['sternenpanzer', 'Sternen\u00ADpanzer', 'dorn mond', '.X./XXX/.X.', 'getroffen', 3, { mana: 1 }, { ex: 4 }, 'Trägt den Himmel auf dem Rücken. Gemächlich.'],
-    ['schlangenranke', 'Schlangen\u00ADranke', 'dorn pilz', '.XX/XX.', 'getroffen', 3, { gift: 1 }, { ex: 4 }, 'Zwei Köpfe, ein Gedanke: beißen.'],
-    ['berserkermet', 'Berserker\u00ADmet', 'bluete jagd', '1x1', 'heil', 3, { atk: 1 }, { ex: 4 }, 'Mut in Krügen.'],
-    ['wachssiegel', 'Wachs\u00ADsiegel', 'bluete dorn', '1x1', 'heil', 5, { schild: 1.3 }, { ex: 4 }, 'Hält Briefe zu. Und Wunden.'],
+    ['schlangenranke', 'Schlangen\u00ADranke', 'dorn pilz', '.XX/XX.', 'getroffen', 3, { gift: 0.8 }, { ex: 4 }, 'Zwei Köpfe, ein Gedanke: beißen.'],
+    ['berserkermet', 'Berserker\u00ADmet', 'bluete jagd', '1x1', 'heil', 3, { atk: 1.8 }, { ex: 4 }, 'Mut in Krügen.'],
+    ['wachssiegel', 'Wachs\u00ADsiegel', 'bluete dorn', '1x1', 'heil', 5, { schild: 1.9 }, { ex: 4 }, 'Hält Briefe zu. Und Wunden.'],
     ['traumfaenger', 'Traum\u00ADfänger', 'bluete mond', '1x2', 'heil', 3, { mana: 1 }, { ex: 5 }, 'Die schlechten bleiben hängen. Die guten auch.'],
-    ['giftapfel', 'Giftapfel', 'bluete pilz', '1x1', 'heil', 3, { gift: 1.3 }, { ex: 5 }, 'Die rote Hälfte ist die gute. Glaubt man.'],
-    ['sternschnuppe', 'Stern\u00ADschnuppe', 'mond jagd', '.X/.X/XX', 'faehig', 3, { krit: 1.2, atk: 0.8 }, { ex: 5 }, 'Der Wunsch ist schon eingelöst.'],
+    ['giftapfel', 'Giftapfel', 'bluete pilz', '1x1', 'heil', 3, { gift: 2.4 }, { ex: 5 }, 'Die rote Hälfte ist die gute. Glaubt man.'],
+    ['sternschnuppe', 'Stern\u00ADschnuppe', 'mond jagd', '.X/.X/XX', 'faehig', 3, { krit: 1, atk: 0.7 }, { ex: 5 }, 'Der Wunsch ist schon eingelöst.'],
     ['mondkaefer', 'Mondkäfer', 'mond dorn', '1x1', 'faehig', 3, { schild: 1.8 }, { ex: 5 }, 'Trägt den Mond huckepack. Beschwert sich nie.'],
-    ['loewenzahn', 'Löwenzahn', 'mond bluete', '1x1', 'faehig', 3, { heil: 1.8 }, { ex: 4 }, 'Einmal pusten, und alles wird gut.'],
-    ['nebelmorchel', 'Nebel\u00ADmorchel', 'mond pilz', '1x2', 'faehig', 3, { nebel: 1.6 }, { ex: 3 }, 'Wer sie sucht, findet nur Nebel.'],
-    ['giftkobold', 'Giftkobold', 'pilz jagd', '1x1', 'gift', 3, { atk: 0.7, tempo: 0.5 }, { ex: 5 }, 'Sein Rezept: von allem zu viel.'],
-    ['pilzritter', 'Pilzritter', 'pilz dorn', '1x1', 'gift', 5, { schild: 1 }, { ex: 5 }, 'Der Helm ist angewachsen. Der Mut auch.'],
-    ['hexenroehrling', 'Hexen\u00ADröhrling', 'pilz bluete', 'XXX/.X.', 'gift', 5, { heil: 1 }, { ex: 3 }, 'Die Hexe schwört darauf. Sie ist dreihundert.'],
-    ['kristallpilz', 'Kristallpilz', 'pilz mond', '1x1', 'gift', 3, { mana: 1 }, { ex: 5 }, 'Leuchtet blau, wenn man lügt.'],
+    ['loewenzahn', 'Löwenzahn', 'mond bluete', '1x1', 'faehig', 3, { heil: 2.6 }, { ex: 4 }, 'Einmal pusten, und alles wird gut.'],
+    ['nebelmorchel', 'Nebel\u00ADmorchel', 'mond pilz', '1x2', 'faehig', 3, { nebel: 1.8 }, { ex: 3 }, 'Wer sie sucht, findet nur Nebel.'],
+    ['giftkobold', 'Giftkobold', 'pilz jagd', '1x1', 'gift', 3, { atk: 1.2, tempo: 0.9 }, { ex: 5 }, 'Sein Rezept: von allem zu viel.'],
+    ['pilzritter', 'Pilzritter', 'pilz dorn', '1x1', 'gift', 5, { schild: 2 }, { ex: 5 }, 'Der Helm ist angewachsen. Der Mut auch.'],
+    ['hexenroehrling', 'Hexen\u00ADröhrling', 'pilz bluete', 'XXX/.X.', 'gift', 5, { heil: 1.6 }, { ex: 3 }, 'Die Hexe schwört darauf. Sie ist dreihundert.'],
+    ['kristallpilz', 'Kristallpilz', 'pilz mond', '1x1', 'gift', 3, { mana: 2 }, { ex: 5 }, 'Leuchtet blau, wenn man lügt.'],
     // ---------- Einzelgänger: ihr Wert hängt vom Platz ab ----------
     ['regenbogenstein', 'Regenbogen\u00ADstein', '', '1x1', '', 0, {}, { je: { t: 'farben', fx: { atkP: 0.06, hpP: 0.04 } }, ex: 2 }, 'Fünf Farben, und keine gibt nach.'],
     ['spinnenkoenigin', 'Spinnen\u00ADkönigin', '', '2x2', '', 0, {}, { nb: { f: '*', fl: 0.25 }, ex: 6 }, 'Bei ihr laufen alle Fäden zusammen.'],
     ['schneckenburg', 'Schnecken\u00ADburg', '', 'X./XX', '', 0, {}, { je: { t: 'ecke', fx: { hpP: 0.12, def: 3 } }, ex: 2 }, 'Klein, aber mit Zugbrücke.'],
-    ['nimmersatt', 'Nimmersatt', '', '2x1', '', 0, {}, { je: { t: 'leer', fx: { atkP: 0.1 } }, ex: 6 }, 'Sieht aus wie eine Truhe. Hofft er.'],
-    ['drachenhort', 'Drachenhort', '', '2x2', '', 0, {}, { je: { t: 'zeug', fx: { atkP: 0.05, hpP: 0.04 } }, ex: 6 }, 'Er hat jede Münze gezählt. Wirklich jede.'],
+    ['nimmersatt', 'Nimmersatt', '', '2x1', '', 0, {}, { je: { t: 'leer', fx: { atkP: 0.16 } }, ex: 6 }, 'Sieht aus wie eine Truhe. Hofft er.'],
+    ['drachenhort', 'Drachenhort', '', '2x2', '', 0, {}, { je: { t: 'zeug', fx: { atkP: 0.08, hpP: 0.06 } }, ex: 6 }, 'Er hat jede Münze gezählt. Wirklich jede.'],
     ['doppelgaenger', 'Doppel\u00ADgänger', '', '1x1', '', 0, {}, { kopie: 1, ex: 6 }, 'Er war zuerst da. Behauptet er.'],
     ['runenrabe', 'Runenrabe', '', '1x1', 'uhr', 3, {}, { z: 1, ex: 6 }, 'Weiß mehr, als er krächzt.'],
     ['spukuhr', 'Spukuhr', '', '1x2', '', 0, {}, { nb: { f: 'uhr', fl: 0.7 }, ex: 6 }, 'Geht vor. Meistens zur Tür hinaus.']
@@ -124,8 +124,8 @@
   const G = [
     ['leitwolf', 'Leitwolf', 'jagd', 'uhr', 8, { z: 1, zs: 'jagd', ex: 4, wahl: 'Alle 8 Sekunden lösen alle Jagd-Stücke im Rucksack aus.' }, 'Er heult nie. Er wartet.'],
     ['urwurzel', 'Urwurzel', 'dorn', '', 0, { fx: { root: 1 }, ex: 4, wahl: 'Jeder Stich trifft auch die Gegner daneben.' }, 'Älter als der Wald, sagt der Wald.'],
-    ['bernsteintropfen', 'Bernstein\u00ADtropfen', 'bluete', '', 0, { fx: { rise: 0.35 }, med: 1, word: 'Steht wieder auf', ex: 4, wahl: 'Fällt ein Held, steht er einmal je Kampf mit 35\u00a0% Leben wieder auf.' }, 'Darin schläft ein zweiter Atemzug.'],
-    ['vollmond', 'Vollmond', 'mond', '', 0, { fx: { full: 1 }, med: 1, count: 'max', ex: 4, wahl: 'Alle Fähigkeiten deiner Helden wirken zweimal hintereinander.' }, 'Alles ist heute ein bisschen mehr.'],
+    ['bernsteintropfen', 'Bernstein\u00ADtropfen', 'bluete', '', 0, { fx: { rise: 0.5 }, med: 1, word: 'Steht wieder auf', ex: 4, wahl: 'Fällt ein Held, steht er einmal je Kampf mit 50\u00a0% Leben wieder auf.' }, 'Darin schläft ein zweiter Atemzug.'],
+    ['vollmond', 'Vollmond', 'mond', '', 0, { fx: { full: 1 }, med: 1, count: 'max', ex: 4, wahl: 'Alle Fähigkeiten deiner Helden wirken zweimal und lösen Fundstücke zweimal aus.' }, 'Alles ist heute ein bisschen mehr.'],
     ['kroetenkrone', 'Kröten\u00ADkrone', 'pilz', '', 0, { fx: { crown: 1 }, ex: 4, wahl: 'Gift zählt doppelt.' }, 'Geküsst wurde sie nie. Sie hat es überlebt.'],
     ['feenstaub', 'Feenstaub', '', '', 0, { fx: { lift: 1 }, ex: 8, wahl: 'Fundstücke, die er berührt, zählen einen Stern höher.' }, 'Eine Prise macht aus Gut noch Besser.'],
     ['mondwolf', 'Mondwolf', 'jagd mond', '', 0, { eq: { krit: 'faehig' }, ex: 8, wahl: 'Jeder kritische Treffer zählt auch als Fähigkeit.' }, 'Heult nicht den Mond an. Er ist verwandt.'],
@@ -243,7 +243,7 @@
     if (x.ward) return T(s > 1 ? `${s} Großangriffe` : 'Ein Großangriff', s > 1 ? 'die ersten im Kampf' : 'der erste im Kampf', [[s > 1 ? 'Gehen daneben' : 'Geht daneben']], `danach ${pct(x.wardUp)} Schild`);
     if (x.lift) return T('Fundstücke', DA, [['+1', 'Stern']], 'höchstens drei');
     if (x.rise) return T('Ein Held fällt', 'einmal je Held und Kampf', [['Steht wieder auf']], `mit ${pct(x.rise)} Leben`);
-    if (x.full) return T('Jede Fähigkeit', 'gilt für alle Helden', [['2×', 'Wirkung']], 'zweimal hintereinander');
+    if (x.full) return T('Jede Fähigkeit', 'gilt für alle Helden', [['Wirkt zweimal']], 'löst auch zweimal aus');
     if (x.crown) return T('Vergiftet Gegner', 'gilt für alle Helden', [[mal(1 + x.crown), 'Gift']]);
     if (x.root) return T('Jeder Stich', 'gilt für alle Helden', [['Trifft auch daneben']], 'mit voller Kraft');
     return T('Immer', '', Object.keys(x).filter(k => FX[k]).map(k => [fxN(k, x[k] * m), FX[k]]));
