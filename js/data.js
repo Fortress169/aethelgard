@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.121';
+AG.VERSION = '0.9.122';
 
 AG.ROLES = { tank: 'Verteidiger', mage: 'Zauberwirker', support: 'Unterstützer', assassin: 'Klingentänzer', ranger: 'Fernkämpfer' };
 
@@ -464,7 +464,7 @@ AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total
     8: [1.05, 1.48, 2.58, 3.4, 4.47], 9: [1.09, 1.51, 2.82, 3.78, 4.57], 10: [1.18, 1.69, 3.27, 5.01, 5.91] },
   tune: {
     3: [0.97, 1.13, 1.42, 2.45, 4.1, 7, 10.8], 4: [1.02, 1.3, 1.65, 3.2, 5.9, 10.2, 15.8], 5: [0.98, 1.25, 1.6, 3.3, 5.8, 10.2, 15.5], 6: [0.96, 1.3, 1.7, 3.5, 6.1, 10.8, 16],
-    7: [0.98, 1.36, 1.85, 3.8, 6.8, 12.2, 18.5], 8: [1.01, 1.5, 2.2, 4.4, 7.4, 13.6, 20.5], 9: [1.06, 1.53, 2.1, 4.4, 7.7, 14.8, 22], 10: [1.18, 1.92, 2.65, 5.2, 10.3, 20.5, 31],
+    7: [0.98, 1.36, 1.85, 3.8, 6.8, 12.2, 18.5], 8: [1.01, 1.5, 2.2, 4.4, 7.4, 13.6, 20.5], 9: [1.06, 1.53, 2.1, 4.4, 7.7, 14.8, 22], 10: [1.18, 1.95, 2.75, 5.45, 10.9, 21.8, 33],
     11: [1.03, 1.46, 2.67, 3.43, 4.09], 12: [1.1, 1.47, 2.53, 3.48, 3.98], 13: [1.11, 1.44, 2.51, 3.29, 3.9], 14: [1.06, 1.5, 2.65, 3.49, 4.65], 15: [1.09, 1.51, 2.4, 3.13, 3.99],
     16: [1.04, 1.48, 2.42, 3.16, 3.88], 17: [1, 1.46, 2.64, 3.49, 4.26], 18: [0.98, 1.37, 2.41, 3.7, 4.48], 19: [1.03, 1.48, 2.71, 3.73, 4.55], 20: [0.99, 1.5, 3.07, 3.78, 4.41] } };
 /* der Wert daraus für den i-ten Kampf (0 bis 8, E.packIndex) im Abschnitt sec, end = der letzte Kampf des Abschnitts.
@@ -1273,9 +1273,10 @@ AG.PACK = {
      Stufen 21 bis 25 gemessen. Danach im selben Verhältnis mitgezogen, damit nichts leichter wird – jedes Gebiet bekommt mit seinem Paket
      eine eigene Eichung. */
   AFTER: [[1.55, 3.4, 4.5], [1.33, 1.96, 2.46]],
-  /* Stufe 2 hat noch keine Kampfpläne und wird deshalb nicht geeicht. Bis 0.9.118 verlor dort niemand einen Kampf. Gemessen: Ein guter Packer
-     schafft jetzt etwa zwei von drei Expeditionen, ohne Plan etwa eine von dreien. */
-  EARLY: { 2: [1.3, 1.7, 2.2] },
+  /* Die Stufen 1 und 2 haben noch keine Kampfpläne und werden deshalb nicht geeicht. Gemessen mit dem großen Rucksack: Ein guter Packer schafft
+     auf Stufe 1 fast jede Expedition (88 %), auf Stufe 2 etwa zwei von drei (69 %), ohne Plan jede zweite und jede fünfte. Ohne den Zuschlag
+     verlor auf Stufe 1 niemand einen Kampf. */
+  EARLY: { 1: [1, 1.15, 1.35], 2: [1.3, 1.7, 2.2] },
   after(stage, sec, step) { if (this.EARLY[stage]) return sec || step ? this.EARLY[stage][sec || 0] : 1; const g = Math.floor((stage - 1) / AG.PATH_PER) - 2; return g < 0 || !(sec || step) ? 1 : this.AFTER[Math.min(g, this.AFTER.length - 1)][Math.max(0, Math.min(2, sec || 0))]; },
   /* Feste Tabelle für Fundstücke, für alle gleich: Um so viel sind die Gegner je Abschnitt stärker, weil eine ordentliche Gruppe
      Fundstücke packt. Flüsterwald: 1 – dort sind die Kämpfe an der Mustergruppe geeicht, die ihre Fundstücke schon trägt (AG.MUSTER).

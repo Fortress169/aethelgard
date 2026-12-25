@@ -392,7 +392,7 @@ AG.Screens.expedition = {
     const big = w === r.gl, wald = E.waldOn(r), nm = id => AG.FINDS[id].name.replace(/\u00ad/g, ''), where = t => t.side != null ? 'in deiner Seitentasche' : 'in deinem Angebot';
     const to = E.giftSpot(r), old = to.sell && E.piece(to.sell, r);
     const s = AG.UI.sheet(`
-      <div class="kicker center">${big ? wald ? 'Vor dem ersten Kampf' : 'Elite besiegt' : 'Kampf gewonnen'}</div>
+      <div class="kicker center">${big ? wald ? r.at == null ? 'Vor dem ersten Kampf' : 'Neu in deiner Expedition' : 'Elite besiegt' : 'Kampf gewonnen'}</div>
       <h2 class="sheet-title">Wähle ${big ? wald ? 'dein Leitstück' : 'ein Glanzstück' : 'ein Fundstück'}</h2>
       <div class="gf-list">${w.opt.map(id => `
         <button class="gf fd${wald ? ' wd' : ''}" data-g="${id}" aria-pressed="false">${wald ? AG.Info.head({ id, line: AG.Info.line({ id, s: 1 }), end: `<span class="gf-sh">${AG.shapeGlyph(id, 0, 9)}</span>` }) + AG.Info.chain({ id, s: 1 }) : AG.Info.head({ id, line: AG.Info.line({ id, s: 1 }) }) + AG.Info.effect({ id, s: 1 })}</button>`).join('')}</div>

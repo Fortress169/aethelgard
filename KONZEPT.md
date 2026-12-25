@@ -1961,6 +1961,200 @@ Empfehlung: erst V1, dann spielt der Nutzer damit. Gefällt es, folgen V2 und V3
 
 In den Skizzen sind die neuen Funde und das Gelände nur Platzhalter.
 
+### Paket G: gebaut und gemessen (Version 0.9.122)
+Gebaut nach dem Vorschlag darunter. Hier steht, was dabei anders geworden ist, die endgültige Stückliste und was die Messung ergab.
+
+**Was der Nutzer während des Baus gesagt hat (25.12.):**
+- Zu den ersten Bildern: „ehrlich gesagt finde ich die Bilder zu langweilig … wir können ja auch bisschen coolere Bilder machen oder? … einen touch Fantasy mit reinbringen?“ Zu den neuen Bögen: „Ja merk dir das bitte mit dem Fantasytouch. Die grundsätzliche Richtung gefällt mir jetzt.“ Darum heißen viele Stücke anders als im Vorschlag (Phönixfeder statt Adlerfeder, Honigdrache statt Honigtopf, Trollblut statt Brombeere). Die Regel steht in `CLAUDE.md`.
+- Zu den Formen: „Unterschiedliche Formen der Gegenstände wären vielleicht auch noch gut oder?“ Es sind jetzt auch Winkel, Haken, Treppe, T und Kreuz dabei, alle drehbar.
+- Zu den Synergien: „Ich glaub fast ich würde in dem Zug die Helden synergien wegnehmen. Dann haben wir am Bildschirm mehr Platz und im Endeffekt brauchen wir die auch nicht mehr weil wir durch die Waffen Schon viele Kombinationsmöglichkeiten haben“.
+
+**Was anders ist als im Vorschlag:**
+- **Leitstücke wirken für alle Helden**, egal was sie berühren. Man wählt sie vor dem ersten Kampf, da steht der Rucksack noch gar nicht.
+- **Preis = Zahl der Felder** (1 bis 5), Rezepte kosten so viel wie ihre Teile.
+- **Sternfunken im Wald:** 8 je Kampf, 12 je Elitekampf. Alles, was sonst Sternfunken bringt (Trost, Begegnungen, Glücksfund), zählt dort doppelt.
+- **Ein Stück löst höchstens alle 3 bis 5 Sekunden aus.** Von einem Stück zum nächsten vergehen 0,3 Sekunden, damit man die Kette im Kampf durch die Leiste laufen sieht.
+- **Laufende Expeditionen** im Wald gehen mit dem großen Rucksack weiter. Was nicht mehr passt, rückt auf einen freien Platz, in die Seitentasche oder wird zum vollen Preis zurückgegeben. Wer den ersten Abschnitt schon hinter sich hat, trifft weiter auf Gegner in der Stärke von 0.9.121 (`tune121`), denn die neuen setzen einen viel volleren Rucksack voraus.
+
+**Helden ohne Synergien:** Jeder Held behält seine Eigenheit fest, statt dass zwei Helden sie sich teilen müssen.
+
+| Held | Eigenheit (fest) |
+|---|---|
+| Bram | mehr Rüstung und Leben, heilt sich langsam |
+| Pippa | heilt sich langsam, heilt kräftiger |
+| Lyra | greift schneller an |
+| Kael | greift schneller an, trifft öfter kritisch |
+| Borin | mehr Rüstung und Leben |
+| Elowen | mehr Angriff, heilt sich langsam |
+| Tilda | mehr Leben und Angriff |
+| Lumi | startet mit Mana, heilt kräftiger |
+| Selene | startet mit Mana, stärkere Fähigkeit |
+| Rhen | startet mit Mana, trifft öfter kritisch |
+
+- Gemessen mit 25 verschiedenen Gruppen am Boss der Stufe 10: im Mittel genauso stark wie vorher (0,95- bis 1,12-fach). Die übrigen Gebiete bleiben damit so schwer wie zuvor.
+- **Platz:** Im Kampf ist die ganze Zeile unter der Bank frei. Dort liegt die Rucksack-Leiste mit größeren Medaillons, in der Aufstellung steht darunter ein breiter Knopf. Im Laden zeigen Anheuer-Karten die Rolle statt der Synergie, darunter stehen „Auf dem Feld“ und „Auf der Bank“ mit je sechs Plätzen und Namen.
+- Gilden-Aufträge fragen nur noch nach Rollen.
+
+**Die Stücke** (Werte bei einem Stern; ab = nach so vielen gewerteten Expeditionen)
+
+| Jagd | Wetzstein | 1×1 | Kritischer Treffer: Nachbarn lösen aus | 3 |
+| Jagd | Eschenzweig | 1×2 | Jede Waffe direkt daneben: +40 % Krit | 2 |
+| Jagd | Bärenkralle | 3 Felder, Form ■■/□■ | Kritischer Treffer: +34 % Angriff | 2 |
+| Jagd | Jagdhorn | 2×1 | Kampfbeginn, Gegner besiegt oder alle 5 Sekunden: +42 % Tempo | 2 |
+| Jagd | Wolfsfährte | 1×1 | Gegner besiegt: +3,5 % Angriff | 2 |
+| Jagd | Phönixfeder | 1×2 | Alle 3 Sekunden: +6,5 % Krit | 2 |
+| Jagd | Geisterköcher | 1×2 | Jagd-Stücke direkt daneben: 60 % öfter | 5 |
+| Jagd | Wolfsmantel | 2×2 | Jedes Jagd-Stück im Rucksack: +18 % Angriff | 5 |
+| Jagd | Sturmfalke | 5 Felder, Form □■□/■■■/□■□ | Nachbar löst aus: +59 % Krit, 720 % Schaden | 6 |
+| Jagd | Drachenfalle | 2×2 | Kritischer Treffer: 800 % Schaden | 4 |
+| Dorn | Rindenstück | 1×1 | Wird getroffen: Nachbarn lösen aus | 3 |
+| Dorn | Dornenranke | 1×2 | Wird getroffen: 16 % Stich | 2 |
+| Dorn | Klettenkranz | 1×1 | Wird getroffen: +2 Rüstung | 2 |
+| Dorn | Schlehenzweig | 1×1 | Bekommt Schild: 7 % Stich | 2 |
+| Dorn | Moosherz | 3 Felder, Form □■/■■ | Alle 5 Sekunden: 6 % Schild | 2 |
+| Dorn | Runenstein | 2×2 | Jede Ausrüstung direkt daneben: +12 % Leben | 2 |
+| Dorn | Stachelgolem | 2×2 | Wird getroffen: 38× Rüstung | 4 |
+| Dorn | Drachenschuppe | 1×1 | Dorn-Stücke direkt daneben: 35 % stärker | 4 |
+| Dorn | Totempfahl | 1×3 | Jedes Dorn-Stück im Rucksack: +5 % Leben | 5 |
+| Dorn | Moosling | 1×1 | Nachbar löst aus: 2 % Schild | 6 |
+| Blüte | Honigwabe | 1×1 | Wird geheilt: Nachbarn lösen aus | 3 |
+| Blüte | Bienenkorb | 2×2 | Wird geheilt: 570 % Schaden | 2 |
+| Blüte | Keimling | 1×1 | Nach jedem Sieg für die ganze Expedition: +4 % Angriff, +4 % Leben | 2 |
+| Blüte | Jungbrunnen | 4 Felder, Form □■□/■■■ | Alle 3 Sekunden: 14 % Heilung | 2 |
+| Blüte | Feenglocke | 1×2 | Blüte-Stücke direkt daneben: 40 % öfter | 5 |
+| Blüte | Honigdrache | 2×1 | Wird geheilt: 4 % Heilung, +2 % Angriff | 4 |
+| Blüte | Bienenritter | 1×1 | Nachbar löst aus: 110 % Schaden | 6 |
+| Blüte | Sonnenzepter | 1×3 | Jedes Blüte-Stück im Rucksack: +10 % Heilung, +3 % Leben | 5 |
+| Blüte | Schnappmaul | 2×2 | Wird geheilt: 260 % Schaden, 9,5 % Heilung | 6 |
+| Blüte | Feenflügel | 5 Felder, Form □■□/■■■/□■□ | Treffer: 28 % Heilung, +100 % Tempo | 3 |
+| Mond | Glühwürmchenglas | 1×1 | Fähigkeit: Nachbarn lösen aus | 3 |
+| Mond | Mondsplitter | 3 Felder, Form ■□/■■ | Kampfbeginn oder Fähigkeit: +78 Mana | 2 |
+| Mond | Irrlicht | 1×1 | Fähigkeit: 170 % Schaden | 2 |
+| Mond | Morgentau | 3 Felder, Form □■/■■ | Fähigkeit: +43 % Fähigkeiten | 2 |
+| Mond | Wächterauge | 1×1 | Ein Großangriff der erste im Kampf: Geht daneben | 4 |
+| Mond | Sternensand | 1×2 | Alle 3 Sekunden: +34 Mana | 2 |
+| Mond | Zauberspiegel | 1×2 | Mond-Stücke direkt daneben: 45 % stärker | 5 |
+| Mond | Seelenfalter | 2×1 | Nachbar löst aus: 110 % Schaden | 6 |
+| Mond | Himmelsglobus | 2×2 | Jedes Mond-Stück im Rucksack: +25 % Fähigkeiten | 5 |
+| Mond | Mondspeer | 1×3 | Fähigkeit: 310 % Schaden | 4 |
+| Pilz | Sporenbeutel | 1×1 | Vergiftet Gegner: Nachbarn lösen aus | 3 |
+| Pilz | Fliegenpilz | 4 Felder, Form ■■■/□■□ | Treffer: 52 % Gift | 2 |
+| Pilz | Leuchtpilz | 1×1 | Alle 4 Sekunden: 2 % Heilung, 4 % Gift | 2 |
+| Pilz | Giftphiole | 1×2 | Alle 3 Sekunden: 8,5 % Gift | 2 |
+| Pilz | Hexenbesen | 1×3 | Pilz-Stücke direkt daneben: 100 % öfter | 5 |
+| Pilz | Hexenring | 2×2 | Jedes Pilz-Stück im Rucksack: 15 % stärker | 5 |
+| Pilz | Bombenpilz | 2×2 | Vergiftet Gegner: 8,1× Gift | 4 |
+| Pilz | Schleimling | 1×1 | Nachbar löst aus: 9 % Gift | 6 |
+| Pilz | Tintenteufel | 1×1 | Kampfbeginn oder Gegner besiegt: 4 % Gift | 2 |
+| Pilz | Basilisk | 4 Felder, Form ■□/■■/□■ | Wird getroffen: 14 % Gift | 4 |
+| Jagd/Dorn | Keilermaske | 1×1 | Kritischer Treffer: 3,5 % Schild | 3 |
+| Jagd/Blüte | Blutfledermaus | 4 Felder, Form ■■■/□■□ | Kritischer Treffer: 28 % Heilung | 3 |
+| Jagd/Mond | Zauberkauz | 1×1 | Kritischer Treffer: +40 Mana | 3 |
+| Jagd/Pilz | Natternzahn | 4 Felder, Form □□■/■■■ | Kritischer Treffer: 150 % Gift | 3 |
+| Dorn/Jagd | Runengeweih | 2×1 | Wird getroffen: +5,5 % Angriff | 4 |
+| Dorn/Blüte | Trollblut | 1×1 | Wird getroffen: 2,5 % Heilung | 3 |
+| Dorn/Mond | Sternenpanzer | 5 Felder, Form □■□/■■■/□■□ | Wird getroffen: +51 Mana, 14 % Schild | 4 |
+| Dorn/Pilz | Schlangenranke | 4 Felder, Form □■■/■■□ | Wird getroffen: 59 % Gift | 4 |
+| Blüte/Jagd | Berserkermet | 1×1 | Wird geheilt: +4,5 % Angriff | 4 |
+| Blüte/Dorn | Wachssiegel | 1×1 | Wird geheilt: 3,5 % Schild | 4 |
+| Blüte/Mond | Traumfänger | 1×2 | Wird geheilt: +17 Mana | 5 |
+| Blüte/Pilz | Giftapfel | 1×1 | Wird geheilt: 10 % Gift | 5 |
+| Mond/Jagd | Sternschnuppe | 4 Felder, Form □■/□■/■■ | Fähigkeit: +20 % Krit, +13 % Angriff | 5 |
+| Mond/Dorn | Mondkäfer | 1×1 | Fähigkeit: 2,5 % Schild | 5 |
+| Mond/Blüte | Löwenzahn | 1×1 | Fähigkeit: 5 % Heilung | 4 |
+| Mond/Pilz | Nebelmorchel | 1×2 | Fähigkeit: 3,5 % Gift | 3 |
+| Pilz/Jagd | Giftkobold | 1×1 | Vergiftet Gegner: +4,5 % Angriff, +18 % Tempo | 5 |
+| Pilz/Dorn | Pilzritter | 1×1 | Vergiftet Gegner: 3,5 % Schild | 5 |
+| Pilz/Blüte | Hexenröhrling | 4 Felder, Form ■■■/□■□ | Vergiftet Gegner: 21 % Heilung | 3 |
+| Pilz/Mond | Kristallpilz | 1×1 | Vergiftet Gegner: +17 Mana | 5 |
+| alle | Regenbogenstein | 1×1 | Jede Familie direkt daneben: +6 % Angriff, +4 % Leben | 2 |
+| alle | Spinnenkönigin | 2×2 | Fundstücke direkt daneben: 120 % öfter | 6 |
+| alle | Schneckenburg | 3 Felder, Form ■□/■■ | In einer Ecke des Rucksacks: +18 % Leben, +5 Rüstung | 2 |
+| alle | Nimmersatt | 2×1 | Jedes leere Feld direkt daneben: +16 % Angriff | 6 |
+| alle | Drachenhort | 2×2 | Jede Ausrüstung direkt daneben: +10 % Angriff, +8 % Leben | 6 |
+| alle | Doppelgänger | 1×1 | Fundstück links direkt daneben: Macht es nach | 6 |
+| alle | Runenrabe | 1×1 | Alle 4 Sekunden: Nachbarn lösen aus | 6 |
+| alle | Spukuhr | 1×2 | „Alle … Sekunden“ bei Fundstücken daneben: 70 % öfter | 6 |
+
+**Die zwölf Leitstücke** (eins von drei vor dem ersten Kampf)
+
+| Jagd | Leitwolf | 1×1 | Alle 8 Sekunden lösen alle Jagd-Stücke im Rucksack aus. | 4 |
+| Dorn | Urwurzel | 1×1 | Jeder Stich trifft auch die Gegner daneben. | 4 |
+| Blüte | Bernsteintropfen | 1×1 | Fällt ein Held, steht er einmal je Kampf mit 50 % Leben wieder auf. | 4 |
+| Mond | Vollmond | 1×1 | Alle Fähigkeiten deiner Helden wirken zweimal und lösen Fundstücke zweimal aus. | 4 |
+| Pilz | Krötenkrone | 1×1 | Gift zählt doppelt. | 4 |
+| alle | Feenstaub | 1×1 | Fundstücke, die er berührt, zählen einen Stern höher. | 8 |
+| Jagd/Mond | Mondwolf | 1×1 | Jeder kritische Treffer zählt auch als Fähigkeit. | 8 |
+| Dorn/Jagd | Igelkönig | 1×1 | Getroffen zu werden zählt auch als kritischer Treffer. | 8 |
+| Blüte/Pilz | Bienenkönigin | 1×1 | Jede Heilung zählt auch als Vergiftung. | 8 |
+| alle | Hexenkessel | 1×1 | Je mehr Familien im Rucksack liegen, desto stärker wird alles. | 4 |
+| alle | Steinriese | 1×1 | Fundstücke, die mehr als ein Feld brauchen, wirken 35 % stärker. | 4 |
+| alle | Wichtelkönig | 1×1 | Fundstücke, die nur ein Feld brauchen, wirken 40 % stärker. | 4 |
+
+**Die 30 Rezepte** (aus zwei Stücken mit gleich vielen Sternen)
+
+| Jagd | Reißzahn | 1×1 | Kritischer Treffer oder Gegner besiegt: Nachbarn lösen aus, +3 % Angriff | Wetzstein + Wolfsfährte |
+| Dorn | Dornenrinde | 1×2 | Wird getroffen: Nachbarn lösen aus, 14 % Stich | Rindenstück + Dornenranke |
+| Pilz/Blüte | Honigpilz | 1×1 | Wird geheilt oder alle 4 Sekunden: Nachbarn lösen aus, 1,5 % Heilung, 3,5 % Gift | Leuchtpilz + Honigwabe |
+| Mond | Mondlaterne | 1×2 | Kampfbeginn oder Fähigkeit: Nachbarn lösen aus, +66 Mana | Mondsplitter + Glühwürmchenglas |
+| Jagd/Pilz | Giftpfeil | 1×3 | Treffer: +5,5 % Krit, 44 % Gift | Eschenzweig + Fliegenpilz |
+| Dorn/Blüte | Stachelwabe | 2×2 | Wird getroffen oder wird geheilt: 14 % Stich, 480 % Schaden | Dornenranke + Bienenkorb |
+| Jagd/Mond | Sternenhorn | 4 Felder, Form □■■/■■□ | Kampfbeginn, Gegner besiegt, Fähigkeit oder alle 5 Sekunden: +36 % Tempo, +61 % Fähigkeiten | Jagdhorn + Morgentau |
+| Jagd | Falkenbogen | 2×2 | Nachbar löst aus: +56 % Krit, 610 % Schaden | Eschenzweig + Sturmfalke |
+| Jagd/Dorn | Runenbär | 2×2 | Kritischer Treffer oder alle 5 Sekunden: +29 % Angriff, 5 % Schild | Bärenkralle + Moosherz |
+| Jagd/Pilz | Hydra | 2×2 | Kritischer Treffer: 130 % Gift, +29 % Angriff | Natternzahn + Bärenkralle |
+| Jagd/Mond | Greif | 1×2 | Kritischer Treffer oder alle 5 Sekunden: +9 % Krit, +34 Mana | Phönixfeder + Zauberkauz |
+| Jagd/Blüte | Blutkelch | 2×2 | Kritischer Treffer: Nachbarn lösen aus, 24 % Heilung | Blutfledermaus + Wetzstein |
+| Dorn/Jagd | Keilerreiter | 1×1 | Nachbar löst aus oder kritischer Treffer: 6 % Schild | Moosling + Keilermaske |
+| Dorn/Blüte | Dornentroll | 1×2 | Wird getroffen: 2 % Heilung, 23 % Stich | Trollblut + Dornenranke |
+| Dorn/Jagd | Waldkönig | 2×1 | Wird getroffen: +4,5 % Angriff, +1,5 Rüstung | Runengeweih + Klettenkranz |
+| Dorn/Pilz | Dornenkobra | 3 Felder, Form ■□/■■ | Wird getroffen oder bekommt Schild: 50 % Gift, 6 % Stich | Schlangenranke + Schlehenzweig |
+| Dorn/Mond | Mondritter | 2×2 | Wird getroffen oder Fähigkeit: +28 Mana, 9 % Schild | Sternenpanzer + Mondkäfer |
+| Blüte/Jagd | Drachenmet | 2×1 | Wird geheilt: +8 % Angriff, 3,5 % Heilung | Berserkermet + Honigdrache |
+| Blüte/Mond | Kerzenwicht | 1×1 | Wird geheilt oder Fähigkeit: Nachbarn lösen aus, 3 % Schild | Wachssiegel + Glühwürmchenglas |
+| Blüte/Mond | Traumschaf | 2×2 | Wird geheilt oder alle 3 Sekunden: 12 % Heilung, +14 Mana | Jungbrunnen + Traumfänger |
+| Blüte | Hummelbär | 2×2 | Nachbar löst aus oder Treffer: 94 % Schaden, 24 % Heilung, +85 % Tempo | Bienenritter + Feenflügel |
+| Blüte/Pilz | Totenblume | 1×1 | Wird geheilt oder Nachbar löst aus: 16 % Gift | Giftapfel + Schleimling |
+| Mond/Jagd | Sternenfuchs | 2×2 | Fähigkeit: +17 % Krit, +11 % Angriff, 140 % Schaden | Sternschnuppe + Irrlicht |
+| Mond/Blüte | Einhorn | 3 Felder, Form ■□/■■ | Fähigkeit: 4,5 % Heilung, +37 % Fähigkeiten | Löwenzahn + Morgentau |
+| Mond/Pilz | Nebelgeist | 3 Felder, Form □■/■■ | Fähigkeit oder Nachbar löst aus: 3 % Gift, 94 % Schaden | Nebelmorchel + Seelenfalter |
+| Mond | Himmelswal | 3 Felder, Form □■/■■ | Kampfbeginn, Fähigkeit oder alle 3 Sekunden: +95 Mana | Sternensand + Mondsplitter |
+| Pilz/Jagd | Wutpilz | 2×2 | Vergiftet Gegner oder Treffer: +4 % Angriff, +15 % Tempo, 44 % Gift | Giftkobold + Fliegenpilz |
+| Pilz/Dorn | Baumhirte | 1×1 | Vergiftet Gegner oder wird getroffen: Nachbarn lösen aus, 3 % Schild | Pilzritter + Rindenstück |
+| Pilz/Blüte | Hexentrank | 4 Felder, Form □■/□■/■■ | Vergiftet Gegner oder alle 3 Sekunden: 15 % Heilung, 6 % Gift | Hexenröhrling + Giftphiole |
+| Pilz/Mond | Sternenpilz | 1×1 | Vergiftet Gegner: Nachbarn lösen aus, +14 Mana | Kristallpilz + Sporenbeutel |
+
+**Gemessen: Große Stücke waren zu schwach für ihren Platz.** Jedes der 108 Stücke wurde in zwölf fertige Rucksäcke der Stufe 10 gelegt (an die beste Stelle, kleinere weichen dafür), danach entschied der echte Kampf gegen Boss und Elite.
+- Ergebnis im ersten Durchgang: Stücke mit ein bis zwei Feldern sind gleichwertig (höchstens 1 % Unterschied). Stücke mit vier Feldern machten die Gruppe 14 % schwächer, die drei Kreuze (fünf Felder) um die Hälfte. In 109 Rucksäcken guter Spieler lag die Drachenfalle einmal, der Sturmfalke nie.
+- Geändert: Die Stärke wächst jetzt schneller als die Größe (`sz` in `js/forest.js`: 1 · 2,05 · 4,7 · 7,4 · 11,5 für ein bis fünf Felder). Die Kreuze haben zwei Wirkungen bekommen (Sturmfalke Krit und Schaden, Feenflügel Heilung und Tempo, Sternenpanzer Mana und Schild). Große Heil-Stücke heilen alle 3 statt alle 5 Sekunden, denn ein großer Schub auf einmal verpufft an vollen Leben.
+- Danach in 157 Rucksäcken guter Spieler: Sternenpanzer 47-mal, Sternensand 13, Bienenkorb 12, Drachenfalle und Schnappmaul 11, Sturmfalke 5. Am häufigsten sind Drachenschuppe (72), Honigpilz (70) und Honigwabe (66), also liegt kein Stück in mehr als der Hälfte der Rucksäcke.
+- Nie lagen dort nur einige Rezepte (Giftpfeil, Falkenbogen, Einhorn, Nebelgeist, Wutpilz, Hexentrank): Dafür müssen zwei bestimmte Stücke mit gleich vielen Sternen zusammenkommen, das passiert in 157 Läufen bei 30 Rezepten nicht mit jedem.
+- Die Kampfkraft-Schätzung (`AG.chainPower` in `js/ui.js`) ist an diese Kämpfe angeglichen: Angriff, Krit, Tempo, Schild, Bienen und Schläge zählen mehr, Heilung, Gift und Mana weniger.
+
+**Schwierigkeit** (ganze Expeditionen auf echten Karten, mit Rast, Heiltee, Segen, Training, Begegnungen und Leitstück; Spieler, die pro Stufe etwa drei Anläufe brauchen; so viele gelingen):
+| Stufe | gut gepackt | Expeditionen | ohne Plan |
+|---|---|---|---|
+| 1 (Einstieg) | 88 % | 16 | 50 % |
+| 2 | 69 % | 16 | 19 % |
+| 3 | 38 % | 64 | 0 % |
+| 4 | 23 % | 64 | 0 % |
+| 5 | 23 % | 48 | 0 % |
+| 6 | 21 % | 48 | 0 % |
+| 7 | 27 % | 48 | 0 % |
+| 8 | 29 % | 48 | 0 % |
+| 9 | 29 % | 48 | 0 % |
+| 10 (Boss) | 16 % | 64 | 0 % |
+
+- Damit liegen die Stufen 5 bis 9 bei höchstens jeder dritten Expedition und der Gebiets-Boss bei höchstens jeder vierten. Ohne Plan kommt ab Stufe 3 niemand durch (je 16 Expeditionen).
+- **Stufe 1** bekam ihren ersten Zuschlag (`PACK.EARLY`: 1 · 1,15 · 1,35). Mit dem großen Rucksack verlor dort sonst niemand einen Kampf, auch wahllos gepackt nicht. Der erste Abschnitt bleibt ruhig zum Lernen.
+- **Die Kurve hat sieben Werte je Stufe** (`PLAN_K.tune`: Auftakt · je Abschnitt die normalen Kämpfe und der letzte). Mit fünf Werten war der letzte Kampf eines Abschnitts zu leicht oder die Kämpfe davor eine Mauer, weil der Rucksack innerhalb eines Abschnitts stark wächst.
+- Am Endkampf dürfen die Gegner auf Stufe 10 jetzt 33-mal so stark sein wie gegen die Mustergruppe ohne Funde. Früher waren es 5,9. So viel mehr bringt ein guter großer Rucksack.
+- Zähigkeit im Wald: `PLAN_K.tough` 0,42. Ein gewonnener Kampf dauert im Mittel 23 (erster Abschnitt), 30 und 40 Kampfsekunden, der Endkampf 56. Bei 1× ist das die Hälfte in echten Sekunden.
+- **Die Wörter vor dem Kampf stimmen** (Stufen 5, 7 und 10, 184 Versuche): „Leicht“ wird zu 95 % gewonnen, „Machbar“ zu 87 %, „Gefährlich“ zu 41 %, „Sehr gefährlich“ zu 26 %.
+- **Kristallgrotte:** unverändert. Kontrolle mit dem alten Messprogramm: neue Version und 0.9.121 beide 28 %. Mit dem neuen Programm (320 Expeditionen) 18 %.
+- **Zwei Fehler im Messprogramm, die ich dabei gefunden habe** (nicht im Spiel): Das Angebot im Wald hatte nach dem ersten Einkauf vier statt fünf Karten, und in der Grotte verfiel jedes Geschenk nach einem Sieg. Beides machte die Test-Spieler zu schwach. Merke: Ein neues Messprogramm immer erst an einer Stufe prüfen, deren Ergebnis bekannt ist.
+- Die verdeckten Rechnungen im Hintergrund kosten so viel wie in 0.9.121 (zusammen rund eine Sekunde je Expedition, in kurzen Stücken), obwohl jetzt 17 statt 6 Stücke im Rucksack liegen.
+
 ### Paket G im Feinen: Der große Rucksack (Skizzen 44 bis 47; Vorschlag vom 25.12., gebaut in Version 0.9.122, siehe oben)
 **Wunsch des Nutzers (24.12., zum Ketten-Konzept):** „Ja das ist ja schon mal ganz Gut. Aber ich will eine Vielfalt in meinen Kombinationen. … Ich will eine Spieltiefe wie in oaken Tower oder Backpack Battle. Also warum schlägst du mir immer nur so halbe Lösungen vor?“ Paket G ersetzt Paket K als Ganzes. Die Regel „Wann und Was“ von dort bleibt der Kern.
 

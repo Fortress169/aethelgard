@@ -250,6 +250,6 @@
     return T('Immer', '', Object.keys(x).filter(k => FX[k]).map(k => [fxN(k, x[k] * m), FX[k]]));
   };
   /* Derselbe Satz in einer Zeile */
-  const klein = w => w.replace(/^(Wird|Bekommt|Vergiftet|Alle)/, c => c.toLowerCase());
+  const klein = w => w.replace(/^(Wird|Bekommt|Vergiftet|Alle|Kritischer|Am)/, c => c.toLowerCase());
   AG.waldText = (f, mode) => { const t = AG.waldSay(f), w = t.w.map((x, i) => i ? klein(x) : x); return `${w.length > 1 ? `${w.slice(0, -1).join(', ')} oder ${w[w.length - 1]}` : w[0]}${t.in && t.ws && !/^gilt/.test(t.ws) ? ' ' + t.ws : ''}:${mode ? ' ' : '|'}${t.a.map(x => x.join(' ')).join(', ')}`; };
 }
