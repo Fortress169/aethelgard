@@ -1,0 +1,1 @@
+const {open}=require('../../lib.js'),fs=require('fs');(async()=>{const {b,p}=await open({norun:1,reached:1,level:1,dpr:1});const s=await p.evaluate(()=>{AG.Save.write=()=>{};AG.Save.newGame();return JSON.stringify(AG.Save.state);});for(let i=0;i<16;i++)fs.writeFileSync(`${__dirname}/sv1/${i}_1.json`,s);console.log(s.slice(0,700));await b.close();})();

@@ -1,0 +1,4 @@
+const fs=require('fs');const D=JSON.parse(fs.readFileSync(__dirname+'/../../b/defs.json'));const c={};let n=0;
+for(const g of fs.readdirSync(__dirname).filter(x=>new RegExp('^r_('+process.argv[2]+')_.*json').test(x)))for(const r of JSON.parse(fs.readFileSync(__dirname+'/'+g)))if(r.pk){n++;for(const x of r.pk.f){const id=x.match(/^[a-zA-Z]+/)[0];c[id]=(c[id]||0)+1}}
+const o=Object.keys(D).map(k=>[c[k]||0,k]).sort((a,b)=>a[0]-b[0]);console.log(n,'Rucksäcke;',o.filter(x=>x[0]<3).map(x=>x[1]+':'+x[0]).join(' '));
+console.log('gestärkt',['sturmfalke','drachenfalle','bienenkorb','schnappmaul','feenfluegel','morgentau','sternensand','fliegenpilz','bombenpilz','basilisk','sternenpanzer','schlangenranke'].map(k=>k+':'+(c[k]||0)).join(' '));console.log('oft',o.slice(-8).map(x=>x[1]+':'+x[0]).join(' '))
