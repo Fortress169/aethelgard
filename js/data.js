@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.124';
+AG.VERSION = '0.9.125';
 
 AG.ROLES = { tank: 'Verteidiger', mage: 'Zauberwirker', support: 'Unterstützer', assassin: 'Klingentänzer', ranger: 'Fernkämpfer' };
 
@@ -463,8 +463,8 @@ AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total
     3: [1.05, 1.29, 1.91, 2.44, 2.86], 4: [1.06, 1.35, 2.28, 3.49, 4.59], 5: [1.04, 1.37, 2.48, 3.93, 4.68], 6: [0.98, 1.17, 2.02, 3.02, 3.96], 7: [1, 1.3, 2.42, 3.66, 5.3],
     8: [1.05, 1.48, 2.58, 3.4, 4.47], 9: [1.09, 1.51, 2.82, 3.78, 4.57], 10: [1.18, 1.69, 3.27, 5.01, 5.91] },
   tune: {
-    3: [0.97, 1.13, 1.42, 2.45, 4.1, 7, 10.8], 4: [1.02, 1.3, 1.65, 3.2, 5.9, 10.2, 15.8], 5: [0.98, 1.25, 1.6, 3.3, 5.8, 10.2, 15.5], 6: [0.96, 1.3, 1.7, 3.5, 6.1, 10.8, 16],
-    7: [0.98, 1.36, 1.85, 3.8, 6.8, 12.2, 18.5], 8: [1.01, 1.5, 2.2, 4.4, 7.4, 13.6, 20.5], 9: [1.06, 1.53, 2.1, 4.4, 7.7, 14.8, 22], 10: [1.18, 1.95, 2.75, 5.45, 10.9, 21.8, 33],
+    3: [0.97, 1.13, 1.42, 2.55, 4.25, 7.25, 11.2], 4: [1.02, 1.3, 1.65, 3.3, 6.1, 10.6, 16.3], 5: [0.98, 1.27, 1.65, 3.5, 6.2, 11, 17], 6: [0.96, 1.3, 1.7, 3.65, 6.3, 11.2, 16.5],
+    7: [0.98, 1.36, 1.85, 3.95, 7.05, 12.6, 19.1], 8: [1.01, 1.5, 2.2, 4.55, 7.7, 14.4, 23.5], 9: [1.06, 1.56, 2.2, 4.75, 8.3, 16, 25.5], 10: [1.18, 1.95, 2.75, 5.65, 11.3, 22.5, 34],
     11: [1.03, 1.46, 2.67, 3.43, 4.09], 12: [1.1, 1.47, 2.53, 3.48, 3.98], 13: [1.11, 1.44, 2.51, 3.29, 3.9], 14: [1.06, 1.5, 2.65, 3.49, 4.65], 15: [1.09, 1.51, 2.4, 3.13, 3.99],
     16: [1.04, 1.48, 2.42, 3.16, 3.88], 17: [1, 1.46, 2.64, 3.49, 4.26], 18: [0.98, 1.37, 2.41, 3.7, 4.48], 19: [1.03, 1.48, 2.71, 3.73, 4.55], 20: [0.99, 1.5, 3.07, 3.78, 4.41] } };
 /* der Wert daraus für den i-ten Kampf (0 bis 8, E.packIndex) im Abschnitt sec, end = der letzte Kampf des Abschnitts.
@@ -652,18 +652,18 @@ AG.UNLOCKS = [
     text: 'Fundstücke mit dem gleichen Zeichen sind verwandt. Berühren sie sich, verbindet sie eine goldene Lasche, und jedes wirkt 15 % stärker.' },
   { id: 'ausloeser',  ex: 3,  name: 'Auslöser',        kicker: 'Neue Fundstücke', scene: 'chain',
     text: 'Ein Auslöser löst alle Fundstücke aus, die er berührt. Die Pfeile zeigen, welche.' },
-  { id: 'verschmelzen', ex: 3, name: 'Verschmelzen',   kicker: 'Neu im Rucksack', scene: 'merge', shop: 1,   // sobald zwei gleiche nebeneinanderliegen
-    text: 'Liegen zwei gleiche Fundstücke nebeneinander, zeigt eine goldene Marke: Sie lassen sich zu einem stärkeren verschmelzen.' },
+  { id: 'verschmelzen', ex: 3, name: 'Verschmelzen',   kicker: 'Neu im Rucksack', scene: 'merge', shop: 1,   // sobald es ein Fundstück doppelt gibt, auch im Angebot
+    text: 'Zieh zwei gleiche Fundstücke aufeinander, und sie werden zu einem stärkeren. Das geht auch, wenn der Rucksack voll ist.' },
   { id: 'seitentasche', ex: 3, name: 'Die Seitentasche', kicker: 'Neu am Rucksack', scene: 'side', shop: 1,   // beim ersten Blick auf die Tasche
-    text: 'Hier hebst du zwei Stücke auf. Gleiche Fundstücke verschmelzen, wenn du eins auf das andere ziehst. Was hier liegt, wirkt nicht im Kampf.' },
+    text: 'Hier hebst du zwei Stücke auf, die gerade nicht in den Rucksack passen. Was hier liegt, wirkt nicht im Kampf.' },
   { id: 'glanzwahl',  ex: 4, name: 'Leitstücke',       kicker: 'Neu auf Expeditionen', scene: 'pick',
     text: 'Vor dem ersten Kampf wählst du eins von drei Leitstücken. Es gibt deinem Rucksack eine Richtung und gehört dir bis zum Ende.' },
   { id: 'rezepte',    ex: 5, was: 14, name: 'Rezepte', kicker: 'Neu im Rucksack', scene: 'mix',
-    text: 'Auch verschiedene Fundstücke können verschmelzen: zu einem neuen, das beides kann. Welche zusammenpassen, findest du selbst heraus.' },
+    text: 'Zieh auch verschiedene Fundstücke aufeinander. Manche ergeben zusammen ein neues, das beides kann. Welche das sind, findest du selbst heraus.' },
   { id: 'sternfelder', ex: 6, name: 'Sternfelder',    kicker: 'Neu im Rucksack', scene: 'star',
     text: 'Seltene Stücke tragen jetzt eine Sternmarke. Liegt dort der gesuchte Nachbar, wird sie golden und das Stück bekommt im Kampf eine zweite Wirkung.' },
   { id: 'vereinen',   ex: 7,  name: 'Vereinen',        kicker: 'Neu im Rucksack', scene: 'fuse',
-    text: 'Zeigt ein Fundstück eine goldene Marke, tippe sie an: Das Stück daneben wird für diese Expedition besser und behält die Wirkung des Fundstücks.' },
+    text: 'Zieh ein Fundstück auf Ausrüstung, die dabei golden leuchtet. Sie wird für diese Expedition besser und behält die Wirkung des Fundstücks.' },
   { id: 'leit2',      ex: 8,  name: 'Neue Leitstücke', kicker: 'Neu auf Expeditionen', scene: 'pick2',
     text: 'Vier weitere Leitstücke liegen im Wald. Mit ihnen zählt eine Sache auch als eine andere.' },
   { id: 'schmiede',   at: 3,  name: 'Schmiede',        kicker: 'Neues Gebäude',  img: 'int_schmiede', go: 'schmiede',

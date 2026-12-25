@@ -6,6 +6,7 @@
 .gross .sp-card { height: 97px; border-width: 2px; border-radius: 9px; }
 .gross .sp-card .art { height: 69px; }
 .gross .sp-card .art .ic { top: 17px; width: 42px; height: 42px; margin-left: -21px; }
+.gross .sp-card.tw .art .ic { top: 15px; width: 37px; height: 37px; margin-left: -18.5px; }
 .gross .sp-card .art .fsg { left: 3px; top: 3px; } .gross .sp-card .art .fsg.r { left: auto; right: 3px; }
 .gross .sp-card .art .sp-who { left: 3px; top: 3px; }
 .gross .sp-card .art .sp-set { left: auto; right: 3px; top: 3px; }
@@ -66,8 +67,13 @@
 .if-end { display: flex; align-items: center; gap: 7px; }
 .if-turn { box-sizing: border-box; width: 36px; height: 36px; margin: 0; padding: 0; border: 0; border-radius: 10px; display: grid; place-items: center; cursor: pointer; background: linear-gradient(180deg, #8a5a30, #6e431d); box-shadow: 0 2px 0 #3d2410; color: #ffe9b8; }
 .if-turn svg { width: 20px; height: 20px; fill: currentColor; display: block; } .if-turn:active { transform: translateY(1px); box-shadow: 0 1px 0 #3d2410; }
-.if-do { box-sizing: border-box; width: 118px; height: 36px; margin: 0; padding: 0; border: 0; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(180deg, #ffe08a, #e9a92c); color: #4a2c00; font: 700 12.5px/1 var(--head); letter-spacing: .01em; box-shadow: 0 2px 0 #8a5a10; cursor: pointer; }
+.if-do { box-sizing: border-box; width: 114px; height: 36px; margin: 0; padding: 0; border: 0; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; white-space: nowrap; background: linear-gradient(180deg, #ffe08a, #e9a92c); color: #4a2c00; font: 700 12.5px/14px var(--head); letter-spacing: .01em; box-shadow: 0 2px 0 #8a5a10; cursor: pointer; }
 .if-do:active { transform: translateY(1px); box-shadow: 0 1px 0 #8a5a10; } .if-do.drop { background: none; box-shadow: inset 0 0 0 2px #c88a06; }
+.if-do .pr, .if-go .pr { font: 800 13px/14px var(--body); letter-spacing: 0; display: flex; align-items: center; gap: 2px; } .if-do .pr .ic, .if-go .pr .ic { width: 13px; height: 13px; display: block; }
+.if-u .if-st { display: inline-flex; vertical-align: -1px; margin-right: 5px; }
+/* „16 % → 32 %“: der Wert vorher, etwas zurückgenommen */
+.vor { font-style: normal; font-weight: 600; opacity: .72; }
+.if-c:not(.one) b:has(.vor) { font-size: 15px; letter-spacing: -.02em; }
 .if-u .up { color: #247027; } .if-u .go, .if-u .go b { color: #8a5a00; }
 /* Werte eines Stücks: eine Zeile, Zahl und Wort nebeneinander */
 .gross .sp-info .if-c { flex: none; height: 27px; }

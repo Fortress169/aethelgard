@@ -42,8 +42,9 @@
     f_sternsaphir: (x, s, o) => [[add(x.kmana * s), 'Mana'], [up(x.amp * s), 'Fähigkeiten'], every(o)],
     f_singkristall: (x, s, o) => [[`${s}×`, 'goldene Sterne'], [`−${s}${NB}s`, 'Kristalle daneben'], every(o)]
   };
-  /* Fundstück f = { id, s, v, n, gr, e, x2 } → { cols: [[Zahl, Wort]], t: wann } */
+  /* Fundstück f = { id, s, v, n, gr, e, x2 } → { cols: [[Zahl, Wort]], t: wann }. f.von = Sterne vorher: Zahlen, die sich ändern, als „4 % → 8 %“ */
   const find = f => {
+    if (f.von) { const b = find(Object.assign({}, f, { von: 0 })), a = find(Object.assign({}, f, { s: f.von, von: 0 })); return { cols: b.cols.map((c, i) => a.cols[i][0] === c[0] ? c : [`<i class="vor">${a.cols[i][0]}${NB}→${NB}</i>${c[0]}`, c[1]]), t: b.t }; }
     const F = AG.FINDS[f.id], o = F.kri && f.e == null ? Object.assign({}, f, { e: AG.krSec(f.id, 0, f.s) }) : f, a = FIND[f.id](F.fx, AG.findStars(f), o);
     return Array.isArray(a[0]) ? { cols: a.filter(Array.isArray), t: a.find(x => typeof x === 'string') || '' } : { cols: [[a[0], a[1]]], t: a[2] || '' };
   };
@@ -105,11 +106,13 @@
   /* Name eines Stücks; lange nehmen ihre Kurzform („Glutherz“ statt „Glutherz des Hortdrachen“) */
   const name = (id, max = 19) => { const D = AG.pdef(id), n = clean(D.name); return n.length > max && D.short ? clean(D.short) : n; };
   /* Kopf: { id, name (sonst der des Stücks), p (Plus), s + up (Sterne, einer davon vom Feenstaub), line (HTML), who: [Helden], q: Bild geheim, end: Knopf ganz rechts (HTML) } */
+  /* n Sterne, dazu einer aus dem Feenstaub (up) */
+  const sterne = (n, up) => n + (up ? 1 : 0) > 0 ? `<span class="if-st">${STAR_SVG('').repeat(n)}${up ? STAR_SVG('up') : ''}</span>` : '';
   const head = o => {
     const D = AG.pdef(o.id), f = o.q ? [] : AG.famsOf(o.id), n = (o.s > 1 || o.up ? o.s : 0) + (o.up ? 1 : 0), who = o.who || [], nm = `${clean(o.name || name(o.id))}${o.p ? ` +${o.p}` : ''}`;
-    const eng = nm.length * 9.9 + (n ? 6 + 15 * n : 0) > (who.length > 3 ? 180 : who.length > 2 ? 192 : who.length > 1 ? 184 : 205);   // langer Name neben Sternen und Gesichtern
+    const eng = nm.length * 9.9 + (n ? 6 + 15 * n : 0) > (/if-do/.test(o.end) ? 131 : who.length > 3 ? 180 : who.length > 2 ? 192 : who.length > 1 ? 184 : 205);   // langer Name neben Sternen und Gesichtern
     return `<div class="if-h" style="--c:${AG.pcolor(o.id)};${o.q ? '' : AG.famVars(o.id)}"><span class="if-pic${o.q ? ' q' : ''}">${o.q ? '<b>?</b>' : pic(D.icon)}${f.map((x, i) => `<em class="${i ? 'r' : ''}" style="--c:${AG.FAMS[x].col}">${AG.famSvg(x)}</em>`).join('')}</span>`
-      + `<div class="if-n"><div${eng ? ' class="eng"' : ''}><b>${nm}</b>${n ? `<span class="if-st">${Array.from({ length: n }, (_, i) => STAR_SVG(o.up && i === n - 1 ? 'up' : '')).join('')}</span>` : ''}</div>${o.line ? `<div class="if-u">${o.line}</div>` : ''}</div>`
+      + `<div class="if-n"><div${eng ? ' class="eng"' : ''}><b>${nm}</b>${sterne(n - (o.up ? 1 : 0), o.up)}</div>${o.line ? `<div class="if-u">${o.line}</div>` : ''}</div>`
       + ends(`${who.length ? `<span class="if-who${who.length > 2 ? ` many m${who.length}` : ''}">${who.map(h => `<i style="--c:${AG.HEROES[h].color}">${AG.face(h)}</i>`).join('')}</span>` : '<span></span>'}`, o.end) + '</div>';
   };
   const ends = (who, end) => end ? `<span class="if-end">${who}${end}</span>` : who;
@@ -127,7 +130,7 @@
      state 'on' grün mit Haken = wirkt · 'no' blass mit rotem Ausrufezeichen = es fehlt etwas · 'of' hell = noch nicht im Rucksack · 'aus' = ruht.
      Was Nachbarn verbessern (Zahl oder Pause), trägt einen grünen Pfeil. */
   const chain = (f, state = 'of') => { const t = AG.satz(f), lang = t.n > 125;
-    return `<div class="if-w ${state}${lang ? t.n > 142 ? ' xl xxl' : ' xl' : t.n > 84 ? ' l' : ''}"><span class="m">${AG.wannSvg(t.ic)}${state === 'on' ? `<u>${OK}</u>` : state === 'no' ? `<u class="no">${NO}</u>` : ''}</span><p>${lang ? t.s.replace(`Höchstens${NB}alle${NB}`, 'Höchstens alle ') : t.s}</p></div>`; };
+    return `<div class="if-w ${state}${lang ? t.n > 142 ? ' xl xxl' : ' xl' : t.n > 84 ? ' l' : ''}"><span class="m">${AG.wannSvg(t.ic)}${state === 'on' ? `<u>${OK}</u>` : state === 'no' ? `<u class="no">${NO}</u>` : ''}</span><p>${lang ? t.s.replace(`Höchstens${NB}`, 'Höchstens ') : t.s}</p></div>`; };
   /* Zwei gleich breite Felder: was es mit zwei und mit drei Sternen bringt */
   const steps = id => { const at = s => find({ id, s }).cols, w = n => n + (/^−\d+$/.test(n) ? NB + 's' : /^\d+$/.test(n) ? '×' : '');
     return `<div class="if-s${at(3).length > 1 ? ' zwei' : ''}">${[2, 3].map(s => `<span><span class="if-st">${STAR_SVG().repeat(s)}</span><b>${at(s).map(c => w(c[0])).join(' · ')}</b></span>`).join('')}</div>`; };
@@ -173,5 +176,5 @@
     const w = over(); if (w > 0) b.style.setProperty('font-size', `${Math.max(11, 13.6 * (1 - (w + 1) / b.offsetWidth)).toFixed(2)}px`, 'important');
     const u = n.querySelector('.if-u'), x = u ? u.scrollWidth - n.clientWidth : 0; if (x > 0) u.style.fontSize = `${Math.max(12, 13.5 * (1 - (x + 1) / u.scrollWidth)).toFixed(2)}px`; };
   const open = (el, html) => { AG.UI.tip(el, html, 'if'); const t = AG.UI._tip.t; fit(t); t.style.setProperty('--c', t.querySelector('.if-h').style.getPropertyValue('--c')); return AG.UI._tip; };
-  AG.Info = { spots, mini, body, foot, starFoot, findFoot, open, fit, kind, name, KIN, find, star, starLine, perk, head, famHead, cols, say, effect, how, line, steps, stats, row, stars, chain, place, clean, N, pct };
+  AG.Info = { spots, mini, body, foot, starFoot, findFoot, open, fit, kind, name, KIN, find, star, starLine, perk, head, sterne, famHead, cols, say, effect, how, line, steps, stats, row, stars, chain, place, clean, N, pct };
 })();

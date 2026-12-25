@@ -350,6 +350,8 @@ Vorbild sind die Rezepte aus Backpack Battles, wo zum Beispiel das Holzschwert m
 **Die Regel in einem Satz:** Berührt ein Fundstück ein passendes Stück, kannst du beide vereinen. Das Stück wird für diese Expedition zu einem besseren.
 
 **Ablauf**
+**Überholt seit 0.9.125:** Man zieht die Stücke direkt aufeinander, siehe „Draufziehen statt nebeneinander“ (Entscheidung 44).
+
 1. Liegt ein Fundstück neben einem passenden Stück, erscheint auf der Fuge eine goldene Marke mit Plus. Beide Felder bekommen einen goldenen Rahmen.
 2. Tippst du die Marke oder das Fundstück an, zeigt das Infofeld, was entsteht: Bild, Name, Träger und Werte.
 3. Der Knopf „Vereinen“ führt es aus. Das Feld des Fundstücks wird frei, das Stück verwandelt sich an Ort und Stelle. Das Fundstück steckt ab jetzt als **Fassung** im Stück (kleine runde Marke auf dem Bild) und wirkt weiter für dessen Träger. Die anderen Nachbarn verlieren es.
@@ -1012,6 +1014,8 @@ Alle Fundstücke sind 1×1 und wirken wie bisher für die Träger der Stücke, d
 - Das Wächterauge ist schon gemalt. Die Gürteltasche kommt mit den Taschen im Lauf (Aschewacht).
 
 #### Verschmelzen (neue Regel ab Stufe 9, Skizze 16)
+**Überholt seit 0.9.125:** Man zieht die Stücke direkt aufeinander, siehe „Draufziehen statt nebeneinander“ (Entscheidung 44).
+
 **Die Regel in einem Satz:** Liegen zwei gleiche Fundstücke nebeneinander, kannst du sie zu einem stärkeren verschmelzen.
 
 1. Zwischen den beiden erscheint dieselbe goldene Marke wie beim Vereinen. Beide Felder bekommen den goldenen Rahmen.
@@ -1292,7 +1296,7 @@ Anlass: „kann man auch irgendwie ein inventar für den rucksack mit einbauen? 
 - **Zwei Plätze rechts am Rucksack**, offen ab Stufe 9 zusammen mit dem Verschmelzen. Jeder fasst ein Stück jeder Größe; große werden kleiner gezeichnet.
 - **Was darin liegt, wirkt nicht im Kampf.** Die Stücke sehen dort matt aus, das Infofeld sagt es dazu.
 - **Ziehen geht in alle Richtungen:** Angebot, Rucksack und Tasche. Liegt am Ziel ein anderes Stück, tauschen beide (seit 0.9.110 mit Verdrängen, siehe „Bedienung, Paket 1“). Zurückgeben geht auch aus der Tasche.
-- **Gleiches auf Gleiches ziehen verschmilzt**, auch bei vollem Rucksack und auch direkt aus dem Angebot. Fundstück auf passende Ausrüstung öffnet die Vorschau zum Vereinen. Liegt ein Zwilling in der Tasche, erscheint die goldene Marke am Riemen.
+- **Gleiches auf Gleiches ziehen verschmilzt**, auch bei vollem Rucksack und auch direkt aus dem Angebot. Fundstück auf passende Ausrüstung öffnet die Vorschau zum Vereinen. Die goldene Marke am Riemen gibt es seit 0.9.125 nicht mehr: Zwillinge leuchten beim Ziehen auf.
 - **Nur Fundstücke verschmelzen.** Schilde, Waffen und Rüstung nicht: Ihr Wert kommt aus dem Dorf.
 - Beide Plätze sind Regeln in `js/pack.js` (`run.pack.side`, `AG.PACK.SIDE`). Alte laufende Expeditionen ohne Tasche starten mit leeren Plätzen.
 - Einführung als Karte beim ersten Blick auf die Rucksack-Seite, auch für Spielstände, die schon weiter sind.
@@ -1316,9 +1320,10 @@ Freigegeben vom Nutzer mit „ja“ auf „Soll ich die vier Rezepte als nächst
 
 **So spielt es sich**
 - Ab der erreichten Stufe 14, dann überall. Eine Karte führt es ein, sobald die Stufe 14 erreicht ist (wie bei den anderen Rucksack-Schritten), spätestens im Laden, wenn zum ersten Mal zwei passende Teile nebeneinanderliegen. Sie verrät nicht, welche Paare es gibt.
+**Überholt seit 0.9.125:** Man zieht die Stücke direkt aufeinander, siehe „Draufziehen statt nebeneinander“ (Entscheidung 44).
 - **Unbekannt:** An der goldenen Marke steht nur „Das ergibt etwas Neues“. Die Vorschau zeigt die Umrisse des neuen Stücks und seine Wirkung, der Name bleibt offen („Neues Rezept“). Beim Ziehen leuchtet kein Ziel auf, denn das wäre ein Tipp.
 - **Entdeckt:** Nach dem ersten Mal zeigt eine Karte „Rezept entdeckt“ die beiden Teile und das Ergebnis. Ab dann nennt der Laden den Namen, und passende Teile leuchten beim Ziehen auf.
-- **Ziehen:** Aus dem Angebot auf das passende Teil kauft und verschmilzt sofort. Aus der Seitentasche öffnet es die Vorschau mit Knopf. Im Rucksack tauschen die beiden die Plätze, dort verschmilzt man über die Marke. So geht nichts aus Versehen verloren.
+- **Ziehen:** Aus dem Angebot auf das passende Teil kauft und verschmilzt sofort. Aus der Seitentasche öffnet es die Vorschau mit Knopf. Im Rucksack tauschen die beiden die Plätze, dort verschmilzt man über die Marke. So geht nichts aus Versehen verloren. (Seit 0.9.125 öffnet jedes Draufziehen die Vorschau mit Knopf, auch aus dem Angebot und im Rucksack.)
 - **Zwei Möglichkeiten zugleich** (zwei gleiche und ein Rezept): Beide Marken erscheinen, der Spieler wählt.
 - Zwei gleiche Rezept-Stücke verschmelzen wie jedes Fundstück zu ★★ und ★★★. Mit Ausrüstung vereinen lassen sie sich nicht. Zurückgeben bringt so viel wie bei den Teilen.
 - **Kodex, Reiter „Funde“:** zweite Seite „Rezepte“ mit vier Zeilen, „? + ? = ?“ bis zur Entdeckung.
@@ -2131,7 +2136,7 @@ Gebaut nach dem Vorschlag darunter. Hier steht, was dabei anders geworden ist, d
 - Nie lagen dort nur einige Rezepte (Giftpfeil, Falkenbogen, Einhorn, Nebelgeist, Wutpilz, Hexentrank): Dafür müssen zwei bestimmte Stücke mit gleich vielen Sternen zusammenkommen, das passiert in 157 Läufen bei 30 Rezepten nicht mit jedem.
 - Die Kampfkraft-Schätzung (`AG.chainPower` in `js/ui.js`) ist an diese Kämpfe angeglichen: Angriff, Krit, Tempo, Schild, Bienen und Schläge zählen mehr, Heilung, Gift und Mana weniger.
 
-**Schwierigkeit** (ganze Expeditionen auf echten Karten, mit Rast, Heiltee, Segen, Training, Begegnungen und Leitstück; Spieler, die pro Stufe etwa drei Anläufe brauchen; so viele gelingen):
+**Schwierigkeit in 0.9.122** (neuere Zahlen unter „Draufziehen statt nebeneinander“; ganze Expeditionen auf echten Karten, mit Rast, Heiltee, Segen, Training, Begegnungen und Leitstück; Spieler, die pro Stufe etwa drei Anläufe brauchen; so viele gelingen):
 | Stufe | gut gepackt | Expeditionen | ohne Plan |
 |---|---|---|---|
 | 1 (Einstieg) | 88 % | 16 | 50 % |
@@ -2155,6 +2160,36 @@ Gebaut nach dem Vorschlag darunter. Hier steht, was dabei anders geworden ist, d
 - **Zwei Fehler im Messprogramm, die ich dabei gefunden habe** (nicht im Spiel): Das Angebot im Wald hatte nach dem ersten Einkauf vier statt fünf Karten, und in der Grotte verfiel jedes Geschenk nach einem Sieg. Beides machte die Test-Spieler zu schwach. Merke: Ein neues Messprogramm immer erst an einer Stufe prüfen, deren Ergebnis bekannt ist.
 - Die verdeckten Rechnungen im Hintergrund kosten so viel wie in 0.9.121 (zusammen rund eine Sekunde je Expedition, in kurzen Stücken), obwohl jetzt 17 statt 6 Stücke im Rucksack liegen.
 
+### Draufziehen statt nebeneinander (Version 0.9.125)
+**Nutzer am 25.12.:** „Kann man die Familienteile nicht auf 2 oder 3 Sterne aufwerten?“ – „Naja aber das Nebeneinander finde ich blöd. Warum nicht einfach drauf ziehen? Wenn ich keinen Platz im Rucksack hab kann ich's nicht aufwerten?“ – „Und z.B. diese phönixfeder kann ich nicht verbinden? Oder Check ich's nur nicht?“ Auf den Vorschlag mit vier Punkten: „Ja bau das so“.
+
+1. **Aufeinander ziehen, sonst nichts.** Beim Ziehen leuchten alle passenden Stücke golden. Hält man das Stück irgendwo über den Zwilling, verschmelzen beide, egal wie voll der Rucksack ist und woher es kommt (Angebot, Rucksack, Seitentasche). Das goldene Plus auf der Fuge und das Nebeneinanderlegen gibt es nicht mehr.
+2. **Rezepte und Vereinen genauso.** Weil etwas anderes entsteht, zeigt das Infofeld erst das Ergebnis, ein Knopf bestätigt. Solche Paare tauschen beim Draufziehen nicht mehr die Plätze. Unbekannte Rezepte leuchten nicht, sie zeigen beim Draufhalten nur „Neues Rezept“.
+3. **Goldenes Band ★★ oder ★★★** auf der Karte im Angebot und bei „Wähle ein Fundstück“, wenn man das Stück mit gleich vielen Sternen schon hat. Beim Antippen steht der Wert vorher und nachher im Satz („16 % → 32 % Stich“).
+4. **Sterne für die sechs reinen Auslöser** (Wetzstein, Rindenstück, Honigwabe, Glühwürmchenglas, Sporenbeutel, Runenrabe): Vorher brachten Sterne dort nichts. Jetzt lösen sie mit jedem Stern öfter aus: alle 3 → 1,5 → 1 Sekunde, der Runenrabe alle 4 → 2 → 1,3 Sekunden (`AG.nurZ` und `AG.waldP` in `js/forest.js`).
+
+**Regeln im Code:** `packGoals` in `js/pack.js` liefert alle Ziele eines Stücks (`join` gleiches Stück, `mix` Rezept, `fuse` Ausrüstung), dazu wie viele Felder das Ergebnis mehr braucht. Ein Ziel gilt als getroffen, wenn mindestens ein Drittel des kleineren Stücks darüberliegt oder seine Mitte im anderen liegt.
+
+**Geprüft:**
+- Jede Form im randvollen Rucksack über jedes Feld ihres Zwillings gehalten: 140 von 140 verschmelzen, in 0.9.124 waren es 57 von 140.
+- Alle 30 Rezepte in beide Richtungen: 120 von 120 zeigen die Vorschau.
+- Alle Waldstücke haben einen Satz mit Vorher und Nachher, keiner läuft über.
+
+**Schwierigkeit neu gemessen:** Dieselben Läufe in 0.9.124 und mit den Auslöser-Sternen verglichen, bringt die Änderung am Ende der Stufe 10 rund 2 % Kraft (12 Paare, ± 1,5 %). Der Test-Spieler hat auch vorher schon ohne Nebeneinander verschmolzen. Für echte Spieler wird es also etwas mehr sein. Darum sind die Gegner im Flüsterwald auf den Stufen 3 bis 10 ab dem zweiten Abschnitt 3 bis 5 % stärker. Stufe 5, 8 und 9 bekamen noch etwas mehr, vor allem im letzten Kampf (`PLAN_K.tune`). Ganze Expeditionen auf echten Karten, gut gepackt:
+
+| Stufe | gelingen | Expeditionen |
+|---|---|---|
+| 3 | 25 % | 32 |
+| 4 | 19 % | 32 |
+| 5 | 25 % | 48 |
+| 6 | 25 % | 32 |
+| 7 | 22 % | 32 |
+| 8 | 25 % (danach der letzte Kampf noch 9 % stärker) | 32 |
+| 9 | 31 % | 48 |
+| 10 (Boss) | 19 % | 32 |
+
+Ohne Plan wurde nicht neu gemessen: In 0.9.122 kam ab Stufe 3 niemand durch, und die Gegner sind seither nur stärker geworden.
+
 ### Paket G im Feinen: Der große Rucksack (Skizzen 44 bis 47; Vorschlag vom 25.12., gebaut in Version 0.9.122, siehe oben)
 **Wunsch des Nutzers (24.12., zum Ketten-Konzept):** „Ja das ist ja schon mal ganz Gut. Aber ich will eine Vielfalt in meinen Kombinationen. … Ich will eine Spieltiefe wie in oaken Tower oder Backpack Battle. Also warum schlägst du mir immer nur so halbe Lösungen vor?“ Paket G ersetzt Paket K als Ganzes. Die Regel „Wann und Was“ von dort bleibt der Kern.
 
@@ -2168,7 +2203,7 @@ Gebaut nach dem Vorschlag darunter. Hier steht, was dabei anders geworden ist, d
 5. **30 Rezepte statt 7.**
 6. **Mehr Auswahl:** fünf Karten statt vier (ein Stück Ausrüstung, vier Fundstücke), rund doppelt so viele Sternfunken, Preise nach Größe (1 bis 4). Die Wahl eins von drei nach jedem Sieg bleibt.
 
-**Es bleibt bei einer Regel für alles:** Jedes Stück hat ein Wann und ein Was. Was ein Stück bewirkt, kann das Wann des nächsten sein. Dazu wie heute: Berühren, Familien, goldene Marke (Verschmelzen, Rezepte und Vereinen in einem), Leitstück, Sternfelder. Die Seitentasche bleibt reine Ablage.
+**Es bleibt bei einer Regel für alles:** Jedes Stück hat ein Wann und ein Was. Was ein Stück bewirkt, kann das Wann des nächsten sein. Dazu wie heute: Berühren, Familien, Draufziehen (Verschmelzen, Rezepte und Vereinen in einem), Leitstück, Sternfelder. Die Seitentasche bleibt reine Ablage.
 
 **Es fällt weg, wenn der Nutzer zustimmt:** Runen (R2), Hitze und Feuerstellen (Aschewacht), Aufladen (Grotte), die Kniffe der Gebiete 4 bis 10, Gelände und Aufgaben im Kampf (V2). Andere Gebiete bekommen dafür eigene Stücke.
 
@@ -2360,7 +2395,7 @@ Gebaut nach dem Vorschlag darunter. Hier steht, was dabei anders geworden ist, d
 2. Leuchtpilz heilt → Honigwabe → Irrlicht und noch einmal der Leuchtpilz, der wieder heilt.
 3. Der Tank wird getroffen → Rindenstück → Moosherz gibt ihm einen Schild → Schlehenzweig sticht.
 
-**Aus neun Regeln werden sechs:** Berühren (mit Wann und Was) · Familien · goldene Marke antippen (Verschmelzen, Rezepte und Vereinen in einem) · Seitentasche · Glanzstück-Wahl · Sternfelder. Aufladen fällt weg: Kristalle lösen einfach alle paar Sekunden aus. Danach kommt keine weitere Regel dazu. Neue Gebiete bringen neue Stücke mit anderem Wann und Was.
+**Aus neun Regeln werden sechs:** Berühren (mit Wann und Was) · Familien · aufeinander ziehen (Verschmelzen, Rezepte und Vereinen in einem) · Seitentasche · Glanzstück-Wahl · Sternfelder. Aufladen fällt weg: Kristalle lösen einfach alle paar Sekunden aus. Danach kommt keine weitere Regel dazu. Neue Gebiete bringen neue Stücke mit anderem Wann und Was.
 
 **Es fallen weg, wenn der Nutzer zustimmt:** Runen (R2), Hitze und Feuerstellen (Aschewacht), die Kniffe der Gebiete 4 bis 10, Gelände und Aufgaben im Kampf (V2).
 
@@ -2992,5 +3027,6 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 41. **Der große Rucksack im Flüsterwald** (Nutzer am 25.12.: „Okay hört sich gut an“). Damit fallen weg: Runen (R2), Hitze und Feuerstellen, die Kniffe der Gebiete 4 bis 10, Gelände und Aufgaben im Kampf (V2). Das Aufladen der Kristallgrotte bleibt, bis die Grotte ihre Stücke nach demselben Muster bekommt. Dazu kamen seine Wünsche nach Bildern mit einem Hauch Fantasy und nach verschiedenen Formen. Umgesetzt in Version 0.9.122, siehe „Paket G: gebaut und gemessen“.
 42. **Helden-Synergien weg** (Nutzer am 25.12.: „Ich glaub fast ich würde in dem Zug die Helden synergien wegnehmen.“ Begründung: mehr Platz auf dem Bildschirm, und Kombinationen gibt es durch den Rucksack genug). Jeder Held behält seine Eigenheit fest. Umgesetzt in Version 0.9.122.
 43. **Fenster „Wähle ein Fundstück“ und Beschreibungen in ganzen Sätzen** (Nutzer am 25.12.: „Ja bau das so“ auf die Skizzen 52 und 53). Umgesetzt in Version 0.9.124: drei große gemalte Karten mit einem kurzen Text, das Pergament darunter zeigt nach dem Antippen den genauen Satz mit Zahlen. Kein „Wer“ und keine Spalten mehr („Des "wem" find ich unnötig“). Derselbe Satz steht überall: Laden, Kampf, Bilanz, Heldenblatt, Kodex, Begegnungen, Rezeptkarte. Alle Texte kommen aus `js/worte.js`: kurz von Hand (`KURZ`), genau aus den echten Werten gebaut (`AG.satz`). Neue Waldstücke brauchen dort einen Eintrag in `KURZ`. Die Kartenrahmen baut `tools/build_rahmen.py`.
+44. **Aufeinander ziehen statt nebeneinanderlegen, Sterne für Auslöser** (Nutzer am 25.12.: „Ja bau das so“ auf die vier Punkte). Umgesetzt in Version 0.9.125, siehe „Draufziehen statt nebeneinander“. Die Gegner im Flüsterwald sind ab dem zweiten Abschnitt mindestens 3 bis 5 % stärker, weil die Auslöser-Sterne und das leichtere Verschmelzen Kraft bringen.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.

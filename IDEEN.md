@@ -99,7 +99,7 @@ Nutzer, mit einer Analyse von Oaken Tower: „Können wir nicht spieltiefe durch
 **Nachgezählt (0.9.121):** neun Rucksack-Regeln mit eigener Einführung (Berühren, Familien, Verschmelzen, Seitentasche, Rezepte, Glanzstück-Wahl, Sternfelder, Vereinen, Aufladen). Geplant waren je Gebiet ein weiterer Kniff, dazu Runen, Feuerstellen, Gelände und Aufgaben. Von 64 Fundstücken ändern 23 nur eine Zahl, 9 reagieren direkt auf ein anderes Fundstück.
 **Vorschlag:**
 1. Eine Regel für alles: Jedes Fundstück hat ein Wann und ein Was, und was es auslöst, kann das nächste Stück auslösen. Am Anfang der Kette steht ein Held (Waffen kämpfen nicht selbst), nur Leuchtpilz, Moosherz und Kristalle haben eine eigene Uhr.
-2. Zusammenlegen: Verschmelzen, Rezepte und Vereinen werden eine Regel (goldene Marke antippen). Aufladen fällt weg, Kristalle lösen einfach alle paar Sekunden aus.
+2. Zusammenlegen: Verschmelzen, Rezepte und Vereinen werden eine Regel (aufeinander ziehen, gebaut in Version 0.9.125). Aufladen fällt weg, Kristalle lösen einfach alle paar Sekunden aus.
 3. Neue Arten von Stücken statt Regeln: löst Nachbarn noch einmal aus, wächst bis zum Ende der Expedition, zählt andere Stücke.
 4. Gestrichen, wenn der Nutzer zustimmt: Runen, Hitze, Feuerstellen, die Kniffe der Gebiete 4 bis 10, Gelände (V2) und Aufgaben im Kampf (V2).
 **Ausgearbeitet am 24.12. („Ja“ zum Konzept):** KONZEPT.md „Paket K im Feinen“, Skizzen 41 bis 43, Probe-Aufsatz in `skizzen/ketten/`.

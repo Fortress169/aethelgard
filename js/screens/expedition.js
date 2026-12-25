@@ -419,19 +419,20 @@ AG.Screens.expedition = {
     q('[data-a=bag]').onclick = () => { this._pick = sel; s.close(); setTimeout(() => this.recruit(null, 'p'), 60); };
   },
   /* Karte im Wahl-Fenster: Bild vor den Strahlen seiner Familie, Name, ein knapper Satz, unten die Form im Rucksack.
-     Ein Stück aus zwei Familien trägt links die eine und rechts die andere Farbe. */
+     Ein Stück aus zwei Familien trägt links die eine und rechts die andere Farbe.
+     Liegt das gleiche schon im Rucksack, zeigt ein goldenes Schild, wie viele Sterne die beiden zusammen ergeben. */
   findCard(id) {
-    const D = AG.FINDS[id], f = AG.famsOf(id), art = D.wald ? 'silber' : 'kristall', fr = (x, c) => `<i class="r${c}" style="background-image:url(assets/ui/fund_${x}.webp)"></i>`, mix = x => `color-mix(in srgb,${AG.FAMS[x].col} 48%,${AG.FAMS[x].bg})`, a = f[0], z = f[f.length - 1];
+    const D = AG.FINDS[id], up = AG.Expedition.twinStars(id), f = AG.famsOf(id), art = D.wald ? 'silber' : 'kristall', fr = (x, c) => `<i class="r${c}" style="background-image:url(assets/ui/fund_${x}.webp)"></i>`, mix = x => `color-mix(in srgb,${AG.FAMS[x].col} 48%,${AG.FAMS[x].bg})`, a = f[0], z = f[f.length - 1];
     return `<button class="fw-k${a ? '' : ' ' + art}${f.length > 1 ? ' zwei' : ''}" data-g="${id}" aria-pressed="false"${a ? ` style="--c1:${mix(a)};--c2:${mix(z)}"` : ''}>
-      <span class="in"><span class="a"><img src="${AG.iconSrc(D.icon)}" alt="" draggable="false"></span></span><b>${AG.kartenName(id)}</b><p>${AG.kurzText(id)}</p>${fr(a || art, '')}${f.length > 1 ? fr(z, ' r2') : ''}
+      <span class="in"><span class="a"><img src="${AG.iconSrc(D.icon)}" alt="" draggable="false"></span></span><b>${AG.kartenName(id)}</b><p>${AG.kurzText(id)}</p>${fr(a || art, '')}${f.length > 1 ? fr(z, ' r2') : ''}${up ? `<span class="up2">${AG.icon('i-star').repeat(up)}</span>` : ''}
       ${a ? `<span class="f">${f.map(x => `<i style="background:${AG.FAMS[x].col}">${AG.famSvg(x)}</i>`).join('')}</span>` : ''}${D.wald ? `<span class="s">${AG.shapeGlyph(id, 0, 8)}</span>` : ''}</button>`;
   },
   /* Das Pergament unter den Karten: der genaue Satz und was die Wörter bedeuten. n = Karte, auf die der Zeiger deutet */
   findText(id, n) {
-    const t = AG.satz({ id, s: 1 });
+    const up = AG.Expedition.twinStars(id), t = AG.satz(up ? { id, s: up, von: 1 } : { id, s: 1 }), h = up ? [0, ...t.h.slice(0, 1)] : t.h;
     return `<span class="bg"></span><svg class="zg p${n}" viewBox="0 0 22 12"><path d="M1 12L11 1.500 21 12" fill="#ecd9ae" stroke="#7a4d22" stroke-width="1.600" stroke-linejoin="round"/></svg>
       <span class="m${t.sec ? ' z' : ''}">${AG.wannSvg(t.ic)}${t.sec ? `<u>${t.sec} Sek.</u>` : ''}</span><div class="x"><p>${t.s}</p></div><i class="l"></i>
-      <div class="h">${t.h.length ? t.h.map(x => `<div>${AG.wasBild(x[0])}<span><b>${x[1]}:</b> ${x[2]}</span></div>`).join('') : `<em>${AG.FINDS[id].desc}</em>`}</div>`;
+      <div class="h">${h.length ? h.map(x => x ? `<div>${AG.wasBild(x[0])}<span><b>${x[1]}:</b> ${x[2]}</span></div>` : `<div class="go">${AG.icon('i-star')}<span><b>Wird ${AG.starStr(up)}:</b> im Rucksack auf das gleiche ziehen</span></div>`).join('') : `<em>${AG.FINDS[id].desc}</em>`}</div>`;
   },
 
   /* ---------- Segen ---------- */

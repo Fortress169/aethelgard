@@ -7,7 +7,7 @@
      b    Kasten [Breite, Höhe], m = Felder darin (nur wenn er nicht voll ist: 'X./XX' = Winkel), n = Zahl der Felder
           So eine Form gibt das Bild vor: Wie es darin liegt, misst tools/build_fit.py (danach laufen lassen).
      w    Wann: [Ereignisse] (in Worten: js/worte.js), leer = wirkt immer
-     p    Pause in Sekunden (bei „uhr“: alle p Sekunden)
+     p    Pause in Sekunden (bei „uhr“: alle p Sekunden); reine Auslöser (z ohne a) teilen sie durch ihre Sterne
      a    Was: { Wirkung: Wert }, je Stern einmal so viel
      z    Auslöser: löst die Fundstücke aus, die er berührt (zs: stattdessen alle dieser Familie im Rucksack)
      nb   stärkt berührte Fundstücke { f: Familie | '*' | 'uhr', st: so viel stärker, fl: so viel öfter }
@@ -178,9 +178,11 @@
   /* f = { id, s, v, st, fl, jn, as, gr } (Expedition.findState): Sterne, Verwandte daneben, Stärke und Häufigkeit durch andere Stücke,
      Stand des Zählers (je), wen es gerade nachmacht (as), Wachstum in Prozent (gr) */
   AG.waldDef = f => F[f.as || f.id];
+  AG.nurZ = D => !!(D.z && !D.glanz && !Object.keys(D.a).length);
   /* Womit sein Was malgenommen wird · Sekunden Pause */
   AG.waldM = f => AG.findStars(f) * (1 + AG.REL * (f.v || 0)) * (f.st || 1);
-  AG.waldP = f => { const D = AG.waldDef(f); return D.p ? D.p / (f.fl || 1) : 0; };
+  /* Ein reiner Auslöser hat keine Zahl, die mit den Sternen wachsen könnte: Er löst mit zwei Sternen doppelt und mit drei dreimal so oft aus */
+  AG.waldP = f => { const D = AG.waldDef(f); return D.p ? D.p / (f.fl || 1) / (AG.nurZ(D) ? AG.findStars(f) : 1) : 0; };
   /* Was dem Träger immer gilt: { Wirkung: Wert } */
   const FEST = ['rise', 'full', 'crown', 'root', 'wardUp'];
   AG.waldFx = f => {

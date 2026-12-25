@@ -95,11 +95,11 @@
   /* ---------- Wann ---------- */
   /* allein am Satzanfang · neben anderen (Reihenfolge = Reihenfolge im Satz) */
   const EINS = {
-    start: () => `Zu ${B('Kampfbeginn')}`, uhr: (s, u) => `Alle ${B(s + ' Sekunden', u)}`, krit: () => `Bei einem ${B('kritischen Treffer')}`, treffer: () => `Bei einem ${B('Treffer')}`, faehig: () => `Nach jeder ${B('Fähigkeit')}`,
+    start: () => `Zu ${B('Kampfbeginn')}`, uhr: (s, u) => s === '1' ? B('Jede Sekunde', u) : `Alle ${B(s + ' Sekunden', u)}`, krit: () => `Bei einem ${B('kritischen Treffer')}`, treffer: () => `Bei einem ${B('Treffer')}`, faehig: () => `Nach jeder ${B('Fähigkeit')}`,
     faellt: () => `Fällt ein ${B('Gegner')}`, heil: () => `Bei jeder ${B('Heilung')}`, gift: () => `Bei jeder ${B('Vergiftung')}`, schild: () => `Bei jedem neuen ${B('Schild')}`,
     getroffen: () => `Wird der Held ${B('getroffen')}`, nachbar: () => `Löst ein ${B('Nachbar')} aus` };
   const MEHR = {
-    start: () => `zu ${B('Kampfbeginn')}`, uhr: (s, u) => `alle ${B(s + ' Sekunden', u)}`, krit: () => `bei einem ${B('kritischen Treffer')}`, treffer: () => `bei einem ${B('Treffer')}`, faehig: () => `nach jeder ${B('Fähigkeit')}`,
+    start: () => `zu ${B('Kampfbeginn')}`, uhr: (s, u) => s === '1' ? B('jede Sekunde', u) : `alle ${B(s + ' Sekunden', u)}`, krit: () => `bei einem ${B('kritischen Treffer')}`, treffer: () => `bei einem ${B('Treffer')}`, faehig: () => `nach jeder ${B('Fähigkeit')}`,
     faellt: () => `wenn ein ${B('Gegner')} fällt`, heil: () => `bei jeder ${B('Heilung')}`, gift: () => `bei jeder ${B('Vergiftung')}`, schild: () => `bei jedem neuen ${B('Schild')}`,
     getroffen: () => `wenn der Held ${B('getroffen')} wird`, nachbar: () => `wenn ein ${B('Nachbar')} auslöst` };
 
@@ -131,13 +131,15 @@
   const ZAEHLT = { sack: ['jedes ', j => st(j.f), j => st(j.f) + 'e', ' im Rucksack', 'Stück'], zeug: ['jede ', () => 'Ausrüstung', () => 'Ausrüstungsteile', ' daneben', 'Teil'], waffe: ['jede ', () => 'Waffe', () => 'Waffen', ' daneben', 'Waffe'],
     farben: ['jede ', () => 'Familie', () => 'Familien', ' daneben', 'Familie'], leer: ['jedes ', () => 'leere Feld', () => 'leere Felder', ' daneben', 'Feld'] };
 
+  const JE1 = `einmal${NB}pro${NB}Sekunde`;
+  /* f = Sorte oder Stand im Rucksack; f.mz = Mehrzahl, auch wo es nur eins ist (zum Vergleich mit mehr Sternen) */
   const wald = f => {
     const D = AG.waldDef(f), m = AG.waldM(f), p = AG.waldP(f), sec = zahl(p), s = AG.findStars(f), g = { id: f.id, as: f.as, s: f.s, gr: f.gr, jn: f.jn }, m0 = AG.waldM(g), sec0 = zahl(AG.waldP(g));
     if (D.kopie) return ['neben', `Macht das Fundstück ${B('links daneben')} nach, mit ${s > 1 ? `${W('stern', s + ' Sternen')}` : `${W('stern', 'einem Stern')}`}.`, []];
     if (D.w.length) {
       const K = Object.keys(D.a), x = K.length < 3 && K.some(k => FEIND.includes(k)), R = K.map(k => { const a = WAS[k](D.a[k] * m, x), b = WAS[k](D.a[k] * m0, x); return { t: W(a[0], a[1], a[1] !== b[1]) + (a[2] ? ' ' + a[2] : ''), n: a[2], h: [a[0], a[3][0], a[3][1]] }; });
       const ev = Object.keys(MEHR).filter(w => D.w.includes(w)), uhr = ev.includes('uhr'), ic = uhr ? 'uhr' : ev.find(w => w !== 'start' && w !== 'faellt') || ev[0], one = ev.length < 2, when = one ? EINS[ev[0]](sec, sec !== sec0) : gross(und(ev.map(w => MEHR[w](sec, sec !== sec0))));
-      const rest = !uhr && !(one && ev[0] === 'start') ? ` Höchstens${NB}alle${NB}${sec !== sec0 ? `<b class="up">${sec}${NB}Sekunden</b>` : `${sec}${NB}Sekunden`}.` : '';
+      const rest = !uhr && !(one && ev[0] === 'start') ? ` Höchstens${NB}${sec === '1' ? sec !== sec0 ? `<b class="up">${JE1}</b>` : JE1 : `alle${NB}${sec !== sec0 ? `<b class="up">${sec}${NB}Sekunden</b>` : `${sec}${NB}Sekunden`}`}.` : '';
       const was = D.zs ? `alle ${B(st(D.zs) + 'e')} im Rucksack` : `alle ${B('Nachbarn')}`, h = R.map(r => r.h), wenn = /^(Wird|Löst|Fällt)/.test(when) ? ',' : /wenn /.test(when) ? ',' : '';
       if (D.z && !R.length) return [ic, `${when}${wenn} lösen ${was} mit aus.${rest}`, D.zs ? [] : [NACHBARN], uhr ? sec : '', sec !== sec0];
       const text = R.length === 1 ? R[0].t : R.some(r => r.n) ? R.map(r => r.t).join(', ').replace(/, (?=[^,]*$)/, R.length > 2 ? ' und ' : ', ') : und(R.map(r => r.t));
@@ -161,7 +163,7 @@
         : ['leit', `Fundstücke mit ${B(A.t === 'gross' ? 'mehr als einem Feld' : 'nur einem Feld')} wirken ${W('plus', `${pct(A.st)} stärker`)}.`, []]; }
     const x = D.fx, gz = v => `+${zahl(v)}${NB}%`;
     if (x.grow) return ['faellt', `Nach jedem ${B('gewonnenen Kampf')}: ${W('atk', `${gz(x.grow * s)} Angriff`)} und ${W('heil', `${gz(x.grow * s)} Leben`)} für die ganze Expedition.${f.gr ? ` Bisher${NB}${gz(f.gr * m / s)}.` : ''}`, []];
-    if (x.ward) return ['auge', `${s > 1 ? `Die ersten ${B(`${s} Großangriffe`)} im Kampf gehen` : `Der erste ${B('Großangriff')} im Kampf geht`} daneben. Danach bekommen alle Helden ${W('schild', `${pct(x.wardUp)} Schild`)}.`, [['schild', 'Schild', `fängt Schaden ab, bis zu ${pct(x.wardUp)} ihres Lebens`]]];
+    if (x.ward) return ['auge', `${s > 1 || f.mz ? `Die ersten ${B(`${s} Großangriffe`)} im Kampf gehen` : `Der erste ${B('Großangriff')} im Kampf geht`} daneben. Danach bekommen alle Helden ${W('schild', `${pct(x.wardUp)} Schild`)}.`, [['schild', 'Schild', `fängt Schaden ab, bis zu ${pct(x.wardUp)} ihres Lebens`]]];
     if (x.lift) return ['leit', `Fundstücke daneben zählen ${W('stern', 'einen Stern')} höher. Mehr als drei Sterne gibt es nicht.`, []];
     if (x.rise) return ['leit', `Fällt ein Held, steht er mit ${W('heil', `${pct(x.rise)} Leben`)} wieder auf. Das geht einmal je Held und Kampf.`, []];
     if (x.full) return ['leit', `Jede ${B('Fähigkeit')} deiner Helden wirkt ${W('plus', 'zweimal')} und löst Fundstücke zweimal aus.`, []];
@@ -197,11 +199,22 @@
     diamantherz: x => ['leit', `Jeder ${W('schild', 'Schild')} deiner Helden hält ${W('plus', x.hold === 1 ? 'doppelt so viel' : `${zahl(1 + x.hold)}-mal so viel`)} aus.`, []]
   };
 
+  const bau = o => { const D = F[o.id], s = AG.findStars(o); return D.wald ? wald(o) : GROTTE[o.id.slice(2)] ? GROTTE[o.id.slice(2)](D.fx, s, D.kri ? o.e || AG.krSec(o.id, 0, s) : 0) : null; };
+  const glatt = t => t.replace(/<[^>]*>/g, '');
+  /* Zwei Fassungen desselben Satzes (mit weniger und mit mehr Sternen): Jede Zahl, die sich ändert, steht als „16 % → 32 %“ da */
+  const ZAHL = /([+−]?\d+(?:,\d+)?(?:×|\u00a0?%)?)/;
+  const schritt = (alt, neu) => {
+    const m = neu.includes(JE1) && alt.match(/alle\u00a0[\d,]+\u00a0Sekunden(?=\.$)/);   // „höchstens alle 1,5 Sekunden“ wird zu „einmal pro Sekunde“
+    if (m) return schritt(alt.replace(m[0], JE1), neu).replace(JE1, `<i class="vor">${m[0]}${NB}→</i> ${JE1}`);
+    const a = alt.split(ZAHL), b = neu.split(ZAHL);
+    return a.length !== b.length || a.some((t, i) => i % 2 === 0 && t !== b[i]) ? neu : b.map((t, i) => i % 2 && t !== a[i] ? `<i class="vor">${a[i]}${NB}→${NB}</i>${t}` : t).join(''); };
+  /* f.von = Zahl der Sterne vorher: Der Satz zeigt, was sich mit den neuen Sternen (f.s) ändert */
   AG.satz = f => {
-    const o = typeof f === 'string' ? { id: f } : f, D = F[o.id], s = AG.findStars(o), a = D.wald ? wald(o) : GROTTE[o.id.slice(2)] ? GROTTE[o.id.slice(2)](D.fx, s, D.kri ? o.e || AG.krSec(o.id, 0, s) : 0) : null;
+    const o = typeof f === 'string' ? { id: f } : f, a = bau(o);
+    if (a && o.von) { a[1] = schritt(bau(Object.assign({}, o, { s: o.von, von: 0, mz: 1 }))[1], a[1]);
+      if (glatt(a[1]).length > 145) a[1] = a[1].replace(/ Höchstens[^.<]*\.$/, ''); }   // drei Wirkungen mit Vorher und Nachher: Die Pause ändert sich nicht und hat keinen Platz mehr
     return a && { ic: a[0], s: a[1], h: a[2] || [], sec: a[3] ? String(a[3]) : '', fx: !!a[4], n: a[1].replace(/<[^>]*>/g, '').length + (a[1].match(/<img|<svg/g) || []).length * 2 };
   };
-  const glatt = t => t.replace(/<[^>]*>/g, '');
   /* Derselbe Satz ohne Bilder und Farben */
   AG.satzText = f => glatt(AG.satz(f).s);
   /* Nur was es bringt, für eine Zeile: „+34 % Angriff“ */

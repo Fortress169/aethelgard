@@ -29,6 +29,10 @@
 .fw-k.zwei .r2 { -webkit-mask-image: linear-gradient(90deg, transparent 42%, #000 58%); mask-image: linear-gradient(90deg, transparent 42%, #000 58%); }
 .fw-k .s { position: absolute; left: 0; right: 0; bottom: -15px; margin: 0 auto; width: 50px; height: 34px; border-radius: 8px; background: linear-gradient(180deg, #8a5a30, #5c3917); box-shadow: inset 0 0 0 2px #d9a648, 0 0 0 1px #3d2410, 0 3px 5px rgba(0,0,0,.5); display: grid; place-items: center; }
 .fw-k .s .sp-shape { gap: 1.5px; } .fw-k .s .sp-shape u, .fw-k .s .sp-shape s { width: 7px; height: 7px; margin: 0; border-radius: 1.5px; background: #ffe9b8; } .fw-k .s .sp-shape s { background: none; }
+/* Das gleiche Fundstück liegt schon im Rucksack: So viele Sterne ergeben die beiden */
+.fw-k .up2 { position: absolute; left: 0; right: 0; top: -11px; margin: 0 auto; width: 62px; height: 25px; border-radius: 13px; display: flex; align-items: center; justify-content: center; gap: 1px; background: linear-gradient(180deg, #fff0ac, #f0ab2c); box-shadow: inset 0 0 0 1.5px #fff6d0, 0 0 0 2px #7a4d18, 0 3px 6px rgba(0,0,0,.55); }
+.fw-k .up2 .ic { width: 17px; height: 17px; display: block; }
+.fw-d .h .go { color: #7a4a00; } .fw-d .h .go b { color: #7a4a00; }
 .fw.w .fw-k:not(.on) { filter: brightness(.66) saturate(.85); }
 .fw-k.on { top: -6px; } .fw-k.on::before { box-shadow: 0 0 0 3px #ffe6a0, 0 0 20px 6px rgba(255,196,80,.95); }
 .fw-k:active { opacity: .85; }
