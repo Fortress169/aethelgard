@@ -1469,12 +1469,12 @@
       if (!hs.length) return '';
       const mvp = hs.reduce((a, b) => ((b.sDmg || 0) > (a.sDmg || 0) ? b : a));
       this._mvp = (mvp.sDmg || 0) > 0 ? mvp : null;
-      // Ab Stufe 2 zeigt ein vierter Reiter, was jedes Stück im Rucksack gebracht hat (nicht in der Tagesprüfung)
-      const L = this._pl = this.packTab() ? this.packList() : [], pack = this.packTab() && (L.length > 0 || !this.run.pack.it.length), tabs = pack ? [...this.STATS.slice(0, 2), ['sHeal', 'Heilung'], ['pack', 'Rucksack']] : this.STATS;
+      // Ab Stufe 2 steht vorn, was jedes Stück im Rucksack gebracht hat (nicht in der Tagesprüfung). Ist der Rucksack leer, öffnet sich der Schaden
+      const L = this._pl = this.packTab() ? this.packList() : [], pack = this.packTab() && (L.length > 0 || !this.run.pack.it.length), tabs = pack ? [['pack', 'Rucksack'], ...this.STATS.slice(0, 2), ['sHeal', 'Heilung']] : this.STATS, first = pack && L.length ? 'pack' : 'sDmg';
       // Alle Reiter sind so hoch wie der Rucksack, damit beim Umschalten nichts springt; die Heldenzeilen wachsen in den Platz hinein
       const n = hs.length, H = Math.max(n * 30 + (n - 1) * 4, L.length ? this.bzSize().H : 0), rh = Math.max(30, Math.min(44, Math.floor((H - (n - 1) * 10) / n))), sp = n > 1 ? Math.min(30, Math.floor((H - n * rh) / (n - 1))) : 4;
-      return `<div class="bs"><div class="bs-tabs${pack ? ' four' : ''}">${tabs.map(([k, l], i) => `<button class="${i ? '' : 'on'}" data-st="${k}">${l}</button>`).join('')}</div>
-        <div class="bs-list" data-b="stats" style="min-height:${H}px;--sp:${sp}px;--rh:${rh}px">${this.statsRows('sDmg')}</div></div>`;
+      return `<div class="bs"><div class="bs-tabs${pack ? ' four' : ''}">${tabs.map(([k, l]) => `<button class="${k === first ? 'on' : ''}" data-st="${k}">${l}</button>`).join('')}</div>
+        <div class="bs-list${first === 'pack' ? ' bz' : ''}" data-b="stats" style="min-height:${H}px;--sp:${sp}px;--rh:${rh}px">${first === 'pack' ? this.packView() : this.statsRows(first)}</div></div>`;
     },
     packTab() { return AG.Expedition.packOn(this.run) && AG.Save.state.path.reached >= 2; },
     /* Maße des gezeichneten Rucksacks: W × H Felder zu c Punkten, Fuge g, Lederrand p; B = drei Karten darunter, H = alles zusammen.
@@ -1654,13 +1654,16 @@
     },
     bindStats(box) {
       const list = box.querySelector('[data-b=stats]');
+      if (!list) return;
+      // ein Stück erklärt sich beim Antippen wie das Medaillon in der Pause; steckt ein Fundstück darin, steht es darunter
+      const tips = () => list.querySelectorAll('[data-bz]').forEach(e => e.onclick = () => AG.Info.open(e, this.bzHtml(this._pc[+e.dataset.bz])));
+      tips();
       box.querySelectorAll('[data-st]').forEach(b => b.onclick = () => {
         const pack = b.dataset.st === 'pack';
         box.querySelectorAll('[data-st]').forEach(x => x.classList.toggle('on', x === b));
         list.classList.toggle('bz', pack);
         list.innerHTML = pack ? this.packView() : this.statsRows(b.dataset.st);
-        // ein Stück erklärt sich beim Antippen wie das Medaillon in der Pause; steckt ein Fundstück darin, steht es darunter
-        list.querySelectorAll('[data-bz]').forEach(e => e.onclick = () => AG.Info.open(e, this.bzHtml(this._pc[+e.dataset.bz])));
+        tips();
       });
     },
 
