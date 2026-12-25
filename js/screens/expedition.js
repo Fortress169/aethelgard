@@ -390,34 +390,48 @@ AG.Screens.expedition = {
     const E = AG.Expedition, r = E.run(), w = E.choice(r);
     if (!w || document.querySelector('.sheet.gift, .sheet.recruit')) return;
     const big = w === r.gl, wald = E.waldOn(r), nm = id => AG.FINDS[id].name.replace(/\u00ad/g, ''), where = t => t.side != null ? 'in deiner Seitentasche' : 'in deinem Angebot';
-    const to = E.giftSpot(r), old = to.sell && E.piece(to.sell, r);
+    const to = E.giftSpot(r), old = to.sell && E.piece(to.sell, r), star = AG.icon('i-star');
     const s = AG.UI.sheet(`
-      <div class="kicker center">${big ? wald ? r.at == null ? 'Vor dem ersten Kampf' : 'Neu in deiner Expedition' : 'Elite besiegt' : 'Kampf gewonnen'}</div>
-      <h2 class="sheet-title">Wähle ${big ? wald ? 'dein Leitstück' : 'ein Glanzstück' : 'ein Fundstück'}</h2>
-      <div class="gf-list">${w.opt.map(id => `
-        <button class="gf fd${wald ? ' wd' : ''}" data-g="${id}" aria-pressed="false">${wald ? AG.Info.head({ id, line: AG.Info.line({ id, s: 1 }), end: `<span class="gf-sh">${AG.shapeGlyph(id, 0, 9)}</span>` }) + AG.Info.chain({ id, s: 1 }) : AG.Info.head({ id, line: AG.Info.line({ id, s: 1 }) }) + AG.Info.effect({ id, s: 1 })}</button>`).join('')}</div>
-      <p class="gf-note">${old ? `Dafür geht ${nm(old.id)} aus dem Angebot: +${E.skipCoins(r)} ${AG.icon('i-star')}` : `Es liegt danach kostenlos ${where(to)}.`}</p>
-      <div class="mx-row"><button class="mx-btn wood" data-a="bag">Rucksack</button><button class="mx-btn" data-a="take"></button></div>`,
-      { center: true, noClose: true, cls: 'narrow station gift' });
-    const take = s.el.querySelector('[data-a=take]'), cards = [...s.el.querySelectorAll('[data-g]')];
+      <div class="fw-t"><small>${big ? wald ? r.at == null ? 'Vor dem ersten Kampf' : 'Neu in deiner Expedition' : 'Elite besiegt' : 'Kampf gewonnen'}</small><b>Wähle ${big ? wald ? 'dein Leitstück' : 'ein Glanzstück' : 'ein Fundstück'}</b></div>
+      <div class="fw-c">${w.opt.map(id => this.findCard(id)).join('')}</div>
+      <div class="fw-d"></div>
+      ${old ? `<p class="fw-n">Dafür geht ${nm(old.id)} aus dem Angebot: +${E.skipCoins(r)}${star}</p>` : ''}
+      <div class="fw-b"><button class="mx-btn wood" data-a="bag">Rucksack</button><button class="mx-btn gold" data-a="take">Nehmen</button></div>
+      ${big ? '' : `<button class="fw-q" data-a="skip">Keins nehmen: +${E.skipCoins(r)}${star}</button>`}`,
+      { center: true, noClose: true, bare: true, wrap: 'fw-wrap', cls: 'gift fw' });
+    const q = x => s.el.querySelector(x), take = q('[data-a=take]'), skip = q('[data-a=skip]'), box = q('.fw-d'), cards = [...s.el.querySelectorAll('[data-g]')];
     let sel = null;
     const mark = id => {
       sel = id;
       cards.forEach(c => { const on = c.dataset.g === id; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
-      const skip = !sel && !big;
-      take.className = `mx-btn ${skip ? 'wood' : 'gold'}`; take.disabled = !sel && big;
-      take.innerHTML = skip ? `Keins <small>+${E.skipCoins(r)}</small>${AG.icon('i-star')}` : 'Nehmen';
+      s.el.classList.toggle('w', !!sel); take.disabled = !sel; box.classList.toggle('leer', !sel);
+      box.innerHTML = sel ? this.findText(sel, w.opt.indexOf(sel)) : `<i></i><b>${big ? 'Es prägt die ganze Expedition' : 'Was nimmst du mit?'}</b><span>Tippe auf eine Karte</span><i></i>`;
     };
     mark(w.opt.includes(this._pick) ? this._pick : null); this._pick = null;
     cards.forEach(b => b.onclick = () => mark(sel === b.dataset.g ? null : b.dataset.g));
     take.onclick = () => {
-      if (!sel) { const n = big ? 0 : E.choiceSkip(); if (n) { s.close(); AG.UI.toast(`+${n} Sternfunke${n > 1 ? 'n' : ''}`, 'good'); this.refresh(); } return; }
-      const at = E.giftTake(sel);
+      const at = sel && E.giftTake(sel);
       if (!at) return;
       s.close(); AG.UI.toast(`<b>${nm(sel)}</b> liegt ${where(at)}`, 'good'); this.refresh();
     };
+    if (skip) skip.onclick = () => { const n = E.choiceSkip(); if (n) { s.close(); AG.UI.toast(`+${n} Sternfunke${n > 1 ? 'n' : ''}`, 'good'); this.refresh(); } };
     // Rucksack ansehen: Nach dem Schließen steht die Wahl wieder da (refresh), auch was schon angetippt war
-    s.el.querySelector('[data-a=bag]').onclick = () => { this._pick = sel; s.close(); setTimeout(() => this.recruit(null, 'p'), 60); };
+    q('[data-a=bag]').onclick = () => { this._pick = sel; s.close(); setTimeout(() => this.recruit(null, 'p'), 60); };
+  },
+  /* Karte im Wahl-Fenster: Bild vor den Strahlen seiner Familie, Name, ein knapper Satz, unten die Form im Rucksack.
+     Ein Stück aus zwei Familien trägt links die eine und rechts die andere Farbe. */
+  findCard(id) {
+    const D = AG.FINDS[id], f = AG.famsOf(id), art = D.wald ? 'silber' : 'kristall', fr = (x, c) => `<i class="r${c}" style="background-image:url(assets/ui/fund_${x}.webp)"></i>`, mix = x => `color-mix(in srgb,${AG.FAMS[x].col} 48%,${AG.FAMS[x].bg})`, a = f[0], z = f[f.length - 1];
+    return `<button class="fw-k${a ? '' : ' ' + art}${f.length > 1 ? ' zwei' : ''}" data-g="${id}" aria-pressed="false"${a ? ` style="--c1:${mix(a)};--c2:${mix(z)}"` : ''}>
+      <span class="in"><span class="a"><img src="${AG.iconSrc(D.icon)}" alt="" draggable="false"></span></span><b>${AG.kartenName(id)}</b><p>${AG.kurzText(id)}</p>${fr(a || art, '')}${f.length > 1 ? fr(z, ' r2') : ''}
+      ${a ? `<span class="f">${f.map(x => `<i style="background:${AG.FAMS[x].col}">${AG.famSvg(x)}</i>`).join('')}</span>` : ''}${D.wald ? `<span class="s">${AG.shapeGlyph(id, 0, 8)}</span>` : ''}</button>`;
+  },
+  /* Das Pergament unter den Karten: der genaue Satz und was die Wörter bedeuten. n = Karte, auf die der Zeiger deutet */
+  findText(id, n) {
+    const t = AG.satz({ id, s: 1 });
+    return `<span class="bg"></span><svg class="zg p${n}" viewBox="0 0 22 12"><path d="M1 12L11 1.500 21 12" fill="#ecd9ae" stroke="#7a4d22" stroke-width="1.600" stroke-linejoin="round"/></svg>
+      <span class="m${t.sec ? ' z' : ''}">${AG.wannSvg(t.ic)}${t.sec ? `<u>${t.sec} Sek.</u>` : ''}</span><div class="x"><p>${t.s}</p></div><i class="l"></i>
+      <div class="h">${t.h.length ? t.h.map(x => `<div>${AG.wasBild(x[0])}<span><b>${x[1]}:</b> ${x[2]}</span></div>`).join('') : `<em>${AG.FINDS[id].desc}</em>`}</div>`;
   },
 
   /* ---------- Segen ---------- */

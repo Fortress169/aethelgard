@@ -21,7 +21,9 @@
   (AG.iconSources ? AG.iconSources() : []).forEach(warm);
   ['btn_gold', 'btn_wood', 'btn_round'].forEach(k => warm(`assets/ui/${k}.webp`));   // sonst steht ein Knopf im ersten Fenster kurz ohne Rahmen da
   // Porträts etwas später, damit der Start nicht wartet
-  setTimeout(() => Object.keys(AG.HEROES).forEach(h => warm(`assets/heroes/${h}_portrait.webp`)), 1500);
+  setTimeout(() => { Object.keys(AG.HEROES).forEach(h => warm(`assets/heroes/${h}_portrait.webp`));
+    // „Wähle ein Fundstück“ kommt gleich nach dem Kampf: Rahmen, Spruchband und Pergament liegen dann schon bereit
+    ['banner', 'parchment', ...Object.keys(AG.FAMS).map(f => 'fund_' + f), 'fund_silber', 'fund_kristall'].forEach(k => warm(`assets/ui/${k}.webp`)); }, 1500);
 
   // Offline-Fähigkeit (nur über http/https, nicht bei file://)
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

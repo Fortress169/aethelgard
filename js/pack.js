@@ -864,7 +864,7 @@
       const wd = AG.FINDS[g.id].wald && this.packHas(k, r) && this.wald(r, f).get(k);
       return Object.assign({ id: g.id, k, s: this.packHas(k, r) ? this.findStars(k, r) : g.s || 1, n: this.findFor(k, r, f).length, gr: g.gr || 0, v: this.packHas(k, r) ? this.kinOf(k, r).length : 0 }, wd ? this.waldState(wd) : null, kr ? Object.assign({ e: kr.e, ek: kr.ek }, kr.x2 ? { x2: 1 } : null) : null);
     },
-    /* Das, was AG.waldFx, AG.waldSay und der Kampf vom Stand eines Waldstücks brauchen (up: so viele Stücke stärkt es) */
+    /* Das, was AG.waldFx, AG.satz und der Kampf vom Stand eines Waldstücks brauchen (up: so viele Stücke stärkt es) */
     waldState(w) { return Object.assign({ st: w.st, fl: w.fl, jn: w.jn, nb: w.nb, by: w.by, rt: w.rt }, w.as ? { as: w.as } : null, w.eq ? { eq: w.eq } : null, w.hf ? { up: w.hf.length } : null); },
     /* Gepackte Fundstücke, die für Gruppenmitglied a wirken (die liegenden) */
     packFinds(a, field, r = this.run()) {

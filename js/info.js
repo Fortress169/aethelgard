@@ -14,7 +14,7 @@
   /* ---------- Fundstücke: die Wirkung als große Zahl ---------- */
   /* x = Wirkung (schon mit Verwandten), s = Sterne, o = Stand (n, gr, e, x2) → [Zahl, Wort, wann] oder [[Zahl, Wort], [Zahl, Wort], wann].
      Bei zweien steht „wann“ in der Zeile unter dem Namen. Kristalle: „wann“ sind ihre Sekunden (every).
-     Waldstücke stehen nicht hier: Ihr Satz „Wann → Was“ kommt aus AG.waldSay (js/forest.js), gezeigt wird er von chain(). */
+     Waldstücke stehen nicht hier: Ihr Satz kommt aus AG.satz (js/worte.js), gezeigt wird er von chain(). */
   const every = o => `alle ${o.e}${NB}Sekunden${o.x2 ? ' doppelt' : ''}`;
   const FIND = {
     f_quarzsplitter: (x, s) => [up(x.amp * s), 'Wirkung', 'für jede Fähigkeit'],
@@ -44,7 +44,6 @@
   };
   /* Fundstück f = { id, s, v, n, gr, e, x2 } → { cols: [[Zahl, Wort]], t: wann } */
   const find = f => {
-    if (AG.FINDS[f.id].wald) { const w = AG.waldSay(f); return { cols: w.a.map(x => x.length > 1 ? x : [x[0], '']), t: AG.waldText(f, 1).split(':')[0] }; }
     const F = AG.FINDS[f.id], o = F.kri && f.e == null ? Object.assign({}, f, { e: AG.krSec(f.id, 0, f.s) }) : f, a = FIND[f.id](F.fx, AG.findStars(f), o);
     return Array.isArray(a[0]) ? { cols: a.filter(Array.isArray), t: a.find(x => typeof x === 'string') || '' } : { cols: [[a[0], a[1]]], t: a[2] || '' };
   };
@@ -124,15 +123,11 @@
   const how = f => { if (AG.FINDS[f.id].wald) return ''; const b = find(f); return b.cols.length > 1 ? b.t : ''; };
   /* Zeile unter dem Namen eines Fundstücks: seine Art, dazu wann es wirkt (few: wenig Platz neben den Gesichtern) */
   const line = (f, few) => { const art = AG.famText(f.id), t = how(f); return !t ? art : few || art.length + t.length > 32 ? t.replace(/^./, c => c.toUpperCase()) : `${art} · ${t}`; };
-  /* Waldstück f = Sorte oder Stand im Rucksack (Expedition.findState): sein Satz „Wann → Was“ als eine Fläche mit zwei gleichen Hälften.
-     state 'on' grün mit Pfeil = wirkt · 'no' blass mit rotem Strich und Ausrufezeichen = es fehlt etwas · 'of' hell = noch nicht im Rucksack ·
-     'aus' = ruht. Was Nachbarn verbessern (Zahl oder Pause), ist grün. */
-  const PFEIL = '<svg viewBox="0 0 24 24"><path d="M3.500 9.800h8.700V4.600L20.800 12l-8.600 7.400v-5.200H3.500z"/></svg>';
-  const chain = (f, state = 'of', cls = '') => {
-    const o = typeof f === 'string' ? { id: f } : f, w = AG.waldSay(o), b = AG.waldSay({ id: o.id, as: o.as, s: o.s, gr: o.gr, jn: o.jn }), up = (x, y) => x !== y ? ' class="up"' : '';
-    return `<div class="if-w ${state}${cls ? ' ' + cls : ''}"><div class="n${w.w.length}">${w.w.map((x, i) => `<b${up(x, b.w[i])}>${x}</b>`).join('')}${w.ws ? `<small${up(w.ws, b.ws)}>${w.ws}</small>` : ''}</div>`
-      + `<i>${state === 'no' ? NO : PFEIL}</i><div class="n${w.a.length}">${w.a.map((x, i) => `<b>${x.length > 1 ? `<u${up(x[0], (b.a[i] || [])[0])}>${x[0]}</u> ${x[1]}` : x[0]}</b>`).join('')}${w.as ? `<small>${w.as}</small>` : ''}</div></div>`;
-  };
+  /* Waldstück f = Sorte oder Stand im Rucksack (Expedition.findState): links das Zeichen, wann es auslöst, rechts sein ganzer Satz (js/worte.js).
+     state 'on' grün mit Haken = wirkt · 'no' blass mit rotem Ausrufezeichen = es fehlt etwas · 'of' hell = noch nicht im Rucksack · 'aus' = ruht.
+     Was Nachbarn verbessern (Zahl oder Pause), trägt einen grünen Pfeil. */
+  const chain = (f, state = 'of') => { const t = AG.satz(f), lang = t.n > 125;
+    return `<div class="if-w ${state}${lang ? t.n > 142 ? ' xl xxl' : ' xl' : t.n > 84 ? ' l' : ''}"><span class="m">${AG.wannSvg(t.ic)}${state === 'on' ? `<u>${OK}</u>` : state === 'no' ? `<u class="no">${NO}</u>` : ''}</span><p>${lang ? t.s.replace(`Höchstens${NB}alle${NB}`, 'Höchstens alle ') : t.s}</p></div>`; };
   /* Zwei gleich breite Felder: was es mit zwei und mit drei Sternen bringt */
   const steps = id => { const at = s => find({ id, s }).cols, w = n => n + (/^−\d+$/.test(n) ? NB + 's' : /^\d+$/.test(n) ? '×' : '');
     return `<div class="if-s${at(3).length > 1 ? ' zwei' : ''}">${[2, 3].map(s => `<span><span class="if-st">${STAR_SVG().repeat(s)}</span><b>${at(s).map(c => w(c[0])).join(' · ')}</b></span>`).join('')}</div>`; };

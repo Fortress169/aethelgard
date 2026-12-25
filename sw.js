@@ -2,9 +2,9 @@
    Programmcode (HTML/JS/CSS): Netz zuerst, damit Updates sofort da sind; bei langsamem Netz nach kurzer Zeit aus dem Speicher.
    Bilder & Schriften: immer sofort aus dem Speicher. Jede Datei hat einen Fingerabdruck – nur Geändertes wird neu geladen.
    Bei jeder Veröffentlichung CACHE-Version erhöhen; nach Änderungen an assets/ zusätzlich: python3 tools/build_sw.py */
-const CACHE = 'aethelgard-v0.9.123';
+const CACHE = 'aethelgard-v0.9.124';
 const ASSET_CACHE = 'aethelgard-assets';
-const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "css/pack.css", "css/info.css", "css/gross.css", "js/data.js", "js/forest.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/heroes.js", "js/screens/sternwarte.js", "js/screens/loot.js", "js/info.js", "js/combat-data.js", "js/battle-sim.js", "js/chain.js", "js/expedition.js", "js/pack.js", "js/encounters.js", "js/fit.js", "js/screens/shop.js", "js/challenges.js", "js/challenge.js", "js/battle.js", "js/tutorial.js", "js/unlock.js", "js/screens/expedition.js"];
+const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "css/pack.css", "css/info.css", "css/gross.css", "css/wahl.css", "js/data.js", "js/forest.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/heroes.js", "js/screens/sternwarte.js", "js/screens/loot.js", "js/worte.js", "js/info.js", "js/combat-data.js", "js/battle-sim.js", "js/chain.js", "js/expedition.js", "js/pack.js", "js/encounters.js", "js/fit.js", "js/screens/shop.js", "js/challenges.js", "js/challenge.js", "js/battle.js", "js/tutorial.js", "js/unlock.js", "js/screens/expedition.js"];
 /* ASSETS-BEGIN */
 const ASSETS = {
   "assets/backgrounds/abspann.webp": "ca8b07d3ad",
@@ -349,6 +349,13 @@ const ASSETS = {
   "assets/ui/card_legendary.webp": "730ddd5d07",
   "assets/ui/card_rare.webp": "a37eff6fb2",
   "assets/ui/counter.webp": "21efd59b67",
+  "assets/ui/fund_bluete.webp": "819f383862",
+  "assets/ui/fund_dorn.webp": "ff8560d204",
+  "assets/ui/fund_jagd.webp": "790bf1c158",
+  "assets/ui/fund_kristall.webp": "80e502fe3e",
+  "assets/ui/fund_mond.webp": "70006550c5",
+  "assets/ui/fund_pilz.webp": "b61adb00f1",
+  "assets/ui/fund_silber.webp": "f9668f7d3c",
   "assets/ui/ic_amber.webp": "f406c8a23c",
   "assets/ui/ic_boss.webp": "88638ab010",
   "assets/ui/ic_chest_closed.webp": "c2f2e0a02b",

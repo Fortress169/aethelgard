@@ -6,9 +6,9 @@
    Eintrag (AG.FINDS, zusätzlich zu den Feldern in data.js):
      b    Kasten [Breite, Höhe], m = Felder darin (nur wenn er nicht voll ist: 'X./XX' = Winkel), n = Zahl der Felder
           So eine Form gibt das Bild vor: Wie es darin liegt, misst tools/build_fit.py (danach laufen lassen).
-     w    Wann: [Ereignisse] (AG.WANN), leer = wirkt immer
+     w    Wann: [Ereignisse] (in Worten: js/worte.js), leer = wirkt immer
      p    Pause in Sekunden (bei „uhr“: alle p Sekunden)
-     a    Was: { Wirkung: Wert } (AG.WAS), je Stern einmal so viel
+     a    Was: { Wirkung: Wert }, je Stern einmal so viel
      z    Auslöser: löst die Fundstücke aus, die er berührt (zs: stattdessen alle dieser Familie im Rucksack)
      nb   stärkt berührte Fundstücke { f: Familie | '*' | 'uhr', st: so viel stärker, fl: so viel öfter }
      je   zählt etwas und wird damit besser { t: was, f: Familie, fx: { Wert je Zähler } | st: alle dieser Familie so viel stärker }
@@ -194,62 +194,4 @@
     if (D.a.wolf && f.gr) add('atkP', f.gr / 100);
     return e;
   };
-
-  /* ---------- Wann und Was in Worten ---------- */
-  const NB = '\u00a0', komma = v => String(v).replace('.', ','), pct = v => `${Math.abs(v) >= 0.0995 ? Math.round(v * 100) : komma(Math.round(v * 1000) / 10)}${NB}%`, up = v => '+' + pct(v);
-  const zahl = v => v >= 9.95 ? '' + Math.round(v) : komma(Math.round(v * 10) / 10), mal = v => zahl(v) + '×', END = 'bis zum Kampfende', LAUF = 'für die ganze Expedition';
-  /* Wann: allein und neben einem zweiten (# = Sekunden) */
-  AG.WANN = {
-    krit: ['Kritischer Treffer', 'Kritischer Treffer'], treffer: ['Treffer', 'Treffer'], getroffen: ['Wird getroffen', 'Wird getroffen'], faehig: ['Fähigkeit', 'Fähigkeit'],
-    heil: ['Wird geheilt', 'Wird geheilt'], schild: ['Bekommt Schild', 'Bekommt Schild'], gift: ['Vergiftet Gegner', 'Vergiftet Gegner'], faellt: ['Gegner besiegt', 'Gegner besiegt'],
-    start: ['Kampfbeginn', 'Kampfbeginn'], uhr: ['Alle # Sekunden', 'Alle # Sekunden'], nachbar: ['Nachbar löst aus', 'Nachbar löst aus']
-  };
-  /* Was: [Zahl, Wort, Zusatz, y = Farbe in der Bilanz (d Schaden, b Schutz, h Heilung)] */
-  AG.WAS = {
-    atk: [up, 'Angriff', END, 'd'], krit: [up, 'Krit', END, 'd'], tempo: [up, 'Tempo', `${Q.HORN_T} Sekunden lang`, 'd'], gift: [pct, 'Gift', 'des Angriffs je Sekunde', 'd'], nebel: [pct, 'Gift', 'je Sekunde, auf alle', 'd'],
-    stich: [pct, 'Stich', 'des vollen Lebens', 'd'], stachel: [mal, 'Rüstung', 'als Stich', 'd'], biene: [pct, 'Schaden', 'durch eine Biene', 'd'], irr: [pct, 'Schaden', 'auf drei Gegner', 'd'],
-    hieb: [pct, 'Schaden', 'mit einem Hieb', 'd'], heil: [pct, 'Heilung', 'des vollen Lebens', 'h'], schild: [pct, 'Schild', 'des vollen Lebens', 'b'], def: [v => '+' + zahl(v), 'Rüstung', END, 'b'], mana: [v => '+' + Math.round(v), 'Mana', '', ''],
-    amp: [up, 'Fähigkeiten', END, 'd'], wolf: [up, 'Angriff', LAUF, 'd'], knall: [mal, 'Gift', 'auf einen Schlag', 'd']
-  };
-  const FX = { atkP: 'Angriff', hpP: 'Leben', spdP: 'Tempo', crit: 'Krit', def: 'Rüstung', amp: 'Fähigkeiten', healUp: 'Heilung' }, fxN = (k, v) => k === 'def' ? '+' + zahl(v) : up(v);
-  const fam = f => AG.FAMS[f].name, DA = 'direkt daneben', SACK = 'im Rucksack';
-  /* Der Zähler eines Stücks: [allgemein, mit Stand n, wo] */
-  const ZAEHL = {
-    sack: [j => `Jedes ${fam(j.f)}-Stück`, (n, j) => n > 1 ? `${n} ${fam(j.f)}-Stücke` : `Ein ${fam(j.f)}-Stück`, SACK],
-    zeug: [() => 'Jede Ausrüstung', n => n > 1 ? `${n}-mal Ausrüstung` : 'Einmal Ausrüstung', DA],
-    waffe: [() => 'Jede Waffe', n => n > 1 ? `${n} Waffen` : 'Eine Waffe', DA],
-    farben: [() => 'Jede Familie', n => n > 1 ? `${n} Familien` : 'Eine Familie', DA],
-    ecke: [() => 'In einer Ecke', () => 'In einer Ecke', 'des Rucksacks'],
-    leer: [() => 'Jedes leere Feld', n => n > 1 ? `${n} leere Felder` : 'Ein leeres Feld', DA]
-  };
-  const EQ = { krit: 'Kritischer Treffer', getroffen: 'Wird getroffen', heil: 'Wird geheilt' }, EQ2 = { faehig: 'auch als Fähigkeit', krit: 'auch als Krit', gift: 'auch als Vergiftung' };
-  /* Stück f (Sorte oder Stand) als ein Satz „Wann → Was“ für die schmale Zeile im Info-Fenster:
-     { w: [Wann, …] (fett, untereinander), ws: Zusatz dazu, a: [[Zahl, Wort], …] (fett, untereinander), as: Zusatz dazu, in: ws gehört zum Satz } */
-  AG.waldSay = f => {
-    const o = typeof f === 'string' ? { id: f } : f, D = AG.waldDef(o), m = AG.waldM(o), p = AG.waldP(o), sec = zahl(p), s = AG.findStars(o), T = (w, ws, a, as) => ({ w: [w], ws: ws || '', a, as: as || '', in: 1 });
-    if (D.kopie) return T('Fundstück links', DA, [['Macht es nach']], `mit ${s > 1 ? s : 'einem'} Stern${s > 1 ? 'en' : ''}`);
-    if (D.w.length) {
-      const K = Object.keys(D.a), voll = D.a.tempo * m >= Q.HASTE_MAX, a = K.map(k => [AG.WAS[k][0](k === 'tempo' && voll ? Q.HASTE_MAX : D.a[k] * m), AG.WAS[k][1]]), uhr = D.w.includes('uhr'), ev = D.w.filter(x => x !== 'uhr');
-      if (D.z) a.unshift([D.zs ? `Alle ${fam(D.zs)}-Stücke` : 'Nachbarn lösen aus']);
-      return { w: [...ev, ...(uhr ? ['uhr'] : [])].map(x => AG.WANN[x][ev.length ? 1 : 0].replace('#', sec)),
-        ws: !uhr && !(ev.length === 1 && ev[0] === 'start') ? `höchstens alle ${sec}${NB}s` : '', a, as: a.length > 1 ? '' : D.zs ? 'lösen aus' : D.z ? 'Pfeile zeigen, welche' : voll ? 'mehr geht nicht' : AG.WAS[K[0]][2] };
-    }
-    if (D.je) { const j = D.je, Z = ZAEHL[j.t], n = o.jn || 0, k = n || 1;
-      return T(n ? Z[1](n, j) : Z[0](j), Z[2], j.st ? [[pct(j.st * s * k), 'stärker']] : Object.keys(j.fx).map(x => [fxN(x, j.fx[x] * m * k), FX[x]]), j.st ? `alle ${fam(j.f)}-Stücke` : n > 1 && Object.keys(j.fx).length < 2 ? `${Object.keys(j.fx).map(x => fxN(x, j.fx[x] * m))} für jede${/^s|le/.test(j.t) ? 's' : ''}` : ''); }
-    if (D.nb) { const b = D.nb; return T(b.f === '*' ? 'Fundstücke' : b.f === 'uhr' ? '„Alle … Sekunden“' : `${fam(b.f)}-Stücke`, b.f === 'uhr' ? 'bei Fundstücken daneben' : DA, [[pct((b.st || b.fl) * s), b.st ? 'stärker' : 'öfter']], b.st ? '' : 'lösen sie aus'); }
-    if (D.eq) { const k = Object.keys(D.eq)[0]; return T(EQ[k], 'gilt für alle Helden', [['Zählt doppelt']], EQ2[D.eq[k]]); }
-    if (D.alle) { const A = D.alle, n = o.jn || 0; return A.t === 'farben' ? T(n ? n > 1 ? `${n} Familien` : 'Eine Familie' : 'Jede Familie', SACK, [[pct(A.st * (n || 1)), 'stärker']], 'alle Fundstücke') : T(A.t === 'gross' ? 'Große Fundstücke' : 'Kleine Fundstücke', A.t === 'gross' ? 'ab zwei Feldern' : 'mit nur einem Feld', [[pct(A.st), 'stärker']], 'überall im Rucksack'); }
-    const x = D.fx;
-    if (x.grow) return T('Nach jedem Sieg', o.gr ? `bisher +${zahl(o.gr * m / s)}${NB}%` : LAUF, [[`+${zahl(x.grow * s)}${NB}%`, 'Angriff'], [`+${zahl(x.grow * s)}${NB}%`, 'Leben']]);
-    if (x.ward) return T(s > 1 ? `${s} Großangriffe` : 'Ein Großangriff', s > 1 ? 'die ersten im Kampf' : 'der erste im Kampf', [[s > 1 ? 'Gehen daneben' : 'Geht daneben']], `danach ${pct(x.wardUp)} Schild`);
-    if (x.lift) return T('Fundstücke', DA, [['+1', 'Stern']], 'höchstens drei');
-    if (x.rise) return T('Ein Held fällt', 'einmal je Held und Kampf', [['Steht wieder auf']], `mit ${pct(x.rise)} Leben`);
-    if (x.full) return T('Jede Fähigkeit', 'gilt für alle Helden', [['Wirkt zweimal']], 'löst auch zweimal aus');
-    if (x.crown) return T('Vergiftet Gegner', 'gilt für alle Helden', [[mal(1 + x.crown), 'Gift']]);
-    if (x.root) return T('Jeder Stich', 'gilt für alle Helden', [['Trifft auch daneben']], 'mit voller Kraft');
-    return T('Immer', '', Object.keys(x).filter(k => FX[k]).map(k => [fxN(k, x[k] * m), FX[k]]));
-  };
-  /* Derselbe Satz in einer Zeile */
-  const klein = w => w.replace(/^(Wird|Bekommt|Vergiftet|Alle|Kritischer|Am)/, c => c.toLowerCase());
-  AG.waldText = (f, mode) => { const t = AG.waldSay(f), w = t.w.map((x, i) => i ? klein(x) : x); return `${w.length > 1 ? `${w.slice(0, -1).join(', ')} oder ${w[w.length - 1]}` : w[0]}${t.in && t.ws && !/^gilt/.test(t.ws) ? ' ' + t.ws : ''}:${mode ? ' ' : '|'}${t.a.map(x => x.join(' ')).join(', ')}`; };
 }

@@ -553,7 +553,7 @@
     const away = h => `<span class="no"><b>Fehlt:</b> ${AG.HEROES[h].name} ${r.army.some(a => a.id === h) ? 'auf dem Feld' : 'in der Gruppe'}</span>`;
     const ASIDE = '<span class="no">Wirkt nicht in der Seitentasche</span>';
     /* Die Fassung in Worten: kleines Bild des Fundstücks und seine Wirkung */
-    const setLine = (f, st = 1) => { const b = IF.find({ id: f, s: st }).cols; return `${IF.mini(f)}${b.map(c => c.join(' ')).join(', ')}`; };
+    const setLine = (f, st = 1) => { const x = { id: f, s: st }; return `${IF.mini(f)}${AG.FINDS[f].wald ? AG.wertText(x) : IF.find(x).cols.map(c => c.join(' ')).join(', ')}`; };
     /* Zeile unter dem Namen eines Fundstücks: seine Art und wann es wirkt, sonst womit es sich vereinen lässt (few: wenig Platz neben den Gesichtern) */
     const findLine = (st, few) => { const F = AG.FINDS[st.id]; return IF.line(st, few) + (F.to && E.fuseOn() && !few && !IF.how(st) ? ` · passt zu ${list(F.fits.map(x => AG.KINDS[x].name))}` : ''); };
     const lack = n => n === 1 ? 'Dir fehlt 1 Sternfunke.' : `Dir fehlen ${n} Sternfunken.`;
@@ -675,7 +675,7 @@
     };
     const cells = k => AG.sizeOf(E.piece(k, r).id);
     /* Die Fassung als Zeile: was das eingesetzte Fundstück weiter bewirkt */
-    const setRow = (id, s) => { const t = AG.waldText({ id, s }, 1).split(': '); return IF.row({ state: 'of', slots: [{ s: 'of', icon: AG.FINDS[id].icon }], a: t[1], b: t[0] }); };
+    const setRow = (id, s) => IF.row({ state: 'of', cls: 'satz', slots: [{ s: 'of', icon: AG.FINDS[id].icon }], a: AG.satz({ id, s }).s.replace(/ Höchstens.*$/, ''), b: '' });
     /* Infofeld beim Vereinen: was entsteht, für wen, mit welchen Werten – und der Knopf dazu */
     const fuseInfo = z => {
       const g = E.piece(z.k, r), f = E.piece(z.f, r), n = E.starsOn() ? AG.STAR.count(z.to) : 0, me = E.packHas(z.k, r);

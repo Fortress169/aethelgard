@@ -80,28 +80,24 @@
 .gross .sp-info .if-say { flex: none; font-size: 15px; line-height: 20px; }
 .gross .sp-info .if-c.sum { height: 41px; } .gross .sp-info .if-c.sum > div { display: block; } .gross .sp-info .if-c.sum b { font-size: 18px; line-height: 21px; } .gross .sp-info .if-c.sum small { display: block; font-size: 13px; line-height: 15px; }
 
-/* ---------- „Wann → Was“: links, was passieren muss, rechts, was dann geschieht ---------- */
-.if-w { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr); align-items: center; height: 75px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; text-align: center; background: #f0e3c4; color: #3a2210; }
-.if-w > div { min-width: 0; }
-.if-w b { display: block; font: 700 15px/18px var(--body); white-space: nowrap; } .if-w u { text-decoration: none; }
-.if-w small { display: block; font: 500 13px/16px var(--body); color: #5b4124; white-space: nowrap; }
-.if-w .n1 b { font-size: 16px; line-height: 21px; } .if-w .n4 b { font-size: 14px; line-height: 16.5px; } .if-w .n3 b { font-size: 14.5px; line-height: 17.5px; } .if-w .n3 small { line-height: 15px; }
-.if-w > i { display: grid; place-items: center; width: 24px; height: 24px; margin: 0 auto; border-radius: 50%; } .if-w > i svg { width: 22px; height: 22px; display: block; fill: #b98a4a; }
-.if-w.on { background: linear-gradient(180deg, #d4f0c6, #b5e2a2); box-shadow: inset 0 0 0 2px #3c8b3a; color: #17401a; } .if-w.on small { color: #2a5a20; } .if-w.on > i svg { fill: #2f7d2c; }
+/* ---------- Der Satz eines Waldstücks: links das Zeichen seines Auslösers, rechts was es tut (js/worte.js) ---------- */
+.if-w { flex: none; display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 9px; align-items: center; height: 75px; padding: 0 9px 0 8px; box-sizing: border-box; border-radius: 10px; text-align: left; background: #f0e3c4; color: #3a2210; }
+.if-w .m { position: relative; width: 44px; height: 44px; display: grid; place-items: center; background: url(../assets/ui/btn_round.webp) center/contain no-repeat; }
+.if-w .m svg { width: 21px; height: 21px; display: block; fill: #ffe2a0; }
+.if-w .m u { position: absolute; right: -3px; bottom: -2px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: #2f8a35; box-shadow: 0 0 0 2px #fff8e6; } .if-w .m u.no { background: #c53f2c; } .if-w .m u svg { width: 12px; height: 12px; }
+.if-w.if-w p { display: block; margin: 0; height: auto; font: 600 14.5px/18.5px var(--body); color: inherit; text-align: left; white-space: normal; text-wrap: pretty; }
+.if-w.if-w p b { margin: 0; font: inherit; font-weight: 800; color: inherit; } .if-w.if-w p .wt { color: var(--w); }
+.if-w.if-w.l p { font-size: 13.8px; line-height: 17px; } .if-w.if-w.xl p { font-size: 13px; line-height: 16px; letter-spacing: -.12px; } .if-w.if-w.xxl p { font-size: 12.7px; line-height: 15.5px; }
+.if-w.on { background: linear-gradient(180deg, #dcf3cf, #c3e8b2); box-shadow: inset 0 0 0 2px #3c8b3a; color: #17351a; }
 /* von Nachbarn verbessert: kleiner grüner Pfeil nach oben */
 .if-w .up::after { content: ''; display: inline-block; margin-left: 3px; vertical-align: 2px; border: 4px solid transparent; border-top: 0; border-bottom: 6.5px solid #1f8f2c; } .if-w.no .up::after, .if-w.aus .up::after { border-bottom-color: #857661; }
-.if-w.no { background: #e8dfcd; box-shadow: none; color: #74654e; } .if-w.no small { color: #857661; } .if-w.no > i { background: #c53f2c; } .if-w.no > i svg { width: 16px; height: 16px; }
-.if-w.aus { background: #dbd2c0; color: #7b6d57; } .if-w.aus small { color: #6b5d48; } .if-w.aus > i svg { fill: #a3957d; }
+.if-w.no { background: #e8dfcd; color: #6c5d47; } .if-w.aus { background: #dbd2c0; color: #6f614c; } .if-w.if-w:is(.no, .aus) p .wt { color: inherit; } .if-w:is(.no, .aus) :is(.wt img, .m > svg) { filter: grayscale(.7); opacity: .75; } .if-w.aus .m { filter: grayscale(.6); opacity: .8; }
 
 /* Seitentasche: Sterne links, Form rechts – auch bei drei Sternen und drei Feldern Breite liegt nichts übereinander */
 .gross .sp-side .sp-it .pill.stars { left: 2px; right: auto; bottom: 4px; gap: 0; }
 .gross .sp-side .sp-it .pill.stars img { width: 9px; height: 9px; margin: 0; }
 .gross .sp-side .sp-it .sp-shape { right: 2px; bottom: 2px; padding: 1.5px; }
 
-/* ---------- „Wähle ein Fundstück“ und Leitstück im Flüsterwald: Wann → Was, dazu die Form ---------- */
-.gf.fd.wd { height: 128px; gap: 5px; }
-.gf.wd .if-w { height: 66px; background: rgba(233,214,172,.75); }
-.gf.wd.on .if-w { background: rgba(255,250,235,.8); }
 /* Form: ein kleines Stück Rucksack, auf jeder Karte gleich groß */
 .gf-sh { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: linear-gradient(180deg, #7d5230, #64401f); box-shadow: inset 0 0 0 1.5px #3d2410; }
 .gf-sh .sp-shape { gap: 1.5px; } .gf-sh .sp-shape u, .gf-sh .sp-shape s { width: 9px; height: 9px; border-radius: 2px; background: #ffe9b8; } .gf-sh .sp-shape s { background: none; }
@@ -117,9 +113,10 @@
 .bz-it.poly .bz-b { left: calc(7px + var(--sl)); right: calc(7px + var(--sr)); } .bz-bag.low .bz-it.poly .bz-b { left: calc(6px + var(--sl)); right: calc(6px + var(--sr)); }
 .bz-it.poly .bz-p { left: calc(var(--sl) + (100% - var(--sl) - var(--sr)) / 2 - 3px); }
 
-/* „Wann → Was“ in einer Blase (Kampf, Bilanz): etwas schmaler als im Laden */
-.tipbox .if-w { height: 68px; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); padding: 0 3px; }
-.tipbox .if-w .n1 b { font-size: 14.5px; } .tipbox .if-w b { font-size: 14px; letter-spacing: -.1px; } .tipbox .if-w .n3 b, .tipbox .if-w .n4 b { font-size: 13.5px; line-height: 16px; } .tipbox .if-w small { font-size: 12.5px; }
+/* Der Satz in einer Blase (Kampf, Bilanz, Heldenblatt): so hoch, wie er es braucht */
+.tipbox .if-w { height: auto; min-height: 58px; padding: 7px 8px 7px 7px; column-gap: 8px; grid-template-columns: 40px minmax(0, 1fr); } .tipbox .if-w .m { width: 40px; height: 40px; }
+.tipbox .if-w.if-w p { font-size: 14px; line-height: 17.5px; } .tipbox .if-w.if-w:is(.l, .xl) p { font-size: 13.5px; line-height: 16.5px; }
+.tipbox.if:has(.if-w) { width: 316px; }
 .tipbox .if-f .if-w + p { margin-top: 5px; } .tipbox .if-f p + .if-w { margin-top: 7px; }
 
 /* ---------- Kodex: Schatz des Flüsterwalds ---------- */
@@ -139,7 +136,7 @@
 .cx-wd img { flex: none; width: 36px; height: 36px; display: block; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(60,35,10,.35)); }
 .cx-wd button > span { flex: 1; display: grid; place-items: center; } .cx-wd .sp-shape u { background: rgba(94,58,24,.72); }
 .cx-wd.mix button { padding: 0; justify-content: center; } .cx-wd.mix img { width: 28px; height: 28px; }
-.cx-det.wd .if-w { flex: 1; height: auto; min-height: 0; background: #f0e3c4; }
+.cx-det.wd .if-w { flex: 1; height: auto; min-height: 0; background: #f0e3c4; } .cx-det.wd .if-w img { filter: none; }
 .cx-det.wd .mxr-row { flex: none; --m: 36px; gap: 5px; } .cx-det.wd .mxr { border-radius: 9px; box-shadow: inset 0 0 0 1.5px #86c25c; } .cx-det.wd .mxr.fam:not(.to) { box-shadow: inset 0 0 0 1.5px var(--fc); }
 .cx-det.wd .mxr.to { box-shadow: inset 0 0 0 1.5px #d9a22c, 0 0 0 1.5px rgba(255,210,74,.75); } .cx-det.wd .mxr.q { background: rgba(110,67,29,.06); box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.3); color: rgba(110,67,29,.5); } .cx-det.wd .mxr-row > b { color: #7a5a34; font-size: 17px; }
 
@@ -155,11 +152,14 @@
 .ul-pic.pk-pic .pk-pick.four .gd img { width: 44px; height: 44px; }
 .pk-voll .fsg { display: none; }
 
-/* Begegnungen: das gewählte Waldstück mit seinem Wann und Was, darüber die Sterne vorher und nachher */
-.en-say.wd { height: 104px; margin-top: 8px; padding: 6px 8px 8px; gap: 6px; }
+/* Begegnungen: das gewählte Waldstück mit seinem Satz, darüber die Sterne vorher und nachher */
+.en-say.wd { height: 117px; margin-top: 8px; padding: 6px 8px 8px; gap: 6px; }
 .en-say .en-n { height: 20px; gap: 6px; color: var(--ink); } .en-say .en-n i { font: 700 13px/1 var(--body); font-style: normal; color: #8a5a2b; }
-.en-say.wd .if-w { width: 100%; height: 64px; background: rgba(255,250,235,.75); }
-.en-say.wd .if-w b { height: auto; } .en-say.wd .if-w small { line-height: 15px; }
+.en-say.wd .if-w { width: 100%; height: 77px; white-space: normal; background: rgba(255,250,235,.75); }
+.en-say.wd .if-w p b:not(.wt) { white-space: normal; } .en-say.wd .if-w .m { height: 44px; }
 
 /* „Rezept entdeckt“: der Satz des neuen Waldstücks */
-.mxr-say { margin: 2px 2px 14px; } .mxr-say .if-w { height: 78px; background: rgba(255,250,235,.72); }
+.mxr-say { margin: 2px 2px 14px; } .mxr-say .if-w { height: 84px; background: rgba(255,250,235,.72); }
+
+/* „Vereinen“: was das eingesetzte Fundstück weiter tut, in zwei Zeilen */
+.gross .sp-info .if-r.satz .if-t > b { display: block; font: 600 13px/16px var(--body); white-space: normal; overflow: visible; } .if-r.satz b b { font-weight: 800; }

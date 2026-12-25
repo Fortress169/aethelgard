@@ -135,11 +135,6 @@
 /* Heldenblatt: Werte und Sternfeld wie im Laden */
 .tipbox.if:has(> .if-b.val) { width: 316px; } .if-b.val { padding: 8px; display: grid; gap: 6px; } .if-b.val .if-c { background: #f3e7cb; height: 50px; padding-top: 1px; }
 
-/* ---------- Fund-Wahl nach dem Sieg: je Karte Kopf und Wirkung wie im Laden ---------- */
-.gf.fd { height: 106px; padding: 0 9px; flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; }
-.gf.fd .if-c { height: 46px; }
-.gf.fd.on .if-c { background: rgba(255,250,235,.75); }
-
 /* ---------- Kodex „Funde“: oben Album oder Rezepte, unten das angetippte Stück ---------- */
 .mx-pop .mx-pop-in.fixed.cx { height: 624px; }
 .cx-top { flex: none; height: 239px; display: flex; flex-direction: column; }

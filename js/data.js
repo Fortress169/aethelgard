@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.123';
+AG.VERSION = '0.9.124';
 
 AG.ROLES = { tank: 'Verteidiger', mage: 'Zauberwirker', support: 'Unterstützer', assassin: 'Klingentänzer', ranger: 'Fernkämpfer' };
 
@@ -647,7 +647,7 @@ AG.UNLOCKS = [
   { id: 'rucksack',   ex: 1,  name: 'Der Rucksack',    kicker: 'Neu auf Expeditionen', pack: 1,
     text: 'Deine Helden haben ihre Ausrüstung dabei. Im Kampf wirkt nur, was du im Laden in den Rucksack packst. Nach jedem Abschnitt wird er größer.' },
   { id: 'fundstuecke', ex: 2, name: 'Fundstücke',      kicker: 'Neu auf Expeditionen', scene: 'find',
-    text: 'Jedes Fundstück hat ein Wann und ein Was. Es wirkt für die Helden, deren Ausrüstung es berührt.' },
+    text: 'Auf jedem Fundstück steht, wann es auslöst und was es tut. Es wirkt für Helden, deren Ausrüstung es berührt.' },
   { id: 'familien',   ex: 2,  name: 'Familien',        kicker: 'Neu im Rucksack', scene: 'kin', shop: 1,   // sobald zwei Verwandte beisammen sind
     text: 'Fundstücke mit dem gleichen Zeichen sind verwandt. Berühren sie sich, verbindet sie eine goldene Lasche, und jedes wirkt 15 % stärker.' },
   { id: 'ausloeser',  ex: 3,  name: 'Auslöser',        kicker: 'Neue Fundstücke', scene: 'chain',
@@ -1067,7 +1067,7 @@ AG.REL = 0.15;
 AG.FAMS = {
   jagd: { name: 'Jagd', col: '#c9522e', bg: '#ffe3d3', line: 'Kritische Treffer und Tempo: je länger der Kampf, desto wilder.',
     d: 'M12 11.2c3.1 0 5.9 3 5.9 6 0 2.4-1.6 3.6-3.4 3.6-1 0-1.6-.5-2.5-.5s-1.5.5-2.5.5c-1.8 0-3.4-1.2-3.4-3.6 0-3 2.8-6 5.9-6zM4.6 8.6c1.3 0 2.3 1.3 2.3 2.9s-1 2.8-2.3 2.8-2.3-1.2-2.3-2.8 1-2.9 2.3-2.9zM9 3.2c1.3 0 2.3 1.4 2.3 3.1S10.3 9.4 9 9.4 6.7 8 6.7 6.3 7.7 3.2 9 3.2zM15 3.2c1.3 0 2.3 1.4 2.3 3.1S16.3 9.4 15 9.4s-2.3-1.4-2.3-3.1 1-3.1 2.3-3.1zM19.4 8.6c1.3 0 2.3 1.3 2.3 2.9s-1 2.8-2.3 2.8-2.3-1.2-2.3-2.8 1-2.9 2.3-2.9z' },
-  dorn: { name: 'Dorn', col: '#5f8a2e', bg: '#e9f3d3', line: 'Einstecken und zurückgeben: Wer zuschlägt, sticht sich.',
+  dorn: { name: 'Dorn', col: '#5f8a2e', bg: '#e9f3d3', line: 'Aushalten und zurückstechen: Wer zuschlägt, sticht sich.',
     d: 'M12 1.8C13 6.2 14.6 8 17.2 8.6L22.2 7l-3.4 4.2c-.6 2.2 0 4.2 3 6.2-4 .2-6.2 1-7.4 2.6L12 22.4 9.6 20c-1.2-1.6-3.4-2.4-7.4-2.6 3-2 3.6-4 3-6.2L1.8 7l5 1.6C9.4 8 11 6.2 12 1.8z' },
   bluete: { name: 'Blüte', col: '#c08309', bg: '#fdeec4', line: 'Heilung, die auch angreift.',
     d: 'M12 1.8a4 4 0 0 1 3.7 5.5 4 4 0 0 1 4.9 5.4 4 4 0 0 1-3.3 2.5 4 4 0 0 1-2.2 6.2 4 4 0 0 1-3.1-.8 4 4 0 0 1-3.1.8 4 4 0 0 1-2.2-6.2 4 4 0 0 1-3.3-2.5 4 4 0 0 1 4.9-5.4A4 4 0 0 1 12 1.8zm0 8a2.9 2.9 0 1 0 0 5.8 2.9 2.9 0 0 0 0-5.8z' },
@@ -1173,7 +1173,7 @@ AG.famSvg = f => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="e
      Ohne mode: ausführlich, „|“ ist der erlaubte Zeilenumbruch. mode true: ausführlich in einer Zeile. mode 'kurz': die knappe Fassung für enge Zeilen. */
   AG.findText = (f, mode) => {
     const o = typeof f === 'string' ? { id: f } : f, F = AG.FINDS[o.id], s = stars(o);
-    if (F.wald) return AG.waldText(o, mode);
+    if (F.wald) return AG.satzText(o);
     const t = mode === 'kurz' && F.kurz ? F.kurz(s) : F.txt(s);
     return mode ? t.replace(/\|/g, ' ') : t;
   };

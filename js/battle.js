@@ -1712,7 +1712,10 @@
       this.destroy();
       AG.UI.refreshTop();
       AG.UI.view('expedition');
-      setTimeout(() => AG.UI.payout(item), 320);
+      // Steht noch eine Wahl an (Fundstück, Segen), fliegt die Belohnung erst danach – sonst flöge sie quer über das Fenster
+      const E = AG.Expedition, los = () => { const r = E.run(), da = document.querySelector('.exp-scene');
+        if (da && r && !r.over && (E.giftWaits(r) || r.bless)) setTimeout(los, 250); else AG.UI.payout(item); };
+      setTimeout(los, 320);
     },
 
     /* ---------- Zeichnen ---------- */

@@ -182,7 +182,7 @@
     // Talent (Rang III) und Meisterstück (Rang V) machen den Helden spürbar stärker
     return p * (1 + (s.rank >= 3 ? 0.06 : 0) + (s.rank >= 5 ? 0.08 : 0));
   };
-  /* Kampfkraft einer Wirkung a (AG.WAS), die r-mal je Sekunde kommt: D = Schaden, T = Zähigkeit, M = Wert eines Punkts Mana des Trägers.
+  /* Kampfkraft einer Wirkung a (js/worte.js, WAS), die r-mal je Sekunde kommt: D = Schaden, T = Zähigkeit, M = Wert eines Punkts Mana des Trägers.
      Was bis zum Kampfende bleibt, zählt mit dem, was sich in etwa 10 Sekunden ansammelt. */
   AG.chainPower = (a, r, s, D, T, M) => {
     const A = s.atk * 3.2, V = k => (a[k] || 0) * r;
@@ -396,9 +396,9 @@
     sheet(html, opts = {}) {
       const layer = $('#sheet-layer');
       const wrap = document.createElement('div');
-      wrap.className = 'sheet-wrap' + (opts.center ? ' center' : '');
+      wrap.className = 'sheet-wrap' + (opts.center ? ' center' : '') + (opts.wrap ? ' ' + opts.wrap : '');
       wrap.innerHTML = `<div class="sheet-backdrop"></div>
-        <div class="sheet panel ${opts.cls || ''}">
+        <div class="sheet ${opts.bare ? '' : 'panel '}${opts.cls || ''}">
           ${opts.noClose || opts.center ? '' : `<button class="icon-btn sheet-x" aria-label="Schließen">${icon('i-close')}</button>`}
           ${html}
         </div>`;
