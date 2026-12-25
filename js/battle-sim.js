@@ -6,51 +6,13 @@ window.AG = window.AG || {};
   const rnd = (a, b) => a + Math.random() * (b - a);
   let UID = 1;
 
-  /* Synergien: ab wie vielen verschiedenen Helden aktiv */
-  /* Synergien: jede braucht mindestens 2 verschiedene Helden; Sylvaner und Lunari haben eine zweite Stufe mit 3 */
-  const TRAIT_TIERS = { sylvaner: [2, 3], lunari: [2, 3], eisenklan: [2], grenzlaeufer: [2], waechter: [2], arkan: [2], alchemie: [2], klinge: [2], schuetze: [2] };
-  const TRAIT_VAL = { sylvaner: [0.01, 0.02], lunari: [40, 70], eisenklan: [0.25], grenzlaeufer: [0.25], waechter: [25], arkan: [0.35], alchemie: [0.4], klinge: [0.25], schuetze: [0.25] };
-  const pc = v => Math.round(v * 100) + ' %';
-  const TRAIT_TEXT = {
-    sylvaner: v => `Sylvaner heilen ${pc(v)} Leben pro Sekunde`,
-    eisenklan: v => `Eisenklan +${pc(v)} Leben`,
-    lunari: v => `Lunari starten mit ${v} Mana`,
-    grenzlaeufer: v => `Grenzläufer greifen ${pc(v)} schneller an`,
-    waechter: v => `+${v} Rüstung für die hinteren zwei Reihen`,
-    arkan: v => `Fähigkeiten aller Helden +${pc(v)} Schaden`,
-    alchemie: v => `Heilung und Schilde aller Helden +${pc(v)}`,
-    klinge: v => `Klingen +${pc(v)} kritische Trefferchance`,
-    schuetze: v => `Schützen +${pc(v)} Angriff`
-  };
-  /* Kurzform der zweiten Stufe für Übersichten */
-  const TRAIT_MORE = { sylvaner: v => pc(v), lunari: v => v + ' Mana' };
-  const traitLine = t => `Ab ${TRAIT_TIERS[t][0]}: ${TRAIT_TEXT[t](TRAIT_VAL[t][0])}` +
-    TRAIT_TIERS[t].slice(1).map((need, i) => `, ab ${need}: ${TRAIT_MORE[t](TRAIT_VAL[t][i + 1])}`).join('');
-  const TRAIT_NEED = {}; Object.keys(TRAIT_TIERS).forEach(t => { TRAIT_NEED[t] = TRAIT_TIERS[t][0]; });
-  /* Wert der erreichten Stufe (0 = aus) */
-  const tv = (on, t) => on[t] ? TRAIT_VAL[t][on[t] - 1] : 0;
-  /* Text für Tipps: alle Stufen, die erreichte hervorgehoben */
-  function traitInfo(t, n = 0) {
-    const T = AG.TRAITS[t];
-    return `<b>${T.name}</b><br>` + TRAIT_TIERS[t].map((need, i) => `<span class="${n >= need ? 'tt-on' : 'tt-off'}">Ab ${need} im Team: ${TRAIT_TEXT[t](TRAIT_VAL[t][i])}</span>`).join('<br>');
-  }
-
-  function traitCounts(heroIds) {
-    const n = {};
-    new Set(heroIds).forEach(id => AG.HEROES[id].traits.forEach(t => { n[t] = (n[t] || 0) + 1; }));
-    return Object.keys(n).map(t => {
-      const tiers = TRAIT_TIERS[t], tier = tiers.filter(x => n[t] >= x).length, next = tiers.find(x => n[t] < x) || null;
-      return { id: t, n: n[t], need: tiers[0], tier, next, max: tiers[tiers.length - 1], on: tier > 0 };
-    }).sort((a, b) => (b.tier - a.tier) || (b.n - a.n));
-  }
-
   /* Womit ein kritischer Treffer den Schaden malnimmt. Krit über 100 % verfällt nicht, sondern macht jeden Treffer stärker. */
   const critMul = u => 1.6 + ((u.perks || {}).critDmg || 0) + Math.max(0, u.crit - 1);
   const FD_KEYS = ['healUp', 'ward', 'rise', 'crown', 'pierce', 'slow', 'tone', 'orb', 'harp', 'hold'];
   function makeUnit(o) {
     const cb = AG.COMBAT[o.kind] || {};
     const u = Object.assign({
-      uid: UID++, side: 'foe', size: 1, stars: 1, traits: [],
+      uid: UID++, side: 'foe', size: 1, stars: 1,
       range: cb.range || 1, proj: cb.proj || null, hitFx: cb.hitFx || null, skill: cb.skill || null,
       maxMana: cb.skill ? (cb.mana || 100) : 0, mana: cb.startMana || 0, crit: cb.crit || 0, boss: !!cb.boss,
       dive: !!cb.dive, cleave: cb.cleave || 0, ab: cb.ab || null, fly: !!cb.fly
@@ -235,18 +197,8 @@ window.AG = window.AG || {};
   function Sim(units, snap) {
     this.units = units; this.time = 0; this.proj = []; this.timers = []; this.hazards = []; this.events = []; this.over = null; this.kr = null;
     const heroes = units.filter(u => u.side === 'hero');
-    this.traits = traitCounts(heroes.map(h => h.kind));
-    const on = {}; this.traits.forEach(t => { if (t.tier) on[t.id] = t.tier; });
-    this.on = on;
     if (snap) return;
     heroes.forEach(h => {
-      const has = t => on[t] && h.traits.includes(t);
-      if (has('grenzlaeufer')) h.spd *= 1 + tv(on, 'grenzlaeufer');
-      if (has('eisenklan')) { h.maxHp *= 1 + tv(on, 'eisenklan'); h.hp = h.maxHp; }
-      if (has('lunari') && h.maxMana) h.mana = Math.min(h.maxMana - 1, h.mana + tv(on, 'lunari'));
-      if (has('schuetze')) h.atk *= 1 + tv(on, 'schuetze');
-      if (has('klinge')) h.crit += tv(on, 'klinge');
-      if (on.waechter && h.r >= ROWS - 2) h.def += tv(on, 'waechter');
       const role = (AG.HEROES[h.kind] || {}).role, ps = POS[role];
       if (ps && ps.ok && ps.ok(h.r, h.c)) {
         if (role === 'tank') { h.guard = true; h.maxHp *= 1.2; h.hp = h.maxHp; }
@@ -784,8 +736,8 @@ window.AG = window.AG || {};
   };
 
   const NOP = {};
-  /* Wie stark Fähigkeiten wirken: Arkan-Synergie und Ausrüstung */
-  const ampOf = (sim, u) => (u.side === 'hero' ? 1 + tv(sim.on, 'arkan') : 1) * (1 + ((u.perks || NOP).amp || 0)) * (u.master ? 1.4 : 1);
+  /* Wie stark Fähigkeiten wirken: Ausrüstung und Meisterstück */
+  const ampOf = u => (1 + ((u.perks || NOP).amp || 0)) * (u.master ? 1.4 : 1);
 
   const RAGE_T = 60;
   P.damage = function (src, tgt, base, o = {}) {
@@ -1426,11 +1378,11 @@ window.AG = window.AG || {};
     this.emit({ t: 'shout', u, text: 'Rufer!', col: AG.AFFIX.rufer.color });
   };
 
-  /* plain: ohne Synergie und Nähe (Lebensraub, Regeneration) · quiet: ohne Zahl (die Zahl zeigt dann das Sternfeld selbst) */
+  /* plain: ohne Nähe (Lebensraub, Regeneration) · quiet: ohne Zahl (die Zahl zeigt dann das Sternfeld selbst) */
   P.heal = function (src, tgt, amt, plain, quiet) {
     if (!tgt.alive) return;
     const amped = !plain && this.casting === src && src.sfAT > this.time;   // Sternfeld: die verstärkte Fähigkeit
-    amt = Math.round(amt * (amped ? 1 + src.sfAV : 1) * (src.side === 'hero' && !plain ? 1 + tv(this.on, 'alchemie') : 1) * (src.nearHand && !plain && src !== tgt && cheb(src, tgt) === 1 ? 1.3 : 1));
+    amt = Math.round(amt * (amped ? 1 + src.sfAV : 1) * (src.nearHand && !plain && src !== tgt && cheb(src, tgt) === 1 ? 1.3 : 1));
     if (tgt.curseT > this.time) amt = Math.round(amt * 0.5);   // Sumpffluch
     const hu = fdAll(tgt, 'healUp'), up = fdSum(hu, 'healUp');   // Sonnenzepter: Heilung wirkt stärker
     if (up) amt = Math.round(amt * (1 + up));
@@ -1515,8 +1467,8 @@ window.AG = window.AG || {};
   P.hitProj = function (p) {
     const u = p.src, t = p.tgt, f2 = p.fk && u.fd && u.fd[p.fk], dA = u.sDmg || 0;
     if (p.eff === 'star') {
-      const amp = ampOf(this, u) * (p.more || 1);
-      this.damage(u, t, u.atk * 2 * amp, { magic: true, skill: true });
+      const amp = ampOf(u) * (p.more || 1);
+      this.damage(u, t, u.atk * 2.5 * amp, { magic: true, skill: true });
       this.fx('levelup', t, { s: 1.1, dur: 0.45 });
     } else if (p.mult) {
       const d0 = u.sDmg || 0;
@@ -1554,11 +1506,11 @@ window.AG = window.AG || {};
 
   P.skill = function (u) {
     if (u.sf && !u.again) this.sfCast(u);
-    const amp = ampOf(this, u);
+    const amp = ampOf(u);
     const near = (c, r) => this.enemiesOf(u).filter(e => cheb(e, c) <= r);
     const S = {
       barkwall: () => {
-        const k = (1 + tv(this.on, 'alchemie')) * (1 + ((u.perks || NOP).amp || 0)) * (u.master ? 1.4 : 1);
+        const k = ampOf(u);
         this.shieldUp(u, u, u.maxHp * 0.25 * k);
         this.fx('rune', u, { h: 0.02, s: 1.5, dur: 0.9, flat: true });
         this.fx('leaves', u, { h: 0.5, s: 1.2, dur: 0.7 });
@@ -1577,7 +1529,7 @@ window.AG = window.AG || {};
       spores: () => {
         const al = this.alliesOf(u).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp).slice(0, 2);
         al.forEach(a => {
-          const byAtk = u.atk * 1.2 * amp, all = a.maxHp * 0.15 + byAtk;
+          const byAtk = u.atk * 1.5 * amp, all = a.maxHp * 0.19 + byAtk;
           this.healAtk = byAtk / all; this.heal(u, a, all);
           this.fx('heal', a, { s: 1.2, dur: 0.9, rise: true });
         });
@@ -1592,7 +1544,7 @@ window.AG = window.AG || {};
         this.emit({ t: 'shout', u, text: 'Klingenwirbel' });
       },
       runebash: () => {
-        const k = (1 + tv(this.on, 'alchemie')) * (1 + ((u.perks || NOP).amp || 0)) * (u.master ? 1.4 : 1);
+        const k = ampOf(u);
         this.shieldUp(u, u, u.maxHp * 0.2 * k);
         this.fx('rune', u, { h: 0.02, s: 1.6, dur: 0.9, flat: true });
         near(u, 1).forEach(e => { this.damage(u, e, u.atk * 0.8 * amp); e.stun = Math.max(e.stun, 1.2); this.fx('impact', e, { s: 0.9, dur: 0.35 }); });
@@ -1616,7 +1568,7 @@ window.AG = window.AG || {};
       moonbeam: () => {
         const t = u.target && u.target.alive ? u.target : this.pickTarget(u);
         if (!t) return;
-        const dealt = this.damage(u, t, u.atk * 2.4 * amp, { magic: true });
+        const dealt = this.damage(u, t, u.atk * 3 * amp, { magic: true });
         t.stun = Math.max(t.stun, 1.5);
         if (u.tal === 'selene') {   // Mondsegen: der schwächste Verbündete wird geheilt
           const a = this.units.filter(x => x.alive && x.side === u.side && x.hp < x.maxHp).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0];
@@ -1643,7 +1595,7 @@ window.AG = window.AG || {};
       },
       radiance: () => {
         this.alliesOf(u).forEach(a => {
-          const byAtk = u.atk * 0.9 * amp, all = a.maxHp * 0.08 + byAtk;
+          const byAtk = u.atk * 1.1 * amp, all = a.maxHp * 0.1 + byAtk;
           this.healAtk = byAtk / all; this.heal(u, a, all);
           this.fx('heal', a, { s: 1, dur: 0.8, rise: true });
         });
@@ -1786,7 +1738,7 @@ window.AG = window.AG || {};
         this.emit({ t: 'shout', u, text: u.riseTxt || AG.FOE_ABIL.undying.name, col: u.riseCol || AG.FOE_ABIL.undying.color });
         u.riseHp = u.riseTxt = u.riseCol = null;
       }
-      const rg = (u.regen || 0) + (this.on.sylvaner && u.side === 'hero' && u.traits.includes('sylvaner') ? tv(this.on, 'sylvaner') : 0);
+      const rg = u.regen || 0;
       if (rg && u.hp < u.maxHp) {
         u.regenAcc = (u.regenAcc || 0) + u.maxHp * rg * dt;
         if (u.regenAcc >= 12) { const h0 = u.sHeal || 0; this.heal(u, u, u.regenAcc, true); u.regenAcc = 0; if (u.q) u.q.rg += ((u.sHeal || 0) - h0) * (u.regen || 0) / rg; }
@@ -1937,7 +1889,6 @@ window.AG = window.AG || {};
     const fix = o => { REF.forEach(k => { if (k in o) o[k] = o[k] != null ? by[o[k]] || null : null; });
       if (o.wind) fix(o.wind = Object.assign({}, o.wind)); return o; };   // Kopie: der gespeicherte Stand bleibt unberührt
     units.forEach(fix);
-    units.forEach(u => { if (u.side === 'hero' && AG.HEROES[u.kind]) u.traits = AG.HEROES[u.kind].traits; });
     UID = Math.max(UID, ...units.map(u => u.uid + 1));
     const sim = new Sim(units, true);
     sim.time = snap.time; sim.over = snap.over; sim.darkT = snap.darkT || 0; sim.howlT = snap.howlT || 0; sim.howlK = snap.howlK || 0; sim.kr = snap.kr || null; sim.ch = snap.ch || null;
@@ -1947,5 +1898,5 @@ window.AG = window.AG || {};
     return sim;
   }
 
-  AG.Sim = { ROWS, COLS, HERO_ROW, restore, rolePlan, bigPlan, bigTarget, bigRow, gustPlan, pullPlan, huntTarget, sheltered, firstTarget, STEAL_T, TRAIT_NEED, TRAIT_TIERS, traitInfo, traitLine, traitCounts, posInfo, makeUnit, foeStats, trackGear, gearYield, Sim, cheb };
+  AG.Sim = { ROWS, COLS, HERO_ROW, restore, rolePlan, bigPlan, bigTarget, bigRow, gustPlan, pullPlan, huntTarget, sheltered, firstTarget, STEAL_T, posInfo, makeUnit, foeStats, trackGear, gearYield, Sim, cheb };
 })();

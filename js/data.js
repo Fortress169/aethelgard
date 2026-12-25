@@ -3,52 +3,41 @@ window.AG = window.AG || {};
 
 AG.VERSION = '0.9.121';
 
-AG.TRAITS = {
-  sylvaner:     { name: 'Sylvaner',    color: '#8fd16a', desc: 'Regenerieren im Kampf langsam Leben.' },
-  eisenklan:    { name: 'Eisenklan',   color: '#e0a868', desc: 'Mehr Leben.' },
-  lunari:       { name: 'Lunari',      color: '#9fb4ff', desc: 'Starten mit Mana.' },
-  grenzlaeufer: { name: 'Grenzläufer', color: '#f0a35a', desc: 'Erhöhtes Angriffstempo.' },
-  waechter:     { name: 'Wächter',     color: '#c8b48a', desc: 'Schützt die hintere Reihe mit Rüstung.' },
-  arkan:        { name: 'Arkan',       color: '#a58cff', desc: 'Fähigkeiten treffen härter.' },
-  alchemie:     { name: 'Alchemie',    color: '#6fe0b8', desc: 'Heilungen wirken stärker.' },
-  klinge:       { name: 'Klinge',      color: '#ff8f8f', desc: 'Chance auf kritische Treffer.' },
-  schuetze:     { name: 'Schütze',     color: '#e8d36a', desc: 'Mehr Angriff.' }
-};
-
 AG.ROLES = { tank: 'Verteidiger', mage: 'Zauberwirker', support: 'Unterstützer', assassin: 'Klingentänzer', ranger: 'Fernkämpfer' };
 
 /* cost = Preis im Expeditions-Laden (Sternfunken) · unlock = Bernstein in der Gildenhalle
+   stats: neben den vier Grundwerten auch Krit, Startmana und Regeneration, die ein Held von Haus aus hat (bis 0.9.121 kamen sie aus Synergien)
    ph = Platzhalter-Sprites, solange die eigenen Bilder fehlen */
 AG.HEROES = {
-  bram:   { name: 'Bram',   title: 'Borkenwächter',      role: 'tank',     traits: ['sylvaner', 'waechter'],   color: '#9bc46a', rune: 'ᛒ', cost: 2,
-            stats: { hp: 820, atk: 38, def: 30, spd: 0.7 },
+  bram:   { name: 'Bram',   title: 'Borkenwächter',      role: 'tank',     color: '#9bc46a', rune: 'ᛒ', cost: 2,
+            stats: { hp: 820, atk: 38, def: 36, spd: 0.7, regen: 0.007 },
             desc: 'Ein stämmiger Rindenhüne mit Eichenschild. Seine Moos-Laterne hat noch nie den Weg aus dem Wald verloren.' },
-  pippa:  { name: 'Pippa',  title: 'Pilz-Alchemistin',   role: 'support',  traits: ['sylvaner', 'alchemie'],   color: '#ff7a6b', rune: 'ᛈ', cost: 2,
-            stats: { hp: 520, atk: 34, def: 14, spd: 0.9 },
+  pippa:  { name: 'Pippa',  title: 'Pilz-Alchemistin',   role: 'support',  color: '#ff7a6b', rune: 'ᛈ', cost: 2,
+            stats: { hp: 520, atk: 34, def: 14, spd: 0.9, regen: 0.007 },
             desc: 'Ihr Sporentrank leuchtet im Dunkeln – und riecht angeblich nach Erdbeeren. Meistens.' },
-  lyra:   { name: 'Lyra',   title: 'Hexen-Arkanistin',   role: 'mage',     traits: ['grenzlaeufer', 'arkan'],  color: '#3f6fd8', rune: 'ᛚ', cost: 3,
-            stats: { hp: 460, atk: 64, def: 10, spd: 0.8 },
+  lyra:   { name: 'Lyra',   title: 'Hexen-Arkanistin',   role: 'mage',     color: '#3f6fd8', rune: 'ᛚ', cost: 3,
+            stats: { hp: 460, atk: 64, def: 10, spd: 0.92 },
             desc: 'Unter ihrem Sternenhut liest sie aus einem schwebenden Runenbuch, das manchmal von selbst umblättert.' },
-  kael:   { name: 'Kael',   title: 'Klingentänzer',      role: 'assassin', traits: ['grenzlaeufer', 'klinge'], color: '#ffa24d', rune: 'ᚲ', cost: 3,
-            stats: { hp: 540, atk: 58, def: 12, spd: 1.2 },
+  kael:   { name: 'Kael',   title: 'Klingentänzer',      role: 'assassin', color: '#ffa24d', rune: 'ᚲ', cost: 3,
+            stats: { hp: 540, atk: 58, def: 12, spd: 1.35, crit: 0.15 },
             desc: 'Zwei Säbel, ein grüner Schal und ein Grinsen, das schon so manchen Wachposten verwirrt hat.' },
-  borin:  { name: 'Borin',  title: 'Zwergen-Wächter',    role: 'tank',     traits: ['eisenklan', 'waechter'],  color: '#d98b5a', rune: 'ᛁ', cost: 2, unlock: 5,
-            stats: { hp: 880, atk: 34, def: 34, spd: 0.65 },
+  borin:  { name: 'Borin',  title: 'Zwergen-Wächter',    role: 'tank',     color: '#d98b5a', rune: 'ᛁ', cost: 2, unlock: 5,
+            stats: { hp: 980, atk: 34, def: 40, spd: 0.65 },
             desc: 'Sein Turmschild hat mehr Kerben als sein Bart Zöpfe. Und das will etwas heißen.' },
-  elowen: { name: 'Elowen', title: 'Elfen-Schützin',     role: 'ranger',   traits: ['sylvaner', 'schuetze'],   color: '#7fd08a', rune: 'ᛖ', cost: 2, unlock: 5, ph: 'lyra',
-            stats: { hp: 470, atk: 52, def: 10, spd: 0.9 },
+  elowen: { name: 'Elowen', title: 'Elfen-Schützin',     role: 'ranger',   color: '#7fd08a', rune: 'ᛖ', cost: 2, unlock: 5, ph: 'lyra',
+            stats: { hp: 470, atk: 60, def: 10, spd: 0.9, regen: 0.005 },
             desc: 'Trifft ein Blatt im Herbstwind – sagt sie. Gesehen hat es noch niemand.' },
-  tilda:  { name: 'Tilda',  title: 'Gnom-Tüftlerin',     role: 'ranger',   traits: ['eisenklan', 'schuetze'],  color: '#f2c14e', rune: 'ᛏ', cost: 3, unlock: 6, ph: 'pippa',
-            stats: { hp: 480, atk: 40, def: 12, spd: 1.15 },
+  tilda:  { name: 'Tilda',  title: 'Gnom-Tüftlerin',     role: 'ranger',   color: '#f2c14e', rune: 'ᛏ', cost: 3, unlock: 6, ph: 'pippa',
+            stats: { hp: 540, atk: 46, def: 12, spd: 1.15 },
             desc: 'Ihre Armbrust hat sieben Zahnräder. Wofür das siebte ist, weiß nicht einmal sie.' },
-  lumi:   { name: 'Lumi',   title: 'Lichtfee',           role: 'support',  traits: ['lunari', 'alchemie'],     color: '#ffe48a', rune: 'ᛃ', cost: 3, unlock: 6,
-            stats: { hp: 470, atk: 32, def: 12, spd: 0.9 },
+  lumi:   { name: 'Lumi',   title: 'Lichtfee',           role: 'support',  color: '#ffe48a', rune: 'ᛃ', cost: 3, unlock: 6,
+            stats: { hp: 470, atk: 32, def: 12, spd: 0.9, mana: 25 },
             desc: 'Klein wie ein Glühwürmchen, aber wo sie fliegt, schließen sich Wunden.' },
-  selene: { name: 'Selene', title: 'Mondelfen-Zauberin', role: 'mage',     traits: ['lunari', 'arkan'],        color: '#9fb4ff', rune: 'ᛊ', cost: 4, unlock: 8, ph: 'lyra',
-            stats: { hp: 470, atk: 70, def: 10, spd: 0.75 },
+  selene: { name: 'Selene', title: 'Mondelfen-Zauberin', role: 'mage',     color: '#9fb4ff', rune: 'ᛊ', cost: 4, unlock: 8, ph: 'lyra',
+            stats: { hp: 470, atk: 70, def: 10, spd: 0.75, mana: 25 },
             desc: 'Sie spricht nur bei Mondlicht. Dann allerdings sehr deutlich.' },
-  rhen:   { name: 'Rhen',   title: 'Schattenklinge',     role: 'assassin', traits: ['lunari', 'klinge'],       color: '#b07bff', rune: 'ᚱ', cost: 4, unlock: 8, ph: 'kael',
-            stats: { hp: 520, atk: 62, def: 12, spd: 1.15 },
+  rhen:   { name: 'Rhen',   title: 'Schattenklinge',     role: 'assassin', color: '#b07bff', rune: 'ᚱ', cost: 4, unlock: 8, ph: 'kael',
+            stats: { hp: 520, atk: 62, def: 12, spd: 1.15, crit: 0.15, mana: 25 },
             desc: 'Man hört ihn nie kommen. Nur den leisen Seufzer, wenn er wieder verschwindet.' }
 };
 
@@ -754,8 +743,7 @@ AG.GUILD = {
   make(r) {
     const t = Math.floor(r() * this.T.length), T = this.T[t], hi = Math.floor(r() * 4), h = this.H[hi];
     const n = h === 1 ? 1 : h === 8 ? 2 + Math.floor(r() * 2) : 1 + Math.floor(r() * 2);
-    const roles = Object.keys(AG.ROLES), traits = Object.keys(AG.TRAITS);
-    const wish = r() < 0.55 ? { k: 'role', v: roles[Math.floor(r() * roles.length)] } : { k: 'trait', v: traits[Math.floor(r() * traits.length)] };
+    const roles = Object.keys(AG.ROLES), wish = { k: 'role', v: roles[Math.floor(r() * roles.length)] };
     const q = r(), rw = T[2] || (q < 0.5 ? 'gold' : q < 0.75 ? 'amber' : 'item');
     return { t, h, n, wish, rw, heroes: [], end: 0 };
   },
@@ -776,8 +764,8 @@ AG.GUILD = {
   away() { return [].concat(...this.st().list.filter(m => m.heroes.length && !m.got).map(m => m.heroes)); },
   busy(id) { return this.away().includes(id); },
   done(m) { return m.heroes.length && Date.now() >= m.end; },
-  match(m, id) { const H = AG.HEROES[id]; return m.wish.k === 'role' ? H.role === m.wish.v : H.traits.includes(m.wish.v); },
-  wishName(m) { return m.wish.k === 'role' ? AG.ROLES[m.wish.v] : AG.TRAITS[m.wish.v].name; },
+  match: (m, id) => AG.HEROES[id].role === m.wish.v,
+  wishName: m => AG.ROLES[m.wish.v],
   /* Belohnung; mit erfülltem Wunsch +50 % (bei Gegenständen +1 Bernstein dazu) */
   reward(m, bonus) {
     const k = this.mult(AG.Save.state.buildings.gildenhalle) * (bonus ? 1.5 : 1);

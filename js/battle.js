@@ -279,7 +279,6 @@
         <canvas class="rk-hl" data-b="packhl" hidden></canvas>
         <div class="rk" data-b="pack"></div>
         <div class="bx-bottom">
-          <div class="bx-traits" data-b="bottom"></div>
           <div class="bx-act">
             <button class="bx-go" data-b="go">${AG.icon('i-swords')}<span>Kampf!</span><small data-b="count"></small></button>
             <button class="bx-ib bt-speed" data-b="speed" aria-label="Tempo">1×</button>
@@ -374,7 +373,7 @@
       const heroes = army.map(a => {
         const st = AG.Expedition.unitStats(a);
         const u = AG.Sim.makeUnit({ kind: a.id, side: 'hero', r: ROWS - 1, c: 0, stats: st,
-          traits: AG.HEROES[a.id].traits, stars: a.st, au: a.u });
+          stars: a.st, au: a.u });
         AG.Expedition.startUp(u);
         const f = a.at;
         if (f && f[0] >= HERO_ROW && f[0] < ROWS && onBoard < max && !used.has(f[0] * COLS + f[1])) {
@@ -405,7 +404,7 @@
       const of = h => r.army.find(a => a.u === h.au), field = heroes.filter(h => !h.bench).map(of).filter(Boolean);
       heroes.forEach(h => {
         const a = of(h); if (!a) return;
-        const n = AG.Sim.makeUnit({ kind: h.kind, side: 'hero', r: h.r, c: h.c, stats: E.unitStats(a, field), traits: h.traits, stars: h.stars });
+        const n = AG.Sim.makeUnit({ kind: h.kind, side: 'hero', r: h.r, c: h.c, stats: E.unitStats(a, field), stars: h.stars });
         E.startUp(n);
         ['stats', 'hp', 'maxHp', 'atk', 'def', 'spd', 'crit', 'ls', 'regen', 'perks', 'mana', 'sf'].forEach(k => { h[k] = n[k]; });
       });
@@ -478,7 +477,7 @@
       // je Träger: wo standen die Helden bei seinem ersten Einschlag? (fällt er vorher, zählt der Zeitpunkt, zu dem er gekommen wäre)
       const seen = aim.map(() => []);
       for (let n = 0; n < AIM_N; n++) {
-        const hu = hs.map(h => { const u = AG.Sim.makeUnit({ kind: h.kind, side: 'hero', r: h.r, c: h.c, stats: h.stats, traits: h.traits, stars: h.stars }); u.mana = h.mana; return u; });
+        const hu = hs.map(h => { const u = AG.Sim.makeUnit({ kind: h.kind, side: 'hero', r: h.r, c: h.c, stats: h.stats, stars: h.stars }); u.mana = h.mana; return u; });
         const fu = fight.foes.map(f => this.foeUnit(fight, f)), car = aim.map(f => fu[fight.foes.indexOf(f)]);
         car.forEach(u => { if (u.bigRows) u.bigRows = [-9]; else u.bigCells = []; });   // die Probe selbst trifft niemanden
         const sim = new AG.Sim.Sim([...hu, ...fu]), got = car.map(() => null), late = car.map(() => null);
@@ -570,7 +569,7 @@
       const E = AG.Expedition, r = E.run(), f = node.fight, K = this.DANGER;
       const units = k => order.map((a, i) => {
         const st = Object.assign({}, base[i]); st.hp *= k; st.atk *= k;
-        const u = AG.Sim.makeUnit({ kind: a.id, side: 'hero', r: ROWS - 1, c: 0, stats: st, traits: AG.HEROES[a.id].traits, stars: a.st });
+        const u = AG.Sim.makeUnit({ kind: a.id, side: 'hero', r: ROWS - 1, c: 0, stats: st, stars: a.st });
         E.startUp(u);
         return u;
       });
@@ -619,7 +618,7 @@
       const team = k => { const used = new Set();
         return ids.map((id, j) => {
           const st = AG.heroStats(id, j < half ? 2 : 1, null, typ[id]); st.hp *= k * fm; st.atk *= k * fm;
-          const u = AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st, traits: AG.HEROES[id].traits, stars: j < half ? 2 : 1 });
+          const u = AG.Sim.makeUnit({ kind: id, side: 'hero', r: ROWS - 1, c: 0, stats: st, stars: j < half ? 2 : 1 });
           return stdSpot(u, used);
         }); };
       const aimed = (fight.big || []).length ? this.aimedCopy(fight, team(1)) : fight;
@@ -650,7 +649,7 @@
       let x = 13;
       const use = fn => { const real = Math.random; Math.random = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; };
         try { return fn(); } finally { Math.random = real; } };
-      const team = form => formSpots(mt.map(m => AG.Sim.makeUnit({ kind: m.id, side: 'hero', r: ROWS - 1, c: 0, stats: Object.assign({}, m.stats), traits: AG.HEROES[m.id].traits, stars: m.st })), form || 0);
+      const team = form => formSpots(mt.map(m => AG.Sim.makeUnit({ kind: m.id, side: 'hero', r: ROWS - 1, c: 0, stats: Object.assign({}, m.stats), stars: m.st })), form || 0);
       // Feld-Angriffe zielen auf die Standard-Aufstellung – so wie sie im echten Kampf auf die Aufstellung zielen, die beim Öffnen steht
       let aimed = fight;
       const self = this;
@@ -783,47 +782,9 @@
       AG.Save.write();
     },
 
-    /* Synergien unten links: passt alles in eine Reihe, bleibt es dabei. Sonst zwei Reihen, so aufgeteilt, dass beide möglichst
-       gleich lang sind (der Rest wird gestreckt) – nie mehr, denn darüber liegen die Medaillons des Rucksacks. */
-    layTraits() {
-      const el = this.q('bottom'), box = el.firstElementChild, one = box.firstElementChild, B = [...one.children], G = 4;
-      el.classList.remove('eng');
-      if (B.length < 2) return;
-      const best = () => {
-        const w = B.map(b => b.getBoundingClientRect().width), max = el.getBoundingClientRect().width + .5;
-        if (w.reduce((a, x) => a + x + G, -G) <= max) return { m: 0, ok: true };
-        // Das erste (stärkste) Schild steht immer oben. Nur erfüllte Synergien lassen sich strecken: Die kürzere Reihe soll eine haben.
-        const on = B.map(b => b.classList.contains('on'));
-        let m = 0, len = 0, cost = 1e9;
-        for (let i = 2; i < 1 << w.length; i += 2) {
-          let a = -G, b = -G, oa = false, ob = false;
-          w.forEach((x, k) => { if (i >> k & 1) { b += x + G; ob = ob || on[k]; } else { a += x + G; oa = oa || on[k]; } });
-          const L = Math.max(a, b), c = L + (L > max ? 1000 : 0) + (Math.abs(a - b) > .6 && !(a < b ? oa : ob) ? 200 : 0);
-          if (c < cost - .5) { cost = c; len = L; m = i; }
-        }
-        return { m, ok: len <= max };
-      };
-      let p = best();
-      if (!p.ok) { el.classList.add('eng'); p = best(); }
-      if (!p.m) return;
-      const two = document.createElement('div');
-      B.forEach((b, k) => { if (p.m >> k & 1) two.appendChild(b); });
-      box.appendChild(two);
-    },
-
     renderPrep() {
       const n = this.boardHeroes().length, max = this.teamSize(), prep = this.phase === 'prep';
       this.el.classList.toggle('is-prep', prep);
-      const traits = AG.Sim.traitCounts(this.boardHeroes().map(h => h.kind));
-      this.q('bottom').innerHTML = `<div class="bx-tbox"><div>${traits.map(t => {
-        const T = AG.TRAITS[t.id];
-        return `<button class="bx-trait ${t.on ? 'on' : ''} ${t.tier > 1 ? 'tier2' : ''}" style="--c:${T.color}" data-t="${t.id}" data-n="${t.n}">
-          <i>${t.next ? t.n + '/' + t.next : t.n}</i><span>${T.name}</span></button>`; }).join('')}</div></div>`;
-      this.layTraits();
-      this.q('bottom').querySelectorAll('.bx-trait').forEach(b => b.onclick = () => {
-        const T = AG.TRAITS[b.dataset.t];
-        AG.UI.toast(AG.Sim.traitInfo(b.dataset.t, +b.dataset.n || 0));
-      });
       this.q('count').textContent = `Feld ${n}/${max}`;
       // Hinweis, wenn noch Plätze frei sind und Helden auf der Bank warten
       this.q('go').classList.toggle('room', prep && n < max && this.benchList().length > 0);
@@ -981,12 +942,11 @@
       const finds = a && E.packOpen(E.run()) ? E.packBoosts(a, this.heroes.filter(h => !h.bench).map(h => this.armyOf(h)).filter(Boolean), E.run()) : [];
       const fixed = this.run.daily === 'n';
       const sh = AG.UI.heroSheet(`
-        ${AG.UI.heroCard(u.kind, u.stars, st, this.boardHeroes().map(h => h.kind), `${this.answerLine(H)}
+        ${AG.UI.heroCard(u.kind, u.stars, st, `${this.answerLine(H)}
             ${this.packLine(u)}
             ${pos ? `<div class="hc-pos${pos.on ? ' on' : ''}"><b>${pos.name} <em>· ${pos.on ? 'aktiv' : 'nicht aktiv'}</em></b><span>${pos.adj ? 'Steht ' : 'In der '}${pos.where}: ${pos.text}</span></div>` : ''}`)}
         ${this.phase === 'prep' && a && !fixed ? `<div class="hc-btns"><button class="btn ghost" data-a="sell">Verkaufen <small>+${E.sellValue(a)} ${AG.icon('i-star')}</small></button>
           <button class="btn primary" data-a="ok">Schließen</button></div>` : `<div class="hc-btns"><button class="btn primary" data-a="ok">Schließen</button></div>`}`);
-      sh.el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => AG.UI.toast(AG.Sim.traitInfo(b.dataset.t, +b.dataset.n || 0)));
       // ein gepacktes Stück antippen: Name, Werte und Kniff
       sh.el.querySelectorAll('.hc-pack [data-g]').forEach(b => b.onclick = () => {
         const k = +b.dataset.g, id = b.dataset.f, g = E.piece(k), on = b.closest('.hc-pack').classList.contains('on');
@@ -1160,7 +1120,7 @@
        vierundzwanzig 28 px, sonst 24 px) – immer mittig und auf ganzen Pixeln. */
     renderPack() {
       const el = this.q('pack'), L = this.phase === 'done' ? [] : this.medList(), n = L.length;
-      const [D, gap] = n <= 8 ? [40, 7] : n <= 20 ? [32, 5] : n <= 24 ? [28, 4] : [24, 3], rows = n <= 10 ? 1 : 2, per = Math.ceil(n / rows), H = rows * D + (rows - 1) * (gap + 1);
+      const [D, gap] = n <= 6 ? [46, 9] : n <= 8 ? [40, 7] : n <= 16 ? [38, 8] : n <= 20 ? [32, 5] : n <= 24 ? [28, 4] : [24, 3], rows = n <= 8 ? 1 : 2, per = Math.ceil(n / rows), H = rows * D + (rows - 1) * (gap + 1);
       this.medOff();
       el.className = 'rk' + (D < 40 ? ' s' + D : ''); el.style.gap = `${gap + 1}px ${gap}px`; el.style.height = H + 'px';
       this.packW = per * D + (per - 1) * gap; this.packH = H; el.style.width = this.packW + 'px';
@@ -1201,7 +1161,7 @@
       const el = this.el && this.q('pack');
       if (!el) return;
       el.style.left = Math.round((this.W - (this.packW || 0)) / 2) + 'px';
-      el.style.top = Math.round(this.oy + 1643 * this.k + 20 - (this.packH || 40) / 2 - ((this.packH || 40) > 40 ? 3 : 0)) + 'px';   // immer auf derselben Mittellinie
+      el.style.top = Math.round(this.oy + 1643 * this.k + 20 - (this.packH || 40) / 2) + 'px';   // immer auf derselben Mittellinie
     },
     /* Stand jedes Medaillons nachführen: Zählwerk, Uhr oder Mana als Ring; bereit · verbraucht · löst gerade aus */
     syncPack() {

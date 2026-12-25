@@ -1,4 +1,4 @@
-/* Laden der Expedition mit zwei Reitern: Helden (anheuern, Feld und Bank, Synergien) und Rucksack (Angebot, packen).
+/* Laden der Expedition mit zwei Reitern: Helden (anheuern, Feld und Bank) und Rucksack (Angebot, packen).
    Beide Seiten haben dasselbe Gerüst: Reiter, vier Karten, Hauptteil, Infofeld, Knöpfe.
    Ziehen: Karte → Rucksack kauft, im Rucksack räumt um, Rucksack → Kartenreihe gibt zurück. Liegt dort schon etwas, rückt es zur Seite
    (schon beim Ziehen sieht man, wohin), und passt ein Stück nur gedreht in eine Lücke, dreht es sich von selbst.
@@ -301,7 +301,7 @@
     const E = AG.Expedition, r = E.run();
     if (!r || document.querySelector('.sheet.recruit')) return;
     const ORDER = Object.keys(AG.HEROES), L = AG.Screens.loot;
-    const ui = { tab: tab === 'p' && E.packOpen(r) ? 'p' : 'h', hero: null, trait: null, sel: null, rot: {} };   // sel: { o: Platz im Angebot } | { p: Stück in Rucksack oder Seitentasche } | { q: 1 } leere Seitentasche
+    const ui = { tab: tab === 'p' && E.packOpen(r) ? 'p' : 'h', hero: null, sel: null, rot: {} };   // sel: { o: Platz im Angebot } | { p: Stück in Rucksack oder Seitentasche } | { q: 1 } leere Seitentasche
     setCell(FULL); GR = E.waldOn(r);
     const own = k => !!(E.packHas(k, r) || E.sideAt(k, r) >= 0);
     const pack = () => E.packOpen(r);
@@ -344,23 +344,14 @@
           ${up ? '<span class="rc-up">★★ Aufstieg</span>' : ''}
           ${ans.length ? `<span class="rc-ans">${ans.slice(0, 2).join('')}</span>` : ''}</span>
         <b>${H.name}</b>
-        <span class="rc-traits">${H.traits.map(t => `<i class="${this.activates(id, t) ? 'go' : ''}" style="--t:${AG.TRAITS[t].color}">${this.activates(id, t) ? '▲ ' : ''}${AG.TRAITS[t].name}</i>`).join('')}</span>
+        <span class="rc-role">${AG.ROLES[H.role]}</span>
         <em>${p ? `${coin()}${p}` : 'Gratis'}</em></button>`;
     };
-    /* Synergien des Trupps in fester Reihenfolge; gezählt wird, wer (voraussichtlich) auf dem Feld steht */
-    const traits = () => {
-      const pool = r.trupp && r.trupp.length ? r.trupp : [...new Set([...r.army.map(a => a.id), ...r.shop.filter(Boolean)])];
-      const cnt = {}; AG.Sim.traitCounts(E.fieldArmy(r, true).map(a => a.id)).forEach(t => { cnt[t.id] = t; });
-      return Object.keys(AG.TRAITS).filter(t => pool.some(h => AG.HEROES[h].traits.includes(t))).map(t => {
-        const T = AG.Sim.TRAIT_TIERS[t], c = cnt[t] || { n: 0, on: false, next: T[0], tier: 0 };
-        return { id: t, n: c.n, on: c.on, next: c.next, tier: c.tier };
-      });
-    };
     const heroInfo = () => {
-      const a = r.army.find(x => x.u === ui.hero), t = ui.trait;
+      const a = r.army.find(x => x.u === ui.hero);
       if (a) {
         const H = AG.HEROES[a.id], can = r.army.length > 1;
-        const lines = [`<div class="sp-l1"><b>${name(a)}</b><small>${H.traits.map(x => AG.TRAITS[x].name).join(' · ')}</small></div>`];
+        const lines = [`<div class="sp-l1"><b>${name(a)}</b><small>${AG.ROLES[H.role]}</small></div>`];
         if (pack()) {
           const fld = E.fieldArmy(r, true), mine = E.packOf(a.id, r), wears = E.wearer(a.id, fld) === a, nf = E.packBoosts(a, fld, r).length;
           const gain = Math.round((AG.heroPower(a.id, null, E.packItems(a, fld, r), a.st) / AG.heroPower(a.id, null, [], a.st) - 1) * 100);
@@ -371,35 +362,27 @@
         lines.push(`<div class="sp-l3">${can ? `Verkaufen: auf <b>Verkauf</b> ziehen oder dort antippen <span class="val">+${E.sellValue(a)}</span>${coin()}` : 'Dein letzter Held – er bleibt bei dir.'}</div>`);
         return `<div class="sp-info det"><div class="sp-dt">${lines.join('')}</div></div>`;
       }
-      if (t) {
-        const T = AG.TRAITS[t], tiers = AG.Sim.TRAIT_TIERS[t], c = traits().find(x => x.id === t) || { n: 0 };
-        const txt = AG.Sim.traitInfo(t, c.n).split('<br>').slice(1).map(s => s.replace(' im Team', ''));
-        return `<div class="sp-info det"><div class="sp-dt"><div class="sp-l1"><i class="sp-pip" style="--c:${T.color}"></i><b>${T.name}</b><small>${c.n} auf dem Feld · wirkt ab ${tiers[0]}</small></div>
-          ${txt.map(s => `<div class="sp-l2 tr">${s}</div>`).join('')}</div></div>`;
-      }
       const ans = r.shop.some(id => id && answers(id).length);
       const l2 = !r.army.length ? fx(svg('helm'), 'wood', r.free ? '<b>Dein erster Held ist gratis.</b> Tippe eine Karte an.' : 'Heuere deinen ersten Helden an.')
-        : r.frozen ? fx(svg('ice'), 'ice', '<b>Eingefroren:</b> Diese Helden bleiben bis nach dem Kampf.')
+        : r.frozen ? fx(svg('ice'), 'ice', '<b>Eingefroren:</b> Sie bleiben bis nach dem Kampf.')
         : !(AG.Save.state.tut.seen || {}).hold && r.shop.some(Boolean) ? fx(svg('info'), 'wood', '<b>Karte gedrückt halten</b> zeigt die Fähigkeit.')
         : ans ? fx(svg('info'), 'wood', 'Rollen-Symbol: kontert Gegner der nächsten Kämpfe')
         : fx(svg('out'), 'sell', 'Zum Verkaufen einen Helden auf <b>Verkauf</b> ziehen');
       return `<div class="sp-info">${fx(svg('star'), 'st', `<b>Zinsen nach dem Kampf: +${E.interest(r.coins)}</b> <small>je ${E.INT_STEP} gespart, höchstens +${E.INT_MAX}</small>`)}${l2}</div>`;
     };
     const pageH = () => {
-      const team = E.teamSize(), field = sorted(E.onField(r)), bench = sorted(E.onBench(r)), tr = traits();
+      const team = E.teamSize(), field = sorted(E.onField(r)), bench = sorted(E.onBench(r));
       const slot = a => `<button class="sp-slot hero ${ui.hero === a.u ? 'sel' : ''}" data-u="${a.u}" data-row="${a.at ? 'field' : 'bench'}" style="--c:${AG.HEROES[a.id].color}">
-        <span class="f">${AG.face(a.id)}</span>${a.st > 1 ? `<i class="st">${stars(a.st)}</i>` : ''}</button>`;
+        <span class="f">${AG.face(a.id)}</span>${a.st > 1 ? `<i class="st">${stars(a.st)}</i>` : ''}<small class="nm">${AG.HEROES[a.id].name}</small></button>`;
       const free = (z, n) => Array.from({ length: Math.max(0, n) }, () => `<span class="sp-slot free" data-z="${z}"></span>`).join('');
       return `<div class="sp-page">
-        <div class="sp-sec">${head('Anheuern', '3 gleiche → ★★ · <i>▲</i> neue Synergie')}
+        <div class="sp-sec">${head('Anheuern', '3 gleiche → ★★')}
           <div class="rc-shop ${r.frozen ? 'frozen' : ''}">${r.shop.map(heroCard).join('')}</div></div>
-        <div class="sp-sec">${head('Deine Gruppe', `Feld ${field.length}/${team} · Bank ${bench.length}/${E.BENCH}`)}
-          <div class="sp-grp">${field.map(slot).join('')}${free('field', team - field.length)}${Array.from({ length: 6 - team }, () => `<button class="sp-slot lock" data-z="lock">${AG.icon('i-lock')}</button>`).join('')}
-            ${bench.map(slot).join('')}${free('bench', E.BENCH - bench.length)}
+        <div class="sp-sec">${head('Auf dem Feld', `${field.length} von ${team}`)}
+          <div class="sp-grp">${field.map(slot).join('')}${free('field', team - field.length)}${Array.from({ length: 6 - team }, () => `<button class="sp-slot lock" data-z="lock">${AG.icon('i-lock')}</button>`).join('')}</div></div>
+        <div class="sp-sec">${head('Auf der Bank', `${bench.length} von ${E.BENCH}`)}
+          <div class="sp-grp">${bench.map(slot).join('')}${free('bench', E.BENCH - bench.length)}
             <button class="sp-slot sell ${ui.hero && r.army.length > 1 ? 'on' : ''}" data-z="sell">${coin()}<small>Verkauf</small></button></div></div>
-        <div class="sp-sec">${head('Synergien', 'antippen für Details')}
-          <div class="sp-syn">${tr.map(t => `<button class="sp-chip ${t.on ? 'on' : ''} ${ui.trait === t.id ? 'sel' : ''}" data-t="${t.id}" style="--c:${AG.TRAITS[t.id].color}">
-            <i>${t.next ? t.n + '/' + t.next : t.n}</i><b>${AG.TRAITS[t.id].name}</b></button>`).join('')}</div></div>
         ${heroInfo()}</div>`;
     };
 
@@ -833,14 +816,14 @@
     const nope = node => { if (!node) return; node.classList.remove('nope'); void node.offsetWidth; node.classList.add('nope'); };
 
     /* ---------- Antippen ---------- */
-    const tapHero = u => { ui.trait = null; ui.hero = ui.hero === u ? null : u; redraw(); };
+    const tapHero = u => { ui.hero = ui.hero === u ? null : u; redraw(); };
     /* Einen Helden aus dem Angebot anheuern (Antippen der Karte oder Knopf in der großen Heldenkarte) */
     const hire = i => {
       const id = r.shop[i]; if (!id) return;
       if (!E.canBuy(i)) { nope(q(`.rc-card[data-i="${i}"]`)); return AG.UI.toast(r.coins < E.price(id) ? lack(E.price(id) - r.coins) : 'Deine Gruppe ist voll – verkaufe zuerst einen Helden.'); }
       const up = E.buy(i);
       if (up) AG.UI.toast(`<b>${AG.HEROES[up.id].name} ${stars(up.st)}</b> – drei wurden zu einem!`, 'good');
-      ui.hero = ui.trait = null; redraw();
+      ui.hero = null; redraw();
     };
     /* Gedrückt halten: die große Heldenkarte mit Werten und Fähigkeit, für Karten im Angebot ({ i }) und Helden der Gruppe ({ u }) */
     const peek = ({ i, u }) => {
@@ -848,13 +831,12 @@
       if (!id) return;
       const S = AG.Save.state, seen = S.tut.seen = S.tut.seen || {}, field = E.fieldArmy(r, true), can = !a && E.canBuy(i), sells = a && r.army.length > 1;
       if (!seen.hold) { seen.hold = 1; AG.Save.write(); }
-      const c = AG.UI.heroSheet(`${AG.UI.heroCard(id, a ? a.st : 1, E.unitStats(a || { id, st: 1 }, field), field.map(x => x.id), AG.UI.heroAnswer(AG.HEROES[id], [...soon], [...soonB]))}
+      const c = AG.UI.heroSheet(`${AG.UI.heroCard(id, a ? a.st : 1, E.unitStats(a || { id, st: 1 }, field), AG.UI.heroAnswer(AG.HEROES[id], [...soon], [...soonB]))}
         <div class="hc-btns">${sells ? `<button class="btn ghost" data-a="sell">Verkaufen <small>+${E.sellValue(a)} ${coin()}</small></button><button class="btn primary" data-a="no">Schließen</button>`
           : a ? '<button class="btn primary" data-a="no">Schließen</button>'
           : `<button class="btn ghost" data-a="no">Schließen</button><button class="btn primary" data-a="buy" ${can ? '' : 'disabled'}>Anheuern <small>${E.price(id) ? `${E.price(id)} ${coin()}` : 'gratis'}</small></button>`}</div>`,
         { onClose: redraw });
       const on = (k, f) => { const b = c.el.querySelector(`[data-a=${k}]`); if (b) b.onclick = f; };
-      c.el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => AG.UI.toast(AG.Sim.traitInfo(b.dataset.t, +b.dataset.n || 0)));
       on('no', c.close); on('buy', () => { c.close(); hire(i); }); on('sell', () => { c.close(); sellHero(u); });
     };
     const sellHero = u => {
@@ -904,7 +886,7 @@
     const TIGHT = 'Hier ist es zu eng. Zieh das Stück, dann rücken die anderen.';
     const tap = t => {
       const a = t.closest('[data-a]'), z = t.closest('[data-z]');
-      if (t.closest('[data-tab]')) { ui.tab = t.closest('[data-tab]').dataset.tab; ui.hero = ui.trait = ui.sel = null; return redraw(); }
+      if (t.closest('[data-tab]')) { ui.tab = t.closest('[data-tab]').dataset.tab; ui.hero = ui.sel = null; return redraw(); }
       if (a) {
         const act = a.dataset.a, p = ui.tab === 'p';
         if (act === 'done') return close();
@@ -935,14 +917,13 @@
         return;
       }
       if (ui.tab === 'h') {
-        const c = t.closest('[data-i]'), hu = t.closest('[data-u]'), tr = t.closest('[data-t]');
+        const c = t.closest('[data-i]'), hu = t.closest('[data-u]');
         if (c) return hire(+c.dataset.i);
         if (hu) return tapHero(+hu.dataset.u);
-        if (tr) { ui.hero = null; ui.trait = ui.trait === tr.dataset.t ? null : tr.dataset.t; return redraw(); }
         if (z && z.dataset.z === 'sell') { if (ui.hero) return sellHero(ui.hero); nope(z); return AG.UI.toast('Tippe zuerst einen Helden an oder zieh ihn hierher.'); }
         if (z && z.dataset.z === 'lock') return AG.UI.tip(z, 'Mehr Plätze auf dem Feld bringt die <b>Gildenhalle</b> im Dorf.');
         if (z && (z.dataset.z === 'field' || z.dataset.z === 'bench') && ui.hero) { if (moveHero(ui.hero, z.dataset.z)) ui.hero = null; return redraw(); }
-        if (ui.hero || ui.trait) { ui.hero = ui.trait = null; redraw(); }
+        if (ui.hero) { ui.hero = null; redraw(); }
         return;
       }
       // Zeile im Infofeld, die weiterführt: „Stück“ oder „Stück,Stück,m“ (Verschmelzen) bzw. „…,w“ (Vereinen)
@@ -1048,7 +1029,7 @@
         d.w = R.width; d.h = R.height; d.gx = d.x0 - R.left; d.gy = d.y0 - R.top;
         d.zones = qa('.sp-slot').filter(n => n !== t).map(n => ({ n, R: rectOf(n), z: n.dataset.z || null, u: n.dataset.u ? +n.dataset.u : null, row: n.dataset.row || null }));
         t.classList.add('lifted'); el.classList.add('drag-hero'); d.ghost = g;
-        ui.trait = null; ui.hero = d.u;
+        ui.hero = d.u;
         qa('.sp-slot.sel, .sp-chip.sel').forEach(n => n.classList.remove('sel'));
         const info = q('.sp-info'); if (info) info.outerHTML = heroInfo();
       } else {
@@ -1314,7 +1295,7 @@
           <div class="ul-pic pk-pic">${AG.packDemo(list.length ? list : r.gear)}<i class="ul-shine"></i></div>
           <p class="np-text">${I.text}</p>
           <div class="mx-row one"><button class="mx-btn gold" data-a="ok">${has ? 'Zeig her' : 'Verstanden'}</button></div>
-        </div>`, { center: true, cls: 'mx-pop ul-pop', onClose: () => { if (has && !closed) { ui.tab = 'p'; ui.hero = ui.trait = ui.sel = null; redraw(); } } });
+        </div>`, { center: true, cls: 'mx-pop ul-pop', onClose: () => { if (has && !closed) { ui.tab = 'p'; ui.hero = ui.sel = null; redraw(); } } });
       c.el.querySelector('[data-a=ok]').onclick = c.close;
     };
     /* Führung bis zum ersten Kauf: Rahmen am Reiter, dann Rahmen an der Karte und ein Punkt, der in den Rucksack wandert */

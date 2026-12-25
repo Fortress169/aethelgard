@@ -280,8 +280,6 @@ img { -webkit-user-drag: none; }
 .stars .star { width: 15px; height: 15px; opacity: .22; filter: grayscale(1); }
 .stars .star.on { opacity: 1; filter: drop-shadow(0 0 3px rgba(255,200,100,.8)); }
 
-.trait { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 12px; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.06); opacity: .6; }
-.trait.active { opacity: 1; border-color: color-mix(in srgb, var(--t) 50%, transparent); background: linear-gradient(90deg, color-mix(in srgb, var(--t) 14%, transparent), rgba(0,0,0,.2)); }
 
 .stats { display: grid; gap: 8px; margin: 6px 0 4px; }
 .stat { display: grid; grid-template-columns: 64px 1fr 44px; align-items: center; gap: 10px; font-size: 13px; }

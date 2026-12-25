@@ -110,6 +110,8 @@
       s.pk.gr = 1;
       if (s.ex >= 2) { s.pk.vet = 1; delete s.unl.fundstuecke; delete s.unl.ausloeser; ['glanzwahl', 'leit2'].forEach(id => { if (s.ex >= AG.unlockDef(id).ex) s.unl[id] = 1; }); }
     }
+    // v0.9.122: Synergien gibt es nicht mehr. Gildenaufträge, die eine wünschten, wünschen jetzt die Rolle, die ihr am nächsten kommt.
+    ((s.guild && s.guild.list) || []).forEach(m => { if (m.wish && m.wish.k === 'trait') m.wish = { k: 'role', v: { eisenklan: 'tank', waechter: 'tank', lunari: 'mage', arkan: 'mage', sylvaner: 'support', alchemie: 'support', klinge: 'assassin', grenzlaeufer: 'assassin' }[m.wish.v] || 'ranger' }; });
     const base = fresh();
     // v0.9.93: Rucksack – bestehende Spielstände bekommen die Sattlerei so weit ausgebaut, wie es zu ihrer erreichten Stufe passt
     if (s.buildings && s.buildings.sattlerei == null) {

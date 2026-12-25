@@ -189,8 +189,7 @@ AG.Screens.map = {
     s.el.querySelector('[data-a=go]').onclick = () => { s.close(); E.quit(); AG.UI.toast('Deine Gruppe ist heimgekehrt.', 'good'); };
   },
 
-  /* Trupp: wer auf die Expedition mitkommt (begegnet einem im Laden). Ist er voll, tippt man erst den Neuen an und dann den, der
-     dafür bleibt. Darunter, welche Synergien mit diesem Trupp möglich sind. */
+  /* Trupp: wer auf die Expedition mitkommt (begegnet einem im Laden). Ist er voll, tippt man erst den Neuen an und dann den, der dafür bleibt. */
   truppPop() {
     const S = AG.Save.state, E = AG.Expedition, col = E.collection(), max = E.truppSize();
     const s = AG.UI.sheet('<div class="mx-pop-in tp"></div>', { center: true, cls: 'mx-pop', onClose: () => this.panel() });
@@ -199,7 +198,6 @@ AG.Screens.map = {
     const draw = () => {
       const t = E.trupp(), away = AG.GUILD.open() ? AG.GUILD.away() : [];
       if (inn && t.length < max) inn = null;
-      const cnt = Object.fromEntries(AG.Sim.traitCounts(t).map(x => [x.id, x]));
       const tile = k => {
         if (!k) return '<span class="tp-h none"></span>';
         const aw = away.includes(k), on = t.includes(k);
@@ -209,11 +207,7 @@ AG.Screens.map = {
       box.innerHTML = `<h3>Dein Trupp · ${t.length}/${max}</h3>
         <p class="sy-hint tp-hint">${inn ? `<b>${AG.HEROES[inn].name}</b> soll mit – und wer bleibt dafür hier?<br>Tippe den Helden an.` : 'Nur diese Helden begegnen dir auf der Expedition im Laden. Mehr Plätze bringt die Gildenhalle.'}</p>
         <div class="tp-grid n5 ${inn ? 'swap' : ''}">${Array.from({ length: Math.ceil(all.length / 5) * 5 }, (_, i) => tile(col[i])).join('')}</div>
-        <div class="mx-alts-h">Synergien <span>mit diesem Trupp möglich</span></div>
-        <div class="sp-syn tp-syn">${Object.keys(AG.TRAITS).map(x => { const c = cnt[x] || { n: 0, next: AG.Sim.TRAIT_TIERS[x][0] };
-          return `<button class="sp-chip ${c.on ? 'on' : ''}" data-t="${x}" data-n="${c.n}" style="--c:${AG.TRAITS[x].color}"><i>${c.next ? `${c.n}/${c.next}` : c.n}</i><b>${AG.TRAITS[x].name}</b></button>`; }).join('')}</div>
         <div class="mx-row one"><button class="mx-btn gold" data-a="ok">Fertig</button></div>`;
-      box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => AG.UI.tip(b, AG.Sim.traitInfo(b.dataset.t, +b.dataset.n)));
       box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
         const k = b.dataset.k, tt = S.trupp;
         if (away.includes(k)) return AG.UI.toast(`${AG.HEROES[k].name} ist auf einem Gildenauftrag.`);

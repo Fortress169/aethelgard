@@ -143,7 +143,6 @@
 /* ---------- Kodex „Funde“: oben Album oder Rezepte, unten das angetippte Stück ---------- */
 .mx-pop .mx-pop-in.fixed.cx { height: 624px; }
 .cx-top { flex: none; height: 239px; display: flex; flex-direction: column; }
-.cx-top .cx-fams { flex: 1; align-content: space-between; }
 .cx-det { flex: none; height: 176px; margin-top: 7px; padding: 8px 9px 7px; box-sizing: border-box; display: flex; flex-direction: column; gap: 5px; border-radius: 12px; background: #fbf1d8; box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.2); }
 .cx-det .if-h { flex: none; } .cx-det .if-c { flex: 1; height: auto; min-height: 0; } .cx-det .if-c.big b { font-size: 25px; line-height: 31px; } .cx-det .if-c.big small { font-size: 14.5px; line-height: 18px; }
 .if-pic.fam { display: grid; place-items: center; background: var(--c); box-shadow: inset 0 0 0 1px var(--c), inset 0 0 0 2.5px #fffaf0; border-radius: 50%; } .if-pic.fam svg { width: 23px; height: 23px; fill: #fff; display: block; }

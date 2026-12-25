@@ -82,7 +82,7 @@
   AG.calcStats = function (id, level, stars, items) {
     const base = AG.HEROES[id].stats, lv = 1 + (level - 1) * 0.08, sm = 1 + (stars - 1) * STAR_K;   // Sterne: mehr Leben und Angriff, Rüstung bleibt
     const st = { hp: base.hp * lv * sm, atk: base.atk * lv * sm, def: base.def * lv, spd: base.spd,
-      crit: 0, ls: 0, mana: 0, regen: 0, perks: {} };
+      crit: base.crit || 0, ls: 0, mana: base.mana || 0, regen: base.regen || 0, perks: {} };
     let atkP = 0, hpP = 0, spdP = 0;
     items.forEach(it => {
       if (AG.FINDS[it.id]) return;
@@ -415,16 +415,15 @@
       return { el: wrap.querySelector('.sheet'), close };
     },
 
-    /* Große Heldenkarte: Bild, Synergien, Werte, Fähigkeit (Kampf und Laden zeigen dieselbe). team = Helden auf dem Feld (für die Zahl
-       hinter den Synergien), extra = weitere Kästen darunter */
-    heroCard(id, st, stats, team, extra = '') {
-      const H = AG.HEROES[id], C = AG.COMBAT[id], S = AG.SKILLS[C.skill], cnt = AG.Sim.traitCounts(team);
+    /* Große Heldenkarte: Bild, Werte, Fähigkeit (Kampf und Laden zeigen dieselbe). extra = weitere Kästen darunter */
+    heroCard(id, st, stats, extra = '') {
+      const H = AG.HEROES[id], C = AG.COMBAT[id], S = AG.SKILLS[C.skill], more = ['crit', 'ls', 'mana', 'regen'].filter(k => stats[k] > 0);
       return `<div class="hc ${{ 2: 'c2', 3: 'c3', 4: 'c4', 5: 'c5' }[H.cost] || 'c2'}" style="--c:${H.color}">
           <div class="hc-art">${AG.portrait(id, 'hc-pic')}<span class="hc-stars">${'★'.repeat(st)}</span><span class="hc-cost">${AG.icon('i-star')}${H.cost}</span></div>
           <div class="hc-body">
             <h3>${H.name}</h3><div class="hc-title">${H.title}${AG.ROLES[H.role] && AG.ROLES[H.role] !== H.title ? ` · ${AG.ROLES[H.role]}` : ''}</div>
-            <div class="hc-traits">${H.traits.map(t => `<button style="--t:${AG.TRAITS[t].color}" data-t="${t}" data-n="${(cnt.find(x => x.id === t) || {}).n || 0}">${AG.TRAITS[t].name}</button>`).join('')}</div>
             <div class="hc-stats"><span><b>${Math.round(stats.hp)}</b>Leben</span><span><b>${Math.round(stats.atk)}</b>Angriff</span><span><b>${Math.round(stats.def)}</b>Rüstung</span><span><b>${C.range > 1 ? C.range : 'Nah'}</b>Reichweite</span></div>
+            ${more.length ? `<div class="hc-more">${more.map(k => `<span>${AG.STATS[k].short} ${AG.Screens.loot.fmt(k, stats[k])}</span>`).join('')}</div>` : ''}
             <div class="hc-skill"><b>${S.name}</b><span>${S.desc.replace(/(\d) %/g, '$1\u00a0%')}</span></div>
             ${extra}
           </div>

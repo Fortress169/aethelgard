@@ -382,14 +382,6 @@ AG.Screens.expedition = {
   },
 
   /* ---------- Anheuern: Der Laden selbst steht in js/screens/shop.js ---------- */
-  /* Würde dieser Kauf eine Synergie einschalten oder eine Stufe höher bringen? */
-  activates(id, t) {
-    const r = AG.Expedition.run(), have = [...new Set(r.army.map(a => a.id))];
-    if (have.includes(id)) return false;
-    const n = have.filter(k => AG.HEROES[k].traits.includes(t)).length + 1;
-    return AG.Sim.TRAIT_TIERS[t].includes(n);
-  },
-
   /* ---------- Wahl nach dem Sieg ---------- */
   /* Eins von drei Fundstücken (nach jedem Sieg) oder eins von drei Glanzstücken (nach dem ersten gewonnenen Elitekampf).
      Antippen wählt aus, noch einmal Antippen wählt ab, „Nehmen“ entscheidet. Vorher darf man in den Rucksack schauen.

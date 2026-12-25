@@ -36,24 +36,13 @@
 .bx-coins .ic { width: 19px; height: 19px; }
 .battle:not(.is-prep) [data-b=retreat] { visibility: hidden; }
 
-/* Fußleiste: Synergien links, Knöpfe rechts */
-.bx-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; align-items: flex-end; gap: 8px;
+/* Fußleiste: beim Aufstellen ein breiter Knopf, im Kampf Tempo und Pause rechts. Darüber liegt die Rucksack-Leiste. */
+.bx-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; align-items: flex-end; justify-content: flex-end; gap: 8px;
   padding: 0 10px max(10px, calc(var(--sab) - 8px)); pointer-events: none; }
 .bx-bottom > * { pointer-events: auto; }
-.bx-bottom > .bx-traits { flex: 1; min-width: 0; pointer-events: none; }
-.bx-tbox { display: flex; flex-direction: column; gap: 6px; width: max-content; pointer-events: auto; }   /* höchstens zwei Reihen, gleich breit (AG.Battle.layTraits) */
-.bx-tbox > div { display: flex; gap: 4px; }
-.bx-trait { display: inline-flex; align-items: center; flex: 0 0 auto; gap: 3px; height: 26px; padding: 0 5px 0 0; border-radius: 13px; cursor: pointer; white-space: nowrap;
-  background: linear-gradient(180deg, var(--pp), var(--pp2)); border: 1.5px solid var(--ink2); box-shadow: 0 2px 0 var(--wood2);
-  font: 700 10px var(--head); color: var(--ink2); opacity: .8; }
-.bx-trait span { flex: 1; text-align: center; }
-.bx-traits.eng .bx-trait { font-size: 9.5px; } .bx-traits.eng .bx-trait.on { padding-right: 4px; } .bx-traits.eng .bx-trait i { min-width: 24px; font-size: 10px; }
-.bx-trait i { display: grid; place-items: center; flex: none; min-width: 26px; height: 26px; margin-left: -1.5px; font-style: normal; font: 800 11px var(--head);
-  clip-path: polygon(22% 0, 78% 0, 100% 50%, 78% 100%, 22% 100%, 0 50%); background: #9b8b70; color: #fff6e2; }
-.bx-trait.on { flex-grow: 1; opacity: 1; color: var(--ink); }
-.bx-trait.on i { background: var(--c); color: #1e140a; }
 .bx-act { flex: none; display: flex; gap: 8px; align-items: flex-end; }
-.bx-go { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 108px; height: 74px; border-radius: 14px; cursor: pointer;
+.battle.is-prep .bx-act { flex: 1; }
+.bx-go { flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; height: 54px; border-radius: 14px; cursor: pointer;
   background: linear-gradient(180deg, #e8604a, var(--red) 55%, var(--red2)); border: 2.5px solid var(--wood2); color: #fff3dc;
   box-shadow: inset 0 2px 0 rgba(255,200,170,.5), 0 4px 0 #4a160c, 0 8px 18px rgba(0,0,0,.5); text-shadow: 0 2px 0 #5a160c; }
 .bx-shop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 56px; height: 54px; margin: 0; padding: 0; box-sizing: border-box; border-radius: 14px; cursor: pointer;
@@ -64,8 +53,8 @@
 .bx-shop:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), 0 1px 0 var(--wood2); }
 .bx-shop[hidden], .battle:not(.is-prep) .bx-shop { display: none; }
 .bx-go .ic { width: 24px; height: 24px; filter: brightness(3); }
-.bx-go span { font: 800 19px var(--head); letter-spacing: .02em; line-height: 1.05; }
-.bx-go small { font: 700 11.5px var(--body); opacity: .85; }
+.bx-go span { font: 800 21px var(--head); letter-spacing: .02em; line-height: 1.05; }
+.bx-go small { font: 700 13px var(--body); opacity: .85; }
 .bx-go:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgba(255,200,170,.5), 0 1px 0 #4a160c; }
 .bx-act .bx-ib { width: 50px; height: 50px; }
 .battle.is-prep .bx-act .bx-ib { display: none; }
@@ -74,7 +63,7 @@
 @keyframes go-room { 50% { color: #fff; text-shadow: 0 0 8px rgba(255,220,140,.9); } }
 
 /* Verkaufen: erscheint beim Ziehen über der Fußleiste */
-.bx-sell { position: absolute; left: 10px; right: 10px; bottom: max(10px, calc(var(--sab) - 8px)); height: 74px; z-index: 11; border-radius: 14px;
+.bx-sell { position: absolute; left: 10px; right: 10px; bottom: max(10px, calc(var(--sab) - 8px)); height: 54px; z-index: 11; border-radius: 14px;
   display: flex; align-items: center; justify-content: center; gap: 10px; pointer-events: none; opacity: 0; transform: translateY(12px);
   transition: opacity .15s, transform .15s; background: rgba(60,18,12,.82); border: 2.5px dashed #e8604a; color: #ffd9cc;
   font: 800 18px var(--head); }
@@ -98,6 +87,8 @@
 .sheet.recruit .rc-card.up { box-shadow: 0 0 0 2px #ffd76a, 0 0 16px #ffb340, 0 3px 0 var(--wood2); }
 .sheet.recruit .rc-card.off { opacity: .5; filter: grayscale(.6); }
 .sheet.recruit .rc-card.empty { justify-content: center; align-items: center; min-height: 150px; border-style: dashed; background: rgba(110,67,29,.06); box-shadow: none; }
+.rc-role { text-align: center; font: 700 10.5px/14px var(--body); color: var(--p-muted); white-space: nowrap; }
+.hc-more { display: flex; justify-content: center; gap: 6px; } .hc-more span { padding: 3px 10px; border-radius: 12px; font: 700 12.5px/1.2 var(--body); color: var(--ink); background: rgba(110,67,29,.1); }
 .rc-art { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c) 45%, #fff), var(--c)); }
 .rc-art .rc-pic, .rc-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
@@ -106,8 +97,6 @@
 .sheet.recruit .rc-pips i.on { background: #ffd76a; }
 .rc-up { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font: 800 10px var(--body); color: #3a2206; background: #ffd76a; padding: 2px 0; }
 .sheet.recruit .rc-card > b { text-align: center; font: 700 12.5px var(--head); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
-.sheet.recruit .rc-traits { display: flex; flex-direction: column; align-items: center; gap: 1px; }
-.sheet.recruit .rc-traits i { font-style: normal; font: 700 10px var(--body); color: color-mix(in srgb, var(--t) 55%, #2a1a08); white-space: nowrap; }
 .sheet.recruit .rc-card em { display: flex; justify-content: center; align-items: center; gap: 2px; font: 800 14px var(--head); color: var(--ink); font-style: normal; }
 .sheet.recruit .rc-card em .ic { width: 15px; height: 15px; }
 
@@ -133,9 +122,6 @@
 .hc-body { display: flex; flex-direction: column; gap: 8px; }
 .hc h3 { margin: 0 0 -8px; text-align: center; font: 700 22px var(--head); }
 .hc-title { text-align: center; font: 600 12.5px var(--body); color: var(--p-muted); margin-top: -2px; }
-.hc-traits { display: flex; justify-content: center; gap: 6px; }
-.hc-traits button { padding: 3px 10px; border-radius: 12px; font: 700 11.5px var(--head); color: #2a1a08; cursor: pointer;
-  background: color-mix(in srgb, var(--t) 55%, #fff); border: 1.5px solid color-mix(in srgb, var(--t) 60%, #3d2410); }
 .hc-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; text-align: center; padding: 8px 4px; border-radius: 10px; background: rgba(110,67,29,.1); }
 .hc-stats span { display: flex; flex-direction: column; font: 600 10.5px var(--body); color: var(--p-muted); }
 .hc-stats b { font: 800 16px var(--head); color: var(--ink); }
@@ -158,18 +144,13 @@
 .hc-btns .btn:only-child { grid-column: 1 / -1; }
 
 @media (max-width: 380px) {
-  .bx-go { width: 98px; height: 68px; } .bx-go span { font-size: 17px; }
-  .bx-trait { font-size: 9.5px; } .bx-title b { font-size: 15px; }
+.bx-title b { font-size: 15px; }
 }
 :is(#app, #sheet-layer) .sheet.panel:is(.recruit, .hero-card) .sheet-title { color: var(--ink); text-shadow: none; }
 :is(#app, #sheet-layer) .sheet.panel:is(.recruit, .hero-card) .btn.ghost { background: rgba(110,67,29,.1); color: var(--ink); border: 2px solid var(--ink2);
   box-shadow: 0 3px 0 var(--wood2); text-shadow: none; }
 :is(#app, #sheet-layer) .sheet.panel:is(.recruit, .hero-card) .btn.ghost:disabled { opacity: .5; }
 :is(#app, #sheet-layer) .sheet.panel:is(.recruit, .hero-card) .btn.ghost .ic { filter: none; }
-/* inaktive Synergien nur als Zeichen – spart Platz */
-.bx-trait:not(.on) { padding-right: 0; border-color: color-mix(in srgb, var(--c) 50%, var(--ink2)); }
-.bx-trait:not(.on) span { display: none; }
-.bx-trait:not(.on) i { background: color-mix(in srgb, var(--c) 45%, #8a7a60); }
 .rc-btns .btn { white-space: nowrap; }
 @media (max-width: 380px) {
   .rc-btns .btn.big { font-size: 15px; padding: 0 10px; }
@@ -256,11 +237,6 @@ body.in-battle .exp-scene { visibility: hidden; }
 .bt-loot .bt-int { position: relative; }
 .bt-loot .bt-int small { font: 700 11px var(--body); color: var(--p-muted); margin-left: 3px; align-self: flex-end; margin-bottom: 4px; }
 
-/* Synergie-Tipps: erreichte Stufe hell, andere gedämpft */
-.toast .tt-on { font-weight: 700; }
-.toast .tt-off { opacity: .6; }
-.bx-trait.tier2 { box-shadow: 0 0 0 1.5px #ffd76a, 0 0 10px rgba(255,200,90,.6); }
-.sheet.recruit .rc-traits i.go { color: #2f7a1f; background: rgba(110,200,80,.22); border-radius: 5px; padding: 0 4px; }
 
 /* Aufstellen erst möglich, wenn mindestens ein Held angeheuert ist */
 .sheet.recruit .btn[aria-disabled="true"] { opacity: .5; filter: saturate(.5); }
