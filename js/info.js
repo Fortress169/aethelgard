@@ -121,7 +121,7 @@
   const say = (n, t, cls = '') => `<div class="if-c one${cls ? ' ' + cls : ''}"><div><b>${n}</b>${t ? `<small>${t}</small>` : ''}</div></div>`;
   /* Fundstück: eine Wirkung als Überschrift, zwei als Spalten */
   const effect = (f, cls) => { const b = find(f); return b.cols.length > 1 ? cols(b.cols, cls) : say(b.cols[0].join(' '), b.t, cls); };
-  const how = f => { const b = find(f); return b.cols.length > 1 ? b.t : ''; };
+  const how = f => { if (AG.FINDS[f.id].wald) return ''; const b = find(f); return b.cols.length > 1 ? b.t : ''; };
   /* Zeile unter dem Namen eines Fundstücks: seine Art, dazu wann es wirkt (few: wenig Platz neben den Gesichtern) */
   const line = (f, few) => { const art = AG.famText(f.id), t = how(f); return !t ? art : few || art.length + t.length > 32 ? t.replace(/^./, c => c.toUpperCase()) : `${art} · ${t}`; };
   /* Waldstück f = Sorte oder Stand im Rucksack (Expedition.findState): sein Satz „Wann → Was“ als eine Fläche mit zwei gleichen Hälften.

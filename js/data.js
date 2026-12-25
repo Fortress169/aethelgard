@@ -1058,7 +1058,7 @@ AG.FIND = { name: 'Fundstück', color: '#86c25c', gname: 'Leitstück', gcolor: '
   /* Zählt nicht in Teilen: Berührte Verwandte ändern daran nichts */
   WHOLE: ['ward', 'lift', 'fork', 'prism', 'wish', 'harp', 'kecho'],
   /* alle so viel Sekunden wirkt Gift · so lange dauert es von einem Stück zum nächsten (eine Kette läuft sichtbar durch den Rucksack) */
-  POI_T: 0.5, LINK_T: 0.12 };
+  POI_T: 0.5, LINK_T: 0.3 };
 /* Jedes Gebiet hat seinen eigenen Schatz an Fundstücken. Gebiete, deren Schatz noch nicht gebaut ist, führen den letzten weiter. */
 AG.TREASURES = ['Schatz des Flüsterwalds', 'Schatz der Kristallgrotte'];
 AG.treasureAt = stage => Math.max(0, Math.min(AG.TREASURES.length - 1, Math.floor(((stage || 1) - 1) / AG.PATH_PER)));

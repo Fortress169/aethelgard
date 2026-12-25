@@ -396,14 +396,14 @@ AG.Screens.expedition = {
   chooseGift() {
     const E = AG.Expedition, r = E.run(), w = E.choice(r);
     if (!w || document.querySelector('.sheet.gift, .sheet.recruit')) return;
-    const big = w === r.gl, nm = id => AG.FINDS[id].name.replace(/\u00ad/g, ''), where = t => t.side != null ? 'in deiner Seitentasche' : 'in deinem Angebot';
+    const big = w === r.gl, wald = E.waldOn(r), nm = id => AG.FINDS[id].name.replace(/\u00ad/g, ''), where = t => t.side != null ? 'in deiner Seitentasche' : 'in deinem Angebot';
     const to = E.giftSpot(r), old = to.sell && E.piece(to.sell, r);
     const s = AG.UI.sheet(`
-      <div class="kicker center">${big ? 'Elite besiegt' : 'Kampf gewonnen'}</div>
-      <h2 class="sheet-title">Wähle ein ${big ? 'Glanzstück' : 'Fundstück'}</h2>
+      <div class="kicker center">${big ? wald ? 'Vor dem ersten Kampf' : 'Elite besiegt' : 'Kampf gewonnen'}</div>
+      <h2 class="sheet-title">Wähle ${big ? wald ? 'dein Leitstück' : 'ein Glanzstück' : 'ein Fundstück'}</h2>
       <div class="gf-list">${w.opt.map(id => `
-        <button class="gf fd" data-g="${id}" aria-pressed="false">${AG.Info.head({ id, line: AG.Info.line({ id, s: 1 }) })}${AG.Info.effect({ id, s: 1 })}</button>`).join('')}</div>
-      <p class="gf-note">${old ? `Dafür geht ${nm(old.id)} aus dem Angebot: +${AG.PACK.SKIP} ${AG.icon('i-star')}` : `Es liegt danach kostenlos ${where(to)}.`}</p>
+        <button class="gf fd${wald ? ' wd' : ''}" data-g="${id}" aria-pressed="false">${wald ? AG.Info.head({ id, line: AG.Info.line({ id, s: 1 }), end: `<span class="gf-sh">${AG.shapeGlyph(id, 0, 9)}</span>` }) + AG.Info.chain({ id, s: 1 }) : AG.Info.head({ id, line: AG.Info.line({ id, s: 1 }) }) + AG.Info.effect({ id, s: 1 })}</button>`).join('')}</div>
+      <p class="gf-note">${old ? `Dafür geht ${nm(old.id)} aus dem Angebot: +${E.skipCoins(r)} ${AG.icon('i-star')}` : `Es liegt danach kostenlos ${where(to)}.`}</p>
       <div class="mx-row"><button class="mx-btn wood" data-a="bag">Rucksack</button><button class="mx-btn" data-a="take"></button></div>`,
       { center: true, noClose: true, cls: 'narrow station gift' });
     const take = s.el.querySelector('[data-a=take]'), cards = [...s.el.querySelectorAll('[data-g]')];
@@ -413,7 +413,7 @@ AG.Screens.expedition = {
       cards.forEach(c => { const on = c.dataset.g === id; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
       const skip = !sel && !big;
       take.className = `mx-btn ${skip ? 'wood' : 'gold'}`; take.disabled = !sel && big;
-      take.innerHTML = skip ? `Keins <small>+${AG.PACK.SKIP}</small>${AG.icon('i-star')}` : 'Nehmen';
+      take.innerHTML = skip ? `Keins <small>+${E.skipCoins(r)}</small>${AG.icon('i-star')}` : 'Nehmen';
     };
     mark(w.opt.includes(this._pick) ? this._pick : null); this._pick = null;
     cards.forEach(b => b.onclick = () => mark(sel === b.dataset.g ? null : b.dataset.g));

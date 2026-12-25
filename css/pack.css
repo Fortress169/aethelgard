@@ -377,7 +377,7 @@
 .cx-md .rk-n { display: none; }
 
 /* ---------- Rucksack-Leiste im Kampf: je erfülltem Sternfeld ein Medaillon ---------- */
-.rk { position: absolute; left: 0; top: 700px; height: 40px; z-index: 9; display: flex; }
+.rk { position: absolute; left: 0; top: 700px; height: 40px; z-index: 9; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; }
 .rk:empty, .rk[hidden] { display: none; }
 .rk-m { position: relative; flex: none; display: block; width: var(--D); height: var(--D); border-radius: 50%; background: #20140c;
   box-shadow: 0 3px 0 #1a0f07, 0 5px 9px rgba(0,0,0,.55); transition: box-shadow .25s, filter .3s, opacity .3s; }

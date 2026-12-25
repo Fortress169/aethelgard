@@ -117,6 +117,7 @@
   /* Form eines Stücks als kleine Kästchen (px = Kantenlänge) */
   const shapeGlyph = (id, rot, px = 5.5) => { const [w, h] = AG.shapeOf(id, rot), on = new Set(AG.cellsOf(id, rot).map(c => c.join()));
     return `<span class="sp-shape" style="grid-template-columns:repeat(${w},${px}px)">${Array.from({ length: w * h }, (_, i) => on.has(i % w + ',' + Math.floor(i / w)) ? '<u></u>' : '<s></s>').join('')}</span>`; };
+  AG.shapeGlyph = shapeGlyph;   // auch für die Wahl-Fenster und den Kodex
 
   /* Maße des Rucksacks und der Seitentasche daneben. inner = ihr Inhalt; die zwei Riemen sitzen auf Höhe der Plätze. */
   const bagSize = (W, H) => `--sc:${C}px;width:${2 * PAD + span(W)}px;height:${2 * PAD + span(H)}px`;

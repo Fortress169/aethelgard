@@ -1088,6 +1088,7 @@
         if (e.src && e.src.boss) this.shake = Math.max(this.shake, 3);
       } else if (e.t === 'star') this.onStar(e);
       else if (e.t === 'find') this.onFind(e);
+      else if (e.t === 'link') this.onLink(e);
       else if (e.t === 'fly') this.flies.push({ t: 0, dur: FLY[e.kind].dur, kind: e.kind, u: e.u, to: e.to, r: e.u.py, c: e.u.px, tr: e.to.py, tc: e.to.px, k: Math.random() * 2 - 1 });
       else if (e.t === 'heal') this.addNum(e.u, e.v, 'heal', false);
       else if (e.t === 'shake') this.shake = Math.max(this.shake, Math.min(4, e.v * 0.6));
@@ -1155,20 +1156,21 @@
     },
     /* Leiste und Bilanz: links die Fundstücke (sie gehören der Gruppe), dann die Sternfelder Held für Held */
     medList(all) { return [...this.findList(all), ...this.starList()]; },
-    /* Bis acht Medaillons 40 px, bis zehn 32 px, bis zwölf 28 px, bis vierzehn 24 px – immer eine Reihe, mittig und auf ganzen Pixeln.
-       Mehr schafft nur, wer den größten Rucksack fast ganz auf Medaillons hin packt: Dann werden sie noch kleiner und zeigen ihre
-       Zahl nur noch im Tipp. */
+    /* Bis acht Medaillons 40 px, bis zehn 32 px in einer Reihe. Mehr liegen in zwei gleich langen Reihen (bis zwanzig 32 px, bis
+       vierundzwanzig 28 px, sonst 24 px) – immer mittig und auf ganzen Pixeln. */
     renderPack() {
       const el = this.q('pack'), L = this.phase === 'done' ? [] : this.medList(), n = L.length;
-      const [D, gap] = n <= 8 ? [40, 7] : n <= 10 ? [32, 5] : n <= 12 ? [28, 3] : n <= 14 ? [24, 2] : n <= 15 ? [22, 2] : n <= 17 ? [20, 2] : [18, 1];
+      const [D, gap] = n <= 8 ? [40, 7] : n <= 20 ? [32, 5] : n <= 24 ? [28, 4] : [24, 3], rows = n <= 10 ? 1 : 2, per = Math.ceil(n / rows), H = rows * D + (rows - 1) * (gap + 1);
       this.medOff();
-      el.className = 'rk' + (D < 40 ? ' s' + D : ''); el.style.gap = gap + 'px'; el.style.height = D + 'px';
-      this.packW = n * D + (n - 1) * gap; this.packD = D;
+      el.className = 'rk' + (D < 40 ? ' s' + D : ''); el.style.gap = `${gap + 1}px ${gap}px`; el.style.height = H + 'px';
+      this.packW = per * D + (per - 1) * gap; this.packH = H; el.style.width = this.packW + 'px';
       el.innerHTML = L.map(m => { if (m.find) return AG.medal({ id: m.id, hs: m.us.map(u => u.kind), D, k: m.k });
         const f = AG.STAR.fx(m.id, m.s.lv); return AG.medal({ id: m.id, h: m.u.kind, D, k: m.k, n: AG.STAR.ring(f) === 'seg' ? f.n : 0 }); }).join('');
       this.meds = L.map((m, i) => { if (m.find) return Object.assign(m, { el: el.children[i], fire: 0 });
         const f = AG.STAR.fx(m.id, m.s.lv); return Object.assign(m, { el: el.children[i], f, ring: AG.STAR.ring(f), fire: 0 }); });
-      this.meds.forEach(m => {
+      this.meds.forEach((m, i) => {
+        const row = Math.floor(i / per), inRow = row < rows - 1 ? per : n - per * (rows - 1);   // Mitte des Medaillons in der Leiste (für die Funken der Ketten)
+        m.at = [(per - inRow) * (D + gap) / 2 + (i % per) * (D + gap) + D / 2, row * (D + gap + 1) + D / 2];
         img(AG.iconSrc(AG.pdef(m.id).icon));   // für die Zahl mit Bild
         m.el.addEventListener('pointerdown', () => { m.was = this.medSel === m; });
         m.el.onclick = () => { if (!m.was) this.medTip(m); };
@@ -1198,7 +1200,7 @@
       const el = this.el && this.q('pack');
       if (!el) return;
       el.style.left = Math.round((this.W - (this.packW || 0)) / 2) + 'px';
-      el.style.top = Math.round(this.oy + 1643 * this.k) + (40 - (this.packD || 40)) / 2 + 'px';   // kleinere Medaillons bleiben auf derselben Mittellinie
+      el.style.top = Math.round(this.oy + 1643 * this.k + 20 - (this.packH || 40) / 2 - ((this.packH || 40) > 40 ? 3 : 0)) + 'px';   // immer auf derselben Mittellinie
     },
     /* Stand jedes Medaillons nachführen: Zählwerk, Uhr oder Mana als Ring; bereit · verbraucht · löst gerade aus */
     syncPack() {
@@ -1261,11 +1263,17 @@
     },
     /* Wie oft hat das Fundstück ausgelöst? Jagdhorn und Kristalle wirken für alle zugleich (einmal zählen), die anderen je Held. */
     findCount(m, lag) {
+      const ch = this.sim && this.sim.ch && this.sim.ch.c[m.k]; if (ch) return ch.n;   // Waldstück: einmal je Auslösen, egal für wie viele Helden
       const cs = m.us.map(u => { const s = u.fd && u.fd[m.k]; return s ? Math.max(0, s.c - ((lag && lag[u.uid]) || 0)) : 0; });
       return AG.FINDS[m.id].count === 'max' ? Math.max(0, ...cs) : cs.reduce((a, b) => a + b, 0);
     },
     syncFind(m, sim, T) {
       const F = AG.FINDS[m.id];
+      const ch = sim && sim.ch && sim.ch.c[m.k], up = m.us.some(u => u.alive);
+      if (ch) {   // Waldstück: Der Ring füllt sich, während es ruht. Voll heißt: Es wartet auf sein Wann.
+        const rest = Math.min(...AG.waldDef(ch).w.map(w => Math.max(0, (ch.nx[w] || 0) - T))), q = ch.p ? 1 - rest / ch.p : 1;
+        return AG.medalSet(m.el, m.us.map(u => u.alive ? q : 0), !up ? 'spent' : m.fire > this.clock ? 'fire' : q >= 1 ? 'ready' : '', this.findCount(m, m.lag));
+      }
       if (F.kri) return AG.medalSet(m.el, this.krParts(m, sim), !sim || m.us.some(u => u.alive) ? (m.fire > this.clock ? 'fire' : '') : 'spent', this.findCount(m, m.lag));
       const p = m.us.map(u => this.findPart(m, u, sim, T)), lit = p.some(v => v > 0);
       // dunkel und blass: für alle verbraucht (oder keiner steht mehr); das Jagdhorn wartet dunkel auf den nächsten besiegten Gegner
@@ -1317,7 +1325,8 @@
     /* Ertrag eines Fundstücks über alle seine Helden: „+537 Schild“ (leer ohne Ertrag) */
     findYield(m) {
       const sum = {}; m.us.forEach(u => { const s = u.fd && u.fd[m.k]; if (s) ['gd', 'gh', 'gs', 'gb', 'gm', 'gt'].forEach(k => { sum[k] = (sum[k] || 0) + (s[k] || 0) + (k === 'gh' ? s.gq || 0 : 0); }); });
-      const t = AG.STAR.gain(sum);
+      const t = AG.STAR.gain(sum), ch = this.sim && this.sim.ch;
+      if (!t && ch && ch.c[m.k] && AG.waldDef(ch.c[m.k]).z) { const n = Object.values(ch.c).reduce((a, c) => a + (c.by[m.k] || 0), 0); return n ? `${n}× andere ausgelöst` : ''; }
       return AG.FINDS[m.id].fx.kice ? t.replace('betäubt', 'eingefroren') : t;
     },
     /* dasselbe als Zeile im Tipp. Dornenranke und Honigwabe (und was aus ihnen wird) wirken ständig: Bei ihnen zählt nur der Ertrag. Reine Werte haben keine Zeile. */
@@ -1345,7 +1354,7 @@
     findHtml(m, card) {
       const IF = AG.Info, E = AG.Expedition, st = m.st || E.findState(m.k), how = IF.how(st), g = E.piece(m.k);
       return IF.head({ id: m.id, s: AG.findStars(st), who: m.us.map(u => u.kind), line: st.set && g ? `Steckt in ${IF.name(g.id)}` : how ? how[0].toUpperCase() + how.slice(1) : AG.famText(m.id) })
-        + IF.body(IF.effect(st) + (card ? '' : this.gainHtml(m)), 'on');
+        + IF.body((AG.FINDS[m.id].wald ? IF.chain(st, 'on') : IF.effect(st)) + (card ? '' : this.gainHtml(m)), AG.FINDS[m.id].wald ? 'wd' : 'on');
     },
     /* Tipp zu einem Stück im Heldenblatt: Werte und Sternfeld wie im Laden (on: sein Held steht auf dem Feld und trägt es) */
     gearHtml(g, on) {
@@ -1364,6 +1373,15 @@
       // Kristalle: die Zahl (Schild, Heilung, Mana) am Helden, das Wort „Eingefroren“ am Ziel
       if (e.v > 0) this.addNum(e.u, e.v, e.kind, false, AG.FINDS[s.id].icon);
       else if (e.text && !e.quiet) this.addNum(e.at || e.u, e.text, 'word', false, AG.FINDS[s.id].icon);
+    },
+    /* Ein Waldstück wirkt: Sein Medaillon blitzt auf. Hat ein anderes es ausgelöst, springt ein Funke von dort herüber – so sieht man die Kette laufen. */
+    onLink(e) {
+      const M = this.meds || [], m = M.find(x => x.find && x.k === e.k); if (!m) return;
+      m.fire = this.clock + 0.4;
+      const o = e.from && M.find(x => x.find && x.k === e.from), el = this.q('pack'); if (!o || !m.at || !el || !el.animate) return;
+      const P = this.sparks && this.sparks[0] && this.sparks[0].parentNode === el ? this.sparks : (this.sparks = Array.from({ length: 10 }, () => { const i = document.createElement('i'); i.className = 'rk-sp'; el.append(i); return i; }));
+      const s = P.shift(), [x0, y0] = o.at, [x1, y1] = m.at, up = Math.min(18, 8 + Math.abs(x1 - x0) * 0.08), at = (x, y, z) => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${z})`; P.push(s);
+      s.animate([{ transform: at(x0, y0, 0.6), opacity: 0 }, { transform: at(x0 + (x1 - x0) * 0.2, y0 + (y1 - y0) * 0.2 - up * 0.7, 1.1), opacity: 1, offset: 0.2 }, { transform: at((x0 + x1) / 2, (y0 + y1) / 2 - up, 1.2), opacity: 1, offset: 0.5 }, { transform: at(x1, y1, 0.7), opacity: 0.9 }], { duration: Math.max(140, 300 / this.speed), easing: 'linear' });
     },
     /* Bild des Stücks hinter einem Sternfeld- oder Kristall-Ereignis (für die Zahl am Ziel) */
     starPic(u, k) { const s = u && u.sf && u.sf[k], f = !s && u && u.fd && u.fd[k]; return s ? AG.ITEMS[s.id].icon : f ? AG.FINDS[f.id].icon : null; },
@@ -1408,7 +1426,7 @@
         if (AG.Tut) AG.Tut.done();
         AG.UI.held = { gold: AG.Save.state.gold, amber: AG.Save.state.amber };
         run.rw = E.reward(f);
-        run.rw.grew = E.packWin(run);   // Keimlinge wachsen mit jedem Sieg (die Bilanz zeigt, um wie viel)
+        run.rw.grew = E.packWin(run, Object.fromEntries(Object.entries((this.sim && this.sim.ch || {}).c || {}).map(([k, c]) => [k, c.gr || 0])));   // Keimlinge wachsen mit jedem Sieg (die Bilanz zeigt, um wie viel)
         AG.Daily.track('win'); if (f.elite) AG.Daily.track('elite');
         E.complete(this.node.id);
         if (this.node.f === E.FLOORS - 1) E.finishStage();
