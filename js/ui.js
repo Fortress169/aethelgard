@@ -157,12 +157,13 @@
     p -= dps * W.a * 0.45 * (1 - 1 / ((1 + FW.at) * (1 + FW.cr * 0.6)));
     let kr = 0, rate = 0, tone = 0, orb = 0, sh = (P.startShield || 0) * 0.25 * s.hp * 0.35 * W.d * 3;   // kr = was die Kristalle bringen, rate = Entladungen je Sekunde, sh = was davon Schilde sind
     const harp = (s.finds || []).some(f => f.harp) ? AG.FIND.HARP_W : 0, hold = (s.finds || []).reduce((a, f) => a + (f.hold || 0), 0);
+    let po = 0, th = 0;   // was davon Gift und Stiche sind (Krötenkrone, Urwurzel)
     (s.finds || []).forEach(f => {
       p += ((f.rise || 0) * 0.45 + (f.healUp || 0) * 0.2 + (f.ward || 0) * 0.1 + (f.wardUp || 0) * 0.08) * s.hp * 0.35 * W.d * 3;
       p += ((f.pierce || 0) * 0.75) * dps * W.a + (f.slow || 0) * 1.3 * tough * W.d;
       // Waldstücke: wie oft sie auslösen (geschätzt, Expedition.waldRate) mal dem, was es bringt – über einen halben Kampf gerechnet
-      if (f.m && f.rt) p += AG.chainPower(AG.waldDef(f).a, f.m * f.rt, s, dps * W.a, tough * W.d, W.m);
-      p += (f.crown || 0) * 0.2 * dps * W.a + (f.full || 0) * 0.5 * dps * W.a + (f.root || 0) * 0.12 * tough * W.d;
+      if (f.m && f.rt) { const a = AG.waldDef(f).a, q = b => AG.chainPower(b, f.m * f.rt, s, dps * W.a, tough * W.d, W.m); p += q(a); if (a.gift || a.nebel) po += q({ gift: a.gift, nebel: a.nebel }); if (a.stich || a.stachel) th += q({ stich: a.stich, stachel: a.stachel }); }
+      p += (f.full || 0) * 0.3 * dps * W.a;
       tone += f.tone || 0; orb += f.orb || 0;
       if (f.every) {
         // Kristallharfe: Entladungen nach jeder Fähigkeit dazu, zusammen höchstens eine alle K.min Sekunden · Prisma: jede doppelt
@@ -173,6 +174,7 @@
           + (f.kecho || 0) * 5 * q * p * AG.STAR.powSum((s.stars || []).filter(x => (f.ek || []).includes(x.k)));
       }
     });
+    (s.finds || []).forEach(f => { p += (f.crown || 0) * po + (f.root || 0) * th; });
     // Klangschale und Kristallkugel leben von den Kristallen ihres Trägers: ohne sie bringen sie nichts
     p += kr * (1 + orb * 0.15) + tone * 8 * rate * dps * W.a + hold * (sh + AG.FIND.HOLD_W * tough * W.d);
     // erfüllte Sternfelder aus dem Rucksack

@@ -774,6 +774,7 @@
        Feenstaub, Stimmgabel, Prisma und Wunschstern, solange sie nichts Passendes berühren */
     packRests(k, r = this.run(), field) {
       const g = this.piece(k, r), f = field || this.fieldArmy(r, true);
+      if (!g.h && AG.FINDS[g.id].wald) return !!this.waldMiss(k, r, f);
       return g.h ? !this.wearer(g.h, f) : this.helps(k, r) ? !this.helpFor(k, r, f).length : !this.findFor(k, r, f).length && !this.tuneFor(k, r).length;
     },
 
@@ -795,9 +796,12 @@
     findFor(k, r = this.run(), field, id) {
       const f = field || this.fieldArmy(r), out = [];
       if (this.helps(k, r, id) || (!id && this.idles(k, r))) return out;
+      if (this.forAll(k, r)) return this.packHas(k, r) ? f.slice() : out;
       this.packTouch(k, r).forEach(o => { const g = this.piece(o, r), w = g.h && this.wearer(g.h, f); if (w && !out.includes(w)) out.push(w); });
       return out;
     },
+    /* Leitstücke des Flüsterwalds gelten für alle Helden, egal, was sie berühren */
+    forAll(k, r = this.run()) { const g = this.piece(k, r), F = g && AG.FINDS[g.id]; return !!(F && F.wald && F.glanz); },
     /* Hat Fundstück k die Wirkung key? */
     gives(key, k, r = this.run()) { const g = this.piece(k, r), F = g && AG.FINDS[g.id]; return !!(F && F.fx[key]); },
     /* Ist Stück k der Feenstaub (hebt berührte Fundstücke um einen Stern)? */
@@ -928,8 +932,10 @@
         const o = to(n).find(m => m.id && !m.gear && !F[m.id].kopie && !F[m.id].glanz && m.it.x + box(m)[0] === n.it.x && m.it.y < n.it.y + h && m.it.y + box(m)[1] > n.it.y); if (o) { n.as = o.id; n.d = F[o.id]; } });
       const inPack = q => L.filter(n => hat(n.d, q)).length, farben = new Set(L.flatMap(n => n.d.fam || [])).size;
       L.forEach(n => { n.st = 1; n.fl = 1; n.by = []; n.jn = 0; n.hs = [];
-        (n.gear ? [n] : to(n)).forEach(m => { const a = m.gear && this.wearer(m.g.h, f); if (a && !n.hs.includes(a)) n.hs.push(a); });
+        if (n.d.glanz) n.hs = f.slice();
+        else (n.gear ? [n] : to(n)).forEach(m => { const a = m.gear && this.wearer(m.g.h, f); if (a && !n.hs.includes(a)) n.hs.push(a); });
         n.f = to(n).filter(m => m.id);
+        if (n.d.alle && n.d.alle.t === 'farben') n.jn = farben;
         const j = n.d.je; if (!j) return;
         n.jn = j.t === 'sack' ? inPack(j.f) : j.t === 'zeug' ? to(n).filter(m => m.gear).length : j.t === 'waffe' ? to(n).filter(m => m.gear && m.gear.type === 'weapon').length : j.t === 'farben' ? new Set(n.f.flatMap(m => m.d.fam || [])).size
           : j.t === 'ecke' ? (() => { const [w, h] = box(n); return (n.it.x === 0 || n.it.x + w === W) && (n.it.y === 0 || n.it.y + h === H) ? 1 : 0; })()
@@ -954,7 +960,7 @@
     /* Schätzung, wie oft jedes Stück je Sekunde auslöst (n.rt), für die Kampfkraft: So oft passiert ein Ereignis einem Helden von allein (EV),
        dazu, was andere Stücke auslösen – ein paar Runden, bis es sich einpendelt */
     waldRate(L, N) {
-      const EV = { treffer: 1, krit: 0.5, getroffen: 1.2, faehig: 0.05, heil: 0.04, schild: 0.03, gift: 0, faellt: 0.1, start: 0.02, uhr: 9, nachbar: 0 }, act = L.filter(n => n.d.w.length && n.hs.length);
+      const EV = { treffer: 0.2, krit: 0.05, getroffen: 0.35, faehig: 0.08, heil: 0.06, schild: 0.04, gift: 0, faellt: 0.06, start: 0.03, uhr: 2, nachbar: 0 }, act = L.filter(n => n.d.w.length && n.hs.length);
       L.forEach(n => { n.rt = 0; });
       const both = (o, n) => o.hs.filter(h => n.hs.includes(h)).length;
       const from = (n, w) => { let v = EV[w] * (w === 'uhr' || w === 'faellt' ? 1 : n.hs.length); const key = { heil: ['heil'], schild: ['schild'], gift: ['gift', 'nebel'] }[w];
@@ -964,6 +970,20 @@
       for (let t = 0; t < 5; t++) act.forEach(n => { const p = n.d.p / n.fl, rest = l => l > 0 ? 1 / (p + 1 / l) : 0; let z = 0;
         act.forEach(o => { if (o !== n && o.d.z && o.nb.includes(n.k)) z += o.rt; });
         n.rt = n.d.w.reduce((a, w) => a + rest(from(n, w)), 0) + (n.d.z ? rest(z) : z); });
+    },
+    /* Was fehlt einem gepackten Waldstück, damit es wirkt? → Text für „Fehlt: …“ oder '' (es wirkt) */
+    waldMiss(k, r = this.run(), field, list = r.pack.it) {
+      const f = field || this.fieldArmy(r, true), w = this.wald(r, f, list).get(k); if (!w) return '';
+      const id = w.as || this.piece(k, r).id, D = AG.FINDS[id], fam = q => AG.FAMS[q].name;
+      if (D.kopie) return 'ein Fundstück links daneben';
+      if (w.hf) return w.hf.length ? '' : D.nb ? D.nb.f === '*' ? 'ein Fundstück daneben' : D.nb.f === 'uhr' ? 'ein Stück mit „Alle … Sekunden“' : `ein ${fam(D.nb.f)}-Stück daneben`
+        : D.alle ? D.alle.t === 'gross' ? 'ein großes Fundstück' : D.alle.t === 'klein' ? 'ein kleines Fundstück' : 'ein anderes Fundstück' : D.je ? `ein ${fam(D.je.f)}-Stück` : D.eq ? 'ein passendes Fundstück' : 'ein Fundstück mit weniger Sternen';
+      if (!w.hs.length) { const h = D.glanz ? 0 : this.packTouch(k, r, list).map(o => this.piece(o, r).h).find(Boolean);
+        return D.glanz ? 'ein Held auf dem Feld' : h ? `${AG.HEROES[h].name} ${r.army.some(a => a.id === h) ? 'auf dem Feld' : 'in der Gruppe'}` : 'Ausrüstung direkt daneben'; }
+      if (D.je && !w.jn) return { waffe: 'eine Waffe daneben', farben: 'ein Fundstück daneben', ecke: 'eine Ecke des Rucksacks', leer: 'ein leeres Feld daneben' }[D.je.t] || 'das passende Stück';
+      if (D.w.length && !w.rt) return D.w.includes('nachbar') ? 'ein Nachbar, der auslöst' : 'Gift für denselben Helden';
+      if (D.z && !Object.keys(D.a).length && !w.nb.length) return D.zs ? `ein ${fam(D.zs)}-Stück mit Auslöser` : 'ein Nachbar mit Auslöser';
+      return '';
     },
     /* Stärkt Waldstück id andere Stücke statt Helden? */
     waldHelps(id) { const D = AG.FINDS[id]; return !!(D.nb || D.alle || D.eq || D.fx.lift || (D.je && D.je.st)); },

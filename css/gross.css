@@ -1,0 +1,78 @@
+/* Der große Rucksack des Flüsterwalds: Laden (js/screens/shop.js, Fenster mit der Klasse „gross“) und der Satz „Wann → Was“ (IF.chain) */
+
+/* ---------- Angebot: fünf schmale Karten, daneben die Seitentasche als sechste Spalte ---------- */
+.gross .sp-offers { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.gross.ohne .sp-offers { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.gross .sp-card { height: 97px; border-width: 2px; border-radius: 9px; }
+.gross .sp-card .art { height: 69px; }
+.gross .sp-card .art .ic { top: 17px; width: 42px; height: 42px; margin-left: -21px; }
+.gross .sp-card .art .fsg { left: 3px; top: 3px; } .gross .sp-card .art .fsg.r { left: auto; right: 3px; }
+.gross .sp-card .art .sp-who { left: 3px; top: 3px; }
+.gross .sp-card .art .sp-set { left: auto; right: 3px; top: 3px; }
+.gross .sp-card .art .plus { right: 2px; top: 2px; padding: 0 3px; font-size: 9.5px; line-height: 13px; }
+.gross .sp-card .art .plus.neu { left: 0; right: 0; top: auto; bottom: 2px; width: 26px; margin: 0 auto; padding: 0; text-align: center; }
+.gross .sp-card .art .pill.stars { bottom: 2px; } .gross .sp-card .art .plus.neu + .pill.stars { bottom: 15px; }
+.gross .sp-card .row { height: 24px; margin: 0; padding: 0 4px 0 5px; grid-template-columns: 1fr auto; }
+.gross .sp-card .row .sh { justify-items: start; place-items: center start; }
+.gross .sp-card .row .pr .ic { width: 14px; height: 14px; }
+.gross .sp-shape u { width: 5px; height: 5px; } .gross .sp-card .sp-shape { gap: 1.5px; }
+/* Rückgabe: über den fünf Karten, nicht über der Seitentasche */
+.gross .sp-back { right: calc((100% + 5px) / 6 - 4px); } .gross.ohne .sp-back { right: -4px; }
+
+/* ---------- Seitentasche: zwei Plätze übereinander, zusammen so hoch wie eine Karte ---------- */
+.gross .sp-side { position: relative; width: auto; height: 97px; border-radius: 0; background: none; box-shadow: none; }
+.gross .sp-side::before { display: none; }
+.gross .sp-side .sp-cell { width: 100%; height: 46px; border-radius: 9px; background: linear-gradient(180deg, #7d5230, #64401f); box-shadow: inset 0 0 0 2px #3d2410, inset 0 3px 5px 1px rgba(0,0,0,.35); display: grid; place-items: center; }
+.gross .sp-side .sp-cell svg { width: 20px; height: 20px; fill: rgba(255,226,170,.4); display: block; }
+.gross .sp-side .sp-it { border-radius: 9px; }
+
+/* ---------- Rucksack: immer gleich große Felder; kleinere Rucksäcke liegen in der Mitte ihrer späteren Größe ---------- */
+.sheet.shop.gross { --th: 307px; }
+.gross .sp-table { height: var(--th); background: none; box-shadow: none; }
+.sp-grow { position: relative; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 14px; }
+.sp-ring { position: absolute; box-sizing: border-box; border: 2px dashed rgba(110,67,29,.32); border-radius: 14px; pointer-events: none; }
+.sp-ring.end { border: 0; background: rgba(110,67,29,.09); }
+.sp-ring span { position: absolute; left: 0; right: 0; top: 2px; text-align: center; font: 700 13px/18px var(--body); color: #6b4a2a; white-space: nowrap; }
+.sp-grow .sp-bag { position: relative; }
+/* frisch dazugekommene Felder leuchten einmal auf */
+.sp-cell.neu { animation: spNeu 1.5s ease-out both; }
+@keyframes spNeu { 0% { opacity: 0; transform: scale(.4); } 35% { opacity: 1; transform: scale(1.08); } 55% { transform: scale(1); } }
+
+/* ---------- Pfeile: was löst was aus? ---------- */
+.sp-arr { position: absolute; z-index: 7; overflow: visible; pointer-events: none; display: block; }
+.sp-arr path { fill: var(--c); stroke-linejoin: round; } .sp-arr .r path { fill: var(--c2); } .sp-arr path:first-child { stroke: #2a1206; stroke-width: 5.5; } .sp-arr path + path { stroke: #fff6e0; stroke-width: 2.8; paint-order: stroke; }
+.sp-arr.big path:first-child { stroke-width: 5; } .sp-arr.big path + path { stroke-width: 2.4; }
+
+/* ---------- Infofeld ---------- */
+.sheet.shop.gross .rc-btns .btn { height: 50px; min-height: 50px; }
+.sheet.shop.gross .sp-info.if { height: 124px; gap: 5px; justify-content: center; }
+.gross .if-h { flex: none; }
+.if-end { display: flex; align-items: center; gap: 7px; }
+.if-turn { box-sizing: border-box; width: 36px; height: 36px; margin: 0; padding: 0; border: 0; border-radius: 10px; display: grid; place-items: center; cursor: pointer; background: linear-gradient(180deg, #8a5a30, #6e431d); box-shadow: 0 2px 0 #3d2410; color: #ffe9b8; }
+.if-turn svg { width: 20px; height: 20px; fill: currentColor; display: block; } .if-turn:active { transform: translateY(1px); box-shadow: 0 1px 0 #3d2410; }
+.if-do { box-sizing: border-box; width: 118px; height: 36px; margin: 0; padding: 0; border: 0; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(180deg, #ffe08a, #e9a92c); color: #4a2c00; font: 700 12.5px/1 var(--head); letter-spacing: .01em; box-shadow: 0 2px 0 #8a5a10; cursor: pointer; }
+.if-do:active { transform: translateY(1px); box-shadow: 0 1px 0 #8a5a10; } .if-do.drop { background: none; box-shadow: inset 0 0 0 2px #c88a06; }
+.if-u .up { color: #247027; } .if-u .go, .if-u .go b { color: #8a5a00; }
+/* Werte eines Stücks: eine Zeile, Zahl und Wort nebeneinander */
+.gross .sp-info .if-c { flex: none; height: 27px; }
+.gross .sp-info .if-c > div { display: flex; align-items: baseline; justify-content: center; gap: 4px; }
+.gross .sp-info .if-c b { font-size: 15.5px; line-height: 27px; } .gross .sp-info .if-c small { font-size: 13px; line-height: 27px; }
+.gross .sp-info .if-c.big { height: 75px; } .gross .sp-info .if-c.big > div { display: block; } .gross .sp-info .if-c.big b { font-size: 26px; line-height: 31px; } .gross .sp-info .if-c.big small { display: block; font-size: 14.5px; line-height: 19px; }
+.gross .sp-info .if-r { flex: none; height: 43px; } .gross .sp-info .if-p { width: 33px; height: 33px; } .gross .sp-info .if-p > img { width: 28px; height: 28px; } .gross .sp-info .if-p.free::before { width: 23px; height: 23px; }
+.gross .sp-info .if-r.two .if-p { width: 33px; height: 33px; } .gross .sp-info .if-r.two { grid-template-columns: 84px minmax(0, 1fr); }
+.gross .sp-info .if-t > b { font-size: 14.5px; line-height: 19px; } .gross .sp-info .if-t > small { font-size: 13.5px; line-height: 17px; }
+.gross .sp-info .if-say { flex: none; font-size: 15px; line-height: 20px; }
+.gross .sp-info .if-c.sum { height: 41px; } .gross .sp-info .if-c.sum > div { display: block; } .gross .sp-info .if-c.sum b { font-size: 18px; line-height: 21px; } .gross .sp-info .if-c.sum small { display: block; font-size: 13px; line-height: 15px; }
+
+/* ---------- „Wann → Was“: links, was passieren muss, rechts, was dann geschieht ---------- */
+.if-w { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr); align-items: center; height: 75px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; text-align: center; background: #f0e3c4; color: #3a2210; }
+.if-w > div { min-width: 0; }
+.if-w b { display: block; font: 700 15px/18px var(--body); white-space: nowrap; } .if-w u { text-decoration: none; }
+.if-w small { display: block; font: 500 13px/16px var(--body); color: #5b4124; white-space: nowrap; }
+.if-w .n1 b { font-size: 16px; line-height: 21px; } .if-w .n4 b { font-size: 14px; line-height: 16.5px; } .if-w .n3 b { font-size: 14.5px; line-height: 17.5px; } .if-w .n3 small { line-height: 15px; }
+.if-w > i { display: grid; place-items: center; width: 24px; height: 24px; margin: 0 auto; border-radius: 50%; } .if-w > i svg { width: 22px; height: 22px; display: block; fill: #b98a4a; }
+.if-w.on { background: linear-gradient(180deg, #d4f0c6, #b5e2a2); box-shadow: inset 0 0 0 2px #3c8b3a; color: #17401a; } .if-w.on small { color: #2a5a20; } .if-w.on > i svg { fill: #2f7d2c; }
+/* von Nachbarn verbessert: kleiner grüner Pfeil nach oben */
+.if-w .up::after { content: ''; display: inline-block; margin-left: 3px; vertical-align: 2px; border: 4px solid transparent; border-top: 0; border-bottom: 6.5px solid #1f8f2c; } .if-w.no .up::after, .if-w.aus .up::after { border-bottom-color: #857661; }
+.if-w.no { background: #e8dfcd; box-shadow: none; color: #74654e; } .if-w.no small { color: #857661; } .if-w.no > i { background: #c53f2c; } .if-w.no > i svg { width: 16px; height: 16px; }
+.if-w.aus { background: #dbd2c0; color: #7b6d57; } .if-w.aus small { color: #6b5d48; } .if-w.aus > i svg { fill: #a3957d; }

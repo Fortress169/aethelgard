@@ -44,7 +44,7 @@
   };
   /* Fundstück f = { id, s, v, n, gr, e, x2 } → { cols: [[Zahl, Wort]], t: wann } */
   const find = f => {
-    if (AG.FINDS[f.id].wald) { const w = AG.waldSay(f); return { cols: w.a.map(x => x.length > 1 ? x : [x[0], '']), t: w.w }; }
+    if (AG.FINDS[f.id].wald) { const w = AG.waldSay(f); return { cols: w.a.map(x => x.length > 1 ? x : [x[0], '']), t: AG.waldText(f, 1).split(':')[0] }; }
     const F = AG.FINDS[f.id], o = F.kri && f.e == null ? Object.assign({}, f, { e: AG.krSec(f.id, 0, f.s) }) : f, a = FIND[f.id](AG.findAt(f).fx, AG.findStars(f), o);
     return Array.isArray(a[0]) ? { cols: a.filter(Array.isArray), t: a.find(x => typeof x === 'string') || '' } : { cols: [[a[0], a[1]]], t: a[2] || '' };
   };
@@ -105,14 +105,15 @@
   const pic = icon => `<img src="${AG.iconSrc(icon)}" alt="" draggable="false">`;
   /* Name eines Stücks; lange nehmen ihre Kurzform („Glutherz“ statt „Glutherz des Hortdrachen“) */
   const name = (id, max = 19) => { const D = AG.pdef(id), n = clean(D.name); return n.length > max && D.short ? clean(D.short) : n; };
-  /* Kopf: { id, name (sonst der des Stücks), p (Plus), s + up (Sterne, einer davon vom Feenstaub), line (HTML), who: [Helden], q: Bild geheim } */
+  /* Kopf: { id, name (sonst der des Stücks), p (Plus), s + up (Sterne, einer davon vom Feenstaub), line (HTML), who: [Helden], q: Bild geheim, end: Knopf ganz rechts (HTML) } */
   const head = o => {
     const D = AG.pdef(o.id), f = o.q ? [] : AG.famsOf(o.id), n = (o.s > 1 || o.up ? o.s : 0) + (o.up ? 1 : 0), who = o.who || [], nm = `${clean(o.name || name(o.id))}${o.p ? ` +${o.p}` : ''}`;
     const eng = nm.length * 9.9 + (n ? 6 + 15 * n : 0) > (who.length > 3 ? 180 : who.length > 2 ? 192 : who.length > 1 ? 184 : 205);   // langer Name neben Sternen und Gesichtern
     return `<div class="if-h" style="--c:${AG.pcolor(o.id)};${o.q ? '' : AG.famVars(o.id)}"><span class="if-pic${o.q ? ' q' : ''}">${o.q ? '<b>?</b>' : pic(D.icon)}${f.map((x, i) => `<em class="${i ? 'r' : ''}" style="--c:${AG.FAMS[x].col}">${AG.famSvg(x)}</em>`).join('')}</span>`
       + `<div class="if-n"><div${eng ? ' class="eng"' : ''}><b>${nm}</b>${n ? `<span class="if-st">${Array.from({ length: n }, (_, i) => STAR_SVG(o.up && i === n - 1 ? 'up' : '')).join('')}</span>` : ''}</div>${o.line ? `<div class="if-u">${o.line}</div>` : ''}</div>`
-      + `${who.length ? `<span class="if-who${who.length > 2 ? ` many m${who.length}` : ''}">${who.map(h => `<i style="--c:${AG.HEROES[h].color}">${AG.face(h)}</i>`).join('')}</span>` : '<span></span>'}</div>`;
+      + ends(`${who.length ? `<span class="if-who${who.length > 2 ? ` many m${who.length}` : ''}">${who.map(h => `<i style="--c:${AG.HEROES[h].color}">${AG.face(h)}</i>`).join('')}</span>` : '<span></span>'}`, o.end) + '</div>';
   };
+  const ends = (who, end) => end ? `<span class="if-end">${who}${end}</span>` : who;
   /* Kopf einer Familie: statt des Bildes ihr Zeichen */
   const famHead = (f, line) => `<div class="if-h" style="--c:${AG.FAMS[f].col}"><span class="if-pic fam">${AG.famSvg(f)}</span><div class="if-n"><div><b>Familie ${AG.FAMS[f].name}</b></div><div class="if-u">${line}</div></div><span></span></div>`;
   /* Werte: [[Zahl, Wort]]; eine einzelne mit t wird zur Überschrift */
@@ -123,6 +124,15 @@
   const how = f => { const b = find(f); return b.cols.length > 1 ? b.t : ''; };
   /* Zeile unter dem Namen eines Fundstücks: seine Art, dazu wann es wirkt (few: wenig Platz neben den Gesichtern) */
   const line = (f, few) => { const art = AG.famText(f.id), t = how(f); return !t ? art : few || art.length + t.length > 32 ? t.replace(/^./, c => c.toUpperCase()) : `${art} · ${t}`; };
+  /* Waldstück f = Sorte oder Stand im Rucksack (Expedition.findState): sein Satz „Wann → Was“ als eine Fläche mit zwei gleichen Hälften.
+     state 'on' grün mit Pfeil = wirkt · 'no' blass mit rotem Strich und Ausrufezeichen = es fehlt etwas · 'of' hell = noch nicht im Rucksack ·
+     'aus' = ruht. Was Nachbarn verbessern (Zahl oder Pause), ist grün. */
+  const PFEIL = '<svg viewBox="0 0 24 24"><path d="M3.500 9.800h8.700V4.600L20.800 12l-8.600 7.400v-5.200H3.500z"/></svg>';
+  const chain = (f, state = 'of', cls = '') => {
+    const o = typeof f === 'string' ? { id: f } : f, w = AG.waldSay(o), b = AG.waldSay({ id: o.id, as: o.as, s: o.s, gr: o.gr, jn: o.jn }), up = (x, y) => x !== y ? ' class="up"' : '';
+    return `<div class="if-w ${state}${cls ? ' ' + cls : ''}"><div class="n${w.w.length}">${w.w.map((x, i) => `<b${up(x, b.w[i])}>${x}</b>`).join('')}${w.ws ? `<small${up(w.ws, b.ws)}>${w.ws}</small>` : ''}</div>`
+      + `<i>${state === 'no' ? NO : PFEIL}</i><div class="n${w.a.length}">${w.a.map((x, i) => `<b>${x.length > 1 ? `<u${up(x[0], (b.a[i] || [])[0])}>${x[0]}</u> ${x[1]}` : x[0]}</b>`).join('')}${w.as ? `<small>${w.as}</small>` : ''}</div></div>`;
+  };
   /* Zwei gleich breite Felder: was es mit zwei und mit drei Sternen bringt */
   const steps = id => { const at = s => find({ id, s }).cols, w = n => n + (/^−\d+$/.test(n) ? NB + 's' : /^\d+$/.test(n) ? '×' : '');
     return `<div class="if-s${at(3).length > 1 ? ' zwei' : ''}">${[2, 3].map(s => `<span><span class="if-st">${STAR_SVG().repeat(s)}</span><b>${at(s).map(c => w(c[0])).join(' · ')}</b></span>`).join('')}</div>`; };
@@ -168,5 +178,5 @@
     const w = over(); if (w > 0) b.style.setProperty('font-size', `${Math.max(11, 13.6 * (1 - (w + 1) / b.offsetWidth)).toFixed(2)}px`, 'important');
     const u = n.querySelector('.if-u'), x = u ? u.scrollWidth - n.clientWidth : 0; if (x > 0) u.style.fontSize = `${Math.max(12, 13.5 * (1 - (x + 1) / u.scrollWidth)).toFixed(2)}px`; };
   const open = (el, html) => { AG.UI.tip(el, html, 'if'); const t = AG.UI._tip.t; fit(t); t.style.setProperty('--c', t.querySelector('.if-h').style.getPropertyValue('--c')); return AG.UI._tip; };
-  AG.Info = { spots, mini, body, foot, starFoot, findFoot, open, fit, kind, name, KIN, find, star, starLine, perk, head, famHead, cols, say, effect, how, line, steps, stats, row, stars, place, clean, N, pct };
+  AG.Info = { spots, mini, body, foot, starFoot, findFoot, open, fit, kind, name, KIN, find, star, starLine, perk, head, famHead, cols, say, effect, how, line, steps, stats, row, stars, chain, place, clean, N, pct };
 })();
