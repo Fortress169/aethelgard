@@ -12,10 +12,10 @@
 .gross .sp-card .art .plus { right: 2px; top: 2px; padding: 0 3px; font-size: 9.5px; line-height: 13px; }
 .gross .sp-card .art .plus.neu { left: 0; right: 0; top: auto; bottom: 2px; width: 26px; margin: 0 auto; padding: 0; text-align: center; }
 .gross .sp-card .art .pill.stars { bottom: 2px; } .gross .sp-card .art .plus.neu + .pill.stars { bottom: 15px; }
-.gross .sp-card .row { height: 24px; margin: 0; padding: 0 4px 0 5px; grid-template-columns: 1fr auto; }
+.gross .sp-card .row { height: 24px; margin: 0; padding: 0 3px 0 4px; grid-template-columns: 1fr auto; }
 .gross .sp-card .row .sh { justify-items: start; place-items: center start; }
-.gross .sp-card .row .pr .ic { width: 14px; height: 14px; }
-.gross .sp-shape u { width: 5px; height: 5px; } .gross .sp-card .sp-shape { gap: 1.5px; }
+.gross .sp-card .row .pr { gap: 1px; } .gross .sp-card .row .pr .ic { width: 13px; height: 13px; }
+.gross .sp-shape u { width: 4px; height: 4px; border-radius: 1px; } .gross .sp-card .sp-shape { gap: 1px; }
 /* Rückgabe: über den fünf Karten, nicht über der Seitentasche */
 .gross .sp-back { right: calc((100% + 5px) / 6 - 4px); } .gross.ohne .sp-back { right: -4px; }
 
@@ -37,6 +37,22 @@
 /* frisch dazugekommene Felder leuchten einmal auf */
 .sp-cell.neu { animation: spNeu 1.5s ease-out both; }
 @keyframes spNeu { 0% { opacity: 0; transform: scale(.4); } 35% { opacity: 1; transform: scale(1.08); } 55% { transform: scale(1); } }
+
+/* ---------- Freie Formen: Winkel, Haken, Treppe, T, Kreuz ---------- */
+/* Fläche, Rand und Leuchten zeichnet ein SVG in der Form (shop.js, polyBg). In den leeren Ecken des Kastens liegen andere Stücke: Dort geht jeder Tipp durch. */
+.sp-it.poly { background: none !important; box-shadow: none !important; border-radius: 0; overflow: visible; pointer-events: none; --rim: color-mix(in srgb, var(--el) 70%, #fff8e6); --ring: transparent; --glow: drop-shadow(0 1.5px 1.2px rgba(0,0,0,.55)); }
+.sp-poly { position: absolute; left: 0; top: 0; display: block; overflow: visible; filter: var(--glow); }
+.sp-poly path { stroke-linejoin: round; } .sp-poly .ring, .sp-poly .in, .sp-poly .rim { fill: none; } .sp-poly .bg { pointer-events: auto; }
+.sp-poly .ring { stroke: var(--ring); stroke-width: 5; } .sp-poly .in { stroke: rgba(255,255,255,.35); stroke-width: 1.5; } .sp-poly .rim { stroke: var(--rim); stroke-width: 1.5; }
+.sp-poly .a { stop-color: var(--bg, #f6f9de); } .sp-poly .b { stop-color: var(--bg2, #cde0a0); }
+.sp-it.poly .sp-im, .sp-it.poly .pill { pointer-events: none; }
+.sp-it.poly .fsg { left: calc(1px + var(--sl)); } .sp-it.poly .fsg.r { left: auto; right: calc(1px + var(--sr)); }
+.sp-it.poly .pill.stars { left: var(--bl); right: var(--br); }
+.sp-it.poly.sel, .sp-it.poly.hit, .sp-it.poly.slid, .sp-it.poly.sp-new, .sp-it.poly.fz, .sp-it.poly.near.gold, .sp-it.poly.mate, .sp-it.poly.goal { --ring: #ffd24a; --glow: drop-shadow(0 0 4px rgba(255,180,60,.9)); }
+.sp-it.poly.near { --ring: #9be07f; --glow: drop-shadow(0 0 4px rgba(140,230,110,.9)); }
+.sp-it.poly.near.gold { --ring: #ffd24a; --glow: drop-shadow(0 0 4px rgba(255,180,60,.9)); }
+.sp-it.poly.fuse, .sp-it.poly.fz, .sp-it.poly.near.gold, .sp-it.poly.mate, .sp-it.poly.goal { --rim: #e9a92c; }
+.sp-ghost > .sp-it.poly { --glow: drop-shadow(0 8px 7px rgba(0,0,0,.5)); } .sp-fly .sp-poly .bg { pointer-events: none; }
 
 /* ---------- Pfeile: was löst was aus? ---------- */
 .sp-arr { position: absolute; z-index: 7; overflow: visible; pointer-events: none; display: block; }

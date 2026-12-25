@@ -478,3 +478,28 @@ AG.FITC = {
   'it-staff': [-0.035,0.016,0.603],
   'it-sword': [0.012,-0.008,0.617]
 };
+/* Wie das Bild in einer freien Form liegt (Feld 46, Fuge 3): [Kante des Bilds, Winkel, Mitte x, Mitte y] */
+AG.FORMFIT = {
+  'itm-f_baerenkralle': [74.5,40,56.5,29.5],
+  'itm-f_sturmfalke': [97.8,45,79.5,64.5],
+  'itm-f_moosherz': [66.9,-45,65.5,65.5],
+  'itm-f_jungbrunnen': [85.1,0,72.5,52.5],
+  'itm-f_feenfluegel': [104.4,-45,68.0,68.0],
+  'itm-f_mondsplitter': [93.0,-10,45.0,48.0],
+  'itm-f_morgentau': [74.2,0,57.0,62.0],
+  'itm-f_fliegenpilz': [87.4,0,72.5,44.5],
+  'itm-f_basilisk': [87.6,25,41.5,65.5],
+  'itm-f_blutfledermaus': [100.0,-10,76.0,34.0],
+  'itm-f_natternzahn': [117.6,35,73.0,70.0],
+  'itm-f_sternenpanzer': [105.8,10,69.5,79.5],
+  'itm-f_schlangenranke': [78.6,30,69.5,48.5],
+  'itm-f_sternschnuppe': [81.6,-25,71.5,97.5],
+  'itm-f_hexenroehrling': [82.2,0,72.0,41.0],
+  'itm-f_schneckenburg': [65.7,-5,33.5,60.5],
+  'itm-f_sternenhorn': [110.2,-10,58.0,42.0],
+  'itm-f_dornenkobra': [71.3,-25,27.5,56.5],
+  'itm-f_einhorn': [66.5,-30,27.5,57.5],
+  'itm-f_nebelgeist': [64.5,20,66.5,65.5],
+  'itm-f_himmelswal': [91.6,-45,61.0,56.0],
+  'itm-f_hexentrank': [119.9,5,69.0,82.0]
+};

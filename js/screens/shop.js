@@ -49,7 +49,13 @@
      Der Umriss des Motivs liegt mit festem Rand im Feld; oben links bleibt Platz für das Gesicht des Trägers.
      num: 'bar' und 'low': Unten bleibt Platz für den Balken der Bilanz (battle.js, packView). Sonst: Über dem Bild steht eine Zahl (Keimling) – es rückt darunter, beim Kristall (num = 'e') nach rechts unten neben seine Sekunden. flat: so schräg, wie es gemalt ist (großes Stück in einem Feld). */
   const picture = (id, rot, w, h, face, num, flat) => {
-    const I = AG.pdef(id), F = (AG.FIT && AG.FIT[I.icon]) || [1, 1, 0, 0, 0], sh = AG.shapeOf(id), long = !flat && sh[0] !== sh[1];
+    const I = AG.pdef(id), Z = !flat && AG.isPoly(id) && AG.FORMFIT && AG.FORMFIT[I.icon];
+    if (Z) {   // freie Form: Wie das Bild darin liegt, ist gemessen (Feld 46, Fuge 3). Gedreht wird die ganze Form samt Bild.
+      const [bw, bh] = AG.shapeOf(id), W0 = bw * 49 - 3, H0 = bh * 49 - 3, t = (rot || 0) % 4, z = w / (t & 1 ? H0 : W0), [s, a, cx, cy] = Z, f = v => Math.round(v * z * 10) / 10;
+      const [x, y] = [[cx, cy], [H0 - cy, cx], [W0 - cx, H0 - cy], [cy, W0 - cx]][t], ang = a + 90 * t;
+      return `${polyBg(id, t, w, h, z)}<img class="sp-im" src="${src(I.icon)}" alt="" draggable="false" style="width:${f(s)}px;height:${f(s)}px;left:${f(x - s / 2)}px;top:${f(y - s / 2)}px${ang ? `;transform:rotate(${ang}deg)` : ''}">`;
+    }
+    const F = (AG.FIT && AG.FIT[I.icon]) || [1, 1, 0, 0, 0], sh = AG.shapeOf(id), long = !flat && sh[0] !== sh[1];
     let [bw, bh, cx, cy] = F, ang = 0;
     if (long && F[4]) { ang = F[4]; [bw, bh, cx, cy] = F.slice(5); }
     if (rot) { ang += 90; [bw, bh, cx, cy] = [bh, bw, -cy, cx]; }
@@ -61,6 +67,35 @@
     return `<img class="sp-im" src="${src(I.icon)}" alt="" draggable="false" style="width:${f(s)}px;height:${f(s)}px;left:${f(x)}px;top:${f(y)}px${ang ? `;transform:rotate(${ang}deg)` : ''}">`;
   };
   AG.packPic = picture;
+  /* Umriss einer freien Form als SVG-Pfad: rundum mit Ecken von 8 Punkten, nach innen versetzt um d (für die Linien im Rand) */
+  const polyPath = (cells, d = 0) => {
+    const on = new Set(cells.map(c => c.join())), has = (x, y) => on.has(x + ',' + y), E = new Map(), P = 49, L = 46;
+    const add = (x, y, X, Y, dir, line) => E.set(x + ',' + y, { to: X + ',' + Y, dir, line });   // im Uhrzeigersinn: 0 rechts, 1 runter, 2 links, 3 hoch
+    cells.forEach(([x, y]) => {
+      if (!has(x, y - 1)) add(x, y, x + 1, y, 0, y * P + d); if (!has(x + 1, y)) add(x + 1, y, x + 1, y + 1, 1, x * P + L - d);
+      if (!has(x, y + 1)) add(x + 1, y + 1, x, y + 1, 2, y * P + L - d); if (!has(x - 1, y)) add(x, y + 1, x, y, 3, x * P + d); });
+    const loop = []; let k = [...E.keys()][0]; for (let i = 0; i < E.size; i++) { const e = E.get(k); if (!loop.length || loop[loop.length - 1].dir !== e.dir) loop.push(e); k = e.to; }
+    if (loop.length > 1 && loop[0].dir === loop[loop.length - 1].dir) loop.pop();
+    const V = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+    return loop.map((b, i) => { const a = loop[(i + loop.length - 1) % loop.length], out = (b.dir - a.dir + 4) % 4 === 1, R = out ? Math.max(0, 8 - d) : 8 + d;
+      const x = a.dir & 1 ? a.line : b.line, y = a.dir & 1 ? b.line : a.line, p = [x - V[a.dir][0] * R, y - V[a.dir][1] * R], q = [x + V[b.dir][0] * R, y + V[b.dir][1] * R];
+      return `${i ? 'L' : 'M'}${p.join(' ')}A${R} ${R} 0 0 ${out ? 1 : 0} ${q.join(' ')}`; }).join('') + 'Z';
+  };
+  /* Die Fläche einer freien Form: Rand und Farbe wie bei den anderen Feldern (Farben aus css/gross.css, .poly). Nur sie nimmt Tipps an –
+     in den leeren Ecken ihres Kastens liegen ja andere Stücke. */
+  const POLY = new Map(); let polyN = 0;
+  const polyBg = (id, rot, w, h, z) => {
+    const key = AG.cellsOf(id, rot).join(';'); let o = POLY.get(key);
+    if (!o) POLY.set(key, o = [0, 0.75, 2.25].map(d => polyPath(AG.cellsOf(id, rot), d)));
+    const g = 'pg' + (polyN = (polyN + 1) % 9999);
+    return `<svg class="sp-poly" width="${w}" height="${h}" viewBox="0 0 ${Math.round(w / z * 100) / 100} ${Math.round(h / z * 100) / 100}"><defs><linearGradient id="${g}" x1="0" y1=".1" x2="1" y2=".9"><stop class="a" offset=".25"/><stop class="b" offset=".75"/></linearGradient></defs><path class="ring" d="${o[0]}"/><path class="bg" d="${o[0]}" fill="url(#${g})"/><path class="in" d="${o[2]}"/><path class="rim" d="${o[1]}"/></svg>`;
+  };
+  /* Wo bei einer freien Form die Zeichen und Sterne sitzen: Zeichen an den Enden der obersten Reihe, Sterne unter der untersten.
+     → { l, r } (oberste Reihe), { bl, br } (unterste): Abstand vom linken und vom rechten Rand des Kastens in Feldern */
+  const ends = (id, rot) => { const c = AG.cellsOf(id, rot), [w, h] = AG.shapeOf(id, rot), row = y => c.filter(q => q[1] === y).map(q => q[0]), a = row(0), b = row(h - 1);
+    return { l: Math.min(...a), r: w - 1 - Math.max(...a), bl: Math.min(...b), br: w - 1 - Math.max(...b) }; };
+  AG.packEnds = ends;
+  const polyCls = id => AG.isPoly(id) ? 'poly' : '', polyVars = (id, rot) => { if (!AG.isPoly(id)) return ''; const e = ends(id, rot); return `;--sl:${e.l * PITCH}px;--sr:${e.r * PITCH}px;--bl:${e.bl * PITCH}px;--br:${e.br * PITCH}px`; };
   /* Fassung: Das Fundstück, das seit dem Vereinen im Stück steckt, als kleine runde Marke. Sie sitzt dort, wo nie eine Sternmarke
      hinkommt: bei stehenden Stücken unten links (neben dem Griff), bei liegenden oben im letzten Feld (wie dort ein Gesicht säße),
      bei großen oben rechts. */
@@ -79,7 +114,9 @@
   /* Kristall: alle wie viel Sekunden er sich entlädt (e), als runde Marke oben links am Stück. x2: neben dem Prisma – entlädt sich doppelt */
   const X2 = '<i class="sp-x2">2×</i>', secsMark = (e, x2) => `<i class="sp-secs"><b>${e}</b>s</i>${x2 ? X2 : ''}`;
   const faceImg = h => `<img class="sp-who" style="--c:${AG.HEROES[h].color}" src="assets/heroes/${AG.picSkin(h)}_face.webp" alt="" draggable="false">`;
-  const shapeGlyph = (w, h) => `<span class="sp-shape" style="grid-template-columns:repeat(${w},5.5px)">${'<u></u>'.repeat(w * h)}</span>`;
+  /* Form eines Stücks als kleine Kästchen (px = Kantenlänge) */
+  const shapeGlyph = (id, rot, px = 5.5) => { const [w, h] = AG.shapeOf(id, rot), on = new Set(AG.cellsOf(id, rot).map(c => c.join()));
+    return `<span class="sp-shape" style="grid-template-columns:repeat(${w},${px}px)">${Array.from({ length: w * h }, (_, i) => on.has(i % w + ',' + Math.floor(i / w)) ? '<u></u>' : '<s></s>').join('')}</span>`; };
 
   /* Maße des Rucksacks und der Seitentasche daneben. inner = ihr Inhalt; die zwei Riemen sitzen auf Höhe der Plätze. */
   const bagSize = (W, H) => `--sc:${C}px;width:${2 * PAD + span(W)}px;height:${2 * PAD + span(H)}px`;
@@ -89,9 +126,9 @@
     return `<div class="sp-side" style="--sc:${C}px;width:${2 * SP + C}px;height:${2 * SP + span(n)}px">${Array.from({ length: n }, (_, i) => `<i class="sp-strap" style="top:${sideY(i) + C / 2}px"></i>`).join('')}${inner}</div>`; };
   const sideCell = i => `<i class="sp-cell" data-side="${i}" style="left:${sideX()}px;top:${sideY(i)}px">${GR ? svg('bag') : ''}</i>`;
   /* Ein Stück in der Seitentasche: immer ein Feld groß, große Stücke zeigen unten rechts ihre Form */
-  const sideTile = (i, { id, h, rot, s, gr, f }, attr = '', cls = '') => { const sh = AG.shapeOf(id, rot);
+  const sideTile = (i, { id, h, rot, s, gr, f }, attr = '', cls = '') => {
     return `<div class="sp-it aside ${h ? '' : findCls(id)} ${cls}" ${attr} style="${look(id)};left:${sideX()}px;top:${sideY(i)}px;width:${sideW()}px;height:${sideH()}px">
-      ${picture(id, 0, sideW(), sideH(), !!h, hasNum(id), true)}${h ? faceImg(h) : signs(id) + findPills(id, s || 1, false, gr || 0)}${setImg(f, C, C)}${sh[0] * sh[1] > 1 ? `<span class="sp-shape" style="grid-template-columns:repeat(${sh[0]},4px)">${'<u></u>'.repeat(sh[0] * sh[1])}</span>` : ''}</div>`; };
+      ${picture(id, 0, sideW(), sideH(), !!h, hasNum(id), true)}${h ? faceImg(h) : signs(id) + findPills(id, s || 1, false, gr || 0)}${setImg(f, C, C)}${AG.sizeOf(id) > 1 ? shapeGlyph(id, rot, 4) : ''}</div>`; };
 
   /* Bild für die Einführungskarte: ein 3×3-Rucksack, in dem die Stücke der Helden schon liegen.
      list = [{ h, id }] – gepackt wird der Reihe nach, was noch Platz findet (große Stücke zuerst, erst ein Stück je Held). */
@@ -134,17 +171,29 @@
     const edge = PAD + (v ? x : y) * PITCH + (fwd ? C : 0) + (out ? (fwd ? -1.5 : 1.5) : (fwd ? 1.5 : -1.5)), base = PAD + (v ? y : x) * PITCH;
     return { key: `${v ? 'v' : 'h'}:${(v ? x : y) + (fwd ? 0 : -1)}:${v ? y : x}`, v, side: fwd ? 0 : 1, at: t => v ? [edge, base + t] : [base + t, edge] };
   };
-  /* Die goldene Lasche zwischen zwei Verwandten: in der Mitte der Fuge. a, b = Lage der beiden ({ x, y }) */
-  const lasche = (a, b) => { const v = a.x !== b.x, W = v ? 13 : 9, H = v ? 9 : 13;
-    return `<i class="sp-kin" style="left:${PAD + Math.max(a.x, b.x) * PITCH + (v ? -G / 2 : C / 2) - W / 2}px;top:${PAD + Math.max(a.y, b.y) * PITCH + (v ? C / 2 : -G / 2) - H / 2}px;width:${W}px;height:${H}px"></i>`; };
+  /* Die Fugen, an denen sich zwei Stücke berühren (A, B = ihre Felder [[x, y], …]), die längste zuerst:
+     [{ v: senkrechte Fuge, line: ihre Lage, from, to: Anfang und Ende, p: Mitte, fwd: B liegt rechts oder unten }] */
+  const seams = (A, B) => {
+    const on = new Set(B.map(c => c.join())), M = new Map();
+    A.forEach(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { if (!on.has(x + dx + ',' + (y + dy))) return;
+      const v = dx !== 0, fwd = dx + dy > 0, n = (v ? x : y) + (fwd ? 1 : 0), key = (v ? 'v' : 'h') + n + fwd; if (!M.has(key)) M.set(key, { v, fwd, n, at: [] }); M.get(key).at.push(v ? y : x); }));
+    const out = [];
+    M.forEach(({ v, fwd, n, at }) => { at.sort((a, b) => a - b); let i = 0;
+      while (i < at.length) { let j = i; while (at[j + 1] === at[j] + 1) j++;
+        const line = PAD + n * PITCH - G / 2, from = PAD + at[i] * PITCH, to = PAD + at[j] * PITCH + C, mid = (from + to) / 2; out.push({ v, fwd, line, from, to, p: v ? [line, mid] : [mid, line] }); i = j + 1; } });
+    return out.sort((a, b) => b.to - b.from - a.to + a.from);
+  };
+  /* Die goldene Lasche zwischen zwei Verwandten: in der Mitte der Fuge s (aus seams) */
+  const lasche = s => { const W = s.v ? 13 : 9, H = s.v ? 9 : 13; return `<i class="sp-kin" style="left:${s.p[0] - W / 2}px;top:${s.p[1] - H / 2}px;width:${W}px;height:${H}px"></i>`; };
+  const felder = (id, it) => AG.cellsOf(id, it.r != null ? it.r : it.rot).map(([x, y]) => [it.x + x, it.y + y]);
   /* Legt alle Marken: tiles = [{ x, y, w, h, face, set, fam }] (Felder), stars = [{ x, y, dx, dy, … }], links = [{ x, y, dx, dy, gold }], plus = [[px, py]]
      → { stars: [{ x, y, v, own: [links/oben, rechts/unten] }], links: [[px, py]] (mit .gold: Punkt des Feenstaubs) } */
   const markLayout = (W, H, tiles, stars, links, plus = []) => {
     const obs = plus.map(p => [p[0], p[1], R_PLUS]), J = new Map(), out = { stars: [], links: [], eng: 0 };
     tiles.forEach(t => { const tx = PAD + t.x * PITCH, ty = PAD + t.y * PITCH, tw = span(t.w), th = span(t.h);
       if (t.face) obs.push([tx + 11.5, ty + 11.5, R_BADGE]);
-      if (t.fam) obs.push([tx + 9.5, ty + 9.5, R_SIGN]);
-      if (t.fam > 1) obs.push([tx + tw - 9.5, ty + 9.5, R_SIGN]);
+      if (t.fam) obs.push([tx + 9.5 + t.e.l * PITCH, ty + 9.5, R_SIGN]);
+      if (t.fam > 1) obs.push([tx + tw - 9.5 - t.e.r * PITCH, ty + 9.5, R_SIGN]);
       if (t.set) { const at = setAt(tw, th); obs.push(at === 'bl' ? [tx + 11.5, ty + th - 11.5, R_BADGE] : [tx + tw - (at === 'tm' ? 34.5 : 11.5), ty + 11.5, R_BADGE]); } });
     const slot = s => { const j = joint(s.x, s.y, s.dx, s.dy, W, H); let e = J.get(j.key); if (!e) J.set(j.key, e = { j, own: [null, null], link: false }); return [e, j]; };
     stars.forEach(s => { const [e, j] = slot(s); e.own[j.side] = s; });
@@ -175,7 +224,7 @@
     let h = '';
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) h += `<i class="sp-cell" style="left:${PAD + x * PITCH}px;top:${PAD + y * PITCH}px"></i>`;
     items.forEach(o => { const sh = AG.shapeOf(o.id, o.rot), w = span(sh[0]), hh = span(sh[1]);
-      h += `<div class="sp-it ${o.h ? '' : findCls(o.id)} ${o.cls || ''}" style="${look(o.id)};left:${PAD + o.x * PITCH}px;top:${PAD + o.y * PITCH}px;width:${w}px;height:${hh}px">${o.q ? '<b class="sp-q">?</b>' : picture(o.id, o.rot, w, hh, !!o.h, o.e ? 'e' : hasNum(o.id) && o.gr != null)}${o.h ? faceImg(o.h) : (o.q ? '' : signs(o.id)) + findPills(o.id, o.s || 1, false, o.gr)}${o.e ? secsMark(o.e) : ''}${setImg(o.f, w, hh)}</div>`; });
+      h += `<div class="sp-it ${o.h ? '' : findCls(o.id)} ${o.q ? '' : polyCls(o.id)} ${o.cls || ''}" style="${look(o.id)}${polyVars(o.id, o.rot)};left:${PAD + o.x * PITCH}px;top:${PAD + o.y * PITCH}px;width:${w}px;height:${hh}px">${o.q ? '<b class="sp-q">?</b>' : picture(o.id, o.rot, w, hh, !!o.h, o.e ? 'e' : hasNum(o.id) && o.gr != null)}${o.h ? faceImg(o.h) : (o.q ? '' : signs(o.id)) + findPills(o.id, o.s || 1, false, o.gr)}${o.e ? secsMark(o.e) : ''}${setImg(o.f, w, hh)}</div>`; });
     return `<div class="sp-bag" style="${bagSize(W, H)}">${h}${extra}</div>`;
   };
   /* Bilder der Karten „Fundstücke“, „Familien“, „Familie Blüte“ (Mond, Pilz), „Sternfelder“, „Verschmelzen“, „Seitentasche“, „Rezepte“, „Aufladen“, „Glanzstück-Wahl“ und „Vereinen“ */
@@ -200,7 +249,7 @@
     if (kind === 'kin') {   // drei Verwandte, zwei goldene Laschen, außen herum die Stücke der Helden
       const its = [{ id: 'eichenklinge', h: 'bram', x: 0, y: 0 }, { id: 'f_wetzstein', x: 1, y: 0 }, { id: 'f_baerenkralle', x: 2, y: 0 }, { id: 'f_wolfsfaehrte', x: 1, y: 1 },
         { id: 'g_wurfdolch', h: 'kael', x: 2, y: 1 }, { id: 'g_schmiedehammer', h: 'borin', x: 0, y: 2, rot: 1 }];
-      return sceneBag(3, 3, its, lasche(its[1], its[2]) + lasche(its[1], its[3]));
+      return sceneBag(3, 3, its, [2, 3].map(i => lasche(seams(felder(its[1].id, its[1]), felder(its[i].id, its[i]))[0])).join(''));
     }
     if (kind.startsWith('fam:')) {   // das Zeichen der neuen Familie, darunter ihre Fundstücke
       const f = kind.slice(4), F = AG.FAMS[f];
@@ -340,7 +389,7 @@
     };
 
     /* ---------- Rucksack-Seite ---------- */
-    const rotOf = k => { const it = E.packHas(k, r); return it ? it.r : (ui.rot[k] ? 1 : 0); };
+    const rotOf = k => { const it = E.packHas(k, r); return it ? it.r || 0 : ui.rot[k] || 0; };
     const offerCard = (k, i) => {
       if (!(k > 0)) return '<div class="sp-card gone"></div>';
       const g = E.piece(k, r), I = AG.pdef(g.id), sh = AG.shapeOf(g.id, rotOf(k)), blk = E.packBlock(i, r), sel = ui.sel && ui.sel.o === i;
@@ -349,19 +398,19 @@
       // schmale Karte: Bild mit dem Zeichen der Familie oder dem Gesicht des Trägers, darunter Form und Preis. Wie es heißt, steht im Infofeld.
       if (GR) return `<button class="sp-card ${g.h ? '' : findCls(g.id)} ${blk ? 'off' : ''} ${blk === 'coins' ? 'poor' : ''} ${sel ? 'sel' : ''}" data-o="${i}" style="${look(g.id)}" aria-label="${esc(I.name)}">
         <span class="art">${AG.icon(I.icon)}${g.h ? faceImg(g.h) : signs(g.id)}${g.p ? `<i class="plus">+${g.p}</i>` : ''}${g.f ? `<i class="sp-set"><img src="${src(AG.FINDS[g.f].icon)}" alt=""></i>` : ''}${fp}</span>
-        <span class="row"><span class="sh">${shapeGlyph(sh[0], sh[1])}</span><span class="pr${price ? '' : ' free'}">${coin()}${price}</span></span></button>`;
+        <span class="row"><span class="sh">${shapeGlyph(g.id, rotOf(k), GR ? 4 : 5.5)}</span><span class="pr${price ? '' : ' free'}">${coin()}${price}</span></span></button>`;
       return `<button class="sp-card ${g.h ? '' : findCls(g.id)} ${blk ? 'off' : ''} ${blk === 'coins' ? 'poor' : ''} ${sel ? 'sel' : ''}" data-o="${i}" style="${look(g.id)}">
         <span class="art">${AG.icon(I.icon)}${g.p ? `<i class="plus">+${g.p}</i>` : ''}${g.f ? `<i class="sp-set"><img src="${src(AG.FINDS[g.f].icon)}" alt=""></i>` : ''}${fp}</span><b>${I.short || I.name}</b>
         <span class="for">${g.h ? `${faceImg(g.h)}für ${AG.HEROES[g.h].name}` : AG.famTags(g.id, AG.famsOf(g.id).length > 1) || AG.findKind(g.id)}</span>
-        <span class="row"><span class="sh">${shapeGlyph(sh[0], sh[1])}</span><span class="pr${E.packPrice(k, r) ? '' : ' free'}">${E.packPrice(k, r) ? coin() + E.packPrice(k, r) : 'Gratis'}</span></span></button>`;
+        <span class="row"><span class="sh">${shapeGlyph(g.id, rotOf(k), GR ? 4 : 5.5)}</span><span class="pr${E.packPrice(k, r) ? '' : ' free'}">${E.packPrice(k, r) ? coin() + E.packPrice(k, r) : 'Gratis'}</span></span></button>`;
     };
     /* as: stattdessen dieses Stück zeigen (Vorschau beim Vereinen – noch ohne Fassung: Das Fundstück liegt ja noch daneben).
        to: Vorschau beim Verschmelzen ({ id, s, gr }) – das Fundstück zeigt schon, was aus ihm wird; ein noch nicht entdecktes Rezept als Schattenriss.
        e: Kristall – alle wie viel Sekunden er sich hier entlädt, x2: doppelt */
     const tile = (k, x, y, rot, cls = '', as, to, e, x2) => {
-      const g = E.piece(k, r), id = as || (to ? to.id : g.id), sh = AG.shapeOf(g.id, rot), w = span(sh[0]), h = span(sh[1]);
+      const g = E.piece(k, r), id = as || (to ? to.id : g.id), sh = AG.shapeOf(id, rot), w = span(sh[0]), h = span(sh[1]);
       const pills = g.h ? '' : to ? findPills(id, to.s, to.s < AG.FIND.MAX && E.lifted(k, r), to.gr) : findPills(g.id, g.s || 1, E.lifted(k, r), g.gr || 0);
-      return `<div class="sp-it ${g.h ? '' : findCls(secret(to) ? g.id : id)} ${cls} ${secret(to) ? 'sil' : ''}" data-k="${k}" style="${look(secret(to) ? g.id : id)};left:${PAD + x * PITCH}px;top:${PAD + y * PITCH}px;width:${w}px;height:${h}px">
+      return `<div class="sp-it ${g.h ? '' : findCls(secret(to) ? g.id : id)} ${polyCls(id)} ${cls} ${secret(to) ? 'sil' : ''}" data-k="${k}" data-r="${rot || 0}" style="${look(secret(to) ? g.id : id)}${polyVars(id, rot)};left:${PAD + x * PITCH}px;top:${PAD + y * PITCH}px;width:${w}px;height:${h}px">
         ${picture(id, rot, w, h, !!g.h, e ? 'e' : hasNum(id))}${g.h ? faceImg(g.h) : (secret(to) ? '' : signs(id)) + pills}${e ? secsMark(e, x2) : ''}${setImg(g.f, w, h, ui.sel && ui.sel.p === k && ui.sel.s)}</div>`;
     };
     /* Ergibt das Verschmelzen (to = Ergebnis der Regeln) ein Rezept, das der Spielstand noch nicht kennt? Dann bleiben Bild und Name geheim, bis es passiert. */
@@ -381,8 +430,10 @@
     /* Die Sternfelder aller gepackten Stücke mit ihrem Stand: [{ k, i, id, x, y, dx, dy, nx, ny, ok, rest }] */
     const starsNow = (grid, field) => E.starsOn() ? r.pack.it.flatMap(it => { const rest = E.packRests(it.k, r, field), id = E.piece(it.k, r).id;
       return E.starsOf(it.k, r, grid).map((sp, i) => Object.assign(sp, { k: it.k, i, id, rest, on: sp.ok, key: it.k + ':' + i })); }) : [];
+    /* Wo sich zwei gepackte Stücke berühren (a, b = { k, x, y, r }) */
+    const lage = it => felder(E.piece(it.k, r).id, it), fugen = (a, b) => seams(lage(a), lage(b));
     /* Die goldenen Laschen zwischen allen Verwandten, die sich in der Lage list berühren (ok: nur diese Paare) */
-    const kinHtml = (list, ok = () => true) => E.kinPairs(r, list).filter(ok).map(z => lasche(list.find(it => it.k === z.a), list.find(it => it.k === z.b))).join('');
+    const kinHtml = (list, ok = () => true) => E.kinPairs(r, list).filter(ok).map(z => lasche(fugen(list.find(it => it.k === z.a), list.find(it => it.k === z.b))[0])).join('');
     const bagHtml = () => {
       const [W, H] = E.packSize(), field = E.fieldArmy(r, true), fuses = E.packFuses(r), fz = fuseSel(), merges = E.packMerges(r), aside = new Set(E.sidePairs(r).map(z => z.a)), mz = mergeSel(), grid = E.packGrid(r), secs = E.krSecs(r, field);
       // Vorschau eines Rezepts: die Sekunden, wie sie danach wären
@@ -399,34 +450,40 @@
       const links = [], plus = [], dodge = new Map();
       const shift = (k, side) => dodge.set(k, (dodge.get(k) || '') + ' mk-' + side);
       let hm = '';
-      merges.forEach(z => { const a = E.packHas(z.a, r), b = E.packHas(z.b, r), dx = b.x - a.x, dy = b.y - a.y;
-        plus.push(joint(a.x, a.y, dx, dy, W, H).at(C / 2));
-        if (dy) { shift(z.a, dy > 0 ? 'b' : 't'); shift(z.b, dy > 0 ? 't' : 'b'); }
-        hm += `<button class="sp-plus ${mz && mz.a === z.a && mz.b === z.b ? 'on' : ''}" data-ma="${z.a}" data-mb="${z.b}" style="${seam(a.x, a.y, dx, dy)}" aria-label="Verschmelzen">${svg('plus')}</button>`; });
-      r.pack.it.filter(it => E.isFind(it.k, r)).forEach(it => { const up = GR ? [] : E.helpFor(it.k, r, field), only = E.helps(it.k, r); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
+      /* Marke auf der Fuge zweier Stücke; deckt sie dort Sterne oder Zahl zu, rücken die zur Seite */
+      const mark = (ka, kb) => { const s = fugen(E.packHas(ka, r), E.packHas(kb, r))[0]; plus.push(s.p);
+        if (!s.v) [[ka, s.fwd], [kb, !s.fwd]].forEach(([k, low]) => { const it = E.packHas(k, r), id = E.piece(k, r).id, sh = AG.shapeOf(id, it.r), e = ends(id, it.r), at = low ? [e.bl, e.br] : [e.l, e.r], l = PAD + (it.x + at[0]) * PITCH, rr = PAD + (it.x + sh[0] - 1 - at[1]) * PITCH + C;
+          if (!E.piece(k, r).h && Math.abs(s.p[0] - (l + rr) / 2) < 28 && Math.abs(s.p[1] - PAD - (it.y + (low ? sh[1] : 0)) * PITCH) < 6) shift(k, low ? 'b' : 't'); });
+        return `left:${s.p[0]}px;top:${s.p[1]}px`; };
+      merges.forEach(z => {
+        hm += `<button class="sp-plus ${mz && mz.a === z.a && mz.b === z.b ? 'on' : ''}" data-ma="${z.a}" data-mb="${z.b}" style="${mark(z.a, z.b)}" aria-label="Verschmelzen">${svg('plus')}</button>`; });
+      fuses.forEach(z => { hm += `<button class="sp-plus ${fz && fz.f === z.f && fz.k === z.k ? 'on' : ''}" data-f="${z.f}" data-w="${z.k}" style="${mark(z.f, z.k)}" aria-label="Vereinen">${svg('plus')}</button>`; });
+      if (!GR) r.pack.it.filter(it => E.isFind(it.k, r)).forEach(it => { const up = E.helpFor(it.k, r, field), only = E.helps(it.k, r); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
         const nx = it.x + dx, ny = it.y + dy, o = nx >= 0 && ny >= 0 && nx < W && ny < H ? grid.get(ny * W + nx) : 0, g = o && E.piece(o, r);
         if (up.includes(o) && !(mz && (mz.b === o || mz.b === it.k)) && !merges.some(z => z.a === it.k && z.b === o || z.b === it.k && z.a === o)) links.push({ x: it.x, y: it.y, dx, dy, gold: 1 });
         if (only) return;
         if (!g || !g.h) return;
-        if (fuses.some(z => z.f === it.k && z.k === o)) { plus.push(joint(it.x, it.y, dx, dy, W, H).at(C / 2));
-          if (dy) shift(it.k, dy > 0 ? 'b' : 't');
-          hm += `<button class="sp-plus ${fz && fz.f === it.k && fz.k === o ? 'on' : ''}" data-f="${it.k}" data-w="${o}" style="${seam(it.x, it.y, dx, dy)}" aria-label="Vereinen">${svg('plus')}</button>`; }
-        else if (!GR && E.wearer(g.h, field) && !(fz && fz.f === it.k) && !(mz && mz.b === it.k)) links.push({ x: it.x, y: it.y, dx, dy });   // in der Vorschau fehlen die Punkte des Fundstücks: Es wäre verbraucht
+        if (!fuses.some(z => z.f === it.k && z.k === o) && E.wearer(g.h, field) && !(fz && fz.f === it.k) && !(mz && mz.b === it.k)) links.push({ x: it.x, y: it.y, dx, dy });   // in der Vorschau fehlen die Punkte des Fundstücks: Es wäre verbraucht
       }); });
+      // Vorschau eines Rezepts: Das neue Stück liegt schon dort und in der Form, in der es liegen wird. Seine beiden Teile verschwinden.
+      const neu = mz && mz.to.mix && E.packHas(mz.a, r) ? E.mixSpot(mz.a, mz.b, mz.to.id, r) : null, tasche = !!(neu && neu.side != null);
+      const ort = it => !neu || tasche || it.k !== mz.a || neu.stay ? it : { k: it.k, x: neu.x, y: neu.y, r: neu.r };
       let h = '';
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) h += `<i class="sp-cell ${air.has(x + ',' + y) ? 'mate' : ''}${ui.glow && (x >= ui.grew[0] || y >= ui.grew[1]) ? ' neu' : ''}" data-c="${x},${y}" style="left:${PAD + x * PITCH}px;top:${PAD + y * PITCH}px"></i>`;
       r.pack.it.forEach(it => {
         const pair = fz && (it.k === fz.f || it.k === fz.k), mp = mz && (it.k === mz.a || it.k === mz.b);
+        if (neu && !tasche && it.k === mz.b) return;
+        const at = ort(it);
         const can = !pair && !mp && (fuses.some(z => z.f === it.k || z.k === it.k) || merges.some(z => z.a === it.k || z.b === it.k) || aside.has(it.k));
-        h += tile(it.k, it.x, it.y, it.r, `${sel === it.k ? 'sel' : ''} ${mates.has(it.k) ? 'mate' : ''} ${E.packRests(it.k, r, field) && !can && !pair && !mp ? 'rest' : ''} ${can ? 'fuse' : ''} ${pair ? (it.k === fz.f ? 'fz used' : 'fz morph') : ''} ${mp ? (it.k === mz.b ? 'fz used' : 'fz') : ''}${dodge.get(it.k) || ''}`,
-          fz && it.k === fz.k ? fz.to : null, mz && it.k === mz.a ? mz.to : null, secs.has(it.k) && !(mz && it.k === mz.a && !(AG.FINDS[mz.to.id] || {}).kri) ? secs.get(it.k).e : 0, secs.has(it.k) && secs.get(it.k).x2);
+        h += tile(it.k, at.x, at.y, at.r, `${sel === it.k ? 'sel' : ''} ${mates.has(it.k) ? 'mate' : ''} ${E.packRests(it.k, r, field) && !can && !pair && !mp ? 'rest' : ''} ${can ? 'fuse' : ''} ${pair ? (it.k === fz.f ? 'fz used' : 'fz morph') : ''} ${mp ? (it.k === mz.b ? 'fz used' : 'fz') : ''}${dodge.get(it.k) || ''}`,
+          fz && it.k === fz.k ? fz.to : null, mz && it.k === mz.a && !tasche ? mz.to : null, secs.has(it.k) && !(mz && it.k === mz.a && !(AG.FINDS[mz.to.id] || {}).kri) ? secs.get(it.k).e : 0, secs.has(it.k) && secs.get(it.k).x2);
       });
       h += hm;
-      const tiles = r.pack.it.map(it => { const g = E.piece(it.k, r), sh = AG.shapeOf(g.id, it.r); return { x: it.x, y: it.y, w: sh[0], h: sh[1], face: !!g.h, set: !!g.f, fam: g.h ? 0 : AG.famsOf(g.id).length }; });
+      const tiles = r.pack.it.map(it => { const g = E.piece(it.k, r), sh = AG.shapeOf(g.id, it.r); return { x: it.x, y: it.y, w: sh[0], h: sh[1], face: !!g.h, set: !!g.f, fam: g.h ? 0 : AG.famsOf(g.id).length, e: ends(g.id, it.r) }; });
       // Fehlt dem gewählten Stück ein Nachbar, zeigt ein gestricheltes Feld, wo er hingehört (ist dort frei, mit seinem Umriss)
       stars.filter(sp => sp.k === sel && !sp.ok && !sp.rest && sp.nx >= 0 && sp.ny >= 0 && sp.nx < W && sp.ny < H).forEach(sp => { const seek = AG.STAR.SEEK[AG.pieceKind(sp.id)], leer = !grid.get(sp.ny * W + sp.nx) && seek !== 'free';
         h += `<i class="sp-miss${leer ? ' leer' : ''}" style="left:${PAD + sp.nx * PITCH}px;top:${PAD + sp.ny * PITCH}px;width:${C}px;height:${C}px">${leer ? `<img src="${src(AG.STAR.SEEK_ICON[seek])}" alt="" draggable="false">` : ''}</i>`; });
-      const AR = GR ? arrows(r.pack.it, field, { sel, plus, no: mz ? mz.b : fz ? fz.f : 0 }) : { html: '', at: [] };
+      const AR = GR ? arrows(r.pack.it, field, { sel, plus, no: mz ? mz.to.mix ? [mz.a, mz.b] : [mz.b] : fz ? [fz.f] : [] }) : { html: '', at: [] };
       const M = markLayout(W, H, tiles, stars, links, [...plus, ...AR.at]);
       M.links.forEach(p => { h += `<i class="sp-link ${p.gold ? 'gold' : ''}" style="left:${p[0]}px;top:${p[1]}px"></i>`; });
       // Laschen zwischen Verwandten – außer dort, wo schon eine goldene Marke sitzt, und nicht an einem Stück, das in der Vorschau gerade verbraucht wird
@@ -437,8 +494,8 @@
       // was gerade gilt: erfüllte Sternfelder und Fundstücke, die jemanden stärken (redraw lässt aufleuchten, was neu dazukommt)
       ui.act = new Set([...stars.filter(sp => sp.ok && !sp.rest).map(sp => sp.key), ...r.pack.it.filter(it => E.isFind(it.k, r) && (E.helps(it.k, r) ? E.helpFor(it.k, r, field) : E.findFor(it.k, r, field)).length).map(it => 'f' + it.k)]);
       // „Drehen“: unter der Seitentasche, ohne sie neben dem Rucksack
-      const tk = ui.sel && !fz && !mz && !ui.sel.s ? ui.sel.p && own(ui.sel.p) ? ui.sel.p : ui.sel.o != null && r.gshop[ui.sel.o] > 0 ? r.gshop[ui.sel.o] : 0 : 0, sh = tk ? AG.shapeOf(E.piece(tk, r).id) : [1, 1];
-      const turn = sh[0] !== sh[1] ? `<button class="sp-turn" data-a="turn">${svg('turn')}<span>Drehen</span></button>` : '', side = E.sideOn();
+      const tk = ui.sel && !fz && !mz && !ui.sel.s ? ui.sel.p && own(ui.sel.p) ? ui.sel.p : ui.sel.o != null && r.gshop[ui.sel.o] > 0 ? r.gshop[ui.sel.o] : 0 : 0, dreh = tk && AG.turnsOf(E.piece(tk, r).id) > 1;
+      const turn = dreh ? `<button class="sp-turn" data-a="turn">${svg('turn')}<span>Drehen</span></button>` : '', side = E.sideOn();
       if (GR) return grow(W, H, `<div class="sp-bag" style="${bagSize(W, H)}">${h}</div>`);
       return `<div class="sp-bag" style="${bagSize(W, H)}">${h}${side ? '' : turn}</div>${side ? sideHtml(fz, mz, turn) : ''}`;
     };
@@ -451,22 +508,23 @@
     };
     /* Pfeile auf den Fugen: von jedem Stück zu denen daneben, die es auslöst (Farbe seiner Familie). Ist ein Stück gewählt, nur dessen Pfeile, dafür größer.
        Sie sitzen in der Mitte der gemeinsamen Kante und weichen Zeichen, Sternen und goldenen Marken aus.
-       list = Lage der Stücke, no = Stück, das in der Vorschau gerade verbraucht wird → { html, at: [[x, y, Radius]], pair: Paare mit Pfeil } */
-    const arrows = (list, field, { sel = 0, plus = [], no = 0 } = {}) => {
+       list = Lage der Stücke, no = Stücke, die in der Vorschau gerade verbraucht werden → { html, at: [[x, y, Radius]], pair: Paare mit Pfeil } */
+    const arrows = (list, field, { sel = 0, plus = [], no = [] } = {}) => {
       const w = E.wald(r, field, list), at = [], pair = new Set(), R = sel ? 10 : 8, obs = plus.map(p => [p[0], p[1], R_PLUS]); let html = '';
-      const box = it => { const sh = AG.shapeOf(E.piece(it.k, r).id, it.r), l = PAD + it.x * PITCH, t = PAD + it.y * PITCH; return { l, t, r: l + span(sh[0]), b: t + span(sh[1]) }; }, B = new Map(list.map(it => [it.k, box(it)]));
-      list.forEach(it => { const g = E.piece(it.k, r), b = B.get(it.k), n = g.h ? 0 : AG.famsOf(g.id).length, s = g.h || AG.FINDS[g.id].glanz ? 1 : (g.s || 1) + (E.lifted(it.k, r) ? 1 : 0);
+      // l/r: oberste Reihe (Zeichen), sl/sr: unterste Reihe (Sterne)
+      const box = it => { const id = E.piece(it.k, r).id, sh = AG.shapeOf(id, it.r), e = ends(id, it.r), l = PAD + it.x * PITCH, t = PAD + it.y * PITCH, q = l + span(sh[0]); return { l: l + e.l * PITCH, t, r: q - e.r * PITCH, sl: l + e.bl * PITCH, sr: q - e.br * PITCH, b: t + span(sh[1]) }; };
+      const L = new Map(list.map(it => [it.k, it]));
+      list.forEach(it => { const g = E.piece(it.k, r), b = box(it), n = g.h ? 0 : AG.famsOf(g.id).length, s = g.h || AG.FINDS[g.id].glanz ? 1 : (g.s || 1) + (E.lifted(it.k, r) ? 1 : 0);
         if (g.h || n) obs.push([b.l + (g.h ? 11.5 : 9.5), b.t + (g.h ? 11.5 : 9.5), g.h ? R_BADGE : R_SIGN]);
         if (n > 1) obs.push([b.r - 9.5, b.t + 9.5, R_SIGN]);
-        if (s > 1) for (let i = 0; i < s; i++) obs.push([(b.l + b.r) / 2 + (i - (s - 1) / 2) * 11, b.b - 10, 6]); });
-      const todo = []; list.forEach(it => { const me = w.get(it.k); if (me && me.nb.length && it.k !== no && (E.piece(it.k, r).h || !E.waldMiss(it.k, r, field, list))) me.nb.forEach(o => { if (o !== no && B.has(o) && (!sel || sel === it.k || sel === o)) todo.push([it.k, o]); }); });
+        if (s > 1) for (let i = 0; i < s; i++) obs.push([(b.sl + b.sr) / 2 + (i - (s - 1) / 2) * 11, b.b - 10, 6]); });
+      const todo = []; list.forEach(it => { const me = w.get(it.k); if (me && me.nb.length && !no.includes(it.k) && (E.piece(it.k, r).h || !E.waldMiss(it.k, r, field, list))) me.nb.forEach(o => { if (!no.includes(o) && L.has(o) && (!sel || sel === it.k || sel === o)) todo.push([it.k, o]); }); });
       todo.forEach(([a, o]) => {
-        const A = B.get(a), Z = B.get(o), v = Math.min(A.r, Z.r) > Math.max(A.l, Z.l), hz = Math.min(A.b, Z.b) > Math.max(A.t, Z.t); if (v === hz) return;   // nicht nebeneinander (Leitwolf): Das leuchtet nur auf
-        const gap = v ? (Z.t > A.t ? Z.t - A.b : A.t - Z.b) : (Z.l > A.l ? Z.l - A.r : A.l - Z.r); if (gap > G + 1) return;
-        const from = v ? Math.max(A.l, Z.l) : Math.max(A.t, Z.t), to = v ? Math.min(A.r, Z.r) : Math.min(A.b, Z.b), mid = (from + to) / 2, seam = v ? (Z.t > A.t ? A.b + G / 2 : A.t - G / 2) : (Z.l > A.l ? A.r + G / 2 : A.l - G / 2);
-        const both = todo.some(q => q[0] === o && q[1] === a), dir = v ? (Z.t > A.t ? 180 : 0) : (Z.l > A.l ? 90 : 270); if (both && pair.has(a + ',' + o)) return;   // lösen sich zwei gegenseitig aus, zeigt ein Doppelpfeil in beide Richtungen
-        let best = null;
-        for (let t = from + R - 2; t <= to - R + 2; t += 1) { const p = v ? [t, seam] : [seam, t], room = obs.reduce((m, q) => Math.min(m, Math.hypot(q[0] - p[0], q[1] - p[1]) - q[2] - R), 9), c = Math.min(room, 0.5) * 4 - Math.abs(t - mid) * 0.25; if (!best || c > best.c) best = { c, p }; }
+        const F = fugen(L.get(a), L.get(o)); if (!F.length) return;   // nicht nebeneinander (Leitwolf): Das leuchtet nur auf
+        const both = todo.some(q => q[0] === o && q[1] === a); if (both && pair.has(a + ',' + o)) return;   // lösen sich zwei gegenseitig aus, zeigt ein Doppelpfeil in beide Richtungen
+        let best = null, dir = 0;
+        F.forEach(f => { const mid = (f.from + f.to) / 2, far = (F[0].to - F[0].from - f.to + f.from) * 0.05;   // am liebsten auf der längsten Fuge
+          for (let t = f.from + R - 2; t <= f.to - R + 2; t += 1) { const p = f.v ? [f.line, t] : [t, f.line], room = obs.reduce((m, q) => Math.min(m, Math.hypot(q[0] - p[0], q[1] - p[1]) - q[2] - R), 9), c = Math.min(room, 0.5) * 4 - Math.abs(t - mid) * 0.25 - far; if (!best || c > best.c) { best = { c, p }; dir = f.v ? (f.fwd ? 90 : 270) : (f.fwd ? 180 : 0); } } });
         if (!best) return;
         const p = best.p, col = k => { const f = AG.famsOf(w.get(k).as || E.piece(k, r).f || E.piece(k, r).id)[0]; return f ? AG.FAMS[f].col : '#c98a1b'; }, lines = d => `<path d="${d}"/><path d="${d}"/>`;
         obs.push([p[0], p[1], R]); at.push([p[0], p[1], R]); pair.add(a + ',' + o); pair.add(o + ',' + a);
@@ -481,7 +539,7 @@
       const list = E.sideList(r), sp = E.sidePairs(r);
       let h = list.map((_, i) => sideCell(i)).join(''), hm = '';
       sp.forEach(z => { const b = list.indexOf(z.b), a = list.indexOf(z.a), on = mz && mz.a === z.a && mz.b === z.b;
-        hm += `<button class="sp-plus ${on ? 'on' : ''}" data-ma="${z.a}" data-mb="${z.b}" style="left:${GR ? (a >= 0 ? TW / 2 : -TG / 2) : -(SGAP + PAD - SP) / 2}px;top:${a >= 0 ? (sideY(a) + sideY(b) + sideH()) / 2 : sideY(b) + sideH() / 2}px" aria-label="Verschmelzen">${svg('plus')}</button>`; });
+        hm += `<button class="sp-plus ${on ? 'on' : ''}" data-ma="${z.a}" data-mb="${z.b}" style="left:${GR ? (a >= 0 ? '50%' : 'calc(100% - 1px)') : -(SGAP + PAD - SP) / 2 + 'px'};top:${a >= 0 ? (sideY(a) + sideY(b) + sideH()) / 2 : sideY(b) + sideH() / 2}px" aria-label="Verschmelzen">${svg('plus')}</button>`; });
       list.forEach((k, i) => { if (!k) return;
         const g = E.piece(k, r), mp = mz && (k === mz.a || k === mz.b), fp = fz && (k === fz.f || k === fz.k), up = mz && k === mz.a ? mz.to : null;
         const c = mp ? (k === mz.b ? 'fz used' : secret(mz.to) ? 'fz sil' : 'fz') : fp ? (k === fz.f ? 'fz used' : 'fz') : sp.some(z => z.a === k || z.b === k) ? 'fuse' : '';
@@ -521,7 +579,7 @@
     const placeOf = k => E.packHas(k, r) ? 'live' : E.sideAt(k, r) >= 0 ? 'side' : 'air';
     const pieceInfo = (k, at = placeOf(k)) => !E.isFind(k, r) ? gearInfo(k, at) : AG.FINDS[E.piece(k, r).id].wald ? waldInfo(k, at) : findInfo(k, at);
     /* „Drehen“ sitzt im Flüsterwald rechts oben im Infofeld */
-    const turnBtn = k => { if (!GR || ui.drag) return ''; const sh = AG.shapeOf(E.piece(k, r).id); return sh[0] !== sh[1] && E.sideAt(k, r) < 0 ? `<button class="if-turn" data-a="turn" aria-label="Drehen">${svg('turn')}</button>` : ''; };
+    const turnBtn = k => { if (!GR || ui.drag) return ''; return AG.turnsOf(E.piece(k, r).id) > 1 && E.sideAt(k, r) < 0 ? `<button class="if-turn" data-a="turn" aria-label="Drehen">${svg('turn')}</button>` : ''; };
     /* Infofeld eines Waldstücks: Kopf und sein Satz „Wann → Was“. Unter dem Namen steht, was ihm fehlt, was mit ihm geht – oder seine Familie. */
     const waldInfo = (k, at) => {
       const g = E.piece(k, r), live = at === 'live', field = E.fieldArmy(r, true), miss = live ? E.waldMiss(k, r, field) : '', F = AG.FINDS[g.id];
@@ -604,14 +662,21 @@
     const go = (left, act, text) => `<div class="if-go">${left}${act ? `<button data-a="${act}">${text}</button>` : `<span class="drop">${text}</span>`}</div>`;
     /* Infofeld beim Verschmelzen: was entsteht, für wen – und der Knopf dazu (im Zug genügt Loslassen). Ein neues Rezept verrät seine Wirkung,
        aber noch nicht seinen Namen. */
+    /* Was der Platz davon hat: frei werdende Felder oder Taschenplätze – oder dass das neue Stück in die Seitentasche muss */
+    const mergeLine = z => {
+      const at = z.to.mix ? E.mixSpot(z.a, z.b, z.to.id, r) : null, mal = (n, w, ww) => `+${n} ${n > 1 ? ww : w} frei`;
+      if (at && at.side != null && E.packHas(z.a, r)) return 'Kommt in die Seitentasche';
+      const n = (E.packHas(z.a, r) ? cells(z.a) : 0) + (E.packHas(z.b, r) ? cells(z.b) : 0) - (at && at.side != null || !E.packHas(z.a, r) && !(at && at.x != null) ? 0 : AG.sizeOf(z.to.id));
+      return E.sideAt(z.b, r) >= 0 || n < 1 ? '+1 Taschenplatz frei' : mal(n, 'Feld', 'Felder');
+    };
     const mergeInfo = z => {
       const id = z.to.id, F = AG.FINDS[id], who = E.findFor(z.a, r, E.fieldArmy(r, true), id), up = z.to.s < AG.FIND.MAX && E.lifted(z.a, r), now = ui.drag && !z.ask, q = secret(z.to);
-      if (GR) return box(IF.head({ id, q, name: q ? 'Neues Rezept' : '', s: z.to.s, up, line: `+${E.sideAt(z.b, r) >= 0 ? '1 Taschenplatz' : (n => n > 1 ? `${n} Felder` : '1 Feld')(cells(z.a) + cells(z.b) - AG.shapeOf(id).reduce((a, b) => a * b))} frei`, end: goEnd(now ? '' : 'merge', now ? 'Loslassen' : 'Verschmelzen') }) + IF.chain({ id, s: z.to.s + (up ? 1 : 0), gr: z.to.gr || 0 }, 'of'));
+      if (GR) return box(IF.head({ id, q, name: q ? 'Neues Rezept' : '', s: z.to.s, up, line: mergeLine(z), end: goEnd(now ? '' : 'merge', now ? 'Loslassen' : 'Verschmelzen') }) + IF.chain({ id, s: z.to.s + (up ? 1 : 0), gr: z.to.gr || 0 }, 'of'));
       const st = { id, s: z.to.s + (up ? 1 : 0), n: who.length, gr: F.fx.grow ? z.to.gr : null };
       return box(IF.head({ id, q, name: q ? 'Neues Rezept' : '', s: z.to.s, up, who: who.map(a => a.id), line: IF.how(st) ? findLine(st, 1) : z.to.mix ? q ? 'Name noch unbekannt' : 'aus zwei Fundstücken' : 'aus zwei gleichen' })
         + IF.effect(st) + go(IF.say(E.sideAt(z.b, r) >= 0 ? '+1 Taschenplatz' : '+1 Feld', 'wird frei', 'klein'), now ? '' : 'merge', now ? 'Loslassen' : 'Verschmelzen'));
     };
-    const cells = k => AG.shapeOf(E.piece(k, r).id).reduce((a, b) => a * b);
+    const cells = k => AG.sizeOf(E.piece(k, r).id);
     /* Die Fassung als Zeile: was das eingesetzte Fundstück weiter bewirkt */
     const setRow = (id, s) => { const t = AG.waldText({ id, s }, 1).split(': '); return IF.row({ state: 'of', slots: [{ s: 'of', icon: AG.FINDS[id].icon }], a: t[1], b: t[0] }); };
     /* Infofeld beim Vereinen: was entsteht, für wen, mit welchen Werten – und der Knopf dazu */
@@ -739,14 +804,16 @@
       U[id] = 1; AG.Save.write(); teaching = true;
       calm(350, () => AG.Unlock.card(AG.unlockDef(id), () => { teaching = false; lesson(); }));
     };
+    /* Vierteldrehungen von Lage a nach b, auf dem kürzeren Weg (−1, 1 oder 2) */
+    const viertel = (a, b) => { const v = (b - a + 4) % 4; return v === 3 ? -1 : v; };
     /* Neu zeichnen und dabei jedes Stück, das jetzt woanders liegt, von seinem alten Platz herübergleiten lassen (nach Tippen und Drehen) */
     const glide = () => {
-      const list = () => qa('.sp-table .sp-it[data-k], .sp-side .sp-it[data-k]'), was = new Map(list().map(n => [n.dataset.k, n.getBoundingClientRect()]));
+      const list = () => qa('.sp-table .sp-it[data-k], .sp-side .sp-it[data-k]'), was = new Map(list().map(n => [n.dataset.k, Object.assign({ rot: n.dataset.r }, { b: n.getBoundingClientRect() })]));
       redraw();
-      list().forEach(n => { const a = was.get(n.dataset.k), b = n.getBoundingClientRect(), it = E.packHas(+n.dataset.k, r); if (!a || !n.animate) return;
-        const dx = a.left + a.width / 2 - b.left - b.width / 2, dy = a.top + a.height / 2 - b.top - b.height / 2, turned = it && Math.abs(a.width - b.height) < 2 && Math.abs(a.width - b.width) > 2;
+      list().forEach(n => { const w = was.get(n.dataset.k), b = n.getBoundingClientRect(); if (!w || !n.animate) return; const a = w.b;
+        const dx = a.left + a.width / 2 - b.left - b.width / 2, dy = a.top + a.height / 2 - b.top - b.height / 2, turned = w.rot != null && n.dataset.r != null ? viertel(+w.rot, +n.dataset.r) : 0;
         if (Math.abs(dx) + Math.abs(dy) < 1 && !turned) return;
-        n.animate([{ transform: `translate(${dx}px,${dy}px)${turned ? ` rotate(${it.r ? -90 : 90}deg)` : ''}` }, { transform: 'none' }], { duration: 170, easing: 'ease-out' }); });
+        n.animate([{ transform: `translate(${dx}px,${dy}px)${turned ? ` rotate(${-90 * turned}deg)` : ''}` }, { transform: 'none' }], { duration: 170, easing: 'ease-out' }); });
     };
     const nope = node => { if (!node) return; node.classList.remove('nope'); void node.offsetWidth; node.classList.add('nope'); };
 
@@ -847,7 +914,7 @@
             const out = E.sideList(r).filter(k => k && !aside.includes(k)).map(k => esc(AG.pdef(E.piece(k, r).id).name));
             if (out.length) AG.UI.toast(`Jetzt in der Seitentasche: ${out.join(' und ')}`);
           }
-          else { const k = ui.sel.p || r.gshop[ui.sel.o]; ui.rot[k] = ui.rot[k] ? 0 : 1; }
+          else { const k = ui.sel.p || r.gshop[ui.sel.o]; ui.rot[k] = ((ui.rot[k] || 0) + 1) % AG.turnsOf(E.piece(k, r).id); }
           return glide();
         }
         return;
@@ -912,15 +979,15 @@
     const offersRect = () => { const c = qa('.sp-offers > .sp-card').map(rectOf); return { left: c[0].left, top: c[0].top, right: c[c.length - 1].right, bottom: c[0].bottom, width: c[c.length - 1].right - c[0].left }; };
     /* Das Stück am Finger in Lage rot zeichnen; turn: Es dreht sich gerade um seine Mitte */
     const shape = (rot, turn) => {
-      const g0 = E.piece(d.k, r), sh = AG.shapeOf(g0.id, rot), w = span(sh[0]), h = span(sh[1]), g = d.ghost;
+      const g0 = E.piece(d.k, r), sh = AG.shapeOf(g0.id, rot), w = span(sh[0]), h = span(sh[1]), g = d.ghost, war = d.rot || 0;
       Object.assign(d, { rot, w, h });
       g.style.width = w + 'px'; g.style.height = h + 'px';
       // die Sternmarken wandern mit: an ihrer Stelle am Rand des Stücks (golden, sobald die Stelle passt)
       d.spots = g0.h && E.starsOn() ? E.starSpots(g0.id, 0, 0, rot) : [];
-      g.innerHTML = `<div class="sp-it ${g0.h ? '' : findCls(g0.id)}" style="${look(g0.id)};left:0;top:0;width:${w}px;height:${h}px">${picture(g0.id, rot, w, h, !!g0.h, E.isKri(d.k, r) ? 'e' : hasNum(g0.id))}${g0.h ? faceImg(g0.h) : signs(g0.id) + findPills(g0.id, g0.s || 1, false, g0.gr || 0)}${E.isKri(d.k, r) ? secsMark(AG.krSec(g0.id, 0, g0.s)) : ''}${setImg(g0.f, w, h)}</div>`
+      g.innerHTML = `<div class="sp-it ${g0.h ? '' : findCls(g0.id)} ${polyCls(g0.id)}" style="${look(g0.id)}${polyVars(g0.id, rot)};left:0;top:0;width:${w}px;height:${h}px">${picture(g0.id, rot, w, h, !!g0.h, E.isKri(d.k, r) ? 'e' : hasNum(g0.id))}${g0.h ? faceImg(g0.h) : signs(g0.id) + findPills(g0.id, g0.s || 1, false, g0.gr || 0)}${E.isKri(d.k, r) ? secsMark(AG.krSec(g0.id, 0, g0.s)) : ''}${setImg(g0.f, w, h)}</div>`
         + d.spots.map((sp, i) => { const v = sp.dx !== 0, e = (v ? sp.x : sp.y) * PITCH + (sp.dx + sp.dy > 0 ? C + 1.5 : -1.5), b = (v ? sp.y : sp.x) * PITCH + T_STAR[0];
           return starMark(v ? e : b, v ? b : e, v, [{ key: 'g' + i }, null]); }).join('');
-      if (turn && g.animate) g.animate([{ transform: `rotate(${rot ? -93 : 87}deg)` }, { transform: 'rotate(-3deg)' }], { duration: 140, easing: 'ease-out' });
+      if (turn && g.animate) g.animate([{ transform: `rotate(${-3 - 90 * viertel(war, rot)}deg)` }, { transform: 'rotate(-3deg)' }], { duration: 140, easing: 'ease-out' });
     };
     /* Das Bild eines Stücks im Rucksack – rückt es gerade zur Seite und ist dort neu gezeichnet, dieses */
     const tileOf = k => q(`.sp-it[data-n="${k}"]`) || q(`.sp-it[data-k="${k}"]`);
@@ -936,7 +1003,7 @@
       qa('.sp-it.slid, .sp-it.out').forEach(n => { n.classList.remove('out'); if (!now.has(+n.dataset.k)) { n.classList.remove('slid'); n.style.transform = ''; } });
       list.forEach(o => {
         const n = q(`.sp-it[data-k="${o.k}"]`), it = E.packHas(o.k, r); if (!n) return;
-        if (it && o.side == null && !it.r === !o.r) { n.classList.add('slid'); n.style.transform = `translate(${(o.x - it.x) * PITCH}px,${(o.y - it.y) * PITCH}px)`; return; }
+        if (it && o.side == null && (it.r || 0) === (o.r || 0)) { n.classList.add('slid'); n.style.transform = `translate(${(o.x - it.x) * PITCH}px,${(o.y - it.y) * PITCH}px)`; return; }
         n.classList.remove('slid'); n.style.transform = ''; n.classList.add('out');
         const box = document.createElement('div');
         box.innerHTML = o.side != null ? sideTile(o.side, Object.assign({}, E.piece(o.k, r), { rot: rotOf(o.k) })) : tile(o.k, o.x, o.y, o.r, '', null, null, E.isKri(o.k, r) ? (E.krSecs(r).get(o.k) || { e: 0 }).e : 0);
@@ -945,16 +1012,16 @@
       });
     };
     /* Wohin fällt das Stück, wenn seine Mitte bei (mx, my) hängt? Erst wie es liegt auf freie Felder. Sonst gedreht, wenn genau dort eine
-       Lücke dafür ist. Sonst machen andere Platz (wie es liegt, zuletzt gedreht). → { x, y, rot, pl } */
+       Lücke dafür ist (freie Formen: am liebsten mit wenig Drehung). Sonst machen andere Platz (wie es liegt, zuletzt gedreht). → { x, y, rot, pl } */
     const spotAt = (mx, my) => {
       const plan = (x, y, rot) => { const key = x + ',' + y + ',' + rot; let p = d.plans.get(key); if (!p) d.plans.set(key, p = { x, y, rot, pl: E.packPlan(d.k, x, y, rot, r) }); return p; };
       const corner = rot => { const sh = AG.shapeOf(d.gid, rot); return [(mx - d.bag.left - PAD - span(sh[0]) / 2) / PITCH, (my - d.bag.top - PAD - span(sh[1]) / 2) / PITCH]; };
       // Ragt es über den Rand, rastet es dort ein: Solange seine Mitte über dem Rucksack hängt, soll es auch hinein
       const [W, H] = E.packSize(), s0 = AG.shapeOf(d.gid, d.rot0), edge = (v, max) => Math.max(0, Math.min(Math.max(0, max), Math.round(v)));
-      const [hx, hy] = corner(d.rot0), home = plan(edge(hx, W - s0[0]), edge(hy, H - s0[1]), d.rot0), sh = AG.shapeOf(d.gid);
-      if (sh[0] === sh[1] || (home.pl.ok && !home.pl.shift.length)) return home;
-      const o = d.rot0 ? 0 : 1, [ox, oy] = corner(o), lim = d.rot === o ? 0.75 : 0.6;   // wer schon gedreht hängt, dreht sich nicht beim kleinsten Wackeln zurück
-      const near = [Math.floor(ox), Math.floor(ox) + 1].flatMap(x => [Math.floor(oy), Math.floor(oy) + 1].map(y => ({ x, y, q: Math.max(Math.abs(x - ox), Math.abs(y - oy)) }))).filter(c => c.q <= lim).sort((a, b) => a.q - b.q).map(c => plan(c.x, c.y, o));
+      const [hx, hy] = corner(d.rot0), home = plan(edge(hx, W - s0[0]), edge(hy, H - s0[1]), d.rot0);
+      if (AG.turnsOf(d.gid) < 2 || (home.pl.ok && !home.pl.shift.length)) return home;
+      const near = E.packRots(d.k, d.rot0, r).slice(1).flatMap(o => { const [ox, oy] = corner(o), lim = d.rot === o ? 0.75 : 0.6, mehr = d.rot === o ? 0 : Math.abs(viertel(d.rot0, o)) * 0.1;   // wer schon gedreht hängt, dreht sich nicht beim kleinsten Wackeln zurück
+        return [Math.floor(ox), Math.floor(ox) + 1].flatMap(x => [Math.floor(oy), Math.floor(oy) + 1].map(y => ({ x, y, q: Math.max(Math.abs(x - ox), Math.abs(y - oy)) }))).filter(c => c.q <= lim).map(c => ({ x: c.x, y: c.y, o, q: c.q + mehr })); }).sort((a, b) => a.q - b.q).map(c => plan(c.x, c.y, c.o));
       return near.find(p => p.pl.ok && !p.pl.shift.length) || (home.pl.ok || home.pl.fuse || home.pl.mix ? home : near.find(p => p.pl.ok) || home);
     };
     const startDrag = e => {
@@ -1043,7 +1110,7 @@
         const field = E.fieldArmy(r, true), list = after.filter(o => o.k !== d.k && E.piece(o.k, r).h).flatMap(o => { const id = E.piece(o.k, r).id, rest = E.packRests(o.k, r, field);
           return E.starSpots(id, o.x, o.y, o.r).map((sp, i) => Object.assign(sp, { k: o.k, rest, key: o.k + ':' + i, on: E.starOk(id, sp, grid, r) || !!E.wished(o.k, r, after, grid) })); });
         if (d.moved !== key) {
-          const tiles = after.map(o => { const g = E.piece(o.k, r), sh = AG.shapeOf(g.id, o.r); return { x: o.x, y: o.y, w: sh[0], h: sh[1], face: !!g.h, set: !!g.f }; });
+          const tiles = after.map(o => { const g = E.piece(o.k, r), sh = AG.shapeOf(g.id, o.r); return { x: o.x, y: o.y, w: sh[0], h: sh[1], face: !!g.h, set: !!g.f, e: ends(g.id, o.r) }; });
           box.innerHTML = markLayout(W, H, tiles, list, []).stars.map(m => starMark(m.x, m.y, m.v, m.own)).join('');
         }
         list.forEach(sp => { if (sp.on && !(was.get(sp.key) || {}).ok) glow(sp.k); });
@@ -1133,8 +1200,8 @@
       if (pl.ok && d.find) {
         const grid = E.packGrid(r, [d.k], E.packAfter(d.k, ax, ay, rot, pl.shift, r)), field = E.fieldArmy(r, true), me = E.piece(d.k, r), staub = E.lifts(d.k, r), only = E.helps(d.k, r), toKri = o => E.tunes(o, r) || E.gives('prism', o, r);
         const liftable = x => AG.FINDS[x.id] && !AG.FINDS[x.id].glanz && (x.s || 1) < AG.FIND.MAX;
-        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
-          const nx = ax + dx, ny = ay + dy, o = nx >= 0 && ny >= 0 && nx < W && ny < H ? grid.get(ny * W + nx) : 0, g = o && E.piece(o, r), n = g && tileOf(o);
+        new Set(pl.cells.flatMap(([x, y]) => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]).map(([x, y]) => x >= 0 && y >= 0 && x < W && y < H ? grid.get(y * W + x) : 0)).forEach(o => {
+          const g = o && E.piece(o, r), n = g && tileOf(o);
           if (!n) return;
           if (!g.h) { if (staub ? liftable(g) : E.mergeTo(d.k, o, r) || (toKri(d.k) && E.isKri(o, r)) || (E.lifts(o, r) && liftable(me)) || (toKri(o) && E.isKri(d.k, r))) n.classList.add('near', 'gold'); return; }
           if (only) return;

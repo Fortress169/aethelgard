@@ -1221,11 +1221,27 @@ AG.pdef = id => AG.ITEMS[id] || AG.FINDS[id];
 AG.pcolor = id => AG.FINDS[id] ? (AG.FINDS[id].glanz ? AG.FIND.gcolor : AG.famOf(id) ? AG.famOf(id).col : AG.FINDS[id].kri ? AG.FIND.kcolor : AG.FIND.color) : AG.RARITY[AG.ITEMS[id].rarity].color;
 
 /* ---------- Expeditionsrucksack ---------- */
-/* Form eines Stücks [Breite, Höhe] – hängt nur von der Art ab */
+/* Kasten um ein Stück [Breite, Höhe] – hängt nur von der Art ab. Ausrüstung füllt ihn ganz, Waldstücke können auch Winkel, Haken,
+   Treppe, T oder Kreuz sein (cellsOf). rot = Vierteldrehungen im Uhrzeigersinn (0 bis 3) */
 AG.SHAPE = { trinket: [1, 1], helm: [1, 1], boots: [1, 1], armor: [2, 2],
   schwert: [1, 2], dolch: [1, 2], axt: [1, 2], hammer: [1, 2], zauberstab: [1, 2], buch: [1, 1], leuchte: [1, 2],
   stab: [1, 3], bogen: [2, 2], schleuder: [2, 2], schild: [2, 2], zweihammer: [2, 3], zweiaxt: [2, 3] };
-AG.shapeOf = (itemId, rot) => { const I = AG.ITEMS[itemId], s = (I && AG.SHAPE[I.type === 'weapon' || I.type === 'offhand' ? I.kind : I.type]) || (AG.FINDS[itemId] && AG.FINDS[itemId].b) || [1, 1]; return rot ? [s[1], s[0]] : s.slice(); };   // Fundstücke der Grotte: ein Feld
+AG.shapeOf = (itemId, rot) => { const I = AG.ITEMS[itemId], s = (I && AG.SHAPE[I.type === 'weapon' || I.type === 'offhand' ? I.kind : I.type]) || (AG.FINDS[itemId] && AG.FINDS[itemId].b) || [1, 1]; return rot & 1 ? [s[1], s[0]] : s.slice(); };   // Fundstücke der Grotte: ein Feld
+{
+  const M = new Map(), get = id => { let o = M.get(id); if (o) return o;
+    const F = AG.FINDS[id], [w, h] = AG.shapeOf(id), base = F && F.m ? F.m : Array.from({ length: w * h }, (_, i) => [i % w, Math.floor(i / w)]), all = [base];
+    // Vierteldrehung im Kasten w × h: (x, y) → (h − 1 − y, x)
+    for (let r = 1; r < 4; r++) { const hh = r & 1 ? h : w; all.push(all[r - 1].map(([x, y]) => [hh - 1 - y, x]).sort((a, b) => a[1] - b[1] || a[0] - b[0])); }
+    const key = c => c.join(';'), n = [1, 2, 4].find(k => key(all[k % 4]) === key(all[0]));
+    o = { all, n, key: key(base) }; M.set(id, o); return o; };
+  /* Felder eines Stücks in seinem Kasten: [[x, y], …] zeilenweise · wie viele Felder · wie viele verschiedene Lagen (1, 2 oder 4) */
+  AG.cellsOf = (id, rot) => get(id).all[(rot || 0) % 4];
+  AG.sizeOf = id => get(id).all[0].length;
+  AG.turnsOf = id => get(id).n;
+  AG.formKey = id => get(id).key;
+  /* Weder Rechteck noch Quadrat? */
+  AG.isPoly = id => { const [w, h] = AG.shapeOf(id); return AG.sizeOf(id) < w * h; };
+}
 AG.PACK = {
   /* Größe je Ausbaustufe der Sattlerei [Breite, Höhe] und ab welcher erreichten Stufe sie gebaut werden darf */
   SIZES: [[3, 3], [4, 3], [4, 4], [5, 4], [5, 5]], MIN_STAGE: [1, 4, 7, 12, 18],

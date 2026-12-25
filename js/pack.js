@@ -102,7 +102,7 @@
     packSize(r = this.run()) { return P.size(AG.Save.state.buildings.sattlerei, this.packGrown(r) * P.WALD.GROW); },
     /* Größe im Abschnitt sec der Stufe stage bei Stufe lv der Sattlerei (für die Vermessung) */
     packSizeAt(stage, sec, lv) { return P.size(lv, AG.treasureAt(stage) ? 0 : (sec || 0) * P.WALD.GROW); },
-    packCells(r = this.run()) { const [w, h] = this.packSize(r); return { all: w * h, used: r.pack.it.reduce((a, x) => a + AG.shapeOf(this.piece(x.k, r).id).reduce((m, n) => m * n), 0) }; },
+    packCells(r = this.run()) { const [w, h] = this.packSize(r); return { all: w * h, used: r.pack.it.reduce((a, x) => a + AG.sizeOf(this.piece(x.k, r).id), 0) }; },
     packHas(k, r = this.run()) { return r.pack.it.find(x => x.k === k) || null; },
 
     /* ---------- Seitentasche ---------- */
@@ -284,9 +284,7 @@
     /* ---------- Felder ---------- */
     /* Felder, die Stück k an (x, y) belegen würde */
     cellsAt(k, x, y, rot, r = this.run()) {
-      const [w, h] = AG.shapeOf(this.piece(k, r).id, rot), out = [];
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) out.push([x + i, y + j]);
-      return out;
+      return AG.cellsOf(this.piece(k, r).id, rot).map(([i, j]) => [x + i, y + j]);
     },
     /* Belegung: Feld-Nummer → Stück (skip: diese Stücke zählen nicht; list: eine andere Lage, z. B. aus packAfter) */
     packGrid(r = this.run(), skip = [], list = r.pack.it) {
@@ -303,8 +301,8 @@
     },
     /* Erster freie Platz für das Stück (zeilenweise, erst wie es liegt, dann gedreht) – oder null */
     packSpot(k, r = this.run()) {
-      const [W, H] = this.packSize(r), sh = AG.shapeOf(this.piece(k, r).id);
-      for (const rot of sh[0] === sh[1] ? [0] : [0, 1])
+      const [W, H] = this.packSize(r);
+      for (const rot of this.packRots(k, 0, r))
         for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (this.packFits(k, x, y, rot, [k], r)) return { x, y, r: rot };
       return null;
     },
@@ -335,8 +333,8 @@
       if (s) { out.ok = true; out.shift = s.list; out.cost = s.cost; }
       return out;
     },
-    /* Lagen eines Stücks: erst wie es liegt, dann gedreht (quadratische haben nur eine) */
-    packRots(k, rot, r = this.run()) { const sh = AG.shapeOf(this.piece(k, r).id); return sh[0] === sh[1] ? [rot ? 1 : 0] : rot ? [1, 0] : [0, 1]; },
+    /* Lagen eines Stücks: erst wie es liegt, dann reihum weitergedreht (quadratische und Kreuze haben nur eine) */
+    packRots(k, rot, r = this.run()) { const n = AG.turnsOf(this.piece(k, r).id); return Array.from({ length: n }, (_, i) => ((rot || 0) + i) % n); },
 
     /* Platz machen: Stück k liegt künftig auf cells (Ecke x, y). Wohin rücken die Stücke hit, die dort liegen?
        Am liebsten dahin, wo k war (gleich angeordnet), sonst daneben auf freie Felder, und nur wenn es gar nicht anders geht in die
@@ -347,14 +345,14 @@
       const full = new Set([...this.packGrid(r, [k, ...hit]).keys(), ...cells.map(N)]), old = new Set(me ? this.cellsAt(k, me.x, me.y, me.r, r).map(N) : []);
       const slots = this.sideOn() ? this.sideList(r).map((o, i) => !o || i === from ? i : -1).filter(i => i >= 0) : [];
       const jobs = hit.map(o => {
-        const it = this.packHas(o, r), id = this.piece(o, r).id, n = AG.shapeOf(id).reduce((a, b) => a * b), opts = [];
+        const it = this.packHas(o, r), id = this.piece(o, r).id, n = AG.sizeOf(id), opts = [];
         for (const rot of this.packRots(o, it.r, r)) { const [w, h] = AG.shapeOf(id, rot);
           for (let cy = 0; cy + h <= H; cy++) for (let cx = 0; cx + w <= W; cx++) {
             const cs = this.cellsAt(o, cx, cy, rot, r).map(N);
             if (cs.some(c => full.has(c))) continue;
             const aside = Math.abs(cx - it.x) + Math.abs(cy - it.y) + (me ? 3 : 0);
             const swap = me ? Math.abs(cx - it.x - me.x + x) + Math.abs(cy - it.y - me.y + y) + 3 * cs.filter(c => !old.has(c)).length / n : 99;
-            opts.push({ to: { k: o, x: cx, y: cy, r: rot }, cs, cost: Math.min(aside, swap) + (rot === (it.r ? 1 : 0) ? 0 : 0.7) });
+            opts.push({ to: { k: o, x: cx, y: cy, r: rot }, cs, cost: Math.min(aside, swap) + (rot === (it.r || 0) ? 0 : 0.7) });
           } }
         slots.forEach(i => opts.push({ to: { k: o, side: i }, cs: [-1 - i], cost: i === from ? 0 : 60 + n + i / 10 }));
         return opts.sort((a, b) => a.cost - b.cost);
@@ -379,7 +377,7 @@
     /* Die Lage im Rucksack, nachdem k an (x, y) abgelegt wurde und die Stücke aus shift gerückt sind: [{ k, x, y, r }] */
     packAfter(k, x, y, rot, shift, r = this.run()) {
       const by = new Map((shift || []).map(s => [s.k, s]));
-      return [...r.pack.it.filter(it => it.k !== k).map(it => by.get(it.k) || it).filter(it => it.side == null).map(it => ({ k: it.k, x: it.x, y: it.y, r: it.r ? 1 : 0 })), { k, x, y, r: rot ? 1 : 0 }];
+      return [...r.pack.it.filter(it => it.k !== k).map(it => by.get(it.k) || it).filter(it => it.side == null).map(it => ({ k: it.k, x: it.x, y: it.y, r: it.r || 0 })), { k, x, y, r: rot || 0 }];
     },
     /* Die Stücke aus shift rücken lassen (k selbst ist schon weg von seinem alten Platz) */
     packShift(shift, r) {
@@ -387,8 +385,8 @@
         const i = this.sideAt(s.k, r), it = this.packHas(s.k, r);
         if (i >= 0) this.setSide(i, 0, r);
         if (s.side != null) { r.pack.it = r.pack.it.filter(o => o.k !== s.k); this.setSide(s.side, s.k, r); }
-        else if (it) { it.x = s.x; it.y = s.y; it.r = s.r ? 1 : 0; }
-        else r.pack.it.push({ k: s.k, x: s.x, y: s.y, r: s.r ? 1 : 0 });
+        else if (it) { it.x = s.x; it.y = s.y; it.r = s.r || 0; }
+        else r.pack.it.push({ k: s.k, x: s.x, y: s.y, r: s.r || 0 });
       });
     },
 
@@ -406,7 +404,7 @@
         let best = null;
         for (const rot of this.packRots(o, 0, r)) { const [w, h] = AG.shapeOf(this.piece(o, r).id, rot);
           for (let y = me.y - h + 1; y < me.y + mh; y++) for (let x = me.x - w + 1; x < me.x + mw; x++) {
-            const q = Math.abs(x - me.x) + Math.abs(y - me.y) + rot * 0.5;
+            const q = Math.abs(x - me.x) + Math.abs(y - me.y) + (rot ? 0.5 : 0);
             if ((!best || q < best.q) && this.packFits(o, x, y, rot, [k], r)) best = { q, x, y, r: rot };
           } }
         if (best) return done({ x: best.x, y: best.y, r: best.r });
@@ -449,7 +447,7 @@
     /* Bekäme Stück k Platz, wenn andere rücken? (nur gefragt, wenn es nirgends frei hineinpasst) */
     packSqueeze(k, r = this.run()) {
       const c = this.packCells(r), [W, H] = this.packSize(r);
-      if (c.all - c.used < AG.shapeOf(this.piece(k, r).id).reduce((a, b) => a * b)) return false;
+      if (c.all - c.used < AG.sizeOf(this.piece(k, r).id)) return false;
       return this.packRots(k, 0, r).some(rot => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (this.packPlan(k, x, y, rot, r).ok) return true; return false; });
     },
     /* Bezahlen und aus der Auslage nehmen (wohin das Stück kommt, entscheidet, wer kauft) */
@@ -467,7 +465,7 @@
       const r = this.run(), k = r.gshop[i], pl = k > 0 && this.packPlan(k, x, y, rot, r);
       if (!pl || !pl.ok || pl.join || !this.packPay(i, r)) return false;
       this.packShift(pl.shift, r);
-      r.pack.it.push({ k, x, y, r: rot ? 1 : 0 });
+      r.pack.it.push({ k, x, y, r: rot || 0 });
       AG.Save.write();
       return true;
     },
@@ -502,19 +500,21 @@
       AG.Save.write();
       return Object.assign(to, { k: onto });
     },
-    /* Wohin kommt das Rezept-Fundstück id, das aus onto und k entsteht? Seine Form ist die des größeren Teils: Passt es genau auf onto,
-       bleibt es dort. Sonst auf den Platz von k, sonst auf den nächsten freien (beide Teile sind ja weg), sonst in die Seitentasche.
+    /* Wohin kommt das Rezept-Fundstück id, das aus onto und k entsteht? Hat es die Form von onto, bleibt es dort, hat es die von k, kommt es
+       auf dessen Platz. Sonst so auf den frei gewordenen Platz der beiden, dass möglichst wenig danebenliegt, sonst in die Seitentasche.
        → { stay } | { x, y, r } | { side } oder null (kein Platz) */
     mixSpot(onto, k, id, r = this.run()) {
-      const A = this.packHas(onto, r), B = this.packHas(k, r), so = x => AG.shapeOf(this.piece(x, r).id).join(), sh = AG.shapeOf(id), sideK = this.sideAt(k, r), key = sh.join();
+      const A = this.packHas(onto, r), B = this.packHas(k, r), so = x => AG.formKey(this.piece(x, r).id), sideK = this.sideAt(k, r), key = AG.formKey(id);
       if (!A || so(onto) === key) return { stay: 1 };                       // in der Seitentasche hat jede Größe Platz
-      if (B && so(k) === key) return { x: B.x, y: B.y, r: B.r ? 1 : 0 };
-      const [W, H] = this.packSize(r), g = this.packGrid(r, [onto, k]); let best = null;
-      for (const rot of sh[0] === sh[1] ? [0] : [0, 1]) { const [w, h] = AG.shapeOf(id, rot);
+      if (B && so(k) === key) return { x: B.x, y: B.y, r: B.r || 0 };
+      const [W, H] = this.packSize(r), g = this.packGrid(r, [onto, k]), N = c => c[1] * W + c[0]; let best = null;
+      const old = new Set([[onto, A], ...(B ? [[k, B]] : [])].flatMap(([o, it]) => this.cellsAt(o, it.x, it.y, it.r, r).map(N)));
+      for (let rot = 0; rot < AG.turnsOf(id); rot++) { const [w, h] = AG.shapeOf(id, rot), form = AG.cellsOf(id, rot);
         for (let y = 0; y + h <= H; y++) for (let x = 0; x + w <= W; x++) {
-          let ok = true; for (let j = 0; ok && j < h; j++) for (let i = 0; ok && i < w; i++) ok = !g.has((y + j) * W + x + i);
-          const over = A.x >= x && A.x < x + w && A.y >= y && A.y < y + h, d = Math.abs(x - A.x) + Math.abs(y - A.y) + (over ? 0 : 5) + rot * 0.5;
-          if (ok && (!best || d < best.d)) best = { d, x, y, r: rot };
+          const cs = form.map(([i, j]) => N([x + i, y + j]));
+          if (cs.some(c => g.has(c))) continue;
+          const d = 5 * cs.filter(c => !old.has(c)).length + Math.abs(x - A.x) + Math.abs(y - A.y) + (rot ? 0.5 : 0);
+          if (!best || d < best.d) best = { d, x, y, r: rot };
         } }
       if (best) return { x: best.x, y: best.y, r: best.r };
       const free = sideK >= 0 ? sideK : this.sideFree(r);
@@ -526,8 +526,8 @@
       if (!pl || !pl.ok || pl.join) return false;
       if (side >= 0) this.setSide(side, 0, r);
       this.packShift(pl.shift, r);
-      if (me) { me.x = x; me.y = y; me.r = rot ? 1 : 0; }
-      else r.pack.it.push({ k, x, y, r: rot ? 1 : 0 });
+      if (me) { me.x = x; me.y = y; me.r = rot || 0; }
+      else r.pack.it.push({ k, x, y, r: rot || 0 });
       AG.Save.write();
       return pl.shift.length ? 'swap' : 'move';
     },
@@ -541,21 +541,23 @@
       AG.Save.write();
       return pl.shift.length ? 'swap' : 'move';
     },
-    /* Drehen an Ort und Stelle: der nächste Platz, der die alten Felder berührt. Ist keiner frei, rücken die Stücke daneben. */
+    /* Drehen an Ort und Stelle, immer ein Viertel im Uhrzeigersinn: der nächste Platz, der die alten Felder berührt. Ist keiner frei, rücken die
+       Stücke daneben. Geht auch das nicht, kommt die nächste Vierteldrehung dran. */
     packRotate(k) {
       const r = this.run(), me = this.packHas(k, r);
       if (!me) return false;
-      const sh = AG.shapeOf(this.piece(k, r).id); if (sh[0] === sh[1]) return false;
-      const W = this.packSize(r)[0], old = new Set(this.cellsAt(k, me.x, me.y, me.r, r).map(([x, y]) => y * W + x)), rot = me.r ? 0 : 1;
-      let best = null;
-      const [w, h] = AG.shapeOf(this.piece(k, r).id, rot);
-      for (let y = me.y - h + 1; y <= me.y + sh[me.r ? 0 : 1] - 1; y++) for (let x = me.x - w + 1; x <= me.x + sh[me.r ? 1 : 0] - 1; x++) {
-        if (!this.cellsAt(k, x, y, rot, r).some(([cx, cy]) => old.has(cy * W + cx))) continue;
-        const pl = this.packPlan(k, x, y, rot, r); if (!pl.ok || pl.join) continue;
-        const d = Math.abs(x - me.x) + Math.abs(y - me.y) + (pl.shift.length ? 10 + 5 * pl.shift.length + pl.cost : 0);
-        if (!best || d < best.d) best = { x, y, d };
+      const id = this.piece(k, r).id, [mw, mh] = AG.shapeOf(id, me.r), W = this.packSize(r)[0], old = new Set(this.cellsAt(k, me.x, me.y, me.r, r).map(([x, y]) => y * W + x));
+      for (const rot of this.packRots(k, me.r, r).slice(1)) {
+        const [w, h] = AG.shapeOf(id, rot); let best = null;
+        for (let y = me.y - h + 1; y <= me.y + mh - 1; y++) for (let x = me.x - w + 1; x <= me.x + mw - 1; x++) {
+          if (!this.cellsAt(k, x, y, rot, r).some(([cx, cy]) => old.has(cy * W + cx))) continue;
+          const pl = this.packPlan(k, x, y, rot, r); if (!pl.ok || pl.join) continue;
+          const d = Math.abs(x - me.x) + Math.abs(y - me.y) + (pl.shift.length ? 10 + 5 * pl.shift.length + pl.cost : 0);
+          if (!best || d < best.d) best = { x, y, d };
+        }
+        if (best) return !!this.packMove(k, best.x, best.y, rot);
       }
-      return !!best && !!this.packMove(k, best.x, best.y, rot);
+      return false;
     },
     /* Zurückgeben: halber Preis (aufgerundet; bei verschmolzenen Fundstücken die Hälfte dessen, was in ihnen steckt), frisch Gekauftes
        bis zum nächsten Kampf voll (packRefund). Das Stück liegt danach wieder in der Auslage (auf Platz slot, sonst dem ersten leeren),
@@ -582,9 +584,8 @@
        erst wie das Stück liegt, dann gedreht. Hier rückt niemand: Beim Tippen sieht man vorher nicht, wohin. → { x, y, r } oder null */
     packNear(k, cx, cy, rot, r = this.run()) {
       for (const o of this.packRots(k, rot, r)) {
-        const [w, h] = AG.shapeOf(this.piece(k, r).id, o);
         let best = null;
-        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if ((!best || i + j < best.d) && this.packFits(k, cx - i, cy - j, o, [k], r)) best = { x: cx - i, y: cy - j, r: o, d: i + j };
+        for (const [i, j] of AG.cellsOf(this.piece(k, r).id, o)) if ((!best || i + j < best.d) && this.packFits(k, cx - i, cy - j, o, [k], r)) best = { x: cx - i, y: cy - j, r: o, d: i + j };
         if (best) return best;
       }
       return null;
@@ -642,7 +643,7 @@
     packTypical(ids, i, noStars) {
       const out = {}; ids.forEach(h => { out[h] = []; });
       if (!this.packKnown() && i < 3) return out;
-      const T = this.TYP, [W, H] = this.packSize(), cells = g => AG.shapeOf(g.id).reduce((a, b) => a * b);
+      const T = this.TYP, [W, H] = this.packSize(), cells = g => AG.sizeOf(g.id);
       let coins = Math.round(Math.max(0, T.perFight * (i + 1) - T.late[Math.max(0, Math.min(3, ids.length - 3))]) * T.luck), room = Math.floor(W * H * T.room);
       const all = ids.flatMap(h => { const bare = AG.heroPower(h, null, []);
         return AG.wornBy(h).map(w => { const g = { h, id: w.id, plus: w.plus || 0 }; g.gain = AG.heroPower(h, null, [g]) / bare; return g; }); });
@@ -669,7 +670,7 @@
     /* Die Ausrüstung der eigenen Gruppe vor dem i-ten Kampf so gepackt wie die der Mustergruppe (was je Feld am meisten bringt zuerst),
        ohne Fundstücke → { Held: [Stücke] }. Für den Vergleich auf der Gebietskarte: Beide müssen gleich gut gepackt sein. */
     packBest(ids, i) {
-      const T = this.TYP, out = {}, all = [], cells = id => AG.shapeOf(id).reduce((a, b) => a * b);
+      const T = this.TYP, out = {}, all = [], cells = id => AG.sizeOf(id);
       let coins = Math.round(Math.max(0, T.perFight * (i + 1) - T.late[Math.max(0, Math.min(3, ids.length - 3))]) * T.luck), room = this.packSize().reduce((a, b) => a * b);
       ids.forEach(h => { out[h] = []; const bare = AG.heroPower(h, null, []);
         AG.wornBy(h).forEach(w => { const g = { id: w.id, plus: w.plus || 0 }; all.push({ h, g, v: (AG.heroPower(h, null, [g]) - bare) / cells(w.id) }); }); });
@@ -684,7 +685,7 @@
        Sternfelder (für den Vergleich auf der Gebietskarte). */
     musterTeam(stage, sec, i, bare) {
       const M = AG.MUSTER, [lv, , schm, alch, sat, rk] = M.at(stage), ids = M.ids.slice(0, M.count(stage, i)), T = this.TYP;
-      const cells = id => AG.shapeOf(id).reduce((a, b) => a * b), open = (stage || 1) > 1 || i >= 3;   // in der allerersten Expedition ist der Rucksack im ersten Abschnitt noch zu
+      const cells = id => AG.sizeOf(id), open = (stage || 1) > 1 || i >= 3;   // in der allerersten Expedition ist der Rucksack im ersten Abschnitt noch zu
       const gear = M.gear(stage).filter(g => ids.includes(g.h));
       const team = nf => {
         const items = {}; ids.forEach(h => { items[h] = []; });
@@ -917,7 +918,7 @@
          hf: [Stücke, die es stärkt] (nur wer andere stärkt: nb, alle, je.st, eq, lift), rt: geschätzte Auslösungen je Sekunde }) */
     wald(r = this.run(), field, list = r.pack.it) {
       const F = AG.FINDS, f = field || this.fieldArmy(r, true), size = this.packSize(r).join();
-      const sig = size + '|' + f.map(a => a.id + a.st).join() + '|' + list.map(it => { const g = this.piece(it.k, r); return [it.k, it.x, it.y, it.r ? 1 : 0, g.id, g.s || 1, g.f || '', g.fs || ''].join('.'); }).join();
+      const sig = size + '|' + f.map(a => a.id + a.st).join() + '|' + list.map(it => { const g = this.piece(it.k, r); return [it.k, it.x, it.y, it.r || 0, g.id, g.s || 1, g.f || '', g.fs || ''].join('.'); }).join();
       const C = this._wc && this._wc.r === r ? this._wc : this._wc = { r, m: new Map() };
       if (C.m.has(sig)) return C.m.get(sig);
       if (C.m.size > 40) C.m.clear();
@@ -926,10 +927,10 @@
         const n = { k: it.k, it, g, gear: g.h ? AG.ITEMS[g.id] : null, id: F[id] && F[id].wald ? id : null, t: this.packTouch(it.k, r, list, G) };
         n.d = n.id && F[n.id]; n.s = !n.id ? 0 : n.gear ? g.fs || 1 : F[n.id].glanz ? 1 : (g.s || 1) + ((g.s || 1) < AG.FIND.MAX && n.t.some(o => this.lifts(o, r)) ? 1 : 0);
         N.set(it.k, n); });
-      const all = [...N.values()], L = all.filter(n => n.id), to = n => n.t.map(k => N.get(k)), box = n => AG.shapeOf(n.g.id, n.it.r);
+      const all = [...N.values()], L = all.filter(n => n.id), to = n => n.t.map(k => N.get(k)), felder = n => this.cellsAt(n.k, n.it.x, n.it.y, n.it.r, r);
       // Doppelgänger: macht das Fundstück links daneben nach (kein Leitstück, keinen anderen Doppelgänger)
-      L.forEach(n => { if (!F[n.id].kopie) return; const [, h] = box(n);
-        const o = to(n).find(m => m.id && !m.gear && !F[m.id].kopie && !F[m.id].glanz && m.it.x + box(m)[0] === n.it.x && m.it.y < n.it.y + h && m.it.y + box(m)[1] > n.it.y); if (o) { n.as = o.id; n.d = F[o.id]; } });
+      L.forEach(n => { if (!F[n.id].kopie) return; const links = new Set(felder(n).filter(([x]) => x > 0).map(([x, y]) => G.get(y * W + x - 1)));
+        const o = to(n).find(m => m.id && !m.gear && !F[m.id].kopie && !F[m.id].glanz && links.has(m.k)); if (o) { n.as = o.id; n.d = F[o.id]; } });
       const inPack = q => L.filter(n => hat(n.d, q)).length, farben = new Set(L.flatMap(n => n.d.fam || [])).size;
       L.forEach(n => { n.st = 1; n.fl = 1; n.by = []; n.jn = 0; n.hs = [];
         if (n.d.glanz) n.hs = f.slice();
@@ -938,8 +939,8 @@
         if (n.d.alle && n.d.alle.t === 'farben') n.jn = farben;
         const j = n.d.je; if (!j) return;
         n.jn = j.t === 'sack' ? inPack(j.f) : j.t === 'zeug' ? to(n).filter(m => m.gear).length : j.t === 'waffe' ? to(n).filter(m => m.gear && m.gear.type === 'weapon').length : j.t === 'farben' ? new Set(n.f.flatMap(m => m.d.fam || [])).size
-          : j.t === 'ecke' ? (() => { const [w, h] = box(n); return (n.it.x === 0 || n.it.x + w === W) && (n.it.y === 0 || n.it.y + h === H) ? 1 : 0; })()
-          : (() => { const [w, h] = box(n), free = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !G.has(y * W + x) ? 1 : 0; let c = 0; for (let i = 0; i < w; i++) c += free(n.it.x + i, n.it.y - 1) + free(n.it.x + i, n.it.y + h); for (let i = 0; i < h; i++) c += free(n.it.x - 1, n.it.y + i) + free(n.it.x + w, n.it.y + i); return c; })(); });
+          : j.t === 'ecke' ? felder(n).some(([x, y]) => (x === 0 || x === W - 1) && (y === 0 || y === H - 1)) ? 1 : 0
+          : new Set(felder(n).flatMap(([x, y]) => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]).filter(([x, y]) => x >= 0 && y >= 0 && x < W && y < H && !G.has(y * W + x)).map(c => c.join())).size; });
       // wer stärkt wen?
       const wirkt = m => m.d.w.length || (m.d.je && m.d.je.fx) || Object.keys(m.d.fx).some(k => !['ward', 'lift', 'full'].includes(k)), lauf = m => m.d.w.length > 0;
       L.forEach(n => { const b = n.d.nb, A = n.d.alle, j = n.d.je, hf = [], add = (m, st, fl) => { m.st += st || 0; m.fl += fl || 0; m.by.push(n.k); hf.push(m.k); };
