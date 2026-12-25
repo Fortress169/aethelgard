@@ -84,7 +84,11 @@ Reihenfolge (meine Empfehlung): Begegnungen fertig bauen, dann das hier mit dem 
 **Früher freischalten** (Nutzer am 24.12.): „Es ist ja grundsätzlich ganz cool wenn man nach und nach Sachen freischaltet aber blöd ist's halt wenn dadurch erst relativ spät die ganze Vielfalt des Spiels freigeschaltet ist.“ Vorschlag: im Wald nach jeder Expedition etwas Neues, nach zehn ist alles offen.
 Alles zusammen steht in KONZEPT.md, „Paket V im Feinen“ (Familien heißen dort Jagd, Dorn, Pilz, Mond, Blüte).
 
-## Der große Rucksack – Vorschlag vom 25.12.2026 (wartet auf das Okay zum Bauen)
+## Helden-Synergien – vom Nutzer am 25.12.2026 gestrichen, umgesetzt in Version 0.9.122
+Nutzer: „Ich glaub fast ich würde in dem Zug die Helden synergien wegnehmen. Dann haben wir am Bildschirm mehr Platz und im Endeffekt brauchen wir die auch nicht mehr weil wir durch die Waffen Schon viele Kombinationsmöglichkeiten haben“
+**Nicht wieder vorschlagen:** Boni dafür, dass zwei bestimmte Helden zusammen auf dem Feld stehen. Jeder Held hat seine Eigenheit fest (KONZEPT.md, „Paket G: gebaut und gemessen“).
+
+## Der große Rucksack – Vorschlag vom 25.12.2026, umgesetzt in Version 0.9.122 („Okay hört sich gut an“)
 Nutzer zum Ketten-Konzept: „Aber ich will eine Vielfalt in meinen Kombinationen. … Ich will eine Spieltiefe wie in oaken Tower oder Backpack Battle. Also warum schlägst du mir immer nur so halbe Lösungen vor? Jetzt streng dich an und mach einen guten Vorschlag“
 **Merken: Bei diesem Thema ganze Vorschläge machen, keine Zwischenschritte.** Ursache war der Platz (sechs Fundstücke am Endboss) und die Menge (40 gleich große Stücke), nicht das einzelne Stück.
 **Vorschlag:** Rucksack wächst je Abschnitt bis 6×6 · 120 Waldstücke in fünf Formen · für jede Richtung zwischen zwei Familien ein Stück · Leitstück am Anfang (eins von drei, zwölf insgesamt) · 30 Rezepte · fünf Angebote. Weiter gilt nur die eine Regel „Wann und Was“. Erst veröffentlichen, wenn alles da ist. Ausgearbeitet in KONZEPT.md „Paket G im Feinen“, Skizzen 44 bis 47, Aufsatz in `skizzen/gross/`.

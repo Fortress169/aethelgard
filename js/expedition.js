@@ -537,7 +537,7 @@
       const f = n.fight, i = this.packIndex(n), r = this.run();
       if (f.need != null) return;
       // Karte aus einer älteren Version: Was dort noch ungeeicht ist, bekommt den Zuschlag von damals
-      const tab = !r || r.w3 ? 'tune' : r.enc ? 'tune118' : 'before', t = AG.planTune(stage, n.sec || 0, i, tab);
+      const tab = !r || r.w3 ? 'tune' : r.enc ? 'tune118' : 'before', t = AG.planTune(stage, n.sec || 0, i, n.step === 3, tab);
       const r3 = v => Math.round(v * 1000) / 1000, K = AG.PLAN_K, [lo, up] = tab === 'tune' ? K.cal : [0.5, 4.5], c = Math.max(lo, Math.min(up, t / hi));
       f.cal = r3(c); f.mul = (f.mul || 1) * c; f.need = r3(hi * c); f.av = 4;
       if (tab === 'tune' && t > 1) f.zh = r3(Math.pow(t, K.tough[Math.floor((stage - 1) / AG.PATH_PER)] || 0));

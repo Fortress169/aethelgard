@@ -43,7 +43,7 @@
     ['phoenixfeder', 'Phönix\u00ADfeder', 'jagd', '1x2', 'uhr', 3, { krit: 1 }, { ex: 2 }, 'Einmal verbrannt, dreimal wiedergekommen.'],
     ['geisterkoecher', 'Geister\u00ADköcher', 'jagd', '1x2', '', 0, {}, { nb: { f: 'jagd', fl: 0.6 }, ex: 5 }, 'Leer ist er nie. Das macht die Leute nervös.'],
     ['wolfsmantel', 'Wolfsmantel', 'jagd', '2x2', '', 0, {}, { je: { t: 'sack', f: 'jagd', fx: { atkP: 0.1 } }, ex: 5 }, 'Warm und weich. Nur die Augen gucken mit.'],
-    ['sturmfalke', 'Sturmfalke', 'jagd', '.X./XXX/.X.', 'nachbar', 3, { krit: 1 }, { ex: 6 }, 'Erst der Schatten, dann der Donner.'],
+    ['sturmfalke', 'Sturmfalke', 'jagd', '.X./XXX/.X.', 'nachbar', 3, { krit: 1.5 }, { ex: 6 }, 'Erst der Schatten, dann der Donner.'],
     ['drachenfalle', 'Drachen\u00ADfalle', 'jagd', '2x2', 'krit', 5, { hieb: 1.6 }, { ex: 4 }, 'Bitte nicht hineintreten. Außer du bist gemeint.'],
     // ---------- Dorn ----------
     ['rindenstueck', 'Rinden\u00ADstück', 'dorn', '1x1', 'getroffen', 3, {}, { z: 1, ex: 3, fits: ['schild'], to: 'rindenschild' }, 'Von einer Eiche, die nichts dagegen hatte.'],
@@ -77,10 +77,10 @@
     ['zauberspiegel', 'Zauber\u00ADspiegel', 'mond', '1x2', '', 0, {}, { nb: { f: 'mond', st: 0.45 }, ex: 5 }, 'Er sagt die Wahrheit. Ungefragt.'],
     ['seelenfalter', 'Seelen\u00ADfalter', 'mond', '2x1', 'nachbar', 3, { irr: 0.85 }, { ex: 6 }, 'Verwechselt alles, was leuchtet.'],
     ['himmelsglobus', 'Himmels\u00ADglobus', 'mond', '2x2', '', 0, {}, { je: { t: 'sack', f: 'mond', fx: { amp: 0.15 } }, ex: 5 }, 'Norden ist, wo der Kratzer ist.'],
-    ['mondspeer', 'Mondspeer', 'mond', '1x3', 'faehig', 5, { hieb: 1.2 }, { ex: 4 }, 'Trifft am besten bei Vollmond. Bei Neumond nur beim Zielen.'],
+    ['mondspeer', 'Mondspeer', 'mond', '1x3', 'faehig', 5, { hieb: 1.7 }, { ex: 4 }, 'Trifft am besten bei Vollmond. Bei Neumond nur beim Zielen.'],
     // ---------- Pilz ----------
     ['sporenbeutel', 'Sporen\u00ADbeutel', 'pilz', '1x1', 'gift', 3, {}, { z: 1, ex: 3 }, 'Einmal drücken, dann schnell weg.'],
-    ['fliegenpilz', 'Fliegen\u00ADpilz', 'pilz', 'XXX/.X.', 'treffer', 3, { gift: 0.8 }, { ex: 2 }, 'Schön anzusehen. Mehr bitte nicht.'],
+    ['fliegenpilz', 'Fliegen\u00ADpilz', 'pilz', 'XXX/.X.', 'treffer', 3, { gift: 1.2 }, { ex: 2 }, 'Schön anzusehen. Mehr bitte nicht.'],
     ['leuchtpilz', 'Leuchtpilz', 'pilz', '1x1', 'uhr', 4, { heil: 1, gift: 0.7 }, { ex: 2, fits: ['stab'], to: 'pilzstab' }, 'Sein Licht heilt kleine Kratzer. Essen sollte man ihn nicht.'],
     ['giftphiole', 'Giftphiole', 'pilz', '1x2', 'uhr', 3, { gift: 1 }, { ex: 2 }, 'Etikett unleserlich. Totenkopf deutlich.'],
     ['hexenbesen', 'Hexen\u00ADbesen', 'pilz', '1x3', '', 0, {}, { nb: { f: 'pilz', fl: 0.6 }, ex: 5 }, 'Kennt den Heimweg. Und jede Abkürzung.'],
@@ -88,7 +88,7 @@
     ['bombenpilz', 'Bombenpilz', 'pilz', '2x2', 'gift', 5, { knall: 1 }, { ex: 4 }, 'Wartet. Und wartet. Und …'],
     ['schleimling', 'Schleimling', 'pilz', '1x1', 'nachbar', 3, { gift: 2.2 }, { ex: 6 }, 'Den Knochen hat er schon mitgebracht.'],
     ['tintenteufel', 'Tinten\u00ADteufel', 'pilz', '1x1', 'start faellt', 3, { nebel: 5 }, { ex: 2 }, 'Schreibt nur schlechte Nachrichten.'],
-    ['basilisk', 'Basilisk', 'pilz', 'X./XX/.X', 'getroffen', 3, { nebel: 0.85 }, { ex: 4 }, 'Nicht hinsehen. Wirklich nicht.'],
+    ['basilisk', 'Basilisk', 'pilz', 'X./XX/.X', 'getroffen', 3, { nebel: 1.8 }, { ex: 4 }, 'Nicht hinsehen. Wirklich nicht.'],
     // ---------- Brücken: jede Richtung zwischen zwei Familien ----------
     ['keilermaske', 'Keiler\u00ADmaske', 'jagd dorn', '1x1', 'krit', 5, { schild: 1.5 }, { ex: 3 }, 'Wer sie trägt, läuft nur noch geradeaus.'],
     ['blutfledermaus', 'Blutfleder\u00ADmaus', 'jagd bluete', 'XXX/.X.', 'krit', 5, { heil: 1.4 }, { ex: 3 }, 'Nimmt nur, was die anderen nicht brauchen.'],
@@ -97,7 +97,7 @@
     ['runengeweih', 'Runen\u00ADgeweih', 'dorn jagd', '2x1', 'getroffen', 3, { atk: 1 }, { ex: 4 }, 'Die Zeichen sind älter als der Hirsch.'],
     ['trollblut', 'Trollblut', 'dorn bluete', '1x1', 'getroffen', 5, { heil: 1 }, { ex: 3 }, 'Wächst nach. Leider auch der Troll.'],
     ['sternenpanzer', 'Sternen\u00ADpanzer', 'dorn mond', '.X./XXX/.X.', 'getroffen', 3, { mana: 1 }, { ex: 4 }, 'Trägt den Himmel auf dem Rücken. Gemächlich.'],
-    ['schlangenranke', 'Schlangen\u00ADranke', 'dorn pilz', '.XX/XX.', 'getroffen', 3, { gift: 0.8 }, { ex: 4 }, 'Zwei Köpfe, ein Gedanke: beißen.'],
+    ['schlangenranke', 'Schlangen\u00ADranke', 'dorn pilz', '.XX/XX.', 'getroffen', 3, { gift: 1.2 }, { ex: 4 }, 'Zwei Köpfe, ein Gedanke: beißen.'],
     ['berserkermet', 'Berserker\u00ADmet', 'bluete jagd', '1x1', 'heil', 3, { atk: 1.8 }, { ex: 4 }, 'Mut in Krügen.'],
     ['wachssiegel', 'Wachs\u00ADsiegel', 'bluete dorn', '1x1', 'heil', 5, { schild: 1.9 }, { ex: 4 }, 'Hält Briefe zu. Und Wunden.'],
     ['traumfaenger', 'Traum\u00ADfänger', 'bluete mond', '1x2', 'heil', 3, { mana: 1 }, { ex: 5 }, 'Die schlechten bleiben hängen. Die guten auch.'],
@@ -112,7 +112,7 @@
     ['kristallpilz', 'Kristallpilz', 'pilz mond', '1x1', 'gift', 3, { mana: 2 }, { ex: 5 }, 'Leuchtet blau, wenn man lügt.'],
     // ---------- Einzelgänger: ihr Wert hängt vom Platz ab ----------
     ['regenbogenstein', 'Regenbogen\u00ADstein', '', '1x1', '', 0, {}, { je: { t: 'farben', fx: { atkP: 0.06, hpP: 0.04 } }, ex: 2 }, 'Fünf Farben, und keine gibt nach.'],
-    ['spinnenkoenigin', 'Spinnen\u00ADkönigin', '', '2x2', '', 0, {}, { nb: { f: '*', fl: 0.35 }, ex: 6 }, 'Bei ihr laufen alle Fäden zusammen.'],
+    ['spinnenkoenigin', 'Spinnen\u00ADkönigin', '', '2x2', '', 0, {}, { nb: { f: '*', fl: 0.5 }, ex: 6 }, 'Bei ihr laufen alle Fäden zusammen.'],
     ['schneckenburg', 'Schnecken\u00ADburg', '', 'X./XX', '', 0, {}, { je: { t: 'ecke', fx: { hpP: 0.18, def: 5 } }, ex: 2 }, 'Klein, aber mit Zugbrücke.'],
     ['nimmersatt', 'Nimmersatt', '', '2x1', '', 0, {}, { je: { t: 'leer', fx: { atkP: 0.16 } }, ex: 6 }, 'Sieht aus wie eine Truhe. Hofft er.'],
     ['drachenhort', 'Drachenhort', '', '2x2', '', 0, {}, { je: { t: 'zeug', fx: { atkP: 0.08, hpP: 0.06 } }, ex: 6 }, 'Er hat jede Münze gezählt. Wirklich jede.'],

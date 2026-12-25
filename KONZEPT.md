@@ -1961,7 +1961,7 @@ Empfehlung: erst V1, dann spielt der Nutzer damit. Gefällt es, folgen V2 und V3
 
 In den Skizzen sind die neuen Funde und das Gelände nur Platzhalter.
 
-### Paket G im Feinen: Der große Rucksack (Skizzen 44 bis 47; Vorschlag vom 25.12., noch nicht gebaut)
+### Paket G im Feinen: Der große Rucksack (Skizzen 44 bis 47; Vorschlag vom 25.12., gebaut in Version 0.9.122, siehe oben)
 **Wunsch des Nutzers (24.12., zum Ketten-Konzept):** „Ja das ist ja schon mal ganz Gut. Aber ich will eine Vielfalt in meinen Kombinationen. … Ich will eine Spieltiefe wie in oaken Tower oder Backpack Battle. Also warum schlägst du mir immer nur so halbe Lösungen vor?“ Paket G ersetzt Paket K als Ganzes. Die Regel „Wann und Was“ von dort bleibt der Kern.
 
 **Woran es bisher lag:** nicht an den einzelnen Stücken, sondern am Platz und an der Menge. Am Endboss der Stufe 10 hat der Rucksack 16 Felder. Davon nimmt die Ausrüstung der Helden den größten Teil, es bleiben im Schnitt 6 Fundstücke. Alle Fundstücke sind 1×1, und im ganzen Wald gibt es mit Rezepten 40. Backpack Battles nennt auf Steam über 500 Gegenstände in verschiedenen Formen, Oaken Tower über 120. Mit sechs gleich großen Stücken gibt es keine Bauweisen, egal wie gut jedes einzelne ist.
@@ -2794,5 +2794,8 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 38. **V1 bauen und veröffentlichen** (Nutzer am 24.12.: „Ja schick mir den Prompt und fang schon mal an“ auf die Frage, ob V1 gebaut werden soll). Das Sammelbild mit den 20 neuen Funden kam am selben Tag. V2 (Gelände, Aufgaben) und V3 (Dorf und Grotte früher) sind damit nicht freigegeben, sie brauchen je ein eigenes Okay. V1 umgesetzt in Version 0.9.119, siehe „V1 gebaut“.
 39. **Reiter „Rucksack“ nach dem Kampf mit Balken** (Nutzer am 24.12.: „ich finde diese rucksack dmg heal seite nach dem kampf auch noch sehr unübersichtlich“, dann zu zwei ruhigeren Skizzen: „ja dann mach das mit den balken“). Umgesetzt in Version 0.9.119: der gepackte Rucksack mit einem Balken je Stück, darunter das beste Stück für Schaden, Schutz und Heilung, alles Weitere beim Antippen.
 40. **Info-Fenster in Laden, Kampf und Bilanz** (Nutzer am 24.12.: „Mach Vorschlag 3“). Umgesetzt in Version 0.9.120. Fund-Wahl und Kodex „Funde“ folgten in Version 0.9.121. Aufbau und Regeln stehen in `IDEEN.md`, die Skizzen in `skizzen/info/`. Bei neuen Fundstücken und Sternfeldern (Aschewacht, Runen) gehört die Kurzform in `js/info.js` dazu.
+
+41. **Der große Rucksack im Flüsterwald** (Nutzer am 25.12.: „Okay hört sich gut an“). Damit fallen weg: Runen (R2), Hitze und Feuerstellen, die Kniffe der Gebiete 4 bis 10, Gelände und Aufgaben im Kampf (V2). Das Aufladen der Kristallgrotte bleibt, bis die Grotte ihre Stücke nach demselben Muster bekommt. Dazu kamen seine Wünsche nach Bildern mit einem Hauch Fantasy und nach verschiedenen Formen. Umgesetzt in Version 0.9.122, siehe „Paket G: gebaut und gemessen“.
+42. **Helden-Synergien weg** (Nutzer am 25.12.: „Ich glaub fast ich würde in dem Zug die Helden synergien wegnehmen.“ Begründung: mehr Platz auf dem Bildschirm, und Kombinationen gibt es durch den Rucksack genug). Jeder Held behält seine Eigenheit fest. Umgesetzt in Version 0.9.122.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.
