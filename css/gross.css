@@ -108,3 +108,16 @@
 
 /* ---------- Leiste im Kampf: Funke von einem Fundstück zum nächsten ---------- */
 .rk-sp { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; z-index: 5; border-radius: 50%; opacity: 0; pointer-events: none; background: radial-gradient(circle, #fffdf0 0 22%, #ffe07a 40%, rgba(255,180,50,.55) 62%, rgba(255,160,30,0) 74%); }
+
+/* ---------- Bilanz „Rucksack“: freie Formen (Fläche als SVG wie im Laden, Balken in der untersten Reihe) ---------- */
+.bz-it.poly { background: none; box-shadow: none; border-radius: 0; overflow: visible; pointer-events: none; --bg: #fdf4dc; --bg2: #ecd9ad; --rim: rgba(120,80,30,.45); --ring: transparent; --glow: drop-shadow(0 1.5px 1.2px rgba(0,0,0,.5)); }
+.bz-it.poly.g4 { --bg: #9b8f80; --bg2: #82766a; }
+.bz-it.poly.top { --ring: var(--r); --rim: #fff3cf; --glow: drop-shadow(0 1.5px 2.5px rgba(0,0,0,.45)); }
+.bz-it.poly > * { pointer-events: none; }
+.bz-it.poly .bz-b { left: calc(7px + var(--sl)); right: calc(7px + var(--sr)); } .bz-bag.low .bz-it.poly .bz-b { left: calc(6px + var(--sl)); right: calc(6px + var(--sr)); }
+.bz-it.poly .bz-p { left: calc(var(--sl) + (100% - var(--sl) - var(--sr)) / 2 - 3px); }
+
+/* „Wann → Was“ in einer Blase (Kampf, Bilanz): etwas schmaler als im Laden */
+.tipbox .if-w { height: 68px; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); padding: 0 3px; }
+.tipbox .if-w .n1 b { font-size: 14.5px; } .tipbox .if-w b { font-size: 14px; letter-spacing: -.1px; } .tipbox .if-w .n3 b, .tipbox .if-w .n4 b { font-size: 13.5px; line-height: 16px; } .tipbox .if-w small { font-size: 12.5px; }
+.tipbox .if-f .if-w + p { margin-top: 5px; } .tipbox .if-f p + .if-w { margin-top: 7px; }

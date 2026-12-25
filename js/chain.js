@@ -6,7 +6,7 @@
    sofort – und Auslöser selbst ruhen auch dann.
    sim.ch = { c: { Stück: { k, id, as, m, p, nb, eq, nx, n, by, gr } }, q: [[wann, Stück, von wem]] }
      m = womit sein Was malgenommen wird · p = Pause · eq = welches Ereignis zählt für ihn auch als ein anderes · nx = { Wann: ruht bis }
-     n = wie oft ausgelöst · by = { Auslöser: wie oft davon durch ihn } · gr = Wachstum in diesem Kampf in Prozent (Wolfsfährte)
+     n = wie oft ausgelöst · by = { Auslöser: wie oft davon durch ihn } · ne = wie oft durch ein Ereignis, das nur dank eines Leitstücks zählt (eq) · gr = Wachstum in diesem Kampf in Prozent (Wolfsfährte)
    Am Helden: fd[Stück] = sein Ertrag (gd/gh/gs/gb/gm), fdUp/fdUA = Zuwachs an Angriff, fdCr/fdAm/fdDf = { Stück: Krit, Fähigkeiten, Rüstung },
      fdH = { Stück: [bis wann, Tempo] }, am Vergifteten: po. Nur Zahlen und Listen, damit der Stand das Speichern übersteht. */
 (function () {
@@ -30,7 +30,7 @@
   P.chEv = function (u, w) {
     if (!this.ch || !u.fd) return;
     for (const k in u.fd) { const c = this.ch.c[k]; if (!c) continue;
-      if (def(c).w.includes(w)) this.chFire(c, w); else if (c.eq && c.eq[w]) this.chFire(c, c.eq[w]); }
+      if (def(c).w.includes(w)) this.chFire(c, w); else if (c.eq && c.eq[w]) { const n = c.n; this.chFire(c, c.eq[w]); if (c.n > n) c.ne = (c.ne || 0) + 1; } }
   };
   /* Stück c soll auslösen: durch sein Wann w oder durch den Auslöser from (w = 'z') */
   P.chFire = function (c, w, from) {

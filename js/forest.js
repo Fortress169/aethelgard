@@ -166,7 +166,7 @@
     F['f_' + id] = Object.assign({ name, icon: 'itm-f_' + id, at: 1, wald: 1 }, B, { fx: {}, w: [], p: 0, a: {}, price: B.n, count: 'max' }, o, o.w && o.w.length ? { med: 1 } : null); };
   L.forEach(([id, name, fam, b, w, p, a, o, desc]) => { const f = fams(fam), B = form(b); put(id, name, B, Object.assign({ fam: f, w: w ? w.split(' ') : [], p, a: was(a, B.n, p, f || []), rel: a, desc }, o)); });
   G.forEach(([id, name, fam, w, p, o, desc]) => put(id, name, form('1x1'), Object.assign({ fam: fams(fam), w: w ? w.split(' ') : [], p, glanz: 1, pick: 1, price: 0, note: 'Je Expedition wählst du eins.', desc }, o)));
-  R.forEach(([id, name, x, y, desc, b]) => { const A = F['f_' + x], B = F['f_' + y], f = [...new Set([...(A.fam || []), ...(B.fam || [])])], p = Math.max(A.p, B.p), a = {};
+  R.forEach(([id, name, x, y, desc, b]) => { const A = F['f_' + x], B = F['f_' + y], f = [...new Set([...(A.fam || []).slice(0, (B.fam || []).length > 0 && !(B.fam || []).includes((A.fam || [])[0]) ? 1 : 2), ...(B.fam || [])])].slice(0, 2), p = Math.max(A.p, B.p), a = {};
     // wer dadurch seltener auslöst als sein Teil, bekommt dessen Wirkung im gleichen Maß stärker
     [[x, A], [y, B]].forEach(([q, D]) => { const v = RA[q] ? was(RA[q], D.n, p, D.fam) : D.a; for (const k in v) a[k] = +((a[k] || 0) + round(k, v[k] * (RA[q] ? 1 : p / D.p) * MIX)).toFixed(3); });
     put(id, name, form(b || '1x1'), { fam: f.length ? f : undefined, w: [...new Set([...A.w, ...B.w])], p, a, z: A.z || B.z, mix: ['f_' + x, 'f_' + y], price: A.price + B.price, desc }); });

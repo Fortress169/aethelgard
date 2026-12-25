@@ -1213,7 +1213,7 @@ AG.famsOf = id => (AG.FINDS[id] && AG.FINDS[id].fam) || [];
 /* Farben eines Waldfunds für die Anzeige (sonst leer): --bg/--bg2 heller Grund (bei zweien läuft er von einer Familie zur anderen), --fc Farbe der (ersten) Familie */
 AG.famVars = id => { const f = AG.famsOf(id).map(x => AG.FAMS[x]); return f.length ? `--bg:${f[0].bg};--bg2:${f[f.length - 1].bg};--fc:${f[0].col}` : ''; };
 /* Woher es kommt, in Worten: „Familie Jagd“, „Jagd und Pilz“, „Kristall“, „Leitstück“ */
-AG.famText = id => { const f = AG.famsOf(id).map(x => AG.FAMS[x].name); return AG.FINDS[id].glanz || !f.length ? AG.findKind(id) : f.length > 1 ? f.join(' und ') : 'Familie ' + f[0]; };
+AG.famText = id => { const f = AG.famsOf(id).map(x => AG.FAMS[x].name); return AG.FINDS[id].glanz || !f.length ? AG.findKind(id) : f.length > 1 ? f.join(' und ').replace(/ und (?=.* und )/g, ', ') : 'Familie ' + f[0]; };
 AG.famTags = (id, bare) => AG.famsOf(id).map(f => `<i class="fa${bare ? ' bare' : ''}" style="--c:${AG.FAMS[f].col}">${AG.famSvg(f)}${bare ? '' : AG.FAMS[f].name}</i>`).join('');
 AG.findCls = id => { const F = AG.FINDS[id]; return F.glanz ? 'gl' : F.kri ? 'kri' : ''; };
 /* Stück oder Fundstück: Name, Bild, Farbe */

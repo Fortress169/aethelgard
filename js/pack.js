@@ -1027,7 +1027,7 @@
       const out = [];
       if (!r || !r.pack || r.daily) return out;
       r.pack.it.forEach(it => { const g = this.piece(it.k, r); if (!g || !AG.FINDS[g.id]) return;
-        const F = AG.FINDS[g.id].wald ? AG.FINDS[this.waldAs(it.k, r)] : AG.FINDS[g.id], by = F.fx.grow ? F.fx.grow * this.findStars(it.k, r) : Math.round((wolf[it.k] || 0) * 10) / 10; if (!by) return; g.gr = (g.gr || 0) + by; out.push({ k: it.k, by, gr: g.gr }); });
+        const F = AG.FINDS[g.id].wald ? AG.FINDS[this.waldAs(it.k, r)] : AG.FINDS[g.id], by = F.fx.grow ? F.fx.grow * this.findStars(it.k, r) : Math.round((wolf[it.k] || 0) * 10) / 10; if (!by) return; g.gr = Math.round(((g.gr || 0) + by) * 10) / 10; out.push({ k: it.k, by, gr: g.gr }); });
       return out;
     }
   });

@@ -1553,6 +1553,7 @@
         if (g.h) { m.h = g.h; m.why = `${AG.HEROES[g.h].name} nicht dabei`; }
         else {
           m.find = 1; m.us = []; m.st = E.findState(it.k, r); m.why = 'ohne Wirkung';
+          if (AG.FINDS[g.id].wald && !AG.FINDS[g.id].fx.lift) { this.waldGain(m, it.k, finds); return out.push(m); }
           // Stimmgabel: die Entladungen, die es ohne sie nicht gegeben hätte · Prisma: jede zweite Entladung
           const cr = finds.filter(f => !f.st.set && E.tuneFor(it.k, r).includes(f.k));
           if (E.tunes(it.k, r)) this.krGain(m, cr, live, (c, f) => 1 - c.every / Math.min(AG.krSec(f.id, (E.piece(f.k, r) || {}).sl, AG.findStars(f.st)), c.every + AG.findStars(m.st)));
@@ -1571,8 +1572,23 @@
         m.more += o / c.every; const l = live(f.us.map(u => u.fd && u.fd[f.k])); for (const k in l) m.y[k] += l[k] * Math.min(1, o / (c.n * c.every + c.t)); }); });
       // Kristallharfe: der Anteil der Entladungen, die sie ausgelöst hat (neben dem Prisma zählt auch deren zweite)
       finds.filter(m => AG.FINDS[m.id].fx.harp).forEach(m => { m.more = 0; this.krGain(m, finds.filter(f => K[f.k]), live, c => Math.min(1, ((c.nh && c.nh[m.k]) || 0) * (c.x2 ? 2 : 1) / c.n), true); });
+      // Auslöser im Wald haben keine eigene Wirkung: Ihnen zählt der Teil, den sie bei den anderen ausgelöst haben
+      const C = ((this.sim && this.sim.ch) || {}).c || {}, Y = finds.map(f => Object.assign({}, f.y));
+      finds.filter(m => C[m.k] && AG.waldDef(C[m.k]).z).forEach(m => { m.by = 0;
+        finds.forEach((f, i) => { const c = C[f.k], n = c && c.by[m.k]; if (!n) return; m.by += n; for (const k in m.y) m.y[k] += Y[i][k] * n / c.n; }); });
       out.forEach(m => this.bzValue(m));
       return out.sort(order);
+    },
+    /* Waldstück, das andere stärkt (js/forest.js: nb, alle, je.st, eq): Ihm zählt der Teil ihres Ertrags, den es ohne es nicht gegeben hätte.
+       (Aufgerufen, bevor die Auslöser ihren Teil bekommen: f.y ist noch der eigene Ertrag.) */
+    waldGain(m, k, finds) {
+      const E = AG.Expedition, r = this.run, W = E.wald(r), w = W.get(k), D = AG.waldDef(m.st), C = ((this.sim && this.sim.ch) || {}).c || {};
+      if (!w || !w.hf) return;
+      const d = D.nb ? (D.nb.st || D.nb.fl) * w.s : D.alle ? D.alle.st * (D.alle.t === 'farben' ? w.jn : 1) : D.je ? D.je.st * w.s * w.jn : 0;
+      finds.filter(f => w.hf.includes(f.k)).forEach(f => { const o = W.get(f.k), c = C[f.k];
+        f.us.forEach(u => { if (!m.us.includes(u)) m.us.push(u); });
+        const q = D.eq ? c && c.n ? (c.ne || 0) / c.n : 0 : d / (D.nb && D.nb.fl ? o.fl : o.st); m.idle = 0; m.why = '';
+        for (const y in m.y) m.y[y] += f.y[y] * Math.min(1, q); });
     },
     /* Was die Entladungen der Kristalle crs gebracht haben, soweit es Stück m zu verdanken ist: share(Uhr, Kristall) = sein Anteil.
        more = so viele Entladungen kamen durch m dazu. own: m gehört selbst zu Helden (die Kristallharfe) */
@@ -1605,6 +1621,7 @@
       const [k, v] = Object.keys(this.BZ).map(k => [k, Math.round(m.y[k])]).sort((a, b) => b[1] - a[1])[0];
       if (v > 0) return Object.assign(m, { g: this.BZ[k][0], v, t: `<b>+${AG.fmt(v)}</b> ${this.BZ[k][1]}` });
       const x = m.s ? AG.STAR.gain({ gm: m.s.gm, gt: m.s.gt }) : m.find && m.us.length ? this.findYield(m) : '', c = m.find ? (m.idle ? 0 : this.findCount(m)) : m.s ? m.s.c : 0;
+      if (m.by === 0 && !Object.keys(AG.waldDef(m.st).a).length) return Object.assign(m, { g: 4, v: 0, t: 'nichts ausgelöst' });
       if (m.more != null) { const n = Math.round(m.more); return Object.assign(m, n ? { g: 3, v: n, t: `<b>+${n}</b> Entladung${n > 1 ? 'en' : ''}` } : { g: 4, v: 0, t: 'nichts gebracht' }); }
       if (x || c) return Object.assign(m, { g: 3, v: c, t: x ? `<b>${x}</b>` : `${c}× ausgelöst` });
       if (m.old && m.find && !AG.FINDS[m.id].med) return Object.assign(m, { g: 3, v: 0, t: AG.findText(m.st).split('|')[0] });
@@ -1627,13 +1644,13 @@
     packView() {
       const E = AG.Expedition;
       if (!this._pl.length) return '<p class="bz-none">Der Rucksack war leer.<span>Nur was darin liegt, stärkt deine Helden.</span></p>';
-      const { W, rows, c, g, p, len, w, h } = this.bzSize(), T = this._pc = this.packCells(), at = n => p + n * (c + g), low = c < 52;
+      const ends = AG.packEnds, { W, rows, c, g, p, len, w, h } = this.bzSize(), T = this._pc = this.packCells(), at = n => p + n * (c + g), low = c < 52;
       const best = Object.keys(this.BZ).map(k => T.reduce((b, t) => t.y[k] > (b ? b.y[k] : 0) ? t : b, null));
       let out = '';
       for (let y = 0; y < rows; y++) for (let x = 0; x < W; x++) out += `<i class="sp-cell" style="left:${at(x)}px;top:${at(y)}px"></i>`;
       T.forEach((t, i) => {
         const P = E.piece(t.it.k), [sw, sh] = AG.shapeOf(P.id, t.it.r), top = best[t.g] === t ? t.g : best.indexOf(t);
-        out += `<button class="bz-it g${t.g}${top >= 0 ? ' top r' + top : ''}" data-bz="${i}" style="left:${at(t.it.x)}px;top:${at(t.it.y)}px;width:${len(sw)}px;height:${len(sh)}px" aria-label="${AG.pdef(P.id).name.replace(/\u00ad/g, '')}">${AG.packPic(P.id, t.it.r, len(sw), len(sh), false, low ? 'low' : 'bar')}`
+        out += `<button class="bz-it g${t.g}${AG.isPoly(P.id) ? ' poly' : ''}${top >= 0 ? ' top r' + top : ''}" data-bz="${i}" style="${AG.isPoly(P.id) ? `--sl:${ends(P.id, t.it.r).bl * (c + g)}px;--sr:${ends(P.id, t.it.r).br * (c + g)}px;` : ''}left:${at(t.it.x)}px;top:${at(t.it.y)}px;width:${len(sw)}px;height:${len(sh)}px" aria-label="${AG.pdef(P.id).name.replace(/\u00ad/g, '')}">${AG.packPic(P.id, t.it.r, len(sw), len(sh), false, low ? 'low' : 'bar')}`
           + (t.g < 3 ? `<span class="bz-b"><i style="width:${Math.max(8, t.v / best[t.g].y[t.k] * 100)}%"></i></span>` : t.g === 3 ? '<span class="bz-p"></span>' : '') + '</button>'; });
       return `<div class="sp-bag bz-bag${low ? ' low' : ''}" style="--sc:${c}px;width:${w}px;height:${h}px">${out}</div><div class="bz-top">`
         + best.map((t, i) => { const n = Object.values(this.BZ)[i][1], k = Object.keys(this.BZ)[i];
@@ -1649,18 +1666,20 @@
       const times = x => { const F = x.find && AG.FINDS[x.id], c = x.find ? (x.idle ? 0 : this.findCount(x)) : x.s ? x.s.c : 0;
         if (F && (!F.med || F.fx.tone)) return '';
         if (!c) return F && F.kri ? 'nicht entladen' : 'nicht ausgelöst';
+        if (F && F.wald && (x.by != null || !t.y.d && !t.y.b && !t.y.h)) return `${c}× ausgelöst${x.by ? `, dadurch andere ${x.by}×` : ''}`;
         let g = (x.find ? this.findYield(x) : AG.STAR.gain(x.s)).replace('+', ''); if (/Schild$/.test(g) && t.y.b > 0) g = '';   // steht schon als Schutz da: Es zählt, was der Schild aufgehalten hat
         const in0 = g && top && g.endsWith(top[1]);
         return `${c}× ${F && F.kri ? 'entladen' : 'ausgelöst'}${!g || in0 && g === `${AG.fmt(top[0])}${NB}${top[1]}` ? '' : in0 ? `, davon ${g}` : `, +${g}`}`; };
       const grew = !I && ((this.run.rw || {}).grew || []).find(x => x.k === t.it.k), S = I && AG.itemStats({ id: P.id, plus: P.p });
-      const why = m && m.why ? m.h ? `${AG.HEROES[m.h].name} stand nicht auf dem Feld` : (F => F.fx.lift ? 'Berührt kein Fundstück, das gewirkt hat' : F.fx.wish ? 'Berührt kein Stück mit Sternmarke' : F.fx.fork || F.fx.prism ? 'Berührt keinen Kristall, der gewirkt hat' : 'Berührt kein Stück eines Helden auf dem Feld')(AG.FINDS[m.id]) : '';
+      const lack = m && m.find && AG.FINDS[m.id].wald && t.g > 2 && E.waldMiss(t.it.k);
+      const why = lack ? `Es fehlte ${lack}` : m && m.why ? m.h ? `${AG.HEROES[m.h].name} stand nicht auf dem Feld` : (F => F.fx.lift ? 'Berührt kein Fundstück, das gewirkt hat' : F.fx.wish ? 'Berührt kein Stück mit Sternmarke' : F.fx.fork || F.fx.prism ? 'Berührt keinen Kristall, der gewirkt hat' : 'Berührt kein Stück eines Helden auf dem Feld')(AG.FINDS[m.id]) : '';
       // groß: die Zahl · Entladungen, Mana, Betäubung · sonst nichts
       const other = !top && !why && ms.find(x => x.g === 3), more = other && other.more != null && Math.round(other.more);
       const big = top ? [`+${AG.fmt(top[0])} ${top[1]}`, 'k' + top[2]] : more ? [`+${more} Entladung${more > 1 ? 'en' : ''}`, 'k3'] : other ? [(g => g || `${other.v}× ausgelöst`)(other.find && other.us.length ? this.findYield(other) : other.s ? AG.STAR.gain(other.s) : ''), 'k3'] : ['Nichts gebracht', 'k4'];
-      const foot = ms.map(x => x.find ? IF.findFoot(x.st, times(x), I ? IF.mini(x.id) : '') : x.s ? IF.starFoot(x.id, x.s.lv, times(x)) : '').join('');
+      const foot = ms.map(x => x.find && AG.FINDS[x.id].wald ? IF.chain(x.st, x.idle || lack ? 'aus' : 'on') + (times(x) || I ? `<p>${I ? IF.mini(x.id) : ''}<small>${times(x)}</small></p>` : '') : x.find ? IF.findFoot(x.st, times(x), I ? IF.mini(x.id) : '') : x.s ? IF.starFoot(x.id, x.s.lv, times(x)) : '').join('');
       const head = I ? IF.head({ id: P.id, p: P.p, who: [P.h], line: L.stats(I).map(k => `${L.fmt(k, S[k])}${NB}${AG.STATS[k].name}`).join(', ') })
         : IF.head({ id: P.id, s: m && m.st ? AG.findStars(m.st) : P.s || 1, who: m ? m.us.map(u => u.kind) : [], line: AG.famText(P.id) });
-      return head + IF.body(IF.say(big[0], why || rest, big[1]) + (grew ? `<div class="if-g">Durch den Sieg gewachsen auf <b>+${grew.gr}${NB}%</b></div>` : ''), 'sum')
+      return head + IF.body(IF.say(big[0], why || rest, big[1]) + (grew ? `<div class="if-g">Durch den Sieg gewachsen auf <b>+${String(Math.round(grew.gr * 10) / 10).replace('.', ',')}${NB}%</b></div>` : ''), 'sum')
         + (foot || (I && IF.perk(P.id)) ? `<div class="if-f">${I && IF.perk(P.id) ? `<p>${IF.perk(P.id)}</p>` : ''}${foot}</div>` : '');
     },
     statsRows(k) {

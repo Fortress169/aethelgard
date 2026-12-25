@@ -52,8 +52,9 @@
     const I = AG.pdef(id), Z = !flat && AG.isPoly(id) && AG.FORMFIT && AG.FORMFIT[I.icon];
     if (Z) {   // freie Form: Wie das Bild darin liegt, ist gemessen (Feld 46, Fuge 3). Gedreht wird die ganze Form samt Bild.
       const [bw, bh] = AG.shapeOf(id), W0 = bw * 49 - 3, H0 = bh * 49 - 3, t = (rot || 0) % 4, z = w / (t & 1 ? H0 : W0), [s, a, cx, cy] = Z, f = v => Math.round(v * z * 10) / 10;
+      const bz = num === 'bar' || num === 'low', S = bz ? s * 0.9 : s;   // Bilanz: unten Platz für den Balken
       const [x, y] = [[cx, cy], [H0 - cy, cx], [W0 - cx, H0 - cy], [cy, W0 - cx]][t], ang = a + 90 * t;
-      return `${polyBg(id, t, w, h, z)}<img class="sp-im" src="${src(I.icon)}" alt="" draggable="false" style="width:${f(s)}px;height:${f(s)}px;left:${f(x - s / 2)}px;top:${f(y - s / 2)}px${ang ? `;transform:rotate(${ang}deg)` : ''}">`;
+      return `${polyBg(id, t, w, h, z)}<img class="sp-im" src="${src(I.icon)}" alt="" draggable="false" style="width:${f(S)}px;height:${f(S)}px;left:${f(x - S / 2)}px;top:${f(y - S / 2 - (bz ? 4 : 0))}px${ang ? `;transform:rotate(${ang}deg)` : ''}">`;
     }
     const F = (AG.FIT && AG.FIT[I.icon]) || [1, 1, 0, 0, 0], sh = AG.shapeOf(id), long = !flat && sh[0] !== sh[1];
     let [bw, bh, cx, cy] = F, ang = 0;
