@@ -1230,7 +1230,8 @@ window.AG = window.AG || {};
   P.hasteGain = function (u, eff) {
     const a = u.sfHT > this.time && u.sf && u.sf[u.sfHK] ? u.sfHV : 0, b = u.fdH ? AG.Sim.fdHaste(this, u) : 0, e = u.krHT > this.time && u.fd && u.fd[u.krHK] ? u.krHV : 0;
     if (a) { const g = eff * a / (1 + a + b + e); u.sf[u.sfHK].gd += g; if (u.sfHE) this.echoGain(u, u.sfHE, 'gd', g); }
-    if (b) for (const k in u.fdH) if (u.fdH[k][0] > this.time && u.fd[k]) u.fd[k].gd += eff * u.fdH[k][1] / (1 + a + b + e);
+    if (b) { let all = 0; for (const k in u.fdH) if (u.fdH[k][0] > this.time) all += u.fdH[k][1];   // b ist gedeckelt: Jedes Stück bekommt seinen Teil davon
+      for (const k in u.fdH) if (u.fdH[k][0] > this.time && u.fd[k]) u.fd[k].gd += eff * b * u.fdH[k][1] / all / (1 + a + b + e); }
     if (e) u.fd[u.krHK].gd += eff * e / (1 + a + b + e);
   };
   /* Fähigkeit: vorher (verstärken) … */

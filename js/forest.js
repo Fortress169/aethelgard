@@ -228,10 +228,10 @@
     const o = typeof f === 'string' ? { id: f } : f, D = AG.waldDef(o), m = AG.waldM(o), p = AG.waldP(o), sec = zahl(p), s = AG.findStars(o), T = (w, ws, a, as) => ({ w: [w], ws: ws || '', a, as: as || '', in: 1 });
     if (D.kopie) return T('Fundstück links', DA, [['Macht es nach']], `mit ${s > 1 ? s : 'einem'} Stern${s > 1 ? 'en' : ''}`);
     if (D.w.length) {
-      const K = Object.keys(D.a), a = K.map(k => [AG.WAS[k][0](D.a[k] * m), AG.WAS[k][1]]), uhr = D.w.includes('uhr'), ev = D.w.filter(x => x !== 'uhr');
+      const K = Object.keys(D.a), voll = D.a.tempo * m >= Q.HASTE_MAX, a = K.map(k => [AG.WAS[k][0](k === 'tempo' && voll ? Q.HASTE_MAX : D.a[k] * m), AG.WAS[k][1]]), uhr = D.w.includes('uhr'), ev = D.w.filter(x => x !== 'uhr');
       if (D.z) a.unshift([D.zs ? `Alle ${fam(D.zs)}-Stücke` : 'Nachbarn lösen aus']);
       return { w: [...ev, ...(uhr ? ['uhr'] : [])].map(x => AG.WANN[x][ev.length ? 1 : 0].replace('#', sec)),
-        ws: !uhr && !(ev.length === 1 && ev[0] === 'start') ? `höchstens alle ${sec}${NB}s` : '', a, as: a.length > 1 ? '' : D.zs ? 'lösen aus' : D.z ? 'Pfeile zeigen, welche' : AG.WAS[K[0]][2] };
+        ws: !uhr && !(ev.length === 1 && ev[0] === 'start') ? `höchstens alle ${sec}${NB}s` : '', a, as: a.length > 1 ? '' : D.zs ? 'lösen aus' : D.z ? 'Pfeile zeigen, welche' : voll ? 'mehr geht nicht' : AG.WAS[K[0]][2] };
     }
     if (D.je) { const j = D.je, Z = ZAEHL[j.t], n = o.jn || 0, k = n || 1;
       return T(n ? Z[1](n, j) : Z[0](j), Z[2], j.st ? [[pct(j.st * s * k), 'stärker']] : Object.keys(j.fx).map(x => [fxN(x, j.fx[x] * m * k), FX[x]]), j.st ? `alle ${fam(j.f)}-Stücke` : n > 1 && Object.keys(j.fx).length < 2 ? `${Object.keys(j.fx).map(x => fxN(x, j.fx[x] * m))} für jede${/^s|le/.test(j.t) ? 's' : ''}` : ''); }

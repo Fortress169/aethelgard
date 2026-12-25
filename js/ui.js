@@ -462,7 +462,7 @@
     /* ---------- Kodex: die Regeln auf festen Seiten, ohne Scrollen ---------- */
     codex(tab = 'run') {
       const pg = { run: 0, perks: 0, foes: 0, roles: 0, finds: -1 };   // Blätterstand je Reiter
-      let alb = null;                                       // im Sammelalbum angetipptes Fundstück
+      let alb = null, grp = null;                           // im Sammelalbum angetipptes Fundstück, im Wald dazu die aufgeschlagene Gruppe
       const pager = (np, cur) => np > 1 ? `<div class="cx-pager"><button class="mx-f" data-pg="-1" ${cur ? '' : 'disabled'}>‹</button><span>${Array.from({ length: np }, (_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('')}</span><button class="mx-f" data-pg="1" ${cur < np - 1 ? '' : 'disabled'}>›</button></div>` : '';
       const L = AG.Screens.loot;
       const row = (ic, t, d) => `<div class="cx-row">${ic}<div><b>${t}</b><p>${d}</p></div></div>`;
@@ -521,38 +521,30 @@
               + '<p class="cx-note">Ab der Kristallgrotte. Einen Gegner antippen zeigt seine Eigenschaften.</p>')
             + pager(np, pg.foes); },
         // Fundstücke: die Sammelalben, je Gebietsschatz (AG.TREASURES) eine Seite. Entdeckt ist, was der Laden oder eine Wahl schon einmal gezeigt
-        // hat (S.pk.fs), alles andere bleibt ein Schattenriss. Der Waldschatz steht nach Familien: je Familie eine Reihe, vorn ihr Zeichen
-        // (antippen erklärt sie). Mit den Rezepten kommt je Gebiet eine Seite dazu: Zeilen „? + ? = ?“, bis man sie findet. Sternstufen stehen
-        // erst da, wenn das Verschmelzen offen ist, „Vereinen“ ebenso.
-        finds: () => { const E = AG.Expedition, K = AG.Save.state.pk || {}, seen = K.fs || {}, known = K.fuse || {}, nt = AG.treasureAt(AG.Save.state.path.reached) + 1, np = nt * (E.mixOn() ? 2 : 1);   // erst je Gebiet sein Schatz, dann je Gebiet seine Rezepte
+        // hat (S.pk.fs), alles andere bleibt ein Schattenriss. Der Waldschatz hat seine eigene Seite (waldAlbum). In der Grotte kommt mit den
+        // Rezepten eine Seite dazu: Zeilen „? + ? = ?“, bis man sie findet. Sternstufen stehen erst da, wenn das Verschmelzen offen ist.
+        finds: () => { const E = AG.Expedition, K = AG.Save.state.pk || {}, seen = K.fs || {}, known = K.fuse || {}, nt = AG.treasureAt(AG.Save.state.path.reached) + 1, np = nt > 1 && E.mixOn() ? 3 : nt;   // Wald (mit seinen Rezepten), Grotte, Rezepte der Grotte
           // aufgeschlagen ist zuerst der Schatz, um den es gerade geht: der dieser Expedition, sonst der des neuesten Gebiets
           if (pg.finds < 0) pg.finds = E.run() ? E.run().ts || 0 : nt - 1;
           pg.finds = Math.min(pg.finds, np - 1);
+          if (!pg.finds) return this.waldAlbum({ alb, grp, set: (a, g) => { alb = a; grp = g; } }) + pager(np, 0);
           const ids = Object.keys(AG.FINDS).filter(k => !AG.FINDS[k].mix && (AG.FINDS[k].gb || 0) === pg.finds && (!AG.FINDS[k].pick || AG.unl('glanzwahl')));
-          const IF = AG.Info, nm = I => IF.clean(I.name), rec = pg.finds >= nt, merge = E.mergeOn(), ab = rec ? pg.finds - nt : pg.finds;
-          const list = rec ? AG.MIXES.filter(k => (AG.FINDS[k].gb || 0) === ab) : ids, rows = !pg.finds, fams = Object.keys(AG.FAMS), open = f => AG.unl(AG.FAMS[f].un);
-          if (!list.includes(alb) && !(rows && AG.FAMS[alb])) alb = list.find(k => seen[k]) || list[0];
-          // wann kommt, was noch nicht zu finden ist? (Waldfamilien und Glanzstücke nach Expeditionen, die Grotte nach Stufen)
-          const when = u => { const n = AG.unlockDef(u).ex, S = AG.Save.state; return `Nach ${n} Expeditionen${S.ex ? ` (${Math.min(S.ex, n)} von ${n})` : ''}`; };
+          const IF = AG.Info, nm = I => IF.clean(I.name), rec = pg.finds > 1, merge = E.mergeOn(), ab = 1;
+          const list = rec ? AG.MIXES.filter(k => (AG.FINDS[k].gb || 0) === ab) : ids;
+          if (!list.includes(alb)) alb = list.find(k => seen[k]) || list[0];
           const cell = k => `<button class="${seen[k] ? AG.findCls(k) + (AG.famsOf(k).length ? ' fam' : '') : 'un'}${k === alb ? ' on' : ''}" style="${AG.famVars(k)}" data-f="${k}" aria-label="${seen[k] ? nm(AG.FINDS[k]) : 'Noch nicht entdeckt'}"><img src="${AG.iconSrc(AG.FINDS[k].icon)}" alt="" draggable="false"></button>`;
           const tile = (id, on, cls = '') => `<span class="mxr ${cls} ${on ? AG.FINDS[id].kri ? 'kri' : AG.famsOf(id).length ? 'fam' : '' : 'q'}" style="${on ? AG.famVars(id) : ''}">${on ? `<img src="${AG.iconSrc(AG.FINDS[id].icon)}" alt="" draggable="false">` : '?'}</span>`;
-          // oben: das Album (Wald: je Familie eine Reihe, vorn ihr Zeichen) oder die Rezepte als „a + b = c“
+          // oben: das Album oder die Rezepte als „a + b = c“
           const top = () => {
             if (rec) { const few = list.length < 5; return `<div class="cx-mix${few ? ' few' : ''}">${list.map(k => { const F = AG.FINDS[k], on = !!seen[k];
               return `<button class="cx-mr${on ? '' : ' un'}${k === alb ? ' on' : ''}" data-f="${k}" aria-label="${on ? nm(F) : 'Noch nicht entdeckt'}"><span class="mxr-row">${tile(F.mix[0], on)}<b>+</b>${tile(F.mix[1], on)}<b>=</b>${tile(k, on, 'to')}</span>${few ? `<b class="n">${on ? nm(F) : '?'}</b>` : ''}</button>`; }).join('')}</div>`
               + '<p class="cx-note">Passen zwei verschiedene Fundstücke mit gleich vielen Sternen zusammen, zeigt es die goldene Marke.</p>'; }
-            if (!rows) return `<div class="cx-alb${ids.length > 16 ? ' five' : ''}">${ids.map(cell).join('')}</div>`;
-            const loose = ids.filter(k => !AG.famsOf(k).length);
-            return `<div class="cx-fams">${fams.map(f => `<div class="cx-fam"><button class="cx-sg${open(f) ? '' : ' un'}${alb === f ? ' on' : ''}" style="--c:${AG.FAMS[f].col}" data-f="${f}" aria-label="Familie ${AG.FAMS[f].name}">${AG.famSvg(f)}</button>${ids.filter(k => AG.famsOf(k)[0] === f).map(cell).join('')}</div>`).join('')}
-              ${loose.length ? `<div class="cx-fam"><span class="cx-sg no"></span>${loose.map(cell).join('')}<small>gehört zu keiner Familie</small></div>` : ''}</div>`; };
+            return `<div class="cx-alb${ids.length > 16 ? ' five' : ''}">${ids.map(cell).join('')}</div>`; };
           // unten: das angetippte Fundstück mit denselben Bausteinen wie im Laden, dazu die Sternleiter und das Kleingedruckte
           const det = () => {
-            const FA = AG.FAMS[alb];
-            if (FA) return [IF.famHead(alb, open(alb) ? 'Verwandte stärken sich gegenseitig' : when(FA.un)) + IF.say(`+${IF.pct(AG.REL)} Wirkung`, 'für jeden Verwandten, der einen anderen berührt', 'big') + `<p class="two">${FA.line}</p>`, open(alb) ? '' : 'aus'];
             const F = AG.FINDS[alb], T = AG.ITEMS[F.to], fuse = F.fits && E.fuseOn();
-            if (!seen[alb]) { const lock = F.fam && F.fam.find(f => !open(f)), free = AG.findOpen(alb);
-              return [IF.head({ id: alb, q: 1, name: 'Noch nicht entdeckt', line: rec ? 'Rezept' : free ? 'Schon zu finden' : lock ? when(AG.FAMS[lock].un) : `Ab Stufe ${F.at}` })
-                + (rec ? IF.say('Zwei verschiedene', 'mit gleich vielen Sternen nebeneinander legen', 'big') : F.pick ? IF.say('Eins von drei', 'nach dem ersten Elitekampf', 'big') : IF.say('Im Laden', 'oder nach einem Sieg', 'big')), 'aus']; }
+            if (!seen[alb]) return [IF.head({ id: alb, q: 1, name: 'Noch nicht entdeckt', line: rec ? 'Rezept' : AG.findOpen(alb) ? 'Schon zu finden' : `Ab Stufe ${F.at}` })
+                + (rec ? IF.say('Zwei verschiedene', 'mit gleich vielen Sternen nebeneinander legen', 'big') : F.pick ? IF.say('Eins von drei', 'nach dem ersten Elitekampf', 'big') : IF.say('Im Laden', 'oder nach einem Sieg', 'big')), 'aus'];
             const st = { id: alb, s: 1 }, b = IF.find(st), step = merge && !F.glanz, big = step ? '' : 'big';
             return [IF.head({ id: alb, line: rec ? `Aus ${F.mix.map(k => IF.name(k)).join(' und ')}` : IF.line(st) })
               + (b.cols.length > 1 ? IF.cols(b.cols, big) : IF.say(b.cols[0].join(' '), b.t || (fuse && F.note || '').replace(/\.$/, ''), big)) + (step ? IF.steps(alb) : '')
@@ -580,10 +572,38 @@
           <div class="mx-row"><button class="mx-btn gold" data-a="x">Schließen</button></div>`;
         box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
         box.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { pg[tab] += +b.dataset.pg; draw(); });
+        box.querySelectorAll('.cx-top [data-g]').forEach(b => b.onclick = () => { grp = b.dataset.g; alb = null; draw(); });
         box.querySelectorAll('.cx-top [data-f]').forEach(b => b.onclick = () => { alb = b.dataset.f; draw(); });
         box.querySelector('[data-a=x]').onclick = s.close;
       };
       draw();
+    },
+
+    /* Kodex, Schatz des Flüsterwalds: oben die Gruppen (fünf Familien, ohne Familie, Leitstücke, Rezepte), darunter ihre Stücke mit ihrer Form,
+       unten das angetippte mit seinem „Wann → Was“. o = { alb, grp: was aufgeschlagen ist, set: merken } */
+    waldAlbum(o) {
+      const E = AG.Expedition, IF = AG.Info, F = AG.FINDS, S = AG.Save.state, K = S.pk || {}, seen = K.fs || {}, known = K.fuse || {}, merge = E.mergeOn(), nm = k => IF.name(k, 99);
+      const GL = { frei: 'M12 2.500l2.600 6.900 6.900 2.600-6.900 2.600L12 21.500l-2.600-6.900L2.500 12l6.900-2.600z', leit: 'M3 7.500l4.700 3.700L12 4l4.300 7.200L21 7.500 19.300 18H4.700zM4.900 19.500h14.200V21H4.900z', mix: 'M10.300 4h3.400v6.300H20v3.400h-6.300V20h-3.400v-6.300H4v-3.400h6.300z' };
+      const all = Object.keys(F).filter(k => F[k].wald), of = { leit: all.filter(k => F[k].glanz), mix: AG.MIXES.filter(k => F[k].wald) }, rest = all.filter(k => !F[k].glanz && !F[k].mix);
+      Object.keys(AG.FAMS).forEach(f => { of[f] = rest.filter(k => AG.famsOf(k)[0] === f); }); of.frei = rest.filter(k => !AG.famsOf(k).length);
+      const G = [...Object.keys(AG.FAMS), 'frei', 'leit', ...(E.mixOn() ? ['mix'] : [])], NAME = { frei: 'Ohne Familie', leit: 'Leitstücke', mix: 'Rezepte' };
+      let { alb, grp } = o; if (!G.includes(grp)) grp = G.find(g => of[g].some(k => seen[k])) || G[0];
+      const L = of[grp]; if (!L.includes(alb)) alb = L.find(k => seen[k]) || L[0];
+      o.set(alb, grp);
+      const chip = g => { const A = AG.FAMS[g]; return `<button class="cx-sg${g === grp ? ' on' : ''}" style="--c:${A ? A.col : { frei: '#7c8b58', leit: '#d39a1f', mix: '#8a5a1a' }[g]}" data-g="${g}" aria-label="${A ? `Familie ${A.name}` : NAME[g]}">${A ? AG.famSvg(g) : `<svg viewBox="0 0 24 24"><path d="${GL[g]}"/></svg>`}</button>`; };
+      const pic = k => `<img src="${AG.iconSrc(F[k].icon)}" alt="" draggable="false">`;
+      const cell = k => `<button class="${seen[k] ? AG.findCls(k) + (AG.famsOf(k).length ? ' fam' : '') : 'un'}${k === alb ? ' on' : ''}" style="${AG.famVars(k)}" data-f="${k}" aria-label="${seen[k] ? nm(k) : 'Noch nicht entdeckt'}">${pic(k)}${grp === 'mix' ? '' : `<span>${seen[k] ? AG.shapeGlyph(k, 0, 5) : ''}</span>`}</button>`;
+      const tile = (k, cls = '') => k ? `<span class="mxr ${cls} ${AG.famsOf(k).length ? 'fam' : ''}" style="${AG.famVars(k)}">${pic(k)}</span>` : `<span class="mxr q ${cls}">?</span>`;
+      const D = F[alb], T = AG.ITEMS[D.to], sum = on => `<div class="mxr-row">${tile(on && D.mix[0])}<b>+</b>${tile(on && D.mix[1])}<b>=</b>${tile(on && alb, 'to')}</div>`;
+      let html;
+      if (!seen[alb]) html = IF.head({ id: alb, q: 1, name: 'Noch nicht entdeckt', line: D.mix ? 'Rezept' : AG.findOpen(alb) ? 'Schon zu finden' : `Nach ${D.ex} Expeditionen (${Math.min(S.ex || 0, D.ex)} von ${D.ex})` })
+        + (D.mix ? IF.say('Zwei verschiedene', 'mit gleich vielen Sternen nebeneinander', 'big') + sum(false) : D.glanz ? IF.say('Eins von drei', 'vor dem ersten Kampf', 'big') : IF.say('Im Laden', 'oder nach einem Sieg', 'big'));
+      else html = IF.head({ id: alb, line: D.mix ? 'Rezept' : AG.famText(alb), end: `<span class="gf-sh">${AG.shapeGlyph(alb, 0, 9)}</span>` }) + IF.chain({ id: alb, s: 1 })
+        + (D.mix ? sum(true) : `<p>${D.glanz ? 'Je Expedition wählst du eins von dreien' : D.fits && E.fuseOn() ? `Vereinen mit <b>${D.fits.map(x => AG.KINDS[x].name).join(' oder ')}</b> ergibt ${known[alb] ? `<span class="cx-ic" style="--r:${AG.RARITY[T.rarity].color}">${AG.icon(T.icon, 'item')}</span><b>${IF.clean(T.name)}</b>` : '<span class="cx-ic q">?</span>'}`
+          : merge ? 'Zwei gleiche verschmelzen und werden stärker' : 'Wirkt für alle, deren Stücke es berührt'}</p>`) + `<p class="fl">„${D.desc}“</p>`;
+      const got = g => of[g].filter(k => seen[k]).length;
+      return `<h4 class="cx-sub alb">${AG.FAMS[grp] ? `Familie ${AG.FAMS[grp].name}` : NAME[grp]}<small class="cx-from">${got(grp)} von ${L.length} entdeckt</small></h4>`
+        + `<div class="cx-top wd"><div class="cx-gr" style="--n:${G.length}">${G.map(chip).join('')}</div><div class="cx-wd ${grp}">${L.map(cell).join('')}</div></div><div class="cx-det if wd${seen[alb] ? '' : ' aus'}${D.mix ? ' mix' : ''}">${html}</div>`;
     },
 
     /* ---------- Einstellungen & Spielstand ---------- */

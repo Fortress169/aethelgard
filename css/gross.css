@@ -121,3 +121,24 @@
 .tipbox .if-w { height: 68px; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); padding: 0 3px; }
 .tipbox .if-w .n1 b { font-size: 14.5px; } .tipbox .if-w b { font-size: 14px; letter-spacing: -.1px; } .tipbox .if-w .n3 b, .tipbox .if-w .n4 b { font-size: 13.5px; line-height: 16px; } .tipbox .if-w small { font-size: 12.5px; }
 .tipbox .if-f .if-w + p { margin-top: 5px; } .tipbox .if-f p + .if-w { margin-top: 7px; }
+
+/* ---------- Kodex: Schatz des Flüsterwalds ---------- */
+.cx-top.wd { height: 222px; } .cx-det.wd { height: 193px; }
+.cx-gr { flex: none; display: grid; grid-template-columns: repeat(var(--n), 34px); justify-content: space-between; height: 40px; align-items: center; }
+.cx-gr .cx-sg { position: relative; width: 34px; height: 34px; margin: 0; padding: 0; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center; background: var(--c); border: 2px solid #fffaf0; box-shadow: 0 0 0 1px var(--c), 0 1px 3px rgba(0,0,0,.35); opacity: .62; -webkit-tap-highlight-color: transparent; }
+.cx-gr .cx-sg::before { content: ''; position: absolute; inset: -5px -3px; }
+.cx-gr .cx-sg svg { width: 20px; height: 20px; display: block; fill: #fff; }
+.cx-gr .cx-sg.on { opacity: 1; box-shadow: 0 0 0 1px var(--c), 0 0 0 3.5px #ffd24a, 0 0 9px 3px rgba(255,180,60,.9); }
+.cx-wd { flex: 1; margin-top: 8px; display: grid; justify-content: center; gap: 6px 4px; grid-template-columns: repeat(7, 42px); grid-auto-rows: 84px; }
+.cx-wd.frei { grid-template-columns: repeat(4, 42px); column-gap: 14px; } .cx-wd.leit { grid-template-columns: repeat(6, 42px); column-gap: 10px; } .cx-wd.mix { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 31.6px; gap: 4px; }
+.cx-wd button { position: relative; margin: 0; padding: 5px 0 0; border: 0; border-radius: 9px; display: flex; flex-direction: column; align-items: center; -webkit-tap-highlight-color: transparent; --ln: #86c25c; background: linear-gradient(165deg, #f6f9de, #cde0a0); box-shadow: inset 0 0 0 1.5px var(--ln); }
+.cx-wd button.fam { --ln: var(--fc); background: linear-gradient(120deg, var(--bg) 25%, var(--bg2) 75%); }
+.cx-wd button.gl { --ln: #d9a22c; background: linear-gradient(165deg, #fff8d8, #f1d282); }
+.cx-wd button.un { --ln: rgba(110,67,29,.3); background: rgba(110,67,29,.06); } .cx-wd button.un img { filter: brightness(0); opacity: .2; }
+.cx-wd button.on { z-index: 1; box-shadow: inset 0 0 0 1.5px var(--ln), 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
+.cx-wd img { flex: none; width: 36px; height: 36px; display: block; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(60,35,10,.35)); }
+.cx-wd button > span { flex: 1; display: grid; place-items: center; } .cx-wd .sp-shape u { background: rgba(94,58,24,.72); }
+.cx-wd.mix button { padding: 0; justify-content: center; } .cx-wd.mix img { width: 28px; height: 28px; }
+.cx-det.wd .if-w { flex: 1; height: auto; min-height: 0; background: #f0e3c4; }
+.cx-det.wd .mxr-row { flex: none; --m: 36px; gap: 5px; } .cx-det.wd .mxr { border-radius: 9px; box-shadow: inset 0 0 0 1.5px #86c25c; } .cx-det.wd .mxr.fam:not(.to) { box-shadow: inset 0 0 0 1.5px var(--fc); }
+.cx-det.wd .mxr.to { box-shadow: inset 0 0 0 1.5px #d9a22c, 0 0 0 1.5px rgba(255,210,74,.75); } .cx-det.wd .mxr.q { background: rgba(110,67,29,.06); box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.3); color: rgba(110,67,29,.5); } .cx-det.wd .mxr-row > b { color: #7a5a34; font-size: 17px; }
