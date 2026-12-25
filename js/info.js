@@ -13,43 +13,10 @@
 
   /* ---------- Fundstücke: die Wirkung als große Zahl ---------- */
   /* x = Wirkung (schon mit Verwandten), s = Sterne, o = Stand (n, gr, e, x2) → [Zahl, Wort, wann] oder [[Zahl, Wort], [Zahl, Wort], wann].
-     Bei zweien steht „wann“ in der Zeile unter dem Namen. Kristalle: „wann“ sind ihre Sekunden (every). */
+     Bei zweien steht „wann“ in der Zeile unter dem Namen. Kristalle: „wann“ sind ihre Sekunden (every).
+     Waldstücke stehen nicht hier: Ihr Satz „Wann → Was“ kommt aus AG.waldSay (js/forest.js), gezeigt wird er von chain(). */
   const every = o => `alle ${o.e}${NB}Sekunden${o.x2 ? ' doppelt' : ''}`;
   const FIND = {
-    f_wetzstein: (x, s) => [up(x.atkP * s), 'Angriff'],
-    f_eschenzweig: (x, s) => [up(x.crit * s), 'Krit', x.crit * s > 1 ? `über ${pct(1)} treffen Krits härter` : ''],
-    f_wolfsfaehrte: (x, s, o) => [up(x.pack * s * Math.max(1, o.n || 1)), 'Angriff', o.n > 1 ? `${pct(x.pack * s)} für jeden Helden, den sie stärkt` : 'je Held, den sie stärkt'],
-    f_jagdhorn: (x, s) => [up(x.horn * s), 'Tempo', `${AG.FIND.HORN_T} Sekunden: am Start und je besiegtem Gegner`],
-    f_baerenkralle: (x, s) => [up(x.critAtk * s), 'Angriff', 'mehr mit jedem kritischen Treffer'],
-    f_natternzahn: (x, s) => [pct(x.critPoi * s), 'Gift', 'des Angriffs je Sekunde, durch Krits'],
-    f_leitwolf: x => [[up(x.lead), 'Angriff'], [up(x.lead / 2), 'Tempo'], 'je besiegtem Gegner'],
-    f_rindenstueck: (x, s) => [add(x.def * s), 'Rüstung'],
-    f_runenstein: (x, s) => [up(x.hpP * s), 'Leben'],
-    f_dornenranke: (x, s) => [pct(x.thorns * s), 'Schaden', 'geht an den Angreifer zurück'],
-    f_moosherz: (x, s) => [pct(x.lowShield * s), 'Schild', `einmal unter ${pct(AG.FIND.LOW)} Leben`],
-    f_klettenkranz: (x, s) => ['+' + num(x.hitDef * s), 'Rüstung', 'mehr mit jedem erlittenen Treffer'],
-    f_schlehenzweig: (x, s) => [pct(x.shThorn * s), 'Schaden', 'aus jedem Schild, auf den nächsten Gegner'],
-    f_urwurzel: x => [pct(x.root), 'Schaden', 'Dornen treffen auch Gegner daneben'],
-    f_honigwabe: (x, s) => [up(x.healUp * s), 'Heilung', 'jede Heilung wirkt stärker'],
-    f_keimling: (x, s, o) => o.gr != null ? [['+' + num(o.gr * (1 + AG.REL * (o.v || 0))) + NB + '%', 'Angriff'], ['+' + num(o.gr * (1 + AG.REL * (o.v || 0))) + NB + '%', 'Leben'], `wächst +${num(x.grow * s)}${NB}% je Sieg`]
-      : [[`+${num(x.grow * s)}${NB}%`, 'Angriff je Sieg'], [`+${num(x.grow * s)}${NB}%`, 'Leben je Sieg'], 'wächst'],
-    f_loewenzahn: (x, s) => [pct(x.castHeal * s), 'Heilung', 'für alle Träger, bei jeder Fähigkeit'],
-    f_bienenkorb: (x, s) => [pct(x.bees * s), 'Schaden', 'aus jeder Heilung, durch Bienen'],
-    f_wachssiegel: (x, s) => [pct(x.over * s), 'Schild', 'aus Heilung über das volle Leben hinaus'],
-    f_bernsteintropfen: x => [pct(x.rise), 'Leben', 'steht damit einmal wieder auf'],
-    f_mondsplitter: (x, s) => [add(x.mana[s - 1]), 'Mana', 'am Start und nach jeder Fähigkeit'],
-    f_gluehglas: (x, s) => [up(x.spdP * s), 'Tempo'],
-    f_waechterauge: (x, s) => [`${s}`, s > 1 ? 'Großangriffe' : 'Großangriff', `abgewehrt, ${s > 1 ? 'je' : 'dann'} ${pct(x.wardUp[0])} Schild für alle`],
-    f_irrlicht: (x, s) => [pct(x.wisp * s), 'Schaden', 'auf drei Gegner, bei jeder Fähigkeit'],
-    f_morgentau: (x, s) => [add(x.dew * s), 'Mana', 'für andere Träger, bei jeder Fähigkeit'],
-    f_vollmond: x => ['2×', 'Fähigkeit', x.full > 1 ? `beim zweiten Mal ${pct(x.full - 1)} stärker` : 'jede wirkt zweimal'],
-    f_leuchtpilz: (x, s) => [pct(x.regen * s), 'Heilung', 'jede Sekunde'],
-    f_fliegenpilz: (x, s) => [pct(x.poi * s), 'Gift', 'des Angriffs je Sekunde, durch Treffer'],
-    f_nebelmorchel: (x, s) => [pct(x.poiCast * s), 'Gift', 'auf alle Gegner, bei jeder Fähigkeit'],
-    f_sporenbeutel: (x, s) => [pct(x.spread[s - 1]), 'Gift', 'springt von Besiegten auf zwei andere'],
-    f_hexenroehrling: (x, s) => [pct(x.poiHeal * s), 'Heilung', 'aus dem Schaden ihres Gifts'],
-    f_kroetenkrone: x => [`${num(1 + x.crown)}×`, 'Gift', 'für ihre Träger'],
-    f_feenstaub: () => ['+1', 'Stern', 'für berührte Fundstücke'],
     f_quarzsplitter: (x, s) => [up(x.amp * s), 'Wirkung', 'für jede Fähigkeit'],
     f_grubenhacke: (x, s) => [pct(x.pierce[s - 1]), 'Rüstung', 'wird bei jedem Treffer ignoriert'],
     f_tropfstein: (x, s) => [up(x.hpP * s), 'Leben'],
@@ -70,13 +37,6 @@
     f_wunschstern: () => ['Nur', 'goldene Sterne', 'für berührte Stücke'],
     f_kristallharfe: () => ['Entlädt', 'Kristalle', 'bei jeder Fähigkeit, höchstens alle 3 Sekunden'],
     f_diamantherz: x => [`${num(1 + x.hold)}×`, 'Schild', 'jeder Schild hält mehr aus'],
-    f_reisszahn: (x, s, o) => o.n ? [up((x.atkP + x.pack * o.n) * s), 'Angriff', `${pct(x.pack * s)} davon je Held, den er stärkt`] : [[up(x.atkP * s), 'Angriff'], [up(x.pack * s), 'je Held']],
-    f_dornenrinde: (x, s) => [[add(x.def * s), 'Rüstung'], [pct(x.thorns * s), 'Schaden zurück']],
-    f_honigpilz: (x, s) => [[pct(x.regen * s), 'Heilung je Sekunde'], [up(x.healUp * s), 'stärkere Heilung']],
-    f_mondlaterne: (x, s) => [[add(x.mana[s - 1]), 'Mana je Fähigkeit'], [up(x.spdP * s), 'Tempo']],
-    f_giftpfeil: (x, s) => [[up(x.crit * s), 'Krit'], [pct(x.poi * s), 'Gift je Sekunde']],
-    f_stachelwabe: (x, s) => [[pct(x.thorns * s), 'Schaden zurück'], [pct(x.bees * s), 'Bienen je Heilung']],
-    f_sternenhorn: (x, s) => [[up(x.horn * s), `Tempo, ${AG.FIND.HORN_T} Sekunden`], [add(x.dew * s), 'Mana für andere']],
     f_frostblitz: (x, s, o) => [[pct(x.zap * s), 'auf zwei Gegner'], [num(x.kice[s - 1]) + NB + 's', 'Eis auf einen'], every(o)],
     f_lebenskristall: (x, s, o) => [[pct(x.kshield * s), 'Schild'], [pct(x.kheal * s), 'Heilung'], every(o)],
     f_sternsaphir: (x, s, o) => [[add(x.kmana * s), 'Mana'], [up(x.amp * s), 'Fähigkeiten'], every(o)],
@@ -84,6 +44,7 @@
   };
   /* Fundstück f = { id, s, v, n, gr, e, x2 } → { cols: [[Zahl, Wort]], t: wann } */
   const find = f => {
+    if (AG.FINDS[f.id].wald) { const w = AG.waldSay(f); return { cols: w.a.map(x => x.length > 1 ? x : [x[0], '']), t: w.w }; }
     const F = AG.FINDS[f.id], o = F.kri && f.e == null ? Object.assign({}, f, { e: AG.krSec(f.id, 0, f.s) }) : f, a = FIND[f.id](AG.findAt(f).fx, AG.findStars(f), o);
     return Array.isArray(a[0]) ? { cols: a.filter(Array.isArray), t: a.find(x => typeof x === 'string') || '' } : { cols: [[a[0], a[1]]], t: a[2] || '' };
   };

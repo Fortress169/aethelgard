@@ -64,7 +64,7 @@
     Object.keys(AG.FOE_ROLES).forEach(k => { if (AG.roleFirst(k) < N) seen['role_' + k] = 1; });
     // Rucksack: bekannt, Fundstücke früherer Stufen entdeckt
     s.pk = { b1: 1, open: 1, seen: 2, fs: {} }; if (s.unl.fundstuecke) seen.rkF = 1;
-    Object.keys(AG.FINDS).forEach(id => { const F = AG.FINDS[id]; if (!F.mix && (F.fam || F.gb ? F.fam ? F.fam.every(f => s.unl[AG.FAMS[f].un]) : F.at < N : true) && (!F.pick || s.unl.glanzwahl)) s.pk.fs[id] = 1; });
+    Object.keys(AG.FINDS).forEach(id => { const F = AG.FINDS[id]; if (!F.mix && (F.wald ? F.ex < s.ex : F.at < N) && (!F.pick || s.unl.glanzwahl)) s.pk.fs[id] = 1; });
     return s;
   }
 

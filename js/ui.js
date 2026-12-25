@@ -104,7 +104,8 @@
         else (live = live || { id: f.id, k: f.k || 0, s: AG.findStars(f) })[k] = e[k];
       }
       if (AG.FINDS[f.id].kri) Object.assign(live, { every: f.e || AG.krSec(f.id, 0, f.s), ek: f.ek || [] }, f.x2 ? { x2: 1 } : null);   // Kristall: Sekunden bis zur Entladung, Stücke für den Echokristall, doppelt neben dem Prisma
-      if (live && e.regen) live.rg = e.regen;   // Honigpilz: seine eigene Heilung je Sekunde, für den Ertrag im Tipp
+      // Waldstück mit einem Wann: was der Kampf davon braucht (js/chain.js)
+      if (AG.FINDS[f.id].wald && AG.waldDef(f).w.length) live = Object.assign(live || { id: f.id, k: f.k || 0, s: AG.findStars(f) }, { m: AG.waldM(f), p: AG.waldP(f), nb: f.nb || [], rt: f.rt || 0 }, f.as ? { as: f.as } : null, f.eq ? { eq: f.eq } : null);
       if (live) (st.finds = st.finds || []).push(live);
     });
     st.atk *= 1 + atkP; st.hp *= 1 + hpP; st.spd *= 1 + spdP;
@@ -157,13 +158,11 @@
     let kr = 0, rate = 0, tone = 0, orb = 0, sh = (P.startShield || 0) * 0.25 * s.hp * 0.35 * W.d * 3;   // kr = was die Kristalle bringen, rate = Entladungen je Sekunde, sh = was davon Schilde sind
     const harp = (s.finds || []).some(f => f.harp) ? AG.FIND.HARP_W : 0, hold = (s.finds || []).reduce((a, f) => a + (f.hold || 0), 0);
     (s.finds || []).forEach(f => {
-      p += ((f.thorns || 0) * 0.35 + (f.lowShield || 0) * 0.4 + (f.rise || 0) * 0.45 + (f.healUp || 0) * 0.2 + (f.ward || 0) * 0.1 + (f.wardUp || 0) * 0.08) * s.hp * 0.35 * W.d * 3;
-      p += ((f.horn || 0) * 0.35 + (f.pierce || 0) * 0.75) * dps * W.a + (f.slow || 0) * 1.3 * tough * W.d;
-      // die fünf Familien des Waldes (gemessen gegen den Boss der Stufe 10; cast = wie oft jemand mit dieser Rolle zaubert)
-      const D = dps * W.a, T = s.hp * 0.35 * W.d * 3, kc = crit, cast = ['mage', 'support'].includes(AG.HEROES[id].role) ? 1.3 : 0.8;
-      p += D * ((f.poi || 0) * 5 + (f.critAtk || 0) * 3 * kc + (f.critPoi || 0) * 3 * kc + (f.spread || 0) * 0.08 + (f.crown || 0) * 0.2 + (f.lead || 0) * 0.8
-        + ((f.poiCast || 0) * 2 + (f.wisp || 0) * 0.15 + (f.full || 0) * 0.4) * cast);
-      p += T * ((f.poiHeal || 0) * 0.1 + (f.hitDef || 0) * 0.06 + (f.shThorn || 0) * 0.08 + (f.bees || 0) * 0.06 + (f.over || 0) * 0.06 + (f.root || 0) * 0.12 + (f.castHeal || 0) * 1.5 * cast) + (f.dew || 0) * 0.6 * W.m * cast;
+      p += ((f.rise || 0) * 0.45 + (f.healUp || 0) * 0.2 + (f.ward || 0) * 0.1 + (f.wardUp || 0) * 0.08) * s.hp * 0.35 * W.d * 3;
+      p += ((f.pierce || 0) * 0.75) * dps * W.a + (f.slow || 0) * 1.3 * tough * W.d;
+      // Waldstücke: wie oft sie auslösen (geschätzt, Expedition.waldRate) mal dem, was es bringt – über einen halben Kampf gerechnet
+      if (f.m && f.rt) p += AG.chainPower(AG.waldDef(f).a, f.m * f.rt, s, dps * W.a, tough * W.d, W.m);
+      p += (f.crown || 0) * 0.2 * dps * W.a + (f.full || 0) * 0.5 * dps * W.a + (f.root || 0) * 0.12 * tough * W.d;
       tone += f.tone || 0; orb += f.orb || 0;
       if (f.every) {
         // Kristallharfe: Entladungen nach jeder Fähigkeit dazu, zusammen höchstens eine alle K.min Sekunden · Prisma: jede doppelt
@@ -180,6 +179,13 @@
     if (s.stars) p *= 1 + AG.STAR.powSum(s.stars);
     // Talent (Rang III) und Meisterstück (Rang V) machen den Helden spürbar stärker
     return p * (1 + (s.rank >= 3 ? 0.06 : 0) + (s.rank >= 5 ? 0.08 : 0));
+  };
+  /* Kampfkraft einer Wirkung a (AG.WAS), die r-mal je Sekunde kommt: D = Schaden, T = Zähigkeit, M = Wert eines Punkts Mana des Trägers.
+     Was bis zum Kampfende bleibt, zählt mit dem, was sich in etwa 10 Sekunden ansammelt. */
+  AG.chainPower = (a, r, s, D, T, M) => {
+    const A = s.atk * 3.2, V = k => (a[k] || 0) * r;
+    return D * (V('atk') * 6 + V('krit') * 4 + V('tempo') * 2.5 + V('amp') * 2 + V('wolf') * 10) + A * (V('gift') * 9 + V('nebel') * 24 + V('biene') + V('hieb') + V('irr') * 1.9 + V('knall') * 0.6)
+      + s.hp * 3.2 * V('stich') + s.def * 3 * V('stachel') + T * 11 * (V('heil') + V('schild') * 1.2) + V('def') * 40 + V('mana') * M * 4;
   };
   AG.teamPower = () => Object.keys(AG.Save.state.heroes).filter(k => AG.Save.state.heroes[k].unlocked)
     .reduce((a, k) => a + AG.heroPower(k), 0);

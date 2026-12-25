@@ -13,8 +13,9 @@
      run.pack  = { it: [{ k, x, y, r }] }   gepackte Stücke (x/y = linkes oberes Feld, r = 1 gedreht)
                  side: [k | 0, k | 0]       Seitentasche (mit dem Verschmelzen): je Platz ein Stück jeder Größe, es wirkt nicht im Kampf
      run.gshop = [k | 0 | -1, …]     Angebot: Stück, 0 = noch nie belegt (füllt sich, sobald es etwas gibt), -1 = gekauft
-                                     Sobald es Fundstücke gibt, gehört der letzte Platz einem davon.
-     run.gl    = Glanzstück-Wahl nach dem ersten gewonnenen Elitekampf: { opt: [Sorten] } solange sie offen ist
+                                     Sobald es Fundstücke gibt, gehört der letzte Platz einem davon – im Flüsterwald alle bis auf den ersten.
+     run.gr    = 1: großer Rucksack (Flüsterwald, seit 0.9.122). Er wächst nach jedem Abschnitt, die Fundstücke haben Formen (js/forest.js)
+     run.gl    = Leitstück-Wahl, im Flüsterwald vor dem ersten Kampf, sonst nach dem ersten gewonnenen Elitekampf: { opt: [Sorten] } solange sie offen ist
                                      (ice = das Angebot war eingefroren), danach { got: Sorte }. Das gewählte liegt kostenlos im Angebot, bis man es packt.
      run.ch    = eins von drei nach jedem anderen Sieg: { opt: [Sorten], ice } solange die Wahl offen ist
      run.ts    = welchen Gebietsschatz der Laden anbietet (AG.TREASURES; fehlt = Waldschatz, auch in Läufen aus der Zeit davor)
@@ -27,6 +28,10 @@
   Object.assign(E, {
     /* Gilt der Rucksack in diesem Lauf? (nicht in der Tagesprüfung: dort ist die Ausrüstung fest) */
     packOn(r = this.run()) { return !!(r && r.pack && !r.daily); },
+    /* Läuft gerade eine Expedition mit dem großen Rucksack des Flüsterwalds? */
+    waldOn(r = this.run()) { return !!(r && r.gr && r.pack); },
+    /* So viel mal mehr Sternfunken gibt es dort überall */
+    purse(r = this.run()) { return this.waldOn(r) ? P.WALD.PURSE : 1; },
     /* Ist die Rucksack-Seite schon offen? In der allerersten Expedition erst nach dem ersten Elitekampf. */
     packOpen(r = this.run()) { return this.packOn(r) && this.packKnown(); },
     /* Kennt dieser Spielstand den Rucksack schon? (Kodex, Erklärungen) */
@@ -51,15 +56,53 @@
       r.trupp.forEach(h => AG.wornBy(h).forEach(w => r.gear.push({ k: k++, h, id: w.id, p: w.plus })));
       r.pack = { it: [] };
       r.gk = k;
-      r.gshop = Array.from({ length: P.OFFER }, () => 0);
-      const ts = AG.treasureAt(r.stage); if (ts) r.ts = ts;
+      const ts = AG.treasureAt(r.stage); if (ts) r.ts = ts; else r.gr = 1;
+      r.gshop = Array.from({ length: ts ? P.OFFER : P.WALD.OFFER }, () => 0);
+      if (!ts) this.giftOpen(r);   // Flüsterwald: Das Leitstück wählt man vor dem ersten Kampf
+    },
+    /* Expedition im Flüsterwald aus einer Version vor 0.9.122: Sie geht mit dem großen Rucksack weiter. Ausrüstung bleibt, wo sie liegt.
+       Fundstücke haben jetzt Formen: Was nicht mehr passt, rückt auf den nächsten freien Platz, sonst in die Seitentasche, sonst gibt es
+       den vollen Preis zurück. Was noch an Kämpfen kommt, wird neu geeicht. */
+    waldFix(r) {
+      r.gr = 1;
+      const old = r.pack.it, is = it => AG.FINDS[(this.piece(it.k, r) || {}).id];
+      r.pack.it = old.filter(it => !is(it));
+      old.filter(is).forEach(it => {
+        if (this.packFits(it.k, it.x, it.y, 0, [it.k], r)) { r.pack.it.push({ k: it.k, x: it.x, y: it.y, r: 0 }); return; }
+        const at = this.packSpot(it.k, r), side = this.sideFree(r);
+        if (at) r.pack.it.push(Object.assign({ k: it.k }, at));
+        else if (side >= 0) this.setSide(side, it.k, r);
+        else r.coins += this.packPrice(it.k, r);
+      });
+      r.gshop = Array.from({ length: P.WALD.OFFER }, (_, i) => r.gshop[i] || 0);
+      const used = new Set([...this.packOwn(r), ...r.gshop.filter(k => k > 0)]); r.gear = r.gear.filter(g => g.h || used.has(g.k));
+      if (r.gl && !r.gl.opt && !r.gl.got) delete r.gl;
+      if (!r.gear.some(g => AG.FINDS[g.id] && AG.FINDS[g.id].glanz)) { delete r.gl; this.giftOpen(r); }
+      const here = r.at == null ? null : r.floors.flat().find(n => n.id === r.at), at = here ? here.f : -1;
+      r.floors.flat().forEach(n => { const f = n.fight; if (!f || n.f <= at) return;
+        if (f.need != null) f.mul = (f.mul || 1) / (f.cal || 1);
+        ['cal', 'need', 'av', 'zh', 'old'].forEach(k => { delete f[k]; }); });
+      if (r.snap && !r.res) { delete r.snap; if (r.node != null) r.phase = 'prep'; }   // der laufende Kampf beginnt noch einmal bei der Aufstellung
+      if (this.findsOn()) this.packFill(r);
+      AG.Save.write();
     },
     /* Nächste freie Nummer für ein Stück (Fundstücke kommen im Lauf dazu) */
     nextK(r) { r.gk = Math.max(r.gk || 0, ...r.gear.map(g => g.k + 1)); return r.gk++; },
 
     piece(k, r = this.run()) { return r.gear.find(g => g.k === k) || null; },
-    packSize() { return P.size(AG.Save.state.buildings.sattlerei); },
-    packCells(r = this.run()) { const [w, h] = this.packSize(); return { all: w * h, used: r.pack.it.reduce((a, x) => a + AG.shapeOf(this.piece(x.k, r).id).reduce((m, n) => m * n), 0) }; },
+    /* Wie viele Abschnitte sind geschafft? Um so viel ist der große Rucksack schon gewachsen. */
+    packGrown(r = this.run()) {
+      if (!this.waldOn(r) || r.at == null) return 0;
+      const c = this._gw; if (c && c.r === r && c.at === r.at) return c.n;
+      const me = this.nodeOf(r, r.at), nx = me && me.next && me.next.length ? this.nodeOf(r, me.next[0]) : me, n = nx ? nx.sec || 0 : 0;
+      this._gw = { r, at: r.at, n };
+      return n;
+    },
+    nodeOf(r, id) { for (const fl of r.floors) for (const n of fl) if (n.id === id) return n; return null; },
+    packSize(r = this.run()) { return P.size(AG.Save.state.buildings.sattlerei, this.packGrown(r) * P.WALD.GROW); },
+    /* Größe im Abschnitt sec der Stufe stage bei Stufe lv der Sattlerei (für die Vermessung) */
+    packSizeAt(stage, sec, lv) { return P.size(lv, AG.treasureAt(stage) ? 0 : (sec || 0) * P.WALD.GROW); },
+    packCells(r = this.run()) { const [w, h] = this.packSize(r); return { all: w * h, used: r.pack.it.reduce((a, x) => a + AG.shapeOf(this.piece(x.k, r).id).reduce((m, n) => m * n), 0) }; },
     packHas(k, r = this.run()) { return r.pack.it.find(x => x.k === k) || null; },
 
     /* ---------- Seitentasche ---------- */
@@ -97,10 +140,10 @@
       const more = g => (g.s || 1) < AG.FIND.MAX, part = this.mixOn() && own.some(g => AG.mixOf(id, g.id) || (AG.FINDS[g.id].mix || []).includes(id) && more(g));
       return Math.max(1, this.fuseOn() && this.fuseFits(id, r).length ? P.FIT_W : 1, part || this.mergeOn() && mine.some(more) ? P.OWN_W : 1);
     },
-    /* ---------- Glanzstück-Wahl ---------- */
-    /* Welche Glanzstücke stehen in dieser Expedition zur Wahl? (nur Gebiete, deren Schatz welche hat) */
+    /* ---------- Leitstück-Wahl ---------- */
+    /* Welche Leitstücke stehen in dieser Expedition zur Wahl? (nur Gebiete, deren Schatz welche hat) */
     giftIds(r = this.run()) { const ts = (r && r.ts) || 0; return this.packOn(r) ? Object.keys(AG.FINDS).filter(id => AG.FINDS[id].pick && (AG.FINDS[id].gb || 0) === ts && AG.findOpen(id) && !this.giftOwn(id, r)) : []; },
-    /* Hat man das Glanzstück id schon (gepackt oder im Angebot)? Jedes gibt es je Expedition einmal. */
+    /* Hat man das Leitstück id schon (gepackt oder im Angebot)? Jedes gibt es je Expedition einmal. */
     giftOwn(id, r = this.run()) { return r.gear.some(g => g.id === id); },
     /* Familien der Fundstücke, die man dabeihat (auch was als Geschenk noch im Angebot liegt) */
     ownKin(r = this.run()) {
@@ -114,14 +157,14 @@
       while (out.length < n && pool.length) { const fresh = kin.length ? null : pool.find(id => !AG.kinGroup(id).some(f => out.some(o => AG.kinGroup(o).includes(f)))); take(fresh || pool[0]); }
       return mix(out);
     },
-    /* Nach einem Sieg (Station n): Glanzstück-Wahl nach dem ersten gewonnenen Elitekampf, sonst eins von drei Fundstücken.
+    /* Nach einem Sieg (Station n): Leitstück-Wahl nach dem ersten gewonnenen Elitekampf (nicht im Flüsterwald: dort vor dem ersten Kampf), sonst eins von drei Fundstücken.
        Die Angebote stehen fest, auch nach dem Neuladen. Nach dem letzten Kampf gibt es keine Wahl mehr. */
     winOpen(n, r = this.run()) {
       if (!n.fight || n.f >= this.FLOORS - 1 || this.choice(r) || !this.packOn(r) || !this.findsOn()) return false;
       if (!r.w3 && !r.ts) return false;
       return (n.t === 'elite' && this.giftOpen(r)) || (!!r.w3 && this.choiceOpen(r));
     },
-    /* Glanzstück-Wahl öffnen (je Expedition einmal) */
+    /* Leitstück-Wahl öffnen (je Expedition einmal) */
     giftOpen(r = this.run()) {
       const ids = r.gl ? [] : this.giftIds(r);
       if (!ids.length) return false;
@@ -137,7 +180,7 @@
     },
     /* Gesehen: steht ab jetzt im Kodex */
     known(ids) { const K = AG.Save.state.pk = AG.Save.state.pk || {}, seen = K.fs = K.fs || {}; ids.forEach(id => { seen[id] = 1; }); return ids; },
-    /* Die offene Wahl: { opt, ice } oder null. Das Glanzstück kommt zuerst. */
+    /* Die offene Wahl: { opt, ice } oder null. Das Leitstück kommt zuerst. */
     choice(r = this.run()) { return r && r.gl && r.gl.opt ? r.gl : (r && r.ch) || null; },
     giftWaits(r = this.run()) { return !!this.choice(r); },
     /* Wohin kommt das gewählte (oder ein geschenktes) Fundstück? Ins Angebot: auf einen leeren Platz, sonst vorn – nie auf ein anderes
@@ -158,7 +201,7 @@
       const to = this.giftSpot(r);
       r.gear.push(g); r.recruit = true;
       if (to.side != null) { delete g.fr; this.setSide(to.side, g.k, r); }
-      else { const o = r.gshop[to.i], p = o > 0 && this.piece(o, r); if (p && p.h) g.un = o; if (to.sell) { r.coins += P.SKIP; if (p.un) g.un = p.un; } r.gshop[to.i] = g.k; }
+      else { const o = r.gshop[to.i], p = o > 0 && this.piece(o, r); if (p && p.h) g.un = o; if (to.sell) { r.coins += P.SKIP * this.purse(r); if (p.un) g.un = p.un; } r.gshop[to.i] = g.k; }
       const used = new Set([...this.packOwn(r), ...r.gshop.filter(k => k > 0)]);
       r.gear = r.gear.filter(x => x.h || used.has(x.k));
       return to;
@@ -173,9 +216,10 @@
       AG.Save.write();
       return to;
     },
-    /* Keins von den dreien: dafür so viel, wie es beim Zurückgeben brächte (nicht bei der Glanzstück-Wahl) */
-    choiceSkip() { const r = this.run(); if (!r.ch || this.choice(r) !== r.ch) return 0; delete r.ch; r.coins += P.SKIP; AG.Save.write(); return P.SKIP; },
-    /* Das gewählte Glanzstück und Geschenktes räumt niemand weg: Es bleibt im Angebot, bis es gepackt ist */
+    /* Keins von den dreien: dafür so viel, wie es beim Zurückgeben brächte (nicht bei der Leitstück-Wahl) */
+    choiceSkip() { const r = this.run(); if (!r.ch || this.choice(r) !== r.ch) return 0; delete r.ch; const n = this.skipCoins(r); r.coins += n; AG.Save.write(); return n; },
+    skipCoins(r = this.run()) { return P.SKIP * this.purse(r); },
+    /* Das gewählte Leitstück und Geschenktes räumt niemand weg: Es bleibt im Angebot, bis es gepackt ist */
     isGift(k, r = this.run()) { const g = this.piece(k, r); return !!(g && AG.FINDS[g.id] && (g.fr || AG.FINDS[g.id].pick)); },
 
     /* Ein neues Fundstück fürs Angebot */
@@ -197,11 +241,13 @@
       return true;
     },
     /* Freie Plätze füllen. all: alles neu auslegen (Neu-Würfeln, frischer Laden); sonst nur Plätze, die noch nie belegt waren.
-       Mit Fundstücken: vorn Ausrüstung, der letzte Platz ein Fundstück. Ist bei einem frischen Angebot keine Ausrüstung mehr
+       Mit Fundstücken: vorn Ausrüstung, der letzte Platz ein Fundstück. Im Flüsterwald ist nur der erste Platz für Ausrüstung (zwei,
+       solange noch keine gepackt ist: Ohne sie wirkt kein Fundstück). Ist bei einem frischen Angebot keine Ausrüstung mehr
        übrig, füllen Fundstücke auch die vorderen Plätze. */
     packFill(r = this.run(), all) {
       if (!r.pack) return;
-      const have = new Set(r.army.map(a => a.id)), finds = this.findsOn(), N = r.gshop.length, GEAR = finds ? N - 1 : N;
+      const have = new Set(r.army.map(a => a.id)), finds = this.findsOn(), N = r.gshop.length, W = P.WALD,
+        GEAR = !finds ? N : !this.waldOn(r) ? N - 1 : r.pack.it.some(it => this.piece(it.k, r).h) ? W.GEAR : W.FIRST;
       // Stücke von Helden, die nicht mehr zur Gruppe gehören, verschwinden aus dem Angebot
       r.gshop = r.gshop.map(k => { const g = k > 0 && this.piece(k, r); return g && this.isGift(k, r) ? k : all || (k > 0 && (!g || (g.h && !have.has(g.h)))) ? 0 : k; });
       for (let i = 0; i < N; i++) {
@@ -244,20 +290,20 @@
     },
     /* Belegung: Feld-Nummer → Stück (skip: diese Stücke zählen nicht; list: eine andere Lage, z. B. aus packAfter) */
     packGrid(r = this.run(), skip = [], list = r.pack.it) {
-      const W = this.packSize()[0], g = new Map();
+      const W = this.packSize(r)[0], g = new Map();
       list.forEach(it => { if (!skip.includes(it.k)) this.cellsAt(it.k, it.x, it.y, it.r, r).forEach(([x, y]) => g.set(y * W + x, it.k)); });
       return g;
     },
-    inPack(cells) { const [W, H] = this.packSize(); return cells.every(([x, y]) => x >= 0 && y >= 0 && x < W && y < H); },
+    inPack(cells, r = this.run()) { const [W, H] = this.packSize(r); return cells.every(([x, y]) => x >= 0 && y >= 0 && x < W && y < H); },
     packFits(k, x, y, rot, skip = [k], r = this.run()) {
-      const W = this.packSize()[0], cells = this.cellsAt(k, x, y, rot, r);
-      if (!this.inPack(cells)) return false;
+      const W = this.packSize(r)[0], cells = this.cellsAt(k, x, y, rot, r);
+      if (!this.inPack(cells, r)) return false;
       const g = this.packGrid(r, skip);
       return cells.every(([cx, cy]) => !g.has(cy * W + cx));
     },
     /* Erster freie Platz für das Stück (zeilenweise, erst wie es liegt, dann gedreht) – oder null */
     packSpot(k, r = this.run()) {
-      const [W, H] = this.packSize(), sh = AG.shapeOf(this.piece(k, r).id);
+      const [W, H] = this.packSize(r), sh = AG.shapeOf(this.piece(k, r).id);
       for (const rot of sh[0] === sh[1] ? [0] : [0, 1])
         for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (this.packFits(k, x, y, rot, [k], r)) return { x, y, r: rot };
       return null;
@@ -269,18 +315,19 @@
          mix  = k: dort liegt das passende eines Rezepts (nur aus der Seitentasche – im Rucksack tauschen die beiden)
          fuse = k: dort liegt ein Stück, mit dem es sich vereinen ließe (nur wenn kein glatter Tausch geht; nicht aus dem Angebot) */
     packPlan(k, x, y, rot, r = this.run()) {
-      const W = this.packSize()[0], cells = this.cellsAt(k, x, y, rot, r), out = { ok: false, cells, shift: [], cost: 0 };
-      if (!this.inPack(cells)) return out;
+      const W = this.packSize(r)[0], cells = this.cellsAt(k, x, y, rot, r), out = { ok: false, cells, shift: [], cost: 0 };
+      if (!this.inPack(cells, r)) return out;
       const g = this.packGrid(r, [k]), hit = [...new Set(cells.map(([cx, cy]) => g.get(cy * W + cx)).filter(Boolean))];
       if (!hit.length) { out.ok = true; return out; }
       const me = this.packHas(k, r), side = this.sideAt(k, r), one = hit.length === 1 ? hit[0] : 0, to = one ? this.mergeTo(one, k, r) : null;
-      if (to && (!to.mix || (!me && side < 0))) { out.ok = true; out.join = one; return out; }
-      if (to && !me) { out.mix = one; return out; }
+      const fits = to && (!to.mix || this.mixSpot(one, k, to.id, r));   // ein Rezept-Fundstück kann größer sein als das Stück, auf dem man ablegt
+      if (fits && (!to.mix || (!me && side < 0))) { out.ok = true; out.join = one; return out; }
+      if (fits && !me) { out.mix = one; return out; }
       if (one && me) {   // glatter Tausch: das getroffene Stück kommt genau auf die alte Ecke (wie es liegt, sonst gedreht)
         const o = this.packHas(one, r), mine = new Set(cells.map(([cx, cy]) => cy * W + cx)), g2 = this.packGrid(r, [k, one]);
         for (const orot of this.packRots(one, o.r, r)) {
           const oc = this.cellsAt(one, me.x, me.y, orot, r);
-          if (this.inPack(oc) && oc.every(([cx, cy]) => !mine.has(cy * W + cx) && !g2.has(cy * W + cx))) { out.ok = true; out.shift = [{ k: one, x: me.x, y: me.y, r: orot }]; return out; }
+          if (this.inPack(oc, r) && oc.every(([cx, cy]) => !mine.has(cy * W + cx) && !g2.has(cy * W + cx))) { out.ok = true; out.shift = [{ k: one, x: me.x, y: me.y, r: orot }]; return out; }
         }
       }
       if (one && (me || side >= 0) && this.sideOn() && this.fuseTo(k, one, r)) { out.fuse = one; return out; }
@@ -296,7 +343,7 @@
        Seitentasche – dort wirken sie nicht. Kommt k selbst aus der Tasche, ist deren Platz der alte. Stücke, die nicht im Weg liegen,
        bleiben, wo sie sind. → { list: [{ k, x, y, r } | { k, side }], cost } oder null, wenn nicht alle unterkommen */
     packShove(k, hit, cells, x, y, r = this.run()) {
-      const [W, H] = this.packSize(), N = c => c[1] * W + c[0], me = this.packHas(k, r), from = this.sideAt(k, r);
+      const [W, H] = this.packSize(r), N = c => c[1] * W + c[0], me = this.packHas(k, r), from = this.sideAt(k, r);
       const full = new Set([...this.packGrid(r, [k, ...hit]).keys(), ...cells.map(N)]), old = new Set(me ? this.cellsAt(k, me.x, me.y, me.r, r).map(N) : []);
       const slots = this.sideOn() ? this.sideList(r).map((o, i) => !o || i === from ? i : -1).filter(i => i >= 0) : [];
       const jobs = hit.map(o => {
@@ -374,7 +421,7 @@
     /* Fundstücke, die k gleichen und mit ihm verschmelzen könnten, wo immer sie liegen (im Rucksack zuerst) */
     packTwins(k, r = this.run()) { return this.packOwn(r).filter(o => { const to = o !== k && this.mergeTo(o, k, r); return to && !to.mix; }); },
     /* Fundstücke, mit denen k nach einem schon entdeckten Rezept zusammenpasst (unentdeckte verrät nichts: Die findet, wer sie nebeneinanderlegt) */
-    mixMates(k, r = this.run()) { return this.packOwn(r).filter(o => { const to = o !== k && this.mergeTo(o, k, r); return to && to.mix && this.mixKnown(to.id); }); },
+    mixMates(k, r = this.run()) { return this.packOwn(r).filter(o => { const to = o !== k && this.mergeTo(o, k, r); return to && to.mix && this.mixKnown(to.id) && this.mixSpot(o, k, to.id, r); }); },
     /* Paare mit einem Stück aus der Seitentasche: [{ a, b }] – b liegt dort, a (im Rucksack, sonst auch in der Tasche) bleibt liegen */
     sidePairs(r = this.run()) {
       const out = [], used = new Set();
@@ -386,12 +433,12 @@
     fuseMates(k, r = this.run()) { return this.packOwn(r).filter(o => o !== k && this.fuseTo(k, o, r)); },
 
     /* ---------- Kaufen, Umräumen, Drehen, Zurückgeben ---------- */
-    packPrice(k, r = this.run()) { const g = this.piece(k, r); return g.fr ? 0 : P.price(g.id, g.s, r.rab); },
+    packPrice(k, r = this.run()) { const g = this.piece(k, r); return g.fr ? 0 : P.price(g.id, g.s, r.rab, this.waldOn(r)); },
     /* Zurückgeben bringt den halben Preis – was seit dem letzten Kampf dafür bezahlt wurde, kommt voll zurück (verkauft, umentschieden).
        Mehr als bezahlt gibt es nie. */
-    packRefund(k, r = this.run()) { const g = this.piece(k, r), v = P.price(g.id, g.s, r.rab), b = Math.min(g.b || 0, P.price(g.id, g.s)); return Math.max(P.refund(g.id, g.s, r.rab), b + Math.max(0, Math.floor((v - b) / 2))); },
+    packRefund(k, r = this.run()) { const g = this.piece(k, r), w = this.waldOn(r), v = P.price(g.id, g.s, r.rab, w), b = Math.min(g.b || 0, P.price(g.id, g.s, 0, w)); return Math.max(P.refund(g.id, g.s, r.rab, w), b + Math.max(0, Math.floor((v - b) / 2))); },
     /* Seit dem letzten Kampf gekauft? Dann gibt es den ganzen Preis zurück */
-    packFresh(k, r = this.run()) { const g = this.piece(k, r); return !!g.b && this.packRefund(k, r) >= P.price(g.id, g.s, r.rab); },
+    packFresh(k, r = this.run()) { const g = this.piece(k, r); return !!g.b && this.packRefund(k, r) >= P.price(g.id, g.s, r.rab, this.waldOn(r)); },
     /* Warum geht der Kauf nicht? 'coins' | 'room' | null */
     packBlock(i, r = this.run()) {
       const k = r.gshop[i];
@@ -401,7 +448,7 @@
     },
     /* Bekäme Stück k Platz, wenn andere rücken? (nur gefragt, wenn es nirgends frei hineinpasst) */
     packSqueeze(k, r = this.run()) {
-      const c = this.packCells(r), [W, H] = this.packSize();
+      const c = this.packCells(r), [W, H] = this.packSize(r);
       if (c.all - c.used < AG.shapeOf(this.piece(k, r).id).reduce((a, b) => a * b)) return false;
       return this.packRots(k, 0, r).some(rot => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (this.packPlan(k, x, y, rot, r).ok) return true; return false; });
     },
@@ -434,21 +481,44 @@
       return true;
     },
     /* Verschmelzen durch Ablegen: Fundstück k (aus Rucksack, Seitentasche oder Angebot) auf das gleiche onto – oder auf das passende eines
-       Rezepts: Dann wird aus onto das neue Fundstück. onto bleibt, wo es liegt.
+       Rezepts: Dann wird aus onto das neue Fundstück. onto bleibt, wo es liegt – nur wenn das neue größer ist, rückt es (mixSpot).
        → { id, s, gr, k } oder null, bei einem Rezept dazu mix und from: [die beiden Teile], neu = zum ersten Mal entdeckt */
     packJoin(k, onto) {
       const r = this.run(), i = r.gshop.indexOf(k), to = r.pack && this.packOwn(r).includes(onto) && (i >= 0 || this.packOwn(r).includes(k)) ? this.mergeTo(onto, k, r) : null;
-      if (!to || (i >= 0 && !this.packPay(i, r))) return null;
+      const at = to && to.mix ? this.mixSpot(onto, k, to.id, r) : null;
+      if (!to || (to.mix && !at) || (i >= 0 && !this.packPay(i, r))) return null;
       const g = this.piece(onto, r), K = AG.Save.state.pk = AG.Save.state.pk || {};
       if (to.mix) { to.from = [g.id, this.piece(k, r).id]; const seen = K.fs = K.fs || {}; if (!seen[to.id]) { seen[to.id] = 1; to.neu = 1; } g.id = to.id; }
       else K.merge = 1;
-      g.s = to.s; if (to.gr) g.gr = to.gr; delete g.nw;
+      g.s = to.s; delete g.gr; if (to.gr) g.gr = to.gr; delete g.nw;
       const sl = Math.max(g.sl || 0, this.piece(k, r).sl || 0); if (sl && AG.FINDS[g.id].kri) g.sl = sl;   // geschliffen bleibt geschliffen
       const paid = (g.b || 0) + (this.piece(k, r).b || 0); if (paid) g.b = paid;
       this.packTake(k, r);
       r.gear = r.gear.filter(x => x.k !== k);
+      if (at && !at.stay) { const me = this.packHas(onto, r);
+        if (at.side != null) { this.packTake(onto, r); this.setSide(at.side, onto, r); }
+        else if (me) { me.x = at.x; me.y = at.y; me.r = at.r; }
+        else { this.packTake(onto, r); r.pack.it.push({ k: onto, x: at.x, y: at.y, r: at.r }); } }
       AG.Save.write();
       return Object.assign(to, { k: onto });
+    },
+    /* Wohin kommt das Rezept-Fundstück id, das aus onto und k entsteht? Seine Form ist die des größeren Teils: Passt es genau auf onto,
+       bleibt es dort. Sonst auf den Platz von k, sonst auf den nächsten freien (beide Teile sind ja weg), sonst in die Seitentasche.
+       → { stay } | { x, y, r } | { side } oder null (kein Platz) */
+    mixSpot(onto, k, id, r = this.run()) {
+      const A = this.packHas(onto, r), B = this.packHas(k, r), so = x => AG.shapeOf(this.piece(x, r).id).join(), sh = AG.shapeOf(id), sideK = this.sideAt(k, r), key = sh.join();
+      if (!A || so(onto) === key) return { stay: 1 };                       // in der Seitentasche hat jede Größe Platz
+      if (B && so(k) === key) return { x: B.x, y: B.y, r: B.r ? 1 : 0 };
+      const [W, H] = this.packSize(r), g = this.packGrid(r, [onto, k]); let best = null;
+      for (const rot of sh[0] === sh[1] ? [0] : [0, 1]) { const [w, h] = AG.shapeOf(id, rot);
+        for (let y = 0; y + h <= H; y++) for (let x = 0; x + w <= W; x++) {
+          let ok = true; for (let j = 0; ok && j < h; j++) for (let i = 0; ok && i < w; i++) ok = !g.has((y + j) * W + x + i);
+          const over = A.x >= x && A.x < x + w && A.y >= y && A.y < y + h, d = Math.abs(x - A.x) + Math.abs(y - A.y) + (over ? 0 : 5) + rot * 0.5;
+          if (ok && (!best || d < best.d)) best = { d, x, y, r: rot };
+        } }
+      if (best) return { x: best.x, y: best.y, r: best.r };
+      const free = sideK >= 0 ? sideK : this.sideFree(r);
+      return free >= 0 ? { side: free } : null;
     },
     /* Umräumen ist frei, auch aus der Seitentasche in den Rucksack: 'move', 'swap' oder false (Verschmelzen macht packJoin) */
     packMove(k, x, y, rot) {
@@ -476,7 +546,7 @@
       const r = this.run(), me = this.packHas(k, r);
       if (!me) return false;
       const sh = AG.shapeOf(this.piece(k, r).id); if (sh[0] === sh[1]) return false;
-      const W = this.packSize()[0], old = new Set(this.cellsAt(k, me.x, me.y, me.r, r).map(([x, y]) => y * W + x)), rot = me.r ? 0 : 1;
+      const W = this.packSize(r)[0], old = new Set(this.cellsAt(k, me.x, me.y, me.r, r).map(([x, y]) => y * W + x)), rot = me.r ? 0 : 1;
       let best = null;
       const [w, h] = AG.shapeOf(this.piece(k, r).id, rot);
       for (let y = me.y - h + 1; y <= me.y + sh[me.r ? 0 : 1] - 1; y++) for (let x = me.x - w + 1; x <= me.x + sh[me.r ? 1 : 0] - 1; x++) {
@@ -490,7 +560,7 @@
     /* Zurückgeben: halber Preis (aufgerundet; bei verschmolzenen Fundstücken die Hälfte dessen, was in ihnen steckt), frisch Gekauftes
        bis zum nächsten Kampf voll (packRefund). Das Stück liegt danach wieder in der Auslage (auf Platz slot, sonst dem ersten leeren),
        solange sein Held zur Gruppe gehört und ein Platz frei ist – sonst kommt es mit einem späteren Angebot wieder.
-       Ein Fundstück, für das kein Platz frei ist, ist weg – nur das gewählte Glanzstück nicht: Es nimmt dann den Platz eines anderen Stücks ein. */
+       Ein Fundstück, für das kein Platz frei ist, ist weg – nur das gewählte Leitstück nicht: Es nimmt dann den Platz eines anderen Stücks ein. */
     packReturn(k, slot) {
       const r = this.run();
       if (!this.packOwn(r).includes(k)) return -1;
@@ -618,7 +688,7 @@
       const gear = M.gear(stage).filter(g => ids.includes(g.h));
       const team = nf => {
         const items = {}; ids.forEach(h => { items[h] = []; });
-        let n = 0, room = open ? P.size(sat).reduce((a, b) => a * b) : 0;
+        let n = 0, room = open ? this.packSizeAt(stage, sec, sat).reduce((a, b) => a * b) : 0;
         // was für den Rucksack bleibt, richtet sich nach der ganzen Gruppe – auch der Held, der noch fehlt, will bezahlt sein
         let coins = Math.round(Math.max(0, T.perFight * (i + 1) - T.late[Math.max(0, Math.min(3, lv.length - 3))]) * T.luck);
         const take = (id, c) => { const p = P.price(id); if (p > coins || c > room) return false; coins -= p; room -= c; return true; };
@@ -676,7 +746,7 @@
     /* Liegt hinter der Fuge, was das Stück sucht? grid = Belegung (packGrid). Der Rand des Rucksacks zählt nicht als freies Feld;
        ein Fundstück ist weder Ausrüstung noch frei. Ruhende Stücke zählen als Nachbar mit. */
     starOk(id, sp, grid, r = this.run()) {
-      const [W, H] = this.packSize();
+      const [W, H] = this.packSize(r);
       if (sp.nx < 0 || sp.ny < 0 || sp.nx >= W || sp.ny >= H) return false;
       const want = AG.STAR.SEEK[AG.pieceKind(id)], o = grid.get(sp.ny * W + sp.nx);
       if (want === 'free') return !o;
@@ -712,7 +782,7 @@
     packTouch(k, r = this.run(), list = r.pack.it, grid) {
       const me = list.find(x => x.k === k);
       if (!me) return [];
-      const [W, H] = this.packSize(), g = grid || this.packGrid(r, [], list), out = [];
+      const [W, H] = this.packSize(r), g = grid || this.packGrid(r, [], list), out = [];
       this.cellsAt(k, me.x, me.y, me.r, r).forEach(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
         const nx = x + dx, ny = y + dy;
         if (nx < 0 || ny < 0 || nx >= W || ny >= H) return;
@@ -724,7 +794,7 @@
     /* Wen stärkt Fundstück k? Die Träger der Stücke, die es berührt (jeden einmal). Feenstaub, Stimmgabel, Prisma und Wunschstern stärken keinen Helden. */
     findFor(k, r = this.run(), field, id) {
       const f = field || this.fieldArmy(r), out = [];
-      if (this.helps(k, r, id)) return out;
+      if (this.helps(k, r, id) || (!id && this.idles(k, r))) return out;
       this.packTouch(k, r).forEach(o => { const g = this.piece(o, r), w = g.h && this.wearer(g.h, f); if (w && !out.includes(w)) out.push(w); });
       return out;
     },
@@ -744,8 +814,12 @@
       return this.starsOn() && this.gives('wish', k, r) ? this.packTouch(k, r).filter(o => { const g = this.piece(o, r); return g.h && AG.STAR.count(g.id) && this.wearer(g.h, f); }) : []; },
     /* Stärkt Stück k nur andere Stücke statt Helden (Feenstaub, Stimmgabel, Prisma, Wunschstern)? Und welche gerade?
        Der Singkristall kann beides: Er wirkt für Helden und beschleunigt Kristalle daneben. id: als wäre es schon dieses Fundstück (Rezept). */
-    helps(k, r = this.run(), id) { const g = this.piece(k, r), F = g && AG.FINDS[id || g.id]; return !!F && Object.keys(F.fx).every(x => AG.FIND.HELP.includes(x)); },
-    helpFor(k, r = this.run(), field) { return this.lifts(k, r) ? this.liftFor(k, r) : this.gives('wish', k, r) ? this.wishFor(k, r, field) : this.tuneFor(k, r); },
+    helps(k, r = this.run(), id) { const g = this.piece(k, r), F = g && AG.FINDS[id || g.id]; if (!F) return false; if (F.wald) return this.waldHelps(id || this.waldAs(k, r)); return Object.keys(F.fx).every(x => AG.FIND.HELP.includes(x)); },
+    /* Welche Sorte ist Waldstück k gerade? (Der Doppelgänger ist, was er nachmacht) */
+    waldAs(k, r = this.run()) { const g = this.piece(k, r); if (!AG.FINDS[g.id].kopie || !this.packHas(k, r)) return g.id; const w = this.wald(r).get(k); return (w && w.as) || g.id; },
+    /* Doppelgänger, der gerade niemanden nachmacht */
+    idles(k, r = this.run()) { const F = AG.FINDS[(this.piece(k, r) || {}).id]; return !!(F && F.kopie) && AG.FINDS[this.waldAs(k, r)].kopie === 1; },
+    helpFor(k, r = this.run(), field) { const F = AG.FINDS[this.piece(k, r).id]; if (F.wald) { const w = this.packHas(k, r) && this.wald(r, field).get(k); return (w && w.hf) || []; } return this.lifts(k, r) ? this.liftFor(k, r) : this.gives('wish', k, r) ? this.wishFor(k, r, field) : this.tuneFor(k, r); },
     /* Aufladen: Alle wie viel Sekunden entlädt sich jeder gepackte Kristall? Jeder goldene Stern an einem Stück, das er berührt, spart eine
        Sekunde (ruhende Stücke zählen nicht), eine Stimmgabel daneben so viele, wie sie Sterne hat. list: eine andere Lage (Vorschau beim Ziehen).
        → Map(Kristall → { e: Sekunden, gold: goldene Sterne, ek: [berührte Stücke mit goldenem Stern], x2: berührt ein Prisma }) */
@@ -766,7 +840,7 @@
     lifted(k, r = this.run()) { const g = this.piece(k, r), F = g && AG.FINDS[g.id]; return !!(F && !F.glanz && (g.s || 1) < AG.FIND.MAX && this.packHas(k, r) && this.packTouch(k, r).some(o => this.lifts(o, r))); },
     /* Sterne, mit denen Fundstück k zählt: seine eigenen, neben dem Feenstaub einer mehr (höchstens drei) */
     findStars(k, r = this.run()) { const g = this.piece(k, r); return AG.FINDS[g.id].glanz ? 1 : (g.s || 1) + (this.lifted(k, r) ? 1 : 0); },
-    /* Verwandte: die Fundstücke derselben Familie, die Fundstück k berührt (Glanzstücke zählen mit). Je Verwandtem wirkt k um AG.REL stärker. */
+    /* Verwandte: die Fundstücke derselben Familie, die Fundstück k berührt (Leitstücke zählen mit). Je Verwandtem wirkt k um AG.REL stärker. */
     kinOf(k, r = this.run(), list = r.pack.it, grid) {
       const g = this.piece(k, r), fam = g && AG.FINDS[g.id] && AG.FINDS[g.id].fam;
       return fam ? this.packTouch(k, r, list, grid).filter(o => { const F = AG.FINDS[this.piece(o, r).id]; return F && F.fam && F.fam.some(f => fam.includes(f)); }) : [];
@@ -781,8 +855,11 @@
        bei einem Kristall dazu e = Sekunden bis zur Entladung, ek = berührte Stücke mit goldenem Stern und x2 = entlädt sich doppelt */
     findState(k, r = this.run(), field) {
       const g = this.piece(k, r), f = field || this.fieldArmy(r), kr = AG.FINDS[g.id].kri && (this.packHas(k, r) ? this.krSecs(r, f).get(k) : { e: AG.krSec(g.id, g.sl, g.s), ek: [] });
-      return Object.assign({ id: g.id, k, s: this.packHas(k, r) ? this.findStars(k, r) : g.s || 1, n: this.findFor(k, r, f).length, gr: g.gr || 0, v: this.packHas(k, r) ? this.kinOf(k, r).length : 0 }, kr ? Object.assign({ e: kr.e, ek: kr.ek }, kr.x2 ? { x2: 1 } : null) : null);
+      const wd = AG.FINDS[g.id].wald && this.packHas(k, r) && this.wald(r, f).get(k);
+      return Object.assign({ id: g.id, k, s: this.packHas(k, r) ? this.findStars(k, r) : g.s || 1, n: this.findFor(k, r, f).length, gr: g.gr || 0, v: this.packHas(k, r) ? this.kinOf(k, r).length : 0 }, wd ? this.waldState(wd) : null, kr ? Object.assign({ e: kr.e, ek: kr.ek }, kr.x2 ? { x2: 1 } : null) : null);
     },
+    /* Das, was AG.waldFx, AG.waldSay und der Kampf vom Stand eines Waldstücks brauchen (up: so viele Stücke stärkt es) */
+    waldState(w) { return Object.assign({ st: w.st, fl: w.fl, jn: w.jn, nb: w.nb, by: w.by, rt: w.rt }, w.as ? { as: w.as } : null, w.eq ? { eq: w.eq } : null, w.hf ? { up: w.hf.length } : null); },
     /* Gepackte Fundstücke, die für Gruppenmitglied a wirken (die liegenden) */
     packFinds(a, field, r = this.run()) {
       if (!r.pack) return [];
@@ -790,12 +867,12 @@
       return r.pack.it.filter(it => this.isFind(it.k, r) && this.findFor(it.k, r, f).includes(a)).map(it => this.piece(it.k, r));
     },
     /* Fundstücke, die in den gepackten, vereinten Stücken von Held id stecken: [{ id: Fundstück, k: das Stück }] */
-    packSets(id, r = this.run()) { return this.packOf(id, r).filter(g => g.f).map(g => ({ id: g.f, k: g.k, s: g.fs || 1, set: 1 })); },
+    packSets(id, r = this.run(), field) { return this.packOf(id, r).filter(g => g.f).map(g => { const w = AG.FINDS[g.f].wald && this.wald(r, field).get(g.k); return Object.assign({ id: g.f, k: g.k, s: g.fs || 1, set: 1 }, w ? this.waldState(w) : null); }); },
     /* Alles, was a an Fundstücken stärkt: liegende und eingefasste (nur für den Träger), jede Sorte einmal – die stärkste.
        → [{ id, k, s, n, gr, set }] (k = das Fundstück, bei einer Fassung das Stück, in dem es steckt) */
     packBoosts(a, field, r = this.run()) {
       const f = field || this.fieldArmy(r);
-      return this.wearer(a.id, f) === a ? AG.findBest([...this.packSets(a.id, r), ...this.packFinds(a, f, r).map(g => this.findState(g.k, r, f))]) : [];
+      return this.wearer(a.id, f) === a ? AG.findBest([...this.packSets(a.id, r, f), ...this.packFinds(a, f, r).map(g => this.findState(g.k, r, f))]) : [];
     },
     /* Lässt sich Stück g mit Fundstück F vereinen? Nur graue und gewöhnliche Stücke der passenden Art, jedes einmal je Expedition. */
     fusable(F, g) { const I = AG.ITEMS[g.id]; return !!(F.to && I && g.h && !g.c && F.fits.includes(I.kind) && (I.rarity === 'base' || I.rarity === 'common')); },
@@ -827,15 +904,79 @@
       return to;
     },
 
+    /* ---------- Flüsterwald: Wie Nachbarn ein Stück verändern ---------- */
+    /* Stand aller Waldstücke im Rucksack (js/forest.js), auch derer, die in einem vereinten Stück stecken (dessen Nachbarn sind auch ihre).
+       list = eine andere Lage (Vorschau beim Ziehen). → Map(Stück → {
+         s: Sterne, as: Sorte, die es nachmacht, st/fl: Stärke und Häufigkeit (1 = unverändert), by: [Stücke, die es stärken],
+         jn: Stand seines Zählers, hs: [Träger], nb: [Stücke, die es auslöst: ein Auslöser alle, die er berührt, sonst nur „Nachbar löst aus“],
+         eq: { Ereignis: zählt für dieses Stück auch als … } (Mondwolf, Igelkönig, Bienenkönigin)
+         hf: [Stücke, die es stärkt] (nur wer andere stärkt: nb, alle, je.st, eq, lift), rt: geschätzte Auslösungen je Sekunde }) */
+    wald(r = this.run(), field, list = r.pack.it) {
+      const F = AG.FINDS, f = field || this.fieldArmy(r, true), size = this.packSize(r).join();
+      const sig = size + '|' + f.map(a => a.id + a.st).join() + '|' + list.map(it => { const g = this.piece(it.k, r); return [it.k, it.x, it.y, it.r ? 1 : 0, g.id, g.s || 1, g.f || '', g.fs || ''].join('.'); }).join();
+      const C = this._wc && this._wc.r === r ? this._wc : this._wc = { r, m: new Map() };
+      if (C.m.has(sig)) return C.m.get(sig);
+      if (C.m.size > 40) C.m.clear();
+      const out = new Map(), N = new Map(), [W, H] = this.packSize(r), G = this.packGrid(r, [], list), hat = (d, q) => q === '*' || !!(d.fam && d.fam.includes(q));
+      list.forEach(it => { const g = this.piece(it.k, r), id = g.h ? g.f : g.id;
+        const n = { k: it.k, it, g, gear: g.h ? AG.ITEMS[g.id] : null, id: F[id] && F[id].wald ? id : null, t: this.packTouch(it.k, r, list, G) };
+        n.d = n.id && F[n.id]; n.s = !n.id ? 0 : n.gear ? g.fs || 1 : F[n.id].glanz ? 1 : (g.s || 1) + ((g.s || 1) < AG.FIND.MAX && n.t.some(o => this.lifts(o, r)) ? 1 : 0);
+        N.set(it.k, n); });
+      const all = [...N.values()], L = all.filter(n => n.id), to = n => n.t.map(k => N.get(k)), box = n => AG.shapeOf(n.g.id, n.it.r);
+      // Doppelgänger: macht das Fundstück links daneben nach (kein Leitstück, keinen anderen Doppelgänger)
+      L.forEach(n => { if (!F[n.id].kopie) return; const [, h] = box(n);
+        const o = to(n).find(m => m.id && !m.gear && !F[m.id].kopie && !F[m.id].glanz && m.it.x + box(m)[0] === n.it.x && m.it.y < n.it.y + h && m.it.y + box(m)[1] > n.it.y); if (o) { n.as = o.id; n.d = F[o.id]; } });
+      const inPack = q => L.filter(n => hat(n.d, q)).length, farben = new Set(L.flatMap(n => n.d.fam || [])).size;
+      L.forEach(n => { n.st = 1; n.fl = 1; n.by = []; n.jn = 0; n.hs = [];
+        (n.gear ? [n] : to(n)).forEach(m => { const a = m.gear && this.wearer(m.g.h, f); if (a && !n.hs.includes(a)) n.hs.push(a); });
+        n.f = to(n).filter(m => m.id);
+        const j = n.d.je; if (!j) return;
+        n.jn = j.t === 'sack' ? inPack(j.f) : j.t === 'zeug' ? to(n).filter(m => m.gear).length : j.t === 'waffe' ? to(n).filter(m => m.gear && m.gear.type === 'weapon').length : j.t === 'farben' ? new Set(n.f.flatMap(m => m.d.fam || [])).size
+          : j.t === 'ecke' ? (() => { const [w, h] = box(n); return (n.it.x === 0 || n.it.x + w === W) && (n.it.y === 0 || n.it.y + h === H) ? 1 : 0; })()
+          : (() => { const [w, h] = box(n), free = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !G.has(y * W + x) ? 1 : 0; let c = 0; for (let i = 0; i < w; i++) c += free(n.it.x + i, n.it.y - 1) + free(n.it.x + i, n.it.y + h); for (let i = 0; i < h; i++) c += free(n.it.x - 1, n.it.y + i) + free(n.it.x + w, n.it.y + i); return c; })(); });
+      // wer stärkt wen?
+      const wirkt = m => m.d.w.length || (m.d.je && m.d.je.fx) || Object.keys(m.d.fx).some(k => !['ward', 'lift', 'full'].includes(k)), lauf = m => m.d.w.length > 0;
+      L.forEach(n => { const b = n.d.nb, A = n.d.alle, j = n.d.je, hf = [], add = (m, st, fl) => { m.st += st || 0; m.fl += fl || 0; m.by.push(n.k); hf.push(m.k); };
+        if (b) n.f.forEach(m => { if (b.fl ? (b.f === 'uhr' ? m.d.w.includes('uhr') : hat(m.d, b.f) && lauf(m)) : hat(m.d, b.f) && wirkt(m)) add(m, (b.st || 0) * n.s, (b.fl || 0) * n.s); });
+        else if (A) L.forEach(m => { if (m !== n && !m.d.glanz && wirkt(m) && (A.t === 'farben' || (A.t === 'gross') === m.d.n > 1)) add(m, A.t === 'farben' ? A.st * farben : A.st); });
+        else if (j && j.st) L.forEach(m => { if (m !== n && hat(m.d, j.f) && wirkt(m)) add(m, j.st * n.s * n.jn); });
+        else if (n.d.eq) { const ev = Object.values(n.d.eq)[0]; L.forEach(m => { if (m.d.w.includes(ev)) { m.eq = n.d.eq; hf.push(m.k); } }); }
+        else if (n.d.fx.lift) n.f.forEach(m => { if (!m.gear && !F[m.id].glanz && (m.g.s || 1) < AG.FIND.MAX) hf.push(m.k); });
+        else return;
+        n.hf = hf; });
+      // wen löst ein Auslöser aus?
+      L.forEach(n => { n.nb = !lauf(n) || !n.hs.length ? [] : L.filter(m => m !== n && lauf(m) && m.hs.length && (n.d.zs && hat(m.d, n.d.zs) || n.f.includes(m) && (n.d.z && !n.d.zs || m.d.w.includes('nachbar')))).map(m => m.k); });
+      this.waldRate(L, N);
+      L.forEach(n => out.set(n.k, Object.assign({ s: n.s, st: n.st, fl: n.fl, by: n.by, jn: n.jn, hs: n.hs, nb: n.nb, rt: n.rt }, n.as ? { as: n.as } : null, n.eq ? { eq: n.eq } : null, n.hf ? { hf: n.hf } : null)));
+      C.m.set(sig, out);
+      return out;
+    },
+    /* Schätzung, wie oft jedes Stück je Sekunde auslöst (n.rt), für die Kampfkraft: So oft passiert ein Ereignis einem Helden von allein (EV),
+       dazu, was andere Stücke auslösen – ein paar Runden, bis es sich einpendelt */
+    waldRate(L, N) {
+      const EV = { treffer: 1, krit: 0.5, getroffen: 1.2, faehig: 0.05, heil: 0.04, schild: 0.03, gift: 0, faellt: 0.1, start: 0.02, uhr: 9, nachbar: 0 }, act = L.filter(n => n.d.w.length && n.hs.length);
+      L.forEach(n => { n.rt = 0; });
+      const both = (o, n) => o.hs.filter(h => n.hs.includes(h)).length;
+      const from = (n, w) => { let v = EV[w] * (w === 'uhr' || w === 'faellt' ? 1 : n.hs.length); const key = { heil: ['heil'], schild: ['schild'], gift: ['gift', 'nebel'] }[w];
+        act.forEach(o => { if (o === n) return; if (w === 'nachbar') { if (o.nb.includes(n.k) && !o.d.z) v += o.rt; } else if (key && key.some(x => o.d.a[x])) v += o.rt * both(o, n); });
+        for (const e in n.eq) if (n.eq[e] === w && e !== w) v += from(n, e);
+        return v; };
+      for (let t = 0; t < 5; t++) act.forEach(n => { const p = n.d.p / n.fl, rest = l => l > 0 ? 1 / (p + 1 / l) : 0; let z = 0;
+        act.forEach(o => { if (o !== n && o.d.z && o.nb.includes(n.k)) z += o.rt; });
+        n.rt = n.d.w.reduce((a, w) => a + rest(from(n, w)), 0) + (n.d.z ? rest(z) : z); });
+    },
+    /* Stärkt Waldstück id andere Stücke statt Helden? */
+    waldHelps(id) { const D = AG.FINDS[id]; return !!(D.nb || D.alle || D.eq || D.fx.lift || (D.je && D.je.st)); },
+
     /* ---------- Fundstücke: Verschmelzen ---------- */
     /* Was entsteht, wenn die Fundstücke a und b verschmelzen? Zwei gleiche mit gleich vielen Sternen ergeben eins mit einem Stern mehr
-       (höchstens drei). Glanzstücke verschmelzen nicht. Zwei Keimlinge zählen ihr Wachstum zusammen.
+       (höchstens drei). Leitstücke verschmelzen nicht. Zwei Keimlinge zählen ihr Wachstum zusammen.
        Rezepte: Zwei verschiedene, die zusammenpassen (AG.mixOf), ergeben mit gleich vielen Sternen ein neues mit ebenso vielen (mix: 1).
        → { id, s, gr, mix } oder null */
     mergeTo(a, b, r = this.run()) {
       const ga = this.piece(a, r), gb = this.piece(b, r), F = ga && AG.FINDS[ga.id];
       if (!this.mergeOn() || !F || !gb || a === b || !AG.FINDS[gb.id] || (ga.s || 1) !== (gb.s || 1)) return null;
-      if (ga.id !== gb.id) { const id = this.mixOn() && AG.mixOf(ga.id, gb.id); return id ? { id, s: ga.s || 1, gr: 0, mix: 1 } : null; }
+      if (ga.id !== gb.id) { const id = this.mixOn() && AG.mixOf(ga.id, gb.id); return id ? { id, s: ga.s || 1, gr: (ga.gr || 0) + (gb.gr || 0), mix: 1 } : null; }
       if (F.glanz || (ga.s || 1) >= AG.FIND.MAX) return null;
       return { id: ga.id, s: (ga.s || 1) + 1, gr: (ga.gr || 0) + (gb.gr || 0) };
     },
@@ -858,13 +999,14 @@
       const ia = r.pack.it.findIndex(x => x.k === a), ib = r.pack.it.findIndex(x => x.k === b);
       return ia < ib ? this.packJoin(b, a) : this.packJoin(a, b);
     },
-    /* Nach einem Sieg wächst jeder Keimling im Rucksack: je Stern um seinen Wert (neben dem Feenstaub zählt ein Stern mehr).
+    /* Nach einem Sieg wächst jeder Keimling im Rucksack: je Stern um seinen Wert (neben dem Feenstaub zählt ein Stern mehr). Was Wolfsfährte
+       und Reißzahn in diesem Kampf dazugewonnen haben (wolf: { Stück: Prozent }, js/chain.js), bleibt für die ganze Expedition.
        → [{ k, by, gr }] (was gewachsen ist, für die Bilanz) */
-    packWin(r = this.run()) {
+    packWin(r = this.run(), wolf = {}) {
       const out = [];
       if (!r || !r.pack || r.daily) return out;
-      r.pack.it.forEach(it => { const g = this.piece(it.k, r), F = g && AG.FINDS[g.id]; if (!F || !F.fx.grow) return;
-        const by = F.fx.grow * this.findStars(it.k, r); g.gr = (g.gr || 0) + by; out.push({ k: it.k, by, gr: g.gr }); });
+      r.pack.it.forEach(it => { const g = this.piece(it.k, r); if (!g || !AG.FINDS[g.id]) return;
+        const F = AG.FINDS[g.id].wald ? AG.FINDS[this.waldAs(it.k, r)] : AG.FINDS[g.id], by = F.fx.grow ? F.fx.grow * this.findStars(it.k, r) : Math.round((wolf[it.k] || 0) * 10) / 10; if (!by) return; g.gr = (g.gr || 0) + by; out.push({ k: it.k, by, gr: g.gr }); });
       return out;
     }
   });

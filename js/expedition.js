@@ -38,7 +38,7 @@
     sternenstaub: { name: 'Sternenstaub',   v: [35, 30],     txt: (v, enc) => enc ? `Helden starten mit voller Mana. Nach\u00a0jeder Fähigkeit +${v}\u00a0Mana.` : `Helden starten jeden Kampf mit +${v} Mana.`, icon: 'it-crystal' },
     rindenhaut:   { name: 'Rindenhaut',     v: [12, 22],     txt: v => `+${v} Rüstung für alle Helden.`,          icon: 'it-shield' },
     zweitesherz:  { name: 'Zweites Herz',   v: [1, 1],       txt: () => '+1 Herz (auch über das Maximum).',      icon: 'i-heart' },
-    gluecksfund:  { name: 'Glücksfund',     v: [2, 2],       txt: v => `Jeder Sieg bringt +${v} Sternfunken extra.`, icon: 'i-coin' }
+    gluecksfund:  { name: 'Glücksfund',     v: [2, 2],       txt: v => `Jeder Sieg bringt +${v * AG.Expedition.purse()} Sternfunken extra.`, icon: 'i-coin' }
   };
   /* Training am Lagerfeuer, je Mal: [Angriff, Leben] ohne und mit Figuren auf der Karte */
   const TRAIN = [[0.08, 0], [0.1, 0.1]];
@@ -578,6 +578,7 @@
       if (!r.sx) this.starFix(r);
       if ((r.mg || 0) < 2) this.oldFights(r);
       if ((r.bg || 0) < 2) this.bigFix(r);
+      if (r.pack && !r.gr && !r.ts && !r.daily && !AG.treasureAt(r.stage)) this.waldFix(r);
       if (!r.army) {   // Expedition aus einer älteren Version: alle Helden der Sammlung mitnehmen
         const f = AG.Save.state.formation || {};
         this.initArmy(r, this.collection().slice(0, this.truppSize()));
@@ -783,7 +784,7 @@
     },
 
     /* Niederlage: der Kampf bleibt stehen, dafür etwas Trostgeld für den Neuversuch */
-    consolation() { const r = this.run(); if (r.over) return 0; r.coins += LOSS_COINS; AG.Save.write(); return LOSS_COINS; },
+    consolation() { const r = this.run(); if (r.over) return 0; const n = LOSS_COINS * this.purse(r); r.coins += n; AG.Save.write(); return n; },
 
     loseHeart() {
       const r = this.run();

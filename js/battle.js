@@ -1250,7 +1250,6 @@
     findPart(m, u, sim, T) {
       const s = u.fd && u.fd[m.k];
       if (!s || (sim && !u.alive)) return 0;
-      if (s.horn) return sim ? Math.max(0, (u.fdHT || 0) - T) / AG.FIND.HORN_T : 1;
       if (s.ward) return Math.max(0, s.ward - s.used) / s.ward;
       return s.used ? 0 : 1;
     },
