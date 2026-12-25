@@ -1961,7 +1961,158 @@ Empfehlung: erst V1, dann spielt der Nutzer damit. Gefällt es, folgen V2 und V3
 
 In den Skizzen sind die neuen Funde und das Gelände nur Platzhalter.
 
-### Paket K im Feinen: Ketten im Flüsterwald (Skizzen 41 bis 43; Vorschlag vom 24.12., noch nicht gebaut)
+### Paket G im Feinen: Der große Rucksack (Skizzen 44 bis 47; Vorschlag vom 25.12., noch nicht gebaut)
+**Wunsch des Nutzers (24.12., zum Ketten-Konzept):** „Ja das ist ja schon mal ganz Gut. Aber ich will eine Vielfalt in meinen Kombinationen. … Ich will eine Spieltiefe wie in oaken Tower oder Backpack Battle. Also warum schlägst du mir immer nur so halbe Lösungen vor?“ Paket G ersetzt Paket K als Ganzes. Die Regel „Wann und Was“ von dort bleibt der Kern.
+
+**Woran es bisher lag:** nicht an den einzelnen Stücken, sondern am Platz und an der Menge. Am Endboss der Stufe 10 hat der Rucksack 16 Felder. Davon nimmt die Ausrüstung der Helden den größten Teil, es bleiben im Schnitt 6 Fundstücke. Alle Fundstücke sind 1×1, und im ganzen Wald gibt es mit Rezepten 40. Backpack Battles nennt auf Steam über 500 Gegenstände in verschiedenen Formen, Oaken Tower über 120. Mit sechs gleich großen Stücken gibt es keine Bauweisen, egal wie gut jedes einzelne ist.
+
+**Der Vorschlag:**
+1. **Der Rucksack wächst im Lauf der Expedition.** Nach jedem Abschnitt kommen kostenlos eine Reihe und eine Spalte dazu, höchstens bis 6×6. Die Sattlerei bestimmt wie heute, womit man startet. Stufe 10: 4×4 → 5×5 → 6×6. Stufe 1: 3×3 → 4×4 → 5×5. So gibt es schon früh Platz für Kombinationen. Mehr als 6×6 geht auf dem iPhone nicht sauber.
+2. **120 Waldstücke statt 40, in fünf Formen** (1×1, 1×2, 2×1, 2×2, 1×3). Große Stücke sind stark, kosten aber Platz für Nachbarn.
+3. **Jede Familie kann mit jeder** (Skizze 47). Jede Familie hat ihr eigenes Wann und ihr eigenes Was. Für jede Richtung zwischen zwei Familien gibt es ein Stück: 5 eigene und 20 Brücken.
+4. **Leitstück am Anfang:** vor dem ersten Kampf eins von drei, zwölf gibt es. Es gibt die Richtung vor, wie die Klasse in Backpack Battles. Manche ändern, was als Auslöser zählt. Die Glanzstücke gehen darin auf.
+5. **30 Rezepte statt 7.**
+6. **Mehr Auswahl:** fünf Karten statt vier (ein Stück Ausrüstung, vier Fundstücke), rund doppelt so viele Sternfunken, Preise nach Größe (1 bis 4). Die Wahl eins von drei nach jedem Sieg bleibt.
+
+**Es bleibt bei einer Regel für alles:** Jedes Stück hat ein Wann und ein Was. Was ein Stück bewirkt, kann das Wann des nächsten sein. Dazu wie heute: Berühren, Familien, goldene Marke (Verschmelzen, Rezepte und Vereinen in einem), Leitstück, Sternfelder. Die Seitentasche bleibt reine Ablage.
+
+**Es fällt weg, wenn der Nutzer zustimmt:** Runen (R2), Hitze und Feuerstellen (Aschewacht), Aufladen (Grotte), die Kniffe der Gebiete 4 bis 10, Gelände und Aufgaben im Kampf (V2). Andere Gebiete bekommen dafür eigene Stücke.
+
+**Die zwölf Leitstücke:**
+
+| Leitstück | Familie | Was es ändert |
+|---|---|---|
+| Leitwolf | Jagd | löst alle 6 Sekunden die Jagd-Stücke neben sich aus, mehr Angriff |
+| Urwurzel | Dorn | Stiche treffen auch die Gegner daneben, mehr Leben |
+| Bernsteintropfen | Blüte | ein gefallener Held steht einmal auf, mehr Heilung |
+| Vollmond | Mond | Fähigkeiten wirken doppelt (wie heute) |
+| Krötenkrone | Pilz | Gift zählt doppelt |
+| Feenstaub | alle | berührte Fundstücke haben einen Stern mehr |
+| Mondwolf (neu) | Jagd/Mond | Krit zählt auch als Fähigkeit |
+| Dornenkrone (neu) | Dorn/Jagd | getroffen werden zählt auch als Krit |
+| Bienenkönigin (neu) | Blüte/Pilz | Heilung zählt auch als Vergiftung |
+| Hexenkessel (neu) | alle | alles wird stärker, je mehr Familien im Rucksack liegen |
+| Hünenstein (neu) | alle | große Stücke viel stärker |
+| Ameisenhaufen (neu) | alle | kleine Stücke stärker |
+
+**Alle 78 Fundstücke** (Werte in `skizzen/gross/daten.js`):
+
+| Familie | Stück | Form | Wann | Was |
+|---|---|---|---|---|
+| Jagd | Wetzstein | 1×1 | Krit | **löst Nachbarn aus** |
+| Jagd | Eschenzweig | 1×2 | immer | mehr Krit, je berührte Waffe: mehr Krit |
+| Jagd | Bärenkralle | 1×1 | Krit | mehr Angriff |
+| Jagd | Jagdhorn | 2×1 | Kampfbeginn, jemand fällt, alle 5 Sekunden | schneller |
+| Jagd | Wolfsfährte | 1×1 | jemand fällt | Angriff, bleibt bis zum Ende der Expedition |
+| Jagd | Adlerfeder (neu) | 1×1 | alle 3 Sekunden | mehr Krit |
+| Jagd | Köcher (neu) | 1×2 | immer | Jagd-Nachbarn: öfter |
+| Jagd | Wolfsfell (neu) | 2×2 | immer | je Jagd-Stück im Rucksack: mehr Angriff und Tempo |
+| Jagd | Falkenauge (neu) | 1×1 | ein Nachbar löst aus | mehr Krit |
+| Jagd | Bärentatze (neu) | 2×2 | Krit | schwerer Hieb |
+| Dorn | Rindenstück | 1×1 | getroffen | **löst Nachbarn aus** |
+| Dorn | Dornenranke | 1×2 | getroffen | sticht zurück |
+| Dorn | Klettenkranz | 1×1 | getroffen | Rüstung |
+| Dorn | Schlehenzweig | 1×1 | Schild erhalten | sticht zurück |
+| Dorn | Moosherz | 1×1 | alle 4 Sekunden | Schild |
+| Dorn | Runenstein | 2×2 | immer | mehr Leben, je berührte Ausrüstung: mehr Leben |
+| Dorn | Igelfell (neu) | 2×2 | getroffen | Stacheln in alle Richtungen |
+| Dorn | Baumharz (neu) | 1×1 | immer | Dorn-Nachbarn: stärker |
+| Dorn | Wurzelgeflecht (neu) | 1×3 | immer | je Dorn-Stück im Rucksack: mehr Rüstung und Leben |
+| Dorn | Hagebutte (neu) | 1×1 | ein Nachbar löst aus | Schild |
+| Blüte | Honigwabe | 1×1 | geheilt | **löst Nachbarn aus** |
+| Blüte | Bienenkorb | 2×2 | geheilt | Bienen |
+| Blüte | Keimling | 1×1 | immer | wächst nach jedem Sieg |
+| Blüte | Kamille (neu) | 1×1 | alle 4 Sekunden | Heilung |
+| Blüte | Blütenkranz (neu) | 1×2 | immer | Blüte-Nachbarn: öfter |
+| Blüte | Honigtopf (neu) | 2×1 | geheilt | Heilung, mehr Angriff |
+| Blüte | Wildbiene (neu) | 1×1 | ein Nachbar löst aus | Bienen |
+| Blüte | Sonnenblume (neu) | 1×3 | immer | je Blüte-Stück im Rucksack: mehr Heilung und Leben |
+| Blüte | Rosenstock (neu) | 2×2 | geheilt | schwerer Hieb, Heilung |
+| Blüte | Pollen (neu) | 1×1 | Treffer | Heilung |
+| Mond | Glühwürmchenglas | 1×1 | Fähigkeit | **löst Nachbarn aus** |
+| Mond | Mondsplitter | 1×1 | Kampfbeginn, Fähigkeit | Mana |
+| Mond | Irrlicht | 1×1 | Fähigkeit | trifft drei Gegner |
+| Mond | Morgentau | 1×1 | Fähigkeit | Fähigkeiten stärker |
+| Mond | Wächterauge | 1×1 | immer | wehrt den ersten Großangriff ab |
+| Mond | Sternenstaub (neu) | 1×1 | alle 3 Sekunden | Mana |
+| Mond | Silberspiegel (neu) | 1×2 | immer | Mond-Nachbarn: stärker |
+| Mond | Mondmotte (neu) | 1×1 | ein Nachbar löst aus | trifft drei Gegner |
+| Mond | Sternkarte (neu) | 2×2 | immer | je Mond-Stück im Rucksack: mehr Fähigkeiten und Angriff |
+| Mond | Mondsichel (neu) | 1×3 | Fähigkeit | schwerer Hieb |
+| Pilz | Sporenbeutel | 1×1 | vergiftet | **löst Nachbarn aus** |
+| Pilz | Fliegenpilz | 1×1 | Treffer | Gift |
+| Pilz | Leuchtpilz | 1×1 | alle 3 Sekunden | Heilung, Gift |
+| Pilz | Giftmorchel (neu) | 1×2 | alle 3 Sekunden | Gift |
+| Pilz | Myzel (neu) | 1×3 | immer | Pilz-Nachbarn: öfter und stärker |
+| Pilz | Hexenring (neu) | 2×2 | immer | je Pilz-Stück im Rucksack: alle Pilz-Stücke stärker |
+| Pilz | Riesenbovist (neu) | 2×2 | vergiftet | platzt: Schaden an allen |
+| Pilz | Schimmel (neu) | 1×1 | ein Nachbar löst aus | Gift |
+| Pilz | Tintling (neu) | 1×1 | Kampfbeginn, jemand fällt | Gift auf alle |
+| Pilz | Stinkmorchel (neu) | 1×2 | getroffen | Gift auf alle |
+| Jagd/Dorn | Keilerhauer (neu) | 1×1 | Krit | Schild |
+| Jagd/Blüte | Wildrose (neu) | 1×1 | Krit | Heilung |
+| Jagd/Mond | Eulenfeder (neu) | 1×1 | Krit | Mana |
+| Jagd/Pilz | Natternzahn | 1×1 | Krit | Gift |
+| Dorn/Jagd | Hirschgeweih (neu) | 2×1 | getroffen | mehr Angriff |
+| Dorn/Blüte | Brombeere (neu) | 1×1 | getroffen | Heilung |
+| Dorn/Mond | Silberdistel (neu) | 1×1 | getroffen | Mana |
+| Dorn/Pilz | Giftefeu (neu) | 1×2 | getroffen | Gift |
+| Blüte/Jagd | Honigwein (neu) | 1×1 | geheilt | mehr Angriff |
+| Blüte/Dorn | Wachssiegel | 1×1 | geheilt | Schild |
+| Blüte/Mond | Mondblume (neu) | 1×1 | geheilt | Mana |
+| Blüte/Pilz | Herbstzeitlose (neu) | 1×1 | geheilt | Gift |
+| Mond/Jagd | Sternschnuppe (neu) | 1×1 | Fähigkeit | mehr Krit, mehr Angriff |
+| Mond/Dorn | Mondstein (neu) | 1×1 | Fähigkeit | Schild |
+| Mond/Blüte | Löwenzahn | 1×1 | Fähigkeit | Heilung |
+| Mond/Pilz | Nebelmorchel | 1×2 | Fähigkeit | Gift auf alle |
+| Pilz/Jagd | Tollkirsche (neu) | 1×1 | vergiftet | mehr Angriff, schneller |
+| Pilz/Dorn | Zunderpilz (neu) | 1×1 | vergiftet | Schild |
+| Pilz/Blüte | Hexenröhrling | 1×1 | vergiftet | Heilung |
+| Pilz/Mond | Bläuling (neu) | 1×1 | vergiftet | Mana |
+| alle | Vierblättriges Kleeblatt (neu) | 1×1 | immer | je andere Familie daneben: mehr Angriff und Leben |
+| alle | Spinnennetz (neu) | 2×2 | immer | alle Nachbarn: öfter |
+| alle | Schneckenhaus (neu) | 1×1 | immer | wenn es in einer Ecke liegt: mehr Leben und Rüstung |
+| alle | Vorratskorb (neu) | 2×1 | immer | je leeres Feld daneben: mehr Angriff und Tempo |
+| alle | Elsternnest (neu) | 2×2 | immer | je berührte Ausrüstung: mehr Angriff und Leben |
+| alle | Spiegelpfütze (neu) | 1×1 | immer | macht das linke Stück nach |
+| alle | Rabenfeder (neu) | 1×1 | alle 3 Sekunden | **löst Nachbarn aus** |
+| alle | Kuckucksuhr (neu) | 1×2 | immer | Nachbarn mit Uhr: öfter und stärker |
+
+**30 Rezepte** (das Ergebnis hat beide Wann und beide Was seiner Zutaten; die ersten sieben gibt es schon): Reißzahn = Wetzstein + Wolfsfährte · Dornenrinde = Rindenstück + Dornenranke · Honigpilz = Leuchtpilz + Honigwabe · Mondlaterne = Mondsplitter + Glühwürmchenglas · Giftpfeil = Eschenzweig + Fliegenpilz · Stachelwabe = Dornenranke + Bienenkorb · Sternenhorn = Jagdhorn + Morgentau · Falkenbogen = Eschenzweig + Falkenauge · Bärenherz = Bärenkralle + Moosherz · Vipernbiss = Natternzahn + Bärenkralle · Greifenfeder = Adlerfeder + Eulenfeder · Blutrose = Wildrose + Wetzstein · Eichenschild = Hagebutte + Keilerhauer · Brombeerhecke = Brombeere + Dornenranke · Waldkrone = Hirschgeweih + Klettenkranz · Giftdorn = Giftefeu + Schlehenzweig · Mondharnisch = Silberdistel + Mondstein · Königsmet = Honigwein + Honigtopf · Wachskerze = Wachssiegel + Glühwürmchenglas · Traumtee = Kamille + Mondblume · Hummelnest = Wildbiene + Pollen · Totenblume = Herbstzeitlose + Schimmel · Sternenregen = Sternschnuppe + Irrlicht · Pusteblume = Löwenzahn + Morgentau · Nebelkrone = Nebelmorchel + Mondmotte · Polarlicht = Sternenstaub + Mondsplitter · Wutpilz = Tollkirsche + Fliegenpilz · Baumpilz = Zunderpilz + Rindenstück · Hexentrank = Hexenröhrling + Giftmorchel · Sternenpilz = Bläuling + Sporenbeutel.
+
+**Sechs Bauweisen als Beispiel (Skizze 46, nur aus Stücken, die schon ein Bild haben):** Giftjäger, Stachelwall, Bienenschwarm, Mondgewitter, Wolfsrudel, Kräutergarten.
+
+**Laden (Skizze 44, auf dem iPhone 16 nachgemessen):** 6×6 mit Feldern in heutiger Größe (46 px). Platz dafür schaffen schmale Angebotskarten (Bild, Form, Preis, Name beim Antippen), die Seitentasche als sechste Spalte im Angebot und ein flacheres Info-Fenster: links wann, rechts was. Das Blatt ist 744 px hoch, möglich sind 759 px. Kleine Pfeile zeigen vom gewählten Stück auf alles, was es auslöst.
+
+**Probe-Messung (Aufsatz auf 0.9.121; ganze Expeditionen der Stufe 10 mit neun Kämpfen, echter Ausrüstung, Kaufen, Neu-Würfeln, Verschmelzen und Rezepten; gemessen am Endboss):**
+
+| | heute (24 Expeditionen) | neu (24 Expeditionen) | neu, hastig gepackt (16) |
+|---|---|---|---|
+| Fundstücke im Rucksack | 6,5 | 13,9 | 9,8 |
+| je Abschnitt | – | 5,4 / 9,5 / 13,9 | 2,6 / 6,6 / 9,8 |
+| Nachbarn, die sich auslösen, je Sekunde | 0 | 2,7 | 2,0 |
+| gleiche Stücke in zwei Rucksäcken | 28 % | 20 % | 24 % |
+| verschiedene Stücke in allen Expeditionen | 35 | 93 | 54 |
+| Stärke des Rucksacks (nur innerhalb „neu“ vergleichbar) | – | 4,67 (2,32 bis 14,89) | 2,43 (0,79 bis 5,87) |
+
+- **Packen entscheidet:** Hastig gepackt ist nur gut halb so stark.
+- 35 % aller denkbaren Paare von zwei Fundstücken wirken direkt aufeinander, im Schnitt hat jedes 27 Partner.
+- **Familien und Familienpaare:** je drei Expeditionen für alle 15 Wege, Mittel 5,9. Der schwächste Weg liegt beim 0,6-Fachen (Jagd und Dorn), der stärkste beim 1,7-Fachen (Blüte und Pilz). Danach habe ich Blüte und Mond gesenkt und Pilz leicht angehoben, je Weg aber nicht noch einmal gemessen.
+
+**Noch offen, gehört zum Bauen:**
+- Wege angleichen: kein Weg soll mehr als ein Drittel vom Mittel abweichen. Den Schwachen Schaden geben, nicht mehr Leben, sonst dauern Kämpfe über eine Minute.
+- 24 Stücke hat der Probe-Spieler in 24 Expeditionen nie genommen (unter anderem Eschenzweig, Bienenkorb, Kamille, Irrlicht). Riesenbovist, Tintling und Kleeblatt nimmt er zu oft.
+- Alle Stufen von 2 bis 10 neu eichen, so schwer wie jetzt oder schwerer. Die Gegner müssen deutlich stärker werden, weil der Rucksack viel mehr kann.
+- Die Stufen 11 bis 20 behalten ihre heutigen Regeln, bis die Grotte ihre eigenen Stücke nach demselben Muster bekommt.
+- Laufende Expeditionen beim Update sauber zu Ende bringen.
+
+**Freischalten:** Man beginnt mit rund 25 einfachen Stücken aus allen fünf Familien. Nach jeder Expedition kommen etwa zwölf dazu, zuerst die Auslöser und Brücken. Bis Stufe 8 ist alles da.
+
+**Bilder:** 80 neue Stücke (51 Fundstücke, 6 Leitstücke, 23 Rezepte), also vier Sammelbilder mit je 20.
+
+**Ablauf:** alles auf einem Seitenzweig bauen und erst veröffentlichen, wenn alle 120 Stücke mit Bild da sind. Eine Zwischenfassung mit wenigen Stücken wäre wieder halb. Reihenfolge: Regel und großer Rucksack → Laden → neue Stücke und Rezepte → Kampfanzeige, Bilanz, Kodex, Einführung → ausgleichen und eichen → durchklicken. Der Aufsatz liegt in `skizzen/gross/`.
+
+### Paket K im Feinen: Ketten im Flüsterwald (Skizzen 41 bis 43; Vorschlag vom 24.12., nicht gebaut, geht in Paket G auf)
 **Wunsch des Nutzers (24.12.):** „Können wir nicht spieltiefe durch sowas reinbringen? Und nicht gefühlt 20 verschiedene Mechaniken ins Spiel bringen“ (mit einer Analyse von Oaken Tower). Zum Ausarbeiten dieses Konzepts hat er „Ja“ gesagt, gebaut wird erst nach einem weiteren Okay.
 
 **Die eine Regel:** Jedes Fundstück hat ein Wann und ein Was. Was ein Stück bewirkt, kann das Wann des nächsten sein.

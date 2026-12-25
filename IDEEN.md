@@ -84,7 +84,12 @@ Reihenfolge (meine Empfehlung): Begegnungen fertig bauen, dann das hier mit dem 
 **Früher freischalten** (Nutzer am 24.12.): „Es ist ja grundsätzlich ganz cool wenn man nach und nach Sachen freischaltet aber blöd ist's halt wenn dadurch erst relativ spät die ganze Vielfalt des Spiels freigeschaltet ist.“ Vorschlag: im Wald nach jeder Expedition etwas Neues, nach zehn ist alles offen.
 Alles zusammen steht in KONZEPT.md, „Paket V im Feinen“ (Familien heißen dort Jagd, Dorn, Pilz, Mond, Blüte).
 
-## Tiefe durch Stücke statt durch Regeln – Wunsch vom 24.12.2026 (Konzept liegt vor, wartet auf das Okay zum Bauen)
+## Der große Rucksack – Vorschlag vom 25.12.2026 (wartet auf das Okay zum Bauen)
+Nutzer zum Ketten-Konzept: „Aber ich will eine Vielfalt in meinen Kombinationen. … Ich will eine Spieltiefe wie in oaken Tower oder Backpack Battle. Also warum schlägst du mir immer nur so halbe Lösungen vor? Jetzt streng dich an und mach einen guten Vorschlag“
+**Merken: Bei diesem Thema ganze Vorschläge machen, keine Zwischenschritte.** Ursache war der Platz (sechs Fundstücke am Endboss) und die Menge (40 gleich große Stücke), nicht das einzelne Stück.
+**Vorschlag:** Rucksack wächst je Abschnitt bis 6×6 · 120 Waldstücke in fünf Formen · für jede Richtung zwischen zwei Familien ein Stück · Leitstück am Anfang (eins von drei, zwölf insgesamt) · 30 Rezepte · fünf Angebote. Weiter gilt nur die eine Regel „Wann und Was“. Erst veröffentlichen, wenn alles da ist. Ausgearbeitet in KONZEPT.md „Paket G im Feinen“, Skizzen 44 bis 47, Aufsatz in `skizzen/gross/`.
+
+## Tiefe durch Stücke statt durch Regeln – Wunsch vom 24.12.2026 (geht im großen Rucksack auf)
 Nutzer, mit einer Analyse von Oaken Tower: „Können wir nicht spieltiefe durch sowas reinbringen? Und nicht gefühlt 20 verschiedene Mechaniken ins Spiel bringen“
 **Gilt ab sofort: keine neuen Regeln vorschlagen.** Neues kommt als Stück, Gegner oder Held ins Spiel, nicht als weitere Mechanik.
 **Nachgezählt (0.9.121):** neun Rucksack-Regeln mit eigener Einführung (Berühren, Familien, Verschmelzen, Seitentasche, Rezepte, Glanzstück-Wahl, Sternfelder, Vereinen, Aufladen). Geplant waren je Gebiet ein weiterer Kniff, dazu Runen, Feuerstellen, Gelände und Aufgaben. Von 64 Fundstücken ändern 23 nur eine Zahl, 9 reagieren direkt auf ein anderes Fundstück.

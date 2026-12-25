@@ -1,0 +1,3 @@
+// welche Stücke werden nie oder zu oft gewählt?
+global.window={};require('./daten.js');const fs=require('fs'),D=window.GR_DATEN,c={},st={};let n=0;process.argv.slice(2).forEach(f=>fs.readFileSync(f,'utf8').split('\n').filter(l=>l[0]==='{').map(JSON.parse).forEach(x=>{n++;new Set(x.finds.map(q=>q.replace(/\d$/,''))).forEach(k=>{c[k]=(c[k]||0)+1;(st[k]=st[k]||[]).push(x.kraft);});}));
+const a=[...D.L,...D.R].map(x=>x[0]).map(k=>[k,c[k]||0]).sort((a,b)=>b[1]-a[1]);console.log(n,'Läufe · oft:',a.slice(0,16).map(e=>e.join(' ')).join(', '));console.log('nie:',a.filter(e=>!e[1]).map(e=>e[0]).join(', '));

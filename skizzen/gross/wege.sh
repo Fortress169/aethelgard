@@ -1,0 +1,2 @@
+# wege.sh AUSGABE "SEEDS" [Wege] – jede Familie allein und jedes Paar, nur mit passenden Stücken
+cd "$(dirname "$0")"; W=${3:-"jagd dorn bluete mond pilz jagd,dorn jagd,bluete jagd,mond jagd,pilz dorn,bluete dorn,mond dorn,pilz bluete,mond bluete,pilz mond,pilz"}; : > $1; for w in $W; do echo $w; done | xargs -P 4 -I{} bash -c 'SEEDS='$2' ONLY={},frei timeout 200 node lauf.js 2>&1 | sed "s/^{/{\"weg\":\"{}\",/" >> '$1
