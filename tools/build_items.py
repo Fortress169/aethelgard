@@ -49,11 +49,28 @@ SHEETS = {
                 'f_nebelmorchel', 'f_sporenbeutel', 'f_hexenroehrling', 'f_irrlicht', 'f_morgentau',
                 'f_bienenkorb', 'f_wachssiegel', 'f_loewenzahn', 'f_leitwolf', 'f_urwurzel',
                 'f_kroetenkrone', 'f_vollmond', 'f_giftpfeil', 'f_stachelwabe', 'f_sternenhorn'],
+    # Der große Rucksack (Paket G, vier Bögen 5×4): die 80 neuen Waldstücke. Ab f_mondwolf auf Bogen 3 auch Leitstücke, Bogen 4 sind Rezepte.
+    'items_w1': ['f_phoenixfeder', 'f_geisterkoecher', 'f_wolfsmantel', 'f_sturmfalke', 'f_drachenfalle',
+                 'f_stachelgolem', 'f_drachenschuppe', 'f_totempfahl', 'f_moosling', 'f_keilermaske',
+                 'f_zauberkauz', 'f_runengeweih', 'f_trollblut', 'f_sternenpanzer', 'f_schlangenranke',
+                 'f_regenbogenstein', 'f_spinnenkoenigin', 'f_schneckenburg', 'f_nimmersatt', 'f_drachenhort'],
+    'items_w2': ['f_jungbrunnen', 'f_feenglocke', 'f_honigdrache', 'f_bienenritter', 'f_sonnenzepter',
+                 'f_schnappmaul', 'f_feenfluegel', 'f_blutfledermaus', 'f_berserkermet', 'f_traumfaenger',
+                 'f_sternensand', 'f_zauberspiegel', 'f_seelenfalter', 'f_himmelsglobus', 'f_mondspeer',
+                 'f_sternschnuppe', 'f_mondkaefer', 'f_giftapfel', 'f_doppelgaenger', 'f_spukuhr'],
+    'items_w3': ['f_giftphiole', 'f_hexenbesen', 'f_hexenring', 'f_bombenpilz', 'f_schleimling',
+                 'f_tintenteufel', 'f_basilisk', 'f_giftkobold', 'f_pilzritter', 'f_kristallpilz',
+                 'f_runenrabe', 'f_mondwolf', 'f_igelkoenig', 'f_bienenkoenigin', 'f_hexenkessel',
+                 'f_steinriese', 'f_wichtelkoenig', 'f_wutpilz', 'f_baumhirte', 'f_hexentrank'],
+    'items_w4': ['f_falkenbogen', 'f_runenbaer', 'f_hydra', 'f_greif', 'f_blutkelch',
+                 'f_keilerreiter', 'f_dornentroll', 'f_waldkoenig', 'f_dornenkobra', 'f_mondritter',
+                 'f_drachenmet', 'f_kerzenwicht', 'f_traumschaf', 'f_hummelbaer', 'f_totenblume',
+                 'f_sternenfuchs', 'f_einhorn', 'f_nebelgeist', 'f_himmelswal', 'f_sternenpilz'],
 }
 # Raster je Bogen (Spalten, Zeilen); ohne Angabe 3×3
-GRID = {'items_g': (5, 2), 'items_f': (4, 3), 'items_h': (4, 3), 'items_k': (6, 4), 'items_v': (5, 4)}
+GRID = {'items_g': (5, 2), 'items_f': (4, 3), 'items_h': (4, 3), 'items_k': (6, 4), 'items_v': (5, 4), **{f'items_w{i}': (5, 4) for i in range(1, 5)}}
 # Bögen, auf denen die Stücke nicht genau im Raster sitzen: geschnitten wird in der Mitte der breitesten Lücke nahe der Rasterlinie
-FREE = {'items_v'}
+FREE = {'items_v', 'items_w1', 'items_w2', 'items_w3', 'items_w4'}
 
 
 # Eingeschlossener Hintergrund (Loch im Ring, Mitte vom Kranz): wie streng, und nur das größte Loch?
@@ -146,6 +163,83 @@ def holes(px, cell_dist, region_a, iid):
     return a
 
 
+# Bögen des großen Rucksacks: feines Freistellen (fine). Jede Randfarbe wird aus dem Weiß herausgerechnet, deshalb bleibt kein heller Saum,
+# und gemaltes Leuchten wird durchscheinend statt milchig.
+FINE = {'items_w1', 'items_w2', 'items_w3', 'items_w4'}
+# Eingeschlossener Hintergrund, je Loch ein Punkt (Bildpunkte im Feld 448×447); True = alles Helle, 'fein' = auch winzige Flecken
+HOLE_AT = {'f_geisterkoecher': [(259, 330), (282, 224), (229, 116)], 'f_drachenfalle': True, 'f_zauberkauz': [(232, 396)], 'f_trollblut': [(282, 170)],
+           'f_schlangenranke': [(220, 268), (184, 324)], 'f_spinnenkoenigin': [(223, 163)], 'f_nimmersatt': [(319, 198)],
+           'f_jungbrunnen': [(203, 106), (243, 106), (156, 187), (289, 186), (183, 193), (263, 193)], 'f_feenglocke': [(223, 192), (227, 164)],
+           'f_honigdrache': [(221, 170)], 'f_schnappmaul': [(309, 171), (184, 314)], 'f_berserkermet': [(328, 234)],
+           'f_traumfaenger': True, 'f_sternensand': [(281, 228), (166, 229), (148, 118), (300, 120)], 'f_himmelsglobus': True,
+           'f_giftphiole': [(267, 175), (288, 384)], 'f_pilzritter': [(157, 305)], 'f_runenrabe': [(372, 128), (372, 168)],
+           'f_hexenkessel': [(86, 222), (360, 223), (80, 266), (366, 266)], 'f_steinriese': 'fein', 'f_giftkobold': 'fein',
+           'f_falkenbogen': True, 'f_hydra': [(187, 194)], 'f_greif': [(156, 361)], 'f_dornentroll': 'fein',
+           'f_dornenkobra': [(288, 348)], 'f_drachenmet': [(177, 338)], 'f_nebelgeist': [(358, 186), (158, 373)]}
+# Helles, das trotzdem bleibt (Glanz auf dem Mond im Traumfänger)
+KEEP_AT = {'f_traumfaenger': [(189, 149), (184, 166), (190, 200)]}
+# Gemaltes Leuchten rund ums Stück: bis zu diesem Farbabstand gehört die Fläche außen zum Leuchten (sonst 48)
+GLOW = {'f_phoenixfeder': 130, 'f_geisterkoecher': 80, 'f_sturmfalke': 40, 'f_bombenpilz': 130, 'f_kerzenwicht': 110, 'f_sternenfuchs': 120,
+        'f_nebelgeist': 90, 'f_mondwolf': 60, 'f_blutkelch': 150, 'f_einhorn': 14, 'f_falkenbogen': 90, 'f_jungbrunnen': 60, 'f_drachenhort': 70}
+# Leuchten nur entlang einer Strecke: (x1, y1, x2, y2, Umkreis, Farbabstand) – das Horn, während das helle Fell unberührt bleibt
+BEAM = {'f_einhorn': (306, 132, 392, 28, 34, 70), 'f_jungbrunnen': (40, 402, 410, 402, 14, 120)}
+# Immer deckend, auch wenn es an das Leuchten grenzt: Ellipsen (x, y, Halbmesser x, Halbmesser y)
+SOLID = {'f_kerzenwicht': [(225, 116, 39, 47), (225, 320, 140, 160)]}
+# So kräftig muss eine Farbe mindestens sein, um ganz zu decken (sonst 150): blasser Rauch und blasse Blitze sollen blass bleiben
+FULL = {'f_mondwolf': 64.0, 'f_sturmfalke': 90.0}
+# Weich auslaufender Ansatz (Hals des Einhorns): ab x, von y bis y
+FADE = {'f_einhorn': (150, 352, 402)}
+# Krümel, die nicht zum Stück gehören: (x0, y0, x1, y1) im Feld
+WIPE = {'f_bienenritter': [(228, 340, 252, 372)]}
+
+
+def fine(px, iid):
+    """Weiche Deckkraft und reine Farbe eines Feldes: Deckkraft = Abstand zum Weiß geteilt durch den kräftigsten Abstand gleich daneben."""
+    bg = np.array([254.0, 254.0, 254.0])
+    d = np.clip((bg - px).max(axis=2), 0, 255)
+    lim = np.full(d.shape, float(GLOW.get(iid, 48)))
+    yy, xx = np.mgrid[0:d.shape[0], 0:d.shape[1]] - 80
+    if iid in BEAM:
+        x1, y1, x2, y2, r, t = BEAM[iid]
+        k = np.clip(((xx - x1) * (x2 - x1) + (yy - y1) * (y2 - y1)) / ((x2 - x1) ** 2 + (y2 - y1) ** 2), 0, 1)
+        lim[np.hypot(xx - x1 - k * (x2 - x1), yy - y1 - k * (y2 - y1)) < r] = t
+    for x, y, rx, ry in SOLID.get(iid, []):
+        lim[((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2 < 1] = 20
+    lab, _ = ndimage.label(d < lim)
+    edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    region = np.isin(lab, list(edge))
+    if iid in HOLE_AT:   # das Feld liegt mit 80 Punkten Rand in px
+        lab, n = ndimage.label((d < 48) & ~region)
+        keep = {lab[y + 80, x + 80] for x, y in KEEP_AT.get(iid, [])}
+        core = ndimage.sum(d < 16, lab, range(1, n + 1)) if n else []
+        if HOLE_AT[iid] == 'fein':
+            core = ndimage.sum(d < 34, lab, range(1, n + 1)) if n else []
+            pick = [k for k in range(1, n + 1) if core[k - 1] > 1]
+        elif HOLE_AT[iid] is True:
+            pick = [k for k in range(1, n + 1) if core[k - 1] > 8 and k not in keep]
+        else:
+            pick = []
+            for x, y in HOLE_AT[iid]:
+                w = lab[y + 73:y + 88, x + 73:x + 88]
+                c = np.bincount(w[w > 0]) if (w > 0).any() else None
+                if c is not None:
+                    pick.append(int(c.argmax()))
+        region |= np.isin(lab, pick)
+    zone = ndimage.binary_dilation(region, iterations=2)
+    D = np.maximum(ndimage.maximum_filter(d, 7), FULL.get(iid, 150.0))
+    a = np.ones_like(d)
+    a[zone] = np.clip((d[zone] - 5) / (D[zone] * 0.92 - 5), 0, 1)
+    if iid in FADE:
+        x0, y0, y1 = FADE[iid]
+        k = np.clip((yy - y0) / (y1 - y0), 0, 1)
+        a = np.where(xx > x0, a * (1 - k * k * (3 - 2 * k)), a)
+    for x0, y0, x1, y1 in WIPE.get(iid, []):
+        y0, y1, x0, x1 = y0 + 80, y1 + 80, x0 + 80, x1 + 80
+        a[y0:y1, x0:x1][d[y0:y1, x0:x1] < 90] = 0
+    aa = np.maximum(a, 1e-3)[..., None]
+    return np.where(zone[..., None], np.clip(bg - (bg - px) / aa, 0, 255), px), a
+
+
 def gap(line, at, end, cell):
     """Mitte der breitesten leeren Stelle höchstens ein Fünftel Feld neben der Rasterlinie at."""
     if at <= 0 or at >= end:
@@ -181,7 +275,17 @@ def main():
                 line = alpha[y0:y1].max(axis=0)
                 x0, x1 = gap(line, x0, w, w // cols), gap(line, x1, w, w // cols)
             cell_rgb = rgb[y0:y1, x0:x1]
-            if iid in SOFT:
+            if sheet in FINE:   # Punkte in HOLE_AT zählen vom Rasterfeld aus: Ausschnitt passend verschieben
+                gy, gx = r * h // rows, c * w // cols
+                fr = np.full((h // rows + 160, w // cols + 160, 3), 254.0)
+                Y0, X0 = max(0, gy - 80), max(0, gx - 80)
+                Y1, X1 = min(h, gy + h // rows + 80), min(w, gx + w // cols + 80)
+                keep = np.zeros((h, w), bool)
+                keep[y0:y1, x0:x1] = True
+                part = np.where(keep[Y0:Y1, X0:X1, None], px[Y0:Y1, X0:X1], 254.0)
+                fr[Y0 - gy + 80:Y1 - gy + 80, X0 - gx + 80:X1 - gx + 80] = part
+                cell_rgb, a = fine(fr, iid)
+            elif iid in SOFT:
                 a, m = soft_holes(dist[y0:y1, x0:x1], alpha[y0:y1, x0:x1], iid)
                 if m is not None:   # Farbe am Lochrand vom Hintergrund entmischen, sonst bleibt ein heller Saum
                     bg = np.median(border, axis=0)
