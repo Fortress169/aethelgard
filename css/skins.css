@@ -149,7 +149,6 @@ html.pwa #app { position: absolute; top: 0; bottom: auto; height: max(100lvh, va
 .exp-scene .view-head { background: none; }
 .exp-bg { position: absolute; inset: 0; z-index: 0; }
 .exp-bg img { width: 100%; height: 100%; object-fit: cover; }
-.exp-bg img.fallback { filter: brightness(.42) saturate(.75); }
 .exp-bg::after { content: ''; position: absolute; inset: 0;
   background: linear-gradient(180deg, rgba(10,8,18,.78) 0%, rgba(10,8,18,.2) 22%, rgba(10,8,18,.1) 80%, rgba(10,8,18,.6) 100%); }
 .exp-status { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; margin: 0 12px 6px; padding: 6px 12px;
@@ -161,12 +160,8 @@ html.pwa #app { position: absolute; top: 0; bottom: auto; height: max(100lvh, va
 .exp-coins .ic { width: 22px; height: 22px; }
 .exp-coins b { font-family: var(--head); font-size: 18px; color: var(--gold-hi); }
 .exp-coins small { font-size: 11.5px; color: var(--muted); }
-.exp-bless-btn { display: inline-flex; align-items: center; gap: 3px; height: 32px; padding: 0 8px; border-radius: 16px;
-  border: 1px solid rgba(226,181,92,.5); background: rgba(226,181,92,.12); color: var(--gold-hi); font-family: var(--head); font-weight: 700; }
-.exp-bless-btn .ic { width: 22px; height: 22px; }
-.exp-bless-btn[hidden] { display: none; }
 .exp-scroll { position: relative; z-index: 1; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
-  scrollbar-width: none; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22px, #000 calc(100% - 16px), transparent); }
+  scrollbar-width: none; }
 .exp-scroll::-webkit-scrollbar { display: none; }
 .exp-track { position: relative; }
 
@@ -213,24 +208,12 @@ button.bless:active { transform: scale(.98); }
 .slot.r-legendary { animation: none; filter: drop-shadow(0 0 6px rgba(255,179,64,.55)); }
 
 .tab-center.active .tab-ic { animation: none; }
-/* gemalte Expeditionskarte: läuft mit dem Weg mit, Rand dunkel. Bild und Weg liegen auf eigenen Ebenen; das Bild wird nur einmal gezeichnet. */
-.exp-pic { position: absolute; inset: 0; overflow: hidden; pointer-events: none; will-change: transform; opacity: 0; transition: opacity .3s; }
-.exp-pic.on { opacity: 1; }
-.exp-pic.now { transition: none; }
-.exp-pic img { position: absolute; left: 50%; bottom: 0; max-width: none; }
-.exp-pic::after { content: ''; position: absolute; inset: 0;
-  background: linear-gradient(90deg, rgba(10,8,18,.55), rgba(10,8,18,0) 18%, rgba(10,8,18,0) 82%, rgba(10,8,18,.55)), rgba(14,10,24,var(--dim, .12)); }
-.exp-way { position: absolute; inset: 0; will-change: transform; }
-/* Hinter der Kopfzeile scheint das Bild dunkel durch. Hinter der Karte selbst bleibt es ruhig und dunkel – nie dasselbe Bild an anderer Stelle. */
-.exp-scene.pic .exp-bg::after { background: linear-gradient(180deg, rgba(10,8,18,.78) 0, rgba(10,8,18,.35) calc(var(--tbh) + 10px), rgba(10,8,18,.45) calc(var(--tbh) + 64px), #0d0a14 calc(var(--tbh) + 112px)); }
-.exp-bg img:not(.fallback) { filter: brightness(.35) saturate(.8); }
 
 /* ===== v0.7 Anheuern, Trupp, Sammlung ===== */
 
 .exp-army-btn { display: inline-flex; align-items: center; gap: 3px; height: 32px; padding: 0 8px; border-radius: 16px; margin-left: auto;
   border: 1px solid rgba(130,235,215,.45); background: rgba(130,235,215,.1); color: #bff3e8; font-family: var(--head); font-weight: 700; }
 .exp-army-btn .ic { width: 22px; height: 22px; }
-.exp-army-btn + .exp-bless-btn { margin-left: 0; }
 
 .sheet.recruit { padding-top: 16px; }
 

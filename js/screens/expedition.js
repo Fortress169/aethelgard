@@ -1,8 +1,6 @@
-/* Expedition: gemalte Pfadkarte von unten (Waldrand) nach oben (Boss) */
+/* Expedition: Schatzkarte auf Pergament, von unten (Waldrand) nach oben (Boss). Alles ist gezeichnet, und wo du warst, wird sie farbig. */
 AG.Screens.expedition = {
-  GAP: 100,
-  BG: Object.fromEntries(AG.pathRegions().map(r => [r.id, `assets/backgrounds/expedition_${r.id}.webp`])),   // gemalte Expeditionskarten je Gebiet
-  DIM: { mondruinen: 0.3, frostpass: 0.5, bernsteinfeste: 0.42, wolkengipfel: 0.42, tiefe: 0.4, nebelmoor: 0.15, zwielichtburg: 0.25 },   // helle Karten stärker abdunkeln, damit Wege und Punkte lesbar bleiben
+  BG: Object.fromEntries(AG.pathRegions().map(r => [r.id, `assets/backgrounds/expedition_${r.id}.webp`])),   // gemalte Expeditionskarten je Gebiet; dieselben als Tuschezeichnung: karte_<Gebiet>.webp
 
   /* Steht die Karte dieser Expedition schon da? Dann bleibt sie stehen (Bild, Platz beim Blättern), und nur Wege, Stationen und Zahlen
      werden erneuert – sonst sähe man nach jedem Kampf und jeder Station die Karte kurz oben und dann unten. */
@@ -20,41 +18,40 @@ AG.Screens.expedition = {
     const sec = cur ? Math.min(E.SECTIONS, cur.sec + (cur.step === E.PER - 1 ? 2 : 1)) : 1;
     const hearts = Array.from({ length: r.maxHearts }, (_, i) => AG.icon('i-heart', i < r.hearts ? 'on' : 'off')).join('');
     if (r.daily) return this.renderDaily(root, r, reach, hearts);
-    const kicker = `Stufe ${r.stage} · Abschnitt ${sec} von ${E.SECTIONS}`, bless = r.blessings.length + (r.pots || []).length + E.encGifts(r).length + (r.training ? 1 : 0);
+    const bless = r.blessings.length + (r.pots || []).length + E.encGifts(r).length + (r.training ? 1 : 0);
     const stay = this.stays(root), pic = this.BG[r.region];
     if (!stay) {
       root.innerHTML = `
-      <section class="full-scene exp-scene kt" style="--kopf:url(../${pic})">
+      <section class="full-scene exp-scene karte">
+        <i class="kt-kopf" style="background-image:url(${pic})"></i>
         <header class="kt-head">
-          <button class="kt-knopf" data-a="back" aria-label="Zurück">${AG.icon('i-map')}</button>
-          <div class="vh-title"><span class="kicker"></span><h2>${AG.stage(r.stage).name}</h2></div>
+          <button class="kt-knopf" data-a="back" aria-label="Zurück zur Stufenkarte">${AG.icon('i-map')}</button>
+          <div class="vh-title kt-titel"><span></span><h2>${AG.stage(r.stage).name}</h2></div>
           <button class="kt-knopf" data-a="gear" aria-label="Einstellungen">${AG.icon('i-gear')}</button>
         </header>
         <div class="kt-bar">
-          <span class="exp-hearts"></span>
-          <span class="exp-coins">${AG.icon('i-star')}<b></b></span>
-          <button class="exp-army-btn" data-a="army">${AG.icon('i-heroes')}<b></b></button>
-          <button class="exp-bless-btn" data-a="bless">${AG.icon('i-event')}<b></b></button>
+          <span class="kt-herzen"></span>
+          <span class="kt-funken" aria-label="Sternfunken">${AG.icon('i-star')}<b></b></span>
+          <span class="kt-rechts"><button data-a="army" aria-label="Trupp">${AG.icon('i-heroes')}<b></b></button><button data-a="bless" aria-label="Segen und Tränke">${AG.icon('i-event')}<b></b></button></span>
         </div>
-        <div class="exp-scroll"><div class="exp-track"><div class="kt-bild on"><img class="tu" src="assets/backgrounds/karte_${r.region}.webp" alt="" decoding="sync"><div class="fa"><img src="${pic}" alt="" decoding="sync"></div></div><div class="exp-way"></div></div></div>
+        <div class="exp-scroll"><div class="exp-track"><div class="kt-bild"><img src="assets/backgrounds/karte_${r.region}.webp" alt="" decoding="sync"><div class="fa"><img src="${pic}" alt="" decoding="sync"></div></div><div class="exp-way"></div></div></div>
         <i class="kt-rand"></i>
       </section>`;
-      root.querySelector('.exp-scene')._run = r;
-      root.querySelector('[data-a=back]').onclick = () => AG.UI.go('map', true);
-      root.querySelector('[data-a=bless]').onclick = () => this.showBlessings();
-      root.querySelector('[data-a=army]').onclick = () => this.recruit();
-      root.querySelector('[data-a=gear]').onclick = () => AG.UI.settings(); const h2 = root.querySelector('.kt-head h2'), fit = () => h2.isConnected && this.fitTitle(h2);
+      const s = root.querySelector('.exp-scene'), on = (a, fn) => { s.querySelector(`[data-a=${a}]`).onclick = fn; };
+      s._run = r;
+      on('back', () => AG.UI.go('map', true)); on('gear', () => AG.UI.settings()); on('bless', () => this.showBlessings()); on('army', () => this.recruit());
+      const h2 = s.querySelector('h2'), fit = () => h2.isConnected && this.fitTitle(h2);
       fit(); if (document.fonts) document.fonts.ready.then(fit);
-      // Das Kartenbild blendet erst ein, wenn es geladen ist (sonst sofort da)
-      const box = root.querySelector('.exp-pic'), im = box && box.firstChild;
-      if (im) { if (im.complete) box.classList.add('now', 'on'); else im.onload = im.onerror = () => box.classList.add('on'); }
+      // Die Karte blendet erst ein, wenn beide Bilder geladen sind (sonst sofort da)
+      const box = s.querySelector('.kt-bild'), ims = [...box.querySelectorAll('img')], da = () => ims.every(i => i.complete);
+      if (da()) box.classList.add('now', 'on'); else ims.forEach(i => { i.onload = i.onerror = () => { if (da()) box.classList.add('on'); }; });
     }
     this.root = root;
     const put = (sel, v) => { const el = root.querySelector(sel); if (el.innerHTML !== v) el.innerHTML = v; };
-    put('.kt-head .kicker', `Abschnitt ${sec} von ${E.SECTIONS}`); put('.exp-hearts', hearts); put('.exp-coins b', '' + r.coins); put('.exp-army-btn b', '' + r.army.length); put('.exp-bless-btn b', '' + bless);
-    root.querySelector('.exp-bless-btn').hidden = !bless;
-       // viele Herzen und Segen: Das Wort „Sternfunken“ macht Platz
-    this.drawTrack(reach, stay);
+    put('.kt-titel span', `Abschnitt ${sec} von ${E.SECTIONS}`); put('.kt-herzen', hearts); put('.kt-funken b', '' + r.coins); put('[data-a=army] b', '' + r.army.length); put('[data-a=bless] b', '' + bless);
+    root.querySelector('[data-a=bless]').hidden = !bless; root.querySelector('.kt-herzen').classList.toggle('viele', r.maxHearts > 4);
+    // Wartet noch eine Wahl (Fundstück, Segen), zieht die Gruppe erst danach weiter – sonst liefe sie hinter dem Fenster
+    if (!(stay && !r.over && (E.giftWaits(r) || r.bless))) this.drawTrack(reach, stay);
     if (r.over) setTimeout(() => this.summary(), 60);
     else if (E.giftWaits(r)) setTimeout(() => this.chooseGift(), 350);
     else if (r.bless) setTimeout(() => this.chooseBlessing(), 350);
@@ -109,17 +106,12 @@ AG.Screens.expedition = {
     if (r.over) setTimeout(() => this.summary(), 60);
   },
 
-  /* Trittsteine von a nach b (a, b: { x, y, r } mit r = Abstand, den die Steine zur Mitte halten): Punkte alle etwa 15 px auf einer weichen Kurve.
-     frei: Rechtecke [x0, y0, x1, y1], die kein Stein berühren darf (Schild, Marken) */
-  stones(a, b, frei = []) {
-    const my = (a.y + b.y) / 2, B = t => { const u = 1 - t; return [u * u * u * a.x + 3 * u * u * t * a.x + 3 * u * t * t * b.x + t * t * t * b.x, u * u * u * a.y + 3 * u * u * t * my + 3 * u * t * t * my + t * t * t * b.y]; };
-    const P = []; let l = 0;
-    for (let i = 0, v; i <= 120; i++) { const w = B(i / 120); if (v) l += Math.hypot(w[0] - v[0], w[1] - v[1]); v = w;
-      if (Math.hypot(w[0] - a.x, w[1] - a.y) >= a.r && Math.hypot(w[0] - b.x, w[1] - b.y) >= b.r) P.push([l, w[0], w[1]]); }
-    if (!P.length) return [];
-    const s = P[0][0], L = P[P.length - 1][0] - s, k = Math.round(L / 15), out = [];
-    for (let i = 0; i <= k; i++) { const z = P.find(q => q[0] >= s + (k ? L * i / k : L / 2) - 1e-6) || P[P.length - 1]; out.push([z[1], z[2]]); }
-    return out.filter(([x, y]) => !frei.some(f => x > f[0] - 9 && x < f[2] + 9 && y > f[1] - 9 && y < f[3] + 9));
+  /* Punkte auf einer weichen Kurve von a nach b (a, b: { x, y, r } mit r = Abstand, den die Linie zur Mitte hält) */
+  kurve(a, b) {
+    const my = (a.y + b.y) / 2, P = [];
+    for (let i = 0; i <= 90; i++) { const t = i / 90, u = 1 - t, x = u * u * (u + 3 * t) * a.x + t * t * (t + 3 * u) * b.x, y = u * u * u * a.y + 3 * u * t * my + t * t * t * b.y;
+      if (Math.hypot(x - a.x, y - a.y) >= a.r && Math.hypot(x - b.x, y - b.y) >= b.r) P.push([x, y]); }
+    return P;
   },
   /* Wer auf der Karte läuft: der erste Held auf dem Feld, sonst der erste der Gruppe, sonst der stärkste der Sammlung */
   walker(r) {
@@ -127,56 +119,98 @@ AG.Screens.expedition = {
     return `assets/units/${AG.SPRITES.units[sid] ? sid : id}_idle.webp`;
   },
 
-  /* Wer steht an dieser Station? Der stärkste Gegner des Kampfs */
-  lead(n) { const f = n.fight; if (!f) return null; const L = [...f.foes].sort((a, b) => (AG.COMBAT[b[0]].boss ? 1 : 0) - (AG.COMBAT[a[0]].boss ? 1 : 0) || (b[3] ? 1 : 0) - (a[3] ? 1 : 0)); return [...new Set(L.map(x => x[0]))]; },
+  /* Wer steht an dieser Station? Die Gegnerarten des Kampfs, die wichtigste zuerst */
+  lead(n) { const boss = k => AG.COMBAT[k].boss ? 1 : 0; return [...new Set([...n.fight.foes].sort((a, b) => boss(b[0]) - boss(a[0]) || (b[3] ? 1 : 0) - (a[3] ? 1 : 0)).map(x => x[0]))]; },
+
+  /* Maße der Karte: Abstand der Ebenen, Platz für das Schild zwischen zwei Abschnitten, Start über dem unteren Rand, Luft unten und oben */
+  MASS: { G: 112, LUFT: 64, START: 60, UNTEN: 196, OBEN: 170 },
+  /* Stationen einer Ebene stehen immer spiegelgleich */
+  XS: { 1: [.5], 2: [.27, .73], 3: [.16, .5, .84], 4: [.13, .38, .62, .87] },
+
   drawTrack(reach, stay) {
-    const E = AG.Expedition, r = E.run(), track = this.root.querySelector('.exp-track'), sc = this.root.querySelector('.exp-scroll');
-    const floors = r.floors, G = 112, LUFT = 64, START = 60, padB = 196, padT = 170, sek = n => n.sec || 0;
-    const H = padT + padB + (floors.length - 1) * G + Math.max(...floors.map(f => sek(f[0]))) * LUFT;
+    const E = AG.Expedition, r = E.run(), { G, LUFT, START, UNTEN, OBEN } = this.MASS, track = this.root.querySelector('.exp-track'), sc = this.root.querySelector('.exp-scroll'), way = track.querySelector('.exp-way');
+    const floors = r.floors, sek = n => n.sec || 0, H = OBEN + UNTEN + (floors.length - 1) * G + Math.max(...floors.map(f => sek(f[0]))) * LUFT, W = sc.clientWidth || 360;
     track.style.height = H + 'px';
-    const W = sc.clientWidth || 360, h0 = H + 60, w0 = Math.max(W, Math.round(h0 * 0.5625));
-    track.querySelectorAll('.kt-bild img').forEach(im => { im.style.cssText = `width:${w0}px;height:${h0}px;margin-left:${-w0 / 2}px`; });
-    const XS = { 1: [.5], 2: [.27, .73], 3: [.16, .5, .84], 4: [.13, .38, .62, .87] }, xs = new Map(floors.flatMap(f => [...f].sort((a, b) => a.x - b.x).map((n, i) => [n.id, (XS[f.length] || [])[i] || n.x])));
-    const pos = n => ({ x: xs.get(n.id) * W, y: H - padB - n.f * G - sek(n) * LUFT }), start = { x: W / 2, y: H - START };
-    const done = new Set(r.done), lost = new Set(r.lost), open = new Set(reach), here = r.at === null ? null : E.node(r.at);
+    const xs = new Map(floors.flatMap(f => [...f].sort((a, b) => a.x - b.x).map((n, i) => [n.id, (this.XS[f.length] || [])[i] || n.x])));
+    const pos = n => ({ x: xs.get(n.id) * W, y: H - UNTEN - n.f * G - sek(n) * LUFT }), start = { x: W / 2, y: H - START };
+    const done = new Set(r.done), lost = new Set(r.lost), open = new Set(reach), here = r.at === null ? null : E.node(r.at), ziel = here ? pos(here) : start, FUSS = 20;
+    // Wohin geht es als Nächstes (rot), was ist danach noch erreichbar (Tusche), was nicht mehr (blass)?
     const next = here ? here.next : floors[0].map(n => n.id), can = new Set(next);
     for (const z = [...next]; z.length;) E.node(z.pop()).next.forEach(m => { if (!can.has(m)) { can.add(m); z.push(m); } });
-    const ziel = here ? pos(here) : start;
-    // So weit ist die Karte schon ausgemalt: bis kurz über dem eigenen Kopf
-    track.querySelector('.fa').style.setProperty('--bis', Math.round(ziel.y - 150) + 'px');
-    const signs = floors.flatMap((fl, i) => { if (!i || sek(fl[0]) === sek(floors[i - 1][0])) return []; const a = pos(floors[i - 1][0]).y, b = pos(fl[0]).y; return [{ s: sek(fl[0]) + 1, y: b + 64 }]; });
-    const RR = { elite: 30, boss: 40 }, R = n => open.has(n.id) ? 40 : done.has(n.id) || lost.has(n.id) ? 15 : RR[n.t] || 24;
-    const frei = signs.map(z => [W / 2 - 70, z.y - 15, W / 2 + 70, z.y + 15]);
-    const at = (n, unten) => { const p = pos(n); return open.has(n.id) && unten ? { x: p.x, y: p.y + 20, r: 26 } : { ...p, r: R(n) + 8 }; };
-    const line = (a, b) => { const P = this.stones(a, b, []).length ? this.kurve(a, b) : []; return P.filter(([x, y]) => !frei.some(f => x > f[0] && x < f[2] && y > f[1] && y < f[3])); };
-    const S = { gold: '', rot: '', tinte: '', blass: '' }, add = (k, P) => { let l = null; P.forEach(q => { S[k] += (l && Math.hypot(q[0] - l[0], q[1] - l[1]) < 9 ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); l = q; }); };
-    const walked = new Set(r.done.slice(1).map((id, i) => r.done[i] + '-' + id)), from = { ...start, r: here ? 20 : 30 };
-    (here ? [E.node(r.done[0])].filter(Boolean) : floors[0]).forEach(n => add(here ? 'gold' : 'rot', line(from, at(n, 1))));
-    floors.flat().forEach(n => n.next.forEach(m => (n.f >= (here ? here.f + 1 : 0) || n === here || walked.has(n.id + '-' + m)) && add(walked.has(n.id + '-' + m) ? 'gold' : n === here && can.has(m) ? 'rot' : can.has(n.id) ? 'tinte' : 'blass', line(n === here ? { ...pos(n), r: 34 } : at(n), at(E.node(m), 1)))));
-    // Jeder offene Kampf zeigt möglichst einen anderen Gegner
+
+    /* Wege: Sie halten Abstand zu den Stationen und zum Schild */
+    const signs = floors.flatMap((fl, i) => i && sek(fl[0]) !== sek(floors[i - 1][0]) ? [{ s: sek(fl[0]) + 1, y: pos(fl[0]).y + 64 }] : []).filter(z => z.y < ziel.y);
+    const R = n => open.has(n.id) ? 48 : done.has(n.id) ? 23 : n.t === 'boss' ? 48 : n.t === 'elite' ? 38 : n.who ? 35 : 32;
+    const von = n => n === here ? { ...pos(n), r: 34 } : { ...pos(n), r: R(n) }, nach = n => { const p = pos(n); return open.has(n.id) ? { x: p.x, y: p.y + 20, r: 26 } : { ...p, r: R(n) }; };
+    const S = { blass: '', tinte: '', rot: '', gold: '' };
+    const weg = (k, a, b) => { let l = null; this.kurve(a, b).forEach(([x, y]) => { if (signs.some(z => Math.abs(x - W / 2) < 76 && Math.abs(y - z.y) < 20)) return; S[k] += (l && Math.hypot(x - l[0], y - l[1]) < 9 ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); l = [x, y]; }); };
+    const walked = new Set(r.done.slice(1).map((id, i) => r.done[i] + '-' + id));
+    (here ? [E.node(r.done[0])].filter(Boolean) : floors[0]).forEach(n => weg(here ? 'gold' : 'rot', { ...start, r: here ? 20 : 30 }, nach(n)));
+    floors.flat().forEach(n => n.next.forEach(m => { const w = walked.has(n.id + '-' + m); if (w || n === here || !here || n.f > here.f) weg(w ? 'gold' : n === here && can.has(m) ? 'rot' : can.has(n.id) ? 'tinte' : 'blass', von(n), nach(E.node(m))); }));
+
+    /* Stationen. Jeder offene Kampf zeigt möglichst einen anderen seiner Gegner */
     const lead = new Map(), da = new Set(); reach.map(id => E.node(id)).filter(n => n.fight).forEach(n => { const L = this.lead(n), k = L.find(x => !da.has(x)) || L[0]; da.add(k); lead.set(n.id, k); });
     const nodes = floors.flat().map(n => {
-      const p = pos(n), K = E.KINDS[n.t], who = n.who && AG.ENCOUNTERS[n.who], o = open.has(n.id);
+      const p = pos(n), K = E.KINDS[n.t], who = n.who && AG.ENCOUNTERS[n.who], st = lost.has(n.id) ? 'lost' : done.has(n.id) ? 'done' : open.has(n.id) ? 'open' : can.has(n.id) ? 'fern' : 'weg', k = lead.get(n.id);
       if (here && n.f <= here.f && !done.has(n.id) && !lost.has(n.id)) return '';   // woran man vorbei ist, verschwindet
-      const st = lost.has(n.id) ? 'lost' : done.has(n.id) ? 'done' : o ? 'open' : can.has(n.id) ? 'fern' : 'weg', k = o && lead.get(n.id);
-      const in_ = st === 'done' || st === 'lost' ? '<i class="kt-ok"></i>' : k ? `<i class="kt-ring"></i><img class="kt-foe ${AG.unitCls(k).trim()}" src="${AG.unitSrc(k, 'big')}" alt="">`
-        : o ? `<i class="kt-ring"></i><i class="kt-med">${who ? `<img src="${who.img}" alt="">` : AG.icon(K.icon)}</i>` : `<i class="kt-tin${who ? ' wer' : ''}">${who ? `<img src="${who.img.replace('encounters/', 'encounters/t_')}" alt="">` : AG.icon(K.icon)}</i>`;
-      return `<button class="kt-n t-${n.t} ${st} ${n === here ? 'here' : ''}" data-n="${n.id}" style="left:${p.x}px;top:${p.y}px" aria-label="${who ? who.name : K.name}">${in_}</button>`;
+      const h = st === 'done' || st === 'lost' ? '<i class="kt-ok"></i>'
+        : st !== 'open' ? `<i class="kt-tin${who ? ' wer' : ''}">${who ? `<img src="${who.img.replace('encounters/', 'encounters/t_')}" alt="" draggable="false">` : AG.icon(K.icon)}</i>`
+        : `<i class="kt-ring"></i>${k ? `<i class="kt-foe"><img class="${AG.unitCls(k).trim()}" src="${AG.unitSrc(k, 'big')}" alt="" draggable="false"></i>` : `<i class="kt-med">${who ? `<img src="${who.img}" alt="" draggable="false">` : AG.icon(K.icon)}</i>`}`;
+      return `<button class="exp-node t-${n.t} ${st}${n === here ? ' here' : ''}" data-n="${n.id}" style="left:${p.x}px;top:${p.y}px" aria-label="${who ? who.name : K.name}">${h}</button>`;
     }).join('');
-    const marks = signs.filter(z => z.y < ziel.y).map(z => `<div class="kt-sec" style="top:${z.y}px"><span>Abschnitt ${z.s}</span></div>`).join('');
-    const foot = 20;
-    track.querySelector('.exp-way').innerHTML = `<svg class="kt-wege" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${['blass', 'tinte', 'rot', 'gold'].map(k => S[k] ? `<path class="${k}u" d="${S[k]}"/><path class="${k}" d="${S[k]}"/>` : '').join('')}</svg>${marks}${nodes}
-      <div class="kt-ich" style="left:${ziel.x}px;top:${ziel.y + foot}px"><i></i><img src="${this.walker(r)}" alt=""></div>`;
-    track.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { const id = +b.dataset.n; if (!done.has(id)) this.preview(E.node(id), reach.includes(id)); });
-    const focus = reach.length ? E.node(reach[0]) : here || floors[0][0];
-    const place = () => { if (sc.isConnected) sc.scrollTop = Math.max(0, Math.min(H - sc.clientHeight, ziel.y + 74 - sc.clientHeight)); };
-    place(); requestAnimationFrame(place);
+
+    // Weitergezogen? Dann läuft die Figur los, die Karte malt sich aus, und erst dann treten die nächsten Gegner auf
+    const last = this._last, zug = stay && last && last.r === r && last.at !== r.at && here; this._last = { r, at: r.at };
+    const alt = zug ? [...way.querySelectorAll('.exp-node.open')] : [];
+    way.innerHTML = `<svg class="exp-paths" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${Object.keys(S).map(k => S[k] ? `<path class="${k} u" d="${S[k]}"/><path class="${k}" d="${S[k]}"/>` : '').join('')}</svg>${signs.map(z => `<div class="exp-sec" style="top:${z.y}px"><span>Abschnitt ${z.s}</span></div>`).join('')}${nodes}
+      <div class="exp-fig" style="left:${ziel.x}px;top:${ziel.y + FUSS}px"><i></i><img src="${this.walker(r)}" alt=""></div>`;
+    way.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
+      const id = +b.dataset.n, n = E.node(id);
+      if (done.has(id)) return AG.UI.toast(`${n.who ? AG.ENCOUNTERS[n.who].name : E.KINDS[n.t].name} – erledigt`, '', 'i-event');
+      this.preview(n, reach.includes(id));
+    });
+    const dauer = zug ? this.lauf(way, last.at === null ? start : pos(E.node(last.at)), ziel, alt) : 0;
+    this.malen(track, H, W, Math.round(ziel.y - 150), dauer);
+
+    // So weit blättern, dass die Figur unten steht und die nächste Wahl darüber
+    const goal = () => Math.max(0, Math.min(H - sc.clientHeight, ziel.y + 74 - sc.clientHeight));
+    if (stay) { const zieh = () => { if (sc.isConnected && Math.abs(sc.scrollTop - goal()) > 2) sc.scrollTo({ top: goal(), behavior: 'smooth' }); }; return dauer ? void setTimeout(zieh, dauer * 0.35) : zieh(); }   // sanft weiterziehen, sobald die Figur unterwegs ist
+    const place = () => { if (sc.isConnected) sc.scrollTop = goal(); };
+    place(); requestAnimationFrame(place);   // sofort an die richtige Stelle, nicht erst ein Bild später
   },
-  kurve(a, b) {
-    const my = (a.y + b.y) / 2, P = [];
-    for (let i = 0; i <= 90; i++) { const t = i / 90, u = 1 - t, x = u * u * u * a.x + 3 * u * u * t * a.x + 3 * u * t * t * b.x + t * t * t * b.x, y = u * u * u * a.y + 3 * u * u * t * my + 3 * u * t * t * my + t * t * t * b.y;
-      if (Math.hypot(x - a.x, y - a.y) >= a.r && Math.hypot(x - b.x, y - b.y) >= b.r) P.push([x, y]); }
-    return P;
+
+  /* Die Figur läuft von a nach z. Was nicht gewählt wurde, verblasst; die nächsten Stationen treten der Reihe nach auf. Gibt die Dauer zurück. */
+  lauf(way, a, z, alt) {
+    const fig = way.querySelector('.exp-fig'), P = this.kurve({ ...a, r: 0 }, { ...z, r: 0 }), n = Math.max(2, Math.round(Math.hypot(a.x - z.x, a.y - z.y) / 15)), T = 110 * n;
+    if (!fig.animate) return 0;
+    fig.animate(Array.from({ length: n + 1 }, (_, i) => { const [x, y] = P[Math.round((P.length - 1) * i / n)]; return { transform: `translate(${(x - z.x).toFixed(1)}px,${(y - z.y - (i % 2 && i < n ? 7 : 0)).toFixed(1)}px)` }; }), { duration: T, easing: 'linear' });
+    way.querySelectorAll('.rot').forEach(b => b.animate([{ opacity: 0 }, {}], { duration: 300, delay: T * 0.6, fill: 'backwards' }));
+    alt.forEach(b => { b.classList.add('geht'); way.insertBefore(b, fig); b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, fill: 'forwards' }); setTimeout(() => b.remove(), 460); });
+    [...way.querySelectorAll('.exp-node.open:not(.geht)')].sort((p, q) => p.offsetLeft - q.offsetLeft).forEach((b, i) => b.animate([{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: T * 0.7 + i * 130, easing: 'cubic-bezier(.2,.8,.3,1.1)', fill: 'backwards' }));
+    return T;
+  },
+
+  /* Die farbige Karte reicht vom unteren Rand bis kurz über den Kopf der Figur (bis = Oberkante). Geht es weiter, wächst sie in drei Pinselstrichen. */
+  malen(track, H, W, bis, dauer) {
+    const box = track.querySelector('.kt-bild'), fa = box.querySelector('.fa'), h = H + 60, w = Math.max(W, Math.round(h * 0.5625)), war = track._bis;
+    box.querySelectorAll('.strich').forEach(e => e.remove());
+    const setz = (el, y, hoch) => { el.style.top = y + 'px'; el.style.height = hoch + 'px'; el.firstChild.style.cssText = `width:${w}px;height:${h}px;margin-left:${-w / 2}px;bottom:${y + hoch - H}px`; };
+    box.firstChild.style.cssText = `width:${w}px;height:${h}px;margin-left:${-w / 2}px`;
+    track._bis = bis;
+    if (!dauer || war == null || war <= bis) return setz(fa, bis, H - bis);
+    setz(fa, war, H - war);
+    const L = [2, 1, 0].map((k, i) => { const e = fa.cloneNode(true), y = Math.round(bis + (war - bis) * k / 3); e.classList.add('strich'); setz(e, y, war - y + 152); box.appendChild(e);
+      return e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 620, delay: dauer * 0.3 + i * 260, easing: 'ease-out', fill: 'both' }); });
+    L[2].onfinish = () => { if (track._bis !== bis) return; setz(fa, bis, H - bis); requestAnimationFrame(() => box.querySelectorAll('.strich').forEach(e => e.remove())); };
+  },
+
+  /* Gold und Bernstein aus dem letzten Kampf: Die Leiste oben fehlt auf der Karte, deshalb zeigt sich der Beutel kurz anstelle des Titels (AG.UI.payout) */
+  kasse(keys) {
+    const s = document.querySelector('.exp-scene.karte'); if (!s || !keys.length) return null;
+    s.querySelectorAll('.kt-kasse').forEach(e => e.remove());
+    const k = document.createElement('div'); k.className = 'kt-kasse'; k.innerHTML = keys.map(x => `<span data-res="${x}">${AG.icon(x === 'gold' ? 'i-coin' : 'i-amber')}<b data-val="${x}"></b></span>`).join('');
+    s.appendChild(k); setTimeout(() => k.classList.add('weg'), 2700); setTimeout(() => k.remove(), 3100);
+    return k;
   },
 
   refresh() { if (AG.UI.viewName === 'expedition') AG.UI.rerender(); },
@@ -190,13 +224,6 @@ AG.Screens.expedition = {
   },
   DANGER: [['Leicht', '#4f9e45', 'Dein Trupp ist diesem Kampf klar überlegen.'], ['Machbar', '#c8902a', 'Stark genug – jetzt kommt es auf die Aufstellung an.'],
     ['Gefährlich', '#d0702c', 'Stell dich gut auf oder verstärke deinen Trupp vorher.'], ['Sehr gefährlich', '#c0392b', 'Dein Trupp ist dafür zu schwach – verstärke ihn vorher.']],
-  /* Rollen der offenen Kämpfe als kleine Plaketten unter dem Knoten */
-  roleChips(n) {
-    const ro = n.fight ? [...new Set(n.fight.foes.map(f => f[5]).filter(Boolean))] : [];
-    const bg = n.fight ? (n.fight.big || []).filter(id => AG.BIG[id]) : [];
-    return ro.length || bg.length ? `<span class="exp-roles">${ro.map(r => AG.roleIcon(r)).join('')}${bg.map(id => AG.bigIcon(id)).join('')}</span>` : '';
-  },
-
   preview(n, open) {
     if (n.who) return this.encounter(n, open);
     AG.Expedition.calibrate(n);   // auch spätere Kämpfe erst eichen, dann zeigen – sonst stünden hier Gegner und Gefahr von vor der Eichung

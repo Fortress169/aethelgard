@@ -68,7 +68,7 @@
   }
 
   /* ---------- 4. Meldungen unter der Überschrift ---------- */
-  const KOPF = '.view-head, .exp-status, .mx-head';
+  const KOPF = '.view-head, .exp-status, .kt-bar, .mx-head';
   AG.UI.toastTop = () => {
     // Über einem Fenster bleibt sie am oberen Rand. Reicht das Fenster bis dorthin (Laden), liegt sie auf seiner Kopfzeile statt auf dem Inhalt
     const W = [...document.querySelectorAll('.sheet-wrap.open .sheet')].pop();

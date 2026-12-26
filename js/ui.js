@@ -346,12 +346,13 @@
     payout(item) {
       const H = this.held; if (!H) return;
       const S = AG.Save.state, from = { x: innerWidth / 2, y: innerHeight * 0.45 };
+      const K = this.screen && this.screen.kasse && this.screen.kasse(['gold', 'amber'].filter(k => H[k] != null && H[k] !== S[k])), Q = q => (K || document).querySelector(q);   // auf der Expeditionskarte ist die Leiste oben ausgeblendet
       const go = (res, ic, n) => {
-        const box = $(`[data-res=${res}]`), num = $(`[data-val=${res}]`), start = H[res], end = S[res];
+        const box = Q(`[data-res=${res}]`), num = Q(`[data-val=${res}]`), start = H[res], end = S[res];
         if (start == null || start === end || !box) { delete H[res]; return; }
-        let got = 0;
+        let got = 0; num.textContent = fmt(start);
         AG.FX.fly(from, box, ic, n, () => {
-          got++; this.bump(res);
+          got++; this.bump(res, box);
           const v = Math.round(start + (end - start) * got / n); num.textContent = fmt(v);
         }, () => { delete H[res]; num.textContent = fmt(S[res]); });
       };
@@ -364,8 +365,8 @@
       setTimeout(() => { this.held = null; this.refreshTop(); }, 2600);
     },
 
-    bump(res) {
-      const el = $(`[data-res=${res}]`); if (!el) return;
+    bump(res, el = $(`[data-res=${res}]`)) {
+      if (!el) return;
       el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
     },
 
