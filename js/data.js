@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.137';
+AG.VERSION = '0.9.138';
 
 AG.ROLES = { tank: 'Verteidiger', mage: 'Zauberwirker', support: 'Unterstützer', assassin: 'Klingentänzer', ranger: 'Fernkämpfer' };
 
@@ -894,7 +894,7 @@ AG.ITEMS = {
   funkenschleuder: mkItem('Funken\u00ADschleuder', 'weapon', 'rare', 'itm-funkenschleuder', { atk: 14, mana: 15 }, 'Der Stein im Beutel wird nie kalt.'),
   jagdmesser:      mkItem('Jagdmesser', 'weapon', 'common', 'itm-jagdmesser', { atk: 6, crit: 0.06 }, 'Hat schon mehr Brot als Beute geschnitten.'),
   heldenklinge:    mkItem('Heldenklinge', 'weapon', 'rare', 'itm-heldenklinge', { atk: 13, crit: 0.05 }, 'Erst der Schliff macht die Klinge. Den Rest macht der Mut.'),
-  gluehstab:       mkItem('Glühwurmstab', 'weapon', 'rare', 'itm-gluehstab', { atk: 9, spd: 0.06, mana: 10 }, 'Die Glühwürmchen bleiben freiwillig. Sagt Lyra.'),
+  gluehstab:       mkItem('Glühwurm\u00ADstab', 'weapon', 'rare', 'itm-gluehstab', { atk: 9, spd: 0.06, mana: 10 }, 'Die Glühwürmchen bleiben freiwillig. Sagt Lyra.'),
   sternenstab:     mkItem('Sternenstab', 'weapon', 'epic', 'it-staff', { atk: 30 }, 'Summt leise, wenn Sternschnuppen fallen.', { manaOnCast: 15 }),
   glutklinge:      mkItem('Glutklinge', 'weapon', 'epic', 'itm-glutklinge', { atk: 18, crit: 0.06 }, 'Die Glut im Stahl erlischt nie ganz.', { critHeal: 0.3 }),
   schattenbiss:    mkItem('Schattenbiss', 'weapon', 'epic', 'itm-schattenbiss', { atk: 14, crit: 0.15, hp: -60 }, 'Er findet die Lücke in jeder Rüstung.', { critDmg: 0.4 }),
@@ -916,10 +916,10 @@ AG.ITEMS = {
   eulenmaske:      mkItem('Eulenmaske', 'helm', 'epic', 'itm-eulenmaske', { mana: 25, crit: 0.06 }, 'Sieht im Dunkeln, was andere übersehen.', { amp: 0.1 }),
   mondkrone:       mkItem('Mondsilber\u00ADkrone', 'helm', 'legendary', 'itm-mondkrone', { hp: 90, mana: 30 }, 'Sie leuchtet nur für den, der sie verdient.', { manaOnCast: 12 }),
   // Schuhe
-  wanderschuhe:    mkItem('Wanderschuhe', 'boots', 'common', 'itm-wanderschuhe', { hp: 30, def: 3 }, 'Ausgetreten, aber treu.'),
-  eisenstiefel:    mkItem('Eisenbeschlagene Stiefel', 'boots', 'rare', 'itm-eisenstiefel', { hp: 30, def: 9, spd: -0.03 }, 'Man hört dich kommen. Man hält dich nicht auf.'),
-  schattensohlen:  mkItem('Schattensohlen', 'boots', 'rare', 'itm-schattensohlen', { spd: 0.08, crit: 0.05 }, 'Kein Laut, kein Abdruck.'),
-  siebenmeilen:    mkItem('Siebenmeilen\u00ADstiefel', 'boots', 'legendary', 'itm-siebenmeilen', { hp: 80, def: 6, spd: 0.18 }, 'Ein Schritt, und der Wald liegt hinter dir.', { startShield: 0.2 }),
+  wanderschuhe:    mkItem('Wander\u00ADschuhe', 'boots', 'common', 'itm-wanderschuhe', { hp: 30, def: 3 }, 'Ausgetreten, aber treu.'),
+  eisenstiefel:    mkItem('Eisen\u00ADbeschlagene Stiefel', 'boots', 'rare', 'itm-eisenstiefel', { hp: 30, def: 9, spd: -0.03 }, 'Man hört dich kommen. Man hält dich nicht auf.'),
+  schattensohlen:  mkItem('Schatten\u00ADsohlen', 'boots', 'rare', 'itm-schattensohlen', { spd: 0.08, crit: 0.05 }, 'Kein Laut, kein Abdruck.'),
+  siebenmeilen:    mkItem('Sieben\u00ADmeilen\u00ADstiefel', 'boots', 'legendary', 'itm-siebenmeilen', { hp: 80, def: 6, spd: 0.18 }, 'Ein Schritt, und der Wald liegt hinter dir.', { startShield: 0.2 }),
   // Talismane
   gluecksmuenze:   mkItem('Glücksmünze', 'trinket', 'common', 'itm-gluecksmuenze', { crit: 0.05 }, 'Kopf: Glück. Zahl: auch Glück.'),
   wolfszahn:       mkItem('Wolfszahn-Kette', 'trinket', 'common', 'itm-wolfszahn', { atk: 6, hp: 30 }, 'Der Wolf wollte ihn nicht hergeben.'),
@@ -949,14 +949,14 @@ AG.ITEMS = {
   sonnenbogen:     mkItem('Sonnenbogen', 'weapon', 'legendary', 'itm-sonnenbogen', { atk: 32, spd: 0.1, crit: 0.08 }, 'Seine Pfeile treffen wie der erste Sonnenstrahl.', { critDmg: 0.4 }),
   handaxt:         mkItem('Handaxt', 'weapon', 'common', 'itm-handaxt', { atk: 9, crit: 0.03 }, 'Hackt Holz und Ärger klein.'),
   zwergenaxt:      mkItem('Zwergen\u00ADstreitaxt', 'weapon', 'rare', 'itm-zwergenaxt', { atk: 20, crit: 0.05, spd: -0.06 }, 'Mit Runen, die nur Zwerge lesen können.'),
-  kriegshammer:    mkItem('Kriegshammer', 'weapon', 'epic', 'itm-kriegshammer', { atk: 28, def: 8, spd: -0.1 }, 'Zwei Hände, ein Schlag, kein Widerspruch.'),
+  kriegshammer:    mkItem('Kriegs\u00ADhammer', 'weapon', 'epic', 'itm-kriegshammer', { atk: 28, def: 8, spd: -0.1 }, 'Zwei Hände, ein Schlag, kein Widerspruch.'),
   morgenrot:       mkItem('Morgenrot', 'weapon', 'legendary', 'itm-morgenrot', { atk: 24, crit: 0.08, hp: 40 }, 'Die Klinge glüht, bevor der Tag beginnt.', { critDmg: 0.3 }),
   leinenrobe:      mkItem('Leinenrobe', 'armor', 'common', 'itm-leinenrobe', { hp: 40, mana: 10 }, 'Schlicht, bequem und voller Taschen.'),
   mondrobe:        mkItem('Mondrobe', 'armor', 'epic', 'itm-mondrobe', { hp: 80, mana: 25 }, 'Schimmert silbern, sobald es dunkel wird.', { amp: 0.1 }),
   himmelsrobe:     mkItem('Himmelsrobe', 'armor', 'legendary', 'itm-himmelsrobe', { hp: 140, mana: 35 }, 'Genäht aus einem Stück Nachthimmel.', { manaOnCast: 12 }),
   wildlederjacke:  mkItem('Wildleder\u00ADjacke', 'armor', 'rare', 'itm-wildlederjacke', { hp: 70, spd: 0.04 }, 'Weich, leise und zäh wie ihr Vorbesitzer.'),
   waldlaeufer:     mkItem('Waldläufer\u00ADmantel', 'armor', 'epic', 'itm-waldlaeufer', { hp: 110, spd: 0.06, crit: 0.04 }, 'Im Unterholz unsichtbar.'),
-  nachtschatten:   mkItem('Nachtschatten\u00ADwams', 'armor', 'legendary', 'itm-nachtschatten', { hp: 150, spd: 0.08, crit: 0.08 }, 'Der Schatten trägt dich, nicht umgekehrt.', { critDmg: 0.3 }),
+  nachtschatten:   mkItem('Nacht\u00ADschatten\u00ADwams', 'armor', 'legendary', 'itm-nachtschatten', { hp: 150, spd: 0.08, crit: 0.08 }, 'Der Schatten trägt dich, nicht umgekehrt.', { critDmg: 0.3 }),
   stahlbrust:      mkItem('Stahlbrust\u00ADpanzer', 'armor', 'rare', 'itm-stahlbrust', { hp: 60, def: 10 }, 'Glänzt so sehr, dass Gegner blinzeln.'),
   spitzhut:        mkItem('Spitzhut', 'helm', 'common', 'itm-spitzhut', { mana: 12, hp: 20 }, 'Je spitzer der Hut, desto klüger der Kopf.'),
   silberreif:      mkItem('Silberreif', 'helm', 'rare', 'itm-silberreif', { mana: 20, hp: 30 }, 'Kühlt die Stirn und klärt die Gedanken.'),

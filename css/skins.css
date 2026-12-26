@@ -208,8 +208,7 @@ button.bless:active { transform: scale(.98); }
 .bless-tx b { font-family: var(--head); color: var(--gold-hi); font-size: 16px; }
 .bless-tx small { font-size: 12.5px; color: #d8ccb4; }
 .center-row { justify-content: center; margin: 10px 0; }
-.sum-items { display: flex; justify-content: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
-.sum-items .slot.mini, .bt-item .slot.mini { width: 48px; height: 48px; }
+.bt-item .slot.mini { width: 48px; height: 48px; }
 .bt-item { display: flex; align-items: center; gap: 10px; justify-content: center; }
 .bt-item small { display: block; font-size: 11.5px; color: var(--muted); } .bt-item b { font-family: var(--head); color: var(--gold-hi); }
 .bt-res-hearts { display: flex; justify-content: center; gap: 4px; }
@@ -270,10 +269,6 @@ button.bless:active { transform: scale(.98); }
 
 @container (max-width: 360px) { .bt-go { font-size: 14px; } }
 
-.sum-hero { display: flex; align-items: center; gap: 12px; justify-content: center; margin: 4px 0 12px; }
-.sum-hero .rune { width: 50px; height: 50px; }
-.sum-hero small { display: block; font-size: 11.5px; color: var(--muted); }
-.sum-hero b { font-family: var(--head); font-size: 17px; color: var(--gold-hi); }
 .rc-roll { width: auto; flex: none; }
 
 /* Heldenkarten quer: Bild links, Name rechts */

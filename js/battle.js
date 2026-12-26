@@ -1390,8 +1390,20 @@
       run.phase = 'result'; run.res = res;
       this.persist();
       AG.UI.refreshTop();
-      this.showResult(res);
-      this.flyStars(coins0);
+      const zeig = () => { if (this.run !== run || run.phase !== 'result') return; this.showResult(res); this.flyStars(coins0); };
+      if (res === 'win') this.jubel(zeig); else zeig();
+    },
+    /* Nach jedem Sieg jubelt erst die Gruppe, dann kommt die Auswertung (js/jubel.js) */
+    jubelFigs() {
+      const seen = new Set(), weit = u => (AG.COMBAT[u.kind] || {}).range || 1;
+      const L = this.heroes.filter(h => !h.bench).sort((a, b) => (b.sDmg || 0) - (a.sDmg || 0)).filter(h => !seen.has(h.kind) && seen.add(h.kind));
+      return [L[0], ...L.slice(1).sort((a, b) => weit(a) - weit(b))].filter(Boolean);
+    },
+    jubel(done) {
+      const run = this.run, f = this.fight, rw = run.rw || {}, L = this.jubelFigs();
+      if (!L.length) return done();
+      AG.Jubel.sieg({ bg: AG.Screens.expedition.bgOf(run), kicker: run.daily ? (run.over ? 'Prüfung bestanden' : f.name) : f.boss && !f.guard ? 'Gebiet befreit' : f.name,
+        keys: L.map(skinOf), wer: AG.HEROES[L[0].kind].name, dmg: Math.round(L[0].sDmg || 0), gold: rw.gold, coins: (rw.coins || 0) + (run.lastInt || 0), amber: rw.amber, dauer: f.boss ? 3400 : 2800 }, done);
     },
 
     showResult(res) {
@@ -1475,6 +1487,7 @@
     },
     /* Beim Kampfbeginn: Was trägt jeder Held aus dem Rucksack? Ab hier schreibt der Kampf mit, was die Stücke bringen. */
     trackPack() {
+      AG.Jubel.vorladen(this.boardHeroes().map(skinOf));
       const E = AG.Expedition, hs = this.boardHeroes().filter(u => this.armyOf(u)), field = hs.map(u => this.armyOf(u));
       AG.Sim.trackGear(this.sim, E.packOn(this.run) ? new Map(hs.map(u => [u, E.packItems(this.armyOf(u), field, this.run)])) : null);
     },
@@ -1692,12 +1705,14 @@
       AG.UI.view('expedition');
       // Steht noch eine Wahl an (Fundstück, Segen), fliegt die Belohnung erst danach – sonst flöge sie quer über das Fenster
       const E = AG.Expedition, los = () => { const r = E.run(), da = document.querySelector('.exp-scene');
-        if (da && r && !r.over && (E.giftWaits(r) || r.bless)) setTimeout(los, 250); else AG.UI.payout(item); };
+        if (da && r && r.over) AG.UI._lohn = item || null;   // am Ende einer Expedition erst nach der Schatztruhe
+        else if (da && r && (E.giftWaits(r) || r.bless)) setTimeout(los, 250); else AG.UI.payout(item); };
       setTimeout(los, 320);
     },
 
     /* ---------- Zeichnen ---------- */
     draw() {
+      if (AG.Jubel.offen) return;   // der Jubel deckt das Brett ganz zu
       const c = this.ctx, k = this.k, t = this.clock;
       c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       c.clearRect(0, 0, this.W, this.H);

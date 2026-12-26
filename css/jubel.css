@@ -1,0 +1,103 @@
+/* Sieg, Schatztruhe und neuer Held: bildschirmfüllende Momente (js/jubel.js) */
+.jb { position: absolute; inset: 0; z-index: 90; overflow: hidden; background: #0f0a06; color: #fff; cursor: pointer; opacity: 0; transition: opacity .2s ease; -webkit-user-select: none; user-select: none; }
+.jb.los { opacity: 1; } .jb.weg { opacity: 0; pointer-events: none; transition-duration: .28s; }
+.jb img { -webkit-user-drag: none; }
+.jb-bg { position: absolute; inset: -6px; background: center / cover no-repeat; filter: blur(1.5px) saturate(1.05); }
+.jb-dim { position: absolute; inset: 0; background: radial-gradient(ellipse 85% 48% at 50% 52%, rgba(255,206,98,.34), rgba(30,16,4,.55) 58%, rgba(10,5,2,.88)); }
+.jb-in { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: calc(var(--sat) + 12px) 0 calc(var(--sab) + 12px); }
+.jb-top, .jb-bot { flex: none; align-self: stretch; position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; }
+.jb-mid { flex: 0 1 372px; min-height: 0; align-self: stretch; position: relative; z-index: 2; }
+.jb.truhe .jb-mid { flex-basis: 400px; }
+
+/* ---------- Banner ---------- */
+.jb-kick { font: 700 14px/18px var(--head); letter-spacing: .1em; color: #ffe3a6; text-shadow: 0 1px 3px #000, 0 0 6px #000; text-align: center; padding: 0 16px; }
+.jb-band { position: relative; width: min(369px, 100% - 8px); aspect-ratio: 369 / 105; margin-top: -2px; background: url(../assets/ui/banner.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 6px 8px rgba(0,0,0,.55)); }
+.jb-band b { position: absolute; left: 0; right: 0; top: 20%; width: max-content; margin: 0 auto; font: 700 27px/46px var(--head); color: #6b1d10; text-shadow: 0 1px 0 rgba(255,246,220,.85), 0 0 10px rgba(255,210,120,.7); white-space: nowrap; }
+.jb.sieg .jb-band b, .jb.neu .jb-band b { font-size: 38px; }
+
+/* ---------- Lichtstrahlen und Sternregen ---------- */
+.jb-ray { position: absolute; width: 0; height: 0; }
+.jb-ray > i { position: absolute; left: -280px; top: -280px; width: 560px; height: 560px; border-radius: 50%; background: repeating-conic-gradient(from 4deg, rgba(255,222,130,.36) 0 7deg, transparent 7deg 20deg);
+  -webkit-mask: radial-gradient(circle, #000 14%, rgba(0,0,0,.6) 40%, transparent 70%); mask: radial-gradient(circle, #000 14%, rgba(0,0,0,.6) 40%, transparent 70%); will-change: transform; }
+.jb.los .jb-ray > i { animation: jbDreh 90s linear infinite; }
+/* Die Truhe strahlt erst, wenn sie aufspringt */
+.jb.truhe:not(.leer) .jb-ray { opacity: 0; transition: opacity .35s ease; } .jb.truhe.offen .jb-ray { opacity: 1; }
+@keyframes jbDreh { from { transform: scale(1.7) rotate(0); } to { transform: scale(1.7) rotate(360deg); } }
+.jb-regen { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.jb-st { position: absolute; top: -40px; background: url(../assets/ui/ic_star.webp) center / contain no-repeat; opacity: 0; will-change: transform; }
+.jb.los .jb-st { animation: jbRegen var(--t) linear var(--d) infinite; }
+@keyframes jbRegen { 0% { opacity: 0; transform: translateY(0) rotate(0); } 8% { opacity: .95; } 80% { opacity: .85; } 100% { opacity: 0; transform: translateY(var(--f)) rotate(var(--r)); } }
+
+/* ---------- Auftritt ---------- */
+.jb.los .jb-kick { animation: jbDa .3s ease both; }
+.jb.los .jb-band { animation: jbBand .42s cubic-bezier(.2,.9,.3,1.35) both; }
+@keyframes jbDa { from { opacity: 0; } to { opacity: 1; } }
+@keyframes jbBand { from { opacity: 0; transform: translateY(-26px) scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes jbHoch { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Die Gruppe ---------- */
+.jb-fig { position: absolute; z-index: 3; transform-origin: 50% 100%; } .jb-fig.hinten { z-index: 2; } .jb-fig.vorn { z-index: 4; }
+.jb-fig img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; filter: drop-shadow(0 6px 5px rgba(0,0,0,.55)); }
+.jb-fig.hinten img { filter: brightness(.86) drop-shadow(0 4px 4px rgba(0,0,0,.5)); }
+.jb-fig.vorn img { filter: drop-shadow(0 0 2px #fff4c8) drop-shadow(0 0 12px rgba(255,205,90,.95)) drop-shadow(0 6px 5px rgba(0,0,0,.5)); }
+.jb-boden { position: absolute; z-index: 1; left: 50%; bottom: -26px; height: 74px; margin-left: -210px; background: radial-gradient(ellipse at 50% 50%, rgba(20,8,0,.75), transparent 68%); }
+.jb.los .jb-fig { animation: jbAuf .44s cubic-bezier(.2,.9,.3,1.3) var(--d) both; }
+.jb.los .jb-fig img { animation: jbHuepf .92s ease-in-out calc(.75s + var(--h)) infinite; }
+.jb.truhe.ruhig .jb-fig img { animation: none; filter: brightness(.8) saturate(.75) drop-shadow(0 6px 5px rgba(0,0,0,.55)); }
+@keyframes jbAuf { from { opacity: 0; transform: translateY(46px) scale(.82); } to { opacity: 1; transform: none; } }
+@keyframes jbHuepf { 0%, 46%, 100% { transform: none; } 8% { transform: scale(1.02, .975); } 26% { transform: translateY(-9px) scale(.99, 1.015); } }
+
+/* ---------- Lohn ---------- */
+.jb-tafel { width: 268px; height: 58px; box-sizing: border-box; padding: 10px 26px 0; margin-top: 10px; background: url(../assets/ui/plank.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 4px 4px rgba(0,0,0,.5)); text-align: center; white-space: nowrap; }
+.jb-tafel b { display: block; font: 700 17px/20px var(--head); color: #ffe3a6; text-shadow: 0 1px 2px #1b0d04; } .jb-tafel span { display: block; font: 600 13.5px/17px var(--body); color: #f2d9ad; text-shadow: 0 1px 2px #1b0d04; }
+.jb-lohn { display: flex; justify-content: center; gap: 24px; margin-top: 16px; padding-left: 9px; }
+.jb-lohn > span { position: relative; box-sizing: border-box; min-width: 112px; height: 46px; padding: 0 20px 0 40px; background: url(../assets/ui/counter.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); display: flex; align-items: center; justify-content: center; }
+.jb-lohn.n3 { gap: 17px; } .jb-lohn.n3 > span { min-width: 106px; padding: 0 17px 0 36px; }
+.jb-lohn b { font: 700 19px/26px var(--head); font-feature-settings: "lnum"; color: #ffe9b8; text-shadow: 0 1px 2px #1b0d04; text-align: center; }
+.jb-lohn img { position: absolute; left: -9px; top: 0; width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+.jb-tipp { margin: 18px 0 0; font: 500 14px/18px var(--body); color: #f1dcb4; text-shadow: 0 1px 3px #000; }
+.jb.los .jb-tafel { animation: jbHoch .3s ease-out .55s both; } .jb.los .jb-lohn { animation: jbHoch .3s ease-out .7s both; } .jb.los .jb-tipp { animation: jbDa .4s ease 1s both; }
+
+/* ---------- Schatztruhe ---------- */
+.jb-sterne { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 76px; margin-top: -10px; }
+.jb-sterne img { width: 58px; height: 58px; object-fit: contain; } .jb-sterne img:nth-child(1) { rotate: -10deg; } .jb-sterne img:nth-child(3) { rotate: 10deg; } .jb-sterne img:nth-child(2) { width: 72px; height: 72px; margin-bottom: 8px; }
+.jb-sterne .an { filter: drop-shadow(0 0 9px rgba(255,205,90,.9)) drop-shadow(0 3px 3px rgba(0,0,0,.5)); } .jb-sterne .aus { filter: grayscale(1) brightness(.42) drop-shadow(0 2px 2px rgba(0,0,0,.5)); opacity: .85; }
+.jb.los .jb-sterne .an { animation: jbStern .4s cubic-bezier(.2,.9,.3,1.6) var(--d) both; } .jb.los .jb-sterne .aus { animation: jbDa .3s ease .3s backwards; }
+@keyframes jbStern { from { opacity: 0; transform: scale(2.6) rotate(-50deg); } to { opacity: 1; transform: none; } }
+.jb-text { margin: 8px 0 14px; max-width: 330px; padding: 0 12px; box-sizing: border-box; text-align: center; font: 500 16px/21px var(--body); color: #f7e4bd; text-shadow: 0 1px 3px #000, 0 0 6px rgba(0,0,0,.7); text-wrap: balance; }
+.jb.los .jb-text { animation: jbDa .35s ease .4s both; }
+
+.jb-licht { position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; filter: blur(3px); pointer-events: none; }
+.jb.los .jb-licht { animation: jbDa .5s ease var(--auf) both; }
+.jb-box { position: absolute; z-index: 3; transform-origin: 46% 96%; }
+.jb-box img { position: absolute; filter: drop-shadow(0 8px 8px rgba(0,0,0,.6)); } .jb-box .auf { inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transform-origin: 46% 96%; } .jb-box .zu { left: 3%; bottom: -1.5%; width: 84.8%; height: 84.8%; object-fit: contain; transform-origin: 50% 94%; }
+.jb.los .jb-box { animation: jbFall .5s cubic-bezier(.4,0,.6,1) var(--d) both; }
+@keyframes jbFall { 0% { opacity: 0; transform: translateY(-70px) scale(.9); } 45% { opacity: 1; transform: none; } 58% { transform: scale(1.06, .92); } 76% { transform: translateY(-7px) scale(.99, 1.02); } 100% { opacity: 1; transform: none; } }
+.jb.los .jb-box .zu { animation: jbRuckel .24s linear calc(var(--auf) - .24s) both; }
+@keyframes jbRuckel { 0%, 100% { transform: none; } 25% { transform: rotate(-3deg); } 60% { transform: rotate(3.5deg); } }
+.jb.offen .jb-box .zu { opacity: 0; } .jb.offen .jb-box .auf { opacity: 1; animation: jbAufspring .34s cubic-bezier(.2,.9,.3,1.5) both; }
+@keyframes jbAufspring { from { transform: scale(1.1, .82); } to { transform: none; } }
+.jb-box .blitz { position: absolute; left: -30%; top: -40%; width: 160%; height: 160%; border-radius: 50%; background: radial-gradient(circle, rgba(255,250,220,.95), rgba(255,214,110,.6) 34%, transparent 68%); opacity: 0; }
+.jb.offen .jb-box .blitz { animation: jbBlitz .55s ease-out both; }
+@keyframes jbBlitz { 0% { opacity: 1; transform: scale(.35); } 40% { opacity: .9; } 100% { opacity: .28; transform: scale(1); } }
+.jb.ruhig .jb-dim { background: radial-gradient(ellipse 85% 48% at 50% 52%, rgba(120,120,130,.16), rgba(12,12,20,.66) 58%, rgba(6,5,10,.9)); } .jb.ruhig .jb-bg { filter: blur(1.5px) saturate(.6) brightness(.85); }
+.jb.ruhig .jb-box .blitz { display: none; }
+
+.jb-kt { position: absolute; z-index: 4; padding: 0; border: 0; background: none; cursor: pointer; }
+.jb.los .jb-kt { animation: jbFlug .5s cubic-bezier(.25,.8,.35,1) var(--d) both; }
+@keyframes jbFlug { 0% { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(.12) rotate(-24deg); } 25% { opacity: 1; } 72% { transform: translateY(-9px) scale(1.06) rotate(2deg); } 100% { opacity: 1; transform: none; } }
+.jb-kt.karte::before { content: ''; position: absolute; inset: 5% 8%; border-radius: 4px; background: radial-gradient(circle at 50% 38%, #fff3d2, #e6c890 62%, #a98046); }
+.jb-kt.karte::after { content: ''; position: absolute; inset: 0; background: center / 100% 100% no-repeat; filter: drop-shadow(0 0 10px rgb(var(--c))); }
+.jb-kt.r-common::after { background-image: url(../assets/ui/card_common.webp); } .jb-kt.r-rare::after { background-image: url(../assets/ui/card_rare.webp); } .jb-kt.r-epic::after { background-image: url(../assets/ui/card_epic.webp); } .jb-kt.r-legendary::after { background-image: url(../assets/ui/card_legendary.webp); }
+.jb-kt.karte img { position: absolute; z-index: 1; left: 13.5%; top: 13%; width: 73%; height: 48%; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(60,30,0,.6)); }
+.jb-kt.karte b { position: absolute; z-index: 3; left: 14%; right: 14%; bottom: 9%; height: 28%; display: grid; place-items: center; text-align: center; font: 700 calc(13px * var(--k))/1.13 var(--body); color: #2c1a0c; }
+.jb-kt.kachel .slot .item { width: 74%; height: 74%; }
+.jb-kt.kachel .slot { width: 100%; height: 100%; background: radial-gradient(circle at 50% 42%, #fff3d2, #e6c890 62%, #a98046); box-shadow: none; filter: drop-shadow(0 0 7px rgb(var(--c))); }
+.jb-kt.tip-on::after, .jb-kt.tip-on .slot { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ffd75e) drop-shadow(0 0 12px #ffc83d); }
+
+.jb-kn { display: flex; justify-content: center; gap: 12px; width: min(300px, 100% - 40px); margin-top: 14px; }
+.jb-kn .btn { flex: 1 1 0; width: auto; margin: 0; }
+#app .jb-kn .btn.ghost { height: 56px; min-height: 56px; box-sizing: border-box; padding: 2px 4px; border: 12px solid transparent; border-radius: 0; background: none; color: #ffe9b8; text-shadow: 0 1px 2px #1b0d04; border-image: url(../assets/ui/btn_wood.webp) 120 120 fill / 22px 26px / 0 stretch; filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
+.jb.truhe .jb-lohn { animation-delay: var(--ende); } .jb.truhe .jb-kn { opacity: 0; } .jb.truhe.los .jb-kn { animation: jbHoch .3s ease-out calc(var(--ende) + .15s) both; }
+.jb.neu.los .jb-kn { animation: jbHoch .3s ease-out .8s both; }
+.jb.neu .jb-dim { background: radial-gradient(ellipse 85% 48% at 50% 52%, color-mix(in srgb, var(--hf) 42%, transparent), rgba(30,16,4,.55) 58%, rgba(10,5,2,.88)); }

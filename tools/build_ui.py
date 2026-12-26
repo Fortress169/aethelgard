@@ -21,6 +21,7 @@ SHEETS = {
     'ui_items':   ('magenta', ['it_sword', 'it_shield', 'it_staff', 'it_ring', 'it_potion', 'it_amulet', 'it_herb', 'it_bow',
                                'it_dagger', 'it_axe', 'it_helmet', 'it_armor', 'it_boots', 'it_book', 'it_mushroom', 'it_crystal'], 256),
 }
+GROSS = {'ic_loot': 'truhe_offen'}   # zusätzlich in voller Größe des Bogens (Ende der Expedition)
 TIGHT = {'ic_amber'}   # Leuchtschein im Bogen ist mit Magenta vermischt → abschneiden
 HOLLOW = {'card_common', 'card_rare', 'card_epic', 'card_legendary'}   # Innenfläche durchsichtig machen
 
@@ -96,6 +97,7 @@ def main():
                 pink = px[y0:y1, x0:x1, 2] - px[y0:y1, x0:x1, 1]
                 sa = sa * (1 - np.clip((pink - 10) / 40, 0, 1))
             im = Image.fromarray(np.dstack([np.clip(srgb, 0, 255), sa * 255]).astype(np.uint8), 'RGBA')
+            if name in GROSS: im.save(os.path.join(OUT, GROSS[name] + '.webp'), quality=92, method=6)
             k = min(1, maxside / max(im.size))
             if k < 1: im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
             im.save(os.path.join(OUT, name + '.webp'), quality=92, method=6)

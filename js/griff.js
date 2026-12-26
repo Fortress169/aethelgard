@@ -7,7 +7,7 @@
    4. Meldungen stehen unter der Überschrift statt darauf. */
 (function () {
   const HALTEN = 380, WEG = 9;
-  const NUR_INFO = '.topbar [data-res], .mx-hero [data-st], .mx-skill, .mx-x, .np-foe, .np-line[data-a], .exp-node, .pp-foes > span, .cb-i, .cb-f button, .cb-v button, .al-rec, .rk';
+  const NUR_INFO = '.topbar [data-res], .mx-hero [data-st], .mx-skill, .mx-x, .np-foe, .np-line[data-a], .exp-node, .pp-foes > span, .cb-i, .cb-f button, .cb-v button, .al-rec, .rk, .jb-kt';
 
   /* ---------- 1. Gesperrte Knöpfe ---------- */
   document.addEventListener('click', e => {
@@ -49,7 +49,7 @@
   const zurueck = () => {
     const U = AG.UI, B = AG.Battle;
     if (U._tip) { U.untip(); return true; }
-    const W = document.querySelectorAll('.sheet-wrap.open, .intro, .story'), w = W[W.length - 1];
+    const W = document.querySelectorAll('.sheet-wrap.open, .intro, .story, .jb:not(.weg)'), w = W[W.length - 1];
     if (w) { const x = w._zu ? null : w.querySelector('[data-a=x], .sheet-x'); if (w._zu) w._zu(); else if (x) x.click(); return true; }
     if (!U.inGame) return false;
     if (B && B.active()) { if (B.phase === 'prep') B.back(); else if (B.phase === 'fight' && !B.userPaused) B.q('pause').click(); return true; }

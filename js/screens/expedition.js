@@ -54,7 +54,7 @@ AG.Screens.expedition = {
     root.querySelector('.exp-bless-btn').hidden = !bless;
     const bar = root.querySelector('.exp-status'); bar.classList.remove('eng'); const z = [...bar.children].filter(e => e.offsetWidth).pop(); bar.classList.toggle('eng', z.offsetLeft + z.offsetWidth > bar.offsetWidth - 22);   // viele Herzen und Segen: Das Wort „Sternfunken“ macht Platz
     this.drawTrack(reach, stay);
-    if (r.over) setTimeout(() => this.summary(), 350);
+    if (r.over) setTimeout(() => this.summary(), 60);
     else if (E.giftWaits(r)) setTimeout(() => this.chooseGift(), 350);
     else if (r.bless) setTimeout(() => this.chooseBlessing(), 350);
   },
@@ -105,7 +105,7 @@ AG.Screens.expedition = {
       if (done.has(id)) return AG.UI.toast(`${nd.fight.name} – geschafft`);
       this.preview(nd, id === cur);
     });
-    if (r.over) setTimeout(() => this.summary(), 350);
+    if (r.over) setTimeout(() => this.summary(), 60);
   },
 
   /* Trittsteine von a nach b (a, b: { x, y, r } mit r = Abstand, den die Steine zur Mitte halten): Punkte alle etwa 15 px auf einer weichen Kurve.
@@ -494,29 +494,28 @@ AG.Screens.expedition = {
   },
 
   /* ---------- Ende ---------- */
+  bgOf(r) { return r.daily ? `assets/backgrounds/${AG.Challenge.BG}` : this.BG[r.region] || 'assets/backgrounds/expedition_fluesterwald.webp'; },
+  /* Die Gruppe dieses Laufs als Bilder, die Stärksten zuerst */
+  figsOf(r) {
+    const seen = new Set(), weit = id => (AG.COMBAT[id] || {}).range || 1, L = (r.army || []).slice().sort((a, b) => (b.st || 1) - (a.st || 1)).map(a => a.id).filter(id => !seen.has(id) && seen.add(id)).slice(0, r.daily ? r.team || 5 : 5);
+    return [L[0], ...L.slice(1).sort((a, b) => weit(a) - weit(b))].filter(Boolean).map(id => r.daily ? id : AG.skin(id));
+  },
+  /* Expedition vorbei: Die Schatztruhe springt auf (js/jubel.js), danach stellt sich ein neuer Held vor */
   summary() {
     const E = AG.Expedition, r = E.run();
-    if (!r || !r.over) return;
+    if (!r || !r.over || AG.Jubel.da()) return;
     if (r.daily) return this.dailySummary(r);
-    const win = r.over === 'win', st = AG.stage(r.stage), freed = win && st.kind === 'boss';
-    const stars = win ? `<div class="sum-stars">${[0, 1, 2].map(k => `<i class="${k < r.stars ? 'on' : ''}">★</i>`).join('')}</div>` : '';
-    const line = !win ? 'Deine Gruppe ist erschöpft und kehrt heim. Die Beute behältst du.'
+    const win = r.over === 'win', st = AG.stage(r.stage), freed = win && st.kind === 'boss', bg = this.bgOf(r), beute = r.gold || r.amber || r.shards || r.items.length;
+    const text = !win ? `Deine Gruppe ist erschöpft und kehrt heim.${beute ? ' Die Beute behältst du.' : ''}`
       : freed ? `Der Boss ist besiegt – ${st.region.name} ist befreit!`
       : r.opened ? `Stufe ${r.stage + 1} ist jetzt offen.` : r.best ? 'Neues Bestergebnis für diese Stufe!' : 'Gut gemacht!';
-    const s = AG.UI.sheet(`
-      <div class="kicker center">${st.region.name} · Stufe ${r.stage}</div>
-      <h2 class="sheet-title">${freed ? 'Gebiet befreit!' : win ? 'Stufe geschafft!' : 'Expedition beendet'}</h2>
-      ${stars}
-      <p class="muted center">${line}</p>
-      <div class="bt-loot center-row">
-        <span>${AG.icon('i-coin')}<b>+${r.gold}</b></span>${r.amber ? `<span>${AG.icon('i-amber')}<b>+${r.amber}</b></span>` : ''}${r.shards ? `<span>${AG.icon('i-shard')}<b>+${r.shards}</b></span>` : ''}
-      </div>
-      ${r.newHero ? `<div class="sum-hero" style="--c:${AG.HEROES[r.newHero].color}"><span class="medal-sm"><span class="rune">${AG.face(r.newHero)}</span></span>
-        <span><small>Neuer Held in deiner Sammlung</small><b>${AG.HEROES[r.newHero].name}</b></span></div>` : ''}
-      ${r.items.length ? `<div class="sum-items">${r.items.map(id => { const I = AG.ITEMS[id]; return `<span class="slot mini r-${I.rarity}">${AG.icon(I.icon, 'item')}</span>`; }).join('')}</div>` : ''}
-      <button class="btn primary big" data-a="home">${r.finale ? 'Weiter' : 'Heimkehren'}</button>`, { center: true, noClose: true, cls: 'narrow station' });
-    s.el.querySelector('[data-a=home]').onclick = () => { s.close(); r.finale ? this.finale(r, () => E.end()) : E.end(); };
+    const heim = () => this.heim(), schluss = () => r.finale ? this.finale(r, heim) : heim(), knopf = r.finale ? 'Weiter' : 'Heimkehren';
+    AG.Jubel.truhe({ bg, ruhig: !win, kicker: `${st.region.name} · Stufe ${r.stage}`, titel: freed ? 'Gebiet befreit!' : win ? 'Stufe geschafft!' : 'Expedition beendet',
+      sterne: win ? r.stars : 0, text, items: r.items, keys: beute ? null : this.figsOf(r), werte: [['ic_gold', r.gold], ['ic_amber', r.amber], ['ic_shard', r.shards]],
+      knoepfe: [[r.newHero ? 'Weiter' : knopf, () => r.newHero ? AG.Jubel.held(r.newHero, bg, knopf, schluss) : schluss()]] });
   },
+  /* Zurück zur Stufenkarte; der Lohn des letzten Kampfes fliegt in die Zähler */
+  heim() { const item = AG.UI._lohn; delete AG.UI._lohn; AG.Expedition.end(); setTimeout(() => AG.UI.payout(item), 320); },
 
   /* ---------- Abspann: der Dämmerfürst ist besiegt ---------- */
   finale(r, done) {
@@ -552,19 +551,10 @@ AG.Screens.expedition = {
 
   /* Ende einer Tagesprüfung: bestanden (mit Belohnung beim ersten Mal) oder gescheitert */
   dailySummary(r) {
-    const E = AG.Expedition, C = AG.Challenge, win = r.over === 'win', p = r.paid, mode = r.daily;
-    const s = AG.UI.sheet(`
-      <div class="kicker center">Tagesprüfung · ${C.MODES[mode].name}</div>
-      <h2 class="sheet-title">${win ? 'Prüfung bestanden!' : 'Prüfung gescheitert'}</h2>
-      <p class="muted center">${!win ? 'Keine Herzen mehr. Versuch es gleich noch einmal – die Aufgabe bleibt bis Mitternacht dieselbe.'
-        : p ? 'Die Belohnung des Tages gehört dir.' : 'Gut gemacht! Die Belohnung hattest du heute schon.'}</p>
-      ${win && p ? `<div class="bt-loot center-row">${p.gold ? `<span>${AG.icon('i-coin')}<b>+${p.gold}</b></span>` : ''}${p.amber ? `<span>${AG.icon('i-amber')}<b>+${p.amber}</b></span>` : ''}
-        <span class="dc-shard">${C.shardIcon()}<b>+${p.shards}</b></span></div>
-        ${p.item ? `<div class="dc-sum-item"><span class="slot mini r-${AG.ITEMS[p.item].rarity}">${AG.icon(AG.ITEMS[p.item].icon, 'item')}</span><span><b>${AG.ITEMS[p.item].name}</b><small><em style="${AG.ITEMS[p.item].rarity === 'common' ? '' : `color:${AG.RARITY[AG.ITEMS[p.item].rarity].color}`}">${AG.RARITY[AG.ITEMS[p.item].rarity].name}</em> · ${AG.kindLine(AG.ITEMS[p.item])}</small></span></div>` : ''}` : ''}
-      <div class="st-choices">${win ? '' : `<button class="btn primary" data-a="again">Neu versuchen</button>`}
-        <button class="btn ${win ? 'primary big' : 'ghost'}" data-a="home">Zur Karte</button></div>`, { center: true, noClose: true, cls: 'narrow station' });
-    s.el.querySelector('[data-a=home]').onclick = () => { s.close(); E.end(); };
-    const ag = s.el.querySelector('[data-a=again]');
-    if (ag) ag.onclick = () => { s.close(); C.leave(); C.start(mode); };
+    const E = AG.Expedition, C = AG.Challenge, win = r.over === 'win', p = win && r.paid, mode = r.daily, heim = () => { delete AG.UI._lohn; E.end(); };
+    AG.Jubel.truhe({ bg: this.bgOf(r), ruhig: !win, kicker: `Tagesprüfung · ${C.MODES[mode].name}`, titel: win ? 'Prüfung bestanden!' : 'Prüfung gescheitert',
+      text: !win ? 'Keine Herzen mehr. Versuch es gleich noch einmal – die Aufgabe bleibt bis Mitternacht dieselbe.' : p ? 'Die Belohnung des Tages gehört dir.' : 'Gut gemacht! Die Belohnung hattest du heute schon.',
+      items: p && p.item ? [p.item] : [], keys: p ? null : this.figsOf(r), werte: p ? [['ic_gold', p.gold], ['ic_amber', p.amber], ['ic_shard', p.shards]] : [],
+      knoepfe: win ? [['Zur Karte', heim]] : [['Zur Karte', heim, 1], ['Nochmal', () => { C.leave(); C.start(mode); }]] });
   }
 };

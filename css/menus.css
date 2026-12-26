@@ -323,7 +323,6 @@ button.mx-slot.empty { cursor: pointer; }
 #sheet-layer .bless-ic { background: radial-gradient(circle at 50% 40%, #4a3424, #1f150e); border: 2px solid #c8902a; }
 #sheet-layer .bless-tx b { color: var(--ink); } #sheet-layer .bless-tx small { color: #6e5232; }
 #sheet-layer .bt-loot b { color: var(--ink); }
-#sheet-layer .sum-hero small { color: var(--p-muted); } #sheet-layer .sum-hero b { color: var(--ink); }
 #sheet-layer .code-box { color: var(--ink); background: rgba(255,250,235,.8); border: 1.5px solid var(--p-line-2); }
 #sheet-layer .code-box:focus { outline: none; border-color: #c8902a; box-shadow: 0 0 0 2px rgba(226,176,74,.45); }
 #sheet-layer .tiny.muted { color: #8a6c48; }
@@ -731,8 +730,6 @@ button.mx-slot.empty { cursor: pointer; }
 .cp-btn:is(:disabled,[aria-disabled=true]) { filter: grayscale(.9); opacity: .55; }
 .cp-msg { min-height: 2.6em; margin: 8px 0 0; text-align: center; font: 700 12px/1.3 var(--body); color: #3f8a2c; }
 .cp-msg .ic { width: 14px; height: 14px; vertical-align: -2px; }
-.sum-stars { text-align: center; font-size: 30px; letter-spacing: 4px; margin: -2px 0 4px; line-height: 1; }
-.sum-stars i { font-style: normal; color: rgba(110,67,29,.3); } .sum-stars i.on { color: #ffc93a; text-shadow: 0 0 8px rgba(255,190,60,.8), 0 2px 0 #8a5a1a; }
 
 /* v0.9.44 Gegner-Eigenschaften: Runen */
 .afx { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
@@ -1001,11 +998,6 @@ button.mx-slot.empty { cursor: pointer; }
 .dl-row.done .dl-num { border-color: #6fbf5e; }
 .dl-row.wait { opacity: .9; }
 .dl-row:active { transform: translateY(1px); }
-.dc-sum-item { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 4px 0 12px; }
-.dc-sum-item > span:last-child { display: flex; flex-direction: column; gap: 1px; text-align: left; }
-.dc-sum-item b { font: 700 16px var(--head); color: var(--ink); }
-.dc-sum-item small em { font-style: normal; font-weight: 800; filter: brightness(.8); }
-.dc-sum-item small { font: 600 12px var(--body); color: var(--p-muted, #8a6a44); }
 .bt-hint { text-shadow: none; margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; text-align: center; font: 600 12.5px/1.35 var(--body); color: #3a2a10;
   background: color-mix(in srgb, #f2c14e 30%, #fff8e6); border: 1.5px solid #d6a640; }
 .bt-hint b { text-shadow: none; font: 800 12.5px var(--body); color: #7a4a0c; letter-spacing: 0; text-transform: none; }
