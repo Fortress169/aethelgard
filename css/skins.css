@@ -24,7 +24,7 @@
 #app:is(.skin-a, .skin-b) .btn.danger { border-color: rgba(226,103,90,.6); color: #ffb8a8; }
 #app:is(.skin-a, .skin-b) .back-btn { border: 1px solid rgba(226,181,92,.45); border-image: none; border-radius: 18px; height: 36px; padding: 0 14px 0 8px;
   background: rgba(16,12,24,.7); filter: none; }
-#app:is(.skin-a, .skin-b) .bonus-line > div, #app:is(.skin-a, .skin-b) .toggle, #app:is(.skin-a, .skin-b) .maxed {
+#app:is(.skin-a, .skin-b) .toggle {
   background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06); box-shadow: none; }
 
 #app:is(.skin-a, .skin-b) .hs-tag{ border: 1px solid rgba(226,181,92,.45); border-image: none; border-radius: 10px;

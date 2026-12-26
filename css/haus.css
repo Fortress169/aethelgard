@@ -1,0 +1,89 @@
+/* Häuser von innen (Skizze 61): Ausbau als Weg mit Stufen, verschlossene Werkstatt als Bild */
+.ab { display: flex; flex-direction: column; gap: 7px; flex: 1 1 0; min-height: 0; }
+.int-panel:not(.tabbed) .ab { flex: none; }
+.ab *, .wl * { box-sizing: border-box; margin: 0; }
+.ab > * { flex: none; }
+.ab-j { min-height: 20px; text-align: center; font: 500 15px/20px var(--body); color: var(--p-muted); }
+.ab-j b { color: var(--ink); white-space: nowrap; }
+
+/* Weg der Stufen: gebaut gold, die nächste grün und groß, der Rest aus Holz */
+.ab-w { position: relative; display: flex; justify-content: space-between; align-items: center; height: 36px; }
+.ab-w::before, .ab-w::after { content: ''; position: absolute; left: 12px; right: 12px; top: 15.5px; height: 5px; border-radius: 3px; background: rgba(94,55,20,.3); box-shadow: inset 0 1px 2px rgba(60,30,0,.5); }
+.ab-w::after { right: auto; width: calc((100% - 24px) * var(--f)); background: linear-gradient(180deg, #ffe28c, #c98a22); box-shadow: 0 0 4px rgba(217,155,40,.7); }
+.ab-w i { position: relative; z-index: 1; width: 27px; height: 27px; border-radius: 50%; background: url(../assets/ui/btn_round.webp) center/contain no-repeat; display: grid; place-items: center;
+  font: 700 12.5px/1 var(--head); font-style: normal; color: #e6c793; text-shadow: 0 1px 1px #000; font-feature-settings: "lnum"; }
+.ab-w i.on { color: #4a2806; text-shadow: 0 1px 0 rgba(255,246,214,.8); }
+.ab-w i.on::before, .ab-w i.nx::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: radial-gradient(circle at 42% 34%, #fff0b8, #f3bf4c 58%, #c8851f); z-index: -1; }
+.ab-w i.nx { width: 36px; height: 36px; font-size: 17px; color: #fff; text-shadow: 0 1px 2px #123a0c, 0 0 3px #123a0c; filter: drop-shadow(0 0 5px rgba(120,220,90,.95)); }
+.ab-w i.nx::before { inset: 4px; background: radial-gradient(circle at 42% 34%, #b9f08c, #58ad38 58%, #2f7a1f); }
+
+/* Was die nächste Stufe bringt */
+.ab-n { position: relative; min-height: 98px; display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; padding: 10px 14px; isolation: isolate; }
+.ab-n.viel { padding-block: 8px; }
+.ab-n::before { content: ''; position: absolute; inset: 0 -3px; z-index: -1; border: 17px solid transparent; border-image: url(../assets/ui/panel.webp) 118 fill/17px stretch; filter: drop-shadow(0 3px 4px rgba(60,30,5,.45)); }
+.ab-p { position: relative; width: 82px; height: 82px; background: url(../assets/ui/btn_round.webp) center/contain no-repeat; display: grid; place-items: center; }
+.ab-p::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #ffe9ae, #e9a847 55%, #8c4a16); }
+.ab-p img { position: relative; width: 54px; height: 54px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(50,20,0,.6)); }
+.ab-p img.k { position: absolute; right: -1px; bottom: 0; width: 30px; height: 30px; }
+.ab-p .sat-mini { position: relative; }
+.ab-t { display: flex; flex-direction: column; gap: 2px; padding-left: 6px; min-width: 0; }
+.ab-t small { font: 700 12.5px/15px var(--head); letter-spacing: .08em; color: #a9e27c; text-shadow: 0 1px 2px #1b0d04; }
+.ab-t b { white-space: nowrap; font: 700 17px/21px var(--head); color: #ffe6ae; text-shadow: 0 1px 2px #1b0d04, 0 0 4px rgba(20,8,0,.7); }
+.ab-t span { font: 500 14px/17px var(--body); color: #efd3a3; text-shadow: 0 1px 2px #1b0d04; font-feature-settings: "lnum"; }
+.ab-mm { display: flex; gap: 0 11px; }
+.ab-t .ab-m { white-space: nowrap; display: flex; align-items: center; gap: 5px; line-height: 19px; color: #ffe6ae; }
+.ab-m img { width: 19px; height: 19px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(20,8,0,.7)); }
+.ab-lk { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font: 600 13px/17px var(--body); font-style: normal; color: #d8b98a; }
+.ab-lk .ic { width: 14px; height: 14px; }
+
+/* Was danach kommt */
+.ab-h { display: flex; align-items: center; gap: 10px; margin: 1px 0 -2px; font: 700 13px/16px var(--head); letter-spacing: .06em; color: #6b4a2a; }
+.ab-h::before, .ab-h::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(94,55,20,.55)); }
+.ab-h::after { transform: scaleX(-1); }
+.ab-r { display: grid; grid-template-columns: 28px 34px minmax(0, 1fr) auto; align-items: center; gap: 9px; height: 40px; padding: 0 11px 0 7px; border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255,250,235,.85), rgba(255,240,206,.7)); box-shadow: inset 0 0 0 1.5px rgba(139,90,42,.38), 0 1px 2px rgba(94,55,20,.2); }
+.ab-r.voll { grid-template-columns: 34px minmax(0, 1fr); height: 38px; }
+.ab-r > i { width: 28px; height: 28px; background: url(../assets/ui/btn_round.webp) center/contain no-repeat; display: grid; place-items: center; font: 700 13px/1 var(--head); font-style: normal; color: #ffe3ac; text-shadow: 0 1px 1px #000; font-feature-settings: "lnum"; }
+.ab-r > img { width: 31px; height: 31px; object-fit: contain; justify-self: center; filter: drop-shadow(0 1px 1px rgba(60,30,0,.5)); }
+.ab-r > .sat-mini { justify-self: center; grid-template-columns: repeat(var(--w), 4px); grid-auto-rows: 4px; gap: 1px; padding: 2px; border-radius: 3px; }
+.ab-r > .sat-mini i { border-radius: 1px; }
+.ab-r b { font: 700 14.5px/17px var(--body); color: #3a2210; font-feature-settings: "lnum"; }
+.ab-r .ab-lk { color: var(--p-muted); }
+.ab .ab-z { margin-block: auto; padding: 0 14px; text-align: center; text-wrap: balance; font: italic 500 14.5px/20px var(--body); color: var(--p-muted); }
+
+/* Stein statt Knopf: hier geht es noch nicht weiter */
+.ab-zu { flex: none; margin-top: auto !important; width: 100%; height: 62px; display: flex; align-items: center; justify-content: center; gap: 11px; background: url(../assets/ui/btn_stein.webp) center/100% 100% no-repeat; }
+.ab-zu .ic { width: 28px; height: 28px; }
+.ab-zu div { font: 700 15px/19px var(--head); color: #4a3f33; text-shadow: 0 1px 0 rgba(255,250,236,.6); text-align: left; font-feature-settings: "lnum"; }
+.ab-zu small { display: block; font: 600 13px/16px var(--body); color: #5b4f41; }
+
+/* Gerade ausgebaut: die Stufe springt auf, die Tafel blitzt einmal */
+.ab-w i.da { animation: abDa .6s cubic-bezier(.3,1.5,.5,1) both; }
+.ab.neu .ab-n::after { content: ''; position: absolute; inset: 4px 2px; border-radius: 10px; background: radial-gradient(ellipse at 30% 50%, rgba(255,240,180,.95), rgba(255,200,90,.35) 60%, transparent); pointer-events: none; animation: abBlitz .8s ease-out both; }
+@keyframes abDa { 0% { transform: scale(.4); opacity: 0; } 55% { transform: scale(1.5); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes abBlitz { 0% { opacity: .95; } 100% { opacity: 0; } }
+
+/* Werkstatt noch verschlossen */
+.wl { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 13px; }
+.wl h3 { margin-top: 2px; font: 700 20px/25px var(--head); color: #3a2210; text-align: center; white-space: nowrap; }
+.wl-b { position: relative; align-self: stretch; height: 172px; flex: none; isolation: isolate; }
+.wl-b::before { content: ''; position: absolute; inset: 0 -3px; border: 17px solid transparent; border-image: url(../assets/ui/panel.webp) 118/17px stretch; filter: drop-shadow(0 3px 4px rgba(60,30,5,.45)); z-index: 3; }
+.wl-bg { position: absolute; inset: 9px 8px; background: no-repeat; background-size: 640px auto; filter: brightness(.62) saturate(.9); }
+.wl-bg::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(20,8,0,.1), rgba(20,8,0,.62)); }
+.wl-s { position: absolute; z-index: 4; inset: 0 12px; display: grid; grid-template-columns: 86px 22px 86px 22px 86px; justify-content: center; align-items: center; }
+.wl-s > div { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.wl-q { position: relative; width: 70px; height: 70px; border-radius: 13px; background: linear-gradient(170deg, #fff6de, #ecd3a2); box-shadow: 0 0 0 2.5px var(--c), 0 3px 6px rgba(0,0,0,.55); display: grid; place-items: center; }
+.wl-q.frei { background: none; box-shadow: none; }
+.wl-q.ziel { box-shadow: 0 0 0 2.5px var(--c), 0 0 16px 5px rgba(255,200,80,.85); }
+.wl-q img { width: 58px; height: 58px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(50,20,0,.6)); }
+.wl-q.frei img { width: 74px; height: 74px; }
+.wl-q .face { width: 70px; height: 70px; border-radius: 13px; object-fit: cover; filter: none; }
+.wl-q em { position: absolute; left: -8px; bottom: -6px; min-width: 27px; height: 21px; padding: 0 4px; border-radius: 11px; background: linear-gradient(#f08a3a, #c4551a); color: #fff; font: 800 13px/18px var(--body); font-style: normal; text-align: center; border: 1.5px solid #fff3da; font-feature-settings: "lnum"; }
+.wl-s span { font: 700 13px/16px var(--body); color: #ffeccb; text-shadow: 0 1px 2px #000, 0 0 4px #000; white-space: nowrap; font-feature-settings: "lnum"; }
+.wl-s > svg { width: 22px; height: 22px; margin-top: -23px; filter: drop-shadow(0 1px 2px #000); }
+.wl-s > svg path { fill: #ffd35c; stroke: #6b3b0c; stroke-width: 1.6; stroke-linejoin: round; }
+.wl p { font: 500 15px/20px var(--body); color: #4a3218; text-align: center; max-width: 310px; text-wrap: balance; }
+.sm-cost .sm-off { font: 700 13px/18px var(--body); font-style: normal; text-transform: none; letter-spacing: 0; color: #3f8a2c; }
+
+/* schmale Geräte */
+@media (max-width: 385px) { .ab-t b { font-size: 16px; } .ab-j { font-size: 14px; letter-spacing: -.01em; } .wl h3 { font-size: 19px; } }

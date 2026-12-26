@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.138';
+AG.VERSION = '0.9.139';
 
 AG.ROLES = { tank: 'Verteidiger', mage: 'Zauberwirker', support: 'Unterstützer', assassin: 'Klingentänzer', ranger: 'Fernkämpfer' };
 
@@ -91,30 +91,60 @@ AG.ENEMIES = {
   daemmerfuerst2: { name: 'Dämmerfürst', boss: true }
 };
 
+/* Je Haus: now(l) = was Stufe l gerade bringt, ganz kurz · gain(l) = was mit Stufe l neu dazukommt, das Wichtigste zuerst:
+   ic Bild (k = kleines Zeichen darauf), t und s = große Tafel, r = eine Zeile (m = kürzer, wenn mehreres in der Zeile steht); w = Freischaltung, ohne die es noch nichts nützt
+   all(l) = alles zusammen, wenn das Haus fertig ausgebaut ist */
 AG.BUILDINGS = {
   gildenhalle: { name: 'Gildenhalle', icon: 'b-guild', maxLevel: 10,
                  desc: 'Hier werben die Helden von Mooswinkel neue Gefährten an.',
                  // Trupp und Feld wachsen nur bis Stufe 5, danach: mehr und bessere Aufträge
                  bonus: l => { const m = Math.min(5, l);
-                   return `Trupp ${4 + m} Helden · ${3 + Math.ceil(m / 2)} aufs Feld · ${AG.GUILD.count(l)} Aufträge täglich` + (l > 1 ? ` · Belohnung +${Math.round((AG.GUILD.mult(l) - 1) * 100)} %` : ''); },
+                   return `Trupp ${4 + m} Helden · ${3 + Math.ceil(m / 2)} aufs Feld · ${AG.GUILD.count(l)} Aufträge täglich` + (l > 1 ? ` · Belohnung +${Math.round((AG.GUILD.mult(l) - 1) * 100)} %` : ''); },
+                 now: l => { const m = Math.min(5, l); return [`${4 + m} im Trupp`, `${3 + Math.ceil(m / 2)} im Kampf`, `${AG.GUILD.count(l)} Aufträge`]; },
+                 gain: l => { const G = AG.GUILD, F = x => 3 + Math.ceil(Math.min(5, x) / 2), L = x => Math.round((G.mult(x) - 1) * 100), out = [];
+                   if (F(l) > F(l - 1)) out.push({ ic: 'ui/ic_power', t: 'Mehr im Kampf', s: `${F(l)} statt ${F(l - 1)} Helden auf dem Feld`, r: `${F(l)} Helden auf dem Feld`, m: `${F(l)} im Kampf` });
+                   if (l <= 5) out.push({ ic: 'ui/ic_heroes', t: 'Größerer Trupp', s: `${4 + l} statt ${3 + l} Helden kommen mit`, r: `${4 + l} Helden im Trupp`, m: `${4 + l} im Trupp` });
+                   if (G.count(l) > G.count(l - 1)) out.push({ ic: 'ui/ic_event', t: 'Ein Auftrag mehr', s: `${G.count(l)} statt ${G.count(l - 1)} jeden Tag`, r: `${G.count(l)} Aufträge jeden Tag`, w: 'auftraege' });
+                   out.push({ ic: 'ui/ic_loot', t: 'Mehr Lohn', s: `Aufträge bringen ${L(l)} % mehr`, r: `${L(l)} % mehr Lohn für Aufträge`, m: `+${L(l)} % Lohn`, w: 'auftraege' });
+                   return out; },
+                 all: l => [{ ic: 'ui/ic_heroes', r: '9 Helden im Trupp' }, { ic: 'ui/ic_power', r: '6 Helden auf dem Feld' }, { ic: 'ui/ic_event', r: `${AG.GUILD.count(l)} Aufträge jeden Tag` }, { ic: 'ui/ic_loot', r: `${Math.round((AG.GUILD.mult(l) - 1) * 100)} % mehr Lohn für Aufträge` }],
                  cost: l => ({ gold: 120 * l * l, amber: l > 5 ? 3 * (l - 1) : l > 1 ? 2 * (l - 1) : 0 }),
                  spot: { x: 77, y: 41 }, area: [58, 28, 98, 53] },
   schmiede:    { name: 'Schmiede', icon: 'b-forge', maxLevel: 10,
                  desc: 'Der Amboss glüht die ganze Nacht. Bessere Klingen, festere Schilde.',
                  // Angriff wächst bis Stufe 5, danach bringt jede Stufe vor allem bessere Schmiedekunst
-                 bonus: l => `+${Math.min(5, l) * 6}% Angriff · Schmieden bis +${AG.SMITH.cap(l)}`,
+                 bonus: l => `+${Math.min(5, l) * 6} % Angriff · Schmieden bis +${AG.SMITH.cap(l)}` + (AG.SMITH.off(l) ? ` · Schmieden ${AG.SMITH.off(l)} % günstiger` : ''),
+                 now: l => [`+${Math.min(5, l) * 6} % Angriff`, `Schmieden bis +${AG.SMITH.cap(l)}`].concat(AG.SMITH.off(l) ? `${AG.SMITH.off(l)} % günstiger` : []),
+                 gain: l => { const M = AG.SMITH, out = [];
+                   if (l <= 5) out.push({ ic: 'items/heldenklinge', t: 'Mehr Angriff', s: `+${l * 6} % statt +${l * 6 - 6} % für alle`, r: `+${l * 6} % Angriff` });
+                   if (M.cap(l) > M.cap(l - 1)) out.push({ ic: 'items/klanhammer', t: 'Stärker schmieden', s: `Jedes Stück bis +${M.cap(l)}`, r: `Schmieden bis +${M.cap(l)}`, w: 'werkstatt' });
+                   if (M.off(l) > M.off(l - 1)) out.push({ ic: 'items/klanhammer', k: 'ui/ic_gold', ri: 'ui/ic_gold', t: 'Günstiger schmieden', s: `${M.off(l)} % weniger Gold je Stück`, r: `Schmieden ${M.off(l)} % günstiger`, w: 'werkstatt' });
+                   return out; },
+                 all: l => [{ ic: 'items/heldenklinge', r: '+30 % Angriff für alle Helden' }, { ic: 'items/klanhammer', r: `Schmieden bis +${AG.SMITH.cap(l)}` }, { ic: 'ui/ic_gold', r: `Schmieden ${AG.SMITH.off(l)} % günstiger` }],
                  cost: l => ({ gold: 90 * l * l, amber: l > 5 ? 2 * (l - 1) : l > 1 ? l - 1 : 0 }),
                  spot: { x: 24, y: 45 }, area: [3, 36, 42, 59] },
   alchemie:    { name: 'Alchemiehütte', icon: 'b-alch', maxLevel: 10,
                  desc: 'Blubbernde Kessel, leuchtende Sporen, gelegentliche Explosionen.',
                  // Leben wächst bis Stufe 5, danach: größeres Regal, mehr Tränke pro Expedition, schnelleres Brauen
-                 bonus: l => `+${Math.min(5, l) * 8}% Leben` + (l < 6 ? ` · Rezepte ${Math.min(5, l)} von 5` : ` · Regal 5 · 2 Tränke mitnehmen${l > 6 ? ` · Brauzeit −${(l - 6) * 10} %` : ''}`),
+                 bonus: l => `+${Math.min(5, l) * 8} % Leben` + (l < 6 ? ` · Rezepte ${Math.min(5, l)} von 5` : ` · Regal 5 · 2 Tränke mitnehmen${l > 6 ? ` · Brauzeit −${(l - 6) * 10} %` : ''}`),
+                 now: l => [`+${Math.min(5, l) * 8} % Leben`].concat(l < 6 ? `${l} von 5 Rezepten` : [`${AG.ALCH.take(l)} Tränke`].concat(l > 6 ? `Brauzeit −${(l - 6) * 10} %` : 'Regal für 5')),
+                 gain: l => { const P = Object.keys(AG.POTIONS).find(k => AG.POTIONS[k].lv === l), w = 'brauen', out = [];
+                   if (l <= 5) out.push({ ic: 'ui/ic_heart', t: 'Mehr Leben', s: `+${l * 8} % statt +${l * 8 - 8} % für alle`, r: `+${l * 8} % Leben` });
+                   if (P) out.push({ ic: `items/tr_${P}`, t: 'Neues Rezept', s: AG.POTIONS[P].name, r: `Rezept ${AG.POTIONS[P].name}`, w });
+                   if (l === 6) out.push({ ic: 'items/tr_kraftbruehe', t: 'Zwei Tränke dabei', s: 'statt einem je Expedition', r: '2 Tränke je Expedition', w }, { ic: 'items/tr_rindensud', t: 'Größeres Regal', s: 'Platz für 5 Tränke', r: 'Regal für 5 Tränke', w });
+                   if (l > 6) out.push({ ic: 'items/tr_lebenstrank', k: 'items/f_spukuhr', ri: 'items/f_spukuhr', t: 'Schneller brauen', s: `Brauzeit ${(l - 6) * 10} % kürzer`, r: `Brauzeit ${(l - 6) * 10} % kürzer`, w });
+                   return out; },
+                 all: l => [{ ic: 'ui/ic_heart', r: '+40 % Leben für alle Helden' }, { ic: 'items/tr_glueckstropfen', r: 'Alle 5 Rezepte, Regal für 5 Tränke' }, { ic: 'items/tr_kraftbruehe', r: '2 Tränke je Expedition' }, { ic: 'items/f_spukuhr', r: `Brauzeit ${(l - 6) * 10} % kürzer` }],
                  cost: l => ({ gold: 90 * l * l, amber: l > 5 ? 2 * (l - 1) : l > 1 ? l - 1 : 0 }),
                  spot: { x: 66, y: 70 }, area: [44, 57, 93, 85] },
   /* Sattlerei: beginnt ungebaut (Stufe 0). Jede Stufe macht den Expeditionsrucksack größer; minStage = ab welcher erreichten Stufe sie gebaut werden darf. */
   sattlerei:   { name: 'Sattlerei', maxLevel: 4,
                  desc: 'Hier näht der alte Sattler Taschen, Riemen und Rucksäcke. Mehr Leder, mehr Platz.',
-                 bonus: l => { const [w, h] = AG.PACK.size(l); return `Rucksack ${w}×${h} · ${w * h} Felder`; },
+                 bonus: l => { const [w, h] = AG.PACK.size(l); return `Rucksack ${w}\u00a0×\u00a0${h} · ${w * h} Felder`; },
+                 now: l => { const [w, h] = AG.PACK.size(l); return [`Rucksack ${w}\u00a0×\u00a0${h}`, `${w * h} Felder`]; },
+                 gain: l => { const [w, h] = AG.PACK.size(l), [a, b] = AG.PACK.size(l - 1);
+                   return [{ pack: l, t: 'Größerer Rucksack', s: `${w * h} statt ${a * b} Felder`, r: `Rucksack ${w}\u00a0×\u00a0${h}, ${w * h} Felder` }]; },
+                 all: l => { const [w, h] = AG.PACK.size(l); return [{ ic: 'items/kraeuterbeutel', r: `Rucksack ${w}\u00a0×\u00a0${h} zu Beginn jeder Expedition` }]; },
                  cost: l => ({ gold: [200, 500, 1100, 2000][l] || 0, amber: [0, 2, 4, 6][l] || 0 }),
                  minStage: l => AG.PACK.MIN_STAGE[l + 1],
                  spot: { x: 24, y: 64.9 }, area: [10, 62, 43, 84] }
@@ -619,13 +649,15 @@ AG.HERO_ANSWER = {
 AG.roleIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.FOE_ROLES[id].color}" title="${AG.FOE_ROLES[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.FOE_ROLES[id].d}"${AG.FOE_ROLES[id].fill ? ` fill-rule="${AG.FOE_ROLES[id].fill}"` : ''}/></svg></span>`;
 AG.affixIcon = (id, cls = '') => `<span class="afx ${cls}" style="--a:${AG.AFFIX[id].color}" title="${AG.AFFIX[id].name}"><svg viewBox="0 0 24 24"><path d="${AG.AFFIX[id].d}"/></svg></span>`;
 
-/* Schmieden: jedes Ausrüstungsteil bis +5, jede Stufe +12 % auf seine guten Werte (Nachteile bleiben, Kniffe auch) */
+/* Schmieden: jedes Ausrüstungsteil bis +5, jede Stufe +12 % auf seine guten Werte (Nachteile bleiben, Kniffe auch).
+   Die Schmiede hebt die Grenze mit den ungeraden Stufen, ab Stufe 6 macht jede gerade Stufe das Schmieden 10 % günstiger. */
 AG.SMITH = {
   K: 0.12, MAX: 5,
   cap: l => Math.min(5, Math.ceil(l / 2)),                 // wie weit die Schmiede auf ihrer Stufe kommt
+  off: l => Math.max(0, Math.floor(l / 2) - 2) * 10,       // Nachlass auf das Gold in %
   RK: { common: 1, rare: 1.6, epic: 2.6, legendary: 4 },
-  cost(b) { const r = this.RK[AG.ITEMS[b.id].rarity], n = (b.plus || 0) + 1;
-    return { gold: Math.round(30 * r * n * n / 5) * 5, amber: n >= 3 ? Math.ceil((n - 2) * r) : 0 }; }
+  cost(b) { const r = this.RK[AG.ITEMS[b.id].rarity], n = (b.plus || 0) + 1, k = 1 - this.off(AG.Save.state.buildings.schmiede) / 100;
+    return { gold: Math.round(30 * r * n * n * k / 5) * 5, amber: n >= 3 ? Math.ceil((n - 2) * r) : 0 }; }
 };
 /* Alchemiehütte: Tränke für die nächste Expedition. hue färbt das Fläschchen, bis es eigene Bilder gibt */
 AG.POTIONS = {

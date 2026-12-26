@@ -359,19 +359,12 @@ button.mx-slot.empty { cursor: pointer; }
  #app .int-panel.panel {
   background: linear-gradient(180deg, #f6ead0, #e7d0a2); color: var(--ink); border: 3px solid var(--ink2); border-image: none; border-radius: 16px;
   box-shadow: 0 0 0 2px var(--wood2), 0 -6px 30px rgba(0,0,0,.55); filter: none; }
-#app :is(.region-panel, .int-panel) .flavor { color: #4a3218; border-left-color: rgba(110,67,29,.45); }
+#app .region-panel .flavor { color: #4a3218; border-left-color: rgba(110,67,29,.45); }
 #app :is(.region-panel, .int-panel) .muted { color: var(--p-muted); }
 
 #app :is(.region-panel, .int-panel) .medal-sm i { color: var(--ink); }
 #app :is(.region-panel, .int-panel) .medal-sm .rune { border-color: var(--c, #c8902a); box-shadow: 0 0 0 2px #fff6dc, 0 2px 5px rgba(0,0,0,.35); }
 #app :is(.region-panel, .int-panel) .medal-sm.down { filter: grayscale(1) opacity(.55); }
-#app :is(.region-panel, .int-panel) .maxed { color: #6e5232; background: rgba(110,67,29,.08); border: 1.5px dashed rgba(110,67,29,.4); }
-#app .int-panel .bonus-line > div { background: rgba(255,250,235,.7); border: 1.5px solid rgba(110,67,29,.25); }
-#app .int-panel .bonus-line b { color: var(--ink); }
-#app .int-panel .bonus-line .next b { color: #3f8a2c; }
-#app .int-panel .lvl-track i { background: rgba(110,67,29,.18); }
-#app .int-panel .lvl-track i.on { background: linear-gradient(90deg, #d99b28, #ffd46a); box-shadow: 0 0 4px rgba(217,155,40,.6); }
-#app .int-panel .bonus-line span { color: var(--p-muted); }
 .hx-tx small { overflow-wrap: anywhere; hyphens: auto; }
 .hx { gap: 8px; padding-right: 6px; }
 .hx-pic { aspect-ratio: 3 / 4; }
@@ -775,7 +768,6 @@ button.mx-slot.empty { cursor: pointer; }
 /* v0.9.45 Schmiede: Stufen an Ausrüstung */
 .mx-plus { position: absolute; left: 3px; bottom: 2px; z-index: 2; padding: 0 4px; border-radius: 6px; pointer-events: none;
   font: 900 11.5px/15px var(--body); color: #fff; background: linear-gradient(180deg, #e8963a, #b5561c); box-shadow: 0 0 0 1.5px rgba(255,240,210,.85); }
-.lvl-track { grid-template-columns: repeat(var(--n, 5), 1fr); }
 /* Gebäude mit Werkstatt: feste Tafel mit zwei Reitern */
 .int-panel.tabbed { height: 446px; grid-template-rows: auto 1fr; align-content: stretch; }
 .int-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -783,7 +775,7 @@ button.mx-slot.empty { cursor: pointer; }
 .int-tabs .mx-f .ic { width: 15px; height: 15px; }
 .int-dot { position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ff8a70, #c8321f); box-shadow: 0 0 0 2px #fff4dc; }
 .int-panel.tabbed .int-body { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
-.int-panel.tabbed .int-body > .btn, .int-panel.tabbed .int-body > .maxed { margin-top: auto; }
+.int-panel.tabbed .int-body > .btn { margin-top: auto; }
 .ws-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .ws-head b { font: 700 15px var(--head); color: var(--ink); }
 .ws-head span { font: 600 11.5px var(--body); color: var(--p-muted); white-space: nowrap; }
@@ -874,10 +866,6 @@ button.mx-slot.empty { cursor: pointer; }
 .al-rec .mx-slot small { bottom: 4px; }
 .al-rec.lock .al-lk { align-items: start; padding-top: 18%; }
 /* ===== Ausbau: Werte zeilenweise ===== */
-.bonus-line.lines > div { align-content: start; }
-.bonus-line.lines b { display: block; font-size: 13px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#app .int-panel .bonus-line.lines .next b { color: var(--p-muted); font-weight: 600; }
-#app .int-panel .bonus-line.lines .next b.chg { color: #3f8a2c; font-weight: 800; }
 /* ===== Gildenhalle: Aufträge ===== */
 .gd-list { display: flex; flex-direction: column; gap: 8px; }
 .gd-row { height: 66px; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 8px; border-radius: 12px; cursor: pointer;

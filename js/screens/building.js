@@ -4,9 +4,17 @@ AG.Screens.building = {
   tab: {}, page: 0,
   /* Werkstätten öffnen sich nacheinander, damit Einsteiger nicht alles auf einmal lernen müssen */
   WS: {
-    schmiede: { name: 'Werkstatt', open: () => AG.unl('werkstatt'), lock: 'Die Werkstatt öffnet, sobald du in der Kristallgrotte Stufe 13 erreichst.' },
-    alchemie: { name: 'Braukessel', open: () => AG.ALCH.open(), lock: 'Der Braukessel wird angeheizt, sobald die Kristallgrotte befreit ist (ab Stufe 21).' },
-    gildenhalle: { name: 'Aufträge', open: () => AG.GUILD.open(), lock: 'Die Gilde vergibt Aufträge, sobald die Aschewacht befreit ist (ab Stufe 31).' }
+    /* unl = Freischaltung; solange sie fehlt, zeigt ein Bild, worauf man sich freuen kann:
+       teil = [Bild, Unterschrift, Rahmenfarbe oder nichts, kleine Marke], hg = Ausschnitt des Innenbilds */
+    schmiede: { name: 'Werkstatt', unl: 'werkstatt', open: () => AG.unl('werkstatt'), titel: 'Hier wird Ausrüstung stärker', wo: 'in der Kristallgrotte', hg: '-268px -548px',
+      teil: [['items/hornhelm', 'Dein Stück', '#6ba6dd'], ['items/g_schmiedehammer', 'Schmieden'], ['items/hornhelm', () => `${Math.round(AG.SMITH.K * 100)} % stärker`, '#6ba6dd', '+1']],
+      text: 'Mit Gold wird jedes Stück Schritt für Schritt dauerhaft stärker.' },
+    alchemie: { name: 'Braukessel', unl: 'brauen', open: () => AG.ALCH.open(), titel: 'Hier braust du Tränke', wo: 'nach der Kristallgrotte', hg: '-84px -392px',
+      teil: [['items/g_rezeptheft', 'Dein Rezept', '#b98a4a'], ['items/f_hexenkessel', 'Brauen'], ['items/tr_lebenstrank', 'Ein Herz mehr', '#d9695c', '+1']],
+      text: 'Beim Aufbruch nimmst du einen Trank mit. Er wirkt die ganze Expedition.' },
+    gildenhalle: { name: 'Aufträge', unl: 'auftraege', open: () => AG.GUILD.open(), titel: 'Hier vergibst du Aufträge', wo: 'nach der Aschewacht', hg: '-70px -300px',
+      teil: [['held', 'Dein Held', '#b98a4a'], ['ui/ic_event', 'Auftrag'], ['ui/ic_loot', 'Belohnung', '#d9a441']],
+      text: 'Schick Helden los. Sie bringen Gold, Bernstein oder Ausrüstung mit.' }
   },
   cleared(id) { const r = AG.Save.state.regions[id]; return !!(r && r.cleared); },
 
@@ -40,53 +48,80 @@ AG.Screens.building = {
     if (tab === 'up') this.bindUpgrade(id); else this.bindWorkshop(id);
   },
 
-  /* ---------- Ausbau ---------- */
+  /* ---------- Ausbau: der Weg der Stufen, groß was als Nächstes kommt, darunter was danach kommt ---------- */
+  bild: n => `<img src="assets/${n}.webp" alt="">`,
+  /* Rucksack als kleines Bild; Felder, die mit Stufe l neu sind, leuchten grün */
+  mini(l) {
+    const [w, h] = AG.PACK.size(l), [a, b] = AG.PACK.size(l - 1);
+    return `<span class="sat-mini" style="--w:${w}">${Array.from({ length: w * h }, (_, i) => `<i class="${i % w >= a || Math.floor(i / w) >= b ? 'new' : ''}"></i>`).join('')}</span>`;
+  },
+  /* Was erst später nützt (Werkstatt noch zu), sagt das gleich dazu */
+  spaeter: g => g.w && !AG.unl(g.w) ? `<em class="ab-lk">${AG.icon('i-lock')}ab Stufe ${AG.unlockDef(g.w).at}</em>` : '',
   upgrade(id) {
-    const S = AG.Save.state, b = AG.BUILDINGS[id], lv = S.buildings[id], max = lv >= b.maxLevel, c = max ? null : b.cost(lv);
-    return `<p class="flavor">${b.desc}</p>
-      <div class="lvl-track" style="--n:${b.maxLevel}">${Array.from({ length: b.maxLevel }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</div>
-      ${id === 'sattlerei' ? this.packLines(lv, max) : this.bonusLines(b, lv, max)}
-      ${max ? `<div class="maxed">Höchste Stufe erreicht</div>`
-        : !AG.buildOpen(id) ? `<div class="maxed">Nächster Ausbau ab Stufe ${b.minStage(lv)}</div>` : `
+    const b = AG.BUILDINGS[id], lv = AG.Save.state.buildings[id], n = b.maxLevel, max = lv >= n, B = this.bild;
+    const bahn = `<div class="ab-w" style="--f:${max ? 1 : Math.max(0, lv - .5) / (n - 1)};--n:${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < lv ? 'on' : i === lv ? 'nx' : ''}">${i + 1}</i>`).join('')}</div>`;
+    if (max) {
+      const A = b.all(lv), h = A[0];
+      return `<div class="ab">${bahn}
+        <div class="ab-n"><div class="ab-p">${B(id === 'schmiede' ? A[1].ic : h.ic)}<img class="k" src="assets/ui/ic_star.webp" alt=""></div>
+          <div class="ab-t"><small>Fertig ausgebaut</small><b>Höchste Stufe</b><span>${b.desc}</span></div></div>
+        <div class="ab-h">Das bringt sie dir</div>
+        ${A.map(g => `<div class="ab-r voll">${B(g.ic)}<b>${g.r}</b></div>`).join('')}</div>`;
+    }
+    const c = b.cost(lv), [g, ...mehr] = b.gain(lv + 1), zu = !AG.buildOpen(id);
+    const rows = [lv + 2, lv + 3].filter(l => l <= n).map(l => { const G = b.gain(l), Z = G.filter(x => x.ic !== 'ui/ic_loot' || G.length === 1), ab = b.minStage && AG.Save.state.path.reached < b.minStage(l - 1);
+      return `<div class="ab-r"><i>${l}</i>${G[0].pack ? this.mini(l) : B(G[0].ri || G[0].ic)}<b>${Z.map(x => Z.length > 1 && x.m || x.r).join(' · ')}</b>${ab ? `<em class="ab-lk">${AG.icon('i-lock')}ab Stufe ${b.minStage(l - 1)}</em>` : ''}</div>`; });
+    return `<div class="ab">
+        <p class="ab-j">${lv ? `Jetzt: ${b.now(lv).map(x => `<b>${x}</b>`).join(' · ')}` : `<b>Noch nicht gebaut</b>`}</p>
+        ${bahn}
+        <div class="ab-n${mehr.length && this.spaeter(g) ? ' viel' : ''}"><div class="ab-p">${g.pack ? this.mini(g.pack) : B(g.ic) + (g.k ? `<img class="k" src="assets/${g.k}.webp" alt="">` : '')}</div>
+          <div class="ab-t"><small>Stufe ${lv + 1} bringt</small><b>${g.t}</b><span>${g.s}</span>
+            ${mehr.length ? `<div class="ab-mm">${mehr.map(x => `<span class="ab-m">${B(x.ri || x.ic)}${mehr.length > 1 && x.m || x.r}</span>`).join('')}</div>` : ''}${this.spaeter(g)}</div></div>
+        ${rows.length ? `<div class="ab-h">Danach</div>${rows.join('')}` : ''}
+        ${rows.length < 2 ? `<p class="ab-z">${b.desc}</p>` : ''}</div>
+      ${zu ? `<div class="ab-zu">${AG.icon('i-lock')}<div>Ausbau ab Stufe ${b.minStage(lv)}<small>auf der Karte</small></div></div>` : `
         <button class="btn primary big" data-a="upg" ${AG.UI.no(AG.UI.lack(c))}>
           Ausbauen <span class="cost-row">${AG.UI.cost(c, 1)}</span></button>`}`;
   },
-  /* Sattlerei: der Rucksack jetzt und nach dem Ausbau als kleines Bild – die neuen Felder sind grün */
-  packLines(lv, max) {
-    const mini = (l, old) => { const [w, h] = AG.PACK.size(l), o = old || [w, h];
-      return `<span class="sat-mini" style="--w:${w};--h:${h}">${Array.from({ length: w * h }, (_, i) => `<i class="${i % w >= o[0] || Math.floor(i / w) >= o[1] ? 'new' : ''}"></i>`).join('')}</span>`; };
-    const card = (l, cls, lab, old) => { const [w, h] = AG.PACK.size(l);
-      return `<div class="${cls}"><span class="sat-box">${mini(l, old)}</span><div class="sat-tx"><span class="muted">${lab}</span><b class="${old ? 'chg' : ''}">${w}\u00a0×\u00a0${h}</b><b class="${old ? 'chg' : ''}">${w * h} Felder</b></div></div>`; };
-    return `<div class="bonus-line lines sat">${card(lv, '', 'Jetzt')}${max ? '' : card(lv + 1, 'next', `Stufe ${lv + 1}`, AG.PACK.size(lv))}</div>`;
+  /* Reicht der Platz nicht (Tafel mit fester Höhe), fallen Zeilen von unten weg – nie wird etwas abgeschnitten */
+  passt() {
+    const A = this.root.querySelector('.ab'); if (!A) return;
+    const eng = () => A.scrollHeight > A.clientHeight + 1;
+    let z = A.querySelector('.ab-z'); if (z && eng()) z.remove();
+    while (eng() && (z = [...A.querySelectorAll('.ab-r')].pop())) z.remove();
+    z = A.querySelector('.ab-h'); if (z && !A.querySelector('.ab-r')) z.remove();
   },
   bindUpgrade(id) {
     const S = AG.Save.state, b = AG.BUILDINGS[id], lv = S.buildings[id], c = lv >= b.maxLevel ? null : b.cost(lv);
+    this.passt();
     const up = this.root.querySelector('[data-a=upg]');
     if (up) up.onclick = () => {
       if (!AG.UI.canPay(c) || !AG.buildOpen(id)) return;
       AG.UI.pay(c); S.buildings[id]++; AG.Daily.track('upgrade'); AG.Save.write(); AG.UI.refreshTop();
       AG.UI.rerender();
+      const A = document.querySelector('#content .ab');   // die neue Stufe springt auf, die Tafel leuchtet einmal
+      if (A) { A.classList.add('neu'); A.querySelectorAll('.ab-w i')[lv].classList.add('da'); }
       AG.UI.toast(`${b.name} auf Stufe ${S.buildings[id]} ausgebaut!`, 'good');
     };
-  },
-
-  /* Jetzt / nächste Stufe Zeile für Zeile – was sich ändert, ist grün */
-  bonusLines(b, lv, max) {
-    const A = b.bonus(lv).split(' · '), B = max ? [] : b.bonus(lv + 1).split(' · '), n = Math.max(A.length, B.length);
-    const col = (L, other, nx) => Array.from({ length: n }, (_, i) => L[i] ? `<b class="${nx && L[i] !== other[i] ? 'chg' : ''}">${L[i]}</b>` : '<b class="blank">&nbsp;</b>').join('');
-    return `<div class="bonus-line lines">
-      <div><span class="muted">Jetzt</span>${col(A, B, false)}</div>
-      ${max ? '' : `<div class="next"><span class="muted">Stufe ${lv + 1}</span>${col(B, A, true)}</div>`}</div>`;
   },
 
   /* ---------- Werkstatt ---------- */
   workshop(id) {
     const ws = this.WS[id];
-    if (!ws.open()) return `<div class="ws-lock">${AG.icon('i-lock')}<p>${ws.lock}</p></div>`;
+    if (!ws.open()) return this.vorschau(id, ws);
     if (id === 'schmiede') return this.forge();
     if (id === 'alchemie') return this.brewery();
     if (id === 'gildenhalle') return this.guild();
     return '';
+  },
+  /* Werkstatt noch verschlossen: ein Bild zeigt, was hier einmal geschieht */
+  vorschau(id, ws) {
+    const pf = '<svg viewBox="0 0 22 22"><path d="M3 7.5h8V3l9 8-9 8v-4.5H3z"/></svg>', held = AG.Expedition.trupp()[0] || AG.Expedition.collection()[0];
+    return `<div class="wl"><h3>${ws.titel}</h3>
+      <div class="wl-b"><div class="wl-bg" style="background-image:url(assets/backgrounds/int_${id}.webp);background-position:${ws.hg}"></div>
+        <div class="wl-s">${ws.teil.map(([n, u, c, m]) => `<div><div class="wl-q ${c ? '' : 'frei'} ${m || n === 'ui/ic_loot' ? 'ziel' : ''}" style="--c:${c || 'none'}">${n === 'held' ? AG.face(held) : this.bild(n)}${m ? `<em>${m}</em>` : ''}</div><span>${typeof u === 'function' ? u() : u}</span></div>`).join(pf)}</div></div>
+      <p>${ws.text}</p>
+      <div class="ab-zu">${AG.icon('i-lock')}<div>Öffnet ab Stufe ${AG.unlockDef(ws.unl).at}<small>${ws.wo}</small></div></div></div>`;
   },
   bindWorkshop(id) {
     if (!this.WS[id].open()) return;
@@ -318,7 +353,7 @@ AG.Screens.building = {
         <div class="cv-table">${L.stats(I).map(row).join('')}</div>
         ${pw}
         <p class="sm-note">${max ? 'Mehr geht nicht – ein Meisterstück.' : top ? `Für +${p + 1} muss die Schmiede auf Stufe ${2 * p + 1} ausgebaut werden.` : 'Schmieden gelingt immer. Kniffe bleiben gleich.'}</p>
-        <div class="sm-cost">${max || top ? '' : `<span>Kosten</span>${AG.UI.cost(c, 1)}`}</div>
+        <div class="sm-cost">${max || top ? '' : `<span>Kosten</span>${AG.UI.cost(c, 1)}${AG.SMITH.off(S.buildings.schmiede) ? `<em class="sm-off">−${AG.SMITH.off(S.buildings.schmiede)} % Gold</em>` : ''}`}</div>
         <div class="mx-row"><button class="mx-btn wood" data-a="x">Zurück</button>${btn}</div>`;
       box.querySelector('[data-a=x]').onclick = s.close;
       const f = box.querySelector('[data-a=forge]');

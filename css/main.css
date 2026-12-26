@@ -331,7 +331,6 @@ img { -webkit-user-drag: none; }
 .flavor { font-style: italic; color: #dccfb4; line-height: 1.45; margin: 10px 0 14px; padding-left: 12px; border-left: 2px solid rgba(226,181,92,.45); }
 .compare { display: grid; gap: 6px; margin-bottom: 16px; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.25); }
 
-.maxed { text-align: center; padding: 12px; border-radius: 12px; font-family: var(--head); color: var(--muted); background: rgba(0,0,0,.25); border: 1px dashed rgba(226,181,92,.3); }
 .group { display: grid; gap: 10px; }
 .toggle { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 12px; background: rgba(0,0,0,.25); }
 .toggle input { display: none; }
@@ -442,16 +441,6 @@ img { -webkit-user-drag: none; }
 .int-shade { position: absolute; inset: 0; z-index: 2; pointer-events: none;
   background: linear-gradient(180deg, transparent 35%, rgba(14,11,24,.55) 62%, rgba(14,11,24,.9) 100%); }
 .int-panel { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 6; padding: 14px 14px 14px; display: grid; gap: 10px; }
-.int-panel .flavor { margin: 0; font-size: 14px; }
-.lvl-track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-.lvl-track i { height: 6px; border-radius: 3px; background: rgba(255,255,255,.1); }
-.lvl-track i.on { background: linear-gradient(90deg, #f3c86a, #ffe2a0); box-shadow: 0 0 6px rgba(255,200,110,.6); }
-.bonus-line { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.bonus-line > div { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.28); font-size: 13px; }
-.bonus-line > div:only-child { grid-column: 1 / -1; }
-.bonus-line .next { border: 1px solid rgba(143,209,106,.35); }
-.bonus-line .next b { color: var(--good); }
-.bonus-line span { font-size: 11.5px; text-transform: uppercase; letter-spacing: .1em; }
 .int-panel .btn { margin: 0; }
 
 .medal-sm.down { filter: grayscale(1) brightness(.55); }
@@ -483,7 +472,7 @@ img { -webkit-user-drag: none; }
 
 /* Kleine Handys: Texte straffen, damit alles auf eine Seite passt */
 @container (max-height: 540px) {
-  .int-panel .flavor, .hv-skill span { display: none; }
+  .hv-skill span { display: none; }
   .int-panel { gap: 8px; padding: 12px; }
   .hv-panel { gap: 8px; padding: 10px; }
   .hv-stats b { font-size: 15px; }
@@ -603,7 +592,7 @@ img { -webkit-user-drag: none; }
 @keyframes legendGlow { 50% { filter: drop-shadow(0 0 8px rgba(255,179,64,.7)); } }
 
 /* Einsätze auf Holz: dunkle, geschnitzte Mulden */
-.bonus-line > div, .compare, .toggle, .maxed {
+.compare, .toggle {
   background: rgba(26,15,6,.45); border: 1px solid rgba(255,214,150,.12); box-shadow: inset 0 2px 6px rgba(0,0,0,.45); border-radius: 8px; }
 
 .flavor { border-left-color: rgba(255,214,150,.4); color: #ecdcbc; }

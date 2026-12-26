@@ -3,13 +3,10 @@
 /* ---------- Sattlerei: Rucksack jetzt und nach dem Ausbau ---------- */
 /* Gebäude ohne Werkstatt: dieselben Abstände wie auf dem Reiter „Ausbau“ der anderen */
 .int-panel:not(.tabbed) .int-body { display: flex; flex-direction: column; gap: 10px; }
-#app .int-panel .bonus-line.sat > div { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
-.sat-box { flex: none; width: 56px; height: 56px; display: grid; place-items: center; }
 .sat-mini { display: grid; grid-template-columns: repeat(var(--w), 8px); grid-auto-rows: 8px; gap: 2px; padding: 3px; border-radius: 5px;
   background: linear-gradient(180deg, #94633a, #6b4426); box-shadow: 0 0 0 1px #3d2410; }
 .sat-mini i { border-radius: 1.5px; background: rgba(34,18,7,.55); }
 .sat-mini i.new { background: #9be07f; box-shadow: 0 0 3px rgba(140,230,110,.9); }
-.sat-tx { flex: 1 1 0; min-width: 0; display: grid; gap: 2px; }
 
 /* ================= Laden mit zwei Reitern ================= */
 #sheet-layer .sheet.shop { display: flex; flex-direction: column; width: 100%; height: 744px; max-height: calc(100dvh - 40px); overflow: hidden; box-sizing: border-box; padding: 16px 14px 14px; text-align: left;
