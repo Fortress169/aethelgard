@@ -1,7 +1,7 @@
 /* Griffe (js/griff.js): gesperrte Knöpfe aus Stein, fehlende Beträge rot, Blasen beim Halten, Balken im laufenden Kampf */
 
 /* Gesperrt: derselbe Knopf, aber aus grauem Stein – Schrift und rote Zahlen bleiben gut lesbar */
-.mx-btn[data-why], .mx-row .mx-btn[data-why], .mx-pop-in.ch .mx-btn[data-why] { background-image: url(../assets/ui/btn_stein.webp); color: #54483a; text-shadow: 0 1px 0 rgba(255,250,236,.55); filter: none; opacity: 1; }
+.mx-btn[data-why], .mx-row .mx-btn[data-why], .mx-pop-in.ch .mx-btn[data-why], .mx-btn.sky[data-why], .qp-btn[data-why], .cp-btn[data-why] { background: url(../assets/ui/btn_stein.webp) center / 100% 100% no-repeat; border: 0; box-shadow: none; color: #54483a; text-shadow: 0 1px 0 rgba(255,250,236,.55); filter: none; opacity: 1; }
 .btn[data-why], .btn.primary[data-why], #app #sheet-layer .sheet:not(.recruit):not(.hero-card) .btn[data-why] { border-image-source: url(../assets/ui/btn_stein.webp); color: #54483a; text-shadow: 0 1px 0 rgba(255,250,236,.55); filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); opacity: 1; }
 .cb .cb-b button[data-why] { border-image-source: url(../assets/ui/btn_stein.webp); color: #54483a; text-shadow: 0 1px 0 rgba(255,250,236,.55); filter: none; }
 [data-why] .cost:not(.low) .ic { filter: grayscale(.75); }
