@@ -37,7 +37,7 @@
     regenbogenstein: 'Stärker mit jeder Familie daneben', spinnenkoenigin: 'Alle Nachbarn lösen viel öfter aus', schneckenburg: 'Macht zäh, wenn sie in einer Ecke liegt', nimmersatt: 'Mehr Angriff für leere Felder daneben',
     drachenhort: 'Stärker mit jeder Ausrüstung daneben', doppelgaenger: 'Macht das Stück links daneben nach', runenrabe: 'Löst alle Nachbarn immer wieder aus', spukuhr: 'Stücke mit Uhr daneben laufen schneller',
     // Leitstücke
-    leitwolf: 'Löst alle Jagd-Stücke auf einmal aus', urwurzel: 'Stiche treffen auch Gegner daneben', bernsteintropfen: 'Gefallene Helden stehen wieder auf', vollmond: 'Alle Fähigkeiten wirken zweimal',
+    leitwolf: 'Löst alle Jagd-Stücke auf einmal aus', urwurzel: 'Stiche treffen auch Gegner daneben', bernsteintropfen: 'Gefallene Helden stehen wieder auf', vollmond: 'Jede Fähigkeit wirkt noch einmal',
     kroetenkrone: 'Jedes Gift wirkt doppelt so stark', feenstaub: 'Nachbarn zählen einen Stern höher', mondwolf: 'Jeder Krit zählt auch als Fähigkeit', igelkoenig: 'Getroffen werden zählt auch als Krit',
     bienenkoenigin: 'Jede Heilung zählt auch als Vergiftung', hexenkessel: 'Viele Familien machen alles stärker', steinriese: 'Stärkt alle großen Fundstücke', wichtelkoenig: 'Stärkt alle kleinen Fundstücke',
     // Kristallgrotte

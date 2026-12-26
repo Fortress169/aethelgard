@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.129';
+AG.VERSION = '0.9.130';
 
 AG.ROLES = { tank: 'Verteidiger', mage: 'Zauberwirker', support: 'Unterstützer', assassin: 'Klingentänzer', ranger: 'Fernkämpfer' };
 
@@ -1022,7 +1022,7 @@ Object.entries({ wurzelpanzer: 'Wurzel\u00ADpanzer', drachenschuppen: 'Drachen\u
      grow:   wächst nach jedem Sieg um so viel Angriff und Leben (Keimling; der Stand steht am Stück: gr, in Prozent)
      healUp: Heilung wirkt um so viel stärker · ward: so viele Großangriffe verfehlen den Träger,
      jedes Mal bekommen alle Helden einen Schild (wardUp: Anteil des Lebens) · rise: steht einmal je Kampf wieder auf
-     lift:   Leitstück – die Fundstücke, die es berührt, zählen einen Stern höher · full: Fähigkeiten wirken zweimal
+     lift:   Leitstück – die Fundstücke, die es berührt, zählen einen Stern höher · full: Fähigkeiten wirken ein zweites Mal, halb so stark (FIND.AGAIN)
      crown:  Gift zählt um so viel mehr · root: Stiche treffen zu so viel auch die Gegner daneben
      amp: Fähigkeiten wirken stärker · critDmg: kritische Treffer richten mehr an · startShield: Schild zu Kampfbeginn (Anteil des Lebens)
      pierce: Treffer ignorieren so viel der Rüstung · slow: Treffer bremsen das Ziel um so viel (Angriff und Schritt, SLOW_T Sekunden)
@@ -1048,6 +1048,7 @@ Object.entries({ wurzelpanzer: 'Wurzel\u00ADpanzer', drachenschuppen: 'Drachen\u
    txt(s): die Wirkung in Worten bei s Sternen („|“ = hier darf die Zeile umbrechen).
    Werte gemessen mit der Mustergruppe am Boss der Stufe 10 (KONZEPT.md, Paket B). */
 AG.FIND = { name: 'Fundstück', color: '#86c25c', gname: 'Leitstück', gcolor: '#e9b23c', kname: 'Kristall', kcolor: '#8f83dc', MAX: 3, HORN_T: 5, HASTE_MAX: 2,
+  AGAIN: 0.5,   // Vollmond: so stark wirkt eine Fähigkeit beim zweiten Mal
   K: { base: 8, min: 3, again: 0.4 }, SUN_T: 4, SLOW_T: 3, ICE_T: 3,
   /* Wirkungen, die Fundstücke oder Stücke stärken statt Helden */
   HELP: ['lift', 'fork', 'prism', 'wish'],

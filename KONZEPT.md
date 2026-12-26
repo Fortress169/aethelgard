@@ -2086,7 +2086,7 @@ Gebaut nach dem Vorschlag darunter. Hier steht, was dabei anders geworden ist, d
 | Jagd | Leitwolf | 1×1 | Alle 8 Sekunden lösen alle Jagd-Stücke im Rucksack aus. | 4 |
 | Dorn | Urwurzel | 1×1 | Jeder Stich trifft auch die Gegner daneben. | 4 |
 | Blüte | Bernsteintropfen | 1×1 | Fällt ein Held, steht er einmal je Kampf mit 50 % Leben wieder auf. | 4 |
-| Mond | Vollmond | 1×1 | Alle Fähigkeiten deiner Helden wirken zweimal und lösen Fundstücke zweimal aus. | 4 |
+| Mond | Vollmond | 1×1 | Jede Fähigkeit deiner Helden wirkt noch einmal, halb so stark (seit 0.9.130). Auch dabei lösen Fundstücke aus. | 4 |
 | Pilz | Krötenkrone | 1×1 | Gift zählt doppelt. | 4 |
 | alle | Feenstaub | 1×1 | Fundstücke, die er berührt, zählen einen Stern höher. | 8 |
 | Jagd/Mond | Mondwolf | 1×1 | Jeder kritische Treffer zählt auch als Fähigkeit. | 8 |

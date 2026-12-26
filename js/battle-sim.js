@@ -737,7 +737,8 @@ window.AG = window.AG || {};
 
   const NOP = {};
   /* Wie stark Fähigkeiten wirken: Ausrüstung und Meisterstück */
-  const ampOf = u => (1 + ((u.perks || NOP).amp || 0)) * (u.master ? 1.4 : 1);
+  const halb = u => u.again ? AG.FIND.AGAIN : 1;   // Vollmond: Beim zweiten Mal wirkt die Fähigkeit schwächer
+  const ampOf = u => (1 + ((u.perks || NOP).amp || 0)) * (u.master ? 1.4 : 1) * halb(u);
 
   const RAGE_T = 60;
   P.damage = function (src, tgt, base, o = {}) {
@@ -1529,7 +1530,7 @@ window.AG = window.AG || {};
       spores: () => {
         const al = this.alliesOf(u).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp).slice(0, 2);
         al.forEach(a => {
-          const byAtk = u.atk * 1.5 * amp, all = a.maxHp * 0.19 + byAtk;
+          const byAtk = u.atk * 1.5 * amp, all = a.maxHp * 0.19 * halb(u) + byAtk;
           this.healAtk = byAtk / all; this.heal(u, a, all);
           this.fx('heal', a, { s: 1.2, dur: 0.9, rise: true });
         });
@@ -1595,7 +1596,7 @@ window.AG = window.AG || {};
       },
       radiance: () => {
         this.alliesOf(u).forEach(a => {
-          const byAtk = u.atk * 1.1 * amp, all = a.maxHp * 0.1 + byAtk;
+          const byAtk = u.atk * 1.1 * amp, all = a.maxHp * 0.1 * halb(u) + byAtk;
           this.healAtk = byAtk / all; this.heal(u, a, all);
           this.fx('heal', a, { s: 1, dur: 0.8, rise: true });
         });

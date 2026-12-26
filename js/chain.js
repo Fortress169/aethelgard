@@ -95,7 +95,7 @@
   P.fdShield = function (u, v) { if (v > 0) this.chEv(u, 'schild'); };
   P.fdFell = function (u) { this.chEv(u, 'faellt'); };
   P.fdBegin = function (heroes) { this.chStart(heroes); if (this.ch) heroes.forEach(h => { if (h.bench) return; this.chEv(h, 'start'); if (h.shield > 0) this.chEv(h, 'schild'); }); };
-  /* Nach jeder Fähigkeit; Vollmond: Sie wirkt gleich noch einmal, auch für die Fundstücke */
+  /* Nach jeder Fähigkeit; Vollmond: Sie wirkt gleich noch einmal, halb so stark (AG.FIND.AGAIN), und löst auch die Fundstücke noch einmal aus */
   P.fdCast = function (u) {
     this.chEv(u, 'faehig');
     for (const k in u.fd) if (u.fd[k].full && u.alive) { this.timers.push({ t: 0.45, again: +k, src: u, tgt: u }); break; }
@@ -105,7 +105,7 @@
     const d0 = u.sDmg || 0, h0 = u.sHeal || 0, s0 = u.sShield || 0, n0 = this.timers.length; u.again = 1; u.glow = 0.8;
     try { this.skill(u); } finally { u.again = 0; }
     this.chEv(u, 'faehig', 1);
-    this.timers.slice(n0).forEach(t => { t.fk = k; t.more = 1; });   // Geschosse: ihr Treffer kommt erst noch
+    this.timers.slice(n0).forEach(t => { t.fk = k; t.more = AG.FIND.AGAIN; });   // Geschosse: ihr Treffer kommt erst noch
     const sh = (u.sShield || 0) - s0; f.gd += (u.sDmg || 0) - d0; f.gs += sh; f.gh += (u.sHeal || 0) - h0 - sh; this.fdTap(u, f);
   };
 

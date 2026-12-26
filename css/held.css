@@ -79,7 +79,7 @@
 .cb.foe .cb-k > div { height: auto; min-height: 55px; padding: 6px 0; align-items: start; grid-template-columns: 42px minmax(0, 1fr); } .cb.foe .cb-k > div > i { margin-top: 1px; } .cb.foe .cb-k .leer { text-align: center; padding: 8px 0; }
 /* Ausgewählt: goldener Ring wie überall */
 .cb .cb-i.tip-on { box-shadow: 0 0 0 2.5px #fffdf4, 0 0 0 5.5px #e9a92c, 0 0 14px 5px rgba(255,196,70,.75) !important; }
-.cb .cb-f button.tip-on, .cb .cb-v button.tip-on { box-shadow: 0 0 0 2.5px #fffdf4, 0 0 0 5px #e9a92c, 0 0 12px 4px rgba(255,196,70,.75) !important; }
+.cb .cb-f button.tip-on, .cb .cb-v button.tip-on { box-shadow: 0 0 0 2.5px #fffdf4, 0 0 0 5px #e9a92c, 0 0 12px 4px rgba(255,196,70,.75) !important; z-index: 2; }
 /* Blase zu einem Wert */
 .tipbox.cb-t { min-width: 176px; } .tipbox.cb-t > b { display: block; text-align: center; font-size: 15px; line-height: 19px; } .tipbox.cb-t p { margin: 3px 0 0; text-align: center; font: 500 13px/17px var(--body); }
 .tipbox.cb-t > span { display: flex; justify-content: space-between; gap: 18px; margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(110,67,29,.2); font: 500 13px/17px var(--body); white-space: nowrap; } .tipbox.cb-t q { quotes: none; font-weight: 800; color: #2a1206; } .tipbox.cb-t q.up { color: #2f7a20; } .tipbox.cb-t q.neg { color: #b3331f; }
