@@ -165,7 +165,7 @@
 
   /* ---------- Blase (Kampf, Bilanz, Heldenblatt): derselbe Kopf, darunter eine Fläche ---------- */
   const mini = id => `<span class="if-mini"><img src="${AG.iconSrc(AG.pdef(id).icon)}" alt=""></span>`;
-  /* Fläche unter dem Kopf. cls 'on' = grün, 'sum' = Ertrag der Bilanz, 'off' = zählt gerade nicht */
+  /* Fläche unter dem Kopf. cls 'on' = grün, 'off' = zählt gerade nicht */
   const body = (html, cls = '') => `<div class="if-b${cls ? ' ' + cls : ''}">${html}</div>`;
   /* Eine Zeile Kleingedrucktes: Wirkung fett, dann wann sie gilt; n = wie oft ausgelöst */
   const foot = (n, t, c, pic = '') => `<p>${pic}<b>${n}</b>${t ? ' ' + t : ''}${c ? `<small>${c}</small>` : ''}</p>`;

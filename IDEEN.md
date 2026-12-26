@@ -119,12 +119,14 @@ Wunsch des Nutzers zu Laden, Tipp im Kampf und Tipp nach dem Kampf: „Ich will 
 - **Verworfen auf dem Weg dorthin:** Zeilen aus Zeichen, Prozentzahl und Text (Proportionen gefielen nicht), Lila für die Wirkung, Rot und Grün nur als Schriftfarbe (nicht deutlich genug).
 - Alle Texte stehen an einer Stelle: `js/info.js` (Fundstücke `FIND`, Sternfelder `STAR`, Kniffe `PERK`), das Aussehen in `css/info.css`. Neue Stücke brauchen dort ihren Eintrag.
 
-## Genaue Auswertung nach dem Kampf – Vorschlag, wartet auf das Okay (Skizze 56, 26.12.2026)
+## Genaue Auswertung nach dem Kampf – umgesetzt in Version 0.9.131 („Ja bau das so wie in Skizze 56“, 26.12.2026)
 Wunsch des Nutzers: „Kann man da bei der Zusammenfassung irgendwie detaillierter zeigen was es gebracht hat? Damit man genau analysieren könnte was und wie viel und wie oft er was gemacht hat“
 - Der Rucksack mit den Balken bleibt der Überblick. Antippen öffnet statt der Blase ein Fenster im Rahmen des Helden-Bildschirms, Pfeile blättern weiter.
 - **Fundstück:** wie oft, wie dicht hintereinander, Schaden, Schutz und Heilung mit Anteil an der Gruppe, je Held eine Zeile (was, wie oft, wie viel), wodurch ausgelöst und was es danach ausgelöst hat.
 - **Auslöser:** je ausgelöstem Stück eine Zeile. **Waffe und Rüstung:** je Wert eine Zeile, dazu das Sternfeld. **Held** (Antippen in den Reitern Schaden, Eingesteckt, Heilung): womit er es geschafft hat, umschaltbar über die vier Zahlen.
 - Weggelassen: eine Zeitleiste „Wann im Kampf?“ (nimmt viel Platz, hilft beim Packen nicht).
+- Beim Bauen dazugekommen: Stücke ohne Wirkung sind grau und sagen, was gefehlt hat, darunter die Bildergeschichte „So würde er wirken“. Mitwachsende Stücke zeigen, worauf sie gewachsen sind. Beim Held steht bei „Eingesteckt“, welcher Gegner ihn wie getroffen hat.
+- Der Kampf schreibt mit (`u.buch` in `js/battle-sim.js`, Auslöser in `js/chain.js`), die Fenster stehen in `js/bilanz.js` und `css/bilanz.css`. Neue Schadens- oder Heilquellen brauchen dort ihren Eintrag, sonst fehlen sie in der Summe.
 - Skizze, Stil und die Probe-Mitschrift liegen in `skizzen/auswertung/`.
 
 ## Noch offen

@@ -123,10 +123,6 @@
 /* was es bisher gebracht hat */
 .if-g { margin: 7px 2px -3px; padding-top: 6px; border-top: 1.5px solid rgba(40,100,40,.2); font: 500 14px/19px var(--body); color: #2f4d25; white-space: nowrap; }
 .if-g b { font: 700 14px/19px var(--body); color: #1d6420; }
-/* Bilanz: nur die Zahl trägt die Farbe ihrer Art */
-.if-b.sum { background: #fffaf0; } .tipbox.if:has(> .if-b.sum:last-child) { --tb: #fffaf0; }
-.if-b .if-c.k0 b { color: #b3311f; } .if-b .if-c.k1 b { color: #2f5fa3; } .if-b .if-c.k2 b { color: #2c7d31; } .if-b .if-c.k3 b { color: #8a5c0a; } .if-b .if-c.k4 b { color: #7b6d57; font-size: 19px; }
-.if-b.sum .if-g { border-top-color: rgba(110,67,29,.18); color: #4f371c; }
 .if-f { padding: 8px 10px 9px; text-align: center; border-top: 1.5px solid rgba(110,67,29,.18); }
 .if-f p { margin: 0; font: 500 13.5px/18px var(--body); color: #4f371c; text-wrap: balance; } .if-f p + p { margin-top: 7px; }
 .if-f p > b { font: 700 13.5px/18px var(--body); color: #247027; } .if-f p > small { display: block; font: 500 13px/17px var(--body); color: #7a6243; }

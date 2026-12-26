@@ -47,4 +47,4 @@
 .aw .fe p.tx { display: block; text-align: center; font: 600 13.5px/18px var(--body); color: #4f371c; } .aw .fe.rot h4 { color: #a53a26; }
 /* Hat ein Stück nicht gewirkt: seine Bildergeschichte mit dem, was fehlt */
 .aw .so .bk { margin: 0 auto; }
-@media (max-height: 780px) { .cb.aw .za > * { height: 60px; } .aw .pg { border-width: 11px; } .aw .pg h4 { margin: -2px 0 3px; } .aw .rr { gap: 4px; } .aw .rr[style*="--z:54"] { --z: 48px !important; } }
+@media (max-height: 780px) { .cb.aw .za > * { height: 60px; } .aw .za b { margin-top: 7px; } .aw .pg { border-width: 11px; } .aw .pg h4 { margin: -2px 0 3px; } .aw .rr { gap: 4px; } .aw .rr[style*="--z:54"] { --z: 48px !important; } }
