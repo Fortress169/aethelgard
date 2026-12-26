@@ -29,7 +29,7 @@
   const stein = (src, x, y, g, cls = '') => `<span class="st${cls ? ' ' + cls : ''}" style="left:${px(x)};top:${px(y)};width:${px(g)};height:${px(g)}">${src ? im(src, '') : ''}</span>`;
   /* Bis zu drei Stücke nebeneinander, mittig in einem Feld der Breite w */
   const steine = (ids, w, cls) => { const n = Math.min(3, ids.length, w < 60 ? 1 : w < 100 ? 2 : 3), g = n === 1 ? (w < 60 ? 40 : 58) : n === 2 ? (w < 100 ? 33 : 52) : 44, a = n === 3 ? 6 : w < 100 ? 6 : 12; return ids.slice(0, n).map((id, i) => stein(id && IT(id), (w - n * g - (n - 1) * a) / 2 + i * (g + a), 43 - g / 2, g, `${cls || ''}${id ? '' : ' frei'}`)).join(''); };
-  const uhr = (s, x, y, g) => `<span class="uhr${g < 50 ? ' s' : ''}" style="left:${px(x - g / 2)};top:${px(y - g / 2)};width:${px(g)};height:${px(g)}">${AG.wannSvg('uhr')}<b>${s}${NB}Sek.</b></span>`;
+  const uhr = (s, x, y, g) => `<span class="uhr${g < 50 ? ' s' : ''}${String(s).length > 2 ? ' l' : ''}" style="left:${px(x - g / 2)};top:${px(y - g / 2)};width:${px(g)};height:${px(g)}">${AG.wannSvg('uhr')}<b>${s}${NB}Sek.</b></span>`;
   const knopf = (k, x, y, g) => `<span class="uhr kn" style="left:${px(x - g / 2)};top:${px(y - g / 2)};width:${px(g)};height:${px(g)};--g:${px(g * .56)}">${AG.wannSvg(k)}</span>`;
   /* Das Bild seiner Fähigkeit */
   const koennen = (c, x, y, g) => `<span class="st ko" style="left:${px(x)};top:${px(y)};width:${px(g)};height:${px(g)}">${im(`assets/skills/${AG.COMBAT[c.id].skill}.webp`, '')}</span>`;

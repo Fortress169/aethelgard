@@ -33,7 +33,7 @@
 .sp-grow { position: relative; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 14px; }
 .sp-ring { position: absolute; box-sizing: border-box; border: 2px dashed rgba(110,67,29,.32); border-radius: 14px; pointer-events: none; }
 .sp-ring.end { border: 0; background: rgba(110,67,29,.09); }
-.sp-ring span { position: absolute; left: 0; right: 0; top: 2px; text-align: center; font: 700 13px/18px var(--body); color: #6b4a2a; white-space: nowrap; }
+.sp-ring span { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font: 700 13px/18px var(--body); color: #6b4a2a; white-space: nowrap; }
 .sp-grow .sp-bag { position: relative; }
 /* frisch dazugekommene Felder leuchten einmal auf */
 .sp-cell.neu { animation: spNeu 1.5s ease-out both; }

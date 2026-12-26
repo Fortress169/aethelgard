@@ -1,0 +1,65 @@
+/* Schlafende Stücke im Rucksack: Was im Kampf nichts tut, liegt im Mondlicht. Unten zeigt die Nacht, was es weckt (js/screens/shop.js, nachtInfo). */
+
+/* ---------- Am Stück ---------- */
+.sp-it.rest:not(.near):not(.goal):not(.wach) { --el: #8ea6dc !important; --bg: #33426f !important; --bg2: #1c2546 !important; }
+.sp-it.rest:not(.near):not(.goal):not(.wach):not(.poly) { background: radial-gradient(circle at 50% 38%, #4a5f9c, #2a3763 60%, #1a2344) !important; border-color: #8ea6dc !important; }
+.sp-it.rest:not(.near):not(.goal):not(.wach) > .sp-im { filter: saturate(.55) brightness(.78) hue-rotate(-8deg) drop-shadow(0 0 3px rgba(170,195,255,.55)) drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+.sp-it.rest:is(.near, .goal, .wach) > .zz { display: none; }
+.sp-it.rest.wach { box-shadow: inset 0 0 0 1.5px #e9a92c, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); } .sp-it.poly.rest.wach { --ring: #ffd24a; --rim: #e9a92c; --glow: drop-shadow(0 0 4px rgba(255,180,60,.9)); }
+.zz { position: absolute; z-index: 6; width: 20px; height: 20px; pointer-events: none; font: 700 15px/1 var(--head); color: #eaf1ff; text-shadow: 0 0 2px #0c1330, 0 1px 2px #0c1330, 0 0 6px rgba(150,185,255,.9); }
+.zz i { position: absolute; font-style: normal; animation: zzz 2.8s ease-in-out infinite; } .zz i:nth-child(1) { left: 1px; top: 9px; font-size: 11px; } .zz i:nth-child(2) { left: 8px; top: 1px; font-size: 15px; animation-delay: .35s; }
+.zz.g { left: 60px; top: 9px; width: 42px; height: 44px; } .zz.g i:nth-child(1) { left: 0; top: 26px; font-size: 14px; } .zz.g i:nth-child(2) { left: 11px; top: 13px; font-size: 18px; } .zz.g i:nth-child(3) { left: 24px; top: -2px; font-size: 22px; animation-delay: .7s; }
+/* kleine Felder (Rucksack ab der Kristallgrotte) */
+.sheet.shop:not(.gross) .sp-bag .zz { transform: scale(.74); }
+@keyframes zzz { 0%, 100% { transform: translateY(1px); opacity: .72; } 50% { transform: translateY(-1.5px); opacity: 1; } }
+
+/* ---------- Was es weckt, leuchtet ---------- */
+.sp-cell.hier { background: rgba(255,206,92,.3); box-shadow: inset 0 0 0 2px rgba(255,220,130,.95), 0 0 9px rgba(255,200,80,.55); }
+.drag-piece .sp-cell.hier, .drag-offer .sp-cell.hier { background: rgba(0,0,0,.2); box-shadow: none; }
+.sp-offers .sp-card.passt { z-index: 4; box-shadow: 0 0 0 2.5px #fffdf4, 0 0 0 5px #f0b030, 0 0 15px 3px rgba(255,196,70,.95); }
+.sp-offers .sp-card.matt { filter: saturate(.55) brightness(.84); opacity: .8; }
+:is(.drag-piece, .drag-offer) .sp-offers .sp-card.matt { filter: none; opacity: 1; }
+.sp-it.passt { z-index: 3; box-shadow: inset 0 0 0 1.5px #e9a92c, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); } .sp-it.poly.passt { --ring: #ffd24a; --rim: #e9a92c; --glow: drop-shadow(0 0 4px rgba(255,180,60,.9)); }
+.sp-staub { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; overflow: visible; filter: drop-shadow(0 0 3px rgba(255,205,90,.95)); }
+.sp-staub g g { animation: spStaub 1.6s ease-in-out infinite; } @keyframes spStaub { 0%, 100% { opacity: .5; transform: scale(.82); } 45% { opacity: 1; transform: scale(1.12); } }
+.drag-piece .sp-staub, .drag-offer .sp-staub { display: none; }
+.sp-strahl { position: absolute; z-index: 5; pointer-events: none; background: repeating-conic-gradient(from 0deg, rgba(255,214,110,.75) 0 8deg, transparent 8deg 24deg); -webkit-mask: radial-gradient(circle, #000 18%, transparent 62%); mask: radial-gradient(circle, #000 18%, transparent 62%); animation: spStrahl 1.7s ease-out both; }
+@keyframes spStrahl { 0% { opacity: 0; transform: scale(.5) rotate(0); } 22% { opacity: 1; } 65% { opacity: .85; } 100% { opacity: 0; transform: scale(1.1) rotate(48deg); } }
+.sp-it.erwacht { z-index: 6 !important; }
+
+/* ---------- Infofeld: die Nacht ---------- */
+.sheet.shop .sp-info.if.nacht { position: relative; display: block; padding: 0; background: none; box-shadow: none; overflow: visible; }
+.nacht > .hi { position: absolute; inset: 0; border-radius: 9px; overflow: hidden; background: #141c3c url(../assets/backgrounds/path_mondruinen.webp) no-repeat -73px 4px / 372px auto; }
+.nacht > .hi::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12,18,46,0) 22%, rgba(12,18,46,.72) 40%, rgba(12,18,46,.86) 62%), linear-gradient(0deg, rgba(10,15,38,.55), transparent 45%); }
+.nacht > .ra { position: absolute; inset: -6px -7px; border: 16px solid transparent; border-image: url(../assets/ui/panel.webp) 110 / 16px stretch; filter: drop-shadow(0 3px 5px rgba(50,25,5,.5)); pointer-events: none; }
+.nacht button { margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.nacht > .wer { position: absolute; left: 11px; top: 50%; width: 86px; height: 86px; margin-top: -36px; display: grid; place-items: center; }
+.nacht > .wer::before { content: ''; position: absolute; left: -3px; right: -3px; bottom: -1px; height: 22px; background: radial-gradient(ellipse at 50% 20%, rgba(150,185,255,.5), transparent 68%); }
+.nacht > .wer img { position: relative; width: 80px; height: 80px; object-fit: contain; filter: saturate(.55) brightness(.8) hue-rotate(-8deg) drop-shadow(0 0 3px rgba(170,195,255,.55)) drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+.nacht > .wer u { position: absolute; left: 1px; bottom: 1px; width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; text-decoration: none; font: italic 800 13px/1 Georgia, serif; color: #4a2c00; background: linear-gradient(180deg, #ffe08a, #e9a92c); box-shadow: 0 0 0 1.5px #5a3a12, 0 1px 3px rgba(0,0,0,.6); }
+.nacht > .if-turn { position: absolute; right: 10px; top: 9px; z-index: 2; background: linear-gradient(180deg, #8a5a30, #6e431d); }
+.nacht > .ntx { position: absolute; left: 103px; right: 11px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+.nacht .t i { font-style: normal; }
+.nacht .t { font: 700 17px/21px var(--head); color: #ffe3a6; text-shadow: 0 1px 2px #060a1c, 0 0 4px #060a1c; white-space: nowrap; overflow: hidden; padding-left: 5px; }
+.nacht .u { font: 500 14px/18px var(--body); color: #dfe8ff; text-shadow: 0 1px 2px #060a1c, 0 0 3px #060a1c; white-space: nowrap; overflow: hidden; padding-left: 5px; } .nacht .u b { color: #fff; font-weight: 700; }
+.nacht.dr .t, .nacht.dr .u { margin-right: 40px; }
+.nacht .so { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 4px; }
+.nacht .so > div { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.nacht .f { position: relative; width: 45px; height: 45px; background: url(../assets/ui/btn_round.webp) center / contain no-repeat; display: grid; place-items: center; }
+.nacht .f.tip-on { border-radius: 50%; } .nacht > .wer.tip-on { border-radius: 12px; }
+.nacht .f::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #fff2cf, #e9c98c 60%, #b98a4a); box-shadow: inset 0 2px 4px rgba(70,35,0,.6); }
+.nacht .f > img { position: relative; width: 32px; height: 32px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(60,30,0,.6)); } .nacht .f > img.hd { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; filter: none; }
+.nacht .f > img.sp-who { position: absolute; left: -2px; top: -3px; width: 20px !important; height: 20px !important; border-radius: 50%; filter: none; }
+.nacht .f.leer::before { background: rgba(20,28,60,.85); box-shadow: inset 0 0 0 2px rgba(255,220,130,.9); }
+.nacht .so span { max-width: 100%; box-sizing: border-box; font: 700 12px/14px var(--body); color: #ffe9c0; text-shadow: 0 1px 2px #060a1c, 0 0 3px #060a1c; white-space: nowrap; margin-top: 1px; }
+.nacht .da .f { filter: drop-shadow(0 0 2px #fff6d0) drop-shadow(0 0 7px #ffc83d); } .nacht .da span { color: #ffd35c; }
+.nacht .eck { display: grid; gap: 2px; padding: 4px; margin-top: 3px; border-radius: 7px; background: linear-gradient(180deg, #8a5a30, #6e431d); box-shadow: 0 0 0 1.5px #3d2410; } .nacht .eck i { border-radius: 2px; background: #4a2c14; } .nacht .eck .e { background: #ffd65e; box-shadow: 0 0 5px 1px rgba(255,205,90,.95); }
+/* Laden ohne den großen Rucksack: Das Feld ist höher */
+.sheet.shop:not(.gross) .nacht .t { font-size: 18px; line-height: 23px; } .sheet.shop:not(.gross) .nacht .so { margin-top: 7px; } .sheet.shop:not(.gross) .nacht > .hi { background-position: -73px 14px; } .sheet.shop:not(.gross) .nacht .f { width: 50px; height: 50px; } .sheet.shop:not(.gross) .nacht .f > img { width: 36px; height: 36px; }
+.sheet.shop:not(.gross) .nacht > .zz.g { top: 20px; }
+
+/* ---------- Nichts gewählt: ein Streifen Nacht ---------- */
+.if-nacht { position: relative; flex: none; height: 46px; border-radius: 10px; overflow: hidden; background: #141c3c url(../assets/backgrounds/path_mondruinen.webp) no-repeat -96px -6px / 430px auto; box-shadow: inset 0 0 0 1.5px #b98a3e; display: flex; align-items: center; padding: 0 10px; cursor: pointer; }
+.if-nacht::before { content: ''; position: absolute; inset: 1.5px; border-radius: 9px; background: linear-gradient(90deg, rgba(12,18,46,.15), rgba(12,18,46,.72) 32%, rgba(12,18,46,.8)); }
+.if-nacht > i { position: relative; flex: none; display: flex; } .if-nacht > i img { width: 34px; height: 34px; object-fit: contain; filter: saturate(.6) brightness(.85) drop-shadow(0 0 3px rgba(170,195,255,.6)); } .if-nacht > i img + img { margin-left: 3px; }
+.if-nacht > span { position: relative; flex: 1; min-width: 0; text-align: center; color: #dfe8ff; } .if-nacht b { display: block; font: 700 15px/18px var(--head); color: #ffe3a6; text-shadow: 0 1px 2px #060a1c; white-space: nowrap; overflow: hidden; } .if-nacht small { display: block; font: 500 13.5px/16px var(--body); white-space: nowrap; }

@@ -770,13 +770,8 @@
       r.pack.it.forEach(it => { const n = this.starsOf(it.k, r, G).filter(s => s.ok).length; if (n) out.set(it.k, n); });
       return out;
     },
-    /* Ruht das Stück? (Träger nicht in der Gruppe oder sicher nicht auf dem Feld) – ein Fundstück ruht, solange es niemanden stärkt,
-       Feenstaub, Stimmgabel, Prisma und Wunschstern, solange sie nichts Passendes berühren */
-    packRests(k, r = this.run(), field) {
-      const g = this.piece(k, r), f = field || this.fieldArmy(r, true);
-      if (!g.h && AG.FINDS[g.id].wald) return !!this.waldMiss(k, r, f);
-      return g.h ? !this.wearer(g.h, f) : this.helps(k, r) ? !this.helpFor(k, r, f).length : !this.findFor(k, r, f).length && !this.tuneFor(k, r).length;
-    },
+    /* Schläft das Stück? Dann tut es im Kampf nichts – was ihm fehlt, sagt need() */
+    packRests(k, r = this.run(), field) { return !!this.need(k, r, field); },
 
     /* ---------- Fundstücke: Berührung und Vereinen ---------- */
     /* Stücke, die Stück k im Rucksack berührt (Kante an Kante, nicht über Eck); list: eine andere Lage, z. B. aus packAfter, grid: ihre Belegung */
@@ -962,19 +957,75 @@
         act.forEach(o => { if (o !== n && o.d.z && o.nb.includes(n.k)) z += o.rt * KETTE; });
         n.rt = n.d.w.reduce((a, w) => a + rest(from(n, w)), 0) + Object.keys(n.eq || {}).filter(e => n.d.w.includes(n.eq[e]) && !n.d.w.includes(e)).reduce((a, e) => a + rest(from(n, e)), 0) + (n.d.z ? rest(z) : z); });
     },
-    /* Was fehlt einem gepackten Waldstück, damit es wirkt? → Text für „Fehlt: …“ oder '' (es wirkt) */
-    waldMiss(k, r = this.run(), field, list = r.pack.it) {
-      const f = field || this.fieldArmy(r, true), w = this.wald(r, f, list).get(k); if (!w) return '';
-      const id = w.as || this.piece(k, r).id, D = AG.FINDS[id], fam = q => AG.FAMS[q].name;
-      if (D.kopie) return 'ein Fundstück links daneben';
-      if (w.hf) return w.hf.length ? '' : D.nb ? D.nb.f === '*' ? 'ein Fundstück daneben' : D.nb.f === 'uhr' ? 'ein Stück mit „Alle … Sekunden“' : `ein ${fam(D.nb.f)}-Stück daneben`
-        : D.alle ? D.alle.t === 'gross' ? 'ein großes Fundstück' : D.alle.t === 'klein' ? 'ein kleines Fundstück' : 'ein anderes Fundstück' : D.je ? `ein ${fam(D.je.f)}-Stück` : D.eq ? 'ein passendes Fundstück' : 'ein Fundstück mit weniger Sternen';
-      if (!w.hs.length) { const h = D.glanz ? 0 : this.packTouch(k, r, list).map(o => this.piece(o, r).h).find(Boolean);
-        return D.glanz ? 'ein Held auf dem Feld' : h ? `${AG.HEROES[h].name} ${r.army.some(a => a.id === h) ? 'auf dem Feld' : 'in der Gruppe'}` : 'Ausrüstung direkt daneben'; }
-      if (D.je && !w.jn) return { waffe: 'eine Waffe daneben', farben: 'ein Fundstück daneben', ecke: 'eine Ecke des Rucksacks', leer: 'ein leeres Feld daneben' }[D.je.t] || 'das passende Stück';
-      if (D.w.length && !w.rt) return D.w.includes('nachbar') ? 'ein Nachbar, der auslöst' : 'Gift für denselben Helden';
-      if (D.z && !Object.keys(D.a).length && !w.nb.length) return D.zs ? `ein ${fam(D.zs)}-Stück mit Auslöser` : 'ein Nachbar mit Auslöser';
-      return '';
+    /* Was fehlt einem gepackten Waldstück, damit es wirkt? → null (es wirkt) oder
+         { t: Text für „Es fehlte: …“, art: 'fund' | 'zeug' | 'held' | 'ecke' | 'leer' | 'erst' (ks: Stücke, die richtig liegen, aber selbst schlafen),
+           ja: Sorte → taugt sie?, nah: es muss direkt daneben liegen, links: und zwar links, st: mit weniger Sternen als st,
+           fuer: [Helden, für die es wirken muss], h: der Held, der fehlt } */
+    waldNeed(k, r = this.run(), field, list = r.pack.it) {
+      const f = field || this.fieldArmy(r, true), w = this.wald(r, f, list).get(k); if (!w) return null;
+      const id = w.as || this.piece(k, r).id, D = AG.FINDS[id], F = AG.FINDS, NAH = 'direkt daneben ', fam = q => `ein ${AG.FAMS[q].name}-Stück`, von = (x, q) => q === '*' || AG.famsOf(x).includes(q);
+      const lauf = x => F[x].w.length > 0, wirkt = x => lauf(x) || !!(F[x].je && F[x].je.fx) || Object.keys(F[x].fx).some(q => !['ward', 'lift', 'full'].includes(q));
+      const fund = (t, fn, o) => Object.assign({ t, art: 'fund', ja: x => !!F[x] && !!F[x].wald && !F[x].kopie && fn(x) }, o), nah = { nah: 1 };
+      const BEI = { krit: 'das bei Krit wirkt', faehig: 'das bei Fähigkeiten wirkt', gift: 'das bei Gift wirkt' };
+      if (D.kopie) return fund('links daneben ein Fundstück', x => !F[x].glanz, { nah: 1, links: 1 });
+      if (w.hf) { if (w.hf.length) return null;
+        if (D.nb) { const q = D.nb.f; return fund(NAH + (q === '*' ? 'ein Stück, das auslöst' : q === 'uhr' ? 'ein Stück mit Uhr' : fam(q)), x => q === 'uhr' ? F[x].w.includes('uhr') : von(x, q) && (D.nb.fl ? lauf(x) : wirkt(x)), nah); }
+        if (D.alle) { const q = D.alle.t; return fund(q === 'gross' ? 'ein Stück mit mehreren Feldern' : q === 'klein' ? 'ein Stück mit nur einem Feld' : 'ein anderes Fundstück', x => !F[x].glanz && wirkt(x) && (q === 'farben' || (q === 'gross') === F[x].n > 1)); }
+        if (D.je) return fund(fam(D.je.f), x => von(x, D.je.f) && wirkt(x));
+        if (D.eq) { const ev = Object.values(D.eq)[0]; return fund(`ein Stück, ${BEI[ev]}`, x => F[x].w.includes(ev)); }
+        return fund(NAH + 'ein Fundstück ohne drei Sterne', x => !F[x].glanz, { nah: 1, st: AG.FIND.MAX }); }
+      if (!w.hs.length) return this.heroNeed(D.glanz ? [] : this.packTouch(k, r, list), D.glanz, r);
+      if (D.je && !w.jn) { const q = D.je.t; return q === 'waffe' ? { t: NAH + 'eine Waffe', art: 'zeug', was: 'eine Waffe', nah: 1, ja: x => !F[x] && AG.ITEMS[x].type === 'weapon' } : q === 'farben' ? fund(NAH + 'ein Stück mit Familie', x => AG.famsOf(x).length > 0, nah)
+        : q === 'ecke' ? { t: 'ein Platz in der Ecke', art: 'ecke' } : { t: 'ein leeres Feld daneben', art: 'leer' }; }
+      const wer = w.hs.length > 1 ? 'dieselben Helden' : AG.HEROES[w.hs[0].id].name;
+      if (D.w.length && !w.rt) return D.w.includes('nachbar') ? fund(NAH + 'ein Stück, das auslöst', x => lauf(x) && !F[x].w.includes('nachbar'), nah) : fund(`ein Stück, das für ${wer} vergiftet`, x => !!(F[x].a.gift || F[x].a.nebel), { fuer: w.hs.map(a => a.id) });
+      if (D.z && !Object.keys(D.a).length && !w.nb.length) return D.zs ? fund(`${fam(D.zs)}, das auslöst`, x => von(x, D.zs) && lauf(x)) : fund(NAH + 'ein Stück, das auslöst', lauf, nah);
+      return null;
+    },
+    waldMiss(k, r, field, list) { const n = this.waldNeed(k, r, field, list); return n ? n.t : ''; },
+    /* Ein Fundstück hat keinen Träger: Ihm fehlt Ausrüstung daneben – oder der Held, dem sie gehört (touch: was es berührt, alle: jeder Held auf dem Feld genügt) */
+    heroNeed(touch, alle, r = this.run()) {
+      if (alle) return { t: 'ein Held auf dem Feld', art: 'held', h: null };
+      const hs = [...new Set(touch.map(o => this.piece(o, r).h).filter(Boolean))], h = hs.find(x => r.army.some(a => a.id === x)) || hs[0];
+      return h ? { t: `${AG.HEROES[h].name} ${r.army.some(a => a.id === h) ? 'auf dem Feld' : 'in der Gruppe'}`, art: 'held', h } : { t: 'direkt daneben Ausrüstung', art: 'zeug', was: 'Ausrüstung', nah: 1, ja: x => !AG.FINDS[x] };
+    },
+    /* Was fehlt irgendeinem gepackten Stück (Fundstück oder Ausrüstung), damit es im Kampf etwas tut? → null oder wie bei waldNeed */
+    need(k, r = this.run(), field, tief) {
+      const g = this.piece(k, r), f = field || this.fieldArmy(r, true), F = AG.FINDS[g.id], G = AG.FINDS, NAH = 'direkt daneben ';
+      if (g.h) return this.wearer(g.h, f) ? null : { t: `${AG.HEROES[g.h].name} ${r.army.some(a => a.id === g.h) ? 'auf dem Feld' : 'in der Gruppe'}`, art: 'held', h: g.h };
+      if (F.wald) { const n = this.waldNeed(k, r, f), erst = ks => ({ t: `${AG.Info.name(this.piece(ks[0], r).id)} schläft selbst`, art: 'erst', ks }); if (tief) return n;
+        // Es stärkt nur Stücke, die selbst schlafen: Dann bringt es noch nichts
+        if (!n) { const L = this.helpFor(k, r, f); return L.length && L.every(o => this.need(o, r, f, 1)) ? erst(L) : null; }
+        if (n.art !== 'fund') return n;
+        // liegt schon das Richtige da, schläft aber selbst? Dann muss zuerst das wach werden
+        const w = this.wald(r, f), da = (n.nah ? this.packTouch(k, r) : n.fuer ? r.pack.it.map(i => i.k).filter(o => o !== k && (w.get(o) || { hs: [] }).hs.some(a => n.fuer.includes(a.id))) : r.pack.it.map(i => i.k)).filter(o => o !== k && !this.piece(o, r).h && n.ja(this.piece(o, r).id) && this.need(o, r, f, 1));
+        return da.length ? erst(da) : n; }
+      const touch = this.packTouch(k, r), kri = (t, o) => Object.assign({ t, art: 'fund', ja: x => !!(G[x] && G[x].kri) }, o);
+      if (this.helps(k, r)) return this.helpFor(k, r, f).length ? null : F.fx.lift ? { t: NAH + 'ein Fundstück ohne drei Sterne', art: 'fund', nah: 1, st: AG.FIND.MAX, ja: x => !!G[x] && !G[x].glanz }
+        : F.fx.wish ? { t: NAH + 'ein Stück mit Sternfeld', art: 'zeug', nah: 1, ja: x => !G[x] && AG.STAR.count(x) > 0 } : kri(NAH + 'ein Kristall', { nah: 1 });
+      if (this.tuneFor(k, r).length) return null;
+      const alle = this.findFor(k, r, f), who = alle.filter(a => this.packBoosts(a, f, r).some(x => x.k === k));
+      if (!alle.length) return this.heroNeed(this.forAll(k, r) ? [] : touch, this.forAll(k, r), r);
+      if (!who.length) return { t: NAH + 'Ausrüstung eines anderen Helden', art: 'zeug', nah: 1, nicht: alle.map(a => a.id), ja: x => !G[x] };   // jede Sorte zählt je Held nur einmal
+      if ((F.fx.harp || F.fx.orb || F.fx.tone) && !who.some(a => this.packBoosts(a, f, r).some(x => G[x.id].kri))) return kri(`ein Kristall für ${who.length > 1 ? 'dieselben Helden' : AG.HEROES[who[0].id].name}`, { fuer: who.map(a => a.id) });
+      if (F.fx.kecho && !F.mix && !this.findState(k, r, f).ek.length) return { t: NAH + 'ein goldener Stern', art: 'zeug', nah: 1, stern: 1, ja: x => !G[x] && AG.STAR.count(x) > 0 };
+      return null;
+    },
+    /* Welche Stücke erfüllen n = need(k)? Erst die eigenen (im Rucksack, in der Tasche), dann die im Angebot, sonst Beispiele, die man in
+       dieser Expedition finden kann. → { wo: 'sack' | 'tasche' | 'angebot' | '', ks: ihre Nummern, L: höchstens drei Sorten [{ id, h: Träger, da: schon da }] } */
+    needHilft(k, n, r = this.run(), field) {
+      if (!n || !n.ja) return { wo: n && n.ks ? 'sack' : '', ks: (n && n.ks) || [], L: [] };
+      const f = field || this.fieldArmy(r, true), traegt = h => !!this.wearer(h, f) && !(n.nicht || []).includes(h), S = AG.sizeOf, F = AG.FINDS, kurz = x => AG.Info.name(x).length > 12 ? 1 : 0;
+      // Was selbst erst einen Nachbarn oder Gift braucht, schläft oft mit: Es wird erst nach allen anderen vorgeschlagen
+      const matt = x => F[x] && F[x].wald && (!F[x].w.length || F[x].w.includes('nachbar') || F[x].w.includes('gift')) ? 1 : 0;
+      const ok = o => { if (!(o > 0) || o === k) return false; const g = this.piece(o, r); return n.ja(g.id) && !(n.st && (g.s || 1) >= n.st) && (!g.h || traegt(g.h)) && !(n.stern && !this.starsOf(o, r).some(s => s.ok)); };
+      const sorten = L => L.map(o => this.piece(o, r)).filter((g, i, A) => A.findIndex(x => x.id === g.id && x.h === g.h) === i).map(g => ({ id: g.id, h: g.h || null, da: 1 }));
+      // Beispiele: Ausrüstung der Helden auf dem Feld, sonst Fundstücke dieser Expedition – die kleinen zuerst
+      const mehr = () => n.art === 'zeug' ? r.gear.filter(g => g.h && traegt(g.h) && n.ja(g.id)).map(g => ({ id: g.id, h: g.h })) : (L => (L.length ? L : Object.keys(AG.FINDS).filter(x => (AG.FINDS[x].gb || 0) === (r.ts || 0) && !AG.FINDS[x].mix && !AG.FINDS[x].pick && n.ja(x))).sort((a, b) => matt(a) - matt(b) || S(a) - S(b) || kurz(a) - kurz(b) || a.localeCompare(b)).map(id => ({ id, h: null })))(this.findIds(r).filter(n.ja));
+      const out = (wo, ks) => { ks = [...ks].sort((a, b) => matt(this.piece(a, r).id) - matt(this.piece(b, r).id)); const da = sorten(ks); return { wo, ks, L: [...da, ...(wo === 'sack' ? [] : mehr().filter(z => !da.some(x => x.id === z.id && x.h === z.h)))].slice(0, 3) }; };
+      const sack = n.nah || n.fuer ? r.pack.it.map(i => i.k).filter(ok) : []; if (sack.length) return out('sack', sack);
+      const side = this.sideOn() ? this.sideList(r).filter(ok) : []; if (side.length) return out('tasche', side);
+      const shop = r.gshop.filter(ok); return out(shop.length ? 'angebot' : '', shop);
     },
     /* Stärkt Waldstück id andere Stücke statt Helden? */
     waldHelps(id) { const D = AG.FINDS[id]; return !!(D.nb || D.alle || D.eq || D.fx.lift || (D.je && D.je.st)); },
