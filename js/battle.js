@@ -1173,7 +1173,7 @@
       let p = c ? c.t / c.every * up : 0;
       return m.us.map(u => { if (!c || !u.alive) return 0; const v = Math.max(0, Math.min(1, p)); p--; return v; });
     },
-    /* Wie oft hat das Fundstück ausgelöst? Jagdhorn und Kristalle wirken für alle zugleich (einmal zählen), die anderen je Held. */
+    /* Wie oft hat das Fundstück ausgelöst? Waldstücke mit Anlass und Kristalle wirken für alle zugleich (einmal zählen), die anderen je Held (Vollmond). */
     findCount(m, lag) {
       const ch = this.sim && this.sim.ch && this.sim.ch.c[m.k]; if (ch) return ch.n;   // Waldstück: einmal je Auslösen, egal für wie viele Helden
       const cs = m.us.map(u => { const s = u.fd && u.fd[m.k]; return s ? Math.max(0, s.c - ((lag && lag[u.uid]) || 0)) : 0; });
@@ -1421,11 +1421,12 @@
       const mvp = hs.reduce((a, b) => ((b.sDmg || 0) > (a.sDmg || 0) ? b : a));
       this._mvp = (mvp.sDmg || 0) > 0 ? mvp : null;
       // Ab Stufe 2 steht vorn, was jedes Stück im Rucksack gebracht hat (nicht in der Tagesprüfung). Ist der Rucksack leer, öffnet sich der Schaden
+      this._use = 1;
       const L = this._pl = this.packTab() ? this.packList() : [], pack = this.packTab() && (L.length > 0 || !this.run.pack.it.length), tabs = pack ? [['pack', 'Rucksack'], ...this.STATS.slice(0, 2), ['sHeal', 'Heilung']] : this.STATS, first = pack && L.length ? 'pack' : 'sDmg';
       // Alle Reiter sind so hoch wie der Rucksack, damit beim Umschalten nichts springt; die Heldenzeilen wachsen in den Platz hinein
-      const n = hs.length, H = Math.max(n * 30 + (n - 1) * 4, L.length ? this.bzSize().H : 0), rh = Math.max(30, Math.min(44, Math.floor((H - (n - 1) * 10) / n))), sp = n > 1 ? Math.min(30, Math.floor((H - n * rh) / (n - 1))) : 4;
+      const n = hs.length, H = Math.max(n * 34 + 14, L.length ? this.bzSize().H : 0), rh = Math.max(30, Math.min(44, Math.floor((H - 14 - n * 9) / n))), sp = n > 1 ? Math.min(30, Math.floor((H - n * rh) / (n - 1))) : 4, sl = Math.min(26, Math.floor((H - 14 - n * rh) / n));
       return `<div class="bs"><div class="bs-tabs${pack ? ' four' : ''}">${tabs.map(([k, l]) => `<button class="${k === first ? 'on' : ''}" data-st="${k}">${l}</button>`).join('')}</div>
-        <div class="bs-list${first === 'pack' ? ' bz' : ''}" data-b="stats" style="min-height:${H}px;--sp:${sp}px;--rh:${rh}px">${first === 'pack' ? this.packView() : this.statsRows(first)}</div></div>`;
+        <div class="bs-list${first === 'pack' ? ' bz' : ''}" data-b="stats" style="min-height:${H}px;--sp:${sp}px;--sl:${sl}px;--rh:${rh}px">${first === 'pack' ? this.packView() : this.statsRows(first)}</div></div>`;
     },
     packTab() { return AG.Expedition.packOn(this.run) && AG.Save.state.path.reached >= 2; },
     /* Maße des gezeichneten Rucksacks: W × H Felder zu c Punkten, Fuge g, Lederrand p; B = drei Karten darunter, H = alles zusammen.
@@ -1442,28 +1443,30 @@
     },
     /* Jedes gepackte Stück mit seinem Ertrag, geordnet: Schaden, abgefangen, Heilung, Mana und Betäubung, zuletzt, was nichts gebracht hat.
        Der Ertrag ist, was ohne das Stück gefehlt hätte (AG.Sim.gearYield), dazu, was Sternfeld oder Fundstück selbst ausgelöst haben.
-       → [{ find, k, id, u | us, st, s, y: { d, b, h }, g: Gruppe, v: Wert, t: Text, why }] */
+       → [{ find, k, id, u | us, st, s, y: Ertrag { d, b, h, s: Anteil der Schilde an b, m: Mana, e: Sekunden betäubt }, g: Gruppe, v: Wert, t: Text, why,
+            je: [{ u, y }] sein Ertrag je Träger, an: [{ f: Eintrag oder Nummer, y, n: wie oft }] was er anderen Stücken gebracht hat }] */
     packList() {
       const E = AG.Expedition, r = this.run, hs = this.heroes.filter(u => !u.bench && u.gl && u.q && this.armyOf(u)), out = [], seen = new Set(), order = (a, b) => a.g - b.g || b.v - a.v || a.k - b.k;
       // ein Kampf, der noch ohne Mitschrift begonnen hat: nur, was selbst ausgelöst hat
       if (!hs.length) return this.medList(true).map(m => this.bzValue(Object.assign(m, { y: this.liveYield(m.find ? m.us.map(u => u.fd && u.fd[m.k]) : [m.s]), old: 1 }))).sort(order);
       const stats = (u, list) => { const a = this.armyOf(u); return E.applyStats(AG.heroStats(a.id, a.st, null, list)); };
       // Welcher Teil aller Schilde hat etwas aufgehalten?
-      const sg = hs.reduce((n, u) => n + u.q.sg, 0), use = sg > 0 ? Math.min(1, hs.reduce((n, u) => n + u.q.ab, 0) / sg) : 0, live = list => this.liveYield(list, use);
+      const sg = hs.reduce((n, u) => n + u.q.sg, 0), use = sg > 0 ? Math.min(1, hs.reduce((n, u) => n + u.q.ab, 0) / sg) : 0, live = list => this.liveYield(list, use); this._use = use;
       const all = new Map(hs.map(u => [u, stats(u, u.gl)])), sum = (a, b) => { for (const k in a) a[k] += b[k] || 0; return a; };
       // Was fehlt Held u, wenn seine Liste so aussieht? own = sein Zählwerk dieses Stücks (Schaden daraus steckt schon in der Summe: nur der Rest kommt dazu)
       const lose = (u, list, own) => { const y = AG.Sim.gearYield(u, all.get(u), stats(u, list), use), dmg = u.sDmg || 0;
         const l = live([own]); if (own && own.gp) l.h -= own.gp;   // Honigpilz: steckt schon in seiner Regeneration
-        l.d *= dmg > 0 ? 1 - Math.max(0, Math.min(1, y.d / dmg)) : 1; return sum(y, l); };
+        l.d *= dmg > 0 ? 1 - Math.max(0, Math.min(1, y.d / dmg)) : 1; return sum(l, y); };
       hs.forEach(u => u.gl.filter(g => !AG.FINDS[g.id]).forEach(g => { seen.add(g.k); const s = u.sf && u.sf[g.k];
         out.push({ k: g.k, id: g.id, p: g.plus, u, s, y: lose(u, u.gl.filter(x => x !== g), s) }); }));
       const finds = this.findList(true).map(m => { if (!m.st.set) seen.add(m.k); const is = x => x.k === m.k && x.id === m.id;
-        return Object.assign(m, { y: m.us.reduce((y, u) => u.gl ? sum(y, lose(u, u.gl.filter(x => !is(x)), u.fd && u.fd[m.k])) : y, live([])) }); });
+        m.je = m.us.filter(u => u.gl).map(u => ({ u, y: lose(u, u.gl.filter(x => !is(x)), u.fd && u.fd[m.k]) }));
+        return Object.assign(m, { y: m.je.reduce((y, j) => sum(y, j.y), live([])) }); });
       out.push(...finds);
       r.pack.it.forEach(it => { if (seen.has(it.k)) return; const g = E.piece(it.k, r), m = { k: it.k, id: g.id, p: g.p, idle: 1, y: live([]) };
         if (g.h) { m.h = g.h; m.why = `${AG.HEROES[g.h].name} nicht dabei`; }
         else {
-          m.find = 1; m.us = []; m.st = E.findState(it.k, r); m.why = 'ohne Wirkung';
+          m.find = 1; m.us = []; m.an = []; m.st = E.findState(it.k, r); m.why = 'ohne Wirkung';
           if (AG.FINDS[g.id].wald && !AG.FINDS[g.id].fx.lift) { this.waldGain(m, it.k, finds); return out.push(m); }
           // Stimmgabel: die Entladungen, die es ohne sie nicht gegeben hätte · Prisma: jede zweite Entladung
           const cr = finds.filter(f => !f.st.set && E.tuneFor(it.k, r).includes(f.k));
@@ -1473,22 +1476,30 @@
           // Feenstaub: der letzte Stern der Fundstücke, die er hebt
           const up = E.lifts(it.k, r) ? E.liftFor(it.k, r) : [];
           finds.filter(f => !f.st.set && up.includes(f.k)).forEach(f => f.us.forEach(u => { if (!m.us.includes(u)) m.us.push(u); }));
-          if (m.us.length) { m.idle = 0; m.why = ''; m.us.forEach(u => sum(m.y, lose(u, u.gl.map(x => up.includes(x.k) && AG.FINDS[x.id] ? Object.assign({}, x, { s: x.s - 1 }) : x), null)));
-            finds.filter(f => up.includes(f.k)).forEach(f => { const l = live(f.us.map(u => u.fd && u.fd[f.k])); for (const k in l) m.y[k] += l[k] / Math.max(1, f.st.s || 1); }); }
+          if (m.us.length) { m.idle = 0; m.why = '';
+            finds.filter(f => !f.st.set && up.includes(f.k)).forEach(f => { const y = live(f.us.map(u => u.fd && u.fd[f.k])); for (const k in y) y[k] /= Math.max(1, f.st.s || 1);
+              f.us.forEach(u => { if (u.gl) sum(y, lose(u, u.gl.map(x => x.k === f.k && AG.FINDS[x.id] ? Object.assign({}, x, { s: x.s - 1 }) : x), null)); }); m.an.push({ f, y }); sum(m.y, y); }); }
         }
         out.push(m); });
       // Kristallkugel: der Anteil der Entladungen, den ihre Sekunden geladen haben
       const K = (this.sim && this.sim.kr) || {};
-      finds.filter(m => AG.FINDS[m.id].fx.orb).forEach(m => { m.more = 0; finds.forEach(f => { const c = K[f.k], o = c && c.orb && c.orb[m.k]; if (!o || !c.n) return;
-        m.more += o / c.every; const l = live(f.us.map(u => u.fd && u.fd[f.k])); for (const k in l) m.y[k] += l[k] * Math.min(1, o / (c.n * c.every + c.t)); }); });
+      finds.filter(m => AG.FINDS[m.id].fx.orb).forEach(m => { m.more = 0; m.an = []; finds.forEach(f => { const c = K[f.k], o = c && c.orb && c.orb[m.k]; if (!o || !c.n) return;
+        m.more += o / c.every; const l = live(f.us.map(u => u.fd && u.fd[f.k])); for (const k in l) l[k] *= Math.min(1, o / (c.n * c.every + c.t)); sum(m.y, l); m.an.push({ f, y: l, n: o / c.every }); }); });
       // Kristallharfe: der Anteil der Entladungen, die sie ausgelöst hat (neben dem Prisma zählt auch deren zweite)
-      finds.filter(m => AG.FINDS[m.id].fx.harp).forEach(m => { m.more = 0; this.krGain(m, finds.filter(f => K[f.k]), live, c => Math.min(1, ((c.nh && c.nh[m.k]) || 0) * (c.x2 ? 2 : 1) / c.n), true); });
+      finds.filter(m => AG.FINDS[m.id].fx.harp).forEach(m => { m.more = 0; m.an = []; this.krGain(m, finds.filter(f => K[f.k]), live, c => Math.min(1, ((c.nh && c.nh[m.k]) || 0) * (c.x2 ? 2 : 1) / c.n), true); });
       // Auslöser im Wald haben keine eigene Wirkung: Ihnen zählt der Teil, den sie bei den anderen ausgelöst haben
       const C = ((this.sim && this.sim.ch) || {}).c || {}, Y = finds.map(f => Object.assign({}, f.y));
-      finds.filter(m => C[m.k] && AG.waldDef(C[m.k]).z).forEach(m => { m.by = 0;
-        finds.forEach((f, i) => { const c = C[f.k], n = c && c.by[m.k]; if (!n) return; m.by += n; for (const k in m.y) m.y[k] += Y[i][k] * n / c.n; }); });
-      out.forEach(m => this.bzValue(m));
+      finds.filter(m => C[m.k] && AG.waldDef(C[m.k]).z).forEach(m => { m.by = 0; m.an = [];
+        finds.forEach((f, i) => { const c = C[f.k], n = c && c.by[m.k]; if (!n) return; m.by += n; const y = {}; for (const k in m.y) m.y[k] += y[k] = Y[i][k] * n / c.n; m.an.push({ f, y, n }); }); });
+      out.forEach(m => this.bzValue(this.glatt(m)));
       return out.sort(order);
+    },
+    /* Ganze Zahlen von Anfang an: Der Ertrag je Held und je beeinflusstem Stück wird gerundet, das Stück bringt ihre Summe. So steht in der
+       Übersicht, im Fenster des Stücks und in dem des Helden überall dieselbe Zahl (Sekunden auf Zehntel). */
+    glatt(m) {
+      const Y = y => { const r = Math.round; const ab = r((y.b || 0) - (y.s || 0)); y.s = r(y.s || 0); y.b = y.s + ab; y.d = r(y.d); y.h = r(y.h); y.m = r(y.m); y.e = r(y.e * 10) / 10; return y; };
+      const T = [...(m.je || []), ...(m.an || [])]; if (!T.length) { Y(m.y); return m; }
+      const S = this.liveYield([]); T.forEach(t => { const y = Y(t.y); for (const k in S) S[k] += y[k]; }); m.y = S; return m;
     },
     /* Waldstück, das andere stärkt (js/forest.js: nb, alle, je.st, eq): Ihm zählt der Teil ihres Ertrags, den es ohne es nicht gegeben hätte.
        (Aufgerufen, bevor die Auslöser ihren Teil bekommen: f.y ist noch der eigene Ertrag.) */
@@ -1498,8 +1509,10 @@
       const d = D.nb ? (D.nb.st || D.nb.fl) * w.s : D.alle ? D.alle.st * (D.alle.t === 'farben' ? w.jn : 1) : D.je ? D.je.st * w.s * w.jn : 0;
       finds.filter(f => w.hf.includes(f.k)).forEach(f => { const o = W.get(f.k), c = C[f.k];
         f.us.forEach(u => { if (!m.us.includes(u)) m.us.push(u); });
-        const q = D.eq ? c && c.n ? (c.ne || 0) / c.n : 0 : d / (D.nb && D.nb.fl ? o.fl : o.st); m.idle = 0; m.why = '';
-        for (const y in m.y) m.y[y] += f.y[y] * Math.min(1, q); });
+        if (d) m.up = [D.nb && D.nb.fl ? 'fl' : 'st', d];
+        const q = Math.min(1, D.eq ? c && c.n ? (c.ne || 0) / c.n : 0 : d / (D.nb && D.nb.fl ? o.fl : o.st)), y = {}; m.idle = 0; m.why = '';
+        for (const k in m.y) m.y[k] += y[k] = f.y[k] * q;
+        m.an.push({ f, y, n: D.eq || D.nb && D.nb.fl ? c ? c.n * q : 0 : null, q }); });
     },
     /* Was die Entladungen der Kristalle crs gebracht haben, soweit es Stück m zu verdanken ist: share(Uhr, Kristall) = sein Anteil.
        more = so viele Entladungen kamen durch m dazu. own: m gehört selbst zu Helden (die Kristallharfe) */
@@ -1510,7 +1523,7 @@
       m.more = m.more || 0;
       crs.forEach(f => { const c = K[f.k]; if (!own) f.us.forEach(u => { if (!m.us.includes(u)) m.us.push(u); }); if (!c || !c.n) return;
         const q = share(c, f); if (!(q > 0)) return; m.more += c.n * q;
-        const l = live(f.us.map(u => u.fd && u.fd[f.k])); for (const k in l) m.y[k] += l[k] * q; });
+        const l = live(f.us.map(u => u.fd && u.fd[f.k])); for (const k in l) m.y[k] += l[k] *= q; m.an.push({ f, y: l, n: c.n * q }); });
     },
     /* Wunschstern: was die Sternfelder gebracht haben, die nur durch ihn golden sind, und die Entladungen, die ihre Sterne eingespart haben */
     wishGain(m, hs, finds, live) {
@@ -1519,13 +1532,14 @@
       m.idle = 0; m.why = '';
       mine.forEach(k => { const it = E.packHas(k, r), id = E.piece(k, r).id, u = hs.find(x => x.sf && x.sf[k]), n = AG.STAR.count(id), own = E.starSpots(id, it.x, it.y, it.r).filter(sp => E.starOk(id, sp, G, r)).length;
         if (!u) return; if (!m.us.includes(u)) m.us.push(u); if (own >= n) return;
-        m.lit = (m.lit || 0) + u.sf[k].c; const l = live([u.sf[k]]); for (const q in l) m.y[q] += l[q] * (1 - own / n); });
+        m.lit = (m.lit || 0) + u.sf[k].c; const l = live([u.sf[k]]); for (const q in l) m.y[q] += l[q] *= 1 - own / n; m.an.push({ f: { k, id, s: u.sf[k] }, y: l, n: u.sf[k].c }); });
       const was = E.krSecs(r, hs.map(u => this.armyOf(u)), rest); let more = 0;
       this.krGain(Object.assign(m, { more: 0 }), finds.filter(f => !f.st.set && was.has(f.k)), live, (c, f) => 1 - c.every / was.get(f.k).e, true);
       more = m.more; delete m.more; if (more >= 0.5 || !m.lit) m.more = more;
     },
     /* Zählwerke von Sternfeldern und Fundstücken als Ertrag; Schilde zählen, soweit sie etwas aufgehalten haben (use) */
-    liveYield(list, use = 1) { const y = { d: 0, b: 0, h: 0 }; list.forEach(s => { if (s) { y.d += s.gd || 0; y.b += (s.gb || 0) + (s.gs || 0) * use; y.h += s.gh || 0; } }); return y; },
+    liveYield(list, use = 1) { const y = { d: 0, b: 0, h: 0, s: 0, m: 0, e: 0 };
+      list.forEach(s => { if (!s) return; const sh = (s.gs || 0) * use; y.d += s.gd || 0; y.b += (s.gb || 0) + sh; y.s += sh; y.h += s.gh || 0; y.m += s.gm || 0; y.e += s.gt || 0; }); return y; },
     BZ: { d: [0, 'Schaden'], b: [1, 'Schutz'], h: [2, 'Heilung'] },
     /* Der größte Posten entscheidet über Gruppe, Farbe und Text */
     bzValue(m) {
@@ -1567,47 +1581,23 @@
         + best.map((t, i) => { const n = Object.values(this.BZ)[i][1], k = Object.keys(this.BZ)[i];
           return t ? `<button class="g${i}" data-bz="${T.indexOf(t)}">${AG.icon(AG.pdef(E.piece(t.it.k).id).icon, 'item')}<b>${AG.fmt(t.y[k])}</b><small>${n}</small></button>` : `<span class="g${i} none"><b>–</b><small>${n}</small></span>`; }).join('') + '</div>';
     },
-    /* Antippen: groß, was das Stück gebracht hat (dieselbe Zahl wie sein Balken), klein darunter, was es sonst gebracht oder gekostet hat;
-       unten seine Wirkung und wie oft sie ausgelöst hat. t = Eintrag aus packCells */
-    bzHtml(t) {
-      const IF = AG.Info, E = AG.Expedition, P = E.piece(t.it.k), I = AG.ITEMS[P.id], ms = t.ms, m = ms[0], K = Object.keys(this.BZ), NB = '\u00a0', L = AG.Screens.loot;
-      const parts = K.map((k, i) => [t.y[k], this.BZ[k][1], i]).filter(x => x[0]).sort((a, b) => b[0] - a[0]), top = parts.length && parts[0][0] > 0 ? parts.shift() : null;
-      const rest = parts.map(([v, w], i) => v > 0 ? `${i ? '' : 'dazu '}${AG.fmt(v)}${NB}${w}` : `−${AG.fmt(-v)}${NB}${w}`).join(', ');
-      // „3× ausgelöst, davon 429 Schaden“ – was die Wirkung selbst gebracht hat, soweit es nicht schon oben steht
-      const times = x => { const F = x.find && AG.FINDS[x.id], c = x.find ? (x.idle ? 0 : this.findCount(x)) : x.s ? x.s.c : 0;
-        if (F && (!F.med || F.fx.tone)) return '';
-        if (!c) return F && F.kri ? 'nicht entladen' : 'nicht ausgelöst';
-        if (F && F.wald && (x.by != null || !t.y.d && !t.y.b && !t.y.h)) return `${c}× ausgelöst${x.by ? `, dadurch andere ${x.by}×` : ''}`;
-        let g = (x.find ? this.findYield(x) : AG.STAR.gain(x.s)).replace('+', ''); if (/Schild$/.test(g) && t.y.b > 0) g = '';   // steht schon als Schutz da: Es zählt, was der Schild aufgehalten hat
-        const in0 = g && top && g.endsWith(top[1]);
-        return `${c}× ${F && F.kri ? 'entladen' : 'ausgelöst'}${!g || in0 && g === `${AG.fmt(top[0])}${NB}${top[1]}` ? '' : in0 ? `, davon ${g}` : `, +${g}`}`; };
-      const grew = !I && ((this.run.rw || {}).grew || []).find(x => x.k === t.it.k), S = I && AG.itemStats({ id: P.id, plus: P.p });
-      const lack = m && m.find && AG.FINDS[m.id].wald && t.g > 2 && E.waldMiss(t.it.k);
-      const why = lack ? `Es fehlte ${lack}` : m && m.why ? m.h ? `${AG.HEROES[m.h].name} stand nicht auf dem Feld` : (F => F.fx.lift ? 'Berührt kein Fundstück, das gewirkt hat' : F.fx.wish ? 'Berührt kein Stück mit Sternmarke' : F.fx.fork || F.fx.prism ? 'Berührt keinen Kristall, der gewirkt hat' : 'Berührt kein Stück eines Helden auf dem Feld')(AG.FINDS[m.id]) : '';
-      // groß: die Zahl · Entladungen, Mana, Betäubung · sonst nichts
-      const other = !top && !why && ms.find(x => x.g === 3), more = other && other.more != null && Math.round(other.more);
-      const big = top ? [`+${AG.fmt(top[0])} ${top[1]}`, 'k' + top[2]] : more ? [`+${more} Entladung${more > 1 ? 'en' : ''}`, 'k3'] : other ? [(g => g || `${other.v}× ausgelöst`)(other.find && other.us.length ? this.findYield(other) : other.s ? AG.STAR.gain(other.s) : ''), 'k3'] : ['Nichts gebracht', 'k4'];
-      const foot = ms.map(x => x.find ? IF.story(x.st, x.idle || lack ? 'aus' : 'on', { k: t.it.k, hs: E.run().army.filter(a => I ? a.id === P.h : x.us.some(u => u.kind === a.id)) }) + (times(x) || I ? `<p>${I ? IF.mini(x.id) : ''}<small>${times(x)}</small></p>` : '') : x.s ? IF.starFoot(x.id, x.s.lv, times(x)) : '').join('');
-      const head = I ? IF.head({ id: P.id, p: P.p, who: [P.h], line: L.stats(I).map(k => `${L.fmt(k, S[k])}${NB}${AG.STATS[k].name}`).join(', ') })
-        : IF.head({ id: P.id, s: m && m.st ? AG.findStars(m.st) : P.s || 1, who: m ? m.us.map(u => u.kind) : [], line: AG.famText(P.id) });
-      return head + IF.body(IF.say(big[0], why || rest, big[1]) + (grew ? `<div class="if-g">Durch den Sieg gewachsen auf <b>+${String(Math.round(grew.gr * 10) / 10).replace('.', ',')}${NB}%</b></div>` : ''), 'sum')
-        + (foot || (I && IF.perk(P.id)) ? `<div class="if-f">${I && IF.perk(P.id) ? `<p>${IF.perk(P.id)}</p>` : ''}${foot}</div>` : '');
-    },
+    /* Eine Zeile je Held mit Balken; sie führt zu seiner genauen Auswertung. „Heilung“ zählt Schutz (blau) und Heilung (grün) zusammen */
     statsRows(k) {
-      const hs = this.heroes.filter(h => !h.bench).slice().sort((a, b) => (b[k] || 0) - (a[k] || 0));
-      const max = Math.max(1, ...hs.map(h => h[k] || 0));
-      const col = { sDmg: '#d5553f', sTaken: '#5b86c9', sHeal: '#4f9e45' }[k];
-      return hs.map(h => { const H = AG.HEROES[h.kind], v = Math.round(h[k] || 0);
-        return `<div class="bs-row ${h.alive ? '' : 'down'}" style="--c:${H.color}">
+      const art = { sDmg: 'd', sTaken: 't', sHeal: 'x' }[k], G = AG.Bilanz.lage().H, hilf = art === 'x', wert = h => { const x = G.get(h); return hilf ? [x.b, x.h] : [x[art]]; }, sum = h => wert(h).reduce((a, v) => a + v, 0);
+      const hs = this.heroes.filter(h => !h.bench).slice().sort((a, b) => sum(b) - sum(a)), max = Math.max(1, ...hs.map(sum));
+      const col = { sDmg: ['#d5553f'], sTaken: ['#a07c48'], sHeal: ['#4a7fd0', '#4f9e45'] }[k];
+      return hs.map(h => { const H = AG.HEROES[h.kind], w = wert(h), B = !!h.buch;
+        return `<${B ? `button data-bu="${h.uid}" data-k="${art}"` : 'div'} class="bs-row ${h.alive ? '' : 'down'}" style="--c:${H.color}">
           <span class="bs-face">${AG.face(h.kind)}</span>
           <span class="bs-name">${H.name}${h.stars > 1 ? ` <i>${'★'.repeat(h.stars)}</i>` : ''}${h === this._mvp ? ' <em>MVP</em>' : ''}</span>
-          <span class="bs-bar"><i style="width:${v / max * 100}%;background:${col}"></i></span><b>${AG.fmt(v)}</b></div>`; }).join('');
+          <span class="bs-bar">${w.map((v, i) => `<i style="width:${v / max * 100}%;background:${col[i]}"></i>`).join('')}</span><b>${AG.fmt(sum(h))}</b>${B ? '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>' : ''}</${B ? 'button' : 'div'}>`; }).join('')
+        + (hilf ? `<p class="bs-leg"><i style="background:${col[0]}"></i>Schutz<i style="background:${col[1]}"></i>Heilung</p>` : '');
     },
     bindStats(box) {
       const list = box.querySelector('[data-b=stats]');
       if (!list) return;
-      // ein Stück erklärt sich beim Antippen wie das Medaillon in der Pause; steckt ein Fundstück darin, steht es darunter
-      const tips = () => list.querySelectorAll('[data-bz]').forEach(e => e.onclick = () => AG.Info.open(e, this.bzHtml(this._pc[+e.dataset.bz])));
+      // Antippen öffnet die genaue Auswertung (js/bilanz.js)
+      const tips = () => { list.querySelectorAll('[data-bz]').forEach(e => e.onclick = () => AG.Bilanz.stueck(this._pc[+e.dataset.bz].it.k)); list.querySelectorAll('[data-bu]').forEach(e => e.onclick = () => AG.Bilanz.held(this.heroes.find(h => h.uid === +e.dataset.bu), e.dataset.k)); };
       tips();
       box.querySelectorAll('[data-st]').forEach(b => b.onclick = () => {
         const pack = b.dataset.st === 'pack';

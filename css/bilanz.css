@@ -1,0 +1,50 @@
+/* Genaue Auswertung nach dem Kampf (js/bilanz.js): Fenster je Stück und je Held, im Rahmen des Helden-Bildschirms (css/held.css) */
+/* Bühne: links und rechts eine große Zahl, dazwischen das Stück (--o hoch) oder der Held (--fh hoch) */
+.aw .bu { position: relative; flex: 1; min-height: 0; border-radius: 10px; overflow: hidden; isolation: isolate; box-shadow: 0 0 0 2px #d9a648, 0 0 0 3.5px #4a2c12; background: #101a2c; display: grid; grid-template-columns: 94px minmax(0, 1fr) 94px; padding: 0 9px; align-items: center; justify-items: center; color: #ffe9b8; }
+.aw .bu .bg { position: absolute; inset: 0; z-index: -3; background-position: 50% 30%; background-size: 112% auto; }
+.aw .bu .st { position: absolute; z-index: -2; inset: -60px 0; background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,240,190,.2) 0 9deg, transparent 9deg 18deg); -webkit-mask: radial-gradient(circle at 50% 50%, #000 20px, transparent 118px); mask: radial-gradient(circle at 50% 50%, #000 20px, transparent 118px); }
+.aw .bu .vg { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 100px 90px at 50% 50%, color-mix(in srgb, var(--c) 62%, transparent), transparent 80%), linear-gradient(90deg, rgba(8,8,22,.82), rgba(8,8,22,.15) 36% 64%, rgba(8,8,22,.82)); }
+.aw .bu > div { position: relative; z-index: 1; grid-row: 1; text-align: center; } .aw .bu > div:first-of-type { grid-column: 1; } .aw .bu > div:last-of-type { grid-column: 3; }
+.aw .bu .ob { grid-column: 2; grid-row: 1; width: 100%; height: var(--o, 116px); object-fit: contain; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--c) 70%, #fff)) drop-shadow(0 5px 4px rgba(0,0,0,.55)); } .aw .bu .ob.zu { filter: grayscale(1) brightness(.75) drop-shadow(0 5px 4px rgba(0,0,0,.55)); }
+.aw .bu .fi { position: absolute; left: 50%; margin-left: -76px; bottom: 7px; height: var(--fh, 178px); width: 152px; object-fit: contain; object-position: 50% 0; filter: drop-shadow(0 0 9px color-mix(in srgb, var(--c) 60%, transparent)) drop-shadow(0 5px 4px rgba(0,0,0,.5)); }
+.aw .bu div b { display: block; font: 700 29px/32px var(--head); text-shadow: 0 2px 0 #1a0d05, 0 0 8px rgba(0,0,0,.6); white-space: nowrap; } .aw .bu div b.eng { font-size: 22px; }
+/* links und rechts zwei Zeilen Platz: So stehen beide Zahlen (oder Gesicht und Zahl) auf einer Höhe */
+.aw .bu:has(div i) div b { line-height: 42px; }
+.aw .bu div small { display: block; min-height: 32px; font: 600 13px/16px var(--body); color: #f3dcae; text-shadow: 0 1px 2px #000; }
+.aw .bu div i { position: relative; display: block; width: 38px; height: 38px; margin: 0 auto 4px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px var(--hc), 0 0 0 3.5px #ffe9b8; } .aw .bu div i img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cb-in.vor .ob, .cb-in.vor .fi { animation: cb-vor .2s ease-out; } .cb-in.rueck .ob, .cb-in.rueck .fi { animation: cb-rueck .2s ease-out; }
+/* Kacheln: je Posten Zahl, Wort und Anteil; grau = nichts, antippbar mit weiß-goldenem Ring für die gewählte */
+.aw .za { flex: none; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 7px; }
+.cb.aw .za > * { position: relative; min-width: 0; height: 66px; border-radius: 9px; background: linear-gradient(180deg, #fdf3da, #ecd5a4); box-shadow: inset 0 0 0 1.5px #c99a4c, 0 0 0 1.5px #3d2410, 0 3px 4px rgba(0,0,0,.4); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.aw .za > *::before { content: ''; position: absolute; left: 10px; right: 10px; top: 5px; height: 4px; border-radius: 2px; background: var(--g); }
+.aw .za b { font: 700 21px/22px var(--head); color: color-mix(in srgb, var(--g) 78%, #2a1206); margin-top: 10px; white-space: nowrap; } .aw .za small { font: 700 12.5px/14px var(--body); color: #4f371c; } .aw .za em { font: 600 11.5px/13px var(--body); color: #80623c; white-space: nowrap; }
+.aw .za[style*="--n:4"] b { font-size: 19px; } .aw .za[style*="--n:5"] b { font-size: 17px; } .aw .za[style*="--n:4"] em { font-size: 11px; letter-spacing: -.1px; } .aw .za[style*="--n:5"] small { font-size: 11px; }
+.aw .za .nix { filter: saturate(.25); } .aw .za .nix b { opacity: .55; }
+.cb.aw .za .on { box-shadow: 0 0 0 2.5px #fffdf4, 0 0 0 5px #e9a92c, 0 0 12px 4px rgba(255,196,70,.75); z-index: 1; } .aw .za button:active { transform: scale(.97); }
+/* Pergament mit den Zeilen: Bild, Name und Text, wie oft, Zahl; der farbige Grund ist der Balken (--w = Anteil an der längsten Zeile) */
+.aw .pg { flex: none; border: 14px solid transparent; border-image: url(../assets/ui/parchment.webp) 90 fill / 20px stretch; margin: 0 -3px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.4)); }
+.aw .pg h4 { margin: -3px 0 5px; text-align: center; font: 700 14px/18px var(--head); color: #5a3412; white-space: nowrap; }
+/* Fenster mit wählbaren Kacheln: feste Bühne (--bh), das Pergament füllt den Rest */
+.aw .fest .bu { flex: none; height: var(--bh); } .aw .fest .haupt { flex: 1; min-height: 0; }
+.aw .rr { display: flex; flex-direction: column; gap: 5px; }
+.cb.aw .rr > * { position: relative; width: 100%; height: var(--z, 46px); border-radius: 11px; overflow: hidden; background: rgba(110,67,29,.13); display: grid; grid-template-columns: 38px minmax(0, 1fr) 34px 52px; column-gap: 9px; align-items: center; padding: 0 11px 0 5px; isolation: isolate; text-align: left; color: #3a2210; }
+.aw .rr > *::before { content: ''; position: absolute; z-index: -1; left: 0; top: 0; bottom: 0; width: calc(48px + (100% - 158px) * var(--w)); border-radius: 9px; background: linear-gradient(180deg, color-mix(in srgb, var(--g) 46%, #fff3d8), color-mix(in srgb, var(--g) 62%, #f0d9a8)); }
+.aw .rr i { position: relative; box-sizing: border-box; width: 38px; height: 38px; border-radius: 50%; overflow: hidden; background: #fff8e6; box-shadow: 0 0 0 2px var(--hc); display: grid; place-items: center; }
+.aw .rr[style*="--z:38"] i { width: 32px; height: 32px; justify-self: center; }
+.aw .rr i .face { width: 100%; height: 100%; object-fit: cover; display: block; }
+.aw .rr i.k { border-radius: 9px; box-shadow: 0 0 0 1.5px #a9793f; } .aw .rr i.k > img, .aw .rr i.k > .ic { width: 84%; height: 84%; object-fit: contain; display: block; } .aw .rr i.k.f > img { width: 100%; height: 100%; object-fit: cover; } .aw .rr i.k.g > img { width: 94%; height: 94%; }
+.aw .rr i.k.r { background: #2b2026; } .aw .rr i.k.r .afx { width: 28px; height: 28px; } .aw .rr i.k.w svg { width: 22px; height: 22px; fill: #8a5a26; }
+.aw .rr p { margin: 0; min-width: 0; } .aw .rr p b { display: block; font: 700 15.5px/19px var(--head); color: #2a1206; white-space: nowrap; overflow: hidden; } .aw .rr p small { display: block; font: 600 12.5px/15px var(--body); color: #4f371c; white-space: nowrap; overflow: hidden; }
+.aw .rr u { text-decoration: none; text-align: right; font: 700 15px/18px var(--body); color: #4f371c; white-space: nowrap; justify-self: end; } .aw .rr q { quotes: none; text-align: right; font: 700 20px/22px var(--head); color: color-mix(in srgb, var(--g) 70%, #2a1206); white-space: nowrap; justify-self: end; }
+.aw .rr .null::before, .aw .rr .neg::before { display: none; } .aw .rr .null { filter: grayscale(.6); opacity: .62; } .aw .rr button:active { filter: brightness(1.08); }
+/* Kette: was es ausgelöst hat und was es danach auslöste */
+.aw .ke { display: grid; grid-template-columns: 1fr 1fr; margin: 0 -5px; } .aw .ke > div + div { border-left: 1.5px solid rgba(160,112,52,.4); } .aw .ke h4 { margin-bottom: 4px; }
+.aw .ke p { margin: 0; height: 26px; display: flex; justify-content: center; gap: 9px; } .aw .ke span { display: flex; align-items: center; gap: 3px; font: 700 14px/18px var(--body); color: #3a2210; white-space: nowrap; } .aw .ke span b { font: inherit; } .aw .ke span q { quotes: none; } .aw .ke img { width: 26px; height: 26px; object-fit: contain; display: block; } .aw .ke .no { font-weight: 600; color: #80623c; }
+.aw .wn { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(180deg, #ffe7a0, #e2a03a); box-shadow: inset 0 0 0 1.5px #fff3cf, 0 0 0 1.5px #8a5a26; } .aw .wn svg { width: 15px; height: 15px; fill: #5a2f0c; display: block; }
+/* Eine Zeile zum Sternfeld, zum Wachstum oder warum es nichts gebracht hat */
+.aw .fe p { margin: 0; display: grid; grid-template-columns: 30px auto; column-gap: 10px; justify-content: center; align-items: center; } .aw .fe .ic { width: 30px; height: 30px; } .aw .fe .leer .ic { filter: grayscale(1); opacity: .7; } .aw .fe .wn { justify-self: center; width: 28px; height: 28px; }
+.aw .fe b { display: block; font: 700 14px/18px var(--head); color: #2f6b22; white-space: nowrap; } .aw .fe .leer b { color: #a53a26; } .aw .fe small { display: block; font: 600 12.5px/16px var(--body); color: #4f371c; white-space: nowrap; }
+.aw .fe p.tx { display: block; text-align: center; font: 600 13.5px/18px var(--body); color: #4f371c; } .aw .fe.rot h4 { color: #a53a26; }
+/* Hat ein Stück nicht gewirkt: seine Bildergeschichte mit dem, was fehlt */
+.aw .so .bk { margin: 0 auto; }
+@media (max-height: 780px) { .cb.aw .za > * { height: 60px; } .aw .pg { border-width: 11px; } .aw .pg h4 { margin: -2px 0 3px; } .aw .rr { gap: 4px; } .aw .rr[style*="--z:54"] { --z: 48px !important; } }

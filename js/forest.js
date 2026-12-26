@@ -125,7 +125,7 @@
     ['leitwolf', 'Leitwolf', 'jagd', 'uhr', 8, { z: 1, zs: 'jagd', ex: 4, wahl: 'Alle 8 Sekunden lösen alle Jagd-Stücke im Rucksack aus.' }, 'Er heult nie. Er wartet.'],
     ['urwurzel', 'Urwurzel', 'dorn', '', 0, { fx: { root: 1 }, ex: 4, wahl: 'Jeder Stich trifft auch die Gegner daneben.' }, 'Älter als der Wald, sagt der Wald.'],
     ['bernsteintropfen', 'Bernstein\u00ADtropfen', 'bluete', '', 0, { fx: { rise: 0.5 }, med: 1, word: 'Steht wieder auf', ex: 4, wahl: 'Fällt ein Held, steht er einmal je Kampf mit 50\u00a0% Leben wieder auf.' }, 'Darin schläft ein zweiter Atemzug.'],
-    ['vollmond', 'Vollmond', 'mond', '', 0, { fx: { full: 1 }, med: 1, count: 'max', ex: 4, wahl: 'Jede Fähigkeit deiner Helden wirkt sofort noch einmal.' }, 'Alles ist heute ein bisschen mehr.'],
+    ['vollmond', 'Vollmond', 'mond', '', 0, { fx: { full: 1 }, med: 1, ex: 4, wahl: 'Jede Fähigkeit deiner Helden wirkt sofort noch einmal.' }, 'Alles ist heute ein bisschen mehr.'],
     ['kroetenkrone', 'Kröten\u00ADkrone', 'pilz', '', 0, { fx: { crown: 1 }, ex: 4, wahl: 'Gift zählt doppelt.' }, 'Geküsst wurde sie nie. Sie hat es überlebt.'],
     ['feenstaub', 'Feenstaub', '', '', 0, { fx: { lift: 1 }, ex: 8, wahl: 'Fundstücke, die er berührt, zählen einen Stern höher.' }, 'Eine Prise macht aus Gut noch Besser.'],
     ['mondwolf', 'Mondwolf', 'jagd mond', '', 0, { eq: { krit: 'faehig' }, ex: 8, wahl: 'Jeder kritische Treffer zählt auch als Fähigkeit.' }, 'Heult nicht den Mond an. Er ist verwandt.'],
@@ -164,7 +164,7 @@
     const z = s.split('/'), m = z.flatMap((r, y) => [...r].map((c, x) => c === 'X' ? [x, y] : 0).filter(Boolean)); return { b: [z[0].length, z.length], n: m.length, m }; };
   /* Ein Stück löst im Kampf aus (Medaillon, Zählwerk), wenn es ein Wann hat oder eine besondere Wirkung (med) */
   const put = (id, name, B, o) => {
-    F['f_' + id] = Object.assign({ name, icon: 'itm-f_' + id, at: 1, wald: 1 }, B, { fx: {}, w: [], p: 0, a: {}, price: B.n, count: 'max' }, o, o.w && o.w.length ? { med: 1 } : null); };
+    F['f_' + id] = Object.assign({ name, icon: 'itm-f_' + id, at: 1, wald: 1 }, B, { fx: {}, w: [], p: 0, a: {}, price: B.n, count: o.w && o.w.length ? 'max' : 'sum' }, o, o.w && o.w.length ? { med: 1 } : null); };
   L.forEach(([id, name, fam, b, w, p, a, o, desc]) => { const f = fams(fam), B = form(b); put(id, name, B, Object.assign({ fam: f, w: w ? w.split(' ') : [], p, a: was(a, B.n, p, f || []), rel: a, desc }, o)); });
   G.forEach(([id, name, fam, w, p, o, desc]) => put(id, name, form('1x1'), Object.assign({ fam: fams(fam), w: w ? w.split(' ') : [], p, glanz: 1, pick: 1, price: 0, note: 'Je Expedition wählst du eins.', desc }, o)));
   R.forEach(([id, name, x, y, desc, b, eig]) => { const A = F['f_' + x], B = F['f_' + y], f = [...new Set([...(A.fam || []).slice(0, (B.fam || []).length > 0 && !(B.fam || []).includes((A.fam || [])[0]) ? 1 : 2), ...(B.fam || [])])].slice(0, 2), p = Math.max(A.p, B.p), a = {};

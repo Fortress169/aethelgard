@@ -154,6 +154,7 @@
       : k === 'def' ? [['Hält vom Schaden ab', pct(1 - 100 / (100 + 3 * s.def))]] : [['Schläge je Sekunde', komma(s.spd, 2)]]); });
 
   AG.Held = {
+    kopf, grund,   // auch für die Auswertung (js/bilanz.js)
     open(o) { const p = Object.assign({ field: [], roles: [], bigs: [], i: 0 }, o); return fenster(p.list, p.i, e => held(e, p), p.foot, tippHeld, p.onClose, 'held'); },
     foe(o) { return fenster(o.list, o.i, e => gegner(e, o), () => [{ t: 'Schließen', gold: 1 }], tippGegner, o.onClose, 'foe'); }
   };
