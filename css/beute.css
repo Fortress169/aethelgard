@@ -42,7 +42,7 @@
 .lr-wer img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .lr-st .lr-wer { position: absolute; z-index: 2; right: -5px; top: -6px; }
 .lr-neu { position: absolute; z-index: 2; left: -5px; top: -5px; width: 13px; height: 13px; box-sizing: border-box; border-radius: 50%; background: #d9361f; border: 2px solid #fff6dc; box-shadow: 0 0 0 1px #6b4520; }
-.lr-st .mx-plus, .lr-st .mx-q { position: absolute; z-index: 2; left: auto; right: 0; top: auto; bottom: 0; width: auto; height: auto; padding: 0 4px; border: 0; border-radius: 8px 0 8px 0; background: #fff6dc; box-shadow: -1px -1px 0 rgba(107,69,32,.35); font: 800 13px/16px var(--body); color: #3a2208; text-shadow: none; }
+.lr-st .mx-plus, .lr-st .mx-q { position: absolute; z-index: 2; left: auto; right: 0; top: auto; bottom: 0; width: auto; height: auto; padding: 0 4px; border: solid #c9ac7c; border-width: 1px 0 0 1px; border-radius: 8px 0 8px 0; background: #fff6dc; box-shadow: none; font: 800 13px/16px var(--body); color: #3a2208; text-shadow: none; }
 .lr-st.vanish { transition: transform .24s ease-in, opacity .24s ease-in; transform: scale(.4); opacity: 0; }
 
 /* Verkaufen: Gewähltes trägt den weiß-goldenen Ring und einen Haken, der Rest tritt zurück */
