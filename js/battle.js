@@ -2355,6 +2355,17 @@
     },
     drawLeaps(c, t) {
       const col = AG.FOE_ABIL.leap.color; c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+      if (window.LEAPART === 'gesicht') {
+        this.leapPlans().forEach(({ u, t: h }) => {
+          const b = this.tile(h.r, h.c), R = b.tw * 0.235, x = b.x, y = b.y - b.tw * 1.31 + Math.sin(t * 4) * 1.5, im = (this._li = this._li || Object.assign(new Image(), { src: AG.unitSrc(u.kind, 'big') }));
+          this.footRing(c, [h.r, h.c], 0, '196,107,224', 0.75 + 0.25 * Math.sin(t * 6), 3);
+          c.beginPath(); c.arc(x, y, R + 3.5, 0, 6.283); c.fillStyle = 'rgba(20,10,20,.7)'; c.fill(); c.beginPath(); c.arc(x, y, R + 2, 0, 6.283); c.fillStyle = col; c.fill();
+          c.save(); c.beginPath(); c.arc(x, y, R - 0.5, 0, 6.283); c.clip(); c.fillStyle = '#f3e2ff'; c.fill();
+          if (im.complete && im.width) { const K = window.LEAPK || [.5, .3, .36], H = R * 2 / K[2], W = H * im.width / im.height; c.drawImage(im, x - K[0] * W, y - K[1] * H, W, H); }
+          c.restore();
+        });
+        c.restore(); return;
+      }
       this.leapPlans().forEach(({ u, t: h }) => {
         const a = this.tile(u.r, u.c), b = this.tile(h.r, h.c), side = a.x <= this.W / 2 ? -1 : 1, x0 = a.x + side * a.tw * 0.2, y0 = a.y - a.tw * 0.1, x1 = b.x + side * b.tw * 0.1, y1 = b.y - b.tw * 0.62;
         const mx = Math.max(16, Math.min(this.W - 16, (x0 + x1) / 2 + side * a.tw * 1.15)), my = (y0 + y1) / 2 - a.tw * 0.5;
