@@ -1,8 +1,8 @@
 /* Bildergeschichten zu den Fundstücken (js/szene.js): zwei Bilder „das passiert → das macht das Teil“ und die Zahl dazu.
-   .bs = groß (Wahl nach dem Kampf) · .bk = schmal (Laden, Kampf, Bilanz, Kodex, Begegnung). --k = Größe der Bühne von 160 × 86 */
-.bs, .bk { position: relative; box-sizing: border-box; font-family: var(--body); color: #3a2210; font-variant-numeric: lining-nums; text-align: center; white-space: normal; }
-.bs *, .bk * { box-sizing: border-box; margin: 0; }
-.sz q, .bs q { quotes: none; white-space: nowrap; }
+   .szg = groß (Wahl nach dem Kampf) · .bk = schmal (Laden, Kampf, Bilanz, Kodex, Begegnung). --k = Größe der Bühne von 160 × 86 */
+.szg, .bk { position: relative; box-sizing: border-box; font-family: var(--body); color: #3a2210; font-variant-numeric: lining-nums; text-align: center; white-space: normal; }
+.szg *, .bk * { box-sizing: border-box; margin: 0; }
+.sz q, .szg q { quotes: none; white-space: nowrap; }
 /* ---------- Rahmen und Bühne ---------- */
 .sz { position: relative; display: block; overflow: hidden; border-radius: 8px; background: #1a2a3c url(../assets/backgrounds/expedition_fluesterwald.webp) 50% 19% / 260% auto; box-shadow: 0 0 0 1.5px #e9bd62, 0 0 0 3px #6d4219, 0 3px 5px 2px rgba(60,30,0,.35); }
 .sz.grotte { background-image: url(../assets/backgrounds/expedition_kristallgrotte.webp); background-position: 50% 30%; }
@@ -28,19 +28,19 @@
 .sz-b .ec { position: absolute; left: 36px; top: 7px; width: 88px; height: 90px; padding: 3px; display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 38px; gap: 4px; border-radius: 9px 0 0 0; background: #8a5a30; box-shadow: 0 0 0 2px #d9a648, 0 3px 6px rgba(0,0,0,.5); } .sz-b .ec i { border-radius: 6px; background: #4d2f17; box-shadow: inset 0 2px 4px rgba(0,0,0,.5); }
 
 /* ---------- Groß: auf dem Pergament der Wahl ---------- */
-.bs { --k: .982; width: 100%; height: 100%; padding: 16px 17px 13px; text-align: center; display: flex; flex-direction: column; }
-.bs .z { flex: none; display: grid; grid-template-columns: 1fr 25px 1fr; align-items: start; } .bs .sz { height: 86px; }
-.bs .ar { height: 86px; display: grid; place-items: center; } .bs .ar svg { width: 17px; height: 22px; display: block; fill: #8a4a12; }
-.bs .c { height: 41px; padding-top: 6px; display: grid; place-items: center; font: 700 14px/17px var(--body); color: #3a2210; text-wrap: balance; } .bs .c.lang { font-size: 13px; line-height: 16px; }
-.bs .li-n { flex: none; height: 1.5px; margin: 1px 3px 0; background: linear-gradient(90deg, transparent, #b98a4a 12%, #b98a4a 88%, transparent); }
-.bs .v { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-.bs .w { display: flex; align-items: center; justify-content: center; white-space: nowrap; font: 800 19px/25px var(--body); color: #22703b; } .bs .w > img { width: 25px; height: 25px; object-fit: contain; margin-right: 6px; } .bs .w > b { font: 700 21px/25px var(--head); margin-right: 6px; }
-.bs .w.viel { font-size: 15px; } .bs .w.viel > b { font-size: 18px; margin-right: 4px; } .bs .w.viel > img { width: 21px; height: 21px; margin-right: 5px; } .bs .w.viel > img:not(:first-child), .bs .w.viel > b.neu { margin-left: 14px; }
-.bs .w.eng { font-size: 13.5px; } .bs .w.eng > b { font-size: 16px; } .bs .w.eng > img { width: 19px; height: 19px; margin-right: 4px; } .bs .w.eng > img:not(:first-child) { margin-left: 9px; }
-.bs .w.eng2 { font-size: 12px; letter-spacing: -.1px; } .bs .w.eng2 > b { font-size: 14.5px; margin-right: 3px; } .bs .w.eng2 > img { width: 17px; height: 17px; margin-right: 3px; } .bs .w.eng2 > img:not(:first-child) { margin-left: 7px; }
-.bs .w em { font-style: normal; } .bs .w.kurz em { display: none; }
-.bs .w s, .bk .w s { text-decoration: none; color: #7a6243; font: 600 .82em/1 var(--body); margin-right: 5px; white-space: nowrap; }
-.bs small { font: 600 13px/17px var(--body); color: #6b4d2c; } .bs small i, .bk small i { font-style: normal; opacity: .75; } .bs small b { font: inherit; font-weight: 800; color: #1f7a2c; }
+.szg { --k: .982; width: 100%; height: 100%; padding: 16px 17px 13px; text-align: center; display: flex; flex-direction: column; }
+.szg .z { flex: none; display: grid; grid-template-columns: 1fr 25px 1fr; align-items: start; } .szg .sz { height: 86px; }
+.szg .ar { height: 86px; display: grid; place-items: center; } .szg .ar svg { width: 17px; height: 22px; display: block; fill: #8a4a12; }
+.szg .c { height: 41px; padding-top: 6px; display: grid; place-items: center; font: 700 14px/17px var(--body); color: #3a2210; text-wrap: balance; } .szg .c.lang { font-size: 13px; line-height: 16px; }
+.szg .li-n { flex: none; height: 1.5px; margin: 1px 3px 0; background: linear-gradient(90deg, transparent, #b98a4a 12%, #b98a4a 88%, transparent); }
+.szg .v { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.szg .w { display: flex; align-items: center; justify-content: center; white-space: nowrap; font: 800 19px/25px var(--body); color: #22703b; } .szg .w > img { width: 25px; height: 25px; object-fit: contain; margin-right: 6px; } .szg .w > b { font: 700 21px/25px var(--head); margin-right: 6px; }
+.szg .w.viel { font-size: 15px; } .szg .w.viel > b { font-size: 18px; margin-right: 4px; } .szg .w.viel > img { width: 21px; height: 21px; margin-right: 5px; } .szg .w.viel > img:not(:first-child), .szg .w.viel > b.neu { margin-left: 14px; }
+.szg .w.eng { font-size: 13.5px; } .szg .w.eng > b { font-size: 16px; } .szg .w.eng > img { width: 19px; height: 19px; margin-right: 4px; } .szg .w.eng > img:not(:first-child) { margin-left: 9px; }
+.szg .w.eng2 { font-size: 12px; letter-spacing: -.1px; } .szg .w.eng2 > b { font-size: 14.5px; margin-right: 3px; } .szg .w.eng2 > img { width: 17px; height: 17px; margin-right: 3px; } .szg .w.eng2 > img:not(:first-child) { margin-left: 7px; }
+.szg .w em { font-style: normal; } .szg .w.kurz em { display: none; }
+.szg .w s, .bk .w s { text-decoration: none; color: #7a6243; font: 600 .82em/1 var(--body); margin-right: 5px; white-space: nowrap; }
+.szg small { font: 600 13px/17px var(--body); color: #6b4d2c; } .szg small i, .bk small i { font-style: normal; opacity: .75; } .szg small b { font: inherit; font-weight: 800; color: #1f7a2c; }
 
 /* ---------- Schmal: im Laden, im Kampf, in der Bilanz, im Kodex ---------- */
 .bk { --k: .64; display: grid; grid-template-columns: 1fr 14px 1fr 72px; align-items: stretch; height: 75px; padding: 5px 4px 5px 6px; border-radius: 10px; background: #f0e3c4; }

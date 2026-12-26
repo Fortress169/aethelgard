@@ -1403,7 +1403,7 @@ window.AG = window.AG || {};
     if (amped) amt *= 1 + src.sfAV;
     if (src.nearHand && src !== tgt && cheb(src, tgt) === 1) amt *= 1.3;
     if (tgt.curseT > this.time) amt *= 0.5;
-    tgt.shield += amt; src.sHeal = (src.sHeal || 0) + amt;
+    tgt.shield += amt; src.sHeal = (src.sHeal || 0) + amt; src.sShield = (src.sShield || 0) + amt;   // sHeal: beides zusammen (Reiter „Heilung“), sShield: nur der Schild
     if (tgt.q) tgt.q.sg += amt;
     if (tgt.fd) this.fdShield(tgt, amt);
     if (src.q && this.casting === src) src.q.ss += amt;

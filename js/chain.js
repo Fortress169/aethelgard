@@ -102,11 +102,11 @@
   };
   P.fdAgain = function (u, k) {
     const f = u.fd && u.fd[k]; if (!f || u.bench) return;
-    const d0 = u.sDmg || 0, h0 = u.sHeal || 0, n0 = this.timers.length; u.again = 1; u.glow = 0.8;
+    const d0 = u.sDmg || 0, h0 = u.sHeal || 0, s0 = u.sShield || 0, n0 = this.timers.length; u.again = 1; u.glow = 0.8;
     try { this.skill(u); } finally { u.again = 0; }
     this.chEv(u, 'faehig', 1);
     this.timers.slice(n0).forEach(t => { t.fk = k; t.more = 1; });   // Geschosse: ihr Treffer kommt erst noch
-    f.gd += (u.sDmg || 0) - d0; f.gh += (u.sHeal || 0) - h0; this.fdTap(u, f);
+    const sh = (u.sShield || 0) - s0; f.gd += (u.sDmg || 0) - d0; f.gs += sh; f.gh += (u.sHeal || 0) - h0 - sh; this.fdTap(u, f);
   };
 
   /* ---------- Ertrag dessen, was der Held selbst besser kann ---------- */
