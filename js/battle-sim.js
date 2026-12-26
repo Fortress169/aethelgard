@@ -238,7 +238,7 @@ window.AG = window.AG || {};
         this.emit({ t: 'shout', u: h, text: 'Wurzelgriff' });
       }
       if (h.tal === 'lumi') { this.emit({ t: 'shout', u: h, text: 'Lichtschild' }); }
-      if (h.tal === 'lumi') heroes.filter(a => a !== h && !a.bench && cheb(a, h) === 1).forEach(a => this.shieldUp(h, a, a.maxHp * 0.15));
+      if (h.tal === 'lumi') heroes.filter(a => a !== h && !a.bench && cheb(a, h) === 1).forEach(a => this.shieldUp(h, a, a.maxHp * 0.15, 'tal'));
       if (h.tal === 'rhen' && foes.length) {
         // hinter die gegnerische Reihe: freies Feld neben dem hintersten Gegner
         const back = foes.slice().sort((a, b) => a.r - b.r)[0];
@@ -322,18 +322,18 @@ window.AG = window.AG || {};
     const t = u.ramT; u.ramT = null;
     if (t && t.alive && cheb(u, t) <= 1) {
       if (isTank(t)) {
-        this.damage(u, t, u.atk * 0.4); u.stun = Math.max(u.stun, 3); this.damage(t, u, t.atk * 1.5);
+        this.damage(u, t, u.atk * 0.4, { q: '#rammbock' }); u.stun = Math.max(u.stun, 3); this.damage(t, u, t.atk * 1.5);
         this.fx('impact', t, { s: 1.3, dur: 0.4 }); this.emit({ t: 'shake', v: 3 });
         this.emit({ t: 'shout', u: t, text: 'Abgeblockt!', col: '#6aa8ff' });
       } else {
-        this.damage(u, t, t.maxHp * (u.plan ? AG.PLAN_FX.ram : 0.45) * this.shelter(t), { raw: true, noCrit: true }); t.stun = Math.max(t.stun, u.plan ? AG.PLAN_FX.ramStun : 2.5);
+        this.damage(u, t, t.maxHp * (u.plan ? AG.PLAN_FX.ram : 0.45) * this.shelter(t), { raw: true, noCrit: true, q: '#rammbock' }); t.stun = Math.max(t.stun, u.plan ? AG.PLAN_FX.ramStun : 2.5);
         this.fx('impact', t, { s: 1.6, dur: 0.45 }); this.emit({ t: 'shake', v: 6 });
         this.emit({ t: 'shout', u: t, text: 'Umgerannt!', col: AG.FOE_ROLES.rammbock.color });
         // Wucht: wer dahinter in der Spalte steht, wird mitgerissen (ein Verteidiger fängt sie auf)
         const hs = this.units.filter(h => h.alive && !h.bench && h.side === t.side && h.c === t.c && h.r > t.r).sort((a, b) => a.r - b.r);
         for (const h of hs) {
           if (isTank(h)) { this.emit({ t: 'shout', u: h, text: 'Aufgefangen', col: '#6aa8ff' }); break; }
-          this.damage(u, h, h.maxHp * (u.plan ? AG.PLAN_FX.ram : 0.45) * 0.5 * this.shelter(h), { raw: true, noCrit: true }); h.stun = Math.max(h.stun, 1.5);
+          this.damage(u, h, h.maxHp * (u.plan ? AG.PLAN_FX.ram : 0.45) * 0.5 * this.shelter(h), { raw: true, noCrit: true, q: '#rammbock' }); h.stun = Math.max(h.stun, 1.5);
           this.fx('impact', h, { s: 1.1, dur: 0.35 });
         }
       }
@@ -351,7 +351,7 @@ window.AG = window.AG || {};
     if (u.fireAcc < 0.5) return;
     const k = u.fireAcc; u.fireAcc = 0;
     this.enemiesOf(u).filter(h => !h.bench && !(h.riseT > this.time) && u.fireCells.some(([r, c]) => Math.round(h.py) === r && Math.round(h.px) === c))
-      .forEach(h => { this.damage(u, h, h.maxHp * 0.1 * k * this.shelter(h), { raw: true, noCrit: true, guarded: true }); });
+      .forEach(h => { this.damage(u, h, h.maxHp * 0.1 * k * this.shelter(h), { raw: true, noCrit: true, guarded: true, q: '#brandstifter' }); });
   };
   const STEAL_T = 15;
   /* Fallensteller: wer auf eine scharfe Falle tritt, sitzt fest (Verteidiger treten sie einfach los) */
@@ -363,7 +363,7 @@ window.AG = window.AG || {};
       tr[2] = 0;
       this.fx('shard', h, { s: 1, dur: 0.5 });
       if (isTank(h)) { this.emit({ t: 'shout', u: h, text: 'Losgetreten', col: '#5fcf7a' }); continue; }
-      this.damage(u, h, h.maxHp * (u.plan ? AG.PLAN_FX.trap : 0.12) * this.shelter(h), { raw: true, noCrit: true, guarded: true });
+      this.damage(u, h, h.maxHp * (u.plan ? AG.PLAN_FX.trap : 0.12) * this.shelter(h), { raw: true, noCrit: true, guarded: true, q: '#fallensteller' });
       h.stun = Math.max(h.stun, u.plan ? AG.PLAN_FX.trapStun : 3); h.wind = null;
       h.preyT = this.time + h.stun + 1.5;   // wer festsitzt, wird zur Beute
       this.emit({ t: 'shout', u: h, text: 'Falle!', col: AG.FOE_ROLES.fallensteller.color });
@@ -395,7 +395,7 @@ window.AG = window.AG || {};
     p.moves.forEach(m => {
       const h = m.h;
       if (m.crash) {
-        this.damage(u, h, h.maxHp * 0.12 * this.shelter(h), { raw: true, noCrit: true });
+        this.damage(u, h, h.maxHp * 0.12 * this.shelter(h), { raw: true, noCrit: true, q: '#sturmrufer' });
         h.stun = Math.max(h.stun, 1.5); this.fx('impact', h, { s: 1.2, dur: 0.4 });
       } else { h.c = m.to; h.target = null; h.retarget = 0; h.wind = null; h.dash = 1; h.fast0 = h.fast || 1; h.fast = 4; }
     });
@@ -413,7 +413,7 @@ window.AG = window.AG || {};
     p.pulls.forEach(m => {
       const h = m.h;
       if (m.hold) { this.emit({ t: 'shout', u: h, text: 'Hält stand', col: '#5fcf7a' }); return; }
-      this.damage(u, h, h.maxHp * 0.08, { raw: true, noCrit: true });
+      this.damage(u, h, h.maxHp * 0.08, { raw: true, noCrit: true, q: '#strudel' });
       h.stun = Math.max(h.stun, 0.6);
       if (!m.stuck) { h.r = m.r; h.c = m.c; h.target = null; h.retarget = 0; h.wind = null; h.dash = 1; h.fast0 = h.fast || 1; h.fast = 4; }
     });
@@ -452,7 +452,7 @@ window.AG = window.AG || {};
     this.anim(u, 'attack', 0.5);
     // je voller die Reihe, desto härter trifft es jeden darin
     const hit = this.enemiesOf(u).filter(h => !h.bench && h.r === row);
-    hit.forEach(h => { this.damage(u, h, h.maxHp * 0.07 * hit.length * this.shelter(h), { raw: true, noCrit: true }); this.fx('impact', h, { s: 1.3, dur: 0.4 }); });
+    hit.forEach(h => { this.damage(u, h, h.maxHp * 0.07 * hit.length * this.shelter(h), { raw: true, noCrit: true, q: '#belagerer' }); this.fx('impact', h, { s: 1.3, dur: 0.4 }); });
     this.emit({ t: 'shake', v: 4 });
     if (!u.abSaid) { u.abSaid = 1; this.emit({ t: 'shout', u, text: 'Belagerer!', col: AG.FOE_ROLES.belagerer.color }); }
   };
@@ -516,7 +516,7 @@ window.AG = window.AG || {};
       const s = (fdAll(h, 'ward') || []).find(x => x.used < x.ward);   // bei mehreren Augen eins nach dem anderen
       if (!s) return false;
       s.used++; if (B.dmg) s.gb += h.maxHp * B.dmg;
-      if (s.wardUp && !up++) this.alliesOf(h).filter(x => !x.bench).forEach(x => { const s0 = x.shield; this.shieldUp(h, x, x.maxHp * s.wardUp); s.gs += x.shield - s0; });
+      if (s.wardUp && !up++) this.alliesOf(h).filter(x => !x.bench).forEach(x => { const s0 = x.shield; this.shieldUp(h, x, x.maxHp * s.wardUp, s.k); s.gs += x.shield - s0; });
       this.fx('shard', h, { h: 0.45, s: 0.8, dur: 0.4 }); this.fdFire(h, s, { text: AG.FINDS[s.id].word });
       return true;
     };
@@ -525,7 +525,7 @@ window.AG = window.AG || {};
       // Bernsteinflut: Wer in der markierten Reihe steht, erstarrt. Danach markiert der Wächter die Reihe, in der jetzt die meisten stehen.
       p.hit.forEach(h => {
         h.stun = Math.max(h.stun, B.stun); h.wind = null;
-        if (B.dmg) this.damage(u, h, h.maxHp * B.dmg, { raw: true, noCrit: true });
+        if (B.dmg) this.damage(u, h, h.maxHp * B.dmg, { raw: true, noCrit: true, q: '!' + u.big });
         this.fx('shard', h, { h: 0.15, s: 1.1, dur: 0.6, rot: -Math.PI / 2 });
         this.fx('impact', h, { h: 0.1, s: 1.1, dur: 0.4 });
         this.emit({ t: 'shout', u: h, text: 'Versiegelt', col });
@@ -538,7 +538,7 @@ window.AG = window.AG || {};
       // Funkenregen: trifft alle, die auf einem der markierten Felder stehen
       // Eiszapfen: dasselbe für eine ganze Spalte, dazu friert ein, wen es trifft
       p.hit.forEach(h => {
-        this.fx('impact', h, { h: 0.1, s: 1.2, dur: 0.45 }); this.damage(u, h, h.maxHp * B.dmg, { raw: true, noCrit: true });
+        this.fx('impact', h, { h: 0.1, s: 1.2, dur: 0.45 }); this.damage(u, h, h.maxHp * B.dmg, { raw: true, noCrit: true, q: '!' + u.big });
         if (B.stun && h.alive) { h.stun = Math.max(h.stun, B.stun); h.wind = null; h.iceT = this.time + B.stun; this.emit({ t: 'shout', u: h, text: B.word, col: '#8fdcff' }); }
       });
       this.emit({ t: 'bighit', u, hit: p.hit });
@@ -548,7 +548,7 @@ window.AG = window.AG || {};
       const hit = all.filter(h => !ward(h));
       this.armOff(u, B.rest);
       this.emit({ t: 'armor', u, storm: 1 }); this.emit({ t: 'bighit', u, hit });
-      hit.forEach(h => { this.fx('shard', h, { h: 0.45, s: 1.1, dur: 0.5 }); this.fx('impact', h, { h: 0.3, s: 1.2, dur: 0.45 }); this.damage(u, h, h.maxHp * B.dmg, { raw: true, noCrit: true }); });
+      hit.forEach(h => { this.fx('shard', h, { h: 0.45, s: 1.1, dur: 0.5 }); this.fx('impact', h, { h: 0.3, s: 1.2, dur: 0.45 }); this.damage(u, h, h.maxHp * B.dmg, { raw: true, noCrit: true, q: '!' + u.big }); });
       this.emit({ t: 'shake', v: 9 });
     } else if (B.kind === 'ziel') {
       const t = bigTarget(u, hs);
@@ -739,6 +739,16 @@ window.AG = window.AG || {};
   /* Wie stark Fähigkeiten wirken: Ausrüstung und Meisterstück */
   const ampOf = u => (1 + ((u.perks || NOP).amp || 0)) * (u.master ? 1.4 : 1);
 
+  /* ---------- Mitschrift für die Auswertung nach dem Kampf (js/bilanz.js) ---------- */
+  /* u.buch = { d: Schaden, t: eingesteckt, s: Schild, h: Heilung, n: Fähigkeiten }, je Posten { Quelle: [Summe, wie oft, davon Krits] }.
+     Quelle bei d, s, h (o.q, sonst selbst erkannt): t Treffer · f Fähigkeit · Nummer = dieses Stück im Rucksack (auch sein Sternfeld) · tal Talent ·
+       aus der Ausrüstung: th Dornen, ls Lebensraub, rg Regeneration, st Schild zu Kampfbeginn, lo Notschild, rv wieder aufgestanden.
+     Quelle bei t: der Gegner („wolf“, Anführer „wolf*“), mit „|“ dahinter, wenn es kein Treffer war („wolf|f“ seine Fähigkeit, „wolf|burn“ sein Feuer),
+       „#“ + Rolle oder „!“ + Großangriff.
+     Geführt wird sie nur im echten Kampf (trackGear), nie in den unsichtbaren Messungen. Auf den Kampf hat sie keinen Einfluss. */
+  const buche = (o, k, v, c = 0, n = 1) => { const e = o[k] || (o[k] = [0, 0, 0]); e[0] += v; e[1] += n; e[2] += c; };
+  const vonWem = (u, q) => /^[#!]/.test(q) ? q : u.kind + (u.leader ? '*' : '') + (q === 't' ? '' : q === 'f' ? '|f' : q);
+
   const RAGE_T = 60;
   P.damage = function (src, tgt, base, o = {}) {
     if (!tgt.alive) return 0;
@@ -758,8 +768,9 @@ window.AG = window.AG || {};
     if (tgt.bigT != null && src.side === 'hero' && (this.casting === src || o.skill)) this.disturb(tgt);
     if (src.bite && !o.raw) { base *= 2; src.bite = 0; }
     // Meuchler: der erste Stich sitzt – ein großer Teil des Lebens, außer beim Beschützer
-    if (src.ambush && !o.raw) { src.ambush = 0; if (!isTank(tgt)) { this.damage(src, tgt, tgt.maxHp * (src.plan ? AG.PLAN_FX.ambush : 0.4) * this.shelter(tgt), { raw: true, noCrit: true }); if (src.plan) tgt.stun = Math.max(tgt.stun, AG.PLAN_FX.ambushStun); this.fx('slash', tgt, { s: 1.3, dur: 0.35 }); if (!tgt.alive) return 0; } }
+    if (src.ambush && !o.raw) { src.ambush = 0; if (!isTank(tgt)) { this.damage(src, tgt, tgt.maxHp * (src.plan ? AG.PLAN_FX.ambush : 0.4) * this.shelter(tgt), { raw: true, noCrit: true, q: '#meuchler' }); if (src.plan) tgt.stun = Math.max(tgt.stun, AG.PLAN_FX.ambushStun); this.fx('slash', tgt, { s: 1.3, dur: 0.35 }); if (!tgt.alive) return 0; } }
     const SP = src.perks || NOP, TP = tgt.perks || NOP;
+    const q = o.q != null ? o.q : src.again ? src.again : this.casting === src || o.skill ? 'f' : 't';   // wofür der Schaden zählt (Mitschrift)
     let crit = !o.noCrit && Math.random() < src.crit;
     if (src.firstCrit && !o.noCrit) { crit = true; src.firstCrit = 0; }
     if (o.crit) crit = true;   // Sternfeld: dieser Treffer sitzt
@@ -789,7 +800,7 @@ window.AG = window.AG || {};
         const back = Math.round(Math.min(d * 0.7, src.maxHp * 0.2));
         d = Math.max(1, Math.round(d * 0.3));
         if (back > 0 && src.alive && !o.mirror) {
-          this.damage(tgt, src, back, { raw: true, noCrit: true, guarded: true, mirror: true });
+          this.damage(tgt, src, back, { raw: true, noCrit: true, guarded: true, mirror: true, q: '#spiegler' });
           this.fx('shard', src, { s: 0.9, dur: 0.4 });
           if (!(tgt.mirSaid > this.time)) { tgt.mirSaid = this.time + 2.5; this.emit({ t: 'shout', u: tgt, text: 'Gespiegelt!', col: AG.FOE_ROLES.spiegler.color }); }
         }
@@ -803,7 +814,7 @@ window.AG = window.AG || {};
     // Schattenfaden: die Hälfte trifft den verbundenen Partner
     if (!o.link && tgt.linkT > this.time && tgt.link && tgt.link.alive && d >= 2) {
       const part = Math.round(d * 0.5); d -= part;
-      this.damage(src, tgt.link, part, { raw: true, noCrit: true, guarded: true, link: true });
+      this.damage(src, tgt.link, part, { raw: true, noCrit: true, guarded: true, link: true, q, sub: 1 });
     }
     // Beschützer daneben fängt einen Teil ab (nach seiner eigenen Rüstung)
     if (!o.guarded && tgt.side === 'hero' && !tgt.guard && d >= 4) {
@@ -811,7 +822,7 @@ window.AG = window.AG || {};
       if (g) {
         const part = Math.round(d * 0.25), m = o.raw ? 0 : 3 * (o.magic ? 0.5 : 1);
         d -= part;
-        this.damage(src, g, Math.max(1, part * (100 + tgt.def * m) / (100 + g.def * m)), { raw: true, noCrit: true, guarded: true });
+        this.damage(src, g, Math.max(1, part * (100 + tgt.def * m) / (100 + g.def * m)), { raw: true, noCrit: true, guarded: true, q, wer: o.wer, sub: 1 });
       }
     }
     // Sternfelder des Getroffenen: schwere Treffer nur halb, der Angreifer wird betäubt
@@ -820,8 +831,11 @@ window.AG = window.AG || {};
     // Statistik: nur was wirklich ankommt (kein Überschuss beim letzten Schlag)
     const fH = tgt.shield > 0 ? fdOf(tgt, 'hold') : null, hold = fH ? 1 + fH.hold : 1;   // Diamantherz: Schilde halten doppelt so viel aus
     const eff = Math.min(d, Math.max(0, tgt.hp) + tgt.shield * hold);
-    src.sDmg = (src.sDmg || 0) + eff; tgt.sTaken = (tgt.sTaken || 0) + eff;
-    if (src.q && !o.back) src.q[(o.skill || this.casting === src || o.raw ? 's' : 'b') + (crit && !o.crit ? 'c' : 'n')] += eff;
+    if (src !== tgt) src.sDmg = (src.sDmg || 0) + eff;   // Feuer und Pfützen besiegter Gegner: Er trifft sich nicht selbst
+    tgt.sTaken = (tgt.sTaken || 0) + eff;
+    if (src.buch && src !== tgt && q !== 0) buche(src.buch.d, q, eff, crit ? 1 : 0, o.sub ? 0 : 1);
+    if (tgt.buch) buche(tgt.buch.t, vonWem(o.wer || src, q), eff, crit ? 1 : 0);
+    if (src.q && !o.back && src !== tgt) src.q[(o.skill || this.casting === src || o.raw ? 's' : 'b') + (crit && !o.crit ? 'c' : 'n')] += eff;
     if (tgt.q) { const sh = Math.min(d, tgt.shield * hold), Q = tgt.q; Q.ab += sh; Q.hp += eff - sh; if (!o.raw && src !== tgt) Q[o.magic ? 'dm' : 'dp'] += eff; }
     if (o.amped) this.ampGain(src, 'gd', eff);
     if (fP && tgt.def > 0) fP.gd += eff * (1 - (100 + tgt.def * dm * (1 - fP.pierce)) / (100 + tgt.def * dm));
@@ -850,17 +864,17 @@ window.AG = window.AG || {};
     if (!o.dot) this.emit({ t: 'dmg', u: tgt, v: d, crit, shield: ab, src, star: o.star });
     // Kniffe des Getroffenen: Notschild, Wiederaufstehen
     if (TP.lowShield && !tgt.lowUsed && tgt.hp > 0 && tgt.hp < tgt.maxHp * 0.3) {
-      const s0 = tgt.shield; tgt.lowUsed = 1; this.shieldUp(tgt, tgt, tgt.maxHp * TP.lowShield); if (tgt.q) tgt.q.lo += tgt.shield - s0;
+      const s0 = tgt.shield; tgt.lowUsed = 1; this.shieldUp(tgt, tgt, tgt.maxHp * TP.lowShield, 'lo'); if (tgt.q) tgt.q.lo += tgt.shield - s0;
       this.fx('rune', tgt, { h: 0.02, s: 1.3, dur: 0.8, flat: true });
     }
     if (tgt.sf && tgt.hp > 0 && tgt.hp < tgt.maxHp * 0.5) this.sfLow(tgt);
     if (tgt.tal === 'borin' && !tgt.standUsed && tgt.hp > 0 && tgt.hp < tgt.maxHp * 0.3) {
-      tgt.standUsed = 1; this.shieldUp(tgt, tgt, tgt.maxHp * 0.35);
+      tgt.standUsed = 1; this.shieldUp(tgt, tgt, tgt.maxHp * 0.35, 'tal');
       this.fx('rune', tgt, { h: 0.02, s: 1.4, dur: 0.8, flat: true }); this.emit({ t: 'shout', u: tgt, text: 'Standhaft' });
     }
     if (tgt.side === 'hero' && tgt.hp > 0 && tgt.hp < tgt.maxHp * 0.3 && !tgt.potUsed) {
       const pip = this.units.find(x => x.tal === 'pippa' && x.alive && x !== tgt && cheb(x, tgt) === 1);
-      if (pip) { tgt.potUsed = 1; this.heal(pip, tgt, tgt.maxHp * 0.35); this.fx('heal', tgt, { s: 1.2, dur: 0.9, rise: true }); this.emit({ t: 'shout', u: pip, text: 'Notfalltrank' }); }
+      if (pip) { tgt.potUsed = 1; this.heal(pip, tgt, tgt.maxHp * 0.35, false, false, 'tal'); this.fx('heal', tgt, { s: 1.2, dur: 0.9, rise: true }); this.emit({ t: 'shout', u: pip, text: 'Notfalltrank' }); }
     }
     if (tgt.ab === 'ascend' && !tgt.ascended && tgt.hp < tgt.maxHp * 0.5) {
       // Verwandlung: bei halbem Leben bricht die Rüstung auf (ein großer Treffer tötet ihn dabei nicht)
@@ -882,12 +896,14 @@ window.AG = window.AG || {};
       if (src.tal === 'kael' && src.alive && !(TP.revive && !tgt.revived)) { src.hasteT = this.time + 3; this.emit({ t: 'shout', u: src, text: 'Blutrausch' }); }
       if (TP.revive && !tgt.revived) {
         tgt.revived = 1; tgt.hp = tgt.maxHp * TP.revive; tgt.stun = 0; if (tgt.q) tgt.q.rv += tgt.hp;
+        tgt.sHeal = (tgt.sHeal || 0) + tgt.hp; if (tgt.buch) buche(tgt.buch.h, 'rv', tgt.hp);
         this.fx('levelup', tgt, { s: 1.4, dur: 0.7 });
         this.emit({ t: 'shout', u: tgt, text: 'Bernsteinglanz' });
       } else if (fdOf(tgt, 'rise') && !fdOf(tgt, 'rise').used) {
         // Bernsteintropfen: wer fallen würde, steht einmal je Kampf wieder auf
         const fR = fdOf(tgt, 'rise');
         fR.used = 1; tgt.hp = tgt.maxHp * fR.rise; tgt.stun = 0; fR.gh += tgt.hp;
+        tgt.sHeal = (tgt.sHeal || 0) + tgt.hp; if (tgt.buch) buche(tgt.buch.h, fR.k, tgt.hp);
         this.fx('levelup', tgt, { s: 1.4, dur: 0.7 }); this.fdFire(tgt, fR, { text: AG.FINDS[fR.id].word });
       } else if (this.downRole(tgt)) return d;
       else { this.kill(tgt); if (tgt.ab === 'split') this.split(tgt); }
@@ -918,7 +934,7 @@ window.AG = window.AG || {};
     if (o.raw) return d;
     if (tgt.fd && eff > 0 && src !== tgt) this.fdTaken(tgt);
     // Spiegelglanz: ein Teil kommt zum Angreifer zurück, egal aus welcher Entfernung
-    if (tgt.ab === 'mirror' && src.alive && src !== tgt && eff > 0) this.damage(tgt, src, Math.max(1, Math.round(eff * 0.3)), { raw: true, noCrit: true, back: true });
+    if (tgt.ab === 'mirror' && src.alive && src !== tgt && eff > 0) this.damage(tgt, src, Math.max(1, Math.round(eff * 0.3)), { raw: true, noCrit: true, back: true, q: '|mirror' });
     // Eiskörper: Nahkämpfer, die ihn treffen, werden langsamer
     if (tgt.ab === 'chill' && src.alive && cheb(src, tgt) <= 1) src.slowT = this.time + 2;
     // Nesselgift: wer zuschlägt, wird kurz gelähmt (nicht öfter als alle 3 s)
@@ -937,16 +953,16 @@ window.AG = window.AG || {};
     if (steal > 0 && src.alive) {
       src.lsAcc = (src.lsAcc || 0) + steal;
       if (src.q) { src.q.ls += eff * (src.ls || 0); if (crit) src.q.ch += eff * (SP.critHeal || 0); }
-      if (src.lsAcc >= 8) { const h0 = src.sHeal || 0; this.heal(src, src, src.lsAcc, true); src.lsAcc = 0; if (src.q) src.q.lh += (src.sHeal || 0) - h0; }
+      if (src.lsAcc >= 8) { const h0 = src.sHeal || 0; this.heal(src, src, src.lsAcc, true, false, 'ls'); src.lsAcc = 0; if (src.q) src.q.lh += (src.sHeal || 0) - h0; }
     }
     // Dornen: ein Teil kommt ungebremst zurück
     const th = TP.thorns || 0;   // Kniff der Ausrüstung
     if (th && src.alive && src !== tgt && eff > 0) {
       const d0 = tgt.sDmg || 0;
-      this.damage(tgt, src, Math.max(1, Math.round(eff * th)), { raw: true, noCrit: true, back: true });
+      this.damage(tgt, src, Math.max(1, Math.round(eff * th)), { raw: true, noCrit: true, back: true, q: 'th' });
       if (tgt.q) tgt.q.th += (tgt.sDmg || 0) - d0;
     }
-    if (has(tgt, 'dornen') && src.alive && src !== tgt && eff > 0 && cheb(src, tgt) <= 1) this.damage(tgt, src, Math.max(1, Math.round(eff * 0.2)), { raw: true, noCrit: true, back: true });
+    if (has(tgt, 'dornen') && src.alive && src !== tgt && eff > 0 && cheb(src, tgt) <= 1) this.damage(tgt, src, Math.max(1, Math.round(eff * 0.2)), { raw: true, noCrit: true, back: true, q: '|dornen' });
     return d;
   };
 
@@ -989,8 +1005,9 @@ window.AG = window.AG || {};
     for (const [id, list] of by) {
       const u = this.units.find(x => x.uid === id); if (!u) continue;
       const dps = list.reduce((a, e) => a + e[3], 0), d0 = u.sDmg || 0;
-      this.damage(u, t, Math.max(1, Math.round(dps * AG.FIND.POI_T)), { raw: true, noCrit: true, guarded: true, dot: 1 });
+      this.damage(u, t, Math.max(1, Math.round(dps * AG.FIND.POI_T)), { raw: true, noCrit: true, guarded: true, dot: 1, q: 0 });
       const got = (u.sDmg || 0) - d0;
+      if (u.buch) list.forEach(e => buche(u.buch.d, e[2], got * e[3] / dps));
       list.forEach(e => { const w = e[1] === id ? u : this.units.find(x => x.uid === e[1]), f = w && w.fd && w.fd[e[2]]; if (f) f.gd += got * e[3] / dps; });
       if (!t.alive) return;
     }
@@ -1032,10 +1049,10 @@ window.AG = window.AG || {};
       const f = u.fd[c.k], t = u.target && u.target.alive && !(u.target.riseT > this.time) ? u.target : this.enemiesOf(u).filter(e => !e.bench && !(e.riseT > this.time)).sort((a, b) => cheb(a, u) - cheb(b, u))[0];
       if (!u.alive) return;
       const say = o => this.emit(Object.assign({ t: 'find', u, k: c.k }, o));
-      f.c++;
-      if (f.kshield) { const s0 = u.shield; this.shieldUp(u, u, u.maxHp * f.kshield); f.gs += u.shield - s0; say({ v: Math.round(u.shield - s0), kind: 'shield' }); }
+      f.c++; f.n = (f.n || 0) + 1;
+      if (f.kshield) { const s0 = u.shield; this.shieldUp(u, u, u.maxHp * f.kshield, c.k); f.gs += u.shield - s0; say({ v: Math.round(u.shield - s0), kind: 'shield' }); }
       if (f.kheal) {
-        const h0 = u.hp; this.heal(u, u, u.maxHp * f.kheal, true, true); f.gh += u.hp - h0; say({ v: Math.round(u.hp - h0), kind: 'heal' });
+        const h0 = u.hp; this.heal(u, u, u.maxHp * f.kheal, true, true, c.k); f.gh += u.hp - h0; say({ v: Math.round(u.hp - h0), kind: 'heal' });
         if (u.hp > h0) this.fx('heal', u, { s: 0.8, dur: 0.7, rise: true });
       }
       if (f.kmana) {
@@ -1058,7 +1075,7 @@ window.AG = window.AG || {};
       }
       if (f.zap && t) {
         const two = [t, this.enemiesOf(u).filter(e => e !== t && !e.bench && !(e.riseT > this.time)).sort((a, b) => Math.hypot(a.px - t.px, a.py - t.py) - Math.hypot(b.px - t.px, b.py - t.py))[0]], d0 = u.sDmg || 0;
-        two.forEach(e => { if (!e || !e.alive) return; this.fx('bolt', e, { h: 0.5, s: 1, dur: 0.4 }); this.damage(u, e, u.atk * f.zap, { magic: true, noCrit: true, back: true, kri: 1, star: c.k }); });
+        two.forEach(e => { if (!e || !e.alive) return; this.fx('bolt', e, { h: 0.5, s: 1, dur: 0.4 }); this.damage(u, e, u.atk * f.zap, { magic: true, noCrit: true, back: true, kri: 1, star: c.k, q: c.k }); });
         f.gd += (u.sDmg || 0) - d0; say();
       }
       if (f.kecho) { say(); if (u.sf) (f.ek || []).forEach(k => { if (u.sf[k] && u.alive) this.sfEcho(u, u.sf[k], AG.STAR.fx(u.sf[k].id, u.sf[k].lv), k, f.kecho, c.k); }); }
@@ -1113,10 +1130,10 @@ window.AG = window.AG || {};
   /* Eine Uhr ist abgelaufen: auslösen, wenn es gerade etwas bringt, und neu aufziehen – sonst bleibt sie bereit (cd 0) */
   P.sfDue = function (u, s, f, k) {
     const T = f.t;
-    if (T === 'tickShield') { const s0 = u.shield; this.shieldUp(u, u, u.maxHp * f.v); s.gs += u.shield - s0; s.cd += f.every; this.sfFire(u, k, s, { v: Math.round(u.shield - s0), kind: 'shield' }); }
+    if (T === 'tickShield') { const s0 = u.shield; this.shieldUp(u, u, u.maxHp * f.v, k); s.gs += u.shield - s0; s.cd += f.every; this.sfFire(u, k, s, { v: Math.round(u.shield - s0), kind: 'shield' }); }
     else if (T === 'tickHeal') {
       if (u.hp >= u.maxHp) { s.cd = 0; return; }
-      const h0 = u.hp; this.heal(u, u, u.maxHp * f.v, true, true); s.gh += u.hp - h0; s.cd += f.every; this.sfFire(u, k, s, { v: Math.round(u.hp - h0), kind: 'heal' });
+      const h0 = u.hp; this.heal(u, u, u.maxHp * f.v, true, true, k); s.gh += u.hp - h0; s.cd += f.every; this.sfFire(u, k, s, { v: Math.round(u.hp - h0), kind: 'heal' });
     } else if (T === 'tickMana') {
       if (!u.maxMana || u.mana >= u.maxMana) { s.cd = 0; return; }
       const m = Math.min(f.v, u.maxMana - u.mana); u.mana += m; s.gm += m; s.cd += f.every; this.sfFire(u, k, s, { v: Math.round(m), kind: 'mana' });
@@ -1124,7 +1141,7 @@ window.AG = window.AG || {};
       const es = this.enemiesOf(u).filter(e => !e.bench && cheb(e, u) <= 1 && !(e.riseT > this.time));
       if (!es.length) { s.cd = 0; return; }
       const d0 = u.sDmg || 0;
-      es.forEach(e => { this.damage(u, e, u.maxHp * f.v, { raw: true, noCrit: true, back: true, star: k }); this.fx('leaves', e, { h: 0.4, s: 0.8, dur: 0.5 }); });
+      es.forEach(e => { this.damage(u, e, u.maxHp * f.v, { raw: true, noCrit: true, back: true, star: k, q: k }); this.fx('leaves', e, { h: 0.4, s: 0.8, dur: 0.5 }); });
       s.gd += (u.sDmg || 0) - d0; s.cd += f.every; this.sfFire(u, k, s);
     } else if (T === 'block') {
       // Schildwall: f.dur Sekunden lang prallt alles ab (sfBlock)
@@ -1207,7 +1224,7 @@ window.AG = window.AG || {};
     else if (T === 'castHealAll') {
       const h0 = u.sHeal || 0;
       // eine Zahl am Träger für alle zusammen (statt einer je Verbündetem)
-      this.alliesOf(u).forEach(a => { if (a.hp < a.maxHp) { this.heal(u, a, a.maxHp * f.v, true, true); this.fx('heal', a, { s: 0.8, dur: 0.7, rise: true }); } });
+      this.alliesOf(u).forEach(a => { if (a.hp < a.maxHp) { this.heal(u, a, a.maxHp * f.v, true, true, k); this.fx('heal', a, { s: 0.8, dur: 0.7, rise: true }); } });
       if ((u.sHeal || 0) > h0) { s.gh += u.sHeal - h0; this.sfFire(u, k, s, { v: Math.round(u.sHeal - h0), kind: 'heal' }); }
     } else if (T === 'castMana') {
       let m = 0;
@@ -1216,7 +1233,7 @@ window.AG = window.AG || {};
     } else if (T === 'castBack') {
       const m = Math.min(f.v, u.maxMana - u.mana);
       if (m > 0) { u.mana += m; s.gm += m; this.sfFire(u, k, s, { v: Math.round(m), kind: 'mana' }); }
-    } else if (T === 'castShield') { const s0 = u.shield; this.shieldUp(u, u, u.maxHp * f.v); s.gs += u.shield - s0; this.sfFire(u, k, s, { v: Math.round(u.shield - s0), kind: 'shield' }); }
+    } else if (T === 'castShield') { const s0 = u.shield; this.shieldUp(u, u, u.maxHp * f.v, k); s.gs += u.shield - s0; this.sfFire(u, k, s, { v: Math.round(u.shield - s0), kind: 'shield' }); }
   };
   /* Getroffen werden: Der Treffer prallt am Schildwall ab oder geht daneben → true */
   P.sfBlock = function (src, tgt, base, o) {
@@ -1262,10 +1279,10 @@ window.AG = window.AG || {};
     sfEach(u, (s, f, k) => {
       const T = f.t;
       if (s.used) return;
-      if (T === 'lowHeal') { s.used = 1; const h0 = u.hp; this.heal(u, u, u.maxHp * f.v, true, true); s.gh += u.hp - h0; this.fx('heal', u, { s: 1, dur: 0.8, rise: true }); this.sfFire(u, k, s, { v: Math.round(u.hp - h0), kind: 'heal' }); }
+      if (T === 'lowHeal') { s.used = 1; const h0 = u.hp; this.heal(u, u, u.maxHp * f.v, true, true, k); s.gh += u.hp - h0; this.fx('heal', u, { s: 1, dur: 0.8, rise: true }); this.sfFire(u, k, s, { v: Math.round(u.hp - h0), kind: 'heal' }); }
       else if (T === 'lowPhase') {
         s.used = 1; u.phaseT = this.time + f.s; u.sfPK = k; u.sfPE = 0; this.fx('rune', u, { h: 0.02, s: 1.2, dur: 0.8, flat: true }); this.sfFire(u, k, s, { text: 'Unverwundbar' });
-        if (f.h) { const h0 = u.hp; this.heal(u, u, u.maxHp * f.h, true, true); s.gh += u.hp - h0; this.fx('heal', u, { s: 1, dur: 0.8, rise: true }); }
+        if (f.h) { const h0 = u.hp; this.heal(u, u, u.maxHp * f.h, true, true, k); s.gh += u.hp - h0; this.fx('heal', u, { s: 1, dur: 0.8, rise: true }); }
       }
     });
   };
@@ -1273,7 +1290,7 @@ window.AG = window.AG || {};
   P.sfKill = function (u) {
     sfEach(u, (s, f, k) => {
       if (f.t !== 'killHeal' || u.hp >= u.maxHp) return;
-      const h0 = u.hp; this.heal(u, u, u.maxHp * f.v, true, true); s.gh += u.hp - h0; this.sfFire(u, k, s, { v: Math.round(u.hp - h0), kind: 'heal' });
+      const h0 = u.hp; this.heal(u, u, u.maxHp * f.v, true, true, k); s.gh += u.hp - h0; this.sfFire(u, k, s, { v: Math.round(u.hp - h0), kind: 'heal' });
     });
   };
 
@@ -1290,7 +1307,7 @@ window.AG = window.AG || {};
     const T = f.t, long = 1 + (n - 1) / 2, was = {}, t = u.target && u.target.alive && !(u.target.riseT > this.time) ? u.target : null, times = fn => { for (let i = 0; i < n; i++) fn(i); };
     ['gd', 'gh', 'gs', 'gb', 'gm', 'gt'].forEach(g => { was[g] = s[g]; });
     s.ek = k0;
-    const blow = (mul, o) => { if (!t || !t.alive) return; const d0 = u.sDmg || 0; this.fx('slash', t, { h: 0.5, s: 1, dur: 0.35 }); this.damage(u, t, u.atk * mul, Object.assign({ star: k, kri: 1 }, o)); s.gd += (u.sDmg || 0) - d0; };
+    const blow = (mul, o) => { if (!t || !t.alive) return; const d0 = u.sDmg || 0; this.fx('slash', t, { h: 0.5, s: 1, dur: 0.35 }); this.damage(u, t, u.atk * mul, Object.assign({ star: k, kri: 1, q: k }, o)); s.gd += (u.sDmg || 0) - d0; };
     const quick = dur => { u.sfHT = Math.max(u.sfHT > this.time ? u.sfHT : 0, this.time + dur * long); u.sfHV = f.v; u.sfHK = k; u.sfHE = k0; this.sfFire(u, k, s, sfHaste(f)); };
     if (T === 'nthCrit' || T === 'lowCrit') { if (t) times(() => { blow(f.x || 1, { crit: true }); this.sfFire(u, k, s); }); }
     else if (T === 'nthPower') { if (t) times(() => { blow(f.x); this.sfFire(u, k, s); }); }
@@ -1308,7 +1325,7 @@ window.AG = window.AG || {};
       this.fx('rune', u, { h: 0.02, s: 1.2, dur: 0.8, flat: true }); this.sfFire(u, k, s, { text: 'Schildwall' });
     }
     else if (T === 'lowPhase') { u.phaseT = Math.max(u.phaseT > this.time ? u.phaseT : 0, this.time + 1.5 * long); u.sfPK = k; u.sfPE = k0; this.fx('rune', u, { h: 0.02, s: 1.2, dur: 0.8, flat: true }); this.sfFire(u, k, s, { text: 'Unverwundbar' }); }
-    else if (T === 'lowHeal' || T === 'killHeal') { const h0 = u.hp; this.heal(u, u, u.maxHp * f.v * n, true, true); s.gh += u.hp - h0; if (u.hp > h0) { this.fx('heal', u, { s: 0.8, dur: 0.7, rise: true }); this.sfFire(u, k, s, { v: Math.round(u.hp - h0), kind: 'heal' }); } }
+    else if (T === 'lowHeal' || T === 'killHeal') { const h0 = u.hp; this.heal(u, u, u.maxHp * f.v * n, true, true, k); s.gh += u.hp - h0; if (u.hp > h0) { this.fx('heal', u, { s: 0.8, dur: 0.7, rise: true }); this.sfFire(u, k, s, { v: Math.round(u.hp - h0), kind: 'heal' }); } }
     else if (f.every) times(() => { const cd = s.cd; this.sfDue(u, s, f, k); s.cd = cd; });
     else times(() => this.sfAfter(u, s, f, k));
     for (const g in was) this.echoGain(u, k0, g, s[g] - was[g]);
@@ -1356,7 +1373,7 @@ window.AG = window.AG || {};
     }
     // Kettenblitz: springt auf bis zu zwei Nachbarn des Ziels
     if (u.ab === 'chain') this.enemiesOf(u).filter(e => e !== t && !e.bench && cheb(e, t) === 1).slice(0, 2).forEach(e => {
-      this.damage(u, e, u.atk * 0.5, { magic: true, noCrit: true }); this.fx('bolt', e, { h: 0.5, s: 0.9, dur: 0.35 }); this.say(u, 'chain');
+      this.damage(u, e, u.atk * 0.5, { magic: true, noCrit: true, q: '|chain' }); this.fx('bolt', e, { h: 0.5, s: 0.9, dur: 0.35 }); this.say(u, 'chain');
     });
   };
 
@@ -1379,8 +1396,10 @@ window.AG = window.AG || {};
   };
 
   /* plain: ohne Nähe (Lebensraub, Regeneration) · quiet: ohne Zahl (die Zahl zeigt dann das Sternfeld selbst) */
-  P.heal = function (src, tgt, amt, plain, quiet) {
+  /* by: wofür es zählt (Mitschrift); eine Nummer = dieses Stück, dann gilt es auch als Ursache für das, was die Heilung auslöst */
+  P.heal = function (src, tgt, amt, plain, quiet, by) {
     if (!tgt.alive) return;
+    if (by == null) by = src.again || (this.casting === src && !plain ? 'f' : 'x');
     const amped = !plain && this.casting === src && src.sfAT > this.time;   // Sternfeld: die verstärkte Fähigkeit
     amt = Math.round(amt * (amped ? 1 + src.sfAV : 1) * (src.nearHand && !plain && src !== tgt && cheb(src, tgt) === 1 ? 1.3 : 1));
     if (tgt.curseT > this.time) amt = Math.round(amt * 0.5);   // Sumpffluch
@@ -1390,7 +1409,8 @@ window.AG = window.AG || {};
     tgt.hp += real;
     if (up) hu.forEach(f => { f.gh += real * f.healUp / (1 + up); });
     src.sHeal = (src.sHeal || 0) + real;
-    if (tgt.fd && tgt.side === 'hero') this.fdHeal(tgt, real, amt - real);
+    if (src.buch && real > 0) buche(src.buch.h, by, real);
+    if (tgt.fd && tgt.side === 'hero') this.fdHeal(tgt, real, amt - real, by);
     if (src.q && this.casting === src && !plain) { src.q.sh += real; src.q.sa += real * (this.healAtk || 0); }
     if (amped) this.ampGain(src, 'gh', real);
     if (src.fdAm && this.casting === src && !plain) this.fdAmpGain(src, 'gh', real);
@@ -1398,14 +1418,16 @@ window.AG = window.AG || {};
   };
 
   /* Schild verleihen (zählt in der Statistik als Schutz) */
-  P.shieldUp = function (src, tgt, amt) {
+  P.shieldUp = function (src, tgt, amt, by) {
+    if (by == null) by = src.again || (this.casting === src ? 'f' : 'x');
     const amped = this.casting === src && src.sfAT > this.time;
     if (amped) amt *= 1 + src.sfAV;
     if (src.nearHand && src !== tgt && cheb(src, tgt) === 1) amt *= 1.3;
     if (tgt.curseT > this.time) amt *= 0.5;
     tgt.shield += amt; src.sHeal = (src.sHeal || 0) + amt; src.sShield = (src.sShield || 0) + amt;   // sHeal: beides zusammen (Reiter „Heilung“), sShield: nur der Schild
     if (tgt.q) tgt.q.sg += amt;
-    if (tgt.fd) this.fdShield(tgt, amt);
+    if (src.buch) buche(src.buch.s, by, amt);
+    if (tgt.fd) this.fdShield(tgt, amt, by);
     if (src.q && this.casting === src) src.q.ss += amt;
     if (amped) this.ampGain(src, 'gs', amt);
   };
@@ -1431,7 +1453,7 @@ window.AG = window.AG || {};
     return false;
   };
   P.kill = function (u) {
-    u.alive = false; u.hp = 0; u.shield = 0; u.wind = null; u.stun = 0;
+    u.alive = false; u.hp = 0; u.shield = 0; u.wind = null; u.stun = 0; u.tK = this.time;
     this.anim(u, 'ko', 99); u.koT = 0;
     this.emit({ t: 'ko', u });
     if (u.side === 'foe') for (const h of this.units) if (h.alive && h.side === 'hero') { if (h.sf) this.sfKill(h); if (h.fd) this.fdFell(h); }
@@ -1468,11 +1490,11 @@ window.AG = window.AG || {};
     const u = p.src, t = p.tgt, f2 = p.fk && u.fd && u.fd[p.fk], dA = u.sDmg || 0;
     if (p.eff === 'star') {
       const amp = ampOf(u) * (p.more || 1);
-      this.damage(u, t, u.atk * 2.5 * amp, { magic: true, skill: true });
+      this.damage(u, t, u.atk * 2.5 * amp, { magic: true, skill: true, q: p.fk });
       this.fx('levelup', t, { s: 1.1, dur: 0.45 });
     } else if (p.mult) {
       const d0 = u.sDmg || 0;
-      this.damage(u, t, u.atk * p.mult, { magic: !!p.magic, skill: !p.pas, star: p.sf });
+      this.damage(u, t, u.atk * p.mult, { magic: !!p.magic, skill: !p.pas, star: p.sf, q: p.fk || p.sf });
       if (p.sf && u.sf && u.sf[p.sf]) { u.sf[p.sf].gd += (u.sDmg || 0) - d0; if (p.ek) this.echoGain(u, p.ek, 'gd', (u.sDmg || 0) - d0); }   // Sternfeld: der zweite Schuss
       if (p.stun) t.stun = Math.max(t.stun, p.stun);
       this.fx('impact', t, { s: 0.8, dur: 0.32 });
@@ -1505,6 +1527,7 @@ window.AG = window.AG || {};
   };
 
   P.skill = function (u) {
+    if (u.buch && !u.again) u.buch.n++;
     if (u.sf && !u.again) this.sfCast(u);
     const amp = ampOf(u);
     const near = (c, r) => this.enemiesOf(u).filter(e => cheb(e, c) <= r);
@@ -1721,7 +1744,7 @@ window.AG = window.AG || {};
       const e = x.tgt;
       if (!e.alive || !x.src.alive) return false;
       if (x.again) { this.fdAgain(x.src, x.again); return false; }
-      if (x.soul) { if (x.v > 0) { this.damage(x.src, e, x.v, { raw: true, noCrit: true, guarded: true, soul: true }); this.fx('rune', e, { h: 0.4, s: 0.6, dur: 0.3 }); } return false; }
+      if (x.soul) { if (x.v > 0) { this.damage(x.src, e, x.v, { raw: true, noCrit: true, guarded: true, soul: true, q: '#seelenbinder' }); this.fx('rune', e, { h: 0.4, s: 0.6, dur: 0.3 }); } return false; }
       if (x.kind) this.shoot(x.src, e, x.kind, 'skill', x.sky ? { r: e.py - 2.8, c: e.px + 0.3, h: 1.5 } : null, { mult: x.mult, magic: !x.sf, stun: x.stun, pas: x.pas, sf: x.sf, ek: x.ek, fk: x.fk });
       else this.shoot(x.src, e, 'star', 'star', { r: e.py - 2.6, c: e.px + 0.7, h: 1.2 }, x.fk ? { fk: x.fk, more: x.more } : null);
       return false;
@@ -1744,7 +1767,7 @@ window.AG = window.AG || {};
       const rg = u.regen || 0;
       if (rg && u.hp < u.maxHp) {
         u.regenAcc = (u.regenAcc || 0) + u.maxHp * rg * dt;
-        if (u.regenAcc >= 12) { const h0 = u.sHeal || 0; this.heal(u, u, u.regenAcc, true); u.regenAcc = 0; if (u.q) u.q.rg += ((u.sHeal || 0) - h0) * (u.regen || 0) / rg; }
+        if (u.regenAcc >= 12) { const h0 = u.sHeal || 0; this.heal(u, u, u.regenAcc, true, false, 'rg'); u.regenAcc = 0; if (u.q) u.q.rg += ((u.sHeal || 0) - h0) * (u.regen || 0) / rg; }
       }
       if (u.po) { this.poiTick(u); if (!u.alive) continue; }
       // Brand: Schaden über Zeit in kleinen Schüben
@@ -1752,7 +1775,7 @@ window.AG = window.AG || {};
         u.burnAcc = (u.burnAcc || 0) + u.burnDps * dt;
         if (u.burnAcc >= 6 || u.burnT - this.time < dt) {
           const src = u.burnSrc && u.burnSrc.alive ? u.burnSrc : u, d0 = src.sDmg || 0;
-          this.damage(src, u, Math.round(u.burnAcc), { raw: true, noCrit: true, guarded: true }); u.burnAcc = 0;
+          this.damage(src, u, Math.round(u.burnAcc), { raw: true, noCrit: true, guarded: true, q: u.burnSf || '|burn', wer: u.burnSrc }); u.burnAcc = 0;
           if (u.burnSf && src !== u && src.sf && src.sf[u.burnSf]) { src.sf[u.burnSf].gd += (src.sDmg || 0) - d0; if (u.burnEk) this.echoGain(src, u.burnEk, 'gd', (src.sDmg || 0) - d0); }   // Brand aus einem Sternfeld
           if (!u.alive) continue;
         }
@@ -1807,7 +1830,7 @@ window.AG = window.AG || {};
       if (z.acc >= 8 || z.t <= 0) {
         const src = z.src && z.src.alive ? z.src : null;
         this.units.filter(x => x.alive && !x.bench && x.side !== z.side && x.r === z.r && x.c === z.c && !(x.riseT > this.time))
-          .forEach(x => this.damage(src || x, x, Math.round(z.acc), { raw: true, noCrit: true, guarded: true }));
+          .forEach(x => this.damage(src || x, x, Math.round(z.acc), { raw: true, noCrit: true, guarded: true, q: '|puddle', wer: z.src }));
         z.acc = 0;
       }
       return z.t > 0;
@@ -1852,7 +1875,12 @@ window.AG = window.AG || {};
      n = Fähigkeiten, m0/c0/d0 = Mana, Krit und Rüstung beim Start. u.gl = seine Stücke und Fundstücke beim Kampfbeginn. */
   function trackGear(sim, lists) {
     sim.units.forEach(u => {
-      const gl = u.side === 'hero' && lists.get(u);
+      if (u.side !== 'hero') return;
+      // Mitschrift je Quelle (oben bei buche). Was schon beim Aufstellen da war, zählt mit: Lumis Lichtschild und Schilde aus der Ausrüstung
+      const S = u.buch = { d: {}, t: {}, s: {}, h: {}, n: 0 }, st = (u.perks || NOP).startShield ? u.maxHp * u.perks.startShield : 0;
+      if (u.sShield) buche(S.s, 'tal', u.sShield);
+      if (st) { buche(S.s, 'st', st); u.sShield = (u.sShield || 0) + st; u.sHeal = (u.sHeal || 0) + st; }
+      const gl = lists && lists.get(u);
       if (!gl) return;
       u.gl = gl;
       u.q = { bn: 0, bc: 0, sn: 0, sc: 0, th: 0, dp: 0, dm: 0, hp: 0, ab: 0, sg: u.shield, st: u.perks.startShield ? u.maxHp * u.perks.startShield : 0, lo: 0,
@@ -1861,9 +1889,9 @@ window.AG = window.AG || {};
   }
   /* Was hätte dem Helden ohne ein Stück gefehlt? A = seine Werte mit allem, B = ohne dieses Stück (gleiche Rechnung wie unitStats).
      use = welcher Teil der Schilde der Gruppe wirklich etwas aufgehalten hat (0…1).
-     → { d: Schaden, b: abgefangen, h: Heilung }; ein Stück kann in einem Punkt auch kosten (Tempo schwerer Rüstung). */
+     → { d: Schaden, b: abgefangen, h: Heilung, s: der Teil von b, der aus Schilden kommt }; ein Stück kann in einem Punkt auch kosten (Tempo schwerer Rüstung). */
   function gearYield(u, A, B, use) {
-    const Q = u.q, P1 = A.perks || NOP, P2 = B.perks || NOP, out = { d: 0, b: 0, h: 0 };
+    const Q = u.q, P1 = A.perks || NOP, P2 = B.perks || NOP, out = { d: 0, b: 0, h: 0, s: 0 };
     if (!Q) return out;
     const dif = k => (A[k] || 0) - (B[k] || 0), prk = k => (P1[k] || 0) - (P2[k] || 0), part = (k, sum) => P1[k] ? sum * prk(k) / P1[k] : 0;
     const atk = B.atk / A.atk, spd = B.spd / A.spd, hp = B.hp / A.hp, amp = (1 + (P2.amp || 0)) / (1 + (P1.amp || 0));
@@ -1876,7 +1904,8 @@ window.AG = window.AG || {};
     out.d = (Q.bn + Q.bc) - (Q.bn + Q.bc * cr) * atk * spd + (Q.sn + Q.sc) - (Q.sn + Q.sc * cr) * atk * amp * mana + part('thorns', Q.th);
     // Rüstung und Leben: was ohne das Stück mehr durchgekommen wäre, und welchen Teil der Treffer sein Leben getragen hat; dazu Schilde, soweit sie etwas aufgehalten haben
     const dd = dif('def'), D = Q.d0, less = (sum, k) => sum * ((100 + D * k) / Math.max(20, 100 + (D - dd) * k) - 1);
-    out.b = less(Q.dp, 3) + less(Q.dm, 1.5) + Q.hp * (1 - hp) + (part('startShield', Q.st) + part('lowShield', Q.lo) + Q.ss * (1 - hp * amp * mana)) * use;
+    out.s = (part('startShield', Q.st) + part('lowShield', Q.lo) + Q.ss * (1 - hp * amp * mana)) * use;
+    out.b = less(Q.dp, 3) + less(Q.dm, 1.5) + Q.hp * (1 - hp) + out.s;
     const L = Q.ls + Q.ch;
     out.h = Q.sh - (Q.sh - Q.sa + Q.sa * atk * amp) * mana + (A.regen ? Q.rg * dif('regen') / A.regen : 0) + part('revive', Q.rv)
       + (L > 0 ? Q.lh * ((A.ls ? Q.ls * dif('ls') / A.ls : 0) + part('critHeal', Q.ch)) / L : 0);

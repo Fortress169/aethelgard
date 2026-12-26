@@ -1438,7 +1438,7 @@
     /* Beim Kampfbeginn: Was trägt jeder Held aus dem Rucksack? Ab hier schreibt der Kampf mit, was die Stücke bringen. */
     trackPack() {
       const E = AG.Expedition, hs = this.boardHeroes().filter(u => this.armyOf(u)), field = hs.map(u => this.armyOf(u));
-      if (E.packOn(this.run)) AG.Sim.trackGear(this.sim, new Map(hs.map(u => [u, E.packItems(this.armyOf(u), field, this.run)])));
+      AG.Sim.trackGear(this.sim, E.packOn(this.run) ? new Map(hs.map(u => [u, E.packItems(this.armyOf(u), field, this.run)])) : null);
     },
     /* Jedes gepackte Stück mit seinem Ertrag, geordnet: Schaden, abgefangen, Heilung, Mana und Betäubung, zuletzt, was nichts gebracht hat.
        Der Ertrag ist, was ohne das Stück gefehlt hätte (AG.Sim.gearYield), dazu, was Sternfeld oder Fundstück selbst ausgelöst haben.
