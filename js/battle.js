@@ -1313,9 +1313,9 @@
     gainHtml(m) { const g = this.medGain(m); return g ? `<div class="if-g">${g}</div>` : ''; },
     /* Tipp zu einem Fundstück: für wen es wirkt, die Wirkung groß, im Kampf der Ertrag bisher (nicht im Heldenblatt: card) */
     findHtml(m, card) {
-      const IF = AG.Info, E = AG.Expedition, st = m.st || E.findState(m.k), how = IF.how(st), g = E.piece(m.k);
-      return IF.head({ id: m.id, s: AG.findStars(st), who: m.us.map(u => u.kind), line: st.set && g ? `Steckt in ${IF.name(g.id)}` : how ? how[0].toUpperCase() + how.slice(1) : AG.famText(m.id) })
-        + IF.body((AG.FINDS[m.id].wald ? IF.chain(st, 'on') : IF.effect(st)) + (card ? '' : this.gainHtml(m)), AG.FINDS[m.id].wald ? 'wd' : 'on');
+      const IF = AG.Info, E = AG.Expedition, st = m.st || E.findState(m.k), g = E.piece(m.k);
+      return IF.head({ id: m.id, s: AG.findStars(st), who: m.us.map(u => u.kind), line: st.set && g ? `Steckt in ${IF.name(g.id)}` : AG.famText(m.id) })
+        + IF.body(IF.story(st, 'on', { k: m.k, hs: E.run().army.filter(a => m.us.some(u => u.kind === a.id)) }) + (card ? '' : this.gainHtml(m)), 'wd');
     },
     /* Tipp zu einem Stück im Heldenblatt: Werte und Sternfeld wie im Laden (on: sein Held steht auf dem Feld und trägt es) */
     gearHtml(g, on) {
@@ -1636,7 +1636,7 @@
       // groß: die Zahl · Entladungen, Mana, Betäubung · sonst nichts
       const other = !top && !why && ms.find(x => x.g === 3), more = other && other.more != null && Math.round(other.more);
       const big = top ? [`+${AG.fmt(top[0])} ${top[1]}`, 'k' + top[2]] : more ? [`+${more} Entladung${more > 1 ? 'en' : ''}`, 'k3'] : other ? [(g => g || `${other.v}× ausgelöst`)(other.find && other.us.length ? this.findYield(other) : other.s ? AG.STAR.gain(other.s) : ''), 'k3'] : ['Nichts gebracht', 'k4'];
-      const foot = ms.map(x => x.find && AG.FINDS[x.id].wald ? IF.chain(x.st, x.idle || lack ? 'aus' : 'on') + (times(x) || I ? `<p>${I ? IF.mini(x.id) : ''}<small>${times(x)}</small></p>` : '') : x.find ? IF.findFoot(x.st, times(x), I ? IF.mini(x.id) : '') : x.s ? IF.starFoot(x.id, x.s.lv, times(x)) : '').join('');
+      const foot = ms.map(x => x.find ? IF.story(x.st, x.idle || lack ? 'aus' : 'on', { k: t.it.k, hs: E.run().army.filter(a => I ? a.id === P.h : x.us.some(u => u.kind === a.id)) }) + (times(x) || I ? `<p>${I ? IF.mini(x.id) : ''}<small>${times(x)}</small></p>` : '') : x.s ? IF.starFoot(x.id, x.s.lv, times(x)) : '').join('');
       const head = I ? IF.head({ id: P.id, p: P.p, who: [P.h], line: L.stats(I).map(k => `${L.fmt(k, S[k])}${NB}${AG.STATS[k].name}`).join(', ') })
         : IF.head({ id: P.id, s: m && m.st ? AG.findStars(m.st) : P.s || 1, who: m ? m.us.map(u => u.kind) : [], line: AG.famText(P.id) });
       return head + IF.body(IF.say(big[0], why || rest, big[1]) + (grew ? `<div class="if-g">Durch den Sieg gewachsen auf <b>+${String(Math.round(grew.gr * 10) / 10).replace('.', ',')}${NB}%</b></div>` : ''), 'sum')

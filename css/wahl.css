@@ -32,24 +32,13 @@
 /* Das gleiche Fundstück liegt schon im Rucksack: So viele Sterne ergeben die beiden */
 .fw-k .up2 { position: absolute; left: 0; right: 0; top: -11px; margin: 0 auto; width: 62px; height: 25px; border-radius: 13px; display: flex; align-items: center; justify-content: center; gap: 1px; background: linear-gradient(180deg, #fff0ac, #f0ab2c); box-shadow: inset 0 0 0 1.5px #fff6d0, 0 0 0 2px #7a4d18, 0 3px 6px rgba(0,0,0,.55); }
 .fw-k .up2 .ic { width: 17px; height: 17px; display: block; }
-.fw-d .h .go { color: #7a4a00; } .fw-d .h .go b { color: #7a4a00; }
 .fw.w .fw-k:not(.on) { filter: brightness(.66) saturate(.85); }
 .fw-k.on { top: -6px; } .fw-k.on::before { box-shadow: 0 0 0 3px #ffe6a0, 0 0 20px 6px rgba(255,196,80,.95); }
 .fw-k:active { opacity: .85; }
 /* Pergament: der genaue Satz */
-.fw-d { position: relative; flex: none; width: 373px; height: 182px; margin-top: 32px; text-align: left; }
+.fw-d { position: relative; flex: none; width: 373px; height: 212px; margin-top: 30px; text-align: left; }
 .fw-d .zg { position: absolute; top: -9px; left: 48.500px; width: 22px; height: 12px; } .fw-d .zg.p1 { left: 175.500px; } .fw-d .zg.p2 { left: 302.500px; }
 .fw-d .bg { position: absolute; inset: 0; border: 20px solid transparent; border-image: url(../assets/ui/parchment.webp) 90 fill / 20px stretch; filter: drop-shadow(0 5px 8px rgba(0,0,0,.5)); }
-.fw-d .m { position: absolute; left: 16px; top: 18px; width: 70px; height: 70px; background: url(../assets/ui/btn_round.webp) center/contain no-repeat; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #ffe9b8; filter: drop-shadow(0 3px 4px rgba(60,30,0,.45)); }
-.fw-d .m svg { width: 26px; height: 26px; fill: #ffe2a0; display: block; } .fw-d .m.z svg { width: 19px; height: 19px; }
-.fw-d .m u { text-decoration: none; font: 800 13px/14px var(--body); margin-top: 2px; }
-.fw-d .x { position: absolute; left: 98px; right: 20px; top: 15px; height: 76px; display: flex; align-items: center; }
-.fw-d .x p { margin: 0; font: 600 16px/22px var(--body); color: #3a2210; text-wrap: pretty; }
-.fw-d .l { position: absolute; left: 20px; right: 20px; top: 99px; height: 1.5px; background: linear-gradient(90deg, transparent, #b98a4a 12%, #b98a4a 88%, transparent); }
-.fw-d .h { position: absolute; left: 22px; right: 22px; top: 102px; bottom: 12px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
-.fw-d .h div { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: center; font: 500 13.5px/17px var(--body); color: #6b4d2c; }
-.fw-d .h img, .fw-d .h .wt-k { width: 22px; height: 22px; object-fit: contain; display: block; } .fw-d .h .wt-k { fill: #7a4d22; } .fw-d .h b { font-weight: 800; color: #3a2210; }
-.fw-d .h em { font: italic 500 13.5px/18px var(--body); color: #6b4d2c; text-align: center; text-wrap: balance; }
 .fw-d.leer { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; color: #ffe0a3; text-shadow: 0 1px 3px #000; }
 .fw-d.leer b { font: 700 20px/26px var(--head); } .fw-d.leer span { font: 600 14.5px/19px var(--body); color: #e4c491; }
 .fw-d.leer i { width: 210px; height: 9px; background: linear-gradient(90deg, transparent, #d9a648 40%, transparent 44% 56%, #d9a648 60%, transparent) center/100% 1.5px no-repeat; display: grid; place-items: center; }
@@ -58,9 +47,6 @@
 .fw-n { flex: none; margin: 10px 0 -4px; display: flex; align-items: center; font: 600 13.5px/18px var(--body); color: #f0d3a0; } .fw-n .ic { width: 17px; height: 17px; margin-left: 4px; }
 .fw-b { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 353px; margin-top: 14px; } .fw-b .mx-btn { width: 100%; }
 .fw-q { flex: none; margin: 4px 0 0; height: 44px; padding: 0 16px; border: 0; background: none; display: flex; align-items: center; gap: 5px; font: 700 14.5px/1 var(--body); color: #ffdf9f; cursor: pointer; } .fw-q .ic { width: 19px; height: 19px; }
-/* Werte im Satz: gemaltes Bild, Zahl und Wort in der Farbe der Wirkung. up = durch Nachbarn verbessert */
-.wt { font-weight: 800; white-space: nowrap; color: var(--w); }
-.wt img, .wt .wt-k { width: 1.18em; height: 1.18em; object-fit: contain; vertical-align: -.22em; margin-right: .18em; display: inline-block; } .wt .wt-k { fill: currentColor; }
 /* Karten kommen nacheinander herein */
 @keyframes fw-in { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
 .fw-wrap .fw-k { animation: fw-in .32s cubic-bezier(.2,.8,.3,1) backwards; } .fw-wrap .fw-k:nth-child(2) { animation-delay: .07s; } .fw-wrap .fw-k:nth-child(3) { animation-delay: .14s; }

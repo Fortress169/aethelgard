@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.126';
+AG.VERSION = '0.9.127';
 
 AG.ROLES = { tank: 'Verteidiger', mage: 'Zauberwirker', support: 'Unterstützer', assassin: 'Klingentänzer', ranger: 'Fernkämpfer' };
 
@@ -1173,7 +1173,7 @@ AG.famSvg = f => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="e
      Ohne mode: ausführlich, „|“ ist der erlaubte Zeilenumbruch. mode true: ausführlich in einer Zeile. mode 'kurz': die knappe Fassung für enge Zeilen. */
   AG.findText = (f, mode) => {
     const o = typeof f === 'string' ? { id: f } : f, F = AG.FINDS[o.id], s = stars(o);
-    if (F.wald) return AG.satzText(o);
+    if (F.wald) return AG.szeneWert(o);
     const t = mode === 'kurz' && F.kurz ? F.kurz(s) : F.txt(s);
     return mode ? t.replace(/\|/g, ' ') : t;
   };
@@ -1197,7 +1197,7 @@ AG.sumParts = (items, finds) => {
   return out;
 };
 /* Wie heißt die Sorte von Fundstück id (Fundstück, Kristall, Leitstück) und welche Klasse trägt sie in der Anzeige? */
-AG.findKind = id => { const F = AG.FINDS[id]; return F.glanz ? AG.FIND.gname : F.kri ? AG.FIND.kname : AG.FIND.name; };
+AG.findKind = id => { const F = AG.FINDS[id]; return F.glanz ? F.wald ? AG.FIND.gname : 'Glanzstück' : F.kri ? AG.FIND.kname : AG.FIND.name; };
 /* Ist die Sorte id schon zu haben? Waldstücke nach so vielen gewerteten Expeditionen, wie bei ihnen steht (ex), ein Rezept mit seinen beiden
    Teilen, Leitstücke mit der Leitstück-Wahl, die Schätze der anderen Gebiete ab ihrer Stufe (at) */
 AG.findOpen = id => { const F = AG.FINDS[id], S = AG.Save.state; if (F.mix) return AG.unl('rezepte') && F.mix.every(AG.findOpen); if (F.pick && !AG.unl('glanzwahl')) return false;

@@ -158,5 +158,7 @@
 .cx-mr .mxr-row { --m: 34px; gap: 4px; } .cx-mr .mxr-row > b { width: 10px; font-size: 14px; color: var(--p-muted); }
 .cx-mr .mxr { border-radius: 9px; box-shadow: inset 0 0 0 1.5px #86c25c; } .cx-mr .mxr.kri { box-shadow: inset 0 0 0 1.5px #8f83dc; } .cx-mr .mxr.fam:not(.to) { box-shadow: inset 0 0 0 1.5px var(--fc); }
 .cx-mr .mxr.to { box-shadow: inset 0 0 0 1.5px #d9a22c, 0 0 0 1.5px rgba(255,210,74,.75); } .cx-mr .mxr.q { background: rgba(110,67,29,.06); box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.3); color: rgba(110,67,29,.5); }
-.cx-mix.few { grid-auto-rows: 88px; } .cx-mix.few .mxr-row { --m: 36px; gap: 3px; } .cx-mr .n { font: 700 14px/18px var(--head); color: #2a1206; } .cx-mr.un .n { color: rgba(110,67,29,.5); }
+.cx-mix.few { grid-auto-rows: 82px; } .cx-mix.few .mxr-row { --m: 36px; gap: 3px; } .cx-mr .n { font: 700 14px/18px var(--head); color: #2a1206; } .cx-mr.un .n { color: rgba(110,67,29,.5); }
 .cx-top .cx-note { margin: auto 0; }
+/* Grotte: vier Reihen Stücke, darunter Bildergeschichte, Sternleiter und Spruch */
+.cx-top.gr { height: 208px; } .cx-det.gr { height: 207px; } .cx-top.gr .cx-alb { grid-auto-rows: 48px; } .cx-top.gr .cx-alb.five { grid-template-columns: repeat(5, minmax(0, 1fr)); } .cx-top.gr .cx-alb img { width: 40px; height: 40px; }

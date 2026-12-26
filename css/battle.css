@@ -213,9 +213,9 @@ body.in-battle .exp-scene { visibility: hidden; }
 .bz-bag.low .bz-p { left: calc(50% - 3px); bottom: 3px; width: 6px; height: 6px; }
 @keyframes bzGrow { from { transform: scaleX(0); } }
 .bz-top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; width: 100%; margin-top: 15px; }
-.bz-top > * { display: grid; grid-template: 21px 14px / 34px minmax(0, 1fr); column-gap: 6px; align-content: center; height: 48px; margin: 0; padding: 0 6px; box-sizing: border-box; border: 0; border-radius: 10px;
+.bz-top > * { display: grid; grid-template: 21px 14px / 30px minmax(0, 1fr); column-gap: 5px; align-content: center; height: 48px; margin: 0; padding: 0 5px; box-sizing: border-box; border: 0; border-radius: 10px;
   background: #fff8e6; box-shadow: inset 0 0 0 1.5px var(--g); text-align: left; -webkit-tap-highlight-color: transparent; }
-.bz-top .ic { grid-row: 1 / 3; width: 34px; height: 34px; align-self: center; object-fit: contain; }
+.bz-top .ic { grid-row: 1 / 3; width: 30px; height: 30px; align-self: center; object-fit: contain; }
 .bz-top b { font: 700 17px/21px var(--head); color: color-mix(in srgb, var(--g) 80%, #2a1a08); white-space: nowrap; }
 .bz-top small { font: 600 11.5px/14px var(--body); color: #6e5232; }
 .bz-top .none { grid-template-columns: 1fr; text-align: center; opacity: .5; }

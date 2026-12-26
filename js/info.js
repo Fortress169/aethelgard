@@ -122,15 +122,16 @@
   const cols = (list, cls = '') => `<div class="if-c${cls ? ' ' + cls : ''}" style="--n:${list.length}">${list.map(([n, w]) => `<div class="${/^−/.test(n) && cls !== 'big' ? 'neg' : ''}"><b>${n}</b><small>${w}</small></div>`).join('')}</div>`;
   const say = (n, t, cls = '') => `<div class="if-c one${cls ? ' ' + cls : ''}"><div><b>${n}</b>${t ? `<small>${t}</small>` : ''}</div></div>`;
   /* Fundstück: eine Wirkung als Überschrift, zwei als Spalten */
-  const effect = (f, cls) => { const b = find(f); return b.cols.length > 1 ? cols(b.cols, cls) : say(b.cols[0].join(' '), b.t, cls); };
-  const how = f => { if (AG.FINDS[f.id].wald) return ''; const b = find(f); return b.cols.length > 1 ? b.t : ''; };
-  /* Zeile unter dem Namen eines Fundstücks: seine Art, dazu wann es wirkt (few: wenig Platz neben den Gesichtern) */
-  const line = (f, few) => { const art = AG.famText(f.id), t = how(f); return !t ? art : few || art.length + t.length > 32 ? t.replace(/^./, c => c.toUpperCase()) : `${art} · ${t}`; };
-  /* Waldstück f = Sorte oder Stand im Rucksack (Expedition.findState): links das Zeichen, wann es auslöst, rechts sein ganzer Satz (js/worte.js).
-     state 'on' grün mit Haken = wirkt · 'no' blass mit rotem Ausrufezeichen = es fehlt etwas · 'of' hell = noch nicht im Rucksack · 'aus' = ruht.
-     Was Nachbarn verbessern (Zahl oder Pause), trägt einen grünen Pfeil. */
-  const chain = (f, state = 'of') => { const t = AG.satz(f), lang = t.n > 125;
-    return `<div class="if-w ${state}${lang ? t.n > 142 ? ' xl xxl' : ' xl' : t.n > 84 ? ' l' : ''}"><span class="m">${AG.wannSvg(t.ic)}${state === 'on' ? `<u>${OK}</u>` : state === 'no' ? `<u class="no">${NO}</u>` : ''}</span><p>${lang ? t.s.replace(`Höchstens${NB}`, 'Höchstens ') : t.s}</p></div>`; };
+  /* Bildergeschichte (js/szene.js): links das Bild, was passiert, rechts, was das Teil dann macht, dazu die echte Zahl für den eigenen Helden.
+     state 'on' grün mit Haken = wirkt · 'no' blass mit rotem Zeichen = es fehlt etwas · 'of' hell = noch nicht im Rucksack · 'aus' = ruht · o siehe AG.szene, meist { k } · story = schmal, storyBig = groß auf dem Pergament der Wahl */
+  const PFEIL = '<svg viewBox="0 0 17 22"><path d="M2 1.500L15 11 2 20.500z"/></svg>', bild = (x, g, mehr = '') => `<div class="sz ${g}"><span class="sz-b">${x.h}</span>${mehr}</div>`;
+  const wertBild = k => k ? /^f_/.test(k) ? pic(AG.FINDS[k].icon) : `<img src="${AG.szeneBild(k)}" alt="" draggable="false">` : '';
+  const story = (f, state = 'of', o) => { const a = AG.szene(f, o); if (!a) return ''; const viel = a.v.length > 1;
+    return `<div class="bk ${state}" role="img" aria-label="${clean(`${a.l.c}: ${a.r.c}. ${AG.szeneWert(f, o)}`).replace(/"/g, '')}">${bild(a.l, a.g, `${a.l.ls ? `<div class="ls">${a.l.ls.map(([k, t]) => `<span>${AG.wannSvg(k)}${t}</span>`).join('')}</div>` : `<div class="c">${a.l.k}</div>`}${a.p && !a.uhr ? `<span class="pz${a.pf || a.po ? ' up' : ''}">${AG.wannSvg('uhr')}${a.p}${NB}Sek.</span>` : ''}`)}<div class="ar">${PFEIL}</div>${bild(a.r, a.g, `<div class="c">${a.r.k}</div>`)}`
+      + `<div class="v"><div class="w${viel ? ' viel' : ''}">${a.v.map(v => viel ? `${wertBild(v.ic)}<b>${v.n}${/je Sek/.test(v.u) ? '<small> /Sek.</small>' : v.u === 'Sek.' ? '<small> Sek.</small>' : ''}</b>` : `${v.o ? `<s>${v.o}${NB}→</s>` : ''}<b>${v.n}</b>${v.k}`).join('')}</div></div>${state === 'on' ? `<u>${OK}</u>` : state === 'no' ? `<u class="no">${NO}</u>` : ''}</div>`; };
+  const storyBig = (f, o, klein) => { const a = AG.szene(f, o); if (!a) return ''; const viel = a.v.length > 1, C = x => `<div class="c${x.c.replace(/<[^>]*>/g, '').length > 42 ? ' lang' : ''}"><span>${x.c}</span></div>`, lang = a.v.reduce((n, v) => n + 3 + `${v.o ? v.o + ' → ' : ''}${v.n} ${v.u}`.length, 0);
+    return `<div class="bs"><div class="z"><div>${bild(a.l, a.g)}${C(a.l)}</div><div class="ar">${PFEIL}</div><div>${bild(a.r, a.g)}${C(a.r)}</div></div><i class="li-n"></i><div class="v"><div class="w${viel ? ` viel${lang > 58 ? ' eng2 kurz' : lang > 50 ? ' eng2' : lang > 38 ? ' eng' : ''}` : ''}">`
+      + a.v.map((v, i) => `${wertBild(v.ic)}<b${i && !v.ic ? ' class="neu"' : ''}>${v.o ? `<s>${v.o}${NB}→</s>` : ''}${v.n}</b>${viel ? `<em>${v.u}</em>` : v.w}`).join('') + `</div><small>${klein || AG.szeneKlein(a)}</small></div></div>`; };
   /* Zwei gleich breite Felder: was es mit zwei und mit drei Sternen bringt */
   const steps = id => { const at = s => find({ id, s }).cols, w = n => n + (/^−\d+$/.test(n) ? NB + 's' : /^\d+$/.test(n) ? '×' : '');
     return `<div class="if-s${at(3).length > 1 ? ' zwei' : ''}">${[2, 3].map(s => `<span><span class="if-st">${STAR_SVG().repeat(s)}</span><b>${at(s).map(c => w(c[0])).join(' · ')}</b></span>`).join('')}</div>`; };
@@ -169,12 +170,11 @@
   /* Eine Zeile Kleingedrucktes: Wirkung fett, dann wann sie gilt; n = wie oft ausgelöst */
   const foot = (n, t, c, pic = '') => `<p>${pic}<b>${n}</b>${t ? ' ' + t : ''}${c ? `<small>${c}</small>` : ''}</p>`;
   const starFoot = (id, n, c) => { const a = star(id, n); return foot(a[0], a[1], c); };
-  const findFoot = (f, c, pic) => { const b = find(f); return foot(b.cols.map(x => x.join(' ')).join(', ') + (b.t && b.cols.length > 1 ? ',' : ''), b.t, c, pic); };
   /* Langer Name neben Sternen und vielen Gesichtern: erst rücken die Gesichter zusammen, dann wird der Name kleiner */
   const fit = t => { const h = t.querySelector('.if-h'), n = h.querySelector('.if-n'), d = n.firstElementChild, b = d.querySelector('b'), over = () => d.scrollWidth - n.clientWidth;
     d.classList.remove('eng'); if (over() > 0) h.classList.add('eng'); if (over() > 0) d.classList.add('eng');
     const w = over(); if (w > 0) b.style.setProperty('font-size', `${Math.max(11, 13.6 * (1 - (w + 1) / b.offsetWidth)).toFixed(2)}px`, 'important');
     const u = n.querySelector('.if-u'), x = u ? u.scrollWidth - n.clientWidth : 0; if (x > 0) u.style.fontSize = `${Math.max(12, 13.5 * (1 - (x + 1) / u.scrollWidth)).toFixed(2)}px`; };
   const open = (el, html) => { AG.UI.tip(el, html, 'if'); const t = AG.UI._tip.t; fit(t); t.style.setProperty('--c', t.querySelector('.if-h').style.getPropertyValue('--c')); return AG.UI._tip; };
-  AG.Info = { spots, mini, body, foot, starFoot, findFoot, open, fit, kind, name, KIN, find, star, starLine, perk, head, sterne, famHead, cols, say, effect, how, line, steps, stats, row, stars, chain, place, clean, N, pct };
+  AG.Info = { spots, mini, body, foot, starFoot, open, fit, kind, name, KIN, find, star, starLine, perk, head, sterne, famHead, cols, say, steps, stats, row, stars, story, storyBig, place, clean, N, pct };
 })();

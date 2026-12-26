@@ -547,14 +547,14 @@
             const F = AG.FINDS[alb], T = AG.ITEMS[F.to], fuse = F.fits && E.fuseOn();
             if (!seen[alb]) return [IF.head({ id: alb, q: 1, name: 'Noch nicht entdeckt', line: rec ? 'Rezept' : AG.findOpen(alb) ? 'Schon zu finden' : `Ab Stufe ${F.at}` })
                 + (rec ? IF.say('Zwei verschiedene', 'mit gleich vielen Sternen aufeinander ziehen', 'big') : F.pick ? IF.say('Eins von drei', 'nach dem ersten Elitekampf', 'big') : IF.say('Im Laden', 'oder nach einem Sieg', 'big')), 'aus'];
-            const st = { id: alb, s: 1 }, b = IF.find(st), step = merge && !F.glanz, big = step ? '' : 'big';
-            return [IF.head({ id: alb, line: rec ? `Aus ${F.mix.map(k => IF.name(k)).join(' und ')}` : IF.line(st) })
-              + (b.cols.length > 1 ? IF.cols(b.cols, big) : IF.say(b.cols[0].join(' '), b.t || (fuse && F.note || '').replace(/\.$/, ''), big)) + (step ? IF.steps(alb) : '')
+            const st = { id: alb, s: 1 }, step = merge && !F.glanz;
+            return [IF.head({ id: alb, line: rec ? `Aus ${F.mix.map(k => IF.name(k)).join(' und ')}` : AG.famText(alb) })
+              + IF.story(st) + (step ? IF.steps(alb) : '')
               + `<p>${fuse ? `Vereinen mit <b>${F.fits.map(x => AG.KINDS[x].name).join(' oder ')}</b> ergibt ${known[alb] ? `<span class="cx-ic" style="--r:${AG.RARITY[T.rarity].color}">${icon(T.icon, 'item')}</span><b>${nm(T)}</b>` : '<span class="cx-ic q">?</span>'}`
                 : F.note || (F.kri ? 'Goldene Sterne daneben laden ihn schneller auf.' : `Stärkt die Träger der Stücke, die es berührt.`)}</p><p class="fl">„${F.desc}“</p>`, '']; };
           const [html, cls] = det();
           return `<h4 class="cx-sub alb">${rec ? AG.TREASURES[ab].replace('Schatz', 'Rezepte') : AG.TREASURES[ab]}<small class="cx-from">${list.filter(k => seen[k]).length} von ${list.length} entdeckt</small></h4>`
-            + `<div class="cx-top">${top()}</div><div class="cx-det if ${cls}">${html}</div>` + pager(np, pg.finds); },
+            + `<div class="cx-top gr">${top()}</div><div class="cx-det gr if ${cls}">${html}</div>` + pager(np, pg.finds); },
         roles: () => { const all = Object.keys(AG.FOE_ROLES).sort((a, b) => AG.roleFirst(a) - AG.roleFirst(b)), N = 4, np = Math.ceil(all.length / N); pg.roles = Math.min(pg.roles, np - 1);
           return all.slice(pg.roles * N, pg.roles * N + N).map(k => { const R = AG.FOE_ROLES[k];
           return `<div class="cx-row sm cx-afx">${AG.roleIcon(k)}<div><span class="cx-rh"><b style="color:${R.color}">${R.name}</b><small class="cx-from">ab Stufe ${AG.roleFirst(k)}</small></span><p>${R.short}</p>`
@@ -600,7 +600,7 @@
       let html;
       if (!seen[alb]) html = IF.head({ id: alb, q: 1, name: 'Noch nicht entdeckt', line: D.mix ? 'Rezept' : AG.findOpen(alb) ? 'Schon zu finden' : `Nach ${D.ex} Expeditionen (${Math.min(S.ex || 0, D.ex)} von ${D.ex})` })
         + (D.mix ? IF.say('Zwei verschiedene', 'mit gleich vielen Sternen aufeinander ziehen', 'big') + sum(false) : D.glanz ? IF.say('Eins von drei', 'vor dem ersten Kampf', 'big') : IF.say('Im Laden', 'oder nach einem Sieg', 'big'));
-      else html = IF.head({ id: alb, line: D.mix ? 'Rezept' : AG.famText(alb), end: `<span class="gf-sh">${AG.shapeGlyph(alb, 0, 9)}</span>` }) + IF.chain({ id: alb, s: 1 })
+      else html = IF.head({ id: alb, line: D.mix ? 'Rezept' : AG.famText(alb), end: `<span class="gf-sh">${AG.shapeGlyph(alb, 0, 9)}</span>` }) + IF.story({ id: alb, s: 1 })
         + (D.mix ? sum(true) : `<p>${D.glanz ? 'Je Expedition wählst du eins von dreien' : D.fits && E.fuseOn() ? `Vereinen mit <b>${D.fits.map(x => AG.KINDS[x].name).join(' oder ')}</b> ergibt ${known[alb] ? `<span class="cx-ic" style="--r:${AG.RARITY[T.rarity].color}">${AG.icon(T.icon, 'item')}</span><b>${IF.clean(T.name)}</b>` : '<span class="cx-ic q">?</span>'}`
           : merge ? 'Zwei gleiche verschmelzen und werden stärker' : 'Wirkt für alle, deren Stücke es berührt'}</p>`) + `<p class="fl">„${D.desc}“</p>`;
       const got = g => of[g].filter(k => seen[k]).length;

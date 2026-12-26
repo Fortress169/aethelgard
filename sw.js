@@ -2,9 +2,9 @@
    Programmcode (HTML/JS/CSS): Netz zuerst, damit Updates sofort da sind; bei langsamem Netz nach kurzer Zeit aus dem Speicher.
    Bilder & Schriften: immer sofort aus dem Speicher. Jede Datei hat einen Fingerabdruck – nur Geändertes wird neu geladen.
    Bei jeder Veröffentlichung CACHE-Version erhöhen; nach Änderungen an assets/ zusätzlich: python3 tools/build_sw.py */
-const CACHE = 'aethelgard-v0.9.126';
+const CACHE = 'aethelgard-v0.9.127';
 const ASSET_CACHE = 'aethelgard-assets';
-const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "css/pack.css", "css/info.css", "css/gross.css", "css/wahl.css", "js/data.js", "js/forest.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/heroes.js", "js/screens/sternwarte.js", "js/screens/loot.js", "js/worte.js", "js/info.js", "js/combat-data.js", "js/battle-sim.js", "js/chain.js", "js/expedition.js", "js/pack.js", "js/encounters.js", "js/fit.js", "js/screens/shop.js", "js/challenges.js", "js/challenge.js", "js/battle.js", "js/tutorial.js", "js/unlock.js", "js/screens/expedition.js"];
+const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "css/pack.css", "css/info.css", "css/gross.css", "css/wahl.css", "css/szene.css", "js/data.js", "js/forest.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/heroes.js", "js/screens/sternwarte.js", "js/screens/loot.js", "js/worte.js", "js/szene.js", "js/info.js", "js/combat-data.js", "js/battle-sim.js", "js/chain.js", "js/expedition.js", "js/pack.js", "js/encounters.js", "js/fit.js", "js/screens/shop.js", "js/challenges.js", "js/challenge.js", "js/battle.js", "js/tutorial.js", "js/unlock.js", "js/screens/expedition.js"];
 /* ASSETS-BEGIN */
 const ASSETS = {
   "assets/backgrounds/abspann.webp": "ca8b07d3ad",
@@ -339,6 +339,16 @@ const ASSETS = {
   "assets/items/wolfszahn.webp": "156018be2e",
   "assets/items/wurzelpanzer.webp": "1ba91dcbce",
   "assets/items/zwergenaxt.webp": "023e116678",
+  "assets/skills/barkwall.webp": "47672266e1",
+  "assets/skills/moonbeam.webp": "02deb7ec1e",
+  "assets/skills/radiance.webp": "4af59dd890",
+  "assets/skills/runebash.webp": "546b096bdf",
+  "assets/skills/salvo.webp": "2da1db5e14",
+  "assets/skills/shadowstrike.webp": "95f20101a3",
+  "assets/skills/spores.webp": "cfceccd31c",
+  "assets/skills/starfall.webp": "95d2fb278a",
+  "assets/skills/volley.webp": "57c968f49c",
+  "assets/skills/whirl.webp": "8fb6ec405d",
   "assets/ui/apple-touch-icon.png": "8ef67001f9",
   "assets/ui/banner.webp": "f5a5c27cde",
   "assets/ui/btn_gold.webp": "53a3ed94ab",

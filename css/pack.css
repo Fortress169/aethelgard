@@ -556,9 +556,9 @@
 .en-t .sp-secs { left: -5px; top: -5px; }
 /* Was es bewirkt: Name und bis zu zwei Zeilen, immer gleich hoch */
 .en-say { flex: none; height: 84px; margin-top: 18px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; background: rgba(110,67,29,.09); display: flex; flex-direction: column; justify-content: center; gap: 4px; color: var(--ink); text-align: center; }
-.en-say b { font: 700 15px/1.2 var(--head); white-space: nowrap; }
-.en-say span { display: flex; align-items: center; justify-content: center; gap: 6px; height: 18px; white-space: nowrap; color: #6e5232; } .en-say span.up { color: #35701a; }
-.en-say em { font: 700 12.5px/1 var(--body); font-style: normal; } .en-say small { font: 600 12.5px/1.3 var(--body); color: #6e5232; }
+.en-say > b, .en-n b { font: 700 15px/1.2 var(--head); white-space: nowrap; }
+.en-say > span { display: flex; align-items: center; justify-content: center; gap: 6px; height: 18px; white-space: nowrap; color: #6e5232; } .en-say > span.up { color: #35701a; }
+.en-say > span em { font: 700 12.5px/1 var(--body); font-style: normal; } .en-say > small { font: 600 12.5px/1.3 var(--body); color: #6e5232; }
 .en-st { display: inline-flex; flex: none; } .en-st img { width: 13px; height: 13px; display: block; }
 /* Ausgang eines riskanten Angebots */
 .en-res { align-items: center; justify-content: center; text-align: center; color: var(--ink); }

@@ -299,8 +299,8 @@ AG.Screens.expedition = {
       go.disabled = !none && (L.on === 'm' ? L.cur == null : A.some((_, l) => !L.pick[l]));
     };
     const say = () => { const o = O[L.cur], box = q(`.en-p[data-p="${L.cur}"] .en-say`), any = L.pick.some(Boolean), t = any && o.say(r, L.pick);
-      const w = t && t.l[t.l.length - 1].f, f0 = asks[L.cur][0].list[0].f, wd = !!f0 && !!AG.FINDS[f0].wald; box.classList.toggle('wd', wd);
-      box.innerHTML = wd && w ? `<span class="en-n"><b>${t.n}</b>${t.l.map(l => stars(l.s)).join('<i>→</i>')}</span>${AG.Info.chain(w)}` : t ? `<b>${t.n}</b>${t.l.map(l => `<span class="${l.up ? 'up' : ''}">${stars(l.s)}<em>${l.x}</em></span>`).join('')}` : '<small>Tippe an, was du auswählen willst.</small>'; };
+      const w = t && t.l[t.l.length - 1].f, f0 = asks[L.cur][0].list[0].f, wd = !!f0; box.classList.toggle('wd', wd);
+      box.innerHTML = wd && w ? `<span class="en-n"><b>${t.n}</b>${t.l.map(l => stars(l.s)).join('<i>→</i>')}</span>${AG.Info.story(w)}` : t ? `<b>${t.n}</b>${t.l.map(l => `<span class="${l.up ? 'up' : ''}">${stars(l.s)}<em>${l.x}</em></span>`).join('')}` : '<small>Tippe an, was du auswählen willst.</small>'; };
     show('m'); face();
     s.el.querySelectorAll('.en-o').forEach(b => b.onclick = () => {
       const i = +b.dataset.o;
@@ -427,12 +427,12 @@ AG.Screens.expedition = {
       <span class="in"><span class="a"><img src="${AG.iconSrc(D.icon)}" alt="" draggable="false"></span></span><b>${AG.kartenName(id)}</b><p>${AG.kurzText(id)}</p>${fr(a || art, '')}${f.length > 1 ? fr(z, ' r2') : ''}${up ? `<span class="up2">${AG.icon('i-star').repeat(up)}</span>` : ''}
       ${a ? `<span class="f">${f.map(x => `<i style="background:${AG.FAMS[x].col}">${AG.famSvg(x)}</i>`).join('')}</span>` : ''}${D.wald ? `<span class="s">${AG.shapeGlyph(id, 0, 8)}</span>` : ''}</button>`;
   },
-  /* Das Pergament unter den Karten: der genaue Satz und was die Wörter bedeuten. n = Karte, auf die der Zeiger deutet */
+  /* Das Pergament unter den Karten: seine Bildergeschichte mit dem Helden der Gruppe, dem es am meisten bringt. n = Karte, auf die der Zeiger deutet.
+     Liegt das gleiche schon im Rucksack, stehen die Zahlen vorher und nachher da und wie man die beiden zusammenbringt. */
   findText(id, n) {
-    const up = AG.Expedition.twinStars(id), t = AG.satz(up ? { id, s: up, von: 1 } : { id, s: 1 }), h = up ? [0, ...t.h.slice(0, 1)] : t.h;
-    return `<span class="bg"></span><svg class="zg p${n}" viewBox="0 0 22 12"><path d="M1 12L11 1.500 21 12" fill="#ecd9ae" stroke="#7a4d22" stroke-width="1.600" stroke-linejoin="round"/></svg>
-      <span class="m${t.sec ? ' z' : ''}">${AG.wannSvg(t.ic)}${t.sec ? `<u>${t.sec} Sek.</u>` : ''}</span><div class="x"><p>${t.s}</p></div><i class="l"></i>
-      <div class="h">${h.length ? h.map(x => x ? `<div>${AG.wasBild(x[0])}<span><b>${x[1]}:</b> ${x[2]}</span></div>` : `<div class="go">${AG.icon('i-star')}<span><b>Wird ${AG.starStr(up)}:</b> im Rucksack auf das gleiche ziehen</span></div>`).join('') : `<em>${AG.FINDS[id].desc}</em>`}</div>`;
+    const up = AG.Expedition.twinStars(id);
+    return `<span class="bg"></span><svg class="zg p${n}" viewBox="0 0 22 12"><path d="M1 12L11 1.500 21 12" fill="#ecd9ae" stroke="#7a4d22" stroke-width="1.600" stroke-linejoin="round"/></svg>`
+      + AG.Info.storyBig(up ? { id, s: up, von: 1 } : { id, s: 1 }, null, up ? `<b>${AG.icon('i-star').repeat(up)} Im Rucksack auf das gleiche ziehen</b>` : '');
   },
 
   /* ---------- Segen ---------- */

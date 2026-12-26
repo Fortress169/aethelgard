@@ -1,0 +1,65 @@
+/* Bildergeschichten zu den Fundstücken (js/szene.js): zwei Bilder „das passiert → das macht das Teil“ und die Zahl dazu.
+   .bs = groß (Wahl nach dem Kampf) · .bk = schmal (Laden, Kampf, Bilanz, Kodex, Begegnung). --k = Größe der Bühne von 160 × 86 */
+.bs, .bk { position: relative; box-sizing: border-box; font-family: var(--body); color: #3a2210; font-variant-numeric: lining-nums; text-align: center; white-space: normal; }
+.bs *, .bk * { box-sizing: border-box; margin: 0; }
+.sz q, .bs q { quotes: none; white-space: nowrap; }
+/* ---------- Rahmen und Bühne ---------- */
+.sz { position: relative; display: block; overflow: hidden; border-radius: 8px; background: #1a2a3c url(../assets/backgrounds/expedition_fluesterwald.webp) 50% 19% / 260% auto; box-shadow: 0 0 0 1.5px #e9bd62, 0 0 0 3px #6d4219, 0 3px 5px 2px rgba(60,30,0,.35); }
+.sz.grotte { background-image: url(../assets/backgrounds/expedition_kristallgrotte.webp); background-position: 50% 30%; }
+.sz::after { content: ''; position: absolute; inset: 0; border-radius: 8px; box-shadow: inset 0 0 16px 4px rgba(6,8,22,.55); pointer-events: none; }
+.sz-b { position: absolute; left: 0; top: 0; width: 160px; height: 86px; transform: scale(var(--k, 1)); transform-origin: 0 0; }
+.sz-b img { position: absolute; display: block; max-width: none; width: auto; filter: none; pointer-events: none; } .sz-b .o { z-index: 3; } .sz-b .um { transform: scaleX(-1); }
+.sz-b .gold { filter: hue-rotate(-55deg) saturate(1.5); opacity: .8; }
+.sz-b .gift { filter: sepia(1) hue-rotate(62deg) saturate(3.2) brightness(.95); } .sz-b .eis { filter: sepia(1) hue-rotate(155deg) saturate(3) brightness(1.35); } .sz-b .wut { filter: sepia(1) hue-rotate(-35deg) saturate(4) brightness(1); }
+.sz-b .gn { filter: hue-rotate(85deg) saturate(1.4); } .sz-b .tot { filter: grayscale(1) brightness(.75); transform: rotate(16deg); transform-origin: 50% 40%; }
+/* mehrere Bilder in einem Rahmen */
+.sz-b .pa { position: absolute; top: 0; height: 150px; overflow: hidden; } .sz-b .pa.li { border-left: 2px solid #e9bd62; box-shadow: -1px 0 0 #6d4219; }
+/* Medaillon mit Uhr oder Zeichen */
+.sz-b .uhr { position: absolute; z-index: 4; background: url(../assets/ui/btn_round.webp) center/contain no-repeat; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #ffe9b8; }
+.sz-b .uhr b { font: 800 17px/18px var(--body); white-space: nowrap; } .sz-b .uhr.s b { font-size: 14px; line-height: 15px; } .sz-b .uhr svg { width: 34%; height: 34%; fill: #ffe2a0; display: block; } .sz-b .uhr.kn svg { width: var(--g); height: var(--g); }
+/* Schildhülle, Eisblock */
+.sz-b .hu { position: absolute; z-index: 3; border-radius: 50%; background: radial-gradient(circle at 36% 28%, rgba(235,248,255,.5), rgba(120,190,255,.1) 34%, rgba(70,150,255,.42) 88%); box-shadow: 0 0 0 2px rgba(190,228,255,.95), 0 0 12px 3px rgba(90,170,255,.7); }
+.sz-b .ei { position: absolute; z-index: 3; top: 6px; width: 76px; height: 78px; border-radius: 9px; background: linear-gradient(135deg, rgba(240,252,255,.72), rgba(130,205,255,.25) 38%, rgba(90,175,245,.45)); box-shadow: inset 0 0 0 2px rgba(225,246,255,.9), 0 0 12px 3px rgba(120,200,255,.6); }
+/* Stücke als Karten: an = wirkt gerade, frei = leeres Feld */
+.sz-b .st { position: absolute; z-index: 2; border-radius: 9px; background: linear-gradient(180deg, #fdf3da, #ecd5a4); box-shadow: 0 0 0 1.5px #6d4219, 0 2px 5px 1px rgba(0,0,0,.5); } .sz-b .st img { position: absolute; left: 9%; top: 9%; width: 82%; height: 82%; object-fit: contain; }
+.sz-b .st.an { box-shadow: 0 0 0 1.5px #6d4219, 0 0 0 3.5px #ffe08a, 0 0 12px 5px rgba(255,205,90,.95); }
+.sz-b .st.ko { overflow: hidden; box-shadow: 0 0 0 1.5px #6d4219, 0 0 0 3.5px #ffe08a, 0 0 12px 5px rgba(255,205,90,.85); } .sz-b .st.ko img { left: 0; top: 0; width: 100%; height: 100%; }
+.sz-b .st.frei { background: rgba(40,22,8,.72); box-shadow: inset 0 3px 5px rgba(0,0,0,.6), 0 0 0 1.5px #c89a56; }
+.sz-b .ec { position: absolute; left: 36px; top: 7px; width: 88px; height: 90px; padding: 3px; display: grid; grid-template-columns: repeat(2, 1fr); grid-auto-rows: 38px; gap: 4px; border-radius: 9px 0 0 0; background: #8a5a30; box-shadow: 0 0 0 2px #d9a648, 0 3px 6px rgba(0,0,0,.5); } .sz-b .ec i { border-radius: 6px; background: #4d2f17; box-shadow: inset 0 2px 4px rgba(0,0,0,.5); }
+
+/* ---------- Groß: auf dem Pergament der Wahl ---------- */
+.bs { --k: .982; width: 100%; height: 100%; padding: 16px 17px 13px; text-align: center; display: flex; flex-direction: column; }
+.bs .z { flex: none; display: grid; grid-template-columns: 1fr 25px 1fr; align-items: start; } .bs .sz { height: 86px; }
+.bs .ar { height: 86px; display: grid; place-items: center; } .bs .ar svg { width: 17px; height: 22px; display: block; fill: #8a4a12; }
+.bs .c { height: 41px; padding-top: 6px; display: grid; place-items: center; font: 700 14px/17px var(--body); color: #3a2210; text-wrap: balance; } .bs .c.lang { font-size: 13px; line-height: 16px; }
+.bs .li-n { flex: none; height: 1.5px; margin: 1px 3px 0; background: linear-gradient(90deg, transparent, #b98a4a 12%, #b98a4a 88%, transparent); }
+.bs .v { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.bs .w { display: flex; align-items: center; justify-content: center; white-space: nowrap; font: 800 19px/25px var(--body); color: #22703b; } .bs .w > img { width: 25px; height: 25px; object-fit: contain; margin-right: 6px; } .bs .w > b { font: 700 21px/25px var(--head); margin-right: 6px; }
+.bs .w.viel { font-size: 15px; } .bs .w.viel > b { font-size: 18px; margin-right: 4px; } .bs .w.viel > img { width: 21px; height: 21px; margin-right: 5px; } .bs .w.viel > img:not(:first-child), .bs .w.viel > b.neu { margin-left: 14px; }
+.bs .w.eng { font-size: 13.5px; } .bs .w.eng > b { font-size: 16px; } .bs .w.eng > img { width: 19px; height: 19px; margin-right: 4px; } .bs .w.eng > img:not(:first-child) { margin-left: 9px; }
+.bs .w.eng2 { font-size: 12px; letter-spacing: -.1px; } .bs .w.eng2 > b { font-size: 14.5px; margin-right: 3px; } .bs .w.eng2 > img { width: 17px; height: 17px; margin-right: 3px; } .bs .w.eng2 > img:not(:first-child) { margin-left: 7px; }
+.bs .w em { font-style: normal; } .bs .w.kurz em { display: none; }
+.bs .w s, .bk .w s { text-decoration: none; color: #7a6243; font: 600 .82em/1 var(--body); margin-right: 5px; white-space: nowrap; }
+.bs small { font: 600 13px/17px var(--body); color: #6b4d2c; } .bs small i, .bk small i { font-style: normal; opacity: .75; } .bs small b { font: inherit; font-weight: 800; color: #1f7a2c; }
+
+/* ---------- Schmal: im Laden, im Kampf, in der Bilanz, im Kodex ---------- */
+.bk { --k: .64; display: grid; grid-template-columns: 1fr 14px 1fr 72px; align-items: stretch; height: 75px; padding: 5px 4px 5px 6px; border-radius: 10px; background: #f0e3c4; }
+.bk .sz { height: 100%; border-radius: 6px; box-shadow: 0 0 0 1.5px #6d4219, 0 1px 3px 1px rgba(60,30,0,.3); } .bk .sz::after { border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(255,224,150,.55); }
+.bk .c { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; padding: 15px 2px 3px; background: linear-gradient(180deg, transparent, rgba(10,8,20,.82) 42%, rgba(10,8,20,.93)); color: #fff4d8; font: 700 11.6px/12.5px var(--body); text-wrap: balance; text-shadow: 0 1px 2px #000; }
+/* drei oder vier Anlässe: als Liste */
+.bk .ls { position: absolute; z-index: 5; inset: 0; padding: 0 3px 0 6px; display: flex; flex-direction: column; justify-content: center; gap: 1px; background: rgba(10,8,20,.8); } .bk .ls span { display: flex; align-items: center; gap: 5px; height: 15px; color: #fff4d8; font: 700 11.6px/15px var(--body); white-space: nowrap; } .bk .ls svg { flex: none; width: 12px; height: 12px; fill: #ffd98a; display: block; }
+.bk .ar { display: grid; place-items: center; } .bk .ar svg { width: 10px; height: 14px; display: block; fill: #8a4a12; }
+.bk .pz { position: absolute; z-index: 6; left: 3px; top: 3px; height: 16px; padding: 0 5px 0 3px; border-radius: 8px; display: flex; align-items: center; gap: 2px; background: rgba(24,14,6,.86); box-shadow: 0 0 0 1px #d9a648; color: #ffe9b8; font: 700 10.5px/16px var(--body); white-space: nowrap; } .bk .pz svg { width: 10px; height: 10px; fill: #ffd98a; display: block; } .bk .pz.up { background: #1d5c26; box-shadow: 0 0 0 1px #a8e08e; }
+.bk .v { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-left: 4px; min-width: 0; }
+.bk .w { display: flex; flex-direction: column; align-items: center; color: #22703b; font: 700 12px/13px var(--body); text-wrap: balance; } .bk .w > b { font: 700 20px/23px var(--head); white-space: nowrap; } .bk .w > img { width: 20px; height: 20px; object-fit: contain; }
+.bk.bk .w b { color: inherit; } .bk .w s { font-size: 11.5px; line-height: 13px; margin: 0; }
+.bk .w.viel { display: grid; grid-template-columns: 17px auto; column-gap: 4px; row-gap: 2px; justify-items: start; } .bk .w.viel > img { width: 17px; height: 17px; align-self: center; } .bk .w.viel > b { font-size: 15px; line-height: 19px; } .bk .w.viel > b small { font: 700 10.5px/1 var(--body); }
+/* Zustand: on = wirkt, no = es fehlt etwas, aus = ruht, of = noch nicht im Rucksack */
+.bk > u { position: absolute; z-index: 7; text-decoration: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: #2f8a35; box-shadow: 0 0 0 2px #fff8e6; right: -4px; top: -4px; } .bk > u.no { background: #c53f2c; } .bk > u svg { width: 12px; height: 12px; display: block; }
+.bk.on { background: linear-gradient(180deg, #dcf3cf, #c3e8b2); box-shadow: inset 0 0 0 2px #3c8b3a; }
+.bk.no { background: #e8dfcd; } .bk.aus { background: #dbd2c0; } .bk:is(.no, .aus) .sz { filter: grayscale(.8) brightness(.92); } .bk:is(.no, .aus) .w { color: #6c5d47; } .bk:is(.no, .aus) .w > img { filter: grayscale(.7); opacity: .75; }
+
+/* ---------- Größe je Ort (Breite des Rahmens / 160) ---------- */
+.tipbox .bk { --k: .655; } .if-b.wd > .bk + .if-g { margin-top: 7px; }
+.cx-det .bk { --k: .665; flex: 1; height: auto; min-height: 75px; max-height: 94px; }
+.sheet.shop:not(.gross) .sp-info .bk { height: 101px; } .sheet.shop:not(.gross) .sp-info .bk .c { font-size: 12.5px; line-height: 14px; }

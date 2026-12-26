@@ -541,9 +541,9 @@
     const away = h => `<span class="no"><b>Fehlt:</b> ${AG.HEROES[h].name} ${r.army.some(a => a.id === h) ? 'auf dem Feld' : 'in der Gruppe'}</span>`;
     const ASIDE = '<span class="no">Wirkt nicht in der Seitentasche</span>';
     /* Die Fassung in Worten: kleines Bild des Fundstücks und seine Wirkung */
-    const setLine = (f, st = 1) => { const x = { id: f, s: st }; return `${IF.mini(f)}${AG.FINDS[f].wald ? AG.wertText(x) : IF.find(x).cols.map(c => c.join(' ')).join(', ')}`; };
-    /* Zeile unter dem Namen eines Fundstücks: seine Art und wann es wirkt, sonst womit es sich vereinen lässt (few: wenig Platz neben den Gesichtern) */
-    const findLine = (st, few) => { const F = AG.FINDS[st.id]; return IF.line(st, few) + (F.to && E.fuseOn() && !few && !IF.how(st) ? ` · passt zu ${list(F.fits.map(x => AG.KINDS[x].name))}` : ''); };
+    const setLine = (f, st = 1, h) => { const x = { id: f, s: st }; return `${IF.mini(f)}${AG.szeneWert(x, h && { hs: r.army.filter(a => a.id === h) })}`; };
+    /* Zeile unter dem Namen eines Fundstücks der Grotte: seine Art und womit es sich vereinen lässt (few: wenig Platz neben den Gesichtern) */
+    const findLine = (id, few) => { const F = AG.FINDS[id]; return AG.famText(id) + (F.to && E.fuseOn() && !few ? ` · passt zu ${list(F.fits.map(x => AG.KINDS[x].name))}` : ''); };
     const lack = n => n === 1 ? 'Dir fehlt 1 Sternfunke.' : `Dir fehlen ${n} Sternfunken.`;
     /* Was fehlt für den Kauf von Platz i im Angebot? */
     const lacks = i => E.packBlock(i, r) === 'coins' ? lack(E.packPrice(r.gshop[i], r) - r.coins) : 'Kein Platz im Rucksack.';
@@ -569,7 +569,7 @@
     /* Worauf man Fundstück k ziehen kann, in Worten: { a: fett, b: wohin, o: das andere Stück, s: Sterne danach (nur bei zwei gleichen) } oder null */
     const goalText = k => {
       const zs = E.packGoals(k, 0, r), z = ['join', 'mix', 'fuse'].map(x => zs.find(g => g.kind === x)).find(Boolean); if (!z) return null;
-      return z.kind === 'join' ? { o: z.o, s: z.to.s, a: own(k) ? 'Verschmelzen möglich' : `Wird ${AG.starStr(z.to.s)}`, b: 'auf das gleiche ziehen' } : { o: z.o, a: z.kind === 'mix' ? 'Rezept' : 'Vereinen', b: `auf ${pname(z.o)} ziehen` };
+      return z.kind === 'join' ? { o: z.o, s: z.to.s, a: own(k) ? 'Verschmelzen' : `Wird ${AG.starStr(z.to.s)}`, b: 'auf das gleiche ziehen' } : { o: z.o, a: z.kind === 'mix' ? 'Rezept' : 'Vereinen', b: `auf ${pname(z.o)} ziehen` };
     };
     /* Infofeld eines Waldstücks: Kopf und sein Satz „Wann → Was“. Unter dem Namen steht, was ihm fehlt, was mit ihm geht – oder seine Familie. */
     const waldInfo = (k, at) => {
@@ -578,13 +578,13 @@
       const art = AG.famText(g.id), up = st.v && !F.glanz ? ` <b class="up">+${IF.pct(AG.REL * st.v)}</b>` : '';
       const line = go ? `<span class="go"><b>${go.a}:</b> ${go.b}</span>` : at === 'side' ? ASIDE : miss ? `<span class="no"><b>Fehlt:</b> ${miss}</span>`
         : w && w.hf ? `${art} · stärkt ${w.hf.length > 1 ? `${IF.N[w.hf.length] || w.hf.length} Stücke` : 'ein Stück'}` : w && F.glanz ? `${art} · für alle Helden` : art + up;
-      return box(IF.head({ id: g.id, s: g.s || 1, up: live && E.lifted(k, r), who: w && !w.hf && !F.glanz ? w.hs.map(a => a.id) : [], line, end: turnBtn(k) }) + IF.chain(up2 ? Object.assign({}, st, { s: up2, von: st.s }) : st, at === 'side' ? 'aus' : miss ? 'no' : live ? 'on' : 'of'), at === 'side' ? 'aus' : '');
+      return box(IF.head({ id: g.id, s: g.s || 1, up: live && E.lifted(k, r), who: w && !w.hf && !F.glanz ? w.hs.map(a => a.id) : [], line, end: turnBtn(k) }) + IF.story(up2 ? Object.assign({}, st, { s: up2, von: st.s }) : st, at === 'side' ? 'aus' : miss ? 'no' : live ? 'on' : 'of', { k }), at === 'side' ? 'aus' : '');
     };
     /* Welche Stücke suchen als Nachbarn einen Talisman, eine Rüstung, …? */
     const SOUGHT = { trinket: 'Waffe mit Sternmarke', armor: 'Helm oder Schild mit Sternmarke', weapon: 'Buch oder Leuchte mit Sternmarke', boots: 'Rüstung mit Sternmarke' };
     const gearInfo = (k, at) => {
       const g = E.piece(k, r), here = !!E.wearer(g.h, E.fieldArmy(r, true)), off = at === 'side' || (at === 'live' && !here), n = E.starsOn() ? AG.STAR.count(g.id) : 0;
-      const line = at === 'side' ? ASIDE : !here ? away(g.h) : IF.perk(g.id) || (g.f ? setLine(g.f, g.fs || 1) : IF.kind(g.id));
+      const line = at === 'side' ? ASIDE : !here ? away(g.h) : IF.perk(g.id) || (g.f ? setLine(g.f, g.fs || 1, g.h) : IF.kind(g.id));
       const top = IF.head({ id: g.id, p: g.p, who: [g.h], line, end: turnBtn(k) });
       if (n) return box(top + IF.stats(g.id, g.p) + IF.stars(g.id, at === 'live' ? spots(k) : [], at !== 'live' ? 'of' : off ? 'off' : ''), off ? 'aus' : '');
       // ohne eigenes Sternfeld: Es kann das eines Nachbarn wecken – sonst haben die Werte den ganzen Platz
@@ -592,10 +592,10 @@
       return box(top + (w ? IF.stats(g.id, g.p) + IF.row({ state: 'on', slots: [{ s: 'ok', icon: AG.pdef(w.id).icon }], a: IF.starLine(w.id, w.n), b: ['Aktiv', `an ${IF.name(w.id)}`] })
         : seek ? IF.stats(g.id, g.p) + IF.row({ state: 'of', slots: [{ s: 'of', g: starSvg }], a: 'Weckt Sternfelder daneben', b: ['Braucht', seek] }) : IF.stats(g.id, g.p, 'big')), off ? 'aus' : '');
     };
-    /* Die Zeile eines Fundstücks: Für wen gilt es, und was fehlt noch? */
+    /* Kristallgrotte: Für wen gilt das Fundstück, und was fehlt noch? → { state, a, b } wie bei IF.row */
     const NEED = { lift: ['ein Fundstück', 'f_wetzstein'], fork: ['ein Kristall', 'f_bergkristall'], prism: ['ein Kristall', 'f_bergkristall'], wish: ['ein Stück mit Sternmarke', 'heldenklinge'] };
     const findRow = (k, at, st, who, ups) => {
-      const g = E.piece(k, r), F = AG.FINDS[g.id], row = IF.row, need = Object.keys(NEED).find(x => F.fx[x]), only = E.helps(k, r), fam = AG.famsOf(g.id)[0], icon = id => AG.pdef(id).icon;
+      const g = E.piece(k, r), F = AG.FINDS[g.id], row = x => x, need = Object.keys(NEED).find(x => F.fx[x]), only = E.helps(k, r), fam = AG.famsOf(g.id)[0], icon = id => AG.pdef(id).icon;
       if (at !== 'live') {
         const z = goalRow(k); if (z) return z;
         return row({ state: 'of', slots: [{ s: 'of', icon: only ? icon(NEED[need][1]) : AG.STAR.SEEK_ICON.weapon }], a: only ? 'Hilft dem Stück daneben' : 'Stärkt den Helden daneben', b: ['Braucht', only ? NEED[need][0] : 'Ausrüstung direkt daneben'] });
@@ -627,19 +627,21 @@
           : fam ? `noch stärker neben anderen ${KIN[2]}` : `durch ${mine.length > 1 ? `${IF.N[mine.length]} Stücke` : pname(mine[0])} daneben` });
     };
     /* Zeile zu dem, worauf man Fundstück k ziehen kann ('' = nichts) */
-    const goalRow = k => { const z = goalText(k); return z ? IF.row({ state: 'gold', slots: [{ s: 'add', icon: picOf(z.o) }], a: z.a === 'Rezept' ? 'Rezept möglich' : z.a === 'Vereinen' ? 'Vereinen möglich' : z.a, b: z.b }) : ''; };
+    const goalRow = k => { const z = goalText(k); return z ? { state: 'gold', a: z.a, b: z.b } : ''; };
     const findInfo = (k, at) => {
-      const g = E.piece(k, r), live = at === 'live', field = E.fieldArmy(r, true), lift = E.helps(k, r);
+      const g = E.piece(k, r), F = AG.FINDS[g.id], live = at === 'live', field = E.fieldArmy(r, true), lift = E.helps(k, r);
       // Jede Sorte zählt je Held einmal, die stärkste: Genannt wird nur, für wen dieses Stück wirklich zählt
       const who = live && !lift ? E.findFor(k, r, field).filter(a => E.packBoosts(a, field, r).some(x => x.k === k)) : [], ups = live && lift ? E.helpFor(k, r, field) : [];
       const st = live ? E.findState(k, r, field) : { id: g.id, s: g.s || 1, gr: g.gr || null, v: 0 }, up = at === 'air' ? E.twinStars(g.id, g.s || 1, r) : 0; if (!who.length) st.n = 0;
-      return box(IF.head({ id: g.id, s: g.s || 1, up: live && E.lifted(k, r), who: who.map(a => a.id), line: at === 'side' ? ASIDE : findLine(st, who.length > 1) }) + IF.effect(up ? Object.assign({}, st, { s: up, von: st.s }) : st) + findRow(k, at, st, who, ups), at === 'side' ? 'aus' : '');
+      const z = at === 'side' ? { state: 'aus' } : findRow(k, at, st, who, ups), base = F.kri ? AG.krSec(g.id, 0, AG.findStars(st)) : 0;
+      const line = at === 'side' ? ASIDE : z.state === 'gold' ? `<span class="go"><b>${z.a}:</b> ${z.b}</span>` : z.state === 'no' ? `<span class="no"><b>Fehlt:</b> ${z.b[1]}</span>` : z.state === 'of' ? `Braucht ${z.b[1]}`
+        : F.kri && st.e < base ? `${AG.famText(g.id)} · <b class="up">${base - st.e} ${base - st.e > 1 ? 'Sekunden' : 'Sekunde'} schneller</b>` : findLine(g.id, who.length > 1);
+      return box(IF.head({ id: g.id, s: g.s || 1, up: live && E.lifted(k, r), who: who.map(a => a.id), line }) + IF.story(up ? Object.assign({}, st, { s: up, von: st.s }) : st, { of: 'of', gold: live && (who.length || ups.length) ? 'on' : 'of' }[z.state] || z.state, { k }), at === 'side' ? 'aus' : '');
     };
     /* Infofeld für die Fassung eines vereinten Stücks (Marke angetippt): das Fundstück, das darin steckt */
     const setInfo = k => {
       const g = E.piece(k, r), on = !!E.wearer(g.h, E.fieldArmy(r, true)), st = { id: g.f, s: g.fs || 1 };
-      if (AG.FINDS[g.f].wald) return box(IF.head({ id: g.f, s: st.s, who: on ? [g.h] : [], line: on ? `Steckt in ${pname(k)}` : away(g.h) }) + IF.chain(on ? E.packSets(g.h, r, E.fieldArmy(r, true)).find(x => x.k === k) || st : st, on ? 'on' : 'no'));
-      return box(IF.head({ id: g.f, s: st.s, who: [g.h], line: on ? findLine(st, 1) : away(g.h) }) + IF.effect(st) + IF.row({ state: on ? 'on' : 'of', slots: [{ s: on ? 'ok' : 'of', icon: picOf(k) }], a: on ? `Aktiv für ${AG.HEROES[g.h].name}` : 'Ruht', b: `steckt in ${pname(k)}` }), on ? '' : 'aus');
+      return box(IF.head({ id: g.f, s: st.s, who: on ? [g.h] : [], line: on ? `Steckt in ${pname(k)}` : away(g.h) }) + IF.story(on ? E.packSets(g.h, r, E.fieldArmy(r, true)).find(x => x.k === k) || st : st, on ? 'on' : 'no', { hs: r.army.filter(a => a.id === g.h) }));
     };
     /* Vorschau im Flüsterwald: Der Knopf steht rechts oben neben dem Namen, im Zug steht dort „Loslassen“ */
     const cost = k => { const n = r.gshop.includes(k) ? E.packPrice(k, r) : 0; return n ? ` <i class="pr">${n}${coin()}</i>` : ''; };   // liegt es noch im Angebot, steht der Preis auf dem Knopf
@@ -656,23 +658,20 @@
       return n > 0 ? `+${felder(n)} frei` : n < 0 ? `+${felder(-n)} nötig` : E.sideAt(z.b, r) >= 0 ? '+1 Platz frei' : 'Kein Feld nötig';
     };
     const mergeInfo = z => {
-      const id = z.to.id, F = AG.FINDS[id], who = E.findFor(z.a, r, E.fieldArmy(r, true), id), up = z.to.s < AG.FIND.MAX && E.lifted(z.a, r), now = ui.drag && !z.ask, q = secret(z.to), von = z.to.mix ? 0 : z.to.s - 1 + (E.lifted(z.a, r) ? 1 : 0);
-      if (GR) return box(IF.head({ id, q, name: q ? 'Neues Rezept' : '', line: IF.sterne(z.to.s > 1 || up ? z.to.s : 0, up) + mergeLine(z), end: z.eng ? '' : goEnd(now ? '' : 'merge', now ? 'Loslassen' : 'Verschmelzen' + cost(z.b)) }) + IF.chain({ id, s: z.to.s + (up ? 1 : 0), gr: z.to.gr || 0, von }, 'of'));
-      const st = { id, s: z.to.s + (up ? 1 : 0), n: who.length, gr: F.fx.grow ? z.to.gr : null, von }, offen = r.gshop.includes(z.b);
-      return box(IF.head({ id, q, name: q ? 'Neues Rezept' : '', s: z.to.s, up, who: who.map(a => a.id), line: IF.how(st) ? findLine(st, 1) : z.to.mix ? q ? 'Name noch unbekannt' : 'aus zwei Fundstücken' : 'aus zwei gleichen' })
-        + IF.effect(st) + go(offen ? IF.say('Kein Feld', 'nötig', 'klein') : IF.say(E.sideAt(z.b, r) >= 0 ? '+1 Taschenplatz' : '+1 Feld', 'wird frei', 'klein'), now ? '' : 'merge', now ? 'Loslassen' : 'Verschmelzen' + cost(z.b)));
+      const id = z.to.id, who = E.findFor(z.a, r, E.fieldArmy(r, true), id), up = z.to.s < AG.FIND.MAX && E.lifted(z.a, r), now = ui.drag && !z.ask, q = secret(z.to), von = z.to.mix ? 0 : z.to.s - 1 + (E.lifted(z.a, r) ? 1 : 0);
+      return box(IF.head({ id, q, name: q ? 'Neues Rezept' : '', line: IF.sterne(z.to.s > 1 || up ? z.to.s : 0, up) + mergeLine(z), end: z.eng ? '' : goEnd(now ? '' : 'merge', now ? 'Loslassen' : 'Verschmelzen' + cost(z.b)) }) + IF.story({ id, s: z.to.s + (up ? 1 : 0), gr: z.to.gr || 0, von }, 'of', { hs: who }));
     };
     const cells = k => AG.sizeOf(E.piece(k, r).id);
     /* Die Fassung als Zeile: was das eingesetzte Fundstück weiter bewirkt */
-    const setRow = (id, s) => IF.row({ state: 'of', cls: 'satz', slots: [{ s: 'of', icon: AG.FINDS[id].icon }], a: AG.satz({ id, s }).s.replace(/ Höchstens.*$/, ''), b: '' });
+    const setRow = (id, s, h) => { const o = { hs: r.army.filter(a => a.id === h) }; return IF.row({ state: 'of', slots: [{ s: 'of', icon: AG.FINDS[id].icon }], a: AG.szeneWert({ id, s }, o), b: AG.szene({ id, s }, o).l.c }); };
     /* Infofeld beim Vereinen: was entsteht, für wen, mit welchen Werten – und der Knopf dazu */
     const fuseInfo = z => {
       const g = E.piece(z.k, r), f = E.piece(z.f, r), n = E.starsOn() ? AG.STAR.count(z.to) : 0, me = E.packHas(z.k, r);
       // das neue Stück hat ein Sternfeld: zeigen, ob es an seinem Platz schon erfüllt wäre (das Fundstück ist dann fort)
       const sp = n && me ? withList(r.pack.it.filter(it => it.k !== z.f), () => { const was = g.id; g.id = z.to; try { return spots(z.k); } finally { g.id = was; } }) : [];
-      if (GR) return box(IF.head({ id: z.to, p: g.p, line: E.packHas(z.f, r) ? `${(c => c > 1 ? `+${c} Felder` : '+1 Feld')(cells(z.f))} frei` : E.sideAt(z.f, r) >= 0 ? '+1 Platz frei' : 'Kein Feld nötig', end: goEnd('fuse', 'Vereinen' + cost(z.f)) }) + (n ? IF.stats(z.to, g.p) + IF.stars(z.to, sp, me ? '' : 'of') : IF.stats(z.to, g.p) + setRow(f.id, f.s || 1)));
-      return box(IF.head({ id: z.to, p: g.p, who: [g.h], line: n ? setLine(f.id, f.s || 1) : IF.kind(z.to) })
-        + (n ? IF.stars(z.to, sp, me ? '' : 'of') : IF.effect({ id: f.id, s: f.s || 1 })) + go(IF.stats(z.to, g.p, 'klein'), 'fuse', 'Vereinen' + cost(z.f)));
+      if (GR) return box(IF.head({ id: z.to, p: g.p, line: E.packHas(z.f, r) ? `${(c => c > 1 ? `+${c} Felder` : '+1 Feld')(cells(z.f))} frei` : E.sideAt(z.f, r) >= 0 ? '+1 Platz frei' : 'Kein Feld nötig', end: goEnd('fuse', 'Vereinen' + cost(z.f)) }) + (n ? IF.stats(z.to, g.p) + IF.stars(z.to, sp, me ? '' : 'of') : IF.stats(z.to, g.p) + setRow(f.id, f.s || 1, g.h)));
+      return box(IF.head({ id: z.to, p: g.p, who: [g.h], line: n ? setLine(f.id, f.s || 1, g.h) : IF.kind(z.to) })
+        + (n ? IF.stars(z.to, sp, me ? '' : 'of') : setRow(f.id, f.s || 1, g.h)) + go(IF.stats(z.to, g.p, 'klein'), 'fuse', 'Vereinen' + cost(z.f)));
     };
     /* Warten alle Sternfelder noch? (mindestens eins liegt im Rucksack, keins ist erfüllt – ruhende Stücke zählen nicht) */
     const starIdle = () => { if (!E.starsOn()) return null; const st = starsNow(E.packGrid(r), E.fieldArmy(r, true)).filter(sp => !sp.rest); return st.length > 0 && !st.some(sp => sp.ok) ? st[0] : null; };
@@ -867,7 +866,7 @@
           <div class="np-kicker">Rezept entdeckt</div>
           <h3>${esc(F.name)}</h3>
           <div class="ul-pic pk-pic"><div class="mxr-row">${pic(to.from[0])}<b>+</b>${pic(to.from[1])}<b>=</b>${pic(to.id, 'to')}</div><i class="ul-shine"></i></div>
-          ${F.wald ? `<div class="mxr-say">${IF.chain({ id: to.id, s: to.s })}</div>` : `<p class="np-text">${F.txt(to.s).replace('|', ' ').replace(/ (?=\S+$)/, '\u00a0').replace(/^./, c => c.toUpperCase())}.</p>`}
+          <div class="mxr-say">${IF.story({ id: to.id, s: to.s })}</div>
           <div class="mx-row one"><button class="mx-btn gold" data-a="ok">Weiter</button></div>
         </div>`, { center: true, cls: 'mx-pop ul-pop', onClose: () => { teaching = false; lesson(); } });
       c.el.querySelector('[data-a=ok]').onclick = c.close;
