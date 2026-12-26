@@ -741,7 +741,7 @@ window.AG = window.AG || {};
 
   /* ---------- Mitschrift für die Auswertung nach dem Kampf (js/bilanz.js) ---------- */
   /* u.buch = { d: Schaden, t: eingesteckt, s: Schild, h: Heilung, n: Fähigkeiten }, je Posten { Quelle: [Summe, wie oft, davon Krits] }.
-     Quelle bei d, s, h (o.q, sonst selbst erkannt): t Treffer · f Fähigkeit · Nummer = dieses Stück im Rucksack (auch sein Sternfeld) · tal Talent ·
+     Quelle bei d, s, h (o.q, sonst selbst erkannt): t Treffer · f Fähigkeit · Nummer = dieses Fundstück im Rucksack · s + Nummer = Sternfeld dieses Stücks · tal Talent ·
        aus der Ausrüstung: th Dornen, ls Lebensraub, rg Regeneration, st Schild zu Kampfbeginn, lo Notschild, rv wieder aufgestanden.
      Quelle bei t: der Gegner („wolf“, Anführer „wolf*“), mit „|“ dahinter, wenn es kein Treffer war („wolf|f“ seine Fähigkeit, „wolf|burn“ sein Feuer),
        „#“ + Rolle oder „!“ + Großangriff.
@@ -1130,10 +1130,10 @@ window.AG = window.AG || {};
   /* Eine Uhr ist abgelaufen: auslösen, wenn es gerade etwas bringt, und neu aufziehen – sonst bleibt sie bereit (cd 0) */
   P.sfDue = function (u, s, f, k) {
     const T = f.t;
-    if (T === 'tickShield') { const s0 = u.shield; this.shieldUp(u, u, u.maxHp * f.v, k); s.gs += u.shield - s0; s.cd += f.every; this.sfFire(u, k, s, { v: Math.round(u.shield - s0), kind: 'shield' }); }
+    if (T === 'tickShield') { const s0 = u.shield; this.shieldUp(u, u, u.maxHp * f.v, 's' + k); s.gs += u.shield - s0; s.cd += f.every; this.sfFire(u, k, s, { v: Math.round(u.shield - s0), kind: 'shield' }); }
     else if (T === 'tickHeal') {
       if (u.hp >= u.maxHp) { s.cd = 0; return; }
-      const h0 = u.hp; this.heal(u, u, u.maxHp * f.v, true, true, k); s.gh += u.hp - h0; s.cd += f.every; this.sfFire(u, k, s, { v: Math.round(u.hp - h0), kind: 'heal' });
+      const h0 = u.hp; this.heal(u, u, u.maxHp * f.v, true, true, 's' + k); s.gh += u.hp - h0; s.cd += f.every; this.sfFire(u, k, s, { v: Math.round(u.hp - h0), kind: 'heal' });
     } else if (T === 'tickMana') {
       if (!u.maxMana || u.mana >= u.maxMana) { s.cd = 0; return; }
       const m = Math.min(f.v, u.maxMana - u.mana); u.mana += m; s.gm += m; s.cd += f.every; this.sfFire(u, k, s, { v: Math.round(m), kind: 'mana' });
@@ -1141,7 +1141,7 @@ window.AG = window.AG || {};
       const es = this.enemiesOf(u).filter(e => !e.bench && cheb(e, u) <= 1 && !(e.riseT > this.time));
       if (!es.length) { s.cd = 0; return; }
       const d0 = u.sDmg || 0;
-      es.forEach(e => { this.damage(u, e, u.maxHp * f.v, { raw: true, noCrit: true, back: true, star: k, q: k }); this.fx('leaves', e, { h: 0.4, s: 0.8, dur: 0.5 }); });
+      es.forEach(e => { this.damage(u, e, u.maxHp * f.v, { raw: true, noCrit: true, back: true, star: k, q: 's' + k }); this.fx('leaves', e, { h: 0.4, s: 0.8, dur: 0.5 }); });
       s.gd += (u.sDmg || 0) - d0; s.cd += f.every; this.sfFire(u, k, s);
     } else if (T === 'block') {
       // Schildwall: f.dur Sekunden lang prallt alles ab (sfBlock)
@@ -1224,7 +1224,7 @@ window.AG = window.AG || {};
     else if (T === 'castHealAll') {
       const h0 = u.sHeal || 0;
       // eine Zahl am Träger für alle zusammen (statt einer je Verbündetem)
-      this.alliesOf(u).forEach(a => { if (a.hp < a.maxHp) { this.heal(u, a, a.maxHp * f.v, true, true, k); this.fx('heal', a, { s: 0.8, dur: 0.7, rise: true }); } });
+      this.alliesOf(u).forEach(a => { if (a.hp < a.maxHp) { this.heal(u, a, a.maxHp * f.v, true, true, 's' + k); this.fx('heal', a, { s: 0.8, dur: 0.7, rise: true }); } });
       if ((u.sHeal || 0) > h0) { s.gh += u.sHeal - h0; this.sfFire(u, k, s, { v: Math.round(u.sHeal - h0), kind: 'heal' }); }
     } else if (T === 'castMana') {
       let m = 0;
@@ -1233,7 +1233,7 @@ window.AG = window.AG || {};
     } else if (T === 'castBack') {
       const m = Math.min(f.v, u.maxMana - u.mana);
       if (m > 0) { u.mana += m; s.gm += m; this.sfFire(u, k, s, { v: Math.round(m), kind: 'mana' }); }
-    } else if (T === 'castShield') { const s0 = u.shield; this.shieldUp(u, u, u.maxHp * f.v, k); s.gs += u.shield - s0; this.sfFire(u, k, s, { v: Math.round(u.shield - s0), kind: 'shield' }); }
+    } else if (T === 'castShield') { const s0 = u.shield; this.shieldUp(u, u, u.maxHp * f.v, 's' + k); s.gs += u.shield - s0; this.sfFire(u, k, s, { v: Math.round(u.shield - s0), kind: 'shield' }); }
   };
   /* Getroffen werden: Der Treffer prallt am Schildwall ab oder geht daneben → true */
   P.sfBlock = function (src, tgt, base, o) {
@@ -1279,10 +1279,10 @@ window.AG = window.AG || {};
     sfEach(u, (s, f, k) => {
       const T = f.t;
       if (s.used) return;
-      if (T === 'lowHeal') { s.used = 1; const h0 = u.hp; this.heal(u, u, u.maxHp * f.v, true, true, k); s.gh += u.hp - h0; this.fx('heal', u, { s: 1, dur: 0.8, rise: true }); this.sfFire(u, k, s, { v: Math.round(u.hp - h0), kind: 'heal' }); }
+      if (T === 'lowHeal') { s.used = 1; const h0 = u.hp; this.heal(u, u, u.maxHp * f.v, true, true, 's' + k); s.gh += u.hp - h0; this.fx('heal', u, { s: 1, dur: 0.8, rise: true }); this.sfFire(u, k, s, { v: Math.round(u.hp - h0), kind: 'heal' }); }
       else if (T === 'lowPhase') {
         s.used = 1; u.phaseT = this.time + f.s; u.sfPK = k; u.sfPE = 0; this.fx('rune', u, { h: 0.02, s: 1.2, dur: 0.8, flat: true }); this.sfFire(u, k, s, { text: 'Unverwundbar' });
-        if (f.h) { const h0 = u.hp; this.heal(u, u, u.maxHp * f.h, true, true, k); s.gh += u.hp - h0; this.fx('heal', u, { s: 1, dur: 0.8, rise: true }); }
+        if (f.h) { const h0 = u.hp; this.heal(u, u, u.maxHp * f.h, true, true, 's' + k); s.gh += u.hp - h0; this.fx('heal', u, { s: 1, dur: 0.8, rise: true }); }
       }
     });
   };
@@ -1290,7 +1290,7 @@ window.AG = window.AG || {};
   P.sfKill = function (u) {
     sfEach(u, (s, f, k) => {
       if (f.t !== 'killHeal' || u.hp >= u.maxHp) return;
-      const h0 = u.hp; this.heal(u, u, u.maxHp * f.v, true, true, k); s.gh += u.hp - h0; this.sfFire(u, k, s, { v: Math.round(u.hp - h0), kind: 'heal' });
+      const h0 = u.hp; this.heal(u, u, u.maxHp * f.v, true, true, 's' + k); s.gh += u.hp - h0; this.sfFire(u, k, s, { v: Math.round(u.hp - h0), kind: 'heal' });
     });
   };
 
@@ -1307,7 +1307,7 @@ window.AG = window.AG || {};
     const T = f.t, long = 1 + (n - 1) / 2, was = {}, t = u.target && u.target.alive && !(u.target.riseT > this.time) ? u.target : null, times = fn => { for (let i = 0; i < n; i++) fn(i); };
     ['gd', 'gh', 'gs', 'gb', 'gm', 'gt'].forEach(g => { was[g] = s[g]; });
     s.ek = k0;
-    const blow = (mul, o) => { if (!t || !t.alive) return; const d0 = u.sDmg || 0; this.fx('slash', t, { h: 0.5, s: 1, dur: 0.35 }); this.damage(u, t, u.atk * mul, Object.assign({ star: k, kri: 1, q: k }, o)); s.gd += (u.sDmg || 0) - d0; };
+    const blow = (mul, o) => { if (!t || !t.alive) return; const d0 = u.sDmg || 0; this.fx('slash', t, { h: 0.5, s: 1, dur: 0.35 }); this.damage(u, t, u.atk * mul, Object.assign({ star: k, kri: 1, q: 's' + k }, o)); s.gd += (u.sDmg || 0) - d0; };
     const quick = dur => { u.sfHT = Math.max(u.sfHT > this.time ? u.sfHT : 0, this.time + dur * long); u.sfHV = f.v; u.sfHK = k; u.sfHE = k0; this.sfFire(u, k, s, sfHaste(f)); };
     if (T === 'nthCrit' || T === 'lowCrit') { if (t) times(() => { blow(f.x || 1, { crit: true }); this.sfFire(u, k, s); }); }
     else if (T === 'nthPower') { if (t) times(() => { blow(f.x); this.sfFire(u, k, s); }); }
@@ -1325,7 +1325,7 @@ window.AG = window.AG || {};
       this.fx('rune', u, { h: 0.02, s: 1.2, dur: 0.8, flat: true }); this.sfFire(u, k, s, { text: 'Schildwall' });
     }
     else if (T === 'lowPhase') { u.phaseT = Math.max(u.phaseT > this.time ? u.phaseT : 0, this.time + 1.5 * long); u.sfPK = k; u.sfPE = k0; this.fx('rune', u, { h: 0.02, s: 1.2, dur: 0.8, flat: true }); this.sfFire(u, k, s, { text: 'Unverwundbar' }); }
-    else if (T === 'lowHeal' || T === 'killHeal') { const h0 = u.hp; this.heal(u, u, u.maxHp * f.v * n, true, true, k); s.gh += u.hp - h0; if (u.hp > h0) { this.fx('heal', u, { s: 0.8, dur: 0.7, rise: true }); this.sfFire(u, k, s, { v: Math.round(u.hp - h0), kind: 'heal' }); } }
+    else if (T === 'lowHeal' || T === 'killHeal') { const h0 = u.hp; this.heal(u, u, u.maxHp * f.v * n, true, true, 's' + k); s.gh += u.hp - h0; if (u.hp > h0) { this.fx('heal', u, { s: 0.8, dur: 0.7, rise: true }); this.sfFire(u, k, s, { v: Math.round(u.hp - h0), kind: 'heal' }); } }
     else if (f.every) times(() => { const cd = s.cd; this.sfDue(u, s, f, k); s.cd = cd; });
     else times(() => this.sfAfter(u, s, f, k));
     for (const g in was) this.echoGain(u, k0, g, s[g] - was[g]);
@@ -1396,7 +1396,7 @@ window.AG = window.AG || {};
   };
 
   /* plain: ohne Nähe (Lebensraub, Regeneration) · quiet: ohne Zahl (die Zahl zeigt dann das Sternfeld selbst) */
-  /* by: wofür es zählt (Mitschrift); eine Nummer = dieses Stück, dann gilt es auch als Ursache für das, was die Heilung auslöst */
+  /* by: wofür es zählt (Mitschrift); ein Fundstück oder Sternfeld gilt dabei auch als Ursache für das, was die Heilung auslöst */
   P.heal = function (src, tgt, amt, plain, quiet, by) {
     if (!tgt.alive) return;
     if (by == null) by = src.again || (this.casting === src && !plain ? 'f' : 'x');
@@ -1494,7 +1494,7 @@ window.AG = window.AG || {};
       this.fx('levelup', t, { s: 1.1, dur: 0.45 });
     } else if (p.mult) {
       const d0 = u.sDmg || 0;
-      this.damage(u, t, u.atk * p.mult, { magic: !!p.magic, skill: !p.pas, star: p.sf, q: p.fk || p.sf });
+      this.damage(u, t, u.atk * p.mult, { magic: !!p.magic, skill: !p.pas, star: p.sf, q: p.fk || (p.sf ? 's' + p.sf : null) });
       if (p.sf && u.sf && u.sf[p.sf]) { u.sf[p.sf].gd += (u.sDmg || 0) - d0; if (p.ek) this.echoGain(u, p.ek, 'gd', (u.sDmg || 0) - d0); }   // Sternfeld: der zweite Schuss
       if (p.stun) t.stun = Math.max(t.stun, p.stun);
       this.fx('impact', t, { s: 0.8, dur: 0.32 });
@@ -1775,7 +1775,7 @@ window.AG = window.AG || {};
         u.burnAcc = (u.burnAcc || 0) + u.burnDps * dt;
         if (u.burnAcc >= 6 || u.burnT - this.time < dt) {
           const src = u.burnSrc && u.burnSrc.alive ? u.burnSrc : u, d0 = src.sDmg || 0;
-          this.damage(src, u, Math.round(u.burnAcc), { raw: true, noCrit: true, guarded: true, q: u.burnSf || '|burn', wer: u.burnSrc }); u.burnAcc = 0;
+          this.damage(src, u, Math.round(u.burnAcc), { raw: true, noCrit: true, guarded: true, q: u.burnSf ? 's' + u.burnSf : '|burn', wer: u.burnSrc }); u.burnAcc = 0;
           if (u.burnSf && src !== u && src.sf && src.sf[u.burnSf]) { src.sf[u.burnSf].gd += (src.sDmg || 0) - d0; if (u.burnEk) this.echoGain(src, u.burnEk, 'gd', (src.sDmg || 0) - d0); }   // Brand aus einem Sternfeld
           if (!u.alive) continue;
         }

@@ -26,10 +26,10 @@
       if (def(c[k]).w.includes('uhr')) c[k].nx.uhr = f.p; } });
     if (any) this.ch = { c, q: [] };
   };
-  /* Held u passiert das Ereignis w. Was dank eines Leitstücks auch zählt (eq), ruht für sich. by = Nummer des Stücks, das es bewirkt hat (sonst Wort oder leer) */
+  /* Held u passiert das Ereignis w. Was dank eines Leitstücks auch zählt (eq), ruht für sich. by = welches Stück es bewirkt hat (Nummer, beim Sternfeld „s“ davor) */
   P.chEv = function (u, w, by) {
     if (!this.ch || !u.fd) return;
-    const why = by > 0 ? by : w;
+    const why = by > 0 || (by && by[0] === 's') ? by : w;
     for (const k in u.fd) { const c = this.ch.c[k]; if (!c) continue;
       if (def(c).w.includes(w)) this.chFire(c, w, 0, why); else if (c.eq && c.eq[w]) { const n = c.n; this.chFire(c, 'eq', 0, why); if (c.n > n) c.ne = (c.ne || 0) + 1; } }
   };
