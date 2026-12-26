@@ -1,0 +1,27 @@
+/* Skizze 62: Sieg-Moment nach dem Kampf und Schatztruhe am Ende der Expedition */
+.jb{position:fixed;inset:0;z-index:9000;overflow:hidden;font-family:var(--body);color:#fff}.jb *{box-sizing:border-box;margin:0}
+.jb .bb{position:absolute;inset:-6px;background:center/cover no-repeat;filter:blur(1.500px) saturate(1.05)}
+.jb .hg{position:absolute;inset:0;background:radial-gradient(ellipse 85% 48% at 50% 50%,rgba(255,206,98,.36),rgba(30,16,4,.55) 58%,rgba(10,5,2,.86))}
+.jb .st{position:absolute;left:50%;top:var(--sy,430px);width:1100px;height:1100px;margin:-550px 0 0 -550px;background:repeating-conic-gradient(from 4deg,rgba(255,222,130,.42) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 8%,rgba(0,0,0,.55) 22%,transparent 46%);mask:radial-gradient(circle,#000 8%,rgba(0,0,0,.55) 22%,transparent 46%)}
+.jb .bn{position:absolute;left:12px;width:369px;height:105px;background:url(assets/ui/banner.webp) center/100% 100% no-repeat;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55));display:flex;justify-content:center}
+.jb .bn b{position:absolute;top:21px;font:700 38px/46px var(--head);color:#6b1d10;text-shadow:0 1px 0 rgba(255,246,220,.85),0 0 10px rgba(255,210,120,.7);white-space:nowrap}
+.jb .bn.kl b{font-size:25px;top:23px}
+.jb .kk{position:absolute;left:0;right:0;text-align:center;font:700 14px/18px var(--head);letter-spacing:.12em;color:#ffe3a6;text-shadow:0 1px 3px #000,0 0 6px #000}
+.jb .hd{position:absolute;transform-origin:50% 100%;filter:drop-shadow(0 6px 5px rgba(0,0,0,.55))}.jb .hd.h{filter:brightness(.86) drop-shadow(0 4px 4px rgba(0,0,0,.5))}.jb .hd.m{filter:drop-shadow(0 0 2px #fff4c8) drop-shadow(0 0 12px rgba(255,205,90,.95)) drop-shadow(0 6px 5px rgba(0,0,0,.5))}
+.jb .bo{position:absolute;left:-20px;right:-20px;height:74px;background:radial-gradient(ellipse at 50% 50%,rgba(20,8,0,.75),transparent 68%)}
+.jb .sc{position:absolute;left:50%;width:252px;margin-left:-126px;height:56px;background:url(assets/ui/plank.webp) center/100% 100% no-repeat;filter:drop-shadow(0 4px 4px rgba(0,0,0,.5));text-align:center;padding-top:9px}
+.jb .sc b{display:block;font:700 17px/20px var(--head);color:#ffe3a6;text-shadow:0 1px 2px #1b0d04}.jb .sc span{display:block;font:500 13px/16px var(--body);color:#f2d9ad;text-shadow:0 1px 2px #1b0d04}
+.jb .rw{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:12px}
+.jb .rw>div{position:relative;width:112px;height:46px;background:url(assets/ui/counter.webp) center/100% 100% no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5));display:flex;align-items:center;justify-content:center;padding-left:26px;font:700 19px/1 var(--head);color:#ffe9b8;text-shadow:0 1px 2px #1b0d04;font-feature-settings:"lnum"}
+.jb .rw img{position:absolute;left:-9px;top:0;width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.jb .fu{position:absolute;object-fit:contain}
+.jb .tp{position:absolute;left:0;right:0;text-align:center;font:500 14px/18px var(--body);color:#f1dcb4;text-shadow:0 1px 3px #000}
+.jb .sr{position:absolute;left:50%;display:flex;gap:4px;align-items:flex-end}.jb .sr img{filter:drop-shadow(0 0 9px rgba(255,205,90,.9)) drop-shadow(0 3px 3px rgba(0,0,0,.5));object-fit:contain}
+.jb .tr{position:absolute;object-fit:contain;filter:drop-shadow(0 8px 8px rgba(0,0,0,.6))}
+.jb .be{position:absolute;width:var(--w);height:var(--hh);margin-left:calc(var(--w)/-2);background:linear-gradient(0deg,rgba(var(--c),0),rgba(var(--c),.75) 22%,rgba(var(--c),.4) 60%,rgba(var(--c),0));clip-path:polygon(38% 100%,62% 100%,100% 0,0 0);filter:blur(2px)}
+.jb .kt{position:absolute;width:96px;height:140px;margin-left:-48px}
+.jb .kt::before{content:'';position:absolute;inset:7px 8px;border-radius:4px;background:radial-gradient(circle at 50% 38%,#fff3d2,#e6c890 62%,#a98046)}
+.jb .kt::after{content:'';position:absolute;inset:0;background:var(--r) center/100% 100% no-repeat;filter:drop-shadow(0 0 10px rgba(var(--c),1))}
+.jb .kt img{position:absolute;z-index:1;left:13px;top:20px;width:70px;height:70px;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(60,30,0,.6))}
+.jb .kt b{position:absolute;z-index:3;left:11px;right:11px;bottom:14px;height:32px;display:grid;place-items:center;text-align:center;font:700 13px/15px var(--body);color:#2c1a0c}
+.jb .kn{position:absolute;left:50%;width:300px;height:62px;margin-left:-150px;background:url(assets/ui/btn_gold.webp) center/100% 100% no-repeat;display:grid;place-items:center;font:700 20px/1 var(--head);color:#3a2206;text-shadow:0 1px 0 rgba(255,246,214,.7);filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}

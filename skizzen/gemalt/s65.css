@@ -1,0 +1,24 @@
+/* Skizze 65: Beute im gemalten Regal */
+.mx-sheet.mx-loot{background:none!important;border:0!important;box-shadow:none!important;position:relative;isolation:isolate;padding:0 0 4px!important;gap:9px!important}
+.mx-sheet.mx-loot::before,.mx-sheet.mx-loot::after{content:none!important}
+.rm{position:absolute;inset:0;overflow:hidden;z-index:0}.rm img{position:absolute;left:50%;top:-40px;width:500px;margin-left:-250px;filter:brightness(.62) saturate(.95) blur(1.500px)}.rm::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,8,6,.72),rgba(14,8,6,.15) 22%,rgba(14,8,6,.35) 70%,rgba(14,8,6,.85))}
+.page.mx-page{background:none!important}.page.mx-page>.mx-sheet{z-index:1;position:relative}
+.mx-loot .mx-head{padding:0!important;margin:0!important;background:none!important;border:0!important}.mx-loot .mx-head h1{color:#ffe2a0!important;text-shadow:0 2px 0 #4a2408,0 3px 8px #000!important}
+.mx-sort{background:url(assets/ui/btn_wood.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;color:#ffe9b8!important;text-shadow:0 1px 2px #1b0d04;height:42px!important;width:104px!important;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.mx-filt{gap:8px!important;padding:0 2px}.mx-f{position:relative;isolation:isolate;height:60px;background:none!important;border:0!important;box-shadow:none!important;color:#f1d6a6!important;text-shadow:0 1px 2px #1b0d04;justify-content:center}
+.mx-f::before{content:'';position:absolute;inset:0;z-index:-1;border:13px solid transparent;border-image:url(assets/ui/tab_off.webp) 78 fill/13px stretch;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.mx-f{padding:0 0 5px!important}.mx-f .ic{width:25px!important;height:25px!important}.mx-f.on{color:#351a02!important;text-shadow:0 1px 0 rgba(255,246,214,.7)}.mx-f.on::before{border-image-source:url(assets/ui/tab_on.webp);filter:drop-shadow(0 0 7px rgba(255,205,90,.85)) drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.rg{position:relative;flex:1;min-height:0;margin:2px -4px 0;isolation:isolate;padding:22px 20px 14px;display:flex;flex-direction:column}
+.rg>.ra{position:absolute;inset:0;z-index:-1;border:32px solid transparent;border-image:url(assets/ui/panel.webp) 128 fill/32px stretch;filter:drop-shadow(0 5px 8px rgba(0,0,0,.65))}
+.rg>.rb{position:absolute;inset:17px 16px 16px;z-index:-1;border-radius:3px;background:radial-gradient(60% 34% at 50% 12%,rgba(255,190,95,.3),transparent 75%),repeating-linear-gradient(90deg,transparent 0 60px,rgba(10,4,0,.34) 60px 62px,rgba(255,215,150,.05) 62px 63px),linear-gradient(180deg,rgba(38,20,9,.86),rgba(24,12,6,.93));box-shadow:inset 0 0 22px 6px rgba(0,0,0,.7)}
+.br{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:0 4px 15px}
+.br::after{content:'';position:absolute;left:-7px;right:-7px;bottom:0;height:19px;background:url(assets/ui/plank.webp) center/100% 100% no-repeat;filter:drop-shadow(0 6px 5px rgba(0,0,0,.75))}
+.st{position:relative;height:70px;display:grid;place-items:end center;z-index:1}
+.st::before{content:'';position:absolute;left:50%;bottom:-3px;width:74px;height:74px;margin-left:-37px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--r) 85%,#fff) 0,color-mix(in srgb,var(--r) 55%,transparent) 38%,transparent 69%);opacity:.92}
+.st::after{content:'';position:absolute;left:50%;bottom:-4px;width:46px;height:9px;margin-left:-23px;border-radius:50%;background:rgba(0,0,0,.6);filter:blur(2px)}
+.st .ic{position:relative;z-index:1;width:60px!important;height:60px!important;filter:drop-shadow(0 0 1px color-mix(in srgb,var(--r) 70%,#fff)) drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.st .fc{position:absolute;z-index:2;right:-3px;top:-3px;width:27px;height:27px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:2px solid #ffd76a;background:#3a2210;box-shadow:0 2px 3px rgba(0,0,0,.6)}
+.st .nu{position:absolute;z-index:2;left:-2px;top:2px;padding:2px 6px;border-radius:9px;font:800 11.500px/14px var(--body);color:#fff;background:linear-gradient(#6fc04a,#3d8a29);border:1.500px solid #fff3d0;box-shadow:0 2px 3px rgba(0,0,0,.5)}
+.st .pl{position:absolute;z-index:2;right:7px;bottom:-1px;font:800 14px/16px var(--body);color:#ffe28a;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 2px #000}
+.lf{flex:none;height:44px;margin:0 -4px;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:18px;font:700 13px/1 var(--body);color:#ffe9b8;text-shadow:0 1px 2px #1b0d04}.lf::before{content:'';position:absolute;inset:0;z-index:-1;background:url(assets/ui/plank.webp) center/100% 100% no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.lf span{display:flex;align-items:center;gap:7px}.lf img{width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:2px solid #ffd76a;background:#3a2210}

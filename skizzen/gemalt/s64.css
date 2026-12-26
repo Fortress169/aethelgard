@@ -1,0 +1,32 @@
+/* Skizze 64: Dorf-Schilder, Meldungen und Sternwarte aus Holz, Seil und Pergament */
+.hotspot .hs-tag{width:164px!important;height:38px!important;padding:0 13px 0 37px!important;border:0!important;border-image:none!important;background:url(assets/ui/plank.webp) center/100% 100% no-repeat!important;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))!important;display:grid!important;place-items:center;font:700 13px/1 var(--head)!important;letter-spacing:.01em!important;white-space:nowrap;color:#ffe3a6!important;text-shadow:0 1px 2px #1b0d04,0 0 3px #1b0d04!important}
+.hotspot .hs-tag i:not(.sl){display:none!important}
+.hs-tag .nr{position:absolute;left:-7px;top:-3px;width:44px;height:44px;background:url(assets/ui/btn_round.webp) center/contain no-repeat;display:grid;place-items:center;font:700 18px/1 var(--head);color:#4a2806;text-shadow:0 1px 0 rgba(255,246,214,.8);font-feature-settings:"lnum";filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.hs-tag .nr::before{content:'';position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 42% 34%,#fff0b8,#f3bf4c 58%,#c8851f);z-index:-1}
+.hs-tag .nr.sp::before{background:radial-gradient(circle at 42% 34%,#cfe4ff,#5f8fd6 58%,#284a8c)}.hs-tag .nr.sp{color:#fff;text-shadow:0 1px 2px #0c2350}
+.hs-tag .nr.sp .ic{position:absolute;right:-4px;bottom:-3px;width:19px;height:19px}
+.hs-tag .nr .pf{position:absolute;right:-5px;top:-4px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 42% 34%,#b9f08c,#58ad38 58%,#2f7a1f);border:1.500px solid #fff3d0;display:grid;place-items:center;font:800 10px/1 var(--body);color:#fff;text-shadow:none}
+.hs-tag .hs-up{display:none!important}
+.vl-pill{background:none!important;border:0!important;box-shadow:none!important;height:58px!important;padding:0 14px 0 20px!important;isolation:isolate}
+.vl-pill::before{content:'';position:absolute;inset:0;z-index:-1;border:15px solid transparent;border-image:url(assets/ui/plaque.webp) 62 fill/15px stretch;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.vl-txt b{color:#ffe9b8!important;text-shadow:0 1px 2px #1b0d04}.vl-txt small{color:#f1d6a6!important;text-shadow:0 1px 2px #1b0d04}
+.vl-fill{left:14px!important;right:14px!important;bottom:8px!important;background:rgba(15,6,0,.55)!important}
+.toast{top:-115px;background:none!important;border:0!important;box-shadow:none!important;position:relative;isolation:isolate;padding:14px 24px 14px 62px!important;min-height:58px;display:flex!important;align-items:center;font:700 15px/19px var(--body)!important;color:#3a2210!important;text-shadow:none!important;text-align:left!important;max-width:350px!important}
+.toast::before{content:'';position:absolute;inset:0;z-index:-1;border:14px solid transparent;border-image:url(assets/ui/parchment.webp) 60 fill/14px stretch;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55))}
+.toast .sg{position:absolute;left:-10px;top:50%;margin-top:-32px;width:64px;height:64px;background:url(assets/ui/btn_round.webp) center/contain no-repeat;display:grid;place-items:center;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}.toast .sg img{width:40px;height:40px;object-fit:contain}
+.toast b{color:#7a3e10!important}
+.view-head .back-btn{background:url(assets/ui/btn_wood.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;height:42px!important;margin-top:-3px;padding:0 16px 0 14px!important;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.sw-have{position:relative;background:url(assets/ui/counter.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;width:88px;height:38px!important;padding:0 14px 0 30px!important;justify-content:center}.sw-have .ic{position:absolute;left:-8px;top:-1px;width:40px!important;height:40px!important}.sw-have b{color:#ffe9b8!important;text-shadow:0 1px 2px #1b0d04}
+.sw-panel.panel{background:none!important;border:0!important;box-shadow:none!important;isolation:isolate;padding:20px 22px 17px!important}
+.sw-panel.panel::before,.sw-panel.panel::after{content:none!important}.sw-panel .pn{position:absolute;inset:0;z-index:-1;border:30px solid transparent;border-image:url(assets/ui/panel.webp) 128 fill/30px stretch;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.sw{--swb:187px}.sw-rows{grid-auto-rows:65px!important;gap:4px!important}.sw-row b{line-height:17px!important}.sw-row small{line-height:14.500px!important;text-wrap:balance}.mx-btn .cost-row{border-left:0!important;padding-left:0!important;margin-left:0!important}.hotspot[data-b=sternwarte]{margin:6px 0 0 0}.hotspot[data-b=gildenhalle]{margin:-9px 0 0 22px}.hotspot[data-b=schmiede]{margin:4px 0 0 -2px}.hotspot[data-b=sattlerei]{margin:-7px 0 0 -2px}.hotspot[data-b=alchemie]{margin:8px 0 0 8px}.sw-stage .mx-nav{background:url(assets/ui/btn_round.webp) center/contain no-repeat!important;border:0!important;box-shadow:none!important;width:46px!important;height:46px!important;margin:0 -3px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.sw-step{font-size:17px!important;color:#ffe3a6!important;text-shadow:0 1px 2px #1b0d04!important}.sw-step em{color:#ffd35c!important}
+.sw-row{position:relative;background:none!important;border:0!important;box-shadow:none!important;opacity:1!important;filter:none!important;isolation:isolate;padding:0 11px 0 12px!important}
+.sw-row::before{content:'';position:absolute;inset:0;z-index:-1;border:11px solid transparent;border-image:url(assets/ui/parchment.webp) 52 fill/11px stretch;filter:drop-shadow(0 2px 2px rgba(20,8,0,.5))}
+.sw-row.later::before{filter:brightness(.8) saturate(.75) drop-shadow(0 2px 2px rgba(20,8,0,.5))}
+.sw-row b{font-size:14.500px!important;color:#3a2210!important}.sw-row small{font-size:12px!important;color:#5b3d1e!important}
+.sw-ic{width:36px!important;height:36px!important}.sw-ic .ic{width:27px!important;height:27px!important}
+.sw-note{color:#f1d6a6!important;font-size:12.500px!important;text-shadow:0 1px 2px #1b0d04;min-height:32px!important;padding:0 12px}
+
+/* solange eine Meldung oben steht, macht die Zeile darunter Platz */
+.place-sub{visibility:hidden}

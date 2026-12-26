@@ -1,0 +1,42 @@
+/* Skizze 60: Stücke, die nichts tun, schlafen – im Rucksack im Mondlicht, unten die Nacht mit dem, was sie aufweckt */
+.sp-it.rest:not(.near):not(.goal){--el:#7f97cf!important;--bg:#33426f!important;--bg2:#1c2546!important}
+.sp-it.rest:not(.near):not(.goal):not(.poly){background:radial-gradient(circle at 50% 38%,#4a5f9c,#2a3763 60%,#1a2344)!important;border-color:#8ea6dc!important}
+.sp-it.rest:not(.near):not(.goal)>:not(.sp-poly):not(.sp-set.on){filter:none}
+.sp-it.rest:not(.near):not(.goal)>.sp-im,.nacht .wer img{filter:saturate(.55) brightness(.78) hue-rotate(-8deg) drop-shadow(0 0 3px rgba(170,195,255,.55)) drop-shadow(0 2px 2px rgba(0,0,0,.5))!important;opacity:1!important}
+.sp-it.rest .sp-fam,.sp-it.rest .fams,.sp-it.rest em{opacity:.92}
+.zz{position:absolute;z-index:6;pointer-events:none;font:700 15px/1 var(--head);color:#eaf1ff;text-shadow:0 0 2px #0c1330,0 1px 2px #0c1330,0 0 6px rgba(150,185,255,.9)}
+.zz i{position:absolute;font-style:normal}.zz i:nth-child(1){left:0;top:9px;font-size:11px}.zz i:nth-child(2){left:8px;top:0;font-size:15px}
+.zz.g i:nth-child(1){left:0;top:27px;font-size:14px}.zz.g i:nth-child(2){left:11px;top:13px;font-size:18px}.zz.g i:nth-child(3){left:25px;top:-3px;font-size:23px}
+.sp-info.nacht{position:relative;height:124px!important;padding:0!important;overflow:visible!important;background:none!important;box-shadow:none!important;display:block!important}
+.nacht *{box-sizing:border-box;margin:0}
+.nacht .hi{position:absolute;inset:0;border-radius:9px;overflow:hidden;background:#141c3c url(assets/backgrounds/path_mondruinen.webp) no-repeat;background-size:372px auto;background-position:-73px 4px}
+.nacht .hi::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,18,46,0) 22%,rgba(12,18,46,.72) 40%,rgba(12,18,46,.86) 62%),linear-gradient(0deg,rgba(10,15,38,.55),transparent 45%)}
+.nacht .ra{position:absolute;inset:-6px -7px;border:16px solid transparent;border-image:url(assets/ui/panel.webp) 110/16px stretch;filter:drop-shadow(0 3px 5px rgba(50,25,5,.5))}
+.nacht .wer{position:absolute;left:11px;top:26px;width:86px;height:86px;display:grid;place-items:center}
+.nacht .wer img{width:80px;height:80px;object-fit:contain}
+.nacht .hu{position:absolute;left:8px;bottom:6px;width:92px;height:22px;background:radial-gradient(ellipse at 50% 20%,rgba(150,185,255,.5),transparent 68%)}
+.nacht .t{position:absolute;left:108px;right:10px;top:9px;font:700 17px/21px var(--head);color:#ffe3a6;text-shadow:0 1px 2px #060a1c,0 0 4px #060a1c;white-space:nowrap}
+.nacht .u{position:absolute;left:108px;right:8px;top:30px;font:500 14px/18px var(--body);color:#dfe8ff;text-shadow:0 1px 2px #060a1c,0 0 3px #060a1c;white-space:nowrap}
+.nacht .u b{color:#fff;font-weight:700}
+.nacht .so{position:absolute;left:104px;top:52px;display:grid;grid-template-columns:repeat(3,68px);gap:0}
+.nacht .so>div{display:flex;flex-direction:column;align-items:center}
+.nacht .so .f{position:relative;width:45px;height:45px;background:url(assets/ui/btn_round.webp) center/contain no-repeat;display:grid;place-items:center}
+.nacht .so .f::before{content:'';position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff2cf,#e9c98c 60%,#b98a4a);box-shadow:inset 0 2px 4px rgba(70,35,0,.6)}
+.nacht .so img{position:relative;width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(60,30,0,.6))}
+.nacht .so span{font:700 11.500px/14px var(--body);color:#ffe9c0;text-shadow:0 1px 2px #060a1c,0 0 3px #060a1c;white-space:nowrap;margin-top:1px}
+.nacht .so .da .f{filter:drop-shadow(0 0 2px #fff6d0) drop-shadow(0 0 7px #ffc83d)}.nacht .so .da span{color:#ffd35c}
+.sp-card.weckt{box-shadow:0 0 0 2.500px #fffdf4,0 0 0 5px #f0b030,0 0 16px 3px rgba(255,196,70,.95)!important;z-index:4;position:relative}
+.sp-card.matt{filter:saturate(.55) brightness(.82);opacity:.8}
+.pfad{position:absolute;left:0;top:0;width:100%;height:100%;z-index:7;pointer-events:none;overflow:visible}
+.geist{position:absolute;left:0;top:0;z-index:3;pointer-events:none}
+.geist .c{position:absolute;border-radius:7px;background:rgba(255,206,92,.26);box-shadow:inset 0 0 0 2px rgba(255,220,130,.9),0 0 10px rgba(255,200,80,.55)}
+.geist img{position:absolute;opacity:.62;object-fit:contain;filter:drop-shadow(0 0 5px rgba(255,220,130,.95))}
+.wach{box-shadow:0 0 0 2.500px #fffdf4,0 0 0 5px #f0b030,0 0 22px 6px rgba(255,205,90,.95)!important}
+.ruhe-z{position:relative;height:46px;border-radius:10px;overflow:hidden;background:#141c3c url(assets/backgrounds/path_mondruinen.webp) no-repeat;background-size:430px auto;background-position:-96px -6px;box-shadow:inset 0 0 0 1.500px #b98a3e;display:flex;align-items:center;gap:8px;padding:0 10px}
+.ruhe-z::before{content:'';position:absolute;inset:1.500px;border-radius:9px;background:linear-gradient(90deg,rgba(12,18,46,.15),rgba(12,18,46,.72) 32%,rgba(12,18,46,.8))}
+.ruhe-z img{position:relative;width:36px;height:36px;object-fit:contain;filter:saturate(.6) brightness(.85) drop-shadow(0 0 3px rgba(170,195,255,.6))}
+.ruhe-z div{position:relative;flex:1;text-align:center;font:500 14px/17px var(--body);color:#dfe8ff}.ruhe-z b{display:block;font:700 15px/18px var(--head);color:#ffe3a6;text-shadow:0 1px 2px #060a1c}
+.strahl{position:absolute;z-index:5;opacity:.75;pointer-events:none;background:repeating-conic-gradient(from 0deg,rgba(255,214,110,.55) 0 8deg,transparent 8deg 24deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%)}
+.geist .c i{position:absolute;inset:0;display:grid;place-items:center;font:700 26px/1 var(--head);color:#ffe08a;font-style:normal;text-shadow:0 0 8px rgba(255,205,90,.9)}
+.sp-it.erwacht{z-index:6!important}
+.sp-ring span{top:auto!important;bottom:4px}

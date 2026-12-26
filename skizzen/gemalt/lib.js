@@ -1,0 +1,9 @@
+// Gemeinsamer Anfang: echtes Spiel im iPhone-16-Format mit Rändern, Spielstand ?probe=N
+const {chromium,devices}=require('playwright');const fs=require('fs');
+exports.auf=async(N,o={})=>{const b=await chromium.launch(),cx=await b.newContext({...devices['iPhone 16'],viewport:{width:393,height:852},deviceScaleFactor:3,serviceWorkers:'block'}),p=await cx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto(`http://localhost:${process.env.PORT}/?probe=${N}`);await p.waitForTimeout(1200);await p.addStyleTag({content:':root{--sat:59px!important;--sab:34px!important}'});
+await p.evaluate(()=>{AG.Unlock.card=()=>{};document.querySelectorAll('.sheet-wrap,.coach').forEach(e=>e.remove());});
+const css=f=>p.addStyleTag({content:fs.readFileSync(__dirname+'/'+f,'utf8').replace(/url\(assets/g,'url(/assets')});
+return {b,p,errs,css,w:ms=>p.waitForTimeout(ms),foto:async n=>{await p.waitForTimeout(400);await p.screenshot({path:'/tmp/claude-0/s/817063962806/scratchpad/sk/'+n+'.png'});}};};
+// Prüfen: ragt etwas heraus, ist etwas abgeschnitten? Liefert Auffälligkeiten unter sel
+exports.pruef=(p,sel)=>p.evaluate(sel=>{const out=[];document.querySelectorAll(sel).forEach(R=>{const r=R.getBoundingClientRect();R.querySelectorAll('*').forEach(e=>{const q=e.getBoundingClientRect();if(!q.width||e.closest('svg')&&e.tagName!=='svg')return;if(q.left<r.left-1||q.right>r.right+1||q.top<r.top-1||q.bottom>r.bottom+1)out.push('raus: '+e.tagName+'.'+(e.className.baseVal??e.className)+' '+(e.textContent||'').trim().slice(0,24)+' '+[q.left-r.left,q.top-r.top,q.right-r.right,q.bottom-r.bottom].map(Math.round));if(e.children.length===0&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline')out.push('zu breit: '+e.textContent.slice(0,30)+' '+e.scrollWidth+'>'+e.clientWidth);});});return out;},sel);

@@ -1,0 +1,13 @@
+const L=require('./lib.js');(async()=>{const {b,p,errs,css,w,foto}=await L.auf(12);
+const geh=t=>p.evaluate(t=>{const S=AG.Save.state;S.gold=4200;S.amber=11;AG.UI.refreshTop();AG.UI.view('building','schmiede');document.querySelector(`#content [data-tab=${t}]`).click();},t);
+await geh('up');await foto('61_h_up');await geh('ws');await foto('61_h_ws');await css('s61.css');
+await geh('up');await w(200);await p.evaluate(()=>{const B=document.querySelector('.int-body'),k=B.querySelector('.btn');const d=document.createElement('div');d.className='ab';const I=n=>`<img src="/assets/items/${n}.webp" alt="">`,U=n=>`<img src="/assets/ui/${n}.webp" alt="">`;
+ d.innerHTML='<p class="ab-j">Jetzt: <b>+30 % Angriff</b> · <b>Schmieden bis +3</b></p>'+`<div class="ab-w" style="--f:${4.5/9}">${Array.from({length:10},(_,i)=>`<i class="${i<5?'on':i===5?'nx':''}">${i+1}</i>`).join('')}</div>
+ <div class="ab-n"><div class="ab-p">${I('klanhammer')}<img class="k" src="/assets/ui/ic_gold.webp"></div><div class="ab-t"><small>Stufe 6 bringt</small><b>Günstiger schmieden</b><span>10 % weniger Gold je Stück</span></div></div>
+ <div class="ab-h">Danach</div>
+ <div class="ab-r"><i>7</i>${I('klanhammer')}<b>Schmieden bis +4</b></div><div class="ab-r"><i>8</i>${U('ic_gold')}<b>Schmieden 20 % günstiger</b></div>`;
+ B.prepend(d);[...B.children].forEach(c=>{if(c!==d&&c!==k)c.remove();});});
+await foto('61_n_up');console.log(await L.pruef(p,'.int-body'),await p.evaluate(()=>[...document.querySelectorAll('.int-panel,.int-body,.ab,.ab>*,.int-body>.btn')].map(e=>{const r=e.getBoundingClientRect();return e.className+' '+[r.left,r.top,r.width,r.height].map(Math.round);})));
+await geh('ws');await w(200);await p.evaluate(()=>{const B=document.querySelector('.int-body');const I=n=>`<img src="/assets/items/${n}.webp" alt="">`,A='<svg viewBox="0 0 22 22"><path d="M3 7.500h8V3l9 8-9 8v-4.500H3z" fill="#ffd35c" stroke="#6b3b0c" stroke-width="1.600" stroke-linejoin="round"/></svg>';
+ B.innerHTML=`<div class="wl"><h3>Hier wird Ausrüstung stärker</h3><div class="b"><div class="bg"></div><div class="s"><div><div class="q">${I('hornhelm')}</div><span>Dein Stück</span></div>${A}<div><div class="q a">${I('g_schmiedehammer')}</div><span>Schmieden</span></div>${A}<div><div class="q g">${I('hornhelm')}<em>+1</em></div><span>12 % stärker</span></div></div></div><p>Mit Gold wird jedes Stück Schritt für Schritt dauerhaft stärker.</p><div class="o"><img src="/assets/ui/ic_lock.webp" alt=""><div>Öffnet ab Stufe 13<small>in der Kristallgrotte</small></div></div></div>`;});
+await foto('61_n_ws');console.log(await L.pruef(p,'.int-body'),errs);await b.close();})();

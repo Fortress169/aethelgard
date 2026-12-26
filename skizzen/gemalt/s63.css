@@ -1,0 +1,31 @@
+/* Skizze 63: Expeditionskarte mit gemalten Medaillons, Trittsteinen und der Gruppe als Figur */
+.exp-scene.pic .exp-node{width:66px;height:66px;margin:-33px 0 0 -33px;border:0!important;background:none!important;box-shadow:none!important;filter:none!important;overflow:visible}
+.exp-scene.pic .exp-node.t-elite{width:78px;height:78px;margin:-39px 0 0 -39px}
+.exp-node .rg{position:absolute;inset:0;background:url(assets/ui/btn_round.webp) center/contain no-repeat;filter:drop-shadow(0 4px 4px rgba(0,0,0,.55))}
+.exp-node .fl{position:absolute;inset:11.5%;border-radius:50%;box-shadow:inset 0 3px 7px rgba(0,0,0,.6),inset 0 -2px 3px rgba(255,230,170,.3)}
+.exp-node.t-fight .fl{background:radial-gradient(circle at 50% 36%,#e2734a,#a8331f 58%,#5f1710)}
+.exp-node.t-elite .fl{background:radial-gradient(circle at 50% 36%,#8b4fae,#4f2170 58%,#260c3a)}
+.exp-node.t-rest .fl{background:radial-gradient(circle at 50% 40%,#5f8fc4,#2c4f86 58%,#142849)}
+.exp-node.t-shop .fl{background:radial-gradient(circle at 50% 36%,#6fc06a,#2f7d3d 58%,#164522)}
+.exp-node.t-boss .fl{background:radial-gradient(circle at 50% 36%,#ffd76a,#c98a22 58%,#6b3b0c)}
+.exp-node .ic,.exp-node .en-face{position:relative;z-index:1}
+.exp-node .ic{width:42px!important;height:42px!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.65))!important}.exp-node.t-elite .ic{width:50px!important;height:50px!important}
+.exp-node.who .en-face{position:absolute;inset:10%;width:80%;height:80%;border-radius:50%;object-fit:cover;border:0;box-shadow:inset 0 0 6px #000}
+.exp-node.fern .fl,.exp-node.fern .ic,.exp-node.fern .en-face,.exp-node.fern .rg{filter:brightness(.8) saturate(.85)!important}
+.exp-node.weg .fl,.exp-node.weg .ic,.exp-node.weg .en-face,.exp-node.weg .rg{filter:grayscale(.95) brightness(.62)!important}.exp-node.weg{opacity:.82}
+.exp-node.done .fl,.exp-node.done .ic,.exp-node.done .en-face{filter:grayscale(.55) brightness(.72)!important}
+.exp-node.open{transform:scale(1.13)}.exp-node.open .rg{filter:drop-shadow(0 0 2px #fffbe2) drop-shadow(0 0 5px #ffd35c) drop-shadow(0 0 16px rgba(255,190,60,.95))!important}
+.exp-node.open::before{content:''!important;position:absolute;inset:-34px!important;border:0!important;border-radius:50%;background:radial-gradient(circle,rgba(255,216,110,.9) 36%,rgba(255,196,70,.42) 54%,transparent 71%)!important;animation:none!important;opacity:1!important;box-shadow:none!important}
+.exp-node.open .bl{display:none;position:absolute;inset:-23px;background:repeating-conic-gradient(from 0deg,rgba(255,232,150,.75) 0 6deg,transparent 6deg 30deg);-webkit-mask:radial-gradient(circle,transparent 50%,#000 51%,transparent 71%);mask:radial-gradient(circle,transparent 50%,#000 51%,transparent 71%)}
+.exp-node .ok{right:-1px!important;bottom:-1px!important;width:25px!important;height:25px!important;border:0!important;background:url(assets/ui/btn_round.webp) center/contain no-repeat!important;z-index:3}
+.exp-node .ok::before{content:'';position:absolute;inset:3px;border-radius:50%;background:radial-gradient(circle at 42% 34%,#b9f08c,#58ad38 58%,#2f7a1f)}
+.exp-node .ok::after{left:9.500px!important;top:5.500px!important}
+.exp-node.here .ok{display:none}
+.exp-node .fg{position:absolute;z-index:4;left:50%;bottom:11px;height:64px;transform:translateX(-50%);filter:drop-shadow(0 0 1.500px #fff3c4) drop-shadow(0 0 5px rgba(255,205,90,.9)) drop-shadow(0 4px 3px rgba(0,0,0,.6))}
+.exp-node.here .rg{filter:drop-shadow(0 0 3px #fff2c0) drop-shadow(0 0 8px #ffc83d)!important}
+.exp-roles{top:-15px!important;margin-top:0!important;z-index:5}.exp-roles .afx{width:22px!important;height:22px!important}
+.exp-paths.oben{z-index:6;pointer-events:none}.exp-paths g.gl{filter:drop-shadow(0 0 5px rgba(255,205,80,1))}
+.exp-sec::before,.exp-sec::after{display:none!important}.exp-sec span{width:168px;height:36px;background:url(assets/ui/plank.webp) center/100% 100% no-repeat!important;border-radius:0!important;display:grid;place-items:center;padding:0!important;font:700 14px/1 var(--head)!important;letter-spacing:.06em!important;text-transform:none!important;color:#ffe3a6!important;text-shadow:0 1px 2px #1b0d04!important;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.exp-status{background:none!important;border:0!important;box-shadow:none!important;height:50px;isolation:isolate;padding:0 26px!important}.exp-status::before{content:'';position:absolute;inset:0 -4px;z-index:-1;border:14px solid transparent;border-image:url(assets/ui/plaque.webp) 60 fill/14px stretch;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.exp-status small{color:#f1d6a6!important;text-shadow:0 1px 2px #1b0d04}.exp-army-btn{background:rgba(20,9,2,.45)!important;border:1.500px solid rgba(233,189,98,.7)!important}.exp-army-btn b{color:#ffe9b8!important}
+.exp-head .back-btn{background:url(assets/ui/btn_wood.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;height:42px!important;margin-top:-3px;padding:0 16px 0 14px!important;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
