@@ -387,6 +387,8 @@ button.mx-slot.empty { cursor: pointer; }
 .mx-head .mx-navs { position: absolute; top: 2px; right: 0; display: flex; gap: 6px; }
 .mx-hero .mx-head h1 { white-space: nowrap; }
 .mx-head .mx-navs .mx-nav { position: static; }
+/* Pfeile auf Höhe des Namens, die Zeile darunter läuft frei unter ihnen durch */
+@media (min-height: 621px) { .mx-hero .mx-head .mx-back, .mx-hero .mx-head .mx-navs { top: -4px; } .mx-hero .mx-head .mx-sub { margin-top: 5px; } }
 
 /* Ruhige Item-Popups: Karte mit fester Höhe, Vergleich direkt an den Werten */
 .mx-pop .mx-icard { height: 234px; display: flex; flex-direction: column; overflow: hidden; }
