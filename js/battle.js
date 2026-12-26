@@ -1684,7 +1684,6 @@
       if (this.sim) this.drawLinks(c, t, list);
       this.drawFx(c, true);
       for (const it of list) this.drawUnit(c, it, t);
-      if (this.phase === 'prep') this.drawLeaps(c, t);
       if (RP.length && this.phase === 'prep') this.drawRoleArrows(c, t, RP);
       if (RP.length) this.drawRoleTop(c, t, RP);
       this.drawProj(c, t);
@@ -1738,7 +1737,7 @@
       return fs.map(u => ({ u, p: plan(u) }));
     },
     roleBadge(c, id, x, y, sz, col) {
-      const R = AG.FOE_ROLES[id] || AG.FOE_ABIL[id];
+      const R = AG.FOE_ROLES[id];
       this._rp = this._rp || {};
       const path = this._rp[id] || (this._rp[id] = new Path2D(R.d));
       c.save();
@@ -2347,36 +2346,6 @@
       }
       c.restore();
     },
-    /* Springer (Eigenschaft „Sprung“): vor dem Kampf zeigt ein Bogen, an welchen Helden sie sich heranmachen.
-       Dieselbe Regel wie im Kampf (Sim.pickTarget): der hinterste Held, bei Gleichstand der nächste. */
-    leapPlans() {
-      const hs = this.planHeroes(); if (!hs.length) return [];
-      return this.foes.filter(f => f.alive && f.dive && f.role !== 'rammbock').map(u => { let best = null, bd = 1e9; hs.forEach(h => { const d = AG.Sim.cheb(u, h) * 0.15 - h.r * 2 + Math.hypot(h.r - u.r, h.c - u.c) * 0.01; if (d < bd) { bd = d; best = h; } }); return { u, t: best }; });
-    },
-    drawLeaps(c, t) {
-      const col = AG.FOE_ABIL.leap.color; c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
-      if (window.LEAPART === 'gesicht') {
-        this.leapPlans().forEach(({ u, t: h }) => {
-          const b = this.tile(h.r, h.c), R = b.tw * 0.235, x = b.x, y = b.y - b.tw * 1.31 + Math.sin(t * 4) * 1.5, im = (this._li = this._li || Object.assign(new Image(), { src: AG.unitSrc(u.kind, 'big') }));
-          this.footRing(c, [h.r, h.c], 0, '196,107,224', 0.75 + 0.25 * Math.sin(t * 6), 3);
-          c.beginPath(); c.arc(x, y, R + 3.5, 0, 6.283); c.fillStyle = 'rgba(20,10,20,.7)'; c.fill(); c.beginPath(); c.arc(x, y, R + 2, 0, 6.283); c.fillStyle = col; c.fill();
-          c.save(); c.beginPath(); c.arc(x, y, R - 0.5, 0, 6.283); c.clip(); c.fillStyle = '#f3e2ff'; c.fill();
-          if (im.complete && im.width) { const K = window.LEAPK || [.5, .3, .36], H = R * 2 / K[2], W = H * im.width / im.height; c.drawImage(im, x - K[0] * W, y - K[1] * H, W, H); }
-          c.restore();
-        });
-        c.restore(); return;
-      }
-      this.leapPlans().forEach(({ u, t: h }) => {
-        const a = this.tile(u.r, u.c), b = this.tile(h.r, h.c), side = a.x <= this.W / 2 ? -1 : 1, x0 = a.x + side * a.tw * 0.2, y0 = a.y - a.tw * 0.1, x1 = b.x + side * b.tw * 0.1, y1 = b.y - b.tw * 0.62;
-        const mx = Math.max(16, Math.min(this.W - 16, (x0 + x1) / 2 + side * a.tw * 1.15)), my = (y0 + y1) / 2 - a.tw * 0.5;
-        this.footRing(c, [h.r, h.c], 0, '196,107,224', 0.75 + 0.25 * Math.sin(t * 6), 3);
-        [[7.5, 'rgba(20,10,10,.45)'], [4, col]].forEach(([w, s]) => { c.setLineDash([10, 7]); c.lineDashOffset = -t * 30; c.lineWidth = w; c.strokeStyle = s; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx, my, x1, y1); c.stroke(); });
-        c.setLineDash([]); const ang = Math.atan2(y1 - my, x1 - mx), z = b.tw * 0.17;
-        c.beginPath(); c.moveTo(x1 + Math.cos(ang) * z, y1 + Math.sin(ang) * z); c.lineTo(x1 + Math.cos(ang + 2.5) * z, y1 + Math.sin(ang + 2.5) * z); c.lineTo(x1 + Math.cos(ang - 2.5) * z, y1 + Math.sin(ang - 2.5) * z); c.closePath();
-        c.fillStyle = col; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(20,10,10,.6)'; c.stroke();
-      });
-      c.restore();
-    },
     drawRoleArrows(c, t, RP) {
       c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
       const head = (x, y, ang, sz, col) => {
@@ -2829,7 +2798,6 @@
       }
       if (u.elite) { const sk = img('assets/ui/ic_elite.webp'); if (sk.complete) c.drawImage(sk, x - 21, y - 8, 22, 22); }
       if (u.role) this.roleBadge(c, u.role, x - (u.elite ? 31 : 11), y + 3, 19);
-      else if (u.dive && u.side === 'foe') this.roleBadge(c, 'leap', x - (u.elite ? 31 : 11), y + 3, 19);
       it.barX = x; it.barY = y + 3;
       // Eigenschaften: Runen rechts neben dem Balken
       if (u.aff) u.aff.forEach((a, i) => { const ri = rune(a); if (ri.complete) c.drawImage(ri, x + w + 1 + i * 19, y - 7, 20, 20); });

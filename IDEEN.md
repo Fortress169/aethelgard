@@ -129,6 +129,13 @@ Wunsch des Nutzers: „Kann man da bei der Zusammenfassung irgendwie detailliert
 - Der Kampf schreibt mit (`u.buch` in `js/battle-sim.js`, Auslöser in `js/chain.js`), die Fenster stehen in `js/bilanz.js` und `css/bilanz.css`. Neue Schadens- oder Heilquellen brauchen dort ihren Eintrag, sonst fehlen sie in der Summe.
 - Skizze, Stil und die Probe-Mitschrift liegen in `skizzen/auswertung/`.
 
+## Was fehlt einem Fundstück? – Skizze 59, wartet auf das Okay (26.12.2026)
+- Anlass: „Im Endeffekt Check ich nicht was unten beim Igel das Problem ist. Was fehlt ihm?“
+- Skizze 59: gemalte Holztafel mit zwei goldenen Fassungen. Links das Stück, rechts das, was fehlt, dazwischen eine gerissene Kette („braucht“). Passt es, ist die Kette geschlossen und leuchtet. Alle Stücke liegen auf derselben Tafel, ruhende Stücke im Rucksack liegen im Dunkeln statt flach grau.
+- Abgelehnt: Skizze 57 (zwei Kästchen „Fehlt“ und „Dann“ mit roten Zeichen) und Skizze 58 (Stück mit Sprechblase, Rechnung „Stück + Stück“, eigenes Fenster mit Karten). Zu flach, nicht gemalt.
+- Abgelehnt: „Jedes Stück wirkt immer auch allein“. Die Regeln mit den Partnerstücken bleiben (37 der 120 Stücke brauchen einen Partner).
+- Abgelehnt: auf dem Brett zeigen, zu wem der Funkenkobold läuft (weder als Linie noch als Gesicht). Es steht nur im Gegnerblatt.
+
 ## Noch offen
 - Kampfpläne für die Gebiete 11–100 (Flüsterwald zuerst testen)
 - Spätere Gebiete nachmessen (Rammbock-Wucht, Fallen-Beute gelten überall)
