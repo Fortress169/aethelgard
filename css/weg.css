@@ -42,9 +42,9 @@
 /* ---------- Trittsteine ---------- */
 .exp-paths { position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; pointer-events: none; } .exp-paths.oben { z-index: 4; }
 .exp-paths path { fill: none; stroke-linecap: round; }
-.st path:nth-child(1) { stroke: #2b2013; stroke-width: 12; } .st path:nth-child(2) { stroke: #a89c86; stroke-width: 8.6; } .st path:nth-child(3) { stroke: #e9e0cc; stroke-width: 3.4; }
-.st.blass { opacity: .5; }
-.st.gold { filter: drop-shadow(0 0 5px rgba(255,205,80,1)); } .st.gold path:nth-child(1) { stroke: #6d3d08; } .st.gold path:nth-child(2) { stroke: #ffc845; } .st.gold path:nth-child(3) { stroke: #fff8d8; }
+.exp-paths .st path:nth-child(1) { stroke: #2b2013; stroke-width: 12; } .exp-paths .st path:nth-child(2) { stroke: #a89c86; stroke-width: 8.6; } .exp-paths .st path:nth-child(3) { stroke: #e9e0cc; stroke-width: 3.4; }
+.exp-paths .st.blass { opacity: .5; }
+.exp-paths .st.gold { filter: drop-shadow(0 0 5px rgba(255,205,80,1)); } .exp-paths .st.gold path:nth-child(1) { stroke: #6d3d08; } .exp-paths .st.gold path:nth-child(2) { stroke: #ffc845; } .exp-paths .st.gold path:nth-child(3) { stroke: #fff8d8; }
 
 /* ---------- Schild zwischen zwei Abschnitten ---------- */
 .exp-sec { position: absolute; left: 0; right: 0; z-index: 1; height: 0; display: flex; justify-content: center; align-items: center; pointer-events: none; }

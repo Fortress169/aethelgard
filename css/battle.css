@@ -255,7 +255,7 @@ button.bs-row { width: 100%; margin: 0; padding: 0; border: 0; background: none;
 .bx-plan .bx-pics { display: inline-flex; }
 .bx-plan .bx-pics .afx { width: 18px; height: 18px; border-width: 1.5px; }
 .bx-plan .bx-pics .afx + .afx { margin-left: -5px; }
-.bx-plan small { font: 700 11.5px var(--head); letter-spacing: .05em; text-transform: uppercase; color: #f3c9a8; }
+.bx-plan small { flex: none; font: 700 11.5px var(--head); letter-spacing: .02em; text-transform: uppercase; color: #f3c9a8; }
 .bx-plan b { display: inline; font: 700 14px var(--head); color: #fff1d6; white-space: nowrap; }
 @media (max-width: 385px) { .bx-plan { gap: 5px; padding: 0 3px; } .bx-plan small { font-size: 11px; letter-spacing: .02em; } .bx-plan b { font-size: 13px; } .bx-bands.two .bx-pics .afx + .afx { margin-left: -9px; }
   .bx-bands.two .bx-plan { gap: 3px; } .bx-bands.two .bx-plan b { font-size: 11px; } .bx-bands.two .bx-pics .afx { width: 16px; height: 16px; } }
