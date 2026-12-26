@@ -233,7 +233,7 @@ button.mx-slot.empty { cursor: pointer; }
 .mx-sell { flex-direction: column; gap: 0; padding: 0 12px; white-space: nowrap; line-height: 1.05; }
 .mx-sell .sl-t { font-size: 15px; }
 .mx-sell .cost { display: inline-flex; align-items: center; gap: 3px; color: #ffe9b8; font: 800 12px var(--body); } .mx-sell .cost .ic { width: 15px; height: 15px; }
-.mx-sell.armed { background-image: none; background: linear-gradient(180deg, #e8604a, var(--red) 55%, var(--red2)) padding-box; border: 3px solid transparent; border-radius: 13px; color: #fff3dc; }
+.mx-sell.armed { background-image: url(../assets/ui/btn_rot.webp); color: #fff6e2; text-shadow: 0 1px 2px #4a0c04, 0 0 4px rgba(74,12,4,.8); }
 .mx-btn.gold.mx-sell:not(.armed) * { color: #3a2206; text-shadow: none; }
 .mx-note { margin: 8px 0 0; text-align: center; font-size: 12px; color: var(--p-muted); }
 

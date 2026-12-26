@@ -1,4 +1,4 @@
-/* Beute: ein Regal mit Böden und Seiten, Details als Popup – nichts scrollt */
+/* Beute: ein gerahmtes Brett mit hellen Fächern und Seiten, Details als Popup – nichts scrollt */
 AG.Screens.loot = {
   filter: 'all', page: 0,
   /* Die Sortierung bleibt im Spielstand gemerkt */
@@ -68,7 +68,7 @@ AG.Screens.loot = {
       this.armed = false; this.marks();
     };
     root.querySelectorAll('[data-p]').forEach(b => b.onclick = () => this.blatt(+b.dataset.p));
-    // Ändert sich die Höhe des Bildschirms, bekommt das Regal so viele Böden, wie jetzt passen
+    // Ändert sich die Höhe des Bildschirms, bekommt das Brett so viele Reihen, wie jetzt passen
     if (this._ro) this._ro.disconnect();
     const G = root.querySelector('.mx-grid'); let h0 = 0;
     this._ro = new ResizeObserver(() => { const h = G.clientHeight; if (h0 && h && h !== h0 && !this.busy) this.fill(); h0 = h || h0; }); this._ro.observe(G);
@@ -110,7 +110,7 @@ AG.Screens.loot = {
     q('.mx-loot').classList.toggle('selling', on);
     R.querySelectorAll('.mx-grid [data-u]').forEach(el => el.classList.toggle('sel', on && this.sel.has(+el.dataset.u)));
     const m = q('[data-a=many]'), jk = this.view().some(b => this.junk.has(b.uid));
-    m.textContent = !on ? 'Verkaufen' : n || !jk ? 'Abwählen' : 'Unnützes'; AG.UI.lock(m, (on ? !n && !jk : !this.free().length) ? (on ? 'Tippe zuerst an, was weg kann.' : 'Im Regal liegt nichts, was du verkaufen kannst.') : '');
+    m.textContent = !on ? 'Verkaufen' : n || !jk ? 'Abwählen' : 'Unnützes'; AG.UI.lock(m, (on ? !n && !jk : !this.free().length) ? (on ? 'Tippe zuerst an, was weg kann.' : 'Du hast gerade nichts, was du verkaufen kannst.') : '');
     q('.mx-hint').innerHTML = !on ? '' : this.armed ? '<b class="lt-warn">Es ist etwas Wertvolles dabei!</b>' : `${jk ? 'Markiert ist, was keinem Helden nützt' : 'Tippe an, was weg kann'} · Halten zeigt die Karte`;
     const v = P.reduce((a, b) => a + this.price(b) * (b.qty || 1), 0), b = q('[data-a=sellall]');
     b.classList.toggle('armed', this.armed); AG.UI.lock(b, n ? '' : 'Tippe zuerst an, was du verkaufen willst.');
@@ -159,53 +159,46 @@ AG.Screens.loot = {
   /* Nur was niemand trägt – Angelegtes sieht man beim Helden */
   free() { return AG.Save.state.bag.filter(b => !this.owner(b.uid)); },
 
-  /* Requisiten für leere Böden, von unten nach oben: [Bild, Seite, Abstand in px, gespiegelt]. Beute leuchtet, Requisiten stehen im Halbdunkel */
-  DEKO: [
-    [['buecher', 'l', -4], ['truhe', 'm'], ['kerze', 'r', 16]],
-    [['globus', 'l', 20], ['rolle', 'r', 24]],
-    [['kerze', 'l', 26], ['tinte', 'r', 28]],
-    [['laterne', 'l', 24], ['buecher', 'r', -4, 1]],
-    [['rolle', 'l', 22, 1], ['globus', 'r', 24, 1]],
-    [['tinte', 'l', 30], ['kerze', 'r', 26]]
-  ],
-  deko(L) {
-    return L.map(([n, s, d, m]) => `<i class="lr-d ${n} ${s}${m ? ' sp' : ''}"${d == null ? '' : ` style="${s === 'l' ? 'left' : 'right'}:${d}px"`}><img src="assets/ui/${n === 'truhe' ? 'truhe_offen' : 'deko_' + n}.webp" alt=""></i>`).join('');
-  },
-
-  /* So viele Böden, wie auf den Bildschirm passen, je fünf Stücke */
+  /* Fünf quadratische Fächer je Reihe. Wie viele Reihen und wie groß: die Aufteilung, bei der Ränder und Abstände am gleichmäßigsten sind */
   COLS: 5,
+  mass(W, H) {
+    const C = this.COLS; let best = null;
+    for (let r = 2; r < 10; r++) {
+      const t = Math.floor(Math.min((W - 28 - 8 * (C - 1)) / C, (H - 26 - 7 * (r - 1)) / r, 64)); if (t < 46 && best) break;
+      const gap = (p, n) => Math.max(6, Math.min(12, Math.floor((p - n * t) / (n - 1)))), x = gap(W - 28, C), y = gap(H - 26, r);
+      const q = Math.abs((W - C * t - (C - 1) * x) - (H - r * t - (r - 1) * y)) / 2 + Math.abs(x - y);
+      if (!best || q <= best.q) best = { r, t, x, y, q };
+    }
+    return best;
+  },
   fill() {
     const grid = this.root.querySelector('.mx-grid'); if (!grid) return;
-    const H = grid.clientHeight, C = this.COLS, rows = Math.max(2, Math.floor(H / 74)), rh = Math.floor(H / rows);
-    const items = this.items(), per = rows * C, pages = Math.max(1, Math.ceil(items.length / per));
+    const m = this.mass(grid.clientWidth, grid.clientHeight), items = this.items(), per = m.r * this.COLS, pages = Math.max(1, Math.ceil(items.length / per));
     this.page = Math.min(this.page, pages - 1); this.pages = pages;
-    const here = items.slice(this.page * per, (this.page + 1) * per), used = Math.ceil(here.length / C);
-    grid.style.setProperty('--rh', rh + 'px'); grid.style.setProperty('--st', Math.min(62, rh - 21) + 'px');
-    grid.innerHTML = Array.from({ length: rows }, (_, r) => {
-      const L = here.slice(r * C, r * C + C), D = this.DEKO, k = rows - 1 - r, licht = k && D[(k - 1) % D.length].some(d => d[0] === 'kerze') ? 'laterne' : 'kerze';
-      return `<div class="lr-boden">${!L.length ? this.deko(D[k % D.length]) : L.length <= C - 2 ? this.deko([[licht, 'r', 20]]) : ''}${L.map(b => this.stueck(b)).join('')}</div>`;
-    }).join('');
+    const here = items.slice(this.page * per, (this.page + 1) * per);
+    grid.style.setProperty('--t', m.t + 'px'); grid.style.gap = `${m.y}px ${m.x}px`;
+    grid.innerHTML = here.map(b => this.stueck(b)).join('') + '<i class="lr-leer"></i>'.repeat(per - here.length);
     // Halten zeigt immer die Karte, auch im Verkaufsmodus (dort wählt Antippen aus)
     grid.querySelectorAll('[data-u]').forEach(el => { el.onclick = () => this.tap(el); AG.UI.hold(el, () => { if (!this.busy) this.pop(+el.dataset.u); }); });
-    grid.querySelectorAll('.truhe').forEach(el => el.onclick = () => AG.UI.tip(el, '<p>Was du auf Expeditionen findest,<br>landet hier im Regal.</p>', 'why-t'));
     this.marks();
     // Filter mit neuen Stücken bekommen einen Punkt
     this.root.querySelectorAll('[data-f]').forEach(f => f.classList.toggle('has-new',
       this.free().some(b => b.isNew && (f.dataset.f === 'all' || this.group(AG.ITEMS[b.id].type) === f.dataset.f))));
     this.leiste(items);
   },
+  /* Ein Stück im Fach: Rand = Seltenheit, roter Punkt = neu, Gesicht = beste Wahl für diesen Helden */
   stueck(b) {
     const I = AG.ITEMS[b.id], wer = this._top.get(b.uid);
     if (b.isNew) this.seen.add(b.uid);
-    return `<button class="lr-st" data-u="${b.uid}" style="--r:${AG.RARITY[I.rarity].color}" aria-label="${AG.itemName(b).replace(/"/g, '')}"><i class="lr-ring"></i>${AG.icon(I.icon, 'item')}${AG.plusTag(b)}${b.qty > 1 ? `<span class="mx-q">${b.qty}</span>` : ''}${
-      b.isNew ? '<span class="lr-neu">Neu</span>' : ''}${wer ? `<span class="lr-wer">${AG.face(wer)}</span>` : ''}</button>`;
+    return `<button class="lr-st" data-u="${b.uid}" style="--r:${AG.RARITY[I.rarity].color}" aria-label="${AG.itemName(b).replace(/"/g, '')}${b.isNew ? ', neu' : ''}">${AG.icon(I.icon, 'item')}${AG.plusTag(b)}${b.qty > 1 ? `<span class="mx-q">${b.qty}</span>` : ''}${
+      b.isNew ? '<i class="lr-neu"></i>' : ''}${wer ? `<span class="lr-wer">${AG.face(wer)}</span>` : ''}</button>`;
   },
-  /* Leiste unter dem Regal: wie viel da liegt, was das Gesicht bedeutet, Blättern */
+  /* Leiste unter dem Brett: wie viel da liegt, was das Gesicht bedeutet, Blättern */
   leiste(L) {
     const q = s => this.root.querySelector(s), P = this.pages, all = this.free().length, n = L.length, b = L.find(x => this._top.has(x.uid)), wer = b && this._top.get(b.uid);
     q('.lr-fuss').classList.toggle('blatt', P > 1);
     q('[data-p="-1"]').disabled = !this.page; q('[data-p="1"]').disabled = this.page >= P - 1;
-    q('.lr-info').innerHTML = `<div>${!all ? 'Noch leer – Beute bringst du von Expeditionen mit.' : !n ? 'Davon liegt gerade nichts im Regal.'
+    q('.lr-info').innerHTML = `<div>${!all ? 'Noch leer – Beute bringst du von Expeditionen mit.' : !n ? 'Davon hast du gerade nichts.'
       : `<b>${n} ${n === 1 ? 'Gegenstand' : 'Gegenstände'}</b>${wer ? `<span><i class="lr-wer">${AG.face(wer)}</i>${P > 1 ? 'Beste Wahl' : 'Beste Wahl für diesen Helden'}</span>` : ''}`}</div>${
       P > 1 ? `<span class="pdots">${Array.from({ length: P }, (_, i) => `<i class="${i === this.page ? 'on' : ''}"></i>`).join('')}</span>` : ''}`;
   },

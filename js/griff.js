@@ -79,7 +79,7 @@
       return Math.round(q.top + q.height / 2) - 29;
     }
     const dorf = document.querySelector('.scene-top .place'); if (dorf) return Math.round(dorf.getBoundingClientRect().top) - 5;   // im Dorf anstelle der Überschrift, damit kein Haus verdeckt ist
-    const fuss = !AG.Battle.active() && document.querySelector('.lr-fuss');   // in der Beute auf der Leiste unter dem Regal
+    const fuss = !AG.Battle.active() && document.querySelector('.lr-fuss');   // in der Beute auf der Leiste unter dem Brett
     if (fuss) { const r = fuss.getBoundingClientRect(); return Math.round(r.top + r.height / 2) - 29; }
     const schild = AG.Battle.active() && document.querySelector('.bx-title');   // im Kampf im freien Streifen zwischen Schild und Brett, neben dem Laden
     if (schild) { const l = document.querySelector('.bx-shop'), r = l && l.getBoundingClientRect(); AG.UI.toastMax = r && r.width ? r.left - 8 : 0; return Math.round(schild.getBoundingClientRect().bottom) + 8; }
