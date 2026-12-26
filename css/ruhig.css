@@ -1,0 +1,52 @@
+/* Skizze: der ruhige Rucksack. In Ruhe nur die Bilder, Gold = wirkt zusammen, Mondlicht = schläft. Antippen zeigt den Rest. */
+.sheet.shop.ruhig .sp-tab { border: 0; border-radius: 0; background: url(../assets/ui/btn_wood.webp) center / 100% 100% no-repeat; color: #f0d6a4; text-shadow: 0 1px 2px #1b0d04; height: 44px; font-size: 14px; } .ruhig .sp-top { height: 44px; align-items: center; }
+.sheet.shop.ruhig .sp-tab.on { background: url(../assets/ui/btn_gold.webp) center / 100% 100% no-repeat; color: #4a2a06; text-shadow: 0 1px 0 rgba(255,255,255,.4); box-shadow: none; }
+.ruhig .sp-coins { background: none; height: 44px; } .ruhig .sp-coins b { font-size: 21px; } .ruhig .sp-coins .ic { width: 24px; height: 24px; }
+.ruhig .sp-h b { font-size: 15px; } .ruhig .sp-h span { font-size: 12.5px; }
+/* Angebot */
+.gross.ruhig .sp-card { border: 0; background: linear-gradient(180deg, #fffaf0, #f6e8c8) !important; box-shadow: inset 0 0 0 2px #c9ab74, 0 2px 0 #8a6231, 0 3px 5px rgba(70,35,5,.25); }
+.gross.ruhig .sp-card .art { background: none !important; } .gross.ruhig .sp-card .row { background: none !important; }
+.gross.ruhig .sp-card .row .sp-shape u { background: #8a6231; }
+.gross.ruhig .sp-card .art .ic { width: 45px; height: 45px; margin-left: -22.5px; }
+.gross.ruhig .sp-card.gone { background: rgba(110,67,29,.07) !important; box-shadow: none; border-radius: 9px; }
+.gross.ruhig .sp-side .sp-cell { background: rgba(110,67,29,.13); box-shadow: inset 0 2px 4px rgba(70,35,5,.25); } .gross.ruhig .sp-side .sp-cell svg { fill: rgba(110,67,29,.45); }
+/* Rucksack: gemalter Rahmen, dunkles Leder, helle Fächer */
+.gross.ruhig .sp-table { height: 313px; overflow: visible; }
+.ruhig .sp-bag { background: none; box-shadow: none; isolation: isolate; }
+.ruhig .sp-bag::before { inset: -5px; border: 15px solid transparent; border-image: url(../assets/ui/panel.webp) 110 / 15px stretch; border-radius: 0; z-index: -1; filter: drop-shadow(0 4px 5px rgba(60,30,5,.45)); }
+.ruhig .sp-bag::after { content: ''; position: absolute; inset: 4px; z-index: -2; border-radius: 6px; background: radial-gradient(circle at 50% 40%, #7a4f2b, #4f301a); }
+.ruhig .sp-cell { background: rgba(30,14,4,.42); box-shadow: inset 0 2px 4px rgba(0,0,0,.4); }
+.ruhig .sp-bag .sp-it:not(.rest):not(.sel):not(.mate):not(.goal):not(.passt):not(.fuse):not(.fz):not(.poly) { background: linear-gradient(170deg, #fffaf0, #f0dfb8); box-shadow: inset 0 0 0 1.5px #fff8e4, inset 0 -5px 8px rgba(150,100,40,.16), 0 1.5px 2.5px rgba(0,0,0,.5); }
+.ruhig .sp-bag .sp-it.poly:not(.rest) { --bg: #fffaf0 !important; --bg2: #f0dfb8 !important; --rim: #fff8e4; }
+/* Zeichen erst auf Nachfrage */
+.ruhig .sp-bag .sp-who, .ruhig .sp-bag .fsg, .ruhig .sp-star:not(.on) { display: none; }
+.ruhig.wahl .sp-bag .sp-it.mit > :is(.sp-who, .fsg) { display: grid; } .ruhig.wahl .sp-bag .sp-it.mit > .sp-who { display: block; width: 21px; height: 21px; }
+ .ruhig.wahl .sp-bag .sp-it.mit:not(.sel):not(.poly) { box-shadow: inset 0 0 0 1.5px #e9a92c, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); } .ruhig.wahl .sp-bag .sp-it.mit.poly:not(.sel) { --ring: #ffd24a; --rim: #e9a92c; --glow: drop-shadow(0 0 4px rgba(255,180,60,.9)); }
+/* Goldene Schnalle: Diese beiden wirken zusammen */
+.ruhig:not(.wahl) .sp-arr { background: radial-gradient(circle at 40% 32%, #fff8d0, #ffc845 48%, #c47d12); border-radius: 50%; box-shadow: 0 0 0 1.5px #5b3206, 0 0 7px 2px rgba(255,200,70,.95); } .ruhig:not(.wahl) .sp-arr * { display: none; }
+.ruhig:not(.wahl) .sp-star.on { width: 16px; height: 16px; margin: -8px 0 0 -8px; background: radial-gradient(circle at 40% 32%, #fff8d0, #ffc845 48%, #c47d12); border: 0; box-shadow: 0 0 0 1.5px #5b3206, 0 0 7px 2px rgba(255,200,70,.95); } .ruhig:not(.wahl) .sp-star.on > * { display: none; }
+/* Unten: eine Zahl, ein Hinweis */
+.sheet.shop.gross.ruhig .sp-info.if.rh { display: grid; grid-template-rows: 1fr auto; gap: 6px; padding: 9px 9px; }
+.rh-z { display: flex; align-items: center; justify-content: center; gap: 12px; } .rh-z b { font: 800 34px/1 var(--head); color: #2f7a1f; letter-spacing: -.01em; } .rh-z small { font: 600 14px/17px var(--body); color: var(--ink); text-align: left; }
+.sheet.shop.ruhig .rc-btns .btn { border: 12px solid transparent !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; border-image: url(../assets/ui/btn_wood.webp) 120 120 fill / 22px 26px / 0 stretch !important; color: #ffe9b8; text-shadow: 0 1px 2px #1b0d04; padding: 0; height: 54px !important; }
+.sheet.shop.ruhig .rc-btns .btn small { color: inherit; } .sheet.shop.ruhig .rc-btns .btn.primary { border-image-source: url(../assets/ui/btn_gold.webp) !important; color: #4a2a06 !important; text-shadow: 0 1px 0 rgba(255,255,255,.45) !important; }
+
+.sp-grow { flex-direction: column; gap: 10px; } .rh-w { font: 700 14px/18px var(--body); color: #7a5427; }
+.sheet.shop.ruhig .sp-tab { font-size: 13px; gap: 5px; letter-spacing: .01em; padding: 0 4px; } .sheet.shop.ruhig .sp-tab svg { width: 15px; height: 15px; }
+.sheet.shop.ruhig .rc-btns { grid-template-columns: 92px 58px 1fr; } .sheet.shop.ruhig .rc-btns .btn.ghost, .sheet.shop.ruhig .rc-btns .btn.ghost small { color: #ffe9b8 !important; opacity: 1; } .sheet.shop.ruhig .rc-btns .btn.primary { font-size: 17px; }
+.sheet.shop.ruhig .rc-btns .btn { white-space: nowrap; } .sheet.shop.ruhig .rc-btns .rc-lock .ic { filter: none; opacity: 1; width: 22px; height: 24px; }
+.ruhig.wahl .sp-bag .sp-it:not(.mit) { opacity: 1; filter: brightness(.6) saturate(.6); }
+.ruhig .rh .if-nacht, .ruhig .rh .if-r { width: 100%; box-sizing: border-box; justify-self: stretch; }
+.sheet.shop.ruhig .sp-page { justify-content: flex-start; gap: 12px; } .sheet.shop.ruhig .sp-page > .sp-sec:nth-child(2) { flex: 1; display: grid; align-items: center; } .gross.ruhig .sp-table { height: auto; }
+
+.ruhig.wahl .sp-bag .sp-it.mit:not(.sel):not(.poly) { box-shadow: inset 0 0 0 1.5px #e9a92c, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9) !important; z-index: 3; }
+.sheet.shop.gross.ruhig .sp-info.if.rh { grid-template-columns: minmax(0, 1fr); justify-content: stretch; justify-items: stretch; }
+.ruhig.wahl .sp-bag .sp-it:not(.mit) { filter: sepia(.35) brightness(.62) saturate(.85); }
+.gross.ruhig .sp-card .art .ic { width: 41px; height: 41px; margin-left: -20.5px; }
+.ruhig:not(.wahl) .sp-star.on { width: 18px; height: 18px; margin: -9px 0 0 -9px; }
+.ruhig:not(.wahl) :is(.sp-star.on, .sp-arr) { background: conic-gradient(#0000 0 0), radial-gradient(circle at 40% 32%, #fff8d0, #ffc845 48%, #c47d12); }
+.ruhig:not(.wahl) .sp-star.on::after { content: ''; position: absolute; inset: 3px; background: #6b3a04; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); display: block !important; }
+.ruhig.wahl .sp-bag .sp-it:not(.mit) { filter: none; }
+.ruhig.wahl .sp-bag .sp-it:not(.mit):not(.rest):not(.poly) { background: linear-gradient(170deg, #a48a62, #8a7049) !important; box-shadow: inset 0 0 0 1.5px #b39a72, 0 1.5px 2.5px rgba(0,0,0,.4) !important; }
+.ruhig.wahl .sp-bag .sp-it.poly:not(.mit):not(.rest) { --bg: #a48a62 !important; --bg2: #8a7049 !important; --rim: #b39a72; }
+.ruhig.wahl .sp-bag .sp-it:not(.mit) > .sp-im { filter: brightness(.74) saturate(.7); }

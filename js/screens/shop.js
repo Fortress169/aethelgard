@@ -497,14 +497,17 @@
       stars.filter(sp => sp.k === sel && !sp.ok && !sp.rest && sp.nx >= 0 && sp.ny >= 0 && sp.nx < W && sp.ny < H).forEach(sp => { const seek = AG.STAR.SEEK[AG.pieceKind(sp.id)], leer = !grid.get(sp.ny * W + sp.nx) && seek !== 'free';
         h += `<i class="sp-miss${leer ? ' leer' : ''}" style="left:${PAD + sp.nx * PITCH}px;top:${PAD + sp.ny * PITCH}px;width:${C}px;height:${C}px">${leer ? `<img src="${src(AG.STAR.SEEK_ICON[seek])}" alt="" draggable="false">` : ''}</i>`; });
       const AR = GR ? arrows(r.pack.it, field, { sel, no: mz ? mz.to.mix ? [mz.a, mz.b] : [mz.b] : fz ? [fz.f] : [] }) : { html: '', at: [] };
+      ui.mit = null;
+      if (GR && sel) { const mit = new Set([sel]); (AR.pair || []).forEach(p => { const [a, b] = p.split(',').map(Number); if (a === sel) mit.add(b); if (b === sel) mit.add(a); });
+        stars.forEach(sp => { const o = sp.wish || grid.get(sp.ny * W + sp.nx); if (!sp.ok || !o) return; if (sp.k === sel) mit.add(o); if (o === sel) mit.add(sp.k); }); mates.forEach(k => mit.add(k)); goals.forEach(k => mit.add(k)); wk.forEach(k => mit.add(k)); ui.mit = mit; }
       const M = markLayout(W, H, tiles, stars, links, AR.at);
       const stern = M.stars.map(m => [m.x, m.y, 11]);
       r.pack.it.forEach(it => { h = h.replace(`<!--zz${it.k}-->`, () => schlaf.has(it.k) && !(fz && (it.k === fz.f || it.k === fz.k)) && !(mz && (it.k === mz.a || it.k === mz.b)) ? zzAt(it, stern) : ''); });
       M.links.forEach(p => { h += `<i class="sp-link ${p.gold ? 'gold' : ''}" style="left:${p[0]}px;top:${p[1]}px"></i>`; });
       // Laschen zwischen Verwandten – nicht an einem Stück, das in der Vorschau gerade verbraucht wird
-      if (GR) h += `<div class="sp-arrs">${AR.html}</div>`;
+      if (GR) h += `<div class="sp-arrs">${sel ? AR.html : AR.at.map(p => `<i class="sp-star on" style="left:${p[0]}px;top:${p[1]}px"></i>`).join('')}</div>`;
       h += `<div class="sp-kins">${kinHtml(r.pack.it, z => (!GR || sel && (z.a === sel || z.b === sel) && !AR.pair.has(z.a + ',' + z.b)) && ![mz && mz.b, fz && fz.f].some(k => k && (k === z.a || k === z.b)))}</div>`;
-      h += `<div class="sp-marks">${M.stars.map(m => starMark(m.x, m.y, m.v, m.own)).join('')}</div>`;
+      h += `<div class="sp-marks">${M.stars.filter(m => !ui.mit || m.own.some(s => s && s.on && ui.mit.has(+s.key.split(':')[0]))).map(m => starMark(m.x, m.y, m.v, m.own)).join('')}</div>`;
       ui.stars = stars;
       // was gerade gilt: erfüllte Sternfelder und Fundstücke, die jemanden stärken (redraw lässt aufleuchten, was neu dazukommt)
       ui.act = new Set([...stars.filter(sp => sp.ok && !sp.rest).map(sp => sp.key), ...r.pack.it.filter(it => E.isFind(it.k, r) && (E.helps(it.k, r) ? E.helpFor(it.k, r, field) : E.findFor(it.k, r, field)).length).map(it => 'f' + it.k)]);
@@ -519,7 +522,7 @@
       const st = AG.Save.state.buildings.sattlerei, n0 = E.packGrown(r), all = 2 * PAD + span(MAX), out = [];
       for (let s = n0 + 1; s < 3; s++) { const [w, h] = E.packSizeAt(r.stage, s, st), l = out.length ? out[out.length - 1] : [W, H]; if (w > l[0] || h > l[1]) out.push([w, h]); }
       const ring = ([w, h], cls, t = '') => { const a = 2 * PAD + span(w), b = 2 * PAD + span(h); return `<i class="sp-ring ${cls}" style="left:${(all - a) / 2}px;top:${(all - b) / 2}px;width:${a}px;height:${b}px">${t}</i>`; };
-      return `<div class="sp-grow" style="width:${all}px;height:${all}px">${out.length ? ring(out[out.length - 1], 'end') + ring(out[0], '', `<span>${out[0].join(' × ')} nach dem nächsten Elitekampf</span>`) : ''}${bag}</div>`;
+      return `<div class="sp-grow">${bag}${out.length ? `<span class="rh-w">Nach dem nächsten Elitekampf: ${out[0].join(' × ')}</span>` : ''}</div>`;
     };
     /* Pfeile auf den Fugen: von jedem Stück zu denen daneben, die es auslöst (Farbe seiner Familie). Ist ein Stück gewählt, nur dessen Pfeile, dafür größer.
        Sie sitzen in der Mitte der gemeinsamen Kante und weichen Zeichen und Sternen aus.
@@ -724,6 +727,7 @@
     };
     /* Warten alle Sternfelder noch? (mindestens eins liegt im Rucksack, keins ist erfüllt – ruhende Stücke zählen nicht) */
     const starIdle = () => { if (!E.starsOn()) return null; const st = starsNow(E.packGrid(r), E.fieldArmy(r, true)).filter(sp => !sp.rest); return st.length > 0 && !st.some(sp => sp.ok) ? st[0] : null; };
+    const ruhInfo = (up, row) => box(`<div class="rh-z"><b>${up}</b><small>Kampfkraft<br>durch den Rucksack</small></div>${row}`, 'rh');
     /* Nichts gewählt: der Merksatz, darunter was der Rucksack zusammen bringt und was gerade ansteht */
     const idleInfo = (rule, area, row) => box(`<div class="if-say">${rule}</div>${area}${row}`, area ? '' : 'idle');
     const sum = field => {
@@ -756,6 +760,7 @@
         : E.findsOn() && !r.pack.it.some(it => E.isFind(it.k, r)) ? row({ state: 'of', slots: [{ s: 'of', icon: AG.FINDS.f_wetzstein.icon }], a: 'Fundstücke stärken Helden', b: 'deren Ausrüstung sie berühren' })
         : nothing ? of('bag', 'Alles gepackt', 'Mehr Ausrüstung legst du im Dorf an')
         : of('info', 'Umräumen kostet nichts', 'Antippen zeigt die Werte');
+      if (GR && r.pack.it.length && field.length) return ruhInfo((/<b>([^<]*)<\/b>/.exec(sum(field)) || [])[1] || '+0 %', l2);
       return idleInfo('Nur was im Rucksack liegt, wirkt im Kampf.', sum(field), l2);
     };
     const pageP = () => {
@@ -763,9 +768,9 @@
       if (r.gshop.filter(k => k > 0 && E.isFind(k, r)).map(k => E.findSeen(k, r)).some(Boolean)) AG.Save.write();
       const c = E.packCells(r);
       return `<div class="sp-page">
-        <div class="sp-sec" data-z="offers">${head('Angebot', hint(), 'ht')}
+        <div class="sp-sec" data-z="offers">${head('Angebot', GR && !ui.sel ? '' : hint(), 'ht')}
           <div class="sp-offers ${r.gfrozen ? 'frozen' : ''}">${r.gshop.map(offerCard).join('')}<div class="sp-back">${svg('out')}<span>Zurückgeben</span><b></b></div>${GR && E.sideOn() ? sideHtml(fuseSel(), mergeSel(), '') : ''}</div></div>
-        <div class="sp-sec">${head('Rucksack', `${c.used} von ${c.all} Feldern belegt`)}
+        <div class="sp-sec">${GR ? '' : head('Rucksack', '')}
           <div class="sp-table">${bagHtml()}</div></div>
         ${packInfo()}</div>`;
     };
@@ -780,13 +785,13 @@
     };
     /* Rucksack und Seitentasche müssen nebeneinander auf die Fläche passen: Sie ist so breit wie das Fenster ohne Rand, ihre Höhe steht im CSS (--th) */
     const fitCell = () => { if (!el || !r.pack) return; const cs = getComputedStyle(el), px = v => parseFloat(v) || 0;
-      if (GR) return setCell(Math.min(FULL, Math.floor(((px(cs.getPropertyValue('--th')) || 307) - 2 * PAD - (MAX - 1) * G) / MAX)));   // für jede Größe gleich: Nichts verschiebt sich, wenn er wächst
+      if (GR) { const n = Math.max(...E.packSize()); return setCell(Math.min(76, Math.floor((313 - 2 * PAD - (n - 1) * G) / n))); }   // für jede Größe gleich: Nichts verschiebt sich, wenn er wächst
       setCell(cellFor(...E.packSize(), el.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight), px(cs.getPropertyValue('--th')) || 234, E.sideOn())); };
     const draw = () => { E.tidyField(r); if (!pack()) ui.tab = 'h'; fitCell(); ui.want = ui.tab === 'p' ? gesucht() : null; r.pack && r.pack.it.forEach(it => { ui.rot[it.k] = it.r; }); return top() + (ui.tab === 'p' ? pageP() : pageH()) + btns(); };
 
     let el = null;
     const s = AG.UI.sheet('', { center: true, cls: `narrow station recruit shop${GR ? ' gross' : ''}${GR && !E.sideOn() ? ' ohne' : ''}` });
-    el = s.el; el.parentNode.classList.add('shop-wrap'); el.innerHTML = draw();   // erst jetzt zeichnen: Die Größe der Felder richtet sich nach dem Fenster (fitCell)
+    el = s.el; el.parentNode.classList.add('shop-wrap'); el.innerHTML = draw(); setTimeout(() => ruhe());   // erst jetzt zeichnen: Die Größe der Felder richtet sich nach dem Fenster (fitCell)
     const q = x => el.querySelector(x), qa = x => [...el.querySelectorAll(x)];
     /* Infofeld im Flüsterwald: Name und Zeile darunter passen sich dem Platz neben Gesichtern und Knopf an */
     const fitInfo = () => { const n = q('.sp-info.if'); if (GR && n && n.querySelector('.if-h')) IF.fit(n); if (n && n.matches('.nacht')) fitNacht(n); const z = q('.if-nacht b'); if (z) eng(z, 15, 12); };
@@ -805,11 +810,13 @@
       this._shop = null;
       if (onClose) onClose(); else this.refresh();
     };
+    const ruhe = () => { if (!GR) return; el.classList.add('ruhig'); const m = ui.tab === 'p' && ui.sel ? ui.mit : null; el.classList.toggle('wahl', !!m); el.classList.toggle('leer', !ui.sel);
+      if (m) el.querySelectorAll('.sp-bag .sp-it').forEach(n => { const k = +n.dataset.k; n.classList.toggle('mit', m.has(k)); }); };
     const redraw = () => {
       if (closed) return;
       const was = ui.act, schlief = ui.schlaf; ui.act = null;
       if (ui.sel || ui.moved) ui.grew = null;
-      el.innerHTML = draw(); fitInfo(); if (ui.tab === 'p') ui.glow = 0;
+      el.innerHTML = draw(); ruhe(); fitInfo(); if (ui.tab === 'p') ui.glow = 0;
       if (was && ui.act) lit([...ui.act].filter(x => !was.has(x)));
       if (ui.tab === 'p') { if (schlief) erwacht([...schlief].filter(k => !ui.schlaf.has(k) && E.packHas(k, r))); staub(); }
       // Sternfunken oben im Kampf gleich mitzählen

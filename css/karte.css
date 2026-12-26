@@ -1,0 +1,51 @@
+/* Skizze: Schatzkarte, die sich ausmalt */
+.shell:has(.kt) .topbar { display: none; }
+.exp-scene.kt { padding-top: calc(var(--sat, 0px) + 6px); background: #17100a; } .exp-scene.kt::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 170px; background: linear-gradient(180deg, rgba(14,9,5,.72), rgba(14,9,5,.55) 60%, rgba(14,9,5,.8)), var(--kopf) 50% 12% / 170% auto; }
+.kt-head { position: relative; z-index: 3; flex: none; height: 54px; margin: 0 12px; display: flex; align-items: center; gap: 8px; }
+.kt-head .vh-title { flex: 1; min-width: 0; text-align: center; display: block; } .kt-head .vh-title h2 { margin: 0; font-size: 24px; line-height: 28px; white-space: nowrap; }
+.kt-head .kicker { display: block; font: 600 12.5px/15px var(--body); letter-spacing: .04em; text-transform: none; color: #d9c08c; }
+.kt-knopf { flex: none; width: 46px; height: 46px; padding: 0; border: 0; background: url(../assets/ui/btn_round.webp) center / contain no-repeat; display: grid; place-items: center; }
+.kt-knopf .ic { width: 27px; height: 27px; }
+.kt-bar { position: absolute; z-index: 4; left: 50%; width: 264px; margin-left: -132px; top: calc(var(--sat, 0px) + 62px); height: 44px; box-sizing: border-box; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; isolation: isolate; }
+.kt-bar::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 13px solid transparent; border-image: url(../assets/ui/plaque.webp) 60 fill / 13px stretch; filter: drop-shadow(0 3px 5px rgba(30,14,2,.6)); }
+.kt-bar > * { margin: 0 !important; border: 0 !important; background: none !important; padding: 0 !important; height: auto; } .kt-bar .exp-bless-btn { display: none; }
+.kt-bar b { font: 700 18px/1 var(--head) !important; color: #ffe9b8 !important; text-shadow: 0 1px 2px #1b0d04; } .kt-bar .ic { width: 23px; height: 23px; }
+.kt .exp-scroll { margin-top: 22px; -webkit-mask-image: none; background: #e9d3a4; }
+.kt-rand { position: absolute; z-index: 2; pointer-events: none; left: 0; right: 0; top: calc(var(--sat, 0px) + 82px); bottom: 0; box-shadow: inset 0 0 26px 6px rgba(88,48,14,.62), inset 0 14px 16px -8px rgba(50,24,4,.75); }
+.kt-bild, .kt-bild .fa { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.kt-bild img { position: absolute; left: 50%; bottom: 0; max-width: none; }
+.kt-bild .fa { -webkit-mask-image: url(../assets/ui/pinselrand.webp), linear-gradient(#000, #000); mask-image: url(../assets/ui/pinselrand.webp), linear-gradient(#000, #000); -webkit-mask-size: 100% 150px, 100% 100%; mask-size: 100% 150px, 100% 100%; -webkit-mask-position: 0 var(--bis), 0 calc(var(--bis) + 149px); mask-position: 0 var(--bis), 0 calc(var(--bis) + 149px); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.kt-bild .fa img { filter: brightness(1.2) saturate(1.18); }
+/* Wege wie mit der Feder */
+.kt-wege { position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; pointer-events: none; } .kt-wege path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.kt-wege .tinte { stroke: #6b4420; stroke-width: 3; stroke-dasharray: 7 9; opacity: .8; } .kt-wege .blass { stroke: #6b4420; stroke-width: 2.4; stroke-dasharray: 2 9; opacity: .38; }
+.kt-wege .tinteu, .kt-wege .blassu { display: none; }
+.kt-wege .rotu { stroke: #fff3d2; stroke-width: 9; stroke-dasharray: 10 11; opacity: .85; } .kt-wege .rot { stroke: #c0301c; stroke-width: 5; stroke-dasharray: 10 11; }
+.kt-wege .goldu { stroke: #5b3206; stroke-width: 7.5; opacity: .8; } .kt-wege .gold { stroke: #ffc845; stroke-width: 4; }
+/* Stationen */
+.kt-n { position: absolute; z-index: 2; width: 64px; height: 64px; margin: -32px 0 0 -32px; padding: 0; border: 0; background: none; }
+.kt-tin { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; display: grid; place-items: center; background: #f0dfb6; box-shadow: 0 0 0 2px #7a5026, 0 0 0 4px #f0dfb6, 0 0 0 5px rgba(122,80,38,.55); }
+.kt-tin .ic { width: 31px; height: 31px; filter: grayscale(1) sepia(.75) hue-rotate(-12deg) saturate(1.5) brightness(.86) contrast(1.05); }
+.t-elite .kt-tin { width: 58px; height: 58px; margin: -29px 0 0 -29px; } .t-elite .kt-tin .ic { width: 42px; height: 42px; }
+.t-boss .kt-tin { width: 80px; height: 80px; margin: -40px 0 0 -40px; } .t-boss .kt-tin .ic { width: 58px; height: 58px; }
+.kt-n.weg { opacity: .42; }
+.kt-ok { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: radial-gradient(circle at 40% 32%, #fff0b0, #ffc845 45%, #c47d12); box-shadow: 0 0 0 2.5px #5b3206, 0 2px 4px rgba(0,0,0,.5); }
+.kt-ok::after { content: ''; position: absolute; left: 9.5px; top: 5px; width: 5px; height: 11px; border: solid #5b3206; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.kt-n.here .kt-ok { visibility: hidden; }
+/* Wohin jetzt? In Farbe, auf goldenem Kreis */
+.kt-n.open { z-index: 3; }
+.kt-ring { position: absolute; left: 50%; bottom: -6px; width: 86px; height: 32px; margin-left: -43px; border-radius: 50%; border: 4px solid #ffc845; box-sizing: border-box; background: radial-gradient(closest-side, rgba(255,214,110,.95), rgba(255,200,80,.55) 70%, rgba(255,200,80,.25)); box-shadow: 0 0 0 2px #8a5208, 0 0 14px 5px rgba(255,186,50,.75), inset 0 0 0 1.5px #8a5208; }
+.kt-foe { position: absolute; left: 50%; bottom: 4px; width: 116px; height: 88px; margin-left: -58px; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 0 1.5px #fff8e0) drop-shadow(0 0 1.5px #fff8e0) drop-shadow(0 4px 3px rgba(60,30,0,.5)); }
+.t-elite .kt-foe { height: 108px; width: 136px; margin-left: -68px; } .t-boss .kt-foe { height: 128px; width: 160px; margin-left: -80px; }
+.kt-med { position: absolute; left: 50%; bottom: 8px; width: 74px; height: 74px; margin-left: -37px; background: url(../assets/ui/btn_round.webp) center / contain no-repeat; display: grid; place-items: center; filter: drop-shadow(0 4px 3px rgba(60,30,0,.5)); }
+.kt-med img { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; } .kt-med .ic { width: 46px; height: 46px; }
+.kt-sec { position: absolute; left: 0; right: 0; height: 0; z-index: 1; display: flex; align-items: center; justify-content: center; }
+.kt-sec span { font: 700 16px/1 var(--head); color: #6b4420; letter-spacing: .05em; display: flex; align-items: center; gap: 8px; } .kt-sec span::before, .kt-sec span::after { content: ''; width: 26px; height: 2px; border-radius: 2px; background: #6b4420; opacity: .7; }
+/* Ich */
+.kt-ich { position: absolute; z-index: 5; width: 0; height: 0; pointer-events: none; } .kt-ich i { position: absolute; left: -26px; top: -9px; width: 52px; height: 17px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.65), transparent); }
+.kt-ich img { position: absolute; left: -60px; bottom: 0; width: 120px; height: 82px; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 0 1.5px #fff8e0) drop-shadow(0 0 1.5px #fff8e0) drop-shadow(0 4px 3px rgba(0,0,0,.55)); }
+
+.kt-tin.wer { width: 54px; height: 54px; margin: -27px 0 0 -27px; } .kt-tin.wer img { width: 54px; height: 54px; border-radius: 50%; display: block; }
+.t-boss .kt-foe { height: 150px; width: 190px; margin-left: -95px; } .t-boss .kt-ring { width: 110px; height: 40px; margin-left: -55px; bottom: -10px; }
+
+.kt-sec span::before, .kt-sec span::after { display: none; }
