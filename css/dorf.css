@@ -1,0 +1,129 @@
+/* Dorf, Meldungen und Sternwarte aus Holz und Pergament (Skizze 64) */
+
+/* ---------- Schilder im Dorf: Brett mit Münze, die Münze zeigt die Stufe ---------- */
+.hs-glow { position: absolute; z-index: 3; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,200,110,.45), transparent 65%); animation: hsGlow 3s ease-in-out infinite; }
+.hs-glow.sky { background: radial-gradient(circle, rgba(150,190,255,.5), transparent 65%); }
+@keyframes hsGlow { 50% { transform: scale(1.25); opacity: .6; } }
+/* zwei Spalten: links Sternwarte, Schmiede und Sattlerei, rechts Gildenhalle und Alchemiehütte */
+.hotspot { position: absolute; left: 50%; z-index: 5; box-sizing: border-box; width: 164px; height: 48px; margin: -24px 0 0 -135px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hotspot.re { margin-left: -5px; }
+.hs-tag { position: absolute; left: 0; right: 0; top: 5px; height: 38px; box-sizing: border-box; padding: 0 13px 0 37px; display: grid; place-content: center; justify-items: center;
+  background: url(../assets/ui/plank.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 3px 3px rgba(0,0,0,.55));
+  font: 700 13px/1 var(--head); letter-spacing: .01em; white-space: nowrap; color: #ffe3a6; text-shadow: 0 1px 2px #1b0d04, 0 0 3px #1b0d04; }
+.hs-tag small { margin-top: 2px; font: 700 11.5px/12px var(--body); letter-spacing: 0; color: #e8d3ab; font-feature-settings: "lnum"; }
+.hs-lv { position: absolute; left: -7px; top: -3px; width: 44px; height: 44px; background: url(../assets/ui/btn_round.webp) center / contain no-repeat; display: grid; place-items: center;
+  isolation: isolate; font: 700 18px/1 var(--head); font-feature-settings: "lnum"; color: #4a2806; text-shadow: 0 1px 0 rgba(255,246,214,.8); }
+.hs-lv::before { content: ''; position: absolute; z-index: -1; inset: 5px; border-radius: 50%; background: radial-gradient(circle at 42% 34%, #fff0b8, #f3bf4c 58%, #c8851f); }
+.hs-lv.z2 { font-size: 16px; } .hs-lv.z3 { font-size: 14px; } .hs-lv.z4 { font-size: 12px; }
+.hs-lv.sp { color: #fff; text-shadow: 0 1px 2px #0c2350, 0 0 3px #0c2350; } .hs-lv.sp::before { background: radial-gradient(circle at 42% 34%, #cfe4ff, #5f8fd6 58%, #284a8c); }
+.hs-lv > .ic { position: absolute; right: -4px; bottom: -3px; width: 19px; height: 19px; filter: drop-shadow(0 1px 1px rgba(8,20,50,.6)); }
+.hs-up { position: absolute; right: -5px; top: -4px; box-sizing: border-box; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid #fff3d0;
+  background: radial-gradient(circle at 42% 34%, #b9f08c, #58ad38 58%, #2f7a1f); font: 800 10px/1 var(--body); font-style: normal; color: #fff; text-shadow: 0 1px 1px rgba(10,50,5,.6); }
+.hs-up.ready { font-size: 11px; background: radial-gradient(circle at 42% 34%, #a5f0e4, #3fa7a0 58%, #1d6d68); }
+/* verschlossen: graues Holz, Schloss statt Münze */
+.hotspot.locked .hs-tag { color: #e6dccb; }
+.hotspot.locked .hs-tag::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url(../assets/ui/plank.webp) center / 100% 100% no-repeat; filter: grayscale(.85) brightness(.85); }
+.hotspot.locked .hs-tag { background: none; isolation: isolate; }
+.hotspot.locked .hs-lv { filter: grayscale(.75) brightness(.95); } .hotspot.locked .hs-lv::before { background: radial-gradient(circle at 42% 34%, #8d7c66, #5a4a38 60%, #3a2e22); }
+.hotspot.locked .hs-lv > .ic { position: static; width: 25px; height: 25px; }
+.hs-tag.tip-on { box-shadow: none !important; filter: drop-shadow(0 0 1px #fffdf4) drop-shadow(0 0 2px #e9a92c) drop-shadow(0 0 7px rgba(255,196,70,.95)); }
+.b-area.locked { background: radial-gradient(closest-side, rgba(12,10,28,.5), rgba(12,10,28,.25) 60%, rgba(12,10,28,0)); }
+
+/* ---------- Dorfkasse und Tagesaufgaben ---------- */
+.vl-bar { position: absolute; left: 10px; right: 10px; bottom: 12px; z-index: 6; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.vl-bar[hidden] { display: none; }
+.vl-pill { position: relative; display: flex; align-items: center; gap: 7px; min-width: 0; height: 58px; padding: 0 10px 0 16px; border: 0; background: none; cursor: pointer; text-align: left; isolation: isolate; }
+.vl-pill::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 15px solid transparent; border-image: url(../assets/ui/plaque.webp) 62 fill / 15px stretch; filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+.vl-pill:active { transform: translateY(1px) scale(.98); }
+.vl-pill > .ic, .vl-scroll .ic { width: 32px; height: 32px; flex: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
+.vl-scroll { display: grid; place-items: center; flex: none; }
+.vl-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
+.vl-txt b { font: 700 17px/19px var(--head); color: #ffe9b8; text-shadow: 0 1px 2px #1b0d04; font-feature-settings: "lnum"; }
+.vl-txt small { font: 700 12px/14px var(--body); color: #f1d6a6; text-shadow: 0 1px 2px #1b0d04; white-space: nowrap; }
+.vl-fill { position: absolute; left: 16px; right: 16px; bottom: 7px; height: 4px; border-radius: 2px; background: rgba(15,6,0,.6); overflow: hidden; }
+.vl-fill i { display: block; height: 100%; background: linear-gradient(90deg, #d99b28, #ffe07a); border-radius: 2px; }
+.vl-pill > :is(.ic, .vl-scroll, .vl-txt) { transform: translateY(-2.5px); }   /* unten liegt der Füllstand; beide Tafeln gleich, damit die Zahlen auf einer Linie stehen */
+.vl-kasse.full { animation: mxPing 1.8s ease-in-out infinite; }
+.vl-kasse.full::before { filter: drop-shadow(0 0 2px #fff0b8) drop-shadow(0 0 9px rgba(255,200,80,.95)); }
+.vl-kasse.full small { color: #ffd35c; }
+.vl-dot { position: absolute; top: 2px; right: 2px; width: 13px; height: 13px; box-sizing: border-box; border-radius: 50%; background: radial-gradient(circle at 40% 34%, #ff8a70, #d9361f 60%); border: 1.5px solid #fff6dc; }
+
+/* ---------- Meldungen auf Pergament, links das passende Bild ---------- */
+#toast-layer { position: absolute; left: 0; right: 0; top: calc(64px + var(--sat)); z-index: 60; display: grid; justify-items: safe center; gap: 12px; pointer-events: none; }
+.toast { position: relative; box-sizing: border-box; max-width: min(350px, calc(100vw - 44px)); min-height: 58px; margin-left: 10px; padding: 14px 22px 14px 62px; display: flex; align-items: center; isolation: isolate;
+  color: #3a2210; animation: toastin .35s cubic-bezier(.2,.9,.3,1.3); transition: opacity .4s, transform .4s; }
+.toast::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 14px solid transparent; border-image: url(../assets/ui/parchment.webp) 60 fill / 14px stretch; filter: drop-shadow(0 4px 5px rgba(0,0,0,.55)); }
+.ts-t { font: 700 15px/19px var(--body); text-align: left; text-wrap: balance; font-feature-settings: "lnum"; } .ts-t b { color: #7a3e10; } .ts-t .ic.pic { width: 20px; height: 20px; margin: -2px 1px 0; vertical-align: middle; }
+.ts-m { position: absolute; left: -10px; top: 50%; width: 64px; height: 64px; margin-top: -32px; background: url(../assets/ui/btn_round.webp) center / contain no-repeat; display: grid; place-items: center; isolation: isolate; filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
+.ts-m::before { content: ''; position: absolute; z-index: -1; inset: 7px; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #ffefc2, #eab45c 58%, #96541c); }
+.ts-m .ic { width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(50,20,0,.5)); }
+.ts-m .face { position: absolute; inset: 7px; width: 50px; height: 50px; border-radius: 50%; object-fit: cover; } .ts-m > b { font: 700 24px var(--head); color: #5a3010; }
+.toast.out { opacity: 0; transform: translateY(-10px); }
+@keyframes toastin { from { opacity: 0; transform: translateY(-14px) scale(.95); } }
+/* solange eine Meldung oben steht, macht die Überschrift des Dorfes Platz */
+.scene-top > * { transition: opacity .2s; } .meldet .scene-top > * { opacity: 0; }
+@media (max-height: 700px) { .place-sub { display: none; } }   /* kleine Bildschirme: der Platz gehört den Schildern */
+
+/* ---------- Zurück-Knopf: überall dasselbe Holz ---------- */
+.back-btn { position: relative; flex: none; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 42px; margin-top: -3px; padding: 0 16px 0 14px; border: 0; cursor: pointer;
+  background: url(../assets/ui/btn_wood.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5));
+  font: 700 13px var(--head); color: var(--gold-hi); text-shadow: 0 1px 2px #000; }
+.back-btn:active { transform: translateY(1px) scale(.97); }
+.back-btn .ic.pic { width: 24px; height: 24px; }
+
+/* ---------- Sternwarte ---------- */
+.sw { --ph: 300px; display: flex; flex-direction: column; padding-top: calc(var(--tbh) + 64px); }
+.sw .view-head { background: none; }
+.sw > .fx-canvas, .sw-bg ~ .fx-canvas { z-index: 1; }   /* die Lichter schweben im Turm, nicht über der Schrift der Tafel */
+.sw-done .np-text + .np-text { margin-top: 2px; }
+.sw-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; background: #15121c; }
+/* Sockel des Bildes steht genau unter den Füßen des Helden (Abstand von unten, wie das Layout) */
+.sw-bg img { position: absolute; left: 50%; width: 560px; margin-left: -280px; height: auto; bottom: calc(var(--ph) - 182px); filter: brightness(.8) saturate(.95); }
+.sw-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,8,18,.55) 0%, rgba(10,8,18,.05) 26%, rgba(10,8,18,.08) 52%, rgba(21,18,28,.6) 66%, #15121c 80%); }
+.sw-have { position: relative; align-self: center; box-sizing: border-box; margin-left: auto; min-width: 88px; height: 38px; padding: 0 16px 0 34px; display: grid; place-items: center; pointer-events: auto;
+  background: url(../assets/ui/counter.webp) center / 100% 100% no-repeat; }
+.sw-have .ic { position: absolute; left: -8px; top: -1px; width: 40px; height: 40px; }
+.sw-have b { font: 700 18px/1 var(--head); color: #ffe9b8; text-shadow: 0 1px 2px #1b0d04; font-feature-settings: "lnum"; }
+.sw-stage { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid; grid-template-columns: 46px 1fr 46px; align-items: center; padding: 0 8px; }
+.sw-stage .mx-nav { width: 46px; height: 46px; border: 0; box-shadow: none; background: url(../assets/ui/btn_round.webp) center / contain no-repeat; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); }
+.sw-hero { position: relative; height: 100%; min-height: 0; }
+.sw-hero .mx-figbox { left: 0; right: 0; top: 4px; bottom: 6px; }
+/* Der Held steht auf dem Steinsockel des Bildes: eigener Sockel nur als Leuchtring */
+.sw-hero .mx-ped { background: none; box-shadow: none; border: 0; }
+.sw-stage.locked .mx-fig { filter: brightness(0) opacity(.55); animation: none; }
+.sw-circle { position: absolute; left: 50%; bottom: 0; width: 210px; height: 56px; margin-left: -105px; border-radius: 50%; pointer-events: none; opacity: 0;
+  border: 2px solid rgba(143,184,255,.6); box-shadow: 0 0 18px rgba(120,170,255,.55), inset 0 0 18px rgba(120,170,255,.45); }
+.sw-hero.ascend .mx-fgrp { animation: swAscend .9s ease-out; }
+.sw-hero.ascend .sw-circle { opacity: 1; animation: swCircle .9s ease-out; }
+@keyframes swAscend { 0% { filter: none; } 35% { filter: brightness(2.2) drop-shadow(0 0 22px #bcd4ff); } 100% { filter: none; } }
+@keyframes swCircle { 0% { box-shadow: 0 0 18px rgba(120,170,255,.55); } 35% { box-shadow: 0 0 60px 20px rgba(160,200,255,.95); } 100% { box-shadow: 0 0 18px rgba(120,170,255,.55); } }
+.sw-name { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 0 10px; }
+.sw-name b { font: 700 24px var(--head); color: #fff1d0; text-shadow: 0 2px 6px rgba(0,0,0,.7); }
+.sw-rk { font: 700 14px var(--head); color: #cfe0ff; letter-spacing: .04em; text-shadow: 0 1px 3px #000; }
+.sw-name .rk-pips i:not(.on) { background: rgba(20,16,34,.55); border-color: rgba(170,200,255,.7); }
+/* Holztafel mit drei Pergamenten */
+.sw-panel { position: relative; z-index: 2; isolation: isolate; box-sizing: border-box; flex: none; height: var(--ph); margin: 0 10px 10px; padding: 20px 22px 17px; display: flex; flex-direction: column; }
+.sw-panel::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 30px solid transparent; border-image: url(../assets/ui/panel.webp) 128 fill / 30px stretch; filter: drop-shadow(0 4px 6px rgba(0,0,0,.6)); }
+.sw-step { text-align: center; font: 700 17px/21px var(--head); letter-spacing: .03em; color: #ffe3a6; text-shadow: 0 1px 2px #1b0d04; }
+.sw-step em { font-style: normal; color: #ffd35c; }
+.sw-rows { margin: 8px 0 auto; display: grid; grid-auto-rows: 65px; gap: 4px; }
+.sw-row { position: relative; isolation: isolate; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 11px 0 12px; }
+.sw-row::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 11px solid transparent; border-image: url(../assets/ui/parchment.webp) 52 fill / 11px stretch; filter: drop-shadow(0 2px 2px rgba(20,8,0,.5)); }
+.sw-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.sw-row.zahl { padding: 0 6px 0 9px; gap: 7px; } .sw-row.zahl b { font: 700 17px/20px var(--head); } .sw-row.zahl b i { font-style: normal; font-size: 14px; color: #7d5a34; } .sw-row.zahl small { white-space: nowrap; }
+.sw-row.later::before { filter: brightness(.8) saturate(.75) drop-shadow(0 2px 2px rgba(20,8,0,.5)); }
+.sw-row > span:last-child { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.sw-row b { font: 700 14.5px/17px var(--body); color: #3a2210; white-space: nowrap; font-feature-settings: "lnum"; }
+.sw-row small { font: 600 12px/14.5px var(--body); color: #5b3d1e; text-wrap: balance; font-feature-settings: "lnum"; }
+.sw-ic { flex: none; box-sizing: border-box; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font: 700 15px var(--head); color: #fff; text-shadow: 0 1px 2px #0c2350;
+  background: radial-gradient(circle at 40% 35%, #cfe0ff, #4f7fd8); border: 2px solid #2f4f9e; }
+.sw-row.gold .sw-ic { background: radial-gradient(circle at 40% 35%, #fff1b8, #e0a63a); border-color: #9a6a18; text-shadow: 0 1px 2px #5a3a08; }
+.sw-ic.art { background: none; border: 0; } .sw-ic .ic { width: 36px; height: 36px; filter: drop-shadow(0 1px 2px rgba(40,20,5,.35)); }
+.sw-panel .mx-btn { width: 100%; margin-bottom: 8px; }
+.sw-note { margin: 0; min-height: 32px; padding: 0 12px; display: grid; place-content: center; text-align: center; text-wrap: balance; font: 600 12.5px/16px var(--body); color: #f1d6a6; text-shadow: 0 1px 2px #1b0d04; font-feature-settings: "lnum"; }
+.voll .sw-note { min-height: 16px; }
+@media (max-height: 700px) {
+  .sw { --ph: 276px; padding-top: calc(var(--tbh) + 54px); } .sw-bg img { bottom: calc(var(--ph) - 192px); } .sw-panel { padding: 17px 20px 13px; margin-bottom: 8px; } .sw-rows { grid-auto-rows: 62px; } .sw-name { padding: 4px 0 6px; }
+}
+@media (max-width: 385px) { .sw .view-head { gap: 10px; } .sw .vh-title h2 { font-size: 21px; } .sw-row.zahl b { font-size: 16px; } .sw-row.zahl b i { font-size: 13px; } .sw-awake h3 { font-size: 21px; } }

@@ -101,7 +101,7 @@ AG.Screens.building = {
       AG.UI.rerender();
       const A = document.querySelector('#content .ab');   // die neue Stufe springt auf, die Tafel leuchtet einmal
       if (A) { A.classList.add('neu'); A.querySelectorAll('.ab-w i')[lv].classList.add('da'); }
-      AG.UI.toast(`${b.name} auf Stufe ${S.buildings[id]} ausgebaut!`, 'good');
+      AG.UI.toast(`${b.name} auf Stufe ${S.buildings[id]} ausgebaut!`, 'good', ({ schmiede: 'itm-g_schmiedehammer', alchemie: 'itm-f_hexenkessel', gildenhalle: 'i-heroes' })[id] || 'i-pack');
     };
   },
 
@@ -164,17 +164,17 @@ AG.Screens.building = {
       if (e.target.closest('[data-c]')) {
         const out = G.claim(i); if (!out) return;
         AG.UI.refreshTop(); AG.UI.bump && (out.gold && AG.UI.bump('gold'), out.amber && AG.UI.bump('amber'));
-        AG.UI.toast('Auftrag erledigt: ' + [out.gold ? `${AG.icon('i-coin')}${out.gold}` : '', out.amber ? `${AG.icon('i-amber')}${out.amber}` : '', out.item ? AG.ITEMS[out.item].name : ''].filter(Boolean).join(' · '), 'good');
+        AG.UI.toast('Auftrag erledigt: ' + [out.gold ? `${AG.icon('i-coin')}${out.gold}` : '', out.amber ? `${AG.icon('i-amber')}${out.amber}` : '', out.item ? AG.ITEMS[out.item].name : ''].filter(Boolean).join(' · '), 'good', out.item ? AG.ITEMS[out.item].icon : 'i-bag');
         AG.UI.badges && AG.UI.badges(); this.redrawBody(); return;
       }
       if (!m.heroes.length) this.guildPop(i);
-      else if (!m.got) AG.UI.toast(G.done(m) ? 'Die Helden sind zurück – hol die Belohnung ab.' : `Unterwegs: ${m.heroes.map(k => AG.HEROES[k].name).join(', ')}.`);
+      else if (!m.got) AG.UI.toast(G.done(m) ? 'Die Helden sind zurück – hol die Belohnung ab.' : `Unterwegs: ${m.heroes.map(k => AG.HEROES[k].name).join(', ')}.`, '', AG.face(m.heroes[0]));
     });
     const tick = () => {
       if (!R.isConnected || !R.querySelector('.gd-list')) return clearInterval(this.guildT);
       let back = false;
       R.querySelectorAll('.gd-time').forEach(t => { const left = +t.dataset.e - Date.now(); if (left <= 0) back = true; else t.textContent = AG.fmtTime(left); });
-      if (back) { this.redrawBody(); AG.UI.toast('Deine Helden sind von einem Auftrag zurück!', 'good'); }
+      if (back) { this.redrawBody(); AG.UI.toast('Deine Helden sind von einem Auftrag zurück!', 'good', 'i-event'); }
     };
     clearInterval(this.guildT); this.guildT = setInterval(tick, 1000);
   },
@@ -211,7 +211,7 @@ AG.Screens.building = {
         draw();
       });
       box.querySelector('[data-a=x]').onclick = s.close;
-      box.querySelector('[data-a=go]').onclick = () => { if (G.send(i, sel)) { s.close(); AG.UI.toast(`${sel.map(k => AG.HEROES[k].name).join(', ')} ${sel.length > 1 ? 'brechen' : 'bricht'} auf.`, 'good'); } };
+      box.querySelector('[data-a=go]').onclick = () => { if (G.send(i, sel)) { s.close(); AG.UI.toast(`${sel.map(k => AG.HEROES[k].name).join(', ')} ${sel.length > 1 ? 'brechen' : 'bricht'} auf.`, 'good', AG.face(sel[0])); } };
     };
     draw();
   },
@@ -243,7 +243,7 @@ AG.Screens.building = {
     R.querySelectorAll('.al-rec').forEach(el => el.onclick = () => this.brewPop(el.dataset.p));
     R.querySelectorAll('.al-sh[data-s]').forEach(el => el.onclick = () => {
       const P = AG.POTIONS[AG.ALCH.st().shelf[+el.dataset.s]];
-      AG.UI.toast(`<b>${P.name}</b>: ${P.text}. Du nimmst ihn beim Aufbruch mit.`);
+      AG.UI.toast(`<b>${P.name}</b>: ${P.text}. Du nimmst ihn beim Aufbruch mit.`, '', 'itm-tr_' + AG.ALCH.st().shelf[+el.dataset.s]);
     });
     const tick = () => {
       if (!R.isConnected || !R.querySelector('.al-kettle')) return clearInterval(this.brewT);
@@ -251,7 +251,7 @@ AG.Screens.building = {
       if (!A.brew) return;
       const tot = AG.ALCH.ms(A.brew.id, AG.Save.state.buildings.alchemie), left = AG.ALCH.left();   // left() räumt Fertiges ins Regal
       if (!left) { clearInterval(this.brewT); AG.ALCH.st(); this.redrawBody();
-        AG.UI.toast(`${AG.POTIONS[AG.Save.state.alch.shelf.slice(-1)[0]].name} ist fertig und steht im Regal!`, 'good'); return; }
+        AG.UI.toast(`${AG.POTIONS[AG.Save.state.alch.shelf.slice(-1)[0]].name} ist fertig und steht im Regal!`, 'good', 'itm-tr_' + AG.Save.state.alch.shelf.slice(-1)[0]); return; }
       const t = R.querySelector('.al-time'), bar = R.querySelector('.al-bar i');
       if (t) t.textContent = AG.fmtTime(left);
       if (bar) bar.style.width = (100 * (1 - left / tot)).toFixed(1) + '%';
@@ -271,7 +271,7 @@ AG.Screens.building = {
       { center: true, cls: 'mx-pop', onClose: () => this.redrawBody() });
     s.el.querySelector('[data-a=x]').onclick = s.close;
     const b = s.el.querySelector('[data-a=brew]');
-    if (b) b.onclick = () => { if (AG.ALCH.brew(id)) { s.close(); AG.UI.toast(`${P.name} braut im Kessel.`, 'good'); } };
+    if (b) b.onclick = () => { if (AG.ALCH.brew(id)) { s.close(); AG.UI.toast(`${P.name} braut im Kessel.`, 'good', 'itm-tr_' + id); } };
   },
 
   /* Schmiede: alle Ausrüstung nach Seltenheit, darin das Stärkste zuerst */
@@ -360,7 +360,7 @@ AG.Screens.building = {
       if (f) f.onclick = () => {
         if (!AG.UI.canPay(c)) return;
         AG.UI.pay(c); b.plus = p + 1; AG.Save.write(); AG.UI.refreshTop();
-        AG.UI.toast(`${AG.itemName(b)} geschmiedet!`, 'good');
+        AG.UI.toast(`${AG.itemName(b)} geschmiedet!`, 'good', I.icon);
         draw(true);
       };
     };

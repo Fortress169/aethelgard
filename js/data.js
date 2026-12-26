@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.139';
+AG.VERSION = '0.9.140';
 
 AG.ROLES = { tank: 'Verteidiger', mage: 'Zauberwirker', support: 'Unterstützer', assassin: 'Klingentänzer', ranger: 'Fernkämpfer' };
 
@@ -109,7 +109,7 @@ AG.BUILDINGS = {
                    return out; },
                  all: l => [{ ic: 'ui/ic_heroes', r: '9 Helden im Trupp' }, { ic: 'ui/ic_power', r: '6 Helden auf dem Feld' }, { ic: 'ui/ic_event', r: `${AG.GUILD.count(l)} Aufträge jeden Tag` }, { ic: 'ui/ic_loot', r: `${Math.round((AG.GUILD.mult(l) - 1) * 100)} % mehr Lohn für Aufträge` }],
                  cost: l => ({ gold: 120 * l * l, amber: l > 5 ? 3 * (l - 1) : l > 1 ? 2 * (l - 1) : 0 }),
-                 spot: { x: 77, y: 41 }, area: [58, 28, 98, 53] },
+                 spot: { x: 77, y: 41 }, sign: 35, area: [58, 28, 98, 53] },
   schmiede:    { name: 'Schmiede', icon: 'b-forge', maxLevel: 10,
                  desc: 'Der Amboss glüht die ganze Nacht. Bessere Klingen, festere Schilde.',
                  // Angriff wächst bis Stufe 5, danach bringt jede Stufe vor allem bessere Schmiedekunst
@@ -122,7 +122,7 @@ AG.BUILDINGS = {
                    return out; },
                  all: l => [{ ic: 'items/heldenklinge', r: '+30 % Angriff für alle Helden' }, { ic: 'items/klanhammer', r: `Schmieden bis +${AG.SMITH.cap(l)}` }, { ic: 'ui/ic_gold', r: `Schmieden ${AG.SMITH.off(l)} % günstiger` }],
                  cost: l => ({ gold: 90 * l * l, amber: l > 5 ? 2 * (l - 1) : l > 1 ? l - 1 : 0 }),
-                 spot: { x: 24, y: 45 }, area: [3, 36, 42, 59] },
+                 spot: { x: 24, y: 45 }, sign: 42, area: [3, 36, 42, 59] },
   alchemie:    { name: 'Alchemiehütte', icon: 'b-alch', maxLevel: 10,
                  desc: 'Blubbernde Kessel, leuchtende Sporen, gelegentliche Explosionen.',
                  // Leben wächst bis Stufe 5, danach: größeres Regal, mehr Tränke pro Expedition, schnelleres Brauen
@@ -136,7 +136,7 @@ AG.BUILDINGS = {
                    return out; },
                  all: l => [{ ic: 'ui/ic_heart', r: '+40 % Leben für alle Helden' }, { ic: 'items/tr_glueckstropfen', r: 'Alle 5 Rezepte, Regal für 5 Tränke' }, { ic: 'items/tr_kraftbruehe', r: '2 Tränke je Expedition' }, { ic: 'items/f_spukuhr', r: `Brauzeit ${(l - 6) * 10} % kürzer` }],
                  cost: l => ({ gold: 90 * l * l, amber: l > 5 ? 2 * (l - 1) : l > 1 ? l - 1 : 0 }),
-                 spot: { x: 66, y: 70 }, area: [44, 57, 93, 85] },
+                 spot: { x: 66, y: 70 }, sign: 66.4, area: [44, 57, 93, 85] },
   /* Sattlerei: beginnt ungebaut (Stufe 0). Jede Stufe macht den Expeditionsrucksack größer; minStage = ab welcher erreichten Stufe sie gebaut werden darf. */
   sattlerei:   { name: 'Sattlerei', maxLevel: 4,
                  desc: 'Hier näht der alte Sattler Taschen, Riemen und Rucksäcke. Mehr Leder, mehr Platz.',
@@ -144,10 +144,10 @@ AG.BUILDINGS = {
                  now: l => { const [w, h] = AG.PACK.size(l); return [`Rucksack ${w}\u00a0×\u00a0${h}`, `${w * h} Felder`]; },
                  gain: l => { const [w, h] = AG.PACK.size(l), [a, b] = AG.PACK.size(l - 1);
                    return [{ pack: l, t: 'Größerer Rucksack', s: `${w * h} statt ${a * b} Felder`, r: `Rucksack ${w}\u00a0×\u00a0${h}, ${w * h} Felder` }]; },
-                 all: l => { const [w, h] = AG.PACK.size(l); return [{ ic: 'items/kraeuterbeutel', r: `Rucksack ${w}\u00a0×\u00a0${h} zu Beginn jeder Expedition` }]; },
+                 all: l => { const [w, h] = AG.PACK.size(l); return [{ ic: 'ui/ic_pack', r: `Rucksack ${w}\u00a0×\u00a0${h} zu Beginn jeder Expedition` }]; },
                  cost: l => ({ gold: [200, 500, 1100, 2000][l] || 0, amber: [0, 2, 4, 6][l] || 0 }),
                  minStage: l => AG.PACK.MIN_STAGE[l + 1],
-                 spot: { x: 24, y: 64.9 }, area: [10, 62, 43, 84] }
+                 spot: { x: 24, y: 64.9 }, sign: 59.4, area: [10, 62, 43, 84] }
 };
 
 /* Positionen in % der Weltkarte (assets/backgrounds/worldmap.webp) */
@@ -1510,9 +1510,9 @@ AG.rankOf = id => (AG.Save.state.heroes[id] && AG.Save.state.heroes[id].rank) ||
 AG.levelCap = id => AG.RANKS[AG.rankOf(id) - 1].cap;
 /* Talente ab Rang III, Meisterstück auf Rang V */
 AG.TALENTS = {
-  bram:   { name: 'Wurzelgriff',     icon: 'tal-bram',   desc: 'Zu Kampfbeginn hält er die zwei nächsten Gegner 1,5 s fest.' },
+  bram:   { name: 'Wurzelgriff',     icon: 'tal-bram',   desc: 'Zu Kampfbeginn hält er die zwei nächsten Gegner 1,5\u00a0s fest.' },
   borin:  { name: 'Standhaft',       icon: 'tal-borin',  desc: 'Fällt er unter 30 % Leben, bekommt er einmal einen Schild (35 % Leben).' },
-  kael:   { name: 'Blutrausch',      icon: 'tal-kael',   desc: 'Besiegt er einen Gegner, greift er 3 s lang 40 % schneller an.' },
+  kael:   { name: 'Blutrausch',      icon: 'tal-kael',   desc: 'Besiegt er einen Gegner, greift er 3\u00a0s lang 40 % schneller an.' },
   rhen:   { name: 'Schattenschritt', icon: 'tal-rhen',   desc: 'Springt zu Kampfbeginn hinter die gegnerische Reihe.' },
   elowen: { name: 'Adlerauge',       icon: 'tal-elowen', desc: '+1 Reichweite. Ihr erster Treffer ist immer kritisch.' },
   tilda:  { name: 'Streufeuer',      icon: 'tal-tilda',  desc: 'Jeder 4. Schuss trifft auch die Nachbarn des Ziels (60 %).' },

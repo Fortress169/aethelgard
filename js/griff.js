@@ -68,11 +68,21 @@
   }
 
   /* ---------- 4. Meldungen unter der Überschrift ---------- */
-  const KOPF = '.scene-top, .view-head, .exp-status, .mx-head, .bx-title, .bx-shop';
+  const KOPF = '.view-head, .exp-status, .mx-head';
   AG.UI.toastTop = () => {
-    if (document.querySelector('.sheet-wrap.open')) return null;   // über einem Fenster bleibt sie am oberen Rand
+    // Über einem Fenster bleibt sie am oberen Rand. Reicht das Fenster bis dorthin (Laden), liegt sie auf seiner Kopfzeile statt auf dem Inhalt
+    const W = [...document.querySelectorAll('.sheet-wrap.open .sheet')].pop();
+    AG.UI.toastR = AG.UI.toastMax = 0;
+    if (W) {
+      const k = W.querySelector('.sp-tab, .mx-head'), q = k && k.getBoundingClientRect(); if (!q || !q.height || W.getBoundingClientRect().top > innerHeight * 0.2) return null;
+      const c = W.querySelector('.sp-coins'); if (c) AG.UI.toastR = Math.round(innerWidth - c.getBoundingClientRect().left - 14);   // die Sternfunken daneben bleiben lesbar
+      return Math.round(q.top + q.height / 2) - 29;
+    }
+    const dorf = document.querySelector('.scene-top .place'); if (dorf) return Math.round(dorf.getBoundingClientRect().top) - 5;   // im Dorf anstelle der Überschrift, damit kein Haus verdeckt ist
+    const schild = AG.Battle.active() && document.querySelector('.bx-title');   // im Kampf im freien Streifen zwischen Schild und Brett, neben dem Laden
+    if (schild) { const l = document.querySelector('.bx-shop'), r = l && l.getBoundingClientRect(); AG.UI.toastMax = r && r.width ? r.left - 8 : 0; return Math.round(schild.getBoundingClientRect().bottom) + 8; }
     let y = 0;
-    document.querySelectorAll(KOPF).forEach(k => { const r = k.getBoundingClientRect(); if (r.height && r.top < innerHeight * 0.35) y = Math.max(y, r.bottom); });
+    document.querySelectorAll(KOPF).forEach(k => { const r = k.getBoundingClientRect(); if (r.height && r.top < innerHeight * 0.35) y = Math.max(y, r.bottom - (k.matches('.view-head') ? 22 : 0)); });
     return y ? Math.round(Math.min(y + 8, innerHeight * 0.4)) : null;
   };
 

@@ -227,6 +227,8 @@
       this.q('shop').hidden = run.daily === 'n';   // Anspruchsvoll: feste Truppe, kein Laden
       this.q('name').textContent = fight.name;
       this.q('dots').innerHTML = Array.from({ length: run.maxHearts }, (_, i) => AG.icon('i-heart', i < run.hearts ? 'on' : 'off')).join('');
+      this.q('dots').classList.toggle('viele', run.maxHearts > 4);
+      this.fitTop();
       this.q('coins').textContent = run.coins;
       // Kampfplan: Band am Fuß des Schilds, Antippen erklärt ihn
       const pl = this.q('plan'), PL = fight.plan && AG.PLANS[fight.plan];
@@ -241,6 +243,15 @@
       if (boss) { this.q('bossname').textContent = boss.leader ? fight.name : AG.ENEMIES[boss.kind].name; this.bossU = boss; } else this.bossU = null;
       const ba = this.q('bossaff'); ba.innerHTML = boss && boss.aff ? boss.aff.map(a => AG.affixIcon(a)).join('') : '';
       ba.onclick = () => boss && this.foeInfo(boss);
+    },
+
+    /* Kopfzeile (Stufe, Abschnitt, Herzen) passt immer ganz ins Schild: Bei vielen Herzen wird die Schrift etwas kleiner */
+    fitTop() {
+      const s = this.q('region'), z = s.parentNode, h = this.q('dots'); s.style.fontSize = s.style.letterSpacing = '';
+      const zuBreit = () => s.scrollWidth + (h.hidden ? 0 : h.offsetWidth + 5) > z.clientWidth;
+      if (!z.clientWidth || !zuBreit()) return;
+      s.style.letterSpacing = '.01em';
+      for (let f = 11.5; f >= 9 && zuBreit(); f -= 0.5) s.style.fontSize = f + 'px';
     },
 
     restoreFight() {
@@ -794,7 +805,7 @@
     },
 
     start() {
-      if (!this.boardHeroes().length) return AG.UI.toast('Stelle mindestens einen Helden auf.');
+      if (!this.boardHeroes().length) return AG.UI.toast('Stelle mindestens einen Helden auf.', '', 'i-heroes');
       this.phase = 'fight';
       this.boardHeroes().forEach(h => { h._pos0 = this.posOf(h); });
       this.sim = new AG.Sim.Sim([...this.boardHeroes(), ...this.foes]);
@@ -914,8 +925,8 @@
         if (other) {
           other.bench = false; other.r = u.r; other.c = u.c; other.px = u.c; other.py = u.r;
           this.fx.push({ name: 'impact', r: u.r, c: u.c, h: 0.05, s: 0.5, dur: 0.28, t: 0 });
-        } else if (this.boardHeroes().length <= 1) return AG.UI.toast('Mindestens ein Held muss kämpfen.');
-        else if (this.benchList().length >= BENCH_N) return AG.UI.toast('Die Bank ist voll.');
+        } else if (this.boardHeroes().length <= 1) return AG.UI.toast('Mindestens ein Held muss kämpfen.', '', 'i-heroes');
+        else if (this.benchList().length >= BENCH_N) return AG.UI.toast('Die Bank ist voll.', '', 'i-heroes');
         u.bench = true;
       } else {
         const other = this.heroes.find(h => !h.bench && h !== u && h.r === drop.r && h.c === drop.c);
@@ -923,7 +934,7 @@
           if (u.bench) { other.bench = true; }
           else { other.r = u.r; other.c = u.c; other.px = other.c; other.py = other.r; }
         } else if (u.bench && this.boardHeroes().length >= this.teamSize()) {
-          return AG.UI.toast(this.run.daily ? `Höchstens ${this.teamSize()} Helden aufs Feld.` : `Höchstens ${this.teamSize()} Helden – baue die Gildenhalle aus für mehr.`);
+          return AG.UI.toast(this.run.daily ? `Höchstens ${this.teamSize()} Helden aufs Feld.` : `Höchstens ${this.teamSize()} Helden – baue die Gildenhalle aus für mehr.`, '', 'i-heroes');
         }
         u.bench = false; u.r = drop.r; u.c = drop.c; u.px = u.c; u.py = u.r;
         this.fx.push({ name: 'impact', r: u.r, c: u.c, h: 0.05, s: 0.5, dur: 0.28, t: 0 });
@@ -937,11 +948,11 @@
 
     sell(u) {
       const E = AG.Expedition;
-      if (E.run().daily === 'n') return AG.UI.toast('In dieser Prüfung bleibt die Truppe zusammen.');
-      if (E.run().army.length <= 1) return AG.UI.toast('Mindestens ein Held muss bleiben.');
+      if (E.run().daily === 'n') return AG.UI.toast('In dieser Prüfung bleibt die Truppe zusammen.', '', 'i-heroes');
+      if (E.run().army.length <= 1) return AG.UI.toast('Mindestens ein Held muss bleiben.', '', 'i-heroes');
       const v = E.sell(u.au);
       if (!v) return;
-      AG.UI.toast(`<b>${AG.HEROES[u.kind].name}</b> verkauft · +${v} Sternfunken`);
+      AG.UI.toast(`<b>${AG.HEROES[u.kind].name}</b> verkauft · +${v} Sternfunken`, '', AG.face(u.kind));
       this.setupFight(true);
     },
 

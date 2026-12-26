@@ -22,16 +22,9 @@
   border: 1px solid rgba(226,181,92,.5); border-image: none; border-radius: 12px; padding: 10px 16px; filter: none;
   background: rgba(20,16,30,.65); color: var(--gold-hi); text-shadow: none; }
 #app:is(.skin-a, .skin-b) .btn.danger { border-color: rgba(226,103,90,.6); color: #ffb8a8; }
-#app:is(.skin-a, .skin-b) .back-btn { border: 1px solid rgba(226,181,92,.45); border-image: none; border-radius: 18px; height: 36px; padding: 0 14px 0 8px;
-  background: rgba(16,12,24,.7); filter: none; }
 #app:is(.skin-a, .skin-b) .toggle {
   background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06); box-shadow: none; }
 
-#app:is(.skin-a, .skin-b) .hs-tag{ border: 1px solid rgba(226,181,92,.45); border-image: none; border-radius: 10px;
-  background: rgba(16,12,24,.8); padding: 3px 10px 4px; filter: none; box-shadow: 0 3px 10px rgba(0,0,0,.5); }
-#app:is(.skin-a, .skin-b) .toast { border: 1px solid rgba(226,181,92,.6); border-image: none; border-radius: 14px; padding: 10px 16px;
-  background: rgba(24,18,34,.96); color: var(--cream); filter: none; box-shadow: 0 8px 22px rgba(0,0,0,.6); }
-#app:is(.skin-a, .skin-b) .toast b { color: var(--gold-hi); }
 
 /* Heldenkarten: schlanker Rand statt Zierrahmen */
 

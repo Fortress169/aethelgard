@@ -132,7 +132,7 @@
       box.querySelector('[data-a=x]').onclick = s.close;
       box.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
         const S = AG.Save.state;
-        if (S.run && !S.run.daily && S.run.phase !== 'map') return AG.UI.toast('Beende zuerst den laufenden Kampf deiner Expedition.');
+        if (S.run && !S.run.daily && S.run.phase !== 'map') return AG.UI.toast('Beende zuerst den laufenden Kampf deiner Expedition.', '', 'i-swords');
         s.close(); this.start(b.dataset.m);
       });
     },

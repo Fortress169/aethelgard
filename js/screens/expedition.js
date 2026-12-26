@@ -102,7 +102,7 @@ AG.Screens.expedition = {
     const ab = root.querySelector('[data-a=army]'); if (ab) ab.onclick = () => this.recruit();
     root.querySelectorAll('.dl-row').forEach(b => b.onclick = () => {
       const id = +b.dataset.n, nd = E.node(id);
-      if (done.has(id)) return AG.UI.toast(`${nd.fight.name} – geschafft`);
+      if (done.has(id)) return AG.UI.toast(`${nd.fight.name} – geschafft`, '', 'i-swords');
       this.preview(nd, id === cur);
     });
     if (r.over) setTimeout(() => this.summary(), 60);
@@ -174,7 +174,7 @@ AG.Screens.expedition = {
       <div class="exp-fig" style="left:${ziel.x}px;top:${ziel.y + foot}px"><i></i><img src="${this.walker(r)}" alt=""></div>`;
     track.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
       const id = +b.dataset.n, n = E.node(id);
-      if (done.has(id)) return AG.UI.toast(`${n.who ? AG.ENCOUNTERS[n.who].name : E.KINDS[n.t].name} – erledigt`);
+      if (done.has(id)) return AG.UI.toast(`${n.who ? AG.ENCOUNTERS[n.who].name : E.KINDS[n.t].name} – erledigt`, '', 'i-event');
       this.preview(n, reach.includes(id));
     });
     // Weitergezogen? Dann läuft die Figur den Weg von der letzten Station hierher.
@@ -279,8 +279,8 @@ AG.Screens.expedition = {
         <button class="btn ghost" data-c="train">${AG.icon('i-swords')} Trainieren <small>${E.trainText()}</small></button>
       </div>`, { center: true, cls: 'narrow station' });
     s.el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
-      if (b.dataset.c === 'heal') { r.hearts++; AG.UI.toast('+1 Herz', 'good'); }
-      else { r.training = (r.training || 0) + 1; AG.UI.toast(`Deine Helden fühlen sich stärker: ${E.trainText()}`, 'good'); }
+      if (b.dataset.c === 'heal') { r.hearts++; AG.UI.toast('+1 Herz', 'good', 'i-heart'); }
+      else { r.training = (r.training || 0) + 1; AG.UI.toast(`Deine Helden fühlen sich stärker: ${E.trainText()}`, 'good', 'i-swords'); }
       E.complete(n.id); s.close(); this.refresh();
     });
   },
@@ -333,13 +333,13 @@ AG.Screens.expedition = {
     show('m'); face();
     s.el.querySelectorAll('.en-o').forEach(b => b.onclick = () => {
       const i = +b.dataset.o;
-      if (why[i]) return AG.UI.toast(why[i]);
+      if (why[i]) return AG.UI.toast(why[i], '', 'i-lock');
       if (L.cur !== i) L.pick = [];
       L.cur = i; s.el.querySelectorAll('.en-o').forEach(c => { c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', c === b); }); face();
     });
     s.el.querySelectorAll('.en-t').forEach(b => b.onclick = () => {
       const l = +b.dataset.l, A = asks[L.cur], p = b.closest('.en-p'), t = A[l].list[+b.dataset.j];
-      if (b.classList.contains('same')) return AG.UI.toast('Das gibst du gerade her');
+      if (b.classList.contains('same')) return AG.UI.toast('Das gibst du gerade her', '', 'i-lock');
       L.pick[l] = t;
       // Tauschen: dasselbe Fundstück noch einmal zu nehmen, bringt nichts
       if (A.length > 1) { const same = L.pick[0] && L.pick[0].f; if (L.pick[1] && L.pick[1].f === same) L.pick[1] = null; p.querySelectorAll('[data-l="1"]').forEach(e => e.classList.toggle('same', A[1].list[+e.dataset.j].f === same)); }
@@ -355,7 +355,7 @@ AG.Screens.expedition = {
       L.busy = 1;
       const out = O[L.cur].run(r, L.pick, n);
       E.complete(n.id);
-      if (!out.res) { if (out.toast) AG.UI.toast(out.toast, 'good'); return done(); }
+      if (!out.res) { if (out.toast) AG.UI.toast(out.toast, 'good', O[L.cur].ic); return done(); }
       // Der Ausgang war ungewiss: eine eigene Seite zeigt, wie es ausging
       const R = out.res, I = R.item && AG.ITEMS[R.item];
       q('.en-ps').insertAdjacentHTML('beforeend', `<div class="en-p en-res ${R.bad ? 'bad' : ''}" data-p="res">${I ? `<span class="slot en-big r-${I.rarity}">${AG.icon(I.icon, 'item')}</span>` : `<span class="en-t en-big ${AG.findCls(R.f)}${AG.famsOf(R.f).length ? ' fam' : ''} ${R.gone ? 'gone' : ''}" style="${AG.famVars(R.f)}"><img class="en-im" src="${src(AG.FINDS[R.f].icon)}" alt="">${R.gone ? '' : `<i class="pill stars">${`<img src="${src('i-star')}" alt="">`.repeat(R.s)}</i>`}</span>`}
@@ -401,7 +401,7 @@ AG.Screens.expedition = {
       s.el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
         const o = E.SHOP.find(x => x.id === b.dataset.o);
         r.coins -= o.cost; o.run(r); n.sold.push(o.id); AG.Save.write();
-        AG.UI.toast(`${o.label} gekauft`, 'good');
+        AG.UI.toast(`${o.label} gekauft`, 'good', 'i-shop');
         if (o.id === 'bless') { E.complete(n.id); s.close(); this.refresh(); return; }
         s.el.innerHTML = draw(); bind();
       });
@@ -441,9 +441,9 @@ AG.Screens.expedition = {
     take.onclick = () => {
       const at = sel && E.giftTake(sel);
       if (!at) return;
-      s.close(); AG.UI.toast(`<b>${nm(sel)}</b> liegt ${where(at)}`, 'good'); this.refresh();
+      s.close(); AG.UI.toast(`<b>${nm(sel)}</b> liegt ${where(at)}`, 'good', AG.pdef(sel).icon); this.refresh();
     };
-    if (skip) skip.onclick = () => { const n = E.choiceSkip(); if (n) { s.close(); AG.UI.toast(`+${n} Sternfunke${n > 1 ? 'n' : ''}`, 'good'); this.refresh(); } };
+    if (skip) skip.onclick = () => { const n = E.choiceSkip(); if (n) { s.close(); AG.UI.toast(`+${n} Sternfunke${n > 1 ? 'n' : ''}`, 'good', 'i-star'); this.refresh(); } };
     // Rucksack ansehen: Nach dem Schließen steht die Wahl wieder da (refresh), auch was schon angetippt war
     q('[data-a=bag]').onclick = () => { this._pick = sel; s.close(); setTimeout(() => this.recruit(null, 'p'), 60); };
   },
@@ -477,7 +477,7 @@ AG.Screens.expedition = {
       { center: true, noClose: true, cls: 'narrow station' });
     s.el.querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
       E.takeBlessing(b.dataset.b); s.close();
-      AG.UI.toast(`Segen: <b>${E.BLESSINGS[b.dataset.b].name}</b>`, 'good');
+      AG.UI.toast(`Segen: <b>${E.BLESSINGS[b.dataset.b].name}</b>`, 'good', 'i-star');
       this.refresh();
     });
   },

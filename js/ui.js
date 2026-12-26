@@ -5,7 +5,7 @@
   const PAINTED = { 'i-coin': 'ic_gold', 'i-amber': 'ic_amber', 'i-power': 'ic_power', 'i-gear': 'ic_gear', 'i-star': 'ic_star',
     'i-lock': 'ic_lock', 'i-village': 'ic_village', 'i-map': 'ic_map', 'i-heroes': 'ic_heroes', 'i-bag': 'ic_loot', 'i-chest': 'ic_chest_closed',
     'i-swords': 'ic_power', 'i-skull': 'ic_elite', 'i-boss': 'ic_boss', 'i-rest': 'ic_rest', 'i-event': 'ic_event',
-    'i-shop': 'ic_shop', 'i-heart': 'ic_heart', 'i-shard': 'ic_shard', 'i-rank': 'ic_rank',
+    'i-shop': 'ic_shop', 'i-heart': 'ic_heart', 'i-shard': 'ic_shard', 'i-rank': 'ic_rank', 'i-pack': 'ic_pack',
     'it-sword': 'it_sword', 'it-shield': 'it_shield', 'it-staff': 'it_staff', 'it-ring': 'it_ring',
     'it-potion': 'it_potion', 'it-amulet': 'it_amulet', 'it-herb': 'it_herb', 'it-bow': 'it_bow', 'it-dagger': 'it_dagger',
     'it-axe': 'it_axe', 'it-helmet': 'it_helmet', 'it-armor': 'it_armor', 'it-boots': 'it_boots', 'it-book': 'it_book',
@@ -290,7 +290,7 @@
     },
 
     /* Vollbild-Unteransicht (Gebäude betreten, Held, Gebiet) */
-    view(name, param) { this.show(name, param, VIEW_TAB[name]); },
+    view(name, param) { this.show(name, param, name === 'sternwarte' && AG.Screens.sternwarte.from === 'village' ? 'village' : VIEW_TAB[name]); },   // die Sternwarte gehört zum Dorf, außer man kommt vom Helden
 
     show(name, param, tab, quiet) {
       // eine Tagesprüfung endet, sobald man sie verlässt (beliebig oft neu startbar)
@@ -370,17 +370,22 @@
     },
 
     /* ---------- Toast ---------- */
-    toast(msg, kind = '') {
+    /* Meldung auf Pergament. pic = Bild im Medaillon: Symbol (i-…, itm-…) oder fertiges HTML (z. B. ein Gesicht) */
+    toast(msg, kind = '', pic = kind === 'good' ? 'i-star' : 'i-lock') {
       // dieselbe Meldung noch einmal: Sie bleibt einfach länger stehen, statt sich zu stapeln
       let t = [...$('#toast-layer').children].find(n => n._msg === msg && !n.classList.contains('out'));
       if (t) t._t.forEach(clearTimeout);
       else {
-        t = document.createElement('div'); t.className = 'toast ' + kind; t.innerHTML = msg; t._msg = msg;
+        t = document.createElement('div'); t.className = 'toast ' + kind; t.innerHTML = `<span class="ts-m">${pic[0] === '<' ? pic : icon(pic)}</span><span class="ts-t">${msg.replace(/(Stufe|Rang) (?=[\dIV])/g, '$1\u00a0')}</span>`; t._msg = msg;
         const L = $('#toast-layer'), y = this.toastTop();
-        if (!L.children.length) L.style.top = y == null ? '' : y + 'px';
-        L.appendChild(t);
+        if (!L.children.length) { L.style.top = y == null ? '' : y + 'px'; L.style.right = this.toastR ? this.toastR + 'px' : ''; }
+        L.appendChild(t); document.body.classList.add('meldet');
+        // Pergament genau so breit wie seine (gleichmäßig umbrochenen) Zeilen
+        const x = t.lastChild, q = document.createRange(); q.selectNodeContents(x); x.style.width = Math.ceil(q.getBoundingClientRect().width / (t.getBoundingClientRect().width / t.offsetWidth || 1)) + 1 + 'px';
+        const zuviel = this.toastMax ? t.offsetLeft + t.offsetWidth - this.toastMax : 0; if (zuviel > 0) t.style.marginRight = 2 * zuviel + 'px';   // rückt nur so weit nach links, dass der Knopf daneben frei bleibt
       }
-      t._t = [setTimeout(() => t.classList.add('out'), 2200), setTimeout(() => t.remove(), 2700)];
+      const zeit = Math.min(4500, Math.max(2200, 900 + t.textContent.length * 34));   // lange Meldungen bleiben zum Lesen länger stehen
+      t._t = [setTimeout(() => t.classList.add('out'), zeit), setTimeout(() => { t.remove(); if (!$('#toast-layer').children.length) document.body.classList.remove('meldet'); }, zeit + 500)];
     },
 
     /* ---------- Erklär-Blase: kurz antippen, erscheint direkt am Element, nächster Tipp schließt sie ---------- */
@@ -623,10 +628,10 @@
         a.href = URL.createObjectURL(blob);
         a.download = `aethelgard-spielstand-${new Date().toISOString().slice(0, 10)}.json`;
         a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-        this.toast('Spielstand gesichert');
+        this.toast('Spielstand gesichert', '', 'i-gear');
       };
       el.querySelector('[data-a=copy]').onclick = async () => {
-        try { await navigator.clipboard.writeText(AG.Save.exportCode()); this.toast('Code in die Zwischenablage kopiert'); }
+        try { await navigator.clipboard.writeText(AG.Save.exportCode()); this.toast('Code in die Zwischenablage kopiert', '', 'i-gear'); }
         catch (e) { this.promptCode(AG.Save.exportCode()); }
       };
       const file = el.querySelector('[data-a=file]');
@@ -662,9 +667,9 @@
     /* Probe-Spielstand (zum Ausprobieren einer Stufe des Flüsterwalds, AG.Save.probe): laden oder mit 'aus' zurück zum eigenen */
     probe(arg) {
       const back = /^(aus|zur(ü|ue)ck|0)$/i.test(String(arg || '').trim());
-      if (!(back ? AG.Save.unprobe() : AG.Save.probe(+arg || 10))) return this.toast(back ? 'Es ist kein Probe-Spielstand geladen' : 'Der Probe-Spielstand lässt sich hier nicht laden', 'bad');
+      if (!(back ? AG.Save.unprobe() : AG.Save.probe(+arg || 10))) return this.toast(back ? 'Es ist kein Probe-Spielstand geladen' : 'Der Probe-Spielstand lässt sich hier nicht laden', 'bad', 'i-gear');
       this.closeSheets();
-      this.toast(back ? 'Dein Spielstand ist zurück' : `Probe-Spielstand geladen · Stufe ${AG.Save.state.probe}`, 'good');
+      this.toast(back ? 'Dein Spielstand ist zurück' : `Probe-Spielstand geladen · Stufe ${AG.Save.state.probe}`, 'good', 'i-gear');
       if (AG.Save.state) this.enterGame('village'); else this.showTitle();
     },
     doImport(text) {
@@ -673,9 +678,9 @@
       try {
         AG.Save.importCode(text);
         this.closeSheets();
-        this.toast('Spielstand geladen', 'good');
+        this.toast('Spielstand geladen', 'good', 'i-gear');
         this.enterGame();
-      } catch (e) { this.toast('Das ist kein gültiger Spielstand', 'bad'); }
+      } catch (e) { this.toast('Das ist kein gültiger Spielstand', 'bad', 'i-gear'); }
     },
 
     /* ---------- Kleinteile ---------- */

@@ -20,10 +20,11 @@
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), 0 3px 0 var(--wood2), 0 6px 14px rgba(0,0,0,.5); }
 /* So flach wie möglich: Dahinter beginnt schon die hintere Reihe der Gegner mit ihren Balken, Zeichen und Uhren */
 .bx-l1 { display: flex; align-items: center; justify-content: center; gap: 7px; height: 15px; }
-.bx-title small { display: block; font: 700 11.5px/1 var(--head); letter-spacing: .12em; text-transform: uppercase; color: var(--ink2); white-space: nowrap; }
+.bx-title small { display: block; font: 700 11.5px/1 var(--head); letter-spacing: .07em; text-transform: uppercase; color: var(--ink2); white-space: nowrap; }
 .bx-title b { display: block; font: 700 17px var(--head); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.15; }
 .bx-hearts { display: flex; gap: 1px; }
 .bx-hearts[hidden] { display: none; }
+.bx-hearts.viele .ic + .ic { margin-left: -4px; }
 .bx-hearts .ic { width: 14px; height: 14px; }
 .bx-title .bt-boss { position: static; transform: none; width: auto; max-width: none; margin-top: 1px; }
 .bx-title .bt-boss > span { display: none; }
@@ -129,7 +130,7 @@
 .rc-btns .btn { white-space: nowrap; }
 @media (max-width: 380px) {
   .rc-btns .btn.big { font-size: 15px; padding: 0 10px; }
-  .bx-title small { font-size: 11.5px; letter-spacing: .08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bx-l1 { gap: 5px; margin: 0 -4px; } .bx-title small { font-size: 10.5px; letter-spacing: .02em; }
 }
 
 /* Leistung: Was hinter dem Kampf liegt, steht still; Lichtpunkte nur in der Vorbereitung */
@@ -250,10 +251,13 @@ button.bs-row { width: 100%; margin: 0; padding: 0; border: 0; background: none;
 .bx-bands.two .bx-plan { gap: 4px; padding: 0 1px; }
 .bx-bands.two .bx-plan b { font-size: 11.5px; }
 .bx-bands.two .bx-pics .afx { width: 17px; height: 17px; }
-.bx-bands.two .bx-pics .afx + .afx { margin-left: -6px; }
+.bx-bands.two .bx-pics .afx + .afx { margin-left: -8px; }
 .bx-plan .bx-pics { display: inline-flex; }
 .bx-plan .bx-pics .afx { width: 18px; height: 18px; border-width: 1.5px; }
 .bx-plan .bx-pics .afx + .afx { margin-left: -5px; }
-.bx-plan small { font: 700 11.5px var(--head); letter-spacing: .14em; text-transform: uppercase; color: #f3c9a8; }
+.bx-plan small { font: 700 11.5px var(--head); letter-spacing: .05em; text-transform: uppercase; color: #f3c9a8; }
 .bx-plan b { display: inline; font: 700 14px var(--head); color: #fff1d6; white-space: nowrap; }
+@media (max-width: 385px) { .bx-plan { gap: 5px; padding: 0 3px; } .bx-plan small { font-size: 11px; letter-spacing: .02em; } .bx-plan b { font-size: 13px; } .bx-bands.two .bx-pics .afx + .afx { margin-left: -9px; }
+  .bx-bands.two .bx-plan { gap: 3px; } .bx-bands.two .bx-plan b { font-size: 11px; } .bx-bands.two .bx-pics .afx { width: 16px; height: 16px; } }
+@media (max-width: 367px) { .bx-plan small { font-size: 10px; letter-spacing: 0; } .bx-plan b { font-size: 12px; } .bx-bands.two .bx-plan b { font-size: 10.5px; } .bx-bands.two .bx-pics .afx { width: 14px; height: 14px; } }
 .bx-plan:active { filter: brightness(.92); }

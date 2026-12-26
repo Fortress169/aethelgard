@@ -105,8 +105,8 @@ AG.Screens.map = {
 
   pick(n) {
     const S = AG.Save.state, run = AG.Expedition.run();
-    if (run && n !== run.stage) return AG.UI.toast(`Erst die Expedition auf Stufe ${run.stage} beenden oder abbrechen.`);
-    if (n > S.path.reached) return AG.UI.toast(`Schaffe zuerst Stufe ${n - 1}.`);
+    if (run && n !== run.stage) return AG.UI.toast(`Erst die Expedition auf Stufe ${run.stage} beenden oder abbrechen.`, '', 'i-map');
+    if (n > S.path.reached) return AG.UI.toast(`Schaffe zuerst Stufe ${n - 1}.`, '', 'i-lock');
     this.sel = n;
     this.root.querySelectorAll('.pm-n.sel').forEach(b => b.classList.remove('sel'));
     const b = this.root.querySelector(`[data-n="${n}"]`); b.classList.add('sel');
@@ -204,7 +204,7 @@ AG.Screens.map = {
       ${got.length ? `<div class="qt-got">${got.map(x => `<span>${x}</span>`).join('')}</div>` : ''}
       <div class="mx-row"><button class="mx-btn wood" data-a="x">Zurück</button><button class="mx-btn gold" data-a="go">Heimkehren</button></div></div>`, { center: true, cls: 'mx-pop np-pop' });
     s.el.querySelector('[data-a=x]').onclick = s.close;
-    s.el.querySelector('[data-a=go]').onclick = () => { s.close(); E.quit(); AG.UI.toast('Deine Gruppe ist heimgekehrt.', 'good'); };
+    s.el.querySelector('[data-a=go]').onclick = () => { s.close(); E.quit(); AG.UI.toast('Deine Gruppe ist heimgekehrt.', 'good', 'i-village'); };
   },
 
   /* Trupp: wer auf die Expedition mitkommt (begegnet einem im Laden). Ist er voll, tippt man erst den Neuen an und dann den, der dafür bleibt. */
@@ -229,9 +229,9 @@ AG.Screens.map = {
       box.querySelectorAll('[data-k]').forEach(b => AG.UI.hold(b, () => AG.UI.heroTip(b, b.dataset.k)));
       box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
         const k = b.dataset.k, tt = S.trupp;
-        if (away.includes(k)) return AG.UI.toast(`${AG.HEROES[k].name} ist auf einem Gildenauftrag.`);
+        if (away.includes(k)) return AG.UI.toast(`${AG.HEROES[k].name} ist auf einem Gildenauftrag.`, '', AG.face(k));
         if (inn && tt.includes(k)) { tt[tt.indexOf(k)] = inn; inn = null; }
-        else if (tt.includes(k)) { if (tt.length <= 3) return AG.UI.toast('Mindestens 3 Helden müssen mit.'); tt.splice(tt.indexOf(k), 1); }
+        else if (tt.includes(k)) { if (tt.length <= 3) return AG.UI.toast('Mindestens 3 Helden müssen mit.', '', 'i-heroes'); tt.splice(tt.indexOf(k), 1); }
         else if (tt.length >= max) { inn = inn === k ? null : k; return draw(); }
         else tt.push(k);
         AG.Save.write(); draw();

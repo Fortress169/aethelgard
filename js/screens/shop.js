@@ -367,7 +367,7 @@
       const l2 = !r.army.length ? fx(svg('helm'), 'wood', r.free ? '<b>Dein erster Held ist gratis.</b> Tippe eine Karte an.' : 'Heuere deinen ersten Helden an.')
         : r.frozen ? fx(svg('ice'), 'ice', '<b>Eingefroren:</b> Sie bleiben bis nach dem Kampf.')
         : !(AG.Save.state.tut.seen || {}).hold && r.shop.some(Boolean) ? fx(svg('info'), 'wood', '<b>Karte gedrückt halten</b> zeigt die Fähigkeit.')
-        : ans ? fx(svg('info'), 'wood', 'Rollen-Symbol: kontert Gegner der nächsten Kämpfe')
+        : ans ? fx(svg('info'), 'wood', 'Rollen-Symbol: kontert die nächsten Gegner')
         : fx(svg('out'), 'sell', 'Zum Verkaufen einen Helden auf <b>Verkauf</b> ziehen');
       return `<div class="sp-info">${fx(svg('star'), 'st', `<b>Zinsen nach dem Kampf: +${E.interest(r.coins)}</b> <small>je ${E.INT_STEP} gespart, höchstens +${E.INT_MAX}</small>`)}${l2}</div>`;
     };
@@ -799,7 +799,7 @@
     let closed = false;
     const close = () => {
       if (closed) return;
-      if (!r.army.length) return AG.UI.toast('Heuere zuerst mindestens einen Helden an.');
+      if (!r.army.length) return AG.UI.toast('Heuere zuerst mindestens einen Helden an.', '', 'i-heroes');
       closed = true; this.lastTab = ui.tab;
       delete r.recruit; AG.Save.write(); AG.UI.untip && AG.UI.untip(); s.close();
       this._shop = null;
@@ -873,7 +873,7 @@
     };
     const nope = node => { if (!node) return; node.classList.remove('nope'); void node.offsetWidth; node.classList.add('nope'); };
     /* Geht nicht: Das Stück wackelt, und eine Blase direkt daran sagt, warum (wie bei den gesperrten Knöpfen, js/griff.js) */
-    const sagt = (node, was) => { if (!node) return AG.UI.toast(was); nope(node); AG.UI.tip(node, `<p>${was}</p>`, 'why-t'); };
+    const sagt = (node, was) => { if (!node) return AG.UI.toast(was, '', 'i-lock'); nope(node); AG.UI.tip(node, `<p>${was}</p>`, 'why-t'); };
 
     /* ---------- Antippen ---------- */
     const tapHero = u => { ui.hero = ui.hero === u ? null : u; redraw(); };
@@ -882,7 +882,7 @@
       const id = r.shop[i]; if (!id) return;
       if (!E.canBuy(i)) return sagt(q(`.rc-card[data-i="${i}"]`), r.coins < E.price(id) ? lack(E.price(id) - r.coins) : 'Deine Gruppe ist voll. Verkaufe zuerst einen Helden.');
       const up = E.buy(i);
-      if (up) AG.UI.toast(`<b>${AG.HEROES[up.id].name} ${stars(up.st)}</b> – drei wurden zu einem!`, 'good');
+      if (up) AG.UI.toast(`<b>${AG.HEROES[up.id].name} ${stars(up.st)}</b> – drei wurden zu einem!`, 'good', AG.face(up.id));
       ui.hero = null; redraw();
     };
     /* Gedrückt halten: der Helden-Bildschirm (js/held.js), für Karten im Angebot ({ i }) und Helden der Gruppe ({ u }).
@@ -904,13 +904,13 @@
       const a = r.army.find(x => x.u === u); if (!a) return;
       if (r.army.length <= 1) { redraw(); return sagt(q(`[data-z=sell]`), 'Dein letzter Held bleibt bei dir.'); }
       const v = E.sell(u); ui.hero = null;
-      if (v) AG.UI.toast(`${AG.HEROES[a.id].name} verkauft: +${v} Sternfunken`);
+      if (v) AG.UI.toast(`${AG.HEROES[a.id].name} verkauft: +${v} Sternfunken`, '', AG.face(a.id));
       redraw();
     };
     const moveHero = (u, zone) => {
       const a = r.army.find(x => x.u === u); if (!a) return false;
-      if (zone === 'field' && !a.at) { if (!E.toField(u)) { AG.UI.toast('Das Feld ist voll.'); return false; } }
-      else if (zone === 'bench' && a.at) { if (!E.toBench(u)) { AG.UI.toast('Die Bank ist voll.'); return false; } }
+      if (zone === 'field' && !a.at) { if (!E.toField(u)) { AG.UI.toast('Das Feld ist voll.', '', 'i-heroes'); return false; } }
+      else if (zone === 'bench' && a.at) { if (!E.toBench(u)) { AG.UI.toast('Die Bank ist voll.', '', 'i-heroes'); return false; } }
       else return false;
       return true;
     };
@@ -928,7 +928,7 @@
       if (!to) return;
       const n = q(`.sp-it[data-k="${to.k}"]`), nm = id => esc(AG.FINDS[id].name); if (n) n.classList.add('born');
       if (to.neu) return found(to);
-      AG.UI.toast(to.mix ? `<b>${nm(to.id)}${to.s > 1 ? ' ' + AG.starStr(to.s) : ''}</b> – aus ${nm(to.from[0])} und ${nm(to.from[1])}` : `<b>${nm(to.id)} ${AG.starStr(to.s)}</b> – zwei wurden zu einem!`, 'good');
+      AG.UI.toast(to.mix ? `<b>${nm(to.id)}${to.s > 1 ? ' ' + AG.starStr(to.s) : ''}</b> – aus ${nm(to.from[0])} und ${nm(to.from[1])}` : `<b>${nm(to.id)} ${AG.starStr(to.s)}</b> – zwei wurden zu einem!`, 'good', AG.pdef(to.id).icon);
     };
     /* Ein Rezept zum ersten Mal gefunden: Erst leuchtet das neue Stück im Rucksack auf, dann zeigt die Karte, was daraus wurde (steht ab jetzt auch
        im Kodex). Die Pause braucht es auch, damit der Tipp auf „Verschmelzen“ nicht gleich die neue Karte trifft. */
@@ -956,14 +956,14 @@
         if (act === 'done') return close();
         if (act === 'was') return zeig(a, a.dataset);
         if (act === 'roll') { if (p ? E.packRoll() : E.reroll()) { ui.sel = null; redraw(); } return; }
-        if (act === 'lock') { const on = p ? E.packFreeze() : E.toggleFreeze(); AG.UI.toast(p ? (on ? 'Angebot eingefroren' : 'Angebot aufgetaut') : (on ? 'Laden eingefroren' : 'Laden aufgetaut')); return redraw(); }
+        if (act === 'lock') { const on = p ? E.packFreeze() : E.toggleFreeze(); AG.UI.toast(p ? (on ? 'Angebot eingefroren' : 'Angebot aufgetaut') : (on ? 'Laden eingefroren' : 'Laden aufgetaut'), '', on ? 'itm-f_eiskristall' : 'i-shop'); return redraw(); }
         if (act === 'fuse') {
           const z = fuseSel(); if (!z) return redraw();
           const was = esc(AG.ITEMS[E.piece(z.k, r).id].name), fn = esc(AG.FINDS[E.piece(z.f, r).id].name), to = E.packFuse(z.f, z.k);
           if (!to) return redraw();
           ui.sel = { p: z.k }; redraw();
           const n = q(`.sp-it[data-k="${z.k}"]`); if (n) n.classList.add('born');
-          return AG.UI.toast(`<b>${esc(AG.ITEMS[to].name)}</b> – aus ${was} und ${fn}`, 'good');
+          return AG.UI.toast(`<b>${esc(AG.ITEMS[to].name)}</b> – aus ${was} und ${fn}`, 'good', AG.ITEMS[to].icon);
         }
         if (act === 'merge') {
           const z = mergeSel(); if (!z) return redraw();
@@ -974,7 +974,7 @@
             const aside = E.sideList(r);
             if (!E.packRotate(ui.sel.p)) return sagt(q('.sp-it.sel'), 'Zum Drehen ist hier kein Platz.');
             const out = E.sideList(r).filter(k => k && !aside.includes(k)).map(k => esc(AG.pdef(E.piece(k, r).id).name));
-            if (out.length) AG.UI.toast(`Jetzt in der Seitentasche: ${out.join(' und ')}`);
+            if (out.length) AG.UI.toast(`Jetzt in der Seitentasche: ${out.join(' und ')}`, '', 'i-pack');
           }
           else { const k = ui.sel.p || r.gshop[ui.sel.o]; ui.rot[k] = ((ui.rot[k] || 0) + 1) % AG.turnsOf(E.piece(k, r).id); }
           return glide();
@@ -1309,7 +1309,7 @@
           if (done) ui.hero = null;
         } else if (D.drop.back) {
           const g0 = E.piece(D.k, r), v = E.packReturn(D.k, D.drop.slot);
-          if (v >= 0) { done = true; ui.sel = null; delete ui.rot[D.k]; AG.UI.toast(`${esc(AG.pdef(g0.id).name)} ${E.isGift(D.k, r) ? 'liegt wieder im Angebot' : `zurückgegeben${v ? `: +${v} Sternfunken` : ''}`}`); }
+          if (v >= 0) { done = true; ui.sel = null; delete ui.rot[D.k]; AG.UI.toast(`${esc(AG.pdef(g0.id).name)} ${E.isGift(D.k, r) ? 'liegt wieder im Angebot' : `zurückgegeben${v ? `: +${v} Sternfunken` : ''}`}`, '', AG.pdef(g0.id).icon); }
         } else if (D.drop.join) { D.ghost.remove(); return merged(E.packJoin(D.k, D.drop.join));
         } else if (D.drop.mix) ui.sel = { p: D.drop.mix, m: D.k };   // Vorschau mit dem Knopf „Verschmelzen“, das Stück gleitet zurück
         else if (D.drop.fuse) ui.sel = { p: D.k, w: D.drop.fuse };   // ebenso mit dem Knopf „Vereinen“
@@ -1318,7 +1318,7 @@
         else done = buyAt(D.i, D.drop.x, D.drop.y, D.drop.rot);
       }
       if (done || cancel) { D.ghost.remove(); return redraw(); }
-      if (D.kind === 'offer' && !D.drop && E.packBlock(D.i, r) === 'room') AG.UI.toast(lacks(D.i));   // voll: Es lässt sich anheben (vielleicht passt es ja auf ein anderes Stück), aber nirgends ablegen
+      if (D.kind === 'offer' && !D.drop && E.packBlock(D.i, r) === 'room') AG.UI.toast(lacks(D.i), '', 'i-lock');   // voll: Es lässt sich anheben (vielleicht passt es ja auf ein anderes Stück), aber nirgends ablegen
       // nicht abgelegt: das Stück gleitet zurück, und was zur Seite gerückt war, auch
       if (D.kind !== 'hero') { qa('.sp-new').forEach(n => n.remove()); qa('.sp-it.slid, .sp-it.out').forEach(n => { n.classList.remove('slid', 'out'); n.style.transform = ''; }); }
       const R = D.t.isConnected ? rectOf(D.t) : null;

@@ -118,13 +118,13 @@ AG.Screens.hero = {
     if (un) un.onclick = () => {
       if (!AG.UI.canPay(unCost)) return;
       AG.UI.pay(unCost); st.unlocked = true; AG.Expedition.addToTrupp(id); AG.Save.write(); AG.UI.refreshTop(); AG.UI.rerender();
-      AG.UI.toast(`${h.name} gehört jetzt zu deiner Sammlung!`, 'good');
+      AG.UI.toast(`${h.name} gehört jetzt zu deiner Sammlung!`, 'good', AG.face(id));
     };
-    const goSw = () => { if (!AG.unl('sternwarte')) return AG.UI.toast('Die Sternwarte öffnet ab Stufe 11 – dort steigen Helden mit Sternsplittern im Rang auf.'); AG.Screens.sternwarte.from = 'heroes'; AG.Screens.sternwarte.id = id; AG.UI.view('sternwarte', id); };
+    const goSw = () => { if (!AG.unl('sternwarte')) return AG.UI.toast('Die Sternwarte öffnet ab Stufe 11 – dort steigen Helden mit Sternsplittern im Rang auf.', '', 'i-shard'); AG.Screens.sternwarte.from = 'heroes'; AG.Screens.sternwarte.id = id; AG.UI.view('sternwarte', id); };
     const asc = root.querySelector('[data-a=ascend]'); if (asc) asc.onclick = goSw;
     const rkb = root.querySelector('[data-a=rank]'); if (rkb) rkb.onclick = goSw;
     const capb = root.querySelector('[data-a=cap]');
-    if (capb) capb.onclick = () => AG.UI.toast(AG.RANKS[rank] ? `Stufe ${cap} ist die Grenze für Rang ${AG.RANK_NAMES[rank - 1]}. Mit dem Aufstieg in der Sternwarte geht es bis Stufe ${AG.RANKS[rank].cap}.` : `Stufe ${cap} ist das Höchste.`);
+    if (capb) capb.onclick = () => AG.UI.toast(AG.RANKS[rank] ? `Stufe ${cap} ist die Grenze für Rang ${AG.RANK_NAMES[rank - 1]}. Mit dem Aufstieg in der Sternwarte geht es bis Stufe ${AG.RANKS[rank].cap}.` : `Stufe ${cap} ist das Höchste.`, '', 'i-rank');
     root.querySelector('[data-a=skill]').onclick = e => AG.UI.tip(e.currentTarget, `<b>${sk.name}</b><br>${sk.desc}${rank >= 5 ? `<br><em>${AG.MASTER.name}: ${AG.MASTER.desc}</em>` : ''}`);
     root.querySelector('[data-a=talent]').onclick = e => AG.UI.tip(e.currentTarget, `<b>Talent: ${T.name}</b><br>${T.desc}${rank >= 3 && st.unlocked ? '' : '<br><em>Wird mit Rang III in der Sternwarte freigeschaltet.</em>'}`);
     const lv = root.querySelector('[data-a=lvl]');
@@ -133,14 +133,14 @@ AG.Screens.hero = {
       const before = { hp: s0.hp, atk: s0.atk, def: s0.def, power: AG.heroPower(id) };
       AG.UI.pay(lvCost); st.level++; AG.Daily.track('train'); AG.Save.write(); AG.UI.refreshTop(); AG.UI.rerender();
       const gain = Math.round(AG.heroPower(id)) - Math.round(before.power);
-      AG.UI.toast(`<b>${h.name}</b> ist jetzt Stufe ${st.level} · Kampfkraft +${gain}`, 'good');
+      AG.UI.toast(`<b>${h.name}</b> ist jetzt Stufe ${st.level} · Kampfkraft +${gain}`, 'good', AG.face(id));
       this.levelFx(root, id, before);
     };
     const pk = root.querySelector('[data-a=perks]');
     if (pk) pk.onclick = () => AG.UI.toast(AG.GEAR_SLOTS.map(sl => { const b = S.bag.find(x => x.uid === st.gear[sl]), I = b && AG.ITEMS[b.id];
-      return I && I.perk ? `<b>${AG.itemName(b)}:</b> ${L.perkText(I)}` : ''; }).filter(Boolean).join('<br>'));
+      return I && I.perk ? `<b>${AG.itemName(b)}:</b> ${L.perkText(I)}` : ''; }).filter(Boolean).join('<br>'), '', AG.face(id));
     root.querySelectorAll('[data-slot]').forEach(b => {
-      b.onclick = () => st.unlocked ? this.gearPop(id, b.dataset.slot) : AG.UI.toast('Wirb den Helden zuerst an.');
+      b.onclick = () => st.unlocked ? this.gearPop(id, b.dataset.slot) : AG.UI.toast('Wirb den Helden zuerst an.', '', 'i-lock');
       const it = S.bag.find(x => x.uid === st.gear[b.dataset.slot]); if (it) AG.UI.hold(b, e => AG.UI.itemTip(e, it, id));
     });
   },

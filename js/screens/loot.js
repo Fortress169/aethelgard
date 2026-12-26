@@ -114,7 +114,7 @@ AG.Screens.loot = {
     const v = P.reduce((a, b) => a + this.price(b) * (b.qty || 1), 0), cnt = P.reduce((a, b) => a + (b.qty || 1), 0);
     S.bag = S.bag.filter(b => !P.includes(b)); S.gold += v; AG.Daily.track('sell', cnt); AG.Save.write();
     AG.UI.refreshTop(); AG.UI.bump('gold');
-    AG.UI.toast(`${cnt === 1 ? AG.itemName(P[0]) : `${cnt} Gegenstände`} verkauft: +${v} Gold`, 'good');
+    AG.UI.toast(`${cnt === 1 ? AG.itemName(P[0]) : `${cnt} Gegenstände`} verkauft: +${v} Gold`, 'good', 'i-coin');
     P.forEach(b => { this.seen.delete(b.uid); const t = this.root.querySelector(`.mx-grid [data-u="${b.uid}"]`); if (t) t.classList.add('vanish'); });
     this.sel = null; this.junk = new Set(); this.armed = false; this.page = 0; this.marks(); AG.UI.badges();
     this.busy = setTimeout(() => { this.busy = 0; if (this.root.isConnected) this.fill(); }, 260);
@@ -304,7 +304,7 @@ AG.Screens.loot = {
       const old = oldB && AG.itemName(oldB);
       this.equip(o.hero, o.uid, o.slot); AG.Save.write(); AG.UI.refreshTop();
       AG.UI.toast(F ? `${H.name} trägt jetzt ${AG.itemName(newB)}${pl.back ? ` · ${F.name} bekommt ${AG.itemName(pl.back)}` : ''}`
-        : `${H.name} trägt jetzt ${AG.itemName(newB)}${old && old !== AG.itemName(newB) ? ` statt ${old}` : ''} · Kampfkraft ${dp >= 0 ? '+' : '−'}${Math.abs(dp)}`, 'good');
+        : `${H.name} trägt jetzt ${AG.itemName(newB)}${old && old !== AG.itemName(newB) ? ` statt ${old}` : ''} · Kampfkraft ${dp >= 0 ? '+' : '−'}${Math.abs(dp)}`, 'good', AG.ITEMS[newB.id].icon);
       o.onSwap();
     };
   },
@@ -340,7 +340,7 @@ AG.Screens.loot = {
         const v = this.price(b);
         if (b.qty > 1) b.qty--; else S.bag.splice(S.bag.indexOf(b), 1);
         S.gold += v; AG.Daily.track('sell'); AG.Save.write(); AG.UI.refreshTop(); AG.UI.bump('gold');
-        AG.UI.toast(`${AG.itemName(b)} verkauft: +${v} Gold`, 'good');
+        AG.UI.toast(`${AG.itemName(b)} verkauft: +${v} Gold`, 'good', 'i-coin');
         armed = false;
         if (S.bag.includes(b)) draw(); else this.vanish(uid, s.close);
       };
@@ -351,7 +351,7 @@ AG.Screens.loot = {
         if (Object.keys(g).some(k => g[k] !== uid && !Object.values(ng).includes(g[k]))) return cmp(i);
         // freier Platz: gleich anlegen
         this.equip(x.h, uid, x.slot); AG.Save.write(); AG.UI.refreshTop();
-        AG.UI.toast(`${AG.HEROES[x.h].name} trägt jetzt ${AG.itemName(b)} · Kampfkraft +${x.d}`, 'good');
+        AG.UI.toast(`${AG.HEROES[x.h].name} trägt jetzt ${AG.itemName(b)} · Kampfkraft +${x.d}`, 'good', AG.ITEMS[b.id].icon);
         this.vanish(uid, s.close);
       });
     };

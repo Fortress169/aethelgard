@@ -7,25 +7,23 @@ AG.Screens.sternwarte = {
   },
   shard() { return AG.Challenge.shardIcon(); },
 
-  /* Was der nächste Rang bringt – immer drei Zeilen, damit nichts springt */
+  /* Was der nächste Rang bringt: oben nebeneinander Werte und Stufengrenze, darunter Talent oder Meisterstück */
   gains(id, r) {
-    const T = AG.TALENTS[id], R0 = AG.RANKS[r - 1], R1 = AG.RANKS[r];
+    const T = AG.TALENTS[id], R0 = AG.RANKS[r - 1], R1 = AG.RANKS[r], W = AG.AWAKE[id], M = AG.MASTER;
     const row = (ic, b, s, cls = '') => `<div class="sw-row ${cls}"><span class="sw-ic${ic[0] === '<' && ic.includes('pic') ? ' art' : ''}">${ic}</span><span><b>${b}</b><small>${s}</small></span></div>`;
-    const tal = AG.icon(T.icon), mas = '✦', gem = AG.icon('i-rank'), W = AG.AWAKE[id];
-    if (!R1) return row(gem, W ? `Erwacht: ${W.name}` : 'Höchster Rang erreicht', `+${Math.round((r - 1) * AG.RANK_K * 100)} % Leben und Angriff · Stufengrenze ${R0.cap}`)
-      + row(tal, `Talent: ${T.name}`, T.desc) + row(mas, AG.MASTER.name, AG.MASTER.desc, 'gold');
-    return row(gem, `+${Math.round(AG.RANK_K * 100)} % Leben und Angriff`, `insgesamt +${Math.round(r * AG.RANK_K * 100)} %`)
-      + row('▲', `Stufengrenze ${R0.cap} → ${R1.cap}`, 'Training geht weiter')
-      + (r + 1 === 3 ? row(tal, `Neues Talent: ${T.name}`, T.desc, 'new')
-        : r + 1 === 5 ? (W ? row(mas, `Erwachen: ${W.name}`, `Neue Gestalt · ${AG.MASTER.desc}`, 'new gold') : row(mas, `${AG.MASTER.name}`, AG.MASTER.desc, 'new gold'))
-        : r < 3 ? row(tal, `Talent ab Rang III: ${T.name}`, T.desc, 'later')
-        : row(mas, `Ab Rang V: ${AG.MASTER.name}`, AG.MASTER.desc, 'later'));
+    const tal = AG.icon(T.icon), mas = '✦', pr = n => `+${Math.round(n * AG.RANK_K * 100)}`, neu = (a, b) => b == null ? a : `<i>${a}</i> → ${b}`;
+    const paar = `<div class="sw-2">${row(AG.icon('i-rank'), neu(pr(r - 1), R1 && pr(r)) + '\u00a0%', 'Leben und Angriff', 'zahl')}${row('▲', neu(R0.cap, R1 && R1.cap), 'Stufengrenze', 'zahl')}</div>`;
+    if (!R1) return paar + row(tal, `Talent: ${T.name}`, T.desc) + row(mas, M.name, M.desc, 'gold');
+    return paar + (r + 1 === 3 ? row(tal, `Neues Talent: ${T.name}`, T.desc)
+      : r + 1 === 5 ? row(mas, W ? `Erwachen: ${W.name}` : M.name, `${W ? 'Neue Gestalt · ' : ''}${M.desc}`, 'gold')
+      : r < 3 ? row(tal, `Talent ab Rang III: ${T.name}`, T.desc, 'later')
+      : row(mas, `Ab Rang V: ${M.name}`, M.desc, 'later'));
   },
 
   render(root, id) {
     const S = AG.Save.state, ids = Object.keys(AG.HEROES);
     id = id && AG.HEROES[id] ? id : this.id || ids.find(k => S.heroes[k].unlocked);
-    this.id = id; this.root = root;
+    this.id = id; this.root = root; this.from = AG.UI.tab === 'village' ? 'village' : 'heroes';
     const h = AG.HEROES[id], st = S.heroes[id], r = AG.rankOf(id), next = AG.RANKS[r], have = S.shards || 0, i = ids.indexOf(id);
     const can = st.unlocked && next && have >= next.cost;
     root.innerHTML = `
@@ -42,18 +40,18 @@ AG.Screens.sternwarte = {
           <button class="mx-nav sw-next" data-go="${ids[(i + 1) % ids.length]}" aria-label="Nächster Held">›</button>
         </div>
         <div class="sw-name"><b>${h.name}</b><span class="sw-rk">Rang ${AG.RANK_NAMES[r - 1]}</span>${this.pips(r, true)}</div>
-        <div class="sw-panel panel">
-          <div class="sw-step">${next ? `Rang ${AG.RANK_NAMES[r - 1]} <em>→</em> Rang ${AG.RANK_NAMES[r]}` : `Rang ${AG.RANK_NAMES[r - 1]}`}</div>
+        <div class="sw-panel${next ? '' : ' voll'}">
+          <div class="sw-step">${next ? `Rang ${AG.RANK_NAMES[r - 1]} <em>→</em> Rang ${AG.RANK_NAMES[r]}` : `Rang ${AG.RANK_NAMES[r - 1]}${AG.AWAKE[id] ? ` · ${AG.AWAKE[id].name}` : ''}`}</div>
           <div class="sw-rows">${this.gains(id, r)}</div>
-          ${!st.unlocked ? `<button class="mx-btn wood" ${AG.UI.no('Diesen Helden musst du erst anwerben oder durch einen Boss gewinnen.')}>Noch nicht in deiner Sammlung</button>`
+          ${!st.unlocked ? `<button class="mx-btn wood" ${AG.UI.no('Diesen Helden musst du erst anwerben oder durch einen Boss gewinnen.')}>Noch nicht dabei</button>`
             : next ? `<button class="mx-btn sky" data-a="up" ${AG.UI.no(can ? '' : `Dir fehlen noch <b>${next.cost - have}\u00a0Sternsplitter</b>.`)}>Aufsteigen<span class="sep"></span><span class="cost-row"><span class="cost${can ? '' : ' low'}">${this.shard()}${next.cost}</span></span></button>`
-            : `<button class="mx-btn wood" ${AG.UI.no('Höher geht es nicht: Das ist der letzte Rang.')}>Vollendet</button>`}
+            : ''}
           <p class="sw-note">${!st.unlocked ? 'Helden kommen durch Bosse oder Anwerben in deine Sammlung.' : next && !can ? `Dir fehlen noch ${next.cost - have} Sternsplitter – es gibt sie in der Tagesprüfung, bei Bossen und in Sternentruhen.` : next ? 'Der Rang bleibt für immer – auch im Zwielicht.' : 'Mehr geht nicht. Ein wahrer Held.'}</p>
         </div>
       </section>`;
     AG.FX.motes(root.querySelector('.sw'), { count: 22, colors: ['160,200,255', '220,235,255', '255,230,170'], rise: 0.012 });
     root.querySelector('[data-a=back]').onclick = () => this.from === 'village' ? AG.UI.go('village', true) : AG.UI.view('hero', id);
-    root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => AG.UI.show('sternwarte', b.dataset.go, 'heroes', true));
+    root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => AG.UI.show('sternwarte', b.dataset.go, AG.UI.tab, true));
     const up = root.querySelector('[data-a=up]');
     if (up) up.onclick = () => this.ascend(id, up);
   },
@@ -75,7 +73,7 @@ AG.Screens.sternwarte = {
         if (!root.isConnected) return;
         AG.UI.rerender();
         const nr = st.rank, T = AG.TALENTS[id];
-        const extra = nr === 3 ? `<p class="np-text"><b>Neues Talent: ${T.name}</b><br>${T.desc}</p>` : nr === 5 ? `<p class="np-text"><b>${AG.MASTER.name}</b><br>${AG.MASTER.desc}</p>` : '';
+        const extra = nr === 3 ? `<p class="np-text"><b>Neues Talent: ${T.name}</b></p><p class="np-text">${T.desc}</p>` : nr === 5 ? `<p class="np-text"><b>${AG.MASTER.name}</b></p><p class="np-text">${AG.MASTER.desc}</p>` : '';
         const W = nr === 5 && AG.AWAKE[id];
         if (W) {   // großer Moment: der Held erwacht in seiner neuen Gestalt
           const s = AG.UI.sheet(`<div class="mx-pop-in np sw-done sw-awake" style="--c:${AG.HEROES[id].color}"><div class="np-kicker">Rang V · Erwacht</div>
