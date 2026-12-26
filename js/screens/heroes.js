@@ -81,7 +81,7 @@ AG.Screens.hero = {
             <button class="mx-nav mx-back" data-a="back" aria-label="Zurück zur Übersicht">${AG.icon('i-back')}</button>
             <span class="mx-navs"><button class="mx-nav" data-go="${ids[(i + ids.length - 1) % ids.length]}" aria-label="Vorheriger Held">‹</button><button class="mx-nav" data-go="${ids[(i + 1) % ids.length]}" aria-label="Nächster Held">›</button></span>
             <h1>${h.name}</h1>
-            <div class="mx-sub">${AG.titleOf(id)}${AG.ROLES[h.role] !== h.title ? ` · ${AG.ROLES[h.role]}` : ""} · <b>${st.unlocked ? `Stufe ${st.level}` : 'nicht in der Sammlung'}</b>${st.unlocked ? ` · <button class="mx-rk" data-a="rank">${AG.Screens.sternwarte.pips(rank)}</button>` : ''}</div>
+            <div class="mx-sub">${AG.titleOf(id)}${AG.ROLES[h.role] !== h.title ? ` · ${AG.ROLES[h.role]}` : ""} · <b>${st.unlocked ? `Stufe ${st.level}` : 'fehlt noch'}</b>${st.unlocked ? ` · <button class="mx-rk" data-a="rank">${AG.Screens.sternwarte.pips(rank)}</button>` : ''}</div>
           </div>
           <div class="mx-stage">
             <div class="mx-rkwrap rk-${st.unlocked ? rank : 1}">${this.figure(id, st.unlocked ? '' : `<span class="mx-lock">${AG.icon('i-lock')}</span>`)}</div>
@@ -104,6 +104,12 @@ AG.Screens.hero = {
                <p class="mx-note">Oder: Jeder erste Sieg über einen Boss bringt einen neuen Helden.</p>`}
         </div>
       </section>`;
+    // Die Figur beginnt unter den Werteschildern: je mehr Zeilen dort stehen, desto tiefer rückt sie
+    const fb = root.querySelector('.mx-stage .mx-figbox'), tp = root.querySelector('.mx-top');
+    if (fb && tp) {
+      const base = parseFloat(getComputedStyle(fb).top) || 50, fo = Math.max(base, tp.offsetTop + tp.offsetHeight + 3);
+      if (fo > base) { fb.style.top = fo + 'px'; fb.style.bottom = Math.max(24, 2 * base - fo) + 'px'; }
+    }
     root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => AG.UI.view('hero', b.dataset.go));
     root.querySelector('[data-a=back]').onclick = () => AG.UI.go('heroes', true);
     // Werte antippen → kurze Erklärung mit den echten Zahlen

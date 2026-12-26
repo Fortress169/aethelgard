@@ -681,7 +681,8 @@
       if (!r.pack.it.length || !field.length) return '';
       const pow = pack => field.reduce((n, a) => n + AG.heroPower(a.id, null, pack ? E.packItems(a, field, r) : [], a.st), 0), up = Math.round((pow(1) / pow(0) - 1) * 100);
       const st = E.starsOn() ? starsNow(E.packGrid(r), field) : [], fs = r.pack.it.filter(it => E.isFind(it.k, r)).length, on = r.pack.it.filter(it => E.isFind(it.k, r) && !E.packRests(it.k, r, field)).length;
-      return IF.cols([[`${up < 0 ? '−' : '+'}${Math.abs(up)}\u00a0%`, 'Kampfkraft'], ...(fs ? [[`${on}/${fs}`, 'Fundstücke']] : []), ...(st.length ? [[`${st.filter(sp => sp.ok && !sp.rest).length}/${st.length}`, 'Sternfelder']] : [])], 'sum');
+      const L = [[`${up < 0 ? '−' : '+'}${Math.abs(up)}\u00a0%`, 'Kampfkraft'], ...(fs ? [[`${on}/${fs}`, 'Fundstücke']] : []), ...(st.length ? [[`${st.filter(sp => sp.ok && !sp.rest).length}/${st.length}`, 'Sternfelder']] : [])];
+      return IF.cols(L, L.map(x => x[0]).join('').length > 13 ? 'sum eng' : 'sum');
     };
     const packInfo = () => {
       const s = ui.sel, fz = fuseSel(), mz = mergeSel(), row = IF.row;

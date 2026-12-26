@@ -104,6 +104,7 @@ button.mx-slot.empty { cursor: pointer; }
 .mx-btn .sep { width: 1px; height: 22px; background: rgba(60,30,0,.3); }
 .mx-btn .cost-row { display: inline-flex; align-items: center; gap: 3px; }
 .mx-btn .cost-row .ic { width: 20px; height: 20px; }
+.mx-btn .sep + .cost-row { margin-left: 0; padding-left: 0; border-left: 0; }
 .mx-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 14px; }
 
 /* Beute */
@@ -386,6 +387,8 @@ button.mx-slot.empty { cursor: pointer; }
 .mx-head .mx-navs { position: absolute; top: 2px; right: 0; display: flex; gap: 6px; }
 .mx-hero .mx-head h1 { white-space: nowrap; }
 .mx-head .mx-navs .mx-nav { position: static; }
+/* Pfeile auf Höhe des Namens, die Zeile darunter läuft frei unter ihnen durch */
+@media (min-height: 621px) { .mx-hero .mx-head .mx-back, .mx-hero .mx-head .mx-navs { top: -4px; } .mx-hero .mx-head .mx-sub { margin-top: 5px; } }
 
 /* Ruhige Item-Popups: Karte mit fester Höhe, Vergleich direkt an den Werten */
 .mx-pop .mx-icard { height: 234px; display: flex; flex-direction: column; overflow: hidden; }
