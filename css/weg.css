@@ -1,66 +1,84 @@
-/* Expeditionskarte: gemalte Medaillons, Trittsteine und die Figur, die den Weg läuft (js/screens/expedition.js, drawTrack) */
+/* Expedition als Schatzkarte: Tusche auf Pergament, die sich ausmalt, wo man war (js/screens/expedition.js, drawTrack und malen) */
+
+/* ---------- Kopf ---------- */
+.shell:has(.exp-scene.karte) .topbar { display: none; }
+.exp-scene.karte { padding-top: calc(var(--sat, 0px) + 6px); background: #17100a; }
+.kt-kopf { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--sat, 0px) + 100px); background: 50% 12% / 170% auto no-repeat; }
+.kt-kopf::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,9,5,.72), rgba(14,9,5,.55) 60%, rgba(14,9,5,.8)); }
+.kt-head { position: relative; z-index: 3; flex: none; height: 54px; margin: 0 12px; display: flex; align-items: center; gap: 8px; }
+.kt-titel { flex: 1; min-width: 0; display: block; text-align: center; } .kt-titel h2 { font-size: 24px; line-height: 28px; }
+.kt-titel span { display: block; font: 600 12.5px/15px var(--body); letter-spacing: .04em; color: #dcc593; }
+.kt-knopf { flex: none; width: 46px; height: 46px; padding: 0; border: 0; background: url(../assets/ui/btn_round.webp) center / contain no-repeat; display: grid; place-items: center; transition: transform .12s; } .kt-knopf:active { transform: scale(.93); }
+.kt-knopf .ic { width: 27px; height: 27px; }
+/* Schild auf der Kante zwischen Kopf und Karte: Herzen, Sternfunken, Trupp und Segen */
+.kt-bar { position: absolute; z-index: 4; left: 0; right: 0; top: calc(var(--sat, 0px) + 62px); margin: 0 auto; width: max-content; min-width: 264px; height: 44px; box-sizing: border-box; padding: 0 21px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; isolation: isolate; }
+.kt-bar::before, .kt-kasse span::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 13px solid transparent; border-image: url(../assets/ui/plaque.webp) 60 fill / 13px stretch; filter: drop-shadow(0 3px 5px rgba(30,14,2,.6)); }
+.kt-bar b, .kt-kasse b { font: 700 18px/1 var(--head); color: #ffe9b8; text-shadow: 0 1px 2px #1b0d04; } .kt-bar .ic, .kt-kasse .ic { width: 23px; height: 23px; }
+.kt-herzen { display: flex; gap: 3px; } .kt-herzen.viele .ic + .ic { margin-left: -13px; }
+.kt-funken { display: flex; align-items: center; gap: 5px; }
+.kt-rechts { display: flex; justify-content: flex-end; gap: 13px; }
+.kt-rechts button { position: relative; display: flex; align-items: center; gap: 4px; height: 40px; padding: 0; border: 0; background: none; transition: transform .12s; } .kt-rechts button::after { content: ''; position: absolute; inset: -4px -6px; } .kt-rechts button:active { transform: scale(.93); } .kt-rechts button[hidden] { display: none; }
+/* Der Beutel zeigt sich nach einem Sieg kurz anstelle des Titels */
+.kt-kasse { position: absolute; z-index: 6; left: 0; right: 0; top: calc(var(--sat, 0px) + 14px); display: flex; justify-content: center; gap: 8px; pointer-events: none; animation: ktKasse .3s ease-out both; transition: opacity .35s; } .kt-kasse.weg { opacity: 0; }
+.kt-kasse span { position: relative; isolation: isolate; height: 38px; min-width: 104px; box-sizing: border-box; padding: 0 18px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+.kt-titel { transition: opacity .3s; } .karte:has(.kt-kasse:not(.weg)) .kt-titel { opacity: 0; }
+@keyframes ktKasse { from { opacity: 0; transform: translateY(-10px); } }
+
+/* ---------- Karte ---------- */
+.karte .exp-scroll { margin-top: 22px; background: #ecd9ae; }
+.kt-rand { position: absolute; z-index: 2; pointer-events: none; left: 0; right: 0; top: calc(var(--sat, 0px) + 82px); bottom: 0; box-shadow: inset 0 0 26px 6px rgba(88,48,14,.62), inset 0 14px 16px -8px rgba(50,24,4,.75); }
+.kt-bild { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .3s; } .kt-bild.on { opacity: 1; } .kt-bild.now { transition: none; }
+.kt-bild img { position: absolute; left: 50%; bottom: 0; max-width: none; }
+.kt-bild .fa { position: absolute; left: 0; right: 0; overflow: hidden; -webkit-mask: url(../assets/ui/pinselrand.webp) 0 0 / 100% 150px no-repeat, linear-gradient(#000, #000) 0 149px / 100% 100% no-repeat; mask: url(../assets/ui/pinselrand.webp) 0 0 / 100% 150px no-repeat, linear-gradient(#000, #000) 0 149px / 100% 100% no-repeat; }
+.kt-bild .fa img { filter: brightness(1.2) saturate(1.18); }
+.kt-bild .strich { will-change: opacity; }
+.exp-way { position: absolute; inset: 0; will-change: transform; }
+
+/* ---------- Wege: Tusche für später, rot zur nächsten Wahl, golden hinter dir ---------- */
+.exp-paths { position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; pointer-events: none; }
+.exp-paths path { fill: none; stroke-linecap: round; stroke-linejoin: round; } .exp-paths :is(.tinte, .blass).u { display: none; }
+.exp-paths .tinte { stroke: #6b4420; stroke-width: 3; stroke-dasharray: 7 9; opacity: .8; } .exp-paths .blass { stroke: #6b4420; stroke-width: 2.4; stroke-dasharray: 2 9; opacity: .38; }
+.exp-paths .rot { stroke: #c0301c; stroke-width: 5; stroke-dasharray: 10 11; } .exp-paths .rot.u { stroke: #fff3d2; stroke-width: 9; opacity: .85; }
+.exp-paths .gold { stroke: #ffc845; stroke-width: 4; } .exp-paths .gold.u { stroke: #5b3206; stroke-width: 7.5; opacity: .8; }
+.exp-sec { position: absolute; left: 0; right: 0; height: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; } .exp-sec span { font: 700 16px/1 var(--head); letter-spacing: .05em; color: #6b4420; }
 
 /* ---------- Stationen ---------- */
-.exp-node { position: absolute; z-index: 2; width: 66px; height: 66px; margin: -33px 0 0 -33px; padding: 0; border: 0; background: none; border-radius: 50%; display: grid; place-items: center; transition: transform .15s; }
-.exp-node.t-elite { width: 78px; height: 78px; margin: -39px 0 0 -39px; }
-.exp-node.t-boss { width: 88px; height: 88px; margin: -44px 0 0 -44px; }
-.exp-node .rg, .exp-start::before { position: absolute; inset: 0; background: url(../assets/ui/btn_round.webp) center / contain no-repeat; filter: drop-shadow(0 4px 4px rgba(0,0,0,.55)); }
-.exp-node .fl { position: absolute; inset: 11.5%; border-radius: 50%; background: radial-gradient(circle at 50% 36%, #7f8a94, #46505c 58%, #20262e); box-shadow: inset 0 3px 7px rgba(0,0,0,.6), inset 0 -2px 3px rgba(255,230,170,.3); }
-.exp-node.t-fight .fl { background: radial-gradient(circle at 50% 36%, #e2734a, #a8331f 58%, #5f1710); }
-.exp-node.t-elite .fl { background: radial-gradient(circle at 50% 36%, #8a2a22, #4a100f 58%, #1c0505); }
-.exp-node.t-rest .fl { background: radial-gradient(circle at 50% 40%, #5f8fc4, #2c4f86 58%, #142849); }
-.exp-node.t-shop .fl { background: radial-gradient(circle at 50% 36%, #6fc06a, #2f7d3d 58%, #164522); }
-.exp-node.t-event .fl { background: radial-gradient(circle at 50% 36%, #5cc3bd, #1f7d7c 58%, #0c4042); }
-.exp-node.t-boss .fl { background: radial-gradient(circle at 50% 36%, #ffd76a, #c98a22 58%, #6b3b0c); }
-.exp-node .ic { position: relative; width: 42px; height: 42px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.65)); }
-.exp-node.t-elite .ic { width: 50px; height: 50px; } .exp-node.t-boss .ic { width: 58px; height: 58px; }
-.exp-node.who .en-face { inset: 10%; width: 80%; height: 80%; }
-.exp-node.fern > :is(.rg, .fl, .ic, .en-face) { filter: brightness(.8) saturate(.85); }
-.exp-node.weg { opacity: .82; } .exp-node.weg > :is(.rg, .fl, .ic, .en-face) { filter: grayscale(.95) brightness(.62); }
-.exp-node:is(.done, .lost) > :is(.fl, .ic, .en-face) { filter: grayscale(.55) brightness(.72); }
-
-/* Hierhin kannst du jetzt */
-.exp-node.open { z-index: 3; transform: scale(1.13); }
-.exp-node.open:active { transform: scale(1.06); }
-.exp-node.open .rg { filter: drop-shadow(0 0 2px #fffbe2) drop-shadow(0 0 5px #ffd35c) drop-shadow(0 0 16px rgba(255,190,60,.95)); }
-.exp-node.open::before { content: ''; position: absolute; inset: -34px; border-radius: 50%; background: radial-gradient(circle, rgba(255,216,110,.9) 36%, rgba(255,196,70,.42) 54%, transparent 71%); pointer-events: none; animation: wegGlut 2.6s ease-in-out infinite; }
-@keyframes wegGlut { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .68; transform: scale(.94); } }
-
-/* Geschafft oder verloren */
-.exp-node .ok { position: absolute; right: -1px; bottom: -1px; width: 25px; height: 25px; background: url(../assets/ui/btn_round.webp) center / contain no-repeat; }
-.exp-node .ok::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: radial-gradient(circle at 42% 34%, #b9f08c, #58ad38 58%, #2f7a1f); }
-.exp-node .ok::after { content: ''; position: absolute; left: 9.5px; top: 5.5px; width: 4px; height: 9px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
-.exp-node .ok.no::before { background: radial-gradient(circle at 42% 34%, #ff9b7a, #c8381f 58%, #7c190c); }
-.exp-node .ok.no::after { left: 6px; top: 6px; width: 13px; height: 13px; border: 0; background: linear-gradient(#fff, #fff) center / 13px 2.8px no-repeat, linear-gradient(#fff, #fff) center / 2.8px 13px no-repeat; }
-
-/* Marken der Gegner über den offenen Kämpfen */
-.exp-roles { position: absolute; left: -30px; right: -30px; top: -15px; display: flex; justify-content: center; gap: 2px; pointer-events: none; }
-.exp-node.t-elite .exp-roles { top: -10px; }
-.exp-roles.eng { gap: 0; } .exp-roles.eng .afx + .afx { margin-left: -5px; }
-.exp-roles .afx { width: 22px; height: 22px; border-width: 1.5px; box-shadow: 0 1px 3px rgba(0,0,0,.6); }
-
-/* ---------- Trittsteine ---------- */
-.exp-paths { position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; pointer-events: none; } .exp-paths.oben { z-index: 4; }
-.exp-paths path { fill: none; stroke-linecap: round; }
-.exp-paths .st path:nth-child(1) { stroke: #2b2013; stroke-width: 12; } .exp-paths .st path:nth-child(2) { stroke: #a89c86; stroke-width: 8.6; } .exp-paths .st path:nth-child(3) { stroke: #e9e0cc; stroke-width: 3.4; }
-.exp-paths .st.blass { opacity: .5; }
-.exp-paths .st.gold { filter: drop-shadow(0 0 5px rgba(255,205,80,1)); } .exp-paths .st.gold path:nth-child(1) { stroke: #6d3d08; } .exp-paths .st.gold path:nth-child(2) { stroke: #ffc845; } .exp-paths .st.gold path:nth-child(3) { stroke: #fff8d8; }
-
-/* ---------- Schild zwischen zwei Abschnitten ---------- */
-.exp-sec { position: absolute; left: 0; right: 0; z-index: 1; height: 0; display: flex; justify-content: center; align-items: center; pointer-events: none; }
-.exp-sec span { flex: none; box-sizing: border-box; width: 168px; height: 36px; display: grid; place-items: center; background: url(../assets/ui/plank.webp) center / 100% 100% no-repeat; font: 700 14px/1 var(--head); letter-spacing: .06em; color: #ffe3a6; text-shadow: 0 1px 2px #1b0d04; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); }
+.exp-node { position: absolute; z-index: 2; width: 64px; height: 64px; margin: -32px 0 0 -32px; padding: 0; border: 0; background: none; transition: transform .12s; } .exp-node:active { transform: scale(.95); }
+.exp-node.t-boss { width: 90px; height: 90px; margin: -45px 0 0 -45px; }
+/* später: kleine Tuschezeichnung */
+.kt-tin { --d: 46px; position: absolute; left: 50%; top: 50%; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%; display: grid; place-items: center; background: #f0dfb6; box-shadow: 0 0 0 2px #7a5026, 0 0 0 4px #f0dfb6, 0 0 0 5px rgba(122,80,38,.55); }
+.kt-tin .ic { width: 31px; height: 31px; filter: grayscale(1) sepia(.75) hue-rotate(-12deg) saturate(1.5) brightness(.86) contrast(1.05); }
+.t-elite .kt-tin { --d: 58px; } .t-elite .kt-tin .ic { width: 42px; height: 42px; } .t-boss .kt-tin { --d: 80px; } .t-boss .kt-tin .ic { width: 58px; height: 58px; }
+.kt-tin.wer { --d: 54px; } .kt-tin.wer img { width: 54px; height: 54px; border-radius: 50%; display: block; }
+.exp-node.weg { opacity: .42; }
+/* geschafft (golden) oder verloren (rot) */
+.kt-ok { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: radial-gradient(circle at 40% 32%, #fff0b0, #ffc845 45%, #c47d12); box-shadow: 0 0 0 2.5px #5b3206, 0 2px 4px rgba(0,0,0,.5); }
+.kt-ok::after { content: ''; position: absolute; left: 9.5px; top: 5px; width: 5px; height: 11px; box-sizing: content-box; border: solid #5b3206; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.lost .kt-ok { background: radial-gradient(circle at 40% 32%, #ffb49a, #d8452a 48%, #8c1d0d); box-shadow: 0 0 0 2.5px #4c0f06, 0 2px 4px rgba(0,0,0,.5); }
+.lost .kt-ok::after { left: 6px; top: 6px; width: 14px; height: 14px; border: 0; background: linear-gradient(#fff, #fff) center / 14px 3px no-repeat, linear-gradient(#fff, #fff) center / 3px 14px no-repeat; }
+.exp-node.here .kt-ok { visibility: hidden; }
+/* Wohin jetzt? In Farbe auf goldenem Kreis */
+.exp-node.open { z-index: 3; width: 104px; height: 114px; margin: -76px 0 0 -52px; }
+.kt-ring { position: absolute; left: 50%; bottom: 0; width: 86px; height: 32px; margin-left: -43px; border-radius: 50%; border: 4px solid #ffc845; box-sizing: border-box; background: radial-gradient(closest-side, rgba(255,214,110,.95), rgba(255,200,80,.55) 70%, rgba(255,200,80,.25)); box-shadow: 0 0 0 2px #8a5208, inset 0 0 0 1.5px #8a5208; }
+.kt-ring::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; box-shadow: 0 0 16px 6px rgba(255,186,50,.95); animation: ktGlut 2.4s ease-in-out infinite; } @keyframes ktGlut { 50% { opacity: .35; } }
+.kt-foe { position: absolute; left: 50%; bottom: 10px; width: 114px; height: 88px; margin-left: -57px; transform-origin: 50% 100%; animation: ktAtem 2.6s ease-in-out infinite; } @keyframes ktAtem { 50% { transform: scale(1.012, 1.03); } }
+.exp-node.open:nth-of-type(3n) .kt-foe { animation-delay: -.9s; } .exp-node.open:nth-of-type(3n+1) .kt-foe { animation-delay: -1.7s; }
+.kt-foe img { width: 100%; height: 100%; display: block; object-fit: contain; object-position: 50% 100%; --rand: drop-shadow(0 0 1.5px #fff8e0) drop-shadow(0 0 1.5px #fff8e0) drop-shadow(0 4px 3px rgba(60,30,0,.5)); filter: var(--rand); }
+.kt-foe img.tw-echo { opacity: 1; filter: sepia(.35) hue-rotate(220deg) saturate(1.4) var(--rand); }
+.t-elite .kt-foe { width: 136px; height: 108px; margin-left: -68px; }
+.exp-node.t-boss.open { width: 130px; height: 178px; margin: -136px 0 0 -65px; } .t-boss .kt-foe { width: 190px; height: 150px; margin-left: -95px; bottom: 14px; } .t-boss .kt-ring { width: 110px; height: 40px; margin-left: -55px; }
+.kt-med { position: absolute; left: 50%; bottom: 14px; width: 74px; height: 74px; margin-left: -37px; background: url(../assets/ui/btn_round.webp) center / contain no-repeat; display: grid; place-items: center; filter: drop-shadow(0 4px 3px rgba(60,30,0,.5)); }
+.kt-med img { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; } .kt-med .ic { width: 46px; height: 46px; border-radius: 0; object-fit: contain; }
+.exp-node.geht { pointer-events: none; }
 
 /* ---------- Hier bist du ---------- */
-.exp-start { position: absolute; z-index: 2; width: 50px; height: 50px; margin: -25px 0 0 -25px; display: grid; place-items: center; pointer-events: none; } .exp-start::before { content: ''; }
-.exp-start .ic { position: relative; width: 30px; height: 30px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
-.exp-node.here .rg, .exp-start.here::before { filter: drop-shadow(0 0 3px #fff2c0) drop-shadow(0 0 8px #ffc83d); }
 .exp-fig { position: absolute; z-index: 5; width: 0; height: 0; pointer-events: none; will-change: transform; }
-.exp-fig i { position: absolute; left: -22px; top: -7px; width: 44px; height: 13px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.6), transparent); }
-.exp-fig img { position: absolute; left: -60px; bottom: 0; width: 120px; height: 66px; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 0 1.5px #fff3c4) drop-shadow(0 0 5px rgba(255,205,90,.9)) drop-shadow(0 4px 3px rgba(0,0,0,.6)); }
+.exp-fig i { position: absolute; left: -26px; top: -9px; width: 52px; height: 17px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.65), transparent); }
+.exp-fig img { position: absolute; left: -60px; bottom: 0; width: 120px; height: 82px; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 0 1.5px #fff8e0) drop-shadow(0 0 1.5px #fff8e0) drop-shadow(0 4px 3px rgba(0,0,0,.55)); }
 
-/* ---------- Kopf und Leiste ---------- */
+/* ---------- Leiste der Tagesprüfung ---------- */
 .exp-status { height: 50px; box-sizing: border-box; padding: 0 26px; border: 0; background: none; isolation: isolate; }
 .exp-status::before { content: ''; position: absolute; inset: 0 -4px; z-index: -1; border: 14px solid transparent; border-image: url(../assets/ui/plaque.webp) 60 fill / 14px stretch; filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
-.exp-status.eng .exp-coins small { display: none; }
 .exp-status small { color: #f1d6a6; text-shadow: 0 1px 2px #1b0d04; }
-.exp-army-btn, .exp-bless-btn { border: 1.5px solid rgba(233,189,98,.7); background: rgba(20,9,2,.45); color: #ffe9b8; } .exp-army-btn b, .exp-bless-btn b { color: #ffe9b8; }
+.exp-army-btn { border: 1.5px solid rgba(233,189,98,.7); background: rgba(20,9,2,.45); color: #ffe9b8; } .exp-army-btn b { color: #ffe9b8; }

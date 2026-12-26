@@ -271,12 +271,12 @@ button.mx-slot.empty { cursor: pointer; }
 #sheet-layer .sheet .muted { color: #6e5232; }
 #sheet-layer .sheet .flavor { color: #4a3218; border-left-color: rgba(110,67,29,.45); }
 #sheet-layer .sheet .sub { color: var(--p-muted); }
-#app #sheet-layer .sheet:not(.recruit):not(.hero-card) .btn.ghost, #app #sheet-layer .sheet:not(.recruit):not(.hero-card) .btn.danger {
+#app #sheet-layer .sheet:not(.hero-card) .btn.ghost, #app #sheet-layer .sheet:not(.hero-card) .btn.danger {
   border: 12px solid transparent; border-radius: 0; padding: 2px 10px; background: none;
   border-image: url(../assets/ui/btn_wood.webp) 120 120 fill / 22px 26px / 0 stretch;
   color: #ffe9b8; text-shadow: 0 1px 2px #000; filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
-#app #sheet-layer .sheet:not(.recruit):not(.hero-card) .btn.danger { color: #ffb8a8; }
-#app #sheet-layer .sheet:not(.recruit):not(.hero-card) .btn:is(:disabled,[aria-disabled=true]) { filter: grayscale(.85) brightness(.85); opacity: .7; }
+#app #sheet-layer .sheet:not(.hero-card) .btn.danger { color: #ffb8a8; }
+#app #sheet-layer .sheet:not(.hero-card) .btn:is(:disabled,[aria-disabled=true]) { filter: grayscale(.85) brightness(.85); opacity: .7; }
 #sheet-layer .st-result { color: var(--ink); background: rgba(255,250,235,.7); border: 1.5px solid var(--p-line); }
 #sheet-layer .st-result.bad { color: #7a2a1a; background: rgba(200,80,50,.1); border-color: rgba(180,70,40,.35); }
 .st-choices .btn { height: 52px; min-height: 0; padding-top: 0; padding-bottom: 0; }

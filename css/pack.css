@@ -15,25 +15,25 @@
 .sheet.shop img { -webkit-user-drag: none; pointer-events: none; }
 .sheet.shop button { -webkit-tap-highlight-color: transparent; }
 
-/* Kopf: zwei gleich breite Reiter wie in den Dorfgebäuden, rechts die Sternfunken */
-.sp-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 62px; gap: 8px; height: 40px; }
-.sp-tab { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; height: 40px; margin: 0; padding: 0; box-sizing: border-box; border-radius: 10px; cursor: pointer;
-  font: 700 13px var(--head); letter-spacing: .03em; color: var(--p-muted); background: rgba(255,250,235,.55); border: 1.5px solid var(--p-line); }
-.sp-tab svg { width: 17px; height: 17px; fill: currentColor; flex: none; }
-.sp-tab.on { background: var(--wood); color: #ffe9b8; border-color: var(--wood2); box-shadow: inset 0 2px 4px rgba(0,0,0,.3); }
-.sp-dot { position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ff8a70, #c8321f); box-shadow: 0 0 0 2px #fff4dc; }
-.sp-title { grid-column: 1 / 3; margin: 0; display: flex; align-items: center; justify-content: center; height: 40px; }
-#app #sheet-layer .sheet.shop .sp-title { font: 700 25px/40px var(--display); color: var(--ink); text-shadow: none; padding: 0 0 0 70px; }
-.sp-coins { display: flex; align-items: center; justify-content: center; gap: 4px; height: 40px; box-sizing: border-box; border-radius: 10px; background: rgba(110,67,29,.12); color: var(--ink); }
-.sp-coins b { font: 800 17px/1 var(--head); }
-.sp-coins .ic { width: 19px; height: 19px; }
+/* Kopf: zwei gleich breite, gemalte Reiter (der offene ist golden), rechts die Sternfunken */
+.sp-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 60px; gap: 8px; height: 44px; }
+.sp-tab { position: relative; display: flex; align-items: center; justify-content: center; gap: 5px; height: 44px; margin: 0; padding: 0; box-sizing: border-box; cursor: pointer; background: none; border: 12px solid transparent;
+  border-image: url(../assets/ui/btn_wood.webp) 120 120 fill / 22px 26px / 0 stretch; font: 700 12.5px var(--head); letter-spacing: 0; color: #f0d6a4; text-shadow: 0 1px 2px #1b0d04; white-space: nowrap; }
+.sp-tab svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
+.sp-tab.on { border-image-source: url(../assets/ui/btn_gold.webp); color: #4a2a06; text-shadow: 0 1px 0 rgba(255,255,255,.45); }
+.sp-dot { position: absolute; top: -13px; right: -13px; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ff8a70, #c8321f); box-shadow: 0 0 0 2px #fff4dc; }
+.sp-title { grid-column: 1 / 3; margin: 0; display: flex; align-items: center; justify-content: center; height: 44px; }
+#app #sheet-layer .sheet.shop .sp-title { font: 700 25px/44px var(--display); color: var(--ink); text-shadow: none; padding: 0 0 0 70px; }
+.sp-coins { display: flex; align-items: center; justify-content: center; gap: 4px; height: 44px; color: var(--ink); }
+.sp-coins b { font: 800 20px/1 var(--head); }
+.sp-coins .ic { width: 24px; height: 24px; }
 
-/* Seite: Blöcke mit gleichen Überschriften; der freie Platz verteilt sich gleichmäßig dazwischen */
+/* Seite: Blöcke mit gleichen Überschriften; der freie Platz verteilt sich gleichmäßig dazwischen (Helden) oder gehört dem Rucksack (.rs) */
 .sp-page { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; padding-top: 12px; }
-.sheet.shop > .sp-page { flex: 1 1 0; }
-.sp-h { display: flex; justify-content: space-between; align-items: baseline; height: 18px; margin: 0 2px 6px; }
-.sp-h b { font: 700 13px/18px var(--head); color: var(--ink); letter-spacing: .02em; }
-.sp-h span { font: 600 11.5px/18px var(--body); color: var(--p-muted); white-space: nowrap; }
+.sheet.shop > .sp-page { flex: 1 1 0; } .sp-page.rs { gap: 12px; }
+.sp-h { display: flex; justify-content: space-between; align-items: baseline; height: 20px; margin: 0 2px 6px; }
+.sp-h b { font: 700 15px/20px var(--head); color: var(--ink); letter-spacing: .02em; }
+.sp-h span { font: 600 12.5px/20px var(--body); color: var(--p-muted); white-space: nowrap; }
 .sp-h span i { font-style: normal; color: #2f7a1f; }
 
 /* ---------- Helden-Seite ---------- */
@@ -68,21 +68,18 @@
 /* ---------- Rucksack-Seite ---------- */
 .sp-offers { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .sp-card { position: relative; display: flex; flex-direction: column; align-items: stretch; height: 140px; margin: 0; padding: 0; box-sizing: border-box; border-radius: 10px; overflow: hidden; min-width: 0; cursor: pointer; text-align: center;
-  background: #fffaf0; border: 2.5px solid color-mix(in srgb, var(--el) 78%, #3d2410); box-shadow: 0 3px 0 var(--wood2); color: var(--ink); }
-.sp-card .art { position: relative; flex: none; height: 60px; background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--el) 38%, #fff), var(--el)); }
-.sp-card .art .ic { position: absolute; left: 50%; top: 5px; width: 50px; height: 50px; margin-left: -25px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+  background: linear-gradient(180deg, #fffaf0, #f6e8c8); border: 0; box-shadow: inset 0 0 0 2px #c9ab74, 0 2px 0 #8a6231, 0 3px 5px rgba(70,35,5,.25); color: var(--ink); }
+.sp-card .art { position: relative; flex: none; height: 64px; }
+.sp-card .art .ic { position: absolute; left: 50%; top: 8px; width: 50px; height: 50px; margin-left: -25px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
 .sp-card .art .plus { position: absolute; right: 3px; top: 3px; padding: 0 4px; border-radius: 6px; background: rgba(42,26,8,.75); color: #ffe9b8; font: 800 10px/14px var(--body); font-style: normal; }
-.sp-card > b { flex: none; height: 28px; margin-top: 3px; padding: 0 3px; display: flex; align-items: center; justify-content: center; text-align: center; font: 800 12px/14px var(--body); color: var(--ink); -webkit-hyphens: manual; hyphens: manual; }
-.sp-card .for { flex: none; height: 16px; display: flex; align-items: center; justify-content: center; gap: 4px; font: 700 11.5px/16px var(--body); color: var(--p-muted); white-space: nowrap; }
-.sp-card .for .sp-who { position: static; width: 15px; height: 15px; box-shadow: none; border: 1.5px solid var(--c); }
 .sp-card .row { margin-top: auto; height: 24px; padding-bottom: 3px; box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
 .sp-card .row .sh { display: grid; place-items: center; }
 .sp-card .row .pr { display: flex; align-items: center; justify-content: center; gap: 2px; font: 800 14px var(--head); color: var(--ink); }
 .sp-card .row .pr .ic { width: 15px; height: 15px; }
 .sp-card .row .pr.free { font: 800 12px var(--body); color: #3d7a1e; }
 .sp-shape { display: grid; gap: 1.5px; }
-.sp-shape u { width: 5.5px; height: 5.5px; border-radius: 1.5px; background: color-mix(in srgb, var(--el) 70%, #3d2410); }
-.sp-card.gone { background: rgba(110,67,29,.06); border: 2.5px dashed var(--p-line-2); box-shadow: none; cursor: default; }
+.sp-shape u { width: 5.5px; height: 5.5px; border-radius: 1.5px; background: #8a6231; }
+.sp-card.gone { background: rgba(110,67,29,.07); box-shadow: none; cursor: default; }
 .sp-card.off .art, .sp-card.off > b, .sp-card.off .for, .sp-card.off .sh { opacity: .45; }
 /* rot ist, was fehlt: der Preis bei zu wenig Sternfunken, die Form bei zu wenig Platz */
 .sp-card.poor .pr { color: var(--red2); }
@@ -90,7 +87,7 @@
 .sp-card.off:not(.poor) .sh { opacity: 1; }
 .sp-card.off:not(.poor) .sh u { background: var(--red2); }
 .sp-card.lifted { opacity: .3; }
-.sp-offers.frozen .sp-card:not(.gone) { border-color: #6fb3e6; box-shadow: 0 0 0 2px #cfeaff, 0 0 12px rgba(120,190,255,.7), 0 3px 0 var(--wood2); }
+.sp-offers.frozen .sp-card:not(.gone) { background: linear-gradient(180deg, #fbfdff, #d5e9f8); box-shadow: inset 0 0 0 2px #6fb3e6, 0 0 0 2px #cfeaff, 0 0 12px rgba(120,190,255,.7), 0 2px 0 #4a7fa8; }
 /* ausgewählt – auch auf einer eingefrorenen Karte */
 .sp-offers .sp-card.sel:not(.gone) { z-index: 2; box-shadow: 0 0 0 2px #fffdf4, 0 0 0 5px #f0ac22, 0 0 11px 6px rgba(240,172,34,.6); }
 /* Rückgabe: liegt beim Ziehen eines gepackten Stücks über der Kartenreihe */
@@ -102,15 +99,17 @@
 .drag-piece .sp-back { display: flex; }
 .sp-offers.hit .sp-back { background: #fbe1d6; border-style: solid; border-color: var(--red); box-shadow: 0 0 0 3px rgba(200,67,47,.25); }
 
-/* Rucksack: liegt mittig auf einer festen Fläche und wächst mit der Sattlerei hinein */
-.sp-table { width: 100%; height: var(--th, 234px); box-sizing: border-box; border-radius: 14px; background: rgba(110,67,29,.07); box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.16); display: flex; align-items: center; justify-content: center; gap: 6px; }
-.sp-bag { position: relative; flex: none; border-radius: 14px; box-sizing: border-box;
-  background: linear-gradient(180deg, #94633a, #6b4426); box-shadow: inset 0 0 0 2px #3d2410, inset 0 2px 0 2px rgba(255,220,170,.18), 0 3px 0 #3d2410; }
-.sp-bag::before { content: ''; position: absolute; inset: 4.5px; border-radius: 10px; border: 1.5px dashed rgba(255,226,170,.5); pointer-events: none; }
-.sp-cell { position: absolute; width: var(--sc, 46px); height: var(--sc, 46px); border-radius: 7px; background: rgba(34,18,7,.4); box-shadow: inset 0 2px 3px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,220,160,.08); }
-.sp-it { position: absolute; border-radius: 8px; overflow: hidden; box-sizing: border-box; cursor: pointer;
-  background: linear-gradient(165deg, #fbf0d2, #dcc594);
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--el) 70%, #fff8e6), inset 0 0 0 3px rgba(255,255,255,.35), inset 0 -7px 9px rgba(0,0,0,.1), 0 1.5px 2.5px rgba(0,0,0,.55); }
+/* Rucksack: gemalter Rahmen, dunkles Leder, helle Fächer. Er liegt mittig auf der freien Fläche und füllt sie (fitCell) */
+.sp-table { width: 100%; flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 13px; }
+.sp-bag { position: relative; flex: none; box-sizing: border-box; isolation: isolate; }
+.sp-bag::before { content: ''; position: absolute; z-index: -1; inset: -5px; border: 15px solid transparent; border-image: url(../assets/ui/panel.webp) 110 / 15px stretch; filter: drop-shadow(0 4px 5px rgba(60,30,5,.45)); pointer-events: none; }
+.sp-bag::after { content: ''; position: absolute; z-index: -2; inset: 4px; border-radius: 6px; background: radial-gradient(circle at 50% 40%, #7a4f2b, #4f301a); }
+.sp-cell { position: absolute; width: var(--sc, 46px); height: var(--sc, 46px); border-radius: 7px; background: rgba(30,14,4,.42); box-shadow: inset 0 2px 4px rgba(0,0,0,.4); }
+/* Ein Stück: Fläche (--t1, --t2), feine Linie innen (--rim), Rand außen (--ring) und sein Schatten oder Leuchten (--glanz, bei freien Formen --glow).
+   Jeder Zustand ändert nur diese Farben – so sieht er bei eckigen Stücken und freien Formen gleich aus. */
+.sp-it { --t1: #fffaf0; --t2: #f0dfb8; --rim: #fff8e4; --rw: 1.5px; --ring: transparent; --gw: 2.5px; --glanz: 0 1.5px 2.5px rgba(0,0,0,.5); --glow: drop-shadow(0 1.5px 1.2px rgba(0,0,0,.55));
+  position: absolute; border-radius: 8px; overflow: hidden; box-sizing: border-box; cursor: pointer; background: linear-gradient(170deg, var(--t1), var(--t2));
+  box-shadow: inset 0 0 0 var(--rw) var(--rim), inset 0 -5px 8px rgba(150,100,40,.16), 0 0 0 var(--gw) var(--ring), var(--glanz); }
 .sp-im { position: absolute; max-width: none; display: block; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
 .sp-who { position: absolute; left: 3px; top: 3px; width: 17px; height: 17px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid #fff8e6; background: var(--c); object-fit: cover; box-shadow: 0 0 0 1.5px var(--c), 0 1px 2px rgba(0,0,0,.5); z-index: 2; }
 /* Fassung: das Fundstück, das seit dem Vereinen im Stück steckt (so groß wie das Gesicht des Trägers, ihm gegenüber) */
@@ -125,16 +124,9 @@
 .sp-set.br { right: 3px; bottom: 3px; }
 .sp-card .art .sp-set { left: 4px; top: 4px; }
 .sp-l2 .up { color: #2a6a1c; }
-/* Ausgewählt: weißer und goldener Rand – wie die gewählte Karte im Angebot, in jedem Zustand gleich deutlich.
-   Es gibt immer nur ein Stück mit weißem Rand; seine Partner (.mate) leuchten nur golden. Steht über allen anderen Rändern (.fuse, .slid …). */
-.sp-table .sp-it.sel, .sp-side .sp-it.sel { z-index: 4; box-shadow: inset 0 0 0 2px #fffdf4, 0 0 0 3px #ffc62e, 0 0 11px 4px rgba(255,190,60,.95); }
-/* Ruht: Grau ist der Inhalt, nie das ganze Stück – sonst würden Rand und Leuchten der Auswahl mit grau.
-   Was beim Ziehen aufleuchtet (würde hier wirken oder verschmelzen), ist nicht grau. */
 .sp-it.lifted { opacity: .25; }
-.sp-it.hit { box-shadow: 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
 /* Verdrängtes: gleitet beim Ziehen an seinen neuen Platz (muss es sich drehen oder in die Tasche, erscheint es dort neu) */
 .drag-piece .sp-table .sp-it, .drag-offer .sp-table .sp-it { transition: transform .14s ease-out; }
-.sp-it.slid, .sp-it.sp-new { z-index: 2; box-shadow: 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
 .sp-it.out, .shoving .sp-bag .sp-it.lifted { opacity: 0; }   /* der alte Platz gehört jetzt den anderen */
 .sp-it.sp-new { animation: spNew .14s ease-out; }
 @keyframes spNew { from { opacity: 0; } }
@@ -144,17 +136,13 @@
 /* was am Finger hängt */
 .sp-fly { position: fixed; z-index: 9500; margin: 0; pointer-events: none; }
 .sp-ghost { transform: rotate(-3deg); }
-.sp-ghost > .sp-it { cursor: default; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--el) 70%, #fff8e6), 0 10px 14px rgba(0,0,0,.5); }
+.sp-ghost > .sp-it { cursor: default; --glanz: 0 10px 14px rgba(0,0,0,.5); --glow: drop-shadow(0 8px 7px rgba(0,0,0,.5)); }
 .sp-slot.sp-fly { box-shadow: 0 8px 12px rgba(0,0,0,.45); }
 .sp-fly.home { transition: left .15s ease-out, top .15s ease-out; }
 
 /* ---------- Fundstücke und Vereinen ---------- */
-/* Fundstücke gehören keinem Helden: grünes Feld ohne Gesicht. Ein grüner Punkt auf der Fuge zeigt, wessen Stück sie stärken. */
 .sp-card.find .for { font-weight: 800; letter-spacing: .03em; color: #3d7a1e; }
-.sp-it.find { background: linear-gradient(165deg, #f6f9de, #cde0a0); }
-/* Kristalle: kühles Blauviolett. Oben links steht, alle wie viel Sekunden sie sich entladen */
-.sp-card.kri .for, .sp-l1 small.fnd.kri { color: #5a4bb0; }
-.sp-it.find.kri { background: linear-gradient(165deg, #f3f0ff, #c9c4f0); }
+/* Kristalle: Oben links steht, alle wie viel Sekunden sie sich entladen */
 .sp-secs { position: absolute; z-index: 3; left: 2px; top: 2px; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; display: block; text-align: center; pointer-events: none;
   background: radial-gradient(circle at 40% 30%, #6a59c4, #3a2c86); border: 1.5px solid #d9d2ff; box-shadow: 0 1px 2px rgba(0,0,0,.5); color: #fff; font: 800 8px/17px var(--body); font-style: normal; white-space: nowrap; }
 .sp-secs b { font: 800 11.5px/17px var(--body); }
@@ -164,34 +152,31 @@
 .sp-it.fz.used .sp-x2 { opacity: .45; }
 .sp-secs.up { background: radial-gradient(circle at 40% 32%, #fff6c4, #f2b02e); border-color: #6b3d00; color: #5a3200; }
 .sp-it.fz.used .sp-secs { opacity: .45; }
-.sp-link { position: absolute; z-index: 6; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; box-sizing: border-box; pointer-events: none;
-  background: radial-gradient(circle at 40% 35%, #f6ffdc, #8ed45a); border: 1.5px solid #2f5a16; box-shadow: 0 0 5px 1px rgba(160,235,110,.9); }
-/* hat einen Zwilling (Verschmelzen möglich) */
-.sp-it.fuse { box-shadow: inset 0 0 0 1.5px #e9a92c, inset 0 0 0 3px rgba(255,236,170,.7), inset 0 -7px 9px rgba(0,0,0,.1), 0 1.5px 2.5px rgba(0,0,0,.55); }
-.sp-it.fz { z-index: 3; box-shadow: inset 0 0 0 1.5px #e9a92c, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
+/* ---------- Zustände eines Stücks ---------- */
+/* Golden: Partner des gewählten Stücks (.mit), ein Ziel zum Draufziehen (.goal), es hilft oder wacht hier auf (.passt, .wach), rückt zur Seite (.slid, .sp-new) oder steckt in der Vorschau (.fz) */
+.sp-it:is(.mit, .goal, .passt, .wach, .fz, .hit, .slid, .sp-new, .gold) { --rim: #e9a92c; --ring: #ffd24a; --glanz: 0 0 9px 2px rgba(255,180,60,.9); --glow: drop-shadow(0 0 4px rgba(255,180,60,.9)); }
+.sp-it:is(.slid, .sp-new) { z-index: 2; } .sp-it:is(.mit, .goal, .passt, .fz) { z-index: 3; }
+/* Grün: Dessen Träger würde das gezogene Fundstück hier stärken */
+.sp-it.near:not(.gold) { --ring: #9be07f; --glanz: 0 0 9px 2px rgba(140,230,110,.9); --glow: drop-shadow(0 0 4px rgba(140,230,110,.9)); }
+/* Gewählt: weißer und goldener Rand, wie die gewählte Karte im Angebot. Nur eins hat ihn, und er steht über allen anderen. */
+.sp-it.sel { z-index: 4; --rim: #fffdf4; --rw: 2px; --ring: #ffc62e; --gw: 3px; --glanz: 0 0 11px 4px rgba(255,190,60,.95); --glow: drop-shadow(0 0 5px rgba(255,190,60,1)); }
 .sp-it.fz.used .sp-im { opacity: .45; }
-.sp-it.near { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--el) 70%, #fff8e6), 0 0 0 2.5px #9be07f, 0 0 9px 2px rgba(140,230,110,.9); }
-.sp-it.near.gold { box-shadow: inset 0 0 0 1.5px #e9a92c, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
-.drag-piece .sp-link, .drag-offer .sp-link { display: none; }
+/* Wem ein Stück gehört, seine Familie und seine Zahlen stehen erst da, wenn man danach fragt: am gewählten Stück und seinen Partnern, an Zielen und an dem, was am Finger hängt */
+:is(.sp-table, .sp-side) .sp-it:not(.sel, .mit, .goal, .passt, .near, .fz) > :is(.sp-who, .fsg, .sp-secs:not(.up), .sp-x2, .num) { display: none; }
+/* Ist im Rucksack etwas gewählt, tritt der Rest zurück */
+.wahl .sp-it:not(.mit) { --t1: #a48a62; --t2: #8a7049; --rim: #b39a72; } .wahl .sp-it:not(.mit) > .sp-im { filter: brightness(.74) saturate(.7); }
+.sp-cell.mate { box-shadow: inset 0 0 0 2px #ffd24a, inset 0 0 8px 1px rgba(255,190,70,.55), 0 0 7px 1px rgba(255,180,60,.75); }
 @keyframes spBorn { 0% { filter: brightness(2.2); scale: 1.12; } 100% { filter: none; scale: 1; } }
 .sp-it.born { z-index: 5; animation: spBorn .45s ease-out; }
 
-/* ---------- Sternfelder ---------- */
-/* Sternmarke auf der Fuge: blass mit hohlem Stern = wartet, golden mit dunklem Stern = erfüllt */
-.sp-star { position: absolute; z-index: 6; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 50%; box-sizing: border-box; display: grid; place-items: center; pointer-events: none;
-  background: #eadfc6; border: 1.5px solid #8a6f48; box-shadow: 0 0 0 1px rgba(60,35,10,.25); }
-.sp-star svg { width: 9px; height: 9px; display: block; fill: none; stroke: #8a6f48; stroke-width: 2.2; stroke-linejoin: round; }
-.sp-star.on { background: radial-gradient(circle at 40% 32%, #fff6c4, #f2b02e); border-color: #6b3d00; box-shadow: 0 0 5px 1px rgba(255,200,80,.9); }
-.sp-star.on > svg, .sp-star b.on svg { fill: #5a3200; stroke: none; }
-/* zwei Stücke zeigen auf dieselbe Fuge: Die zweite Hälfte der Marke gehört dem Stück rechts bzw. unten */
-.sp-star b { position: absolute; inset: -1.5px; border-radius: 50%; box-sizing: border-box; display: grid; place-items: center; background: #eadfc6; border: 1.5px solid #8a6f48; }
-.sp-star b.on { background: radial-gradient(circle at 40% 32%, #fff6c4, #f2b02e); border-color: #6b3d00; }
-.sp-star.v b { clip-path: inset(0 0 0 50%); }
-.sp-star.h b { clip-path: inset(50% 0 0 0); }
-.sp-star.rest, .sp-star b.rest { filter: grayscale(.85) brightness(.9); }
-/* der Partner eines erfüllten Sternfelds leuchtet, wenn das Stück angetippt ist */
-.sp-it.mate { z-index: 3; box-shadow: inset 0 0 0 1.5px #e9a92c, 0 0 0 2px #ffd24a, 0 0 6px 1px rgba(255,180,60,.6); }
-.sp-cell.mate { box-shadow: inset 0 0 0 2px #ffd24a, inset 0 0 8px 1px rgba(255,190,70,.55), 0 0 7px 1px rgba(255,180,60,.75); }
+/* ---------- Goldene Marken: Hier wirken zwei Stücke zusammen ---------- */
+.sp-gm { position: absolute; z-index: 6; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; display: grid; place-items: center; pointer-events: none;
+  background: radial-gradient(circle at 40% 32%, #fff8d0, #ffc845 48%, #c47d12); box-shadow: 0 0 0 1.5px #5b3206, 0 0 7px 2px rgba(255,200,70,.95); }
+.sp-gm svg { width: 13px; height: 13px; display: block; fill: #6b3a04; }
+/* ein Sternfeld, das noch wartet: blass mit hohlem Stern */
+.sp-gm.leer { background: #eadfc6; box-shadow: 0 0 0 1.5px #8a6f48, 0 1px 3px rgba(40,20,0,.5); } .sp-gm.leer svg { width: 12px; height: 12px; fill: none; stroke: #8a6f48; stroke-width: 2.2; stroke-linejoin: round; }
+.sp-gm.lit { animation: spLit .5s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes spLit { 0% { transform: scale(2.1); } 100% { transform: scale(1); } }
 /* ---------- Paket B: Sterne am Fundstück, Verschmelzen, Glanzstücke ---------- */
 /* Sterne und die Zahl des Keimlings stehen mittig am Stück: eine Zeile über die ganze Breite, der Inhalt in der Mitte */
 .sp-it .pill, .sp-card .art .pill { position: absolute; z-index: 2; left: 0; right: 0; display: flex; justify-content: center; pointer-events: none; font-style: normal; }
@@ -208,18 +193,16 @@
 .sp-card .art .pill.stars { bottom: 1px; }
 /* der Stern, den der Feenstaub dazugibt, schimmert rosa wie der Staub */
 .pill.stars img.up { filter: hue-rotate(-75deg) saturate(1.2) brightness(1.15); }
-/* Glanzstücke: goldene Karte, goldenes Feld; der Feenstaub stärkt Fundstücke – seine Punkte sind golden */
-.sp-card.glanz .for, .sp-l1 small.fnd.gl { color: #9a6a08; }
-.sp-it.find.glanz { background: linear-gradient(165deg, #fff8d8, #f1d282); }
-.sp-link.gold { background: radial-gradient(circle at 40% 35%, #fffbe0, #f2c14e); border-color: #6b4708; box-shadow: 0 0 5px 1px rgba(255,205,90,.95); }
-/* niedrige Schirme (iPhone SE): Das Fenster nutzt die ganze Höhe, die Fläche für den Rucksack wird flacher (cellFor passt die Felder an) */
+/* schmale Schirme (360 Punkte): eine Spur kleiner, damit nichts abgeschnitten wird */
+@media (max-width: 380px) { .sheet.shop .rc-role { font-size: 10.8px; letter-spacing: -.01em; } }
+@media (max-width: 370px) { .sheet.shop .sp-fx { font-size: 12px; } .sheet.shop .sp-tab { font-size: 11.5px; } }
+/* niedrige Schirme (iPhone SE): Das Fenster nutzt die ganze Höhe, der Rucksack bekommt weniger davon (fitCell) */
 @media (max-height: 740px) {
-  #sheet-layer .sheet.shop { --th: 214px; max-height: calc(100dvh - 16px); }
+  #sheet-layer .sheet.shop { max-height: calc(100dvh - 16px); }
   .sheet.shop > .sp-page { padding-top: 6px; }
   .sheet.shop .rc-art { aspect-ratio: 4 / 4.6; }
   .sheet.recruit.shop .rc-btns .btn { height: 50px; min-height: 50px; }
 }
-@media (max-height: 655px) { #sheet-layer .sheet.shop { --th: 187px; } }
 .sheet.shop .sp-info { height: 84px; }
 
 /* ---------- Infofeld ---------- */
@@ -243,25 +226,15 @@
 .sp-l1 { display: flex; align-items: center; gap: 6px; min-width: 0; height: 17px; white-space: nowrap; }
 .sp-l1 b { font: 700 13.5px/17px var(--head); color: var(--ink); }
 .sp-l1 small { font: 600 11.5px/17px var(--body); color: var(--p-muted); }
-.sp-pip { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1.5px var(--ink2); }
 .sp-l2 { min-width: 0; height: 16px; font: 700 12px/16px var(--body); color: var(--ink); white-space: nowrap; }
 .sp-l2 i { font-style: normal; margin: 0 5px; color: var(--p-muted); }
 .sp-l2 .neg, .sp-info .warn { color: var(--red2); }
 .sp-l2 .mut { font-weight: 600; color: var(--p-muted); }
-.sp-l2.tr { font-weight: 600; }
-.sp-l2.tr .tt-on { color: #2a6a1c; font-weight: 700; }
-.sp-l2.tr .tt-off { color: var(--p-muted); }
 .sp-l3 { display: flex; align-items: center; gap: 3px; min-width: 0; height: 15px; font: 600 11.5px/15px var(--body); color: var(--p-muted); white-space: nowrap; }
 .sp-l3 b { color: var(--ink); }
 .sp-l3 .ic { width: 13px; height: 13px; flex: none; }
 .sp-l3 .val { margin-left: 3px; font-weight: 800; color: var(--ink); }
 .sp-l3 .warn { font-weight: 700; }
-.sp-turn { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 60px; height: 46px; margin: 0; padding: 0; border: 0; border-radius: 10px; cursor: pointer;
-  background: linear-gradient(180deg, #9a6732, var(--wood)); color: #ffe9b8; box-shadow: 0 2px 0 var(--wood2), inset 0 1px 0 rgba(255,255,255,.25); }
-.sp-turn svg { width: 18px; height: 18px; fill: currentColor; }
-.sp-turn span { font: 700 9.5px/10px var(--head); letter-spacing: .05em; text-transform: uppercase; }
-.sp-turn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--wood2); }
-.sp-l1 small.fnd { font-weight: 800; color: #3d7a1e; }
 .sp-fx .g.gold { background: radial-gradient(circle at 40% 35%, #fff3b8, #f0ae2c); box-shadow: 0 0 0 1.5px #6b3d00; }
 .sp-fx .g.gold svg { fill: #5a3200; }
 .sp-fx .g.find { background: #4f9a2c; }
@@ -271,20 +244,17 @@
 /* Karte „Der Rucksack“: statt eines Bildes der Rucksack selbst, schon gepackt */
 .ul-pic.pk-pic { height: 188px; display: flex; align-items: center; justify-content: center;
   background: radial-gradient(ellipse at 50% 46%, #6a4a2a 0, #3a2412 62%, #24150a 100%); }
-.pk-pic .sp-bag { box-shadow: inset 0 0 0 2px #3d2410, inset 0 2px 0 2px rgba(255,220,170,.18), 0 3px 0 #2a1808, 0 8px 18px rgba(0,0,0,.55); }
 .pk-pic .sp-it { cursor: default; }
 .ul-pic.pk-pic .sp-im { object-fit: contain; object-position: 50% 50%; }
 .ul-pic.pk-pic .sp-who { width: 17px; height: 17px; }
 /* das Stück, das gerade auf ein anderes gezogen wird */
-.sp-it.hung { z-index: 8; rotate: -7deg; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--el) 70%, #fff8e6), 0 7px 9px rgba(0,0,0,.55); }
+.sp-it.hung { z-index: 8; rotate: -7deg; --glanz: 0 7px 9px rgba(0,0,0,.55); }
 /* Karte „Vereinen“: vorher und nachher */
 .pk-eq { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .pk-arrow { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 40% 32%, #fff6c4, #f2b02e); box-shadow: 0 0 0 1.5px #6b3d00, 0 2px 6px rgba(0,0,0,.5); }
 .pk-arrow svg { width: 17px; height: 17px; fill: #5a3200; }
 
-/* Knöpfe: alle drei gleich hoch und in derselben Form */
 .sheet.shop .rc-btns { margin-top: 12px; }
-#app #sheet-layer .sheet.shop .rc-btns .btn { border-radius: 12px; margin: 0; }
 
 @keyframes spNope { 20% { translate: -4px 0; } 50% { translate: 4px 0; } 80% { translate: -2px 0; } }
 .nope { animation: spNope .28s ease-out; }
@@ -338,7 +308,7 @@
 .cx-row > .cx-bag { flex: none; width: 30px; height: 30px; border-radius: 8px; box-sizing: border-box; display: grid; place-items: center;
   background: linear-gradient(180deg, #94633a, #6b4426); box-shadow: inset 0 0 0 1.5px #3d2410, inset 0 0 0 3px rgba(255,226,170,.22); }
 .cx-bag svg { width: 17px; height: 17px; fill: #ffe9b8; }
-/* Kodex: Sternmarke und Medaillon als Zeichen ihrer Zeilen (beide im 30-px-Feld wie die übrigen) */
+/* Kodex: Sternfeld und Medaillon als Zeichen ihrer Zeilen (beide im 30-px-Feld wie die übrigen) */
 .cx-row > .cx-sm { flex: none; width: 30px; height: 30px; display: grid; place-items: center; }
 .cx-sm svg { box-sizing: border-box; width: 24px; height: 24px; padding: 5px; border-radius: 50%; background: radial-gradient(circle at 40% 32%, #fff6c4, #f2b02e); border: 1.5px solid #6b3d00; fill: #5a3200; box-shadow: 0 0 5px 1px rgba(255,200,80,.7); }
 .cx-row > .cx-md { flex: none; width: 30px; height: 30px; display: block; }
@@ -398,27 +368,22 @@
 .tipbox.mx-star-tip { max-width: 330px; }
 
 /* ---------- Seitentasche ---------- */
-/* Dasselbe Leder wie der Rucksack, mit zwei Riemen daran befestigt. Was hier liegt, ist matt: Es wirkt nicht im Kampf. */
-.sp-side { position: relative; flex: none; border-radius: 13px; box-sizing: border-box;
-  background: linear-gradient(180deg, #94633a, #6b4426); box-shadow: inset 0 0 0 2px #3d2410, inset 0 2px 0 2px rgba(255,220,170,.18), 0 3px 0 #3d2410; }
-.sp-side::before { content: ''; position: absolute; inset: 4px; border-radius: 9.5px; border: 1.5px dashed rgba(255,226,170,.5); pointer-events: none; }
-.sp-strap { position: absolute; left: -11px; width: 16px; height: 11px; margin-top: -5.5px; border-radius: 4px; pointer-events: none;
-  background: linear-gradient(#b47a43, #7c4a22); box-shadow: 0 0 0 1.5px #3d2410, 0 2.5px 2px rgba(0,0,0,.35); }
+/* Zwei Plätze neben dem Rucksack, ohne Rahmen. Was hier liegt, ist matt: Es wirkt nicht im Kampf. */
+.sp-side { position: relative; flex: none; }
+.sp-side .sp-cell { display: grid; place-items: center; background: rgba(110,67,29,.13); box-shadow: inset 0 2px 4px rgba(70,35,5,.25), inset 0 0 0 1px rgba(110,67,29,.12); }
+.sp-side .sp-cell svg { width: 20px; height: 20px; fill: rgba(110,67,29,.45); display: block; }
 .sp-it.aside .sp-im { opacity: .78; }
-.sp-it.aside { background: linear-gradient(165deg, #e4dac2, #c3b18a); }
-.sp-it.aside.find { background: linear-gradient(165deg, #dfe4cc, #b9c79b); }
-.sp-it.aside.find.kri { background: linear-gradient(165deg, #dcd9ea, #b1add0); }
+.sp-it.aside { --t1: #ece2ca; --t2: #cdbb93; }
 .sp-it.aside .sp-shape { position: absolute; right: 3px; bottom: 3px; z-index: 2; gap: 1px; padding: 2px; border-radius: 4px; background: rgba(42,26,8,.72); }
 .sp-it.aside .sp-shape u { width: 4px; height: 4px; border-radius: 1px; background: #ffe9b8; }
 /* Ziel beim Ziehen: Hier würde etwas entstehen (verschmelzen, vereinen). Es leuchtet ruhig auf und ab, unter dem Finger bleibt es hell. */
-.sp-it.goal { z-index: 3; box-shadow: inset 0 0 0 1.5px #e9a92c, 0 0 0 2.5px #ffd24a, 0 0 8px 2px rgba(255,190,70,.85); }
 .sp-it.goal::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(circle, rgba(255,226,130,.75), rgba(255,200,80,.25) 75%); animation: spZiel 1.1s ease-in-out infinite alternate; }
 .sp-it.poly.goal::after { display: none; } .sp-it.poly.goal .sp-poly .in { stroke: #ffe9a0; stroke-width: 4; animation: spZiel 1.1s ease-in-out infinite alternate; }
 @keyframes spZiel { from { opacity: 0; } to { opacity: .8; } }
-.sp-it.goal.hit, .sp-it.hit.goal { z-index: 5; scale: 1.07; box-shadow: inset 0 0 0 1.5px #e9a92c, 0 0 0 3px #ffd24a, 0 0 13px 5px rgba(255,190,70,1); }
+.sp-it.goal.hit, .sp-it.hit.goal { z-index: 5; scale: 1.07; --gw: 3px; --glanz: 0 0 13px 5px rgba(255,190,70,1); }
 .sp-it.hit.goal::after, .sp-it.hit.goal .sp-poly .in { animation: none; opacity: .55; }
-.pk-side { display: flex; align-items: center; justify-content: center; gap: 6px; }
-.pk-pic .sp-side { box-shadow: inset 0 0 0 2px #3d2410, inset 0 2px 0 2px rgba(255,220,170,.18), 0 3px 0 #2a1808, 0 8px 18px rgba(0,0,0,.55); }
+.pk-side { display: flex; align-items: center; justify-content: center; gap: 15px; }
+.pk-pic .sp-side .sp-cell { background: rgba(255,235,200,.16); box-shadow: inset 0 0 0 1.5px rgba(255,225,170,.35); } .pk-pic .sp-side .sp-cell svg { fill: rgba(255,226,170,.55); }
 /* schmale Schirme (375 Punkte): dieselben Zeilen etwas enger gesetzt, damit keine abgeschnitten wird */
 @media (max-width: 385px) {
   .sp-info { padding: 0 8px; }
@@ -427,8 +392,6 @@
   .sp-l1 b { font-size: 12.5px; }
   .sp-l1 small { font-size: 11.5px; }
   .sp-l3 { font-size: 11.5px; }
-  .sp-turn { width: 54px; }
-.sp-turn span { font-size: 8.5px; letter-spacing: .02em; }
 }
 
 /* ---------- Familien der Waldfunde ---------- */
@@ -437,19 +400,14 @@
   background: var(--c); border: 1.5px solid #fffaf0; box-shadow: 0 1px 2px rgba(40,20,5,.45); }
 .fsg.r { left: auto; right: 1px; }
 .fsg svg { width: 11px; height: 11px; display: block; fill: #fff; }
-.sp-it.find.fam:not(.glanz) { background: linear-gradient(120deg, var(--bg) 25%, var(--bg2) 75%); }
-.sp-it.aside.find.fam { background: linear-gradient(120deg, color-mix(in srgb, var(--bg) 72%, #9c8a68), color-mix(in srgb, var(--bg2) 72%, #9c8a68)); }
 .sp-it.fz.used .fsg { opacity: .45; }
 /* die Zahl des Keimlings hängt am Zeichen: ein dunkles Band bis zum rechten Rand */
 .sp-it.fam .pill.num { left: 9px; right: 2px; top: 3px; }
 .sp-it.fam .pill.num u { flex: 1; padding: 0 0 0 9px; text-align: center; font-size: 9.5px; letter-spacing: -.02em; }
-/* goldene Lasche zwischen zwei Verwandten, die sich berühren */
-.sp-kin { position: absolute; z-index: 6; box-sizing: border-box; border-radius: 5px; pointer-events: none; background: linear-gradient(#ffe9a0, #f2b92f); border: 1.5px solid #7a4a10; box-shadow: 0 1px 2px rgba(0,0,0,.4); }
 /* Schild einer Familie: Zeichen und Name */
 .fa { flex: none; display: inline-flex; align-items: center; gap: 4px; font: 800 12px/1 var(--body); font-style: normal; color: var(--c); white-space: nowrap; }
 .fa svg { flex: none; width: 12px; height: 12px; display: block; fill: currentColor; }
 .fa.bare svg { width: 14px; height: 14px; }
-.sp-card .for .fa + .fa { margin-left: 3px; }
 /* Waldfunde in Medaillons, Kodex, Heldenblatt, Begegnungen und Rezepten: heller Grund und Rahmen in der Farbe der Familie */
 .rk-m.fd.fam .rk-d { background: radial-gradient(circle at 50% 32%, #fffdf2, color-mix(in srgb, var(--bg) 88%, var(--fc)) 62%, color-mix(in srgb, var(--bg2) 62%, var(--fc))); border-color: color-mix(in srgb, var(--fc) 60%, #1a0f07); }
 .rk-m.fd.fam.ready { box-shadow: 0 3px 0 #1a0f07, 0 5px 9px rgba(0,0,0,.55), 0 0 9px 1px color-mix(in srgb, var(--fc) 70%, #fff); }
@@ -481,7 +439,6 @@
 
 /* ---------- Begegnungen (js/encounters.js) ---------- */
 /* Auf der Karte: das Bild der Figur füllt den runden Knoten */
-.en-face { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; display: block; object-fit: cover; }
 /* Alle Seiten liegen in derselben Rasterzelle: Die höchste bestimmt die Höhe des Fensters, beim Umschalten springt nichts */
 .en-ps { display: grid; grid-template-columns: minmax(0, 1fr); }
 .en-p { grid-area: 1 / 1; min-width: 0; display: flex; flex-direction: column; visibility: hidden; opacity: 0; transition: opacity .16s; }

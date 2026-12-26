@@ -5,26 +5,26 @@
    Held → andere Reihe stellt auf oder setzt auf die Bank, Held → „Verkauf“ verkauft. Alles geht auch mit Antippen.
    Gedrückt halten zeigt die Karte eines Helden mit Werten und Fähigkeit.
    Was davon wann offen ist, steht in AG.UNLOCKS.
-   Fundstücke liegen wie Ausrüstung im Rucksack, gehören aber keinem Helden: Ein grüner Punkt auf der Fuge zeigt, wessen Stück sie
-   berühren und stärken. Waldfunde tragen oben links das Zeichen ihrer Familie; berühren sich zwei Verwandte, verbindet sie eine goldene
-   Lasche. Zieht man ein Fundstück auf ein passendes Stück, verschmelzen oder vereinen sie sich (Expedition.packGoal).
-   Verschmolzene tragen ihre Sterne am unteren Rand.
-   Rechts am Rucksack hängt die Seitentasche: zwei Plätze zum Aufheben, je einer für ein Stück jeder Größe (verkleinert, matt).
+   Fundstücke liegen wie Ausrüstung im Rucksack, gehören aber keinem Helden: Sie stärken, wessen Stücke sie berühren. Zieht man ein Fundstück
+   auf ein passendes Stück, verschmelzen oder vereinen sie sich (Expedition.packGoal). Verschmolzene tragen ihre Sterne am unteren Rand.
+   Der Rucksack ist in Ruhe still: nur die Bilder, eine goldene Marke, wo zwei Stücke zusammen wirken (paare), und Mondlicht auf dem, was
+   schläft. Wem ein Stück gehört, seine Familie und seine Zahlen stehen erst da, wenn man es antippt: Dann leuchten es und seine Partner,
+   der Rest tritt zurück.
+   Neben dem Angebot liegt die Seitentasche: zwei Plätze zum Aufheben, je einer für ein Stück jeder Größe (verkleinert, matt).
    Zieht man ein Fundstück auf das gleiche, verschmelzen sie sofort – aus der Tasche, aus dem Angebot und im Rucksack. */
 (function () {
   const X = AG.Screens.expedition;
-  const FULL = 46, G = 3, PAD = 8, SP = 7, SGAP = 6, AIR = 6;  // Rucksack: Feld, Fuge, Lederrand · Seitentasche: Lederrand, Abstand zum Rucksack, Luft am Rand der Fläche
-  let C = FULL, PITCH = C + G;                                 // breite Rucksäcke mit Seitentasche haben etwas kleinere Felder (cellFor)
+  const FULL = 46, G = 3, PAD = 8, RAND = 5;       // Rucksack: Feld in den Bildern der Karten, Fuge, Luft im Rahmen · so weit ragt der Rahmen heraus
+  const GROSS = 76;                                            // größer wird kein Feld, auch wenn der Rucksack klein ist
+  let C = FULL, PITCH = C + G;                                 // im Laden so groß, dass der Rucksack die Fläche füllt (fitCell)
   const setCell = c => { C = c; PITCH = c + G; };
-  /* Flüsterwald: Der Rucksack wächst bis 6×6 und füllt die ganze Fläche. Die Karten sind schmal, die Seitentasche ist die sechste Spalte
-     daneben (zwei Plätze übereinander, zusammen so hoch wie eine Karte). Statt Punkten und Laschen zeigen Pfeile, was was auslöst. */
-  let GR = false;
-  const TW = 49, TH = 46, TG = 5, MAX = AG.PACK.WALD.MAX;   // Platz der Seitentasche dort: Breite, Höhe, Abstand
-  /* Größe der Felder für W × H Felder auf einer Fläche von w × h Punkten, side: daneben liegt die Seitentasche */
-  const cellFor = (W, H, w, h, side) => Math.min(FULL, Math.floor((h - 10 - 2 * PAD - (H - 1) * G) / H),
-    Math.floor((w - 2 * AIR - 2 * PAD - (W - 1) * G - (side ? 2 * SP + SGAP : 0)) / (side ? W + 1 : W)));
-  /* Die Bilder der Karten zeigen den Rucksack immer in voller Größe, auch wenn der Laden dahinter gerade kleinere Felder hat */
-  const full = f => (...a) => { const c = C, g = GR; setCell(FULL); GR = false; try { return f(...a); } finally { setCell(c); GR = g; } };
+  /* Größe der Felder für W × H Felder auf einer Fläche von w × h Punkten */
+  const cellFor = (W, H, w, h) => Math.min(GROSS, Math.floor((h - 2 * (RAND + PAD) - (H - 1) * G) / H), Math.floor((w - 2 * (RAND + PAD) - (W - 1) * G) / W));
+  const TW = 49, TH = 46, TG = 5;   // ein Platz der Seitentasche neben dem Angebot: Breite, Höhe, Abstand
+  /* Die Bilder der Karten zeigen den Rucksack immer in voller Größe, auch wenn der Laden dahinter gerade kleinere Felder hat, und die
+     Seitentasche gleich daneben (karte = 1) */
+  let karte = 0;
+  const full = f => (...a) => { const c = C; setCell(FULL); karte = 1; try { return f(...a); } finally { setCell(c); karte = 0; } };
   const span = n => n * C + (n - 1) * G;
   const GLY = {
     helm: 'M12 3c-4.3 0-7.4 3.1-7.4 7.4V17l-1.4 4h6.9v-8.2H7.4v-2.6h9.2v2.6h-2.7V21h6.9l-1.4-4v-6.6C19.4 6.1 16.3 3 12 3zM11 .6h2V3h-2z',
@@ -46,7 +46,8 @@
 
   /* Bild eines Stücks in einem Feld von w × h Punkten. Lange, schräg gemalte Stücke stehen aufrecht (gedreht: liegen).
      Der Umriss des Motivs liegt mit festem Rand im Feld; oben links bleibt Platz für das Gesicht des Trägers.
-     num: 'bar' und 'low': Unten bleibt Platz für den Balken der Bilanz (battle.js, packView). Sonst: Über dem Bild steht eine Zahl (Keimling) – es rückt darunter, beim Kristall (num = 'e') nach rechts unten neben seine Sekunden. flat: so schräg, wie es gemalt ist (großes Stück in einem Feld). */
+     num: 'bar' und 'low': Unten bleibt Platz für den Balken der Bilanz (battle.js, packView). Sonst: Über dem Bild steht eine Zahl (Keimling) – es rückt darunter, beim Kristall (num = 'e') nach rechts unten neben seine Sekunden.
+     'still': mitten im Feld – im Laden stehen Gesicht, Zeichen und Zahlen erst da, wenn man das Stück antippt. flat: so schräg, wie es gemalt ist (großes Stück in einem Feld). */
   const picture = (id, rot, w, h, face, num, flat) => {
     const I = AG.pdef(id), Z = !flat && AG.isPoly(id) && AG.FORMFIT && AG.FORMFIT[I.icon];
     if (Z) {   // freie Form: Wie das Bild darin liegt, ist gemessen (Feld 46, Fuge 3). Gedreht wird die ganze Form samt Bild.
@@ -61,7 +62,7 @@
     if (rot) { ang += 90; [bw, bh, cx, cy] = [bh, bw, -cy, cx]; }
     const small = w <= C + 3 && h <= C;
     const fam = AG.famsOf(id).length;   // Zeichen der Familie oben links (bei zweien auch oben rechts)
-    const m = num === 'bar' ? [5, 6, 14, 6] : num === 'low' ? [4, 5, 11, 5] : num === 'e' ? [9, 4, 4, 9] : num ? [18, 5, 4, 5] : fam > 1 ? [12, 6, 4, 6] : fam ? [9, 4, 4, 9] : !face ? [5, 5, 5, 5] : small ? [9, 4, 4, 9] : w <= C ? [15, 5, 5, 5] : h <= C ? [5, 5, 5, 17] : [7, 7, 7, 7];   // oben, rechts, unten, links
+    const m = num === 'bar' ? [5, 6, 14, 6] : num === 'low' ? [4, 5, 11, 5] : num === 'e' ? [9, 4, 4, 9] : num === 'still' ? (small ? [6, 5, 5, 6] : w <= C ? [9, 5, 6, 5] : h <= C ? [5, 6, 5, 9] : [7, 7, 7, 7]) : num ? [18, 5, 4, 5] : fam > 1 ? [12, 6, 4, 6] : fam ? [9, 4, 4, 9] : !face ? [5, 5, 5, 5] : small ? [9, 4, 4, 9] : w <= C ? [15, 5, 5, 5] : h <= C ? [5, 5, 5, 17] : [7, 7, 7, 7];   // oben, rechts, unten, links
     const aw = w - m[1] - m[3], ah = h - m[0] - m[2], s = Math.min(aw / bw, ah / bh);
     const x = m[3] + aw / 2 - s / 2 - cx * s, y = m[0] + ah / 2 - s / 2 - cy * s, f = v => Math.round(v * 10) / 10;
     return `<img class="sp-im" src="${src(I.icon)}" alt="" draggable="false" style="width:${f(s)}px;height:${f(s)}px;left:${f(x)}px;top:${f(y)}px${ang ? `;transform:rotate(${ang}deg)` : ''}">`;
@@ -107,8 +108,6 @@
   const findPills = (id, s, up, gr) => `${AG.FINDS[id].fx.grow && gr != null ? `<i class="pill num"><u>+${gr}\u00a0%</u></i>` : ''}${s > 1 || up ? `<i class="pill stars">${starRow(s, up)}</i>` : ''}`;
   const hasNum = id => !!(AG.FINDS[id] && AG.FINDS[id].fx.grow);
   const findCls = id => AG.FINDS[id] ? (AG.FINDS[id].glanz ? 'find glanz' : AG.FINDS[id].kri ? 'find kri' : 'find') + (AG.famsOf(id).length ? ' fam' : '') : '';
-  /* Farben eines Stücks: sein Rahmen und bei Waldfunden die der Familie */
-  const look = id => `--el:${AG.pcolor(id)};${AG.famVars(id)}`;
   /* Zeichen der Familie am Fundstück: oben links, die zweite Familie eines Brücken-Rezepts oben rechts */
   const signs = id => AG.famsOf(id).map((f, i) => `<i class="fsg${i ? ' r' : ''}" style="--c:${AG.FAMS[f].col}">${AG.famSvg(f)}</i>`).join('');
   /* Kristall: alle wie viel Sekunden er sich entlädt (e), als runde Marke oben links am Stück. x2: neben dem Prisma – entlädt sich doppelt */
@@ -119,17 +118,15 @@
     return `<span class="sp-shape" style="grid-template-columns:repeat(${w},${px}px)">${Array.from({ length: w * h }, (_, i) => on.has(i % w + ',' + Math.floor(i / w)) ? '<u></u>' : '<s></s>').join('')}</span>`; };
   AG.shapeGlyph = shapeGlyph;   // auch für die Wahl-Fenster und den Kodex
 
-  /* Maße des Rucksacks und der Seitentasche daneben. inner = ihr Inhalt; die zwei Riemen sitzen auf Höhe der Plätze. */
+  /* Maße des Rucksacks und der Seitentasche daneben (inner = ihr Inhalt) */
   const bagSize = (W, H) => `--sc:${C}px;width:${2 * PAD + span(W)}px;height:${2 * PAD + span(H)}px`;
-  const sideX = () => GR ? 0 : SP, sideW = () => GR ? TW : C, sideH = () => GR ? TH : C, sideY = i => GR ? i * (TH + TG) : SP + i * PITCH;
-  const sideBox = inner => { const n = AG.PACK.SIDE;
-    if (GR) return `<div class="sp-side">${inner}</div>`;
-    return `<div class="sp-side" style="--sc:${C}px;width:${2 * SP + C}px;height:${2 * SP + span(n)}px">${Array.from({ length: n }, (_, i) => `<i class="sp-strap" style="top:${sideY(i) + C / 2}px"></i>`).join('')}${inner}</div>`; };
-  const sideCell = i => `<i class="sp-cell" data-side="${i}" style="left:${sideX()}px;top:${sideY(i)}px">${GR ? svg('bag') : ''}</i>`;
+  const sideW = () => karte ? C : TW, sideH = () => karte ? C : TH, sideY = i => karte ? i * PITCH : i * (TH + TG);
+  const sideBox = inner => `<div class="sp-side"${!karte ? '' : ` style="--sc:${C}px;width:${C}px;height:${span(AG.PACK.SIDE)}px"`}>${inner}</div>`;
+  const sideCell = i => `<i class="sp-cell" data-side="${i}" style="left:0;top:${sideY(i)}px">${svg('bag')}</i>`;
   /* Ein Stück in der Seitentasche: immer ein Feld groß, große Stücke zeigen unten rechts ihre Form */
   const sideTile = (i, { id, h, rot, s, gr, f }, attr = '', cls = '') => {
-    return `<div class="sp-it aside ${h ? '' : findCls(id)} ${cls}" ${attr} style="${look(id)};left:${sideX()}px;top:${sideY(i)}px;width:${sideW()}px;height:${sideH()}px">
-      ${picture(id, 0, sideW(), sideH(), !!h, hasNum(id), true)}${h ? faceImg(h) : signs(id) + findPills(id, s || 1, false, gr || 0)}${setImg(f, C, C)}${AG.sizeOf(id) > 1 ? shapeGlyph(id, rot, 4) : ''}</div>`; };
+    return `<div class="sp-it aside ${h ? '' : findCls(id)} ${cls}" ${attr} style="${AG.famVars(id)};left:0;top:${sideY(i)}px;width:${sideW()}px;height:${sideH()}px">
+      ${picture(id, 0, sideW(), sideH(), !!h, 'still', true)}${h ? faceImg(h) : signs(id) + findPills(id, s || 1, false, gr || 0)}${setImg(f, C, C)}${AG.sizeOf(id) > 1 ? shapeGlyph(id, rot, 4) : ''}</div>`; };
 
   /* Bild für die Einführungskarte: ein 3×3-Rucksack, in dem die Stücke der Helden schon liegen.
      list = [{ h, id }] – gepackt wird der Reihe nach, was noch Platz findet (große Stücke zuerst, erst ein Stück je Held). */
@@ -150,28 +147,17 @@
     let h = '';
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) h += `<i class="sp-cell" style="left:${PAD + x * PITCH}px;top:${PAD + y * PITCH}px"></i>`;
     out.forEach(o => { const w = span(o.w), hh = span(o.h);
-      h += `<div class="sp-it" style="--el:${AG.RARITY[AG.ITEMS[o.g.id].rarity].color};left:${PAD + o.x * PITCH}px;top:${PAD + o.y * PITCH}px;width:${w}px;height:${hh}px">${picture(o.g.id, o.rot, w, hh, true)}${faceImg(o.g.h)}</div>`; });
+      h += `<div class="sp-it" style="left:${PAD + o.x * PITCH}px;top:${PAD + o.y * PITCH}px;width:${w}px;height:${hh}px">${picture(o.g.id, o.rot, w, hh, true)}${faceImg(o.g.h)}</div>`; });
     return `<div class="sp-bag" style="${bagSize(W, H)}">${h}</div>`;
   });
 
-  /* Mitte der Fuge zwischen dem Feld (x, y) und seinem Nachbarn in Richtung (dx, dy) */
-  const seam = (x, y, dx, dy) => `left:${PAD + x * PITCH + C / 2 + dx * PITCH / 2}px;top:${PAD + y * PITCH + C / 2 + dy * PITCH / 2}px`;
-  /* ---------- Marken auf den Fugen: Sternmarken und Fundstück-Punkte ---------- */
-  /* Eine Sternmarke sitzt auf der Fuge hinter ihrem Sternfeld, bei zwei Dritteln der Fuge – dort berührt sie nie ein Trägerbild.
-     Zeigen zwei Stücke auf dieselbe Fuge, teilen sie sich eine Marke: Jede Hälfte gehört dem Stück, auf dem sie liegt.
-     Ein Fundstück-Punkt sitzt in der Mitte der Fuge und rückt zur Seite, wenn dort eine Sternmarke liegt.
-     Liegt an der Stelle schon eine Fassung oder ein Trägerbild, weichen Marke und Punkt längs der Fuge aus. */
-  const STAR_D = 'M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8 5.9 21.1l1.2-6.9-5-4.8 6.9-.9z';
-  const starSvg = `<svg viewBox="0 0 24 24"><path d="${STAR_D}"/></svg>`;
-  const R_STAR = 7.5, R_LINK = 5, R_BADGE = 10, R_SIGN = 8.5, R_PFEIL = 11, LUFT = 1.5;
-  const T_STAR = [31.5, 36.5, 14.5, 23, 27.5, 19.5], T_LINK = [14.5, 22, 31.5, 9.5, 36.5, 23];
-  /* Die Fuge hinter Feld (x, y) in Richtung (dx, dy): Schlüssel, Lage (v = senkrechte Fuge), Seite des Felds (0 = links/oben)
-     und at(t) = Punkt auf der Fuge, t Punkte ab Feldanfang. Am Rand des Rucksacks liegt die Marke ganz auf dem Leder. */
-  const joint = (x, y, dx, dy, W, H) => {
-    const v = dx !== 0, out = x + dx < 0 || y + dy < 0 || x + dx >= W || y + dy >= H, fwd = dx + dy > 0;
-    const edge = PAD + (v ? x : y) * PITCH + (fwd ? C : 0) + (out ? (fwd ? -1.5 : 1.5) : (fwd ? 1.5 : -1.5)), base = PAD + (v ? y : x) * PITCH;
-    return { key: `${v ? 'v' : 'h'}:${(v ? x : y) + (fwd ? 0 : -1)}:${v ? y : x}`, v, side: fwd ? 0 : 1, at: t => v ? [edge, base + t] : [base + t, edge] };
-  };
+  /* ---------- Goldene Marken ---------- */
+  /* Sie sitzt auf der Fuge zwischen zwei Stücken, die zusammen wirken – mit einem Stern, wenn dort ein Sternfeld erfüllt ist (die zählen
+     für Kristalle). leer: ein Sternfeld, das noch wartet. key landet in data-p. */
+  const marke = ([x, y], { stern, leer, key } = {}) => `<i class="sp-gm${leer ? ' leer' : ''}"${key ? ` data-p="${key}"` : ''} style="left:${+x.toFixed(1)}px;top:${+y.toFixed(1)}px">${svg(stern ? 'star' : 'find')}</i>`;
+  /* Mitte der Fuge hinter Feld (x, y) in Richtung (dx, dy). Am Rand des Rucksacks (W × H) sitzt die Marke ganz auf dem Rahmen. */
+  const fuge = ({ x, y, dx, dy }, W = 99, H = 99) => { const out = x + dx < 0 || y + dy < 0 || x + dx >= W || y + dy >= H, q = out ? C / 2 + 5 : PITCH / 2;
+    return [PAD + x * PITCH + C / 2 + dx * q, PAD + y * PITCH + C / 2 + dy * q]; };
   /* Die Fugen, an denen sich zwei Stücke berühren (A, B = ihre Felder [[x, y], …]), die längste zuerst:
      [{ v: senkrechte Fuge, line: ihre Lage, from, to: Anfang und Ende, p: Mitte, fwd: B liegt rechts oder unten }] */
   const seams = (A, B) => {
@@ -184,53 +170,20 @@
         const line = PAD + n * PITCH - G / 2, from = PAD + at[i] * PITCH, to = PAD + at[j] * PITCH + C, mid = (from + to) / 2; out.push({ v, fwd, line, from, to, p: v ? [line, mid] : [mid, line] }); i = j + 1; } });
     return out.sort((a, b) => b.to - b.from - a.to + a.from);
   };
-  /* Die goldene Lasche zwischen zwei Verwandten: in der Mitte der Fuge s (aus seams) */
-  const lasche = s => { const W = s.v ? 13 : 9, H = s.v ? 9 : 13; return `<i class="sp-kin" style="left:${s.p[0] - W / 2}px;top:${s.p[1] - H / 2}px;width:${W}px;height:${H}px"></i>`; };
   const felder = (id, it) => AG.cellsOf(id, it.r != null ? it.r : it.rot).map(([x, y]) => [it.x + x, it.y + y]);
-  /* Legt alle Marken: tiles = [{ x, y, w, h, face, set, fam }] (Felder), stars = [{ x, y, dx, dy, … }], links = [{ x, y, dx, dy, gold }], pfeile = [[px, py]] (Pfeile und Laschen liegen schon)
-     → { stars: [{ x, y, v, own: [links/oben, rechts/unten] }], links: [[px, py]] (mit .gold: Punkt des Feenstaubs) } */
-  const markLayout = (W, H, tiles, stars, links, pfeile = []) => {
-    const obs = pfeile.map(p => [p[0], p[1], R_PFEIL]), J = new Map(), out = { stars: [], links: [], eng: 0 };
-    tiles.forEach(t => { const tx = PAD + t.x * PITCH, ty = PAD + t.y * PITCH, tw = span(t.w), th = span(t.h);
-      if (t.face) obs.push([tx + 11.5, ty + 11.5, R_BADGE]);
-      if (t.fam) obs.push([tx + 9.5 + t.e.l * PITCH, ty + 9.5, R_SIGN]);
-      if (t.fam > 1) obs.push([tx + tw - 9.5 - t.e.r * PITCH, ty + 9.5, R_SIGN]);
-      if (t.set) { const at = setAt(tw, th); obs.push(at === 'bl' ? [tx + 11.5, ty + th - 11.5, R_BADGE] : [tx + tw - (at === 'tm' ? 34.5 : 11.5), ty + 11.5, R_BADGE]); } });
-    const slot = s => { const j = joint(s.x, s.y, s.dx, s.dy, W, H); let e = J.get(j.key); if (!e) J.set(j.key, e = { j, own: [null, null], link: false }); return [e, j]; };
-    stars.forEach(s => { const [e, j] = slot(s); e.own[j.side] = s; });
-    links.forEach(l => { const e = slot(l)[0]; e.link = true; if (l.gold) e.gold = true; });
-    const room = (p, r) => obs.reduce((m, o) => Math.min(m, Math.hypot(o[0] - p[0], o[1] - p[1]) - o[2] - r), 99);
-    [...J.values()].forEach(e => {
-      const has = e.own[0] || e.own[1], ts = has ? T_STAR : [null], tl = e.link ? (has ? T_LINK : [C / 2, 14.5, 31.5]) : [null];
-      let best = null;
-      search: for (const a of ts) for (const b of tl) {
-        const A = a != null ? e.j.at(a) : null, B = b != null ? e.j.at(b) : null;
-        const c = Math.min(A ? room(A, R_STAR) : 99, B ? room(B, R_LINK) : 99, A && B ? Math.abs(a - b) - R_STAR - R_LINK : 99);
-        if (!best || c > best.c) best = { c, A, B };
-        if (c >= LUFT) break search;
-      }
-      if (best.c < LUFT) out.eng++;
-      if (best.A) { obs.push([best.A[0], best.A[1], R_STAR]); out.stars.push({ x: best.A[0], y: best.A[1], v: e.j.v, own: e.own }); }
-      if (best.B) { obs.push([best.B[0], best.B[1], R_LINK]); if (e.gold) best.B.gold = true; out.links.push(best.B); }
-    });
-    return out;
-  };
-  /* Eine Sternmarke als HTML: own = [Stern links/oben, Stern rechts/unten], jeder { on, rest, key } – key landet in data-s (für die Vorschau beim Ziehen) */
-  const starMark = (x, y, v, own, cls = '') => {
-    const a = own[0] || own[1], b = own[0] && own[1] ? own[1] : null, st = s => `${s.on ? 'on' : ''} ${s.rest ? 'rest' : ''}`, key = s => s.key ? ` data-s="${s.key}"` : '';
-    return `<i class="sp-star ${v ? 'v' : 'h'} ${st(a)} ${cls}"${key(a)} style="left:${x}px;top:${y}px">${starSvg}${b ? `<b class="${st(b)}"${key(b)}>${starSvg}</b>` : ''}</i>`;
-  };
   /* Ein fest gepackter Rucksack als Bild: items = [{ id, h, x, y, rot, cls }] (h leer = Fundstück, q = Fragezeichen statt Bild), extra = Marken obenauf */
   const sceneBag = (W, H, items, extra = '') => {
     let h = '';
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) h += `<i class="sp-cell" style="left:${PAD + x * PITCH}px;top:${PAD + y * PITCH}px"></i>`;
     items.forEach(o => { const sh = AG.shapeOf(o.id, o.rot), w = span(sh[0]), hh = span(sh[1]);
-      h += `<div class="sp-it ${o.h ? '' : findCls(o.id)} ${o.q ? '' : polyCls(o.id)} ${o.cls || ''}" style="${look(o.id)}${polyVars(o.id, o.rot)};left:${PAD + o.x * PITCH}px;top:${PAD + o.y * PITCH}px;width:${w}px;height:${hh}px">${o.q ? '<b class="sp-q">?</b>' : picture(o.id, o.rot, w, hh, !!o.h, o.e ? 'e' : hasNum(o.id) && o.gr != null)}${o.h ? faceImg(o.h) : (o.q ? '' : signs(o.id)) + findPills(o.id, o.s || 1, false, o.gr)}${o.e ? secsMark(o.e) : ''}${setImg(o.f, w, hh)}</div>`; });
+      h += `<div class="sp-it ${o.h ? '' : findCls(o.id)} ${o.q ? '' : polyCls(o.id)} ${o.cls || ''}" style="${AG.famVars(o.id)}${polyVars(o.id, o.rot)};left:${PAD + o.x * PITCH}px;top:${PAD + o.y * PITCH}px;width:${w}px;height:${hh}px">${o.q ? '<b class="sp-q">?</b>' : picture(o.id, o.rot, w, hh, !!o.h, o.e ? 'e' : hasNum(o.id) && o.gr != null)}${o.h ? faceImg(o.h) : (o.q ? '' : signs(o.id)) + findPills(o.id, o.s || 1, false, o.gr)}${o.e ? secsMark(o.e) : ''}${setImg(o.f, w, hh)}</div>`; });
     return `<div class="sp-bag" style="${bagSize(W, H)}">${h}${extra}</div>`;
   };
   /* Für die Karten: das Fundstück id, wie es am Finger über dem Feld (x, y) hängt (q: Rezept, dessen Teile geheim bleiben) */
-  const hung = (id, x, y, q) => `<div class="sp-it hung ${findCls(id)}" style="${look(id)};left:${PAD + x * PITCH + C * 0.34}px;top:${PAD + y * PITCH - C * 0.3}px;width:${C}px;height:${C}px">${q ? '<b class="sp-q">?</b>' : picture(id, 0, C, C, false, hasNum(id)) + signs(id)}</div>`;
+  const hung = (id, x, y, q) => `<div class="sp-it hung ${findCls(id)}" style="${AG.famVars(id)};left:${PAD + x * PITCH + C * 0.34}px;top:${PAD + y * PITCH - C * 0.3}px;width:${C}px;height:${C}px">${q ? '<b class="sp-q">?</b>' : picture(id, 0, C, C, false, hasNum(id)) + signs(id)}</div>`;
   const ARR2 = ['M12 0.6L19.800 10.600H4.200Z', 'M12 23.400L4.200 13.400H19.800Z'], ARR = 'M12 4.2L20.5 14.8Q21.6 18.8 17.8 18.6L12 16.4 6.2 18.6Q2.4 18.8 3.5 14.8Z';   // Pfeil von einem Stück zum nächsten, einfach und in beide Richtungen
+  /* Die Sternfelder eines Stücks links oben im Bild: erfüllt oder noch leer */
+  const sternfelder = (id, on) => AG.Expedition.starSpots(id, 0, 0, 0).map(sp => marke(fuge(sp, 2, 2), { stern: 1, leer: !on })).join('');
   /* Bilder der Karten „Fundstücke“, „Familien“, „Auslöser“, „Sternfelder“, „Verschmelzen“, „Seitentasche“, „Rezepte“, „Aufladen“, „Leitstücke“, „Der große Rucksack“ und „Vereinen“ */
   AG.packScene = full(kind => {
     if (kind === 'side')   // der volle Rucksack, daneben die Tasche mit einem Fundstück und einem großen Schild
@@ -248,19 +201,16 @@
     }
     if (kind === 'find')   // ein Fundstück in der Mitte berührt vier Stücke von vier Helden
       return sceneBag(3, 3, [{ id: 'g_lehrstab', h: 'lyra', x: 0, y: 0, rot: 1 }, { id: 'g_wurfdolch', h: 'kael', x: 2, y: 0 }, { id: 'g_rezeptheft', h: 'pippa', x: 0, y: 1 },
-        { id: 'f_wetzstein', x: 1, y: 1 }, { id: 'g_schmiedehammer', h: 'borin', x: 1, y: 2, rot: 1 }],
-        [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => `<i class="sp-link" style="${seam(1, 1, dx, dy)}"></i>`).join(''));
-    if (kind === 'kin') {   // drei Verwandte, zwei goldene Laschen, außen herum die Stücke der Helden
+        { id: 'f_wetzstein', x: 1, y: 1 }, { id: 'g_schmiedehammer', h: 'borin', x: 1, y: 2, rot: 1 }].map(o => Object.assign(o, { cls: o.h ? 'mit' : 'sel' })));
+    if (kind === 'kin') {   // drei Verwandte, zwei goldene Marken, außen herum die Stücke der Helden
       const its = [{ id: 'eichenklinge', h: 'bram', x: 0, y: 0 }, { id: 'f_wetzstein', x: 1, y: 0 }, { id: 'f_keilermaske', x: 2, y: 0 }, { id: 'f_wolfsfaehrte', x: 1, y: 1 },
         { id: 'g_wurfdolch', h: 'kael', x: 2, y: 1 }, { id: 'g_schmiedehammer', h: 'borin', x: 0, y: 2, rot: 1 }];
-      return sceneBag(3, 3, its, [2, 3].map(i => lasche(seams(felder(its[1].id, its[1]), felder(its[i].id, its[i]))[0])).join(''));
+      return sceneBag(3, 3, its, [2, 3].map(i => marke(seams(felder(its[1].id, its[1]), felder(its[i].id, its[i]))[0].p)).join(''));
     }
     if (kind === 'charge') {   // vorher und nachher: Der Talisman weckt das Sternfeld der Klinge, der Kristall daneben entlädt sich schneller
       const bag = on => {
         const its = [{ id: 'glutklinge', h: 'kael', x: 0, y: 0 }, { id: 'f_blitzkristall', x: 1, y: 0, e: AG.krSec('f_blitzkristall', on ? 1 : 0), cls: on ? 'mate' : '' }, ...(on ? [{ id: 'runenring', h: 'kael', x: 1, y: 1 }] : [])];
-        const tiles = its.map(o => { const sh = AG.shapeOf(o.id); return { x: o.x, y: o.y, w: sh[0], h: sh[1], face: !!o.h }; });
-        const M = markLayout(2, 2, tiles, AG.Expedition.starSpots('glutklinge', 0, 0, 0).map(sp => Object.assign(sp, { on })), []);
-        return sceneBag(2, 2, its, M.stars.map(m => starMark(m.x, m.y, m.v, m.own)).join('') + `<i class="sp-link" style="${seam(1, 0, -1, 0)}"></i>`);
+        return sceneBag(2, 2, its, sternfelder('glutklinge', on) + marke(fuge({ x: 1, y: 0, dx: -1, dy: 0 })));
       };
       return `<div class="pk-eq">${bag(false)}<span class="pk-arrow">${svg('out')}</span>${bag(true)}</div>`;
     }
@@ -276,12 +226,10 @@
     }
     if (kind === 'pick' || kind === 'pick2')   // drei goldene Scheiben, eine davon leuchtet: Eins nimmt man mit · die vier neuen
       return `<div class="pk-pick ${kind === 'pick2' ? 'four' : ''}">${(kind === 'pick2' ? ['f_mondwolf', 'f_igelkoenig', 'f_bienenkoenigin', 'f_feenstaub'] : ['f_leitwolf', 'f_vollmond', 'f_bernsteintropfen']).map((id, i) => `<span class="gd${kind === 'pick' && i === 1 ? ' on' : ''}"><img src="${src(AG.FINDS[id].icon)}" alt="" draggable="false"></span>`).join('')}</div>`;
-    if (kind === 'star') {   // vorher und nachher: Der Talisman rückt an den Griff, die Sternmarke wird golden
+    if (kind === 'star') {   // vorher und nachher: Der Talisman rückt an den Griff, das Sternfeld wird golden
       const bag = on => {
         const its = [{ id: 'glutklinge', h: 'kael', x: 0, y: 0 }, { id: 'runenring', h: 'kael', x: 1, y: on ? 1 : 0, cls: on ? 'mate' : '' }];
-        const tiles = its.map(o => { const sh = AG.shapeOf(o.id); return { x: o.x, y: o.y, w: sh[0], h: sh[1], face: true }; });
-        const M = markLayout(2, 2, tiles, AG.Expedition.starSpots('glutklinge', 0, 0, 0).map(sp => Object.assign(sp, { on })), []);
-        return sceneBag(2, 2, its, M.stars.map(m => starMark(m.x, m.y, m.v, m.own)).join(''));
+        return sceneBag(2, 2, its, sternfelder('glutklinge', on));
       };
       return `<div class="pk-eq">${bag(false)}<span class="pk-arrow">${svg('out')}</span>${bag(true)}</div>`;
     }
@@ -303,7 +251,7 @@
     if (!r || document.querySelector('.sheet.recruit')) return;
     const ORDER = Object.keys(AG.HEROES), L = AG.Screens.loot;
     const ui = { tab: tab === 'p' && E.packOpen(r) ? 'p' : 'h', hero: null, sel: null, rot: {} };   // sel: { o: Platz im Angebot } | { p: Stück in Rucksack oder Seitentasche } | { q: 1 } leere Seitentasche
-    setCell(FULL); GR = E.waldOn(r);
+    setCell(FULL); const WALD = E.waldOn(r);   // Flüsterwald: Der Rucksack wächst in der Expedition, und Fundstücke lösen sich gegenseitig aus
     const own = k => !!(E.packHas(k, r) || E.sideAt(k, r) >= 0);
     const pack = () => E.packOpen(r);
     /* Einführung: 0 = noch nichts gesehen, 1 = Karte gesehen, 2 = das erste Stück liegt im Rucksack */
@@ -318,7 +266,7 @@
     const stars = n => '★'.repeat(n);
     const name = a => `${AG.HEROES[a.id].name}${a.st > 1 ? ' ' + stars(a.st) : ''}`;
     // Ist der große Rucksack seit dem letzten Blick gewachsen? Dann leuchten die neuen Felder einmal auf, und das Infofeld sagt es (ui.grew = Größe davor)
-    if (GR && r.pack) { const z = E.packSize(r), l = r.sz; if (l && (z[0] > l[0] || z[1] > l[1])) { ui.grew = l; ui.glow = 1; } if (!l || z.join() !== l.join()) { r.sz = z; AG.Save.write(); } }
+    if (WALD && r.pack) { const z = E.packSize(r), l = r.sz; if (l && (z[0] > l[0] || z[1] > l[1])) { ui.grew = l; ui.glow = 1; } if (!l || z.join() !== l.join()) { r.sz = z; AG.Save.write(); } }
 
     /* ---------- Kopf: Reiter und Sternfunken ---------- */
     const top = () => `<div class="sp-top">${pack()
@@ -369,7 +317,7 @@
         : !(AG.Save.state.tut.seen || {}).hold && r.shop.some(Boolean) ? fx(svg('info'), 'wood', '<b>Karte gedrückt halten</b> zeigt die Fähigkeit.')
         : ans ? fx(svg('info'), 'wood', 'Rollen-Symbol: kontert die nächsten Gegner')
         : fx(svg('out'), 'sell', 'Zum Verkaufen einen Helden auf <b>Verkauf</b> ziehen');
-      return `<div class="sp-info">${fx(svg('star'), 'st', `<b>Zinsen nach dem Kampf: +${E.interest(r.coins)}</b> <small>je ${E.INT_STEP} gespart, höchstens +${E.INT_MAX}</small>`)}${l2}</div>`;
+      return `<div class="sp-info">${fx(svg('star'), 'st', `<b>Zinsen nach dem Kampf: +${E.interest(r.coins)}</b> <small>je ${E.INT_STEP} gespart, bis +${E.INT_MAX}</small>`)}${l2}</div>`;
     };
     const pageH = () => {
       const team = E.teamSize(), field = sorted(E.onField(r)), bench = sorted(E.onBench(r));
@@ -391,20 +339,16 @@
     const rotOf = k => { const it = E.packHas(k, r); return it ? it.r || 0 : ui.rot[k] || 0; };
     const offerCard = (k, i) => {
       if (!(k > 0)) return '<div class="sp-card gone"></div>';
-      const g = E.piece(k, r), I = AG.pdef(g.id), sh = AG.shapeOf(g.id, rotOf(k)), blk = E.packBlock(i, r), sel = ui.sel && (ui.sel.o === i || inOffer() === k), up = g.h ? 0 : E.twinStars(g.id, g.s || 1, r);
+      const g = E.piece(k, r), I = AG.pdef(g.id), blk = E.packBlock(i, r), sel = ui.sel && (ui.sel.o === i || inOffer() === k), up = g.h ? 0 : E.twinStars(g.id, g.s || 1, r);
       // weckt das gewählte, schlafende Stück – oder tritt neben denen zurück, die es wecken
       const wk = !ui.want || ui.want.H.wo !== 'angebot' ? '' : ui.want.H.ks.includes(k) ? 'passt' : up ? '' : 'matt';
       // ein Fundstück, das zurückgegeben wurde, zeigt seine Sterne und (Keimling) sein Wachstum auch auf der Karte
       // golden: Das gleiche Fundstück liegt schon im Rucksack – daraufgezogen wird es so stark
       const fp = g.h ? '' : `${up ? `<i class="up2">${AG.starStr(up)}</i>` : g.nw ? '<i class="plus neu">Neu</i>' : ''}${findPills(g.id, g.s || 1, false, g.gr || null)}`, price = E.packPrice(k, r);
       // schmale Karte: Bild mit dem Zeichen der Familie oder dem Gesicht des Trägers, darunter Form und Preis. Wie es heißt, steht im Infofeld.
-      if (GR) return `<button class="sp-card ${g.h ? '' : findCls(g.id)} ${blk ? 'off' : ''} ${blk === 'coins' ? 'poor' : ''} ${sel ? 'sel' : ''} ${up ? 'tw' : ''} ${wk}" data-o="${i}" style="${look(g.id)}" aria-label="${esc(I.name)}">
+      return `<button class="sp-card ${g.h ? '' : findCls(g.id)} ${blk ? 'off' : ''} ${blk === 'coins' ? 'poor' : ''} ${sel ? 'sel' : ''} ${up ? 'tw' : ''} ${wk}" data-o="${i}" style="${AG.famVars(g.id)}" aria-label="${esc(I.name)}">
         <span class="art">${AG.icon(I.icon)}${g.h ? faceImg(g.h) : signs(g.id)}${g.p ? `<i class="plus">+${g.p}</i>` : ''}${g.f ? `<i class="sp-set"><img src="${src(AG.FINDS[g.f].icon)}" alt=""></i>` : ''}${fp}</span>
-        <span class="row"><span class="sh">${shapeGlyph(g.id, rotOf(k), GR ? 4 : 5.5)}</span><span class="pr${price ? '' : ' free'}">${coin()}${price}</span></span></button>`;
-      return `<button class="sp-card ${g.h ? '' : findCls(g.id)} ${blk ? 'off' : ''} ${blk === 'coins' ? 'poor' : ''} ${sel ? 'sel' : ''} ${up ? 'tw' : ''} ${wk}" data-o="${i}" style="${look(g.id)}">
-        <span class="art">${AG.icon(I.icon)}${g.p ? `<i class="plus">+${g.p}</i>` : ''}${g.f ? `<i class="sp-set"><img src="${src(AG.FINDS[g.f].icon)}" alt=""></i>` : ''}${fp}</span><b>${I.short || I.name}</b>
-        <span class="for">${g.h ? `${faceImg(g.h)}für ${AG.HEROES[g.h].name}` : AG.famTags(g.id, AG.famsOf(g.id).length > 1) || AG.findKind(g.id)}</span>
-        <span class="row"><span class="sh">${shapeGlyph(g.id, rotOf(k), GR ? 4 : 5.5)}</span><span class="pr${E.packPrice(k, r) ? '' : ' free'}">${E.packPrice(k, r) ? coin() + E.packPrice(k, r) : 'Gratis'}</span></span></button>`;
+        <span class="row"><span class="sh">${shapeGlyph(g.id, rotOf(k), 4)}</span><span class="pr${price ? '' : ' free'}">${price ? coin() + price : 'Gratis'}</span></span></button>`;
     };
     /* as: stattdessen dieses Stück zeigen (Vorschau beim Vereinen – noch ohne Fassung: Das Fundstück liegt ja noch daneben).
        to: Vorschau beim Verschmelzen ({ id, s, gr }) – das Fundstück zeigt schon, was aus ihm wird; ein noch nicht entdecktes Rezept als Schattenriss.
@@ -412,8 +356,8 @@
     const tile = (k, x, y, rot, cls = '', as, to, e, x2) => {
       const g = E.piece(k, r), id = as || (to ? to.id : g.id), sh = AG.shapeOf(id, rot), w = span(sh[0]), h = span(sh[1]);
       const pills = g.h ? '' : to ? findPills(id, to.s, to.s < AG.FIND.MAX && E.lifted(k, r), to.gr) : findPills(g.id, g.s || 1, E.lifted(k, r), g.gr || 0);
-      return `<div class="sp-it ${g.h ? '' : findCls(secret(to) ? g.id : id)} ${polyCls(id)} ${cls} ${secret(to) ? 'sil' : ''}" data-k="${k}" data-r="${rot || 0}" style="${look(secret(to) ? g.id : id)}${polyVars(id, rot)};left:${PAD + x * PITCH}px;top:${PAD + y * PITCH}px;width:${w}px;height:${h}px">
-        ${picture(id, rot, w, h, !!g.h, e ? 'e' : hasNum(id))}${g.h ? faceImg(g.h) : (secret(to) ? '' : signs(id)) + pills}${e ? secsMark(e, x2) : ''}${setImg(g.f, w, h, ui.sel && ui.sel.p === k && ui.sel.s)}<!--zz${k}--></div>`;
+      return `<div class="sp-it ${g.h ? '' : findCls(secret(to) ? g.id : id)} ${polyCls(id)} ${cls} ${secret(to) ? 'sil' : ''}" data-k="${k}" data-r="${rot || 0}" style="${AG.famVars(secret(to) ? g.id : id)}${polyVars(id, rot)};left:${PAD + x * PITCH}px;top:${PAD + y * PITCH}px;width:${w}px;height:${h}px">
+        ${picture(id, rot, w, h, !!g.h, 'still')}${g.h ? faceImg(g.h) : (secret(to) ? '' : signs(id)) + pills}${e ? secsMark(e, x2) : ''}${setImg(g.f, w, h, ui.sel && ui.sel.p === k && ui.sel.s)}<!--zz${k}--></div>`;
     };
     /* Ergibt das Verschmelzen (to = Ergebnis der Regeln) ein Rezept, das der Spielstand noch nicht kennt? Dann bleiben Bild und Name geheim, bis es passiert. */
     const secret = to => !!(to && to.mix && !E.mixKnown(to.id));
@@ -428,13 +372,33 @@
     const partners = k => E.isFind(k, r) ? E.packGoals(k, 0, r).map(z => z.o) : own(k) ? E.packOwn(r).filter(f => E.fuseTo(f, k, r)) : [];
     /* Zwei gleiche im Rucksack oder in der Tasche: das erste Stück davon (sonst 0) */
     const twin = () => E.packOwn(r).find(k => E.packGoals(k, 0, r).some(z => z.kind === 'join')) || 0;
-    /* Die Sternfelder aller gepackten Stücke mit ihrem Stand: [{ k, i, id, x, y, dx, dy, nx, ny, ok, rest }] */
-    const starsNow = (grid, field) => E.starsOn() ? r.pack.it.flatMap(it => { const rest = E.packRests(it.k, r, field), id = E.piece(it.k, r).id;
-      return E.starsOf(it.k, r, grid).map((sp, i) => Object.assign(sp, { k: it.k, i, id, rest, on: sp.ok, key: it.k + ':' + i })); }) : [];
+    /* Die Sternfelder aller gepackten Stücke mit ihrem Stand: [{ k, i, id, x, y, dx, dy, nx, ny, ok, wish, rest }] */
+    const starsNow = (grid, field) => E.starsOn() ? r.pack.it.flatMap(it => { const rest = E.packRests(it.k, r, field), id = E.piece(it.k, r).id; return E.starsOf(it.k, r, grid).map((sp, i) => Object.assign(sp, { k: it.k, i, id, rest })); }) : [];
     /* Wo sich zwei gepackte Stücke berühren (a, b = { k, x, y, r }) */
     const lage = it => felder(E.piece(it.k, r).id, it), fugen = (a, b) => seams(lage(a), lage(b));
-    /* Die goldenen Laschen zwischen allen Verwandten, die sich in der Lage list berühren (ok: nur diese Paare) */
-    const kinHtml = (list, ok = () => true) => E.kinPairs(r, list).filter(ok).map(z => lasche(fugen(list.find(it => it.k === z.a), list.find(it => it.k === z.b))[0])).join('');
+    /* Was in der Lage list zusammen wirkt: Schlüssel → { key, a, b, stern: erfüllte Sternfelder [[Stück, welches]], pf: [[wer, wen]] löst aus,
+       weit: leuchtet nur beim Antippen – ein Fundstück und die Ausrüstung, deren Träger es stärkt (das gilt für fast jedes), was über die
+       Entfernung wirkt, und Paare, in denen einer schläft,
+       sp: ein freies Feld statt eines Nachbarn, dann ist b = 0 } */
+    const paare = (field, list = r.pack.it) => withList(list, () => {
+      const P = new Map(), [W] = E.packSize(r), grid = E.packGrid(r), wach = new Map(list.map(it => [it.k, !E.packRests(it.k, r, field)]));
+      const dazu = (a, b, { stern, pf, sp, weit = !wach.get(a) || !wach.get(b) } = {}) => {
+        const key = b ? [Math.min(a, b), Math.max(a, b)].join() : [a, 0, stern[1]].join(), z = P.get(key) || { key, a, b, stern: [], pf: [], weit: true };
+        P.set(key, z); if (stern) z.stern.push(stern); if (pf) z.pf.push(pf); if (sp) z.sp = sp; if (!weit) z.weit = false;
+      };
+      starsNow(grid, field).forEach(sp => { if (sp.ok && !sp.rest) { const o = sp.wish || grid.get(sp.ny * W + sp.nx) || 0; dazu(sp.k, o, { stern: [sp.k, sp.i], sp: o ? null : sp, weit: false }); } });
+      const wald = WALD && E.wald(r, field, list);
+      list.forEach(({ k }) => {
+        if (!wach.get(k)) return;
+        const nah = E.packTouch(k, r, list, grid), g = E.piece(k, r), fern = o => !nah.includes(o) || !wach.get(o), me = wald && wald.get(k);
+        if (me) { const F = AG.FINDS[me.as || g.f || g.id]; me.nb.forEach(o => dazu(k, o, { pf: [k, o], weit: fern(o) })); (me.hf || []).forEach(o => dazu(k, o, { weit: fern(o) || !(F.nb || F.fx.lift) })); }
+        if (!E.isFind(k, r)) return;
+        if (!me) E.helpFor(k, r, field).forEach(o => dazu(k, o));
+        if (!E.helps(k, r) && !E.forAll(k, r)) nah.forEach(o => { const h = E.piece(o, r).h; if (h && E.wearer(h, field)) dazu(k, o, { weit: true }); });
+      });
+      E.kinPairs(r, list).forEach(({ a, b }) => (wach.get(a) || wach.get(b)) && dazu(a, b));
+      return P;
+    });
     /* ---------- Schlafende Stücke ---------- */
     /* Ist ein Stück gewählt, das im Kampf nichts tut: was ihm fehlt (n) und welche Stücke es wecken (H) – sonst null */
     const gesucht = () => { const s = ui.sel, k = s && !s.s && !s.m && !s.w && s.p, n = k && E.packHas(k, r) && E.need(k, r); return n ? { k, n, H: E.needHilft(k, n, r) } : null; };
@@ -460,102 +424,77 @@
       const [W, H] = E.packSize(), field = E.fieldArmy(r, true), fz = fuseSel(), mz = mergeSel(), grid = E.packGrid(r), secs = E.krSecs(r, field);
       // Vorschau eines Rezepts: die Sekunden, wie sie danach wären
       if (mz && mz.to.mix) { const g = E.piece(mz.a, r), id = g.id; g.id = mz.to.id; E.krSecs(r, field, r.pack.it.filter(it => it.k !== mz.b)).forEach((v, k) => secs.set(k, v)); g.id = id; }
-      const stars = starsNow(grid, field), sel = !fz && !mz && ui.sel && ui.sel.p && !ui.sel.s ? ui.sel.p : 0;
-      // … und worauf man das gewählte Stück ziehen könnte (auch eins aus dem Angebot)
-      const goals = new Set(fz || mz || !ui.sel || ui.sel.s ? [] : partners(sel || r.gshop[ui.sel.o] || 0));
-      // Partner: Tippt man ein Stück mit erfülltem Sternfeld an, leuchtet, was sein Sternfeld erfüllt (bei Schuhen das freie Feld)
-      const mates = new Set(), air = new Set();
-      stars.filter(sp => sp.k === sel && sp.ok).forEach(sp => { const o = sp.wish || grid.get(sp.ny * W + sp.nx); if (o) mates.add(o); else air.add(sp.nx + ',' + sp.ny); });
-      // Flüsterwald: Es leuchtet, was das gewählte Stück auslöst oder stärkt – und wer es selbst stärkt
-      if (GR && sel) { const w = E.wald(r, field), me = w.get(sel); if (me) [...me.nb, ...(me.hf || []), ...me.by].forEach(k => k !== sel && mates.add(k)); }
-      // Fundstücke: grüner Punkt, wo sie einen Träger stärken.
-      // Feenstaub, Stimmgabel, Prisma und Wunschstern stärken andere Stücke statt Helden: Ihre Punkte sind golden (beim Singkristall beides).
-      const links = [];
-      if (!GR) r.pack.it.filter(it => E.isFind(it.k, r)).forEach(it => { const up = E.helpFor(it.k, r, field), only = E.helps(it.k, r); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
-        const nx = it.x + dx, ny = it.y + dy, o = nx >= 0 && ny >= 0 && nx < W && ny < H ? grid.get(ny * W + nx) : 0, g = o && E.piece(o, r);
-        if (up.includes(o) && !(mz && (mz.b === o || mz.b === it.k))) links.push({ x: it.x, y: it.y, dx, dy, gold: 1 });
-        if (only) return;
-        if (!g || !g.h) return;
-        if (E.wearer(g.h, field) && !(fz && fz.f === it.k) && !(mz && mz.b === it.k)) links.push({ x: it.x, y: it.y, dx, dy });   // in der Vorschau fehlen die Punkte des Fundstücks: Es wäre verbraucht
-      }); });
+      const s = ui.sel || {}, k0 = fz || mz || s.s ? 0 : s.p || (s.o != null && r.gshop[s.o]) || 0, sel = k0 && E.packHas(k0, r) ? k0 : 0, stars = starsNow(grid, field), P = paare(field);
+      // Worauf man das gewählte Stück ziehen könnte (auch eins aus der Tasche oder dem Angebot)
+      const goals = new Set(k0 > 0 ? partners(k0) : []), wk = ui.want && !ui.drag ? ui.want.H.ks : [];
+      // Ist im Rucksack etwas gewählt, tritt zurück, was damit nichts zu tun hat: Es leuchten das Stück und alles, was mit ihm zusammen wirkt oder ihm hilft
+      const mit = new Set(fz ? [fz.f, fz.k] : mz ? [mz.a, mz.b] : s.s ? [s.p] : sel ? [sel, ...goals, ...wk] : []), air = new Set();
+      if (sel) P.forEach(z => { if (z.a === sel && z.sp) air.add(z.sp.nx + ',' + z.sp.ny); else if (z.a === sel) mit.add(z.b); else if (z.b === sel) mit.add(z.a); });
       // Vorschau eines Rezepts: Das neue Stück liegt schon dort und in der Form, in der es liegen wird. Seine beiden Teile verschwinden.
       const neu = mz && mz.to.mix && E.packHas(mz.a, r) ? E.mixSpot(mz.a, mz.b, mz.to.id, r) : null, tasche = !!(neu && neu.side != null);
       const ort = it => !neu || tasche || it.k !== mz.a || neu.stay ? it : { k: it.k, x: neu.x, y: neu.y, r: neu.r };
-      const hier = ui.want && !ui.drag ? wecker(ui.want, W, H, grid) : new Set(), schlaf = ui.schlaf = new Set(r.pack.it.filter(it => E.packRests(it.k, r, field)).map(it => it.k)), wk = ui.want && !ui.drag ? ui.want.H.ks : [];
+      const hier = ui.want && !ui.drag ? wecker(ui.want, W, H, grid) : new Set(), schlaf = ui.schlaf = new Set(r.pack.it.filter(it => E.packRests(it.k, r, field)).map(it => it.k));
       let h = '';
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) h += `<i class="sp-cell ${air.has(x + ',' + y) ? 'mate' : ''}${hier.has(x + ',' + y) ? ' hier' : ''}${ui.glow && (x >= ui.grew[0] || y >= ui.grew[1]) ? ' neu' : ''}" data-c="${x},${y}" style="left:${PAD + x * PITCH}px;top:${PAD + y * PITCH}px"></i>`;
       r.pack.it.forEach(it => {
         const pair = fz && (it.k === fz.f || it.k === fz.k), mp = mz && (it.k === mz.a || it.k === mz.b);
         if (neu && !tasche && it.k === mz.b) return;
         const at = ort(it);
-        const goal = goals.has(it.k), can = !pair && !mp && !goal && E.packGoals(it.k, 0, r).some(z => z.kind === 'join');   // hat einen Zwilling: goldener Rand
-        h += tile(it.k, at.x, at.y, at.r, `${sel === it.k ? 'sel' : ''} ${goal ? 'goal' : wk.includes(it.k) ? 'passt' : mates.has(it.k) ? 'mate' : ''} ${schlaf.has(it.k) && !pair && !mp ? 'rest' : ''} ${can ? 'fuse' : ''} ${pair ? (it.k === fz.f ? 'fz used' : 'fz morph') : ''} ${mp ? (it.k === mz.b ? 'fz used' : 'fz') : ''}`,
+        h += tile(it.k, at.x, at.y, at.r, `${sel === it.k ? 'sel' : ''} ${mit.has(it.k) ? 'mit' : ''} ${goals.has(it.k) ? 'goal' : wk.includes(it.k) ? 'passt' : ''} ${schlaf.has(it.k) && !pair && !mp ? 'rest' : ''} ${pair ? (it.k === fz.f ? 'fz used' : 'fz morph') : ''} ${mp ? (it.k === mz.b ? 'fz used' : 'fz') : ''}`,
           fz && it.k === fz.k ? fz.to : null, mz && it.k === mz.a && !tasche ? mz.to : null, secs.has(it.k) && !(mz && it.k === mz.a && !(AG.FINDS[mz.to.id] || {}).kri) ? secs.get(it.k).e : 0, secs.has(it.k) && secs.get(it.k).x2);
       });
-      const tiles = r.pack.it.map(it => { const g = E.piece(it.k, r), sh = AG.shapeOf(g.id, it.r); return { x: it.x, y: it.y, w: sh[0], h: sh[1], face: !!g.h, set: !!g.f, fam: g.h ? 0 : AG.famsOf(g.id).length, e: ends(g.id, it.r) }; });
       // Fehlt dem gewählten Stück ein Nachbar, zeigt ein gestricheltes Feld, wo er hingehört (ist dort frei, mit seinem Umriss)
       stars.filter(sp => sp.k === sel && !sp.ok && !sp.rest && sp.nx >= 0 && sp.ny >= 0 && sp.nx < W && sp.ny < H).forEach(sp => { const seek = AG.STAR.SEEK[AG.pieceKind(sp.id)], leer = !grid.get(sp.ny * W + sp.nx) && seek !== 'free';
         h += `<i class="sp-miss${leer ? ' leer' : ''}" style="left:${PAD + sp.nx * PITCH}px;top:${PAD + sp.ny * PITCH}px;width:${C}px;height:${C}px">${leer ? `<img src="${src(AG.STAR.SEEK_ICON[seek])}" alt="" draggable="false">` : ''}</i>`; });
-      const AR = GR ? arrows(r.pack.it, field, { sel, no: mz ? mz.to.mix ? [mz.a, mz.b] : [mz.b] : fz ? [fz.f] : [] }) : { html: '', at: [] };
-      const M = markLayout(W, H, tiles, stars, links, AR.at);
-      const stern = M.stars.map(m => [m.x, m.y, 11]);
-      r.pack.it.forEach(it => { h = h.replace(`<!--zz${it.k}-->`, () => schlaf.has(it.k) && !(fz && (it.k === fz.f || it.k === fz.k)) && !(mz && (it.k === mz.a || it.k === mz.b)) ? zzAt(it, stern) : ''); });
-      M.links.forEach(p => { h += `<i class="sp-link ${p.gold ? 'gold' : ''}" style="left:${p[0]}px;top:${p[1]}px"></i>`; });
-      // Laschen zwischen Verwandten – nicht an einem Stück, das in der Vorschau gerade verbraucht wird
-      if (GR) h += `<div class="sp-arrs">${AR.html}</div>`;
-      h += `<div class="sp-kins">${kinHtml(r.pack.it, z => (!GR || sel && (z.a === sel || z.b === sel) && !AR.pair.has(z.a + ',' + z.b)) && ![mz && mz.b, fz && fz.f].some(k => k && (k === z.a || k === z.b)))}</div>`;
-      h += `<div class="sp-marks">${M.stars.map(m => starMark(m.x, m.y, m.v, m.own)).join('')}</div>`;
-      ui.stars = stars;
-      // was gerade gilt: erfüllte Sternfelder und Fundstücke, die jemanden stärken (redraw lässt aufleuchten, was neu dazukommt)
-      ui.act = new Set([...stars.filter(sp => sp.ok && !sp.rest).map(sp => sp.key), ...r.pack.it.filter(it => E.isFind(it.k, r) && (E.helps(it.k, r) ? E.helpFor(it.k, r, field) : E.findFor(it.k, r, field)).length).map(it => 'f' + it.k)]);
-      // „Drehen“: unter der Seitentasche, ohne sie neben dem Rucksack
-      const tk = ui.sel && !fz && !mz && !ui.sel.s ? ui.sel.p && own(ui.sel.p) ? ui.sel.p : ui.sel.o != null && r.gshop[ui.sel.o] > 0 ? r.gshop[ui.sel.o] : 0 : 0, dreh = tk && AG.turnsOf(E.piece(tk, r).id) > 1;
-      const turn = dreh ? `<button class="sp-turn" data-a="turn">${svg('turn')}<span>Drehen</span></button>` : '', side = E.sideOn();
-      if (GR) return grow(W, H, `<div class="sp-bag" style="${bagSize(W, H)}">${h}</div>`);
-      return `<div class="sp-bag" style="${bagSize(W, H)}">${h}${side ? '' : turn}</div>${side ? sideHtml(fz, mz, turn) : ''}`;
+      const M = fz || mz || s.s ? { html: '', at: [] } : marken(P, r.pack.it, { sel, mit });
+      r.pack.it.forEach(it => { h = h.replace(`<!--zz${it.k}-->`, () => schlaf.has(it.k) && !(fz && (it.k === fz.f || it.k === fz.k)) && !(mz && (it.k === mz.a || it.k === mz.b)) ? zzAt(it, M.at) : ''); });
+      // … und zeigt sein Sternfeld aus dem Rucksack hinaus, sitzt dort eine leere Marke
+      const raus = stars.filter(sp => sp.k === sel && !sp.ok && !sp.rest && (sp.nx < 0 || sp.ny < 0 || sp.nx >= W || sp.ny >= H)).map(sp => marke(fuge(sp, W, H), { stern: 1, leer: 1 }));
+      h += `<div class="sp-marks">${M.html}${raus.join('')}</div>`;
+      // was gerade zusammen wirkt (redraw lässt aufleuchten, was neu dazukommt)
+      ui.act = new Set(P.keys());
+      const bag = `<div class="sp-bag${mit.size ? ' wahl' : ''}" style="${bagSize(W, H)}">${h}</div>`, n = mehr();
+      return `<div class="sp-grow">${bag}${n ? `<span class="rh-w">Nach dem nächsten Elitekampf: ${n.join(' × ')}</span>` : ''}</div>`;
     };
-    /* Solange der Rucksack noch wächst, liegt er in der Mitte der Fläche. Die blasse Fläche zeigt, wie groß er wird, der gestrichelte Umriss den nächsten Schritt. */
-    const grow = (W, H, bag) => {
-      const st = AG.Save.state.buildings.sattlerei, n0 = E.packGrown(r), all = 2 * PAD + span(MAX), out = [];
-      for (let s = n0 + 1; s < 3; s++) { const [w, h] = E.packSizeAt(r.stage, s, st), l = out.length ? out[out.length - 1] : [W, H]; if (w > l[0] || h > l[1]) out.push([w, h]); }
-      const ring = ([w, h], cls, t = '') => { const a = 2 * PAD + span(w), b = 2 * PAD + span(h); return `<i class="sp-ring ${cls}" style="left:${(all - a) / 2}px;top:${(all - b) / 2}px;width:${a}px;height:${b}px">${t}</i>`; };
-      return `<div class="sp-grow" style="width:${all}px;height:${all}px">${out.length ? ring(out[out.length - 1], 'end') + ring(out[0], '', `<span>${out[0].join(' × ')} nach dem nächsten Elitekampf</span>`) : ''}${bag}</div>`;
-    };
-    /* Pfeile auf den Fugen: von jedem Stück zu denen daneben, die es auslöst (Farbe seiner Familie). Ist ein Stück gewählt, nur dessen Pfeile, dafür größer.
-       Sie sitzen in der Mitte der gemeinsamen Kante und weichen Zeichen und Sternen aus.
-       list = Lage der Stücke, no = Stücke, die in der Vorschau gerade verbraucht werden → { html, at: [[x, y, Radius]], pair: Paare mit Pfeil } */
-    const arrows = (list, field, { sel = 0, no = [] } = {}) => {
-      const w = E.wald(r, field, list), at = [], pair = new Set(), R = sel ? 10 : 8, obs = []; let html = '';
-      // l/r: oberste Reihe (Zeichen), sl/sr: unterste Reihe (Sterne)
-      const box = it => { const id = E.piece(it.k, r).id, sh = AG.shapeOf(id, it.r), e = ends(id, it.r), l = PAD + it.x * PITCH, t = PAD + it.y * PITCH, q = l + span(sh[0]); return { l: l + e.l * PITCH, t, r: q - e.r * PITCH, sl: l + e.bl * PITCH, sr: q - e.br * PITCH, b: t + span(sh[1]) }; };
-      const L = new Map(list.map(it => [it.k, it]));
-      list.forEach(it => { const g = E.piece(it.k, r), b = box(it), n = g.h ? 0 : AG.famsOf(g.id).length, s = g.h || AG.FINDS[g.id].glanz ? 1 : (g.s || 1) + (E.lifted(it.k, r) ? 1 : 0);
-        if (g.h || n) obs.push([b.l + (g.h ? 11.5 : 9.5), b.t + (g.h ? 11.5 : 9.5), g.h ? R_BADGE : R_SIGN]);
-        if (n > 1) obs.push([b.r - 9.5, b.t + 9.5, R_SIGN]);
-        if (s > 1) for (let i = 0; i < s; i++) obs.push([(b.sl + b.sr) / 2 + (i - (s - 1) / 2) * 11, b.b - 10, 6]); });
-      const todo = []; list.forEach(it => { const me = w.get(it.k); if (me && me.nb.length && !no.includes(it.k) && (E.piece(it.k, r).h || !E.waldMiss(it.k, r, field, list))) me.nb.forEach(o => { if (!no.includes(o) && L.has(o) && (!sel || sel === it.k || sel === o)) todo.push([it.k, o]); }); });
-      todo.forEach(([a, o]) => {
-        const F = fugen(L.get(a), L.get(o)); if (!F.length) return;   // nicht nebeneinander (Leitwolf): Das leuchtet nur auf
-        const both = todo.some(q => q[0] === o && q[1] === a); if (both && pair.has(a + ',' + o)) return;   // lösen sich zwei gegenseitig aus, zeigt ein Doppelpfeil in beide Richtungen
-        let best = null, dir = 0;
-        F.forEach(f => { const mid = (f.from + f.to) / 2, far = (F[0].to - F[0].from - f.to + f.from) * 0.05;   // am liebsten auf der längsten Fuge
-          for (let t = f.from + R - 2; t <= f.to - R + 2; t += 1) { const p = f.v ? [f.line, t] : [t, f.line], room = obs.reduce((m, q) => Math.min(m, Math.hypot(q[0] - p[0], q[1] - p[1]) - q[2] - R), 9), c = Math.min(room, 0.5) * 4 - Math.abs(t - mid) * 0.25 - far; if (!best || c > best.c) { best = { c, p }; dir = f.v ? (f.fwd ? 90 : 270) : (f.fwd ? 180 : 0); } } });
+    /* Im Flüsterwald wächst der Rucksack in der Expedition: So groß wird er beim nächsten Mal (null = er wächst nicht mehr) */
+    const mehr = () => { if (!WALD) return null; const [W, H] = E.packSize(), st = AG.Save.state.buildings.sattlerei;
+      for (let s = E.packGrown(r) + 1; s < 3; s++) { const z = E.packSizeAt(r.stage, s, st); if (z[0] > W || z[1] > H) return z; } return null; };
+    /* Die Marken der Paare P in der Lage list. In Ruhe sitzt eine goldene Marke auf jeder Fuge, an der zwei Stücke zusammen wirken. Ist ein Stück
+       gewählt (sel), nur die zu seinen Partnern; wer dabei wen auslöst, zeigt ein Pfeil in der Farbe seiner Familie. Sie sitzen in der Mitte
+       der gemeinsamen Kante und weichen dem aus, was auf den Stücken steht (mit: Stücke, deren Zeichen gerade zu sehen sind).
+       → { html, at: [[x, y, Radius]] } */
+    const marken = (P, list, { sel = 0, mit = new Set() } = {}) => {
+      const [W, H] = E.packSize(r), L = new Map(list.map(it => [it.k, it])), R = sel ? 10 : 9, obs = [], at = []; let html = '';
+      list.forEach(it => { const g = E.piece(it.k, r), sh = AG.shapeOf(g.id, it.r), e = ends(g.id, it.r), l = PAD + it.x * PITCH, o = PAD + it.y * PITCH, w = span(sh[0]), h = span(sh[1]);
+        const n = g.h ? 0 : AG.famsOf(g.id).length, s = g.h || AG.FINDS[g.id].glanz ? 1 : (g.s || 1) + (E.lifted(it.k, r) ? 1 : 0);
+        if (s > 1) for (let i = 0; i < s; i++) obs.push([l + (w + (e.bl - e.br) * PITCH) / 2 + (i - (s - 1) / 2) * 11, o + h - 10, 6]);   // Sterne in der untersten Reihe
+        if (!mit.has(it.k)) return;
+        if (g.h || n || E.isKri(it.k, r)) obs.push([l + e.l * PITCH + 12, o + 12, 10]); if (n > 1) obs.push([l + w - e.r * PITCH - 10, o + 10, 9]);
+        if (g.f) { const a = setAt(w, h); obs.push(a === 'bl' ? [l + 11.5, o + h - 11.5, 10] : [l + w - (a === 'tm' ? 34.5 : 11.5), o + 11.5, 10]); } });
+      P.forEach(z => {
+        if (z.weit || (sel && z.a !== sel && z.b !== sel)) return;
+        const o = { stern: z.stern.length, key: z.key }, F = z.b ? fugen(L.get(z.a), L.get(z.b)) : []; let best = null;
+        if (!z.b) best = { p: fuge(z.sp, W, H) };
+        F.forEach(f => { const mid = (f.from + f.to) / 2, far = (F[0].to - F[0].from - f.to + f.from) * 0.05;   // am liebsten mitten auf der längsten Fuge; u: ein paar Punkte tiefer, wenn darüber drei Sterne stehen
+          for (let u = 0; u <= (f.v ? 0 : 4); u += 2) for (let i = f.from + R - 2; i <= f.to - R + 2; i += 1) { const p = f.v ? [f.line, i] : [i, f.line + u], room = obs.reduce((m, q) => Math.min(m, Math.hypot(q[0] - p[0], q[1] - p[1]) - q[2] - R), 9), c = Math.min(room, 0.5) * 4 - Math.abs(i - mid) * 0.25 - far - u * 0.2; if (!best || c > best.c) best = { c, p, f }; } });
         if (!best) return;
-        const p = best.p, col = k => { const f = AG.famsOf(w.get(k).as || E.piece(k, r).f || E.piece(k, r).id)[0]; return f ? AG.FAMS[f].col : '#c98a1b'; }, lines = d => `<path d="${d}"/><path d="${d}"/>`;
-        obs.push([p[0], p[1], R]); at.push([p[0], p[1], R]); pair.add(a + ',' + o); pair.add(o + ',' + a);
-        html += `<svg class="sp-arr${sel ? ' big' : ''}" viewBox="0 0 24 24" style="--c:${col(a)};--c2:${col(o)};left:${p[0] - R}px;top:${p[1] - R}px;width:${2 * R}px;height:${2 * R}px;transform:rotate(${dir}deg)">${both ? `<g>${lines(ARR2[0])}</g><g class="r">${lines(ARR2[1])}</g>` : lines(ARR)}</svg>`;
+        const p = best.p; obs.push([p[0], p[1], R]); at.push([p[0], p[1], R]);
+        if (!sel || !z.pf.length) { html += marke(p, o); return; }
+        // Pfeil von wem zu wem; lösen sich zwei gegenseitig aus, zeigt er in beide Richtungen
+        const [a, b] = z.pf[0], w = E.wald(r, E.fieldArmy(r, true), list), col = k => { const f = AG.famsOf(w.get(k).as || E.piece(k, r).f || E.piece(k, r).id)[0]; return f ? AG.FAMS[f].col : '#c98a1b'; }, lines = d => `<path d="${d}"/><path d="${d}"/>`;
+        html += `<svg class="sp-arr" viewBox="0 0 24 24" data-p="${z.key}" style="--c:${col(a)};--c2:${col(b)};left:${(p[0] - R).toFixed(1)}px;top:${(p[1] - R).toFixed(1)}px;width:${2 * R}px;height:${2 * R}px;transform:rotate(${((best.f.v ? 90 : 180) + (best.f.fwd === (a === z.a) ? 0 : 180)) % 360}deg)">${z.pf.length > 1 ? `<g>${lines(ARR2[0])}</g><g class="r">${lines(ARR2[1])}</g>` : lines(ARR)}</svg>`;
       });
-      return { html, at, pair };
+      return { html, at };
     };
     /* Die Seitentasche */
-    const sideHtml = (fz, mz, turn) => {
+    const sideHtml = (fz, mz) => {
       const list = E.sideList(r), one = !fz && !mz && ui.sel && !ui.sel.s ? ui.sel.p || r.gshop[ui.sel.o] || 0 : 0, goals = new Set(one > 0 ? partners(one) : []);
       let h = list.map((_, i) => sideCell(i)).join('');
       list.forEach((k, i) => { if (!k) return;
         const g = E.piece(k, r), mp = mz && (k === mz.a || k === mz.b), fp = fz && (k === fz.f || k === fz.k), up = mz && k === mz.a ? mz.to : null;
-        const c = mp ? (k === mz.b ? 'fz used' : secret(mz.to) ? 'fz sil' : 'fz') : fp ? (k === fz.f ? 'fz used' : 'fz') : goals.has(k) ? 'goal' : E.packGoals(k, 0, r).some(z => z.kind === 'join') ? 'fuse' : '';
+        const c = mp ? (k === mz.b ? 'fz used' : secret(mz.to) ? 'fz sil' : 'fz') : fp ? (k === fz.f ? 'fz used' : 'fz') : goals.has(k) ? 'goal' : '';
         h += sideTile(i, Object.assign({}, g, { rot: rotOf(k) }, up || {}, fp && k === fz.k ? { id: fz.to } : {}), `data-k="${k}"`, `${c} ${!fz && !mz && ui.sel && ui.sel.p === k ? 'sel' : ''} ${ui.want && !ui.drag && !c && ui.want.H.ks.includes(k) ? 'passt' : ''}`); });
-      return sideBox(h + turn);
+      return sideBox(h);
     };
     /* ---------- Infofeld (Bausteine: js/info.js) ---------- */
     const box = (inner, cls = '') => `<div class="sp-info if ${cls}">${inner}</div>`;
@@ -591,8 +530,8 @@
     const placeOf = k => E.packHas(k, r) ? 'live' : E.sideAt(k, r) >= 0 ? 'side' : 'air';
     const pieceInfo = (k, at = placeOf(k)) => { const n = at === 'live' && E.need(k, r); return n ? nachtInfo(k, n) : wachInfo(k, at); };
     const wachInfo = (k, at) => !E.isFind(k, r) ? gearInfo(k, at) : AG.FINDS[E.piece(k, r).id].wald ? waldInfo(k, at) : findInfo(k, at);
-    /* „Drehen“ sitzt im Flüsterwald rechts oben im Infofeld */
-    const turnBtn = k => { if (!GR || ui.drag) return ''; return AG.turnsOf(E.piece(k, r).id) > 1 && E.sideAt(k, r) < 0 ? `<button class="if-turn" data-a="turn" aria-label="Drehen">${svg('turn')}</button>` : ''; };
+    /* „Drehen“ sitzt rechts oben im Infofeld */
+    const turnBtn = k => !ui.drag && AG.turnsOf(E.piece(k, r).id) > 1 && E.sideAt(k, r) < 0 ? `<button class="if-turn" data-a="turn" aria-label="Drehen">${svg('turn')}</button>` : '';
     /* Infofeld eines schlafenden Stücks: die Nacht, darin das Stück und in goldenen Fassungen, was es weckt. Was davon schon da ist
        (im Rucksack, in der Tasche oder im Angebot), leuchtet. Antippen zeigt, was ein Stück macht. */
     const nachtInfo = (k, n) => {
@@ -630,7 +569,7 @@
       return box(IF.head({ id: g.id, s: g.s || 1, up: live && E.lifted(k, r), who: w && !w.hf && !F.glanz ? w.hs.map(a => a.id) : [], line, end: turnBtn(k) }) + IF.story(up2 ? Object.assign({}, st, { s: up2, von: st.s }) : st, at === 'side' ? 'aus' : miss ? 'no' : live ? 'on' : 'of', { k }), at === 'side' ? 'aus' : '');
     };
     /* Welche Stücke suchen als Nachbarn einen Talisman, eine Rüstung, …? */
-    const SOUGHT = { trinket: 'Waffe mit Sternmarke', armor: 'Helm oder Schild mit Sternmarke', weapon: 'Buch oder Leuchte mit Sternmarke', boots: 'Rüstung mit Sternmarke' };
+    const SOUGHT = { trinket: 'Waffe mit Sternfeld', armor: 'Helm oder Schild mit Sternfeld', weapon: 'Buch oder Leuchte mit Sternfeld', boots: 'Rüstung mit Sternfeld' };
     const gearInfo = (k, at) => {
       const g = E.piece(k, r), here = !!E.wearer(g.h, E.fieldArmy(r, true)), off = at === 'side' || (at === 'live' && !here), n = E.starsOn() ? AG.STAR.count(g.id) : 0;
       const line = at === 'side' ? ASIDE : !here ? away(g.h) : IF.perk(g.id) || (g.f ? setLine(g.f, g.fs || 1, g.h) : IF.kind(g.id));
@@ -639,10 +578,10 @@
       // ohne eigenes Sternfeld: Es kann das eines Nachbarn wecken – sonst haben die Werte den ganzen Platz
       const seek = E.starsOn() && SOUGHT[AG.STAR.SOUGHT(g.id)], w = seek && at === 'live' && !off ? wakes(k) : null;
       return box(top + (w ? IF.stats(g.id, g.p) + IF.row({ state: 'on', slots: [{ s: 'ok', icon: AG.pdef(w.id).icon }], a: IF.starLine(w.id, w.n), b: ['Aktiv', `an ${IF.name(w.id)}`] })
-        : seek ? IF.stats(g.id, g.p) + IF.row({ state: 'of', slots: [{ s: 'of', g: starSvg }], a: 'Weckt Sternfelder daneben', b: ['Braucht', seek] }) : IF.stats(g.id, g.p, 'big')), off ? 'aus' : '');
+        : seek ? IF.stats(g.id, g.p) + IF.row({ state: 'of', slots: [{ s: 'of', g: svg('star') }], a: 'Weckt Sternfelder daneben', b: ['Braucht', seek] }) : IF.stats(g.id, g.p, 'big')), off ? 'aus' : '');
     };
     /* Kristallgrotte: Für wen gilt das Fundstück, und was fehlt noch? → { state, a, b } wie bei IF.row */
-    const NEED = { lift: ['ein Fundstück', 'f_wetzstein'], fork: ['ein Kristall', 'f_bergkristall'], prism: ['ein Kristall', 'f_bergkristall'], wish: ['ein Stück mit Sternmarke', 'heldenklinge'] };
+    const NEED = { lift: ['ein Fundstück', 'f_wetzstein'], fork: ['ein Kristall', 'f_bergkristall'], prism: ['ein Kristall', 'f_bergkristall'], wish: ['ein Stück mit Sternfeld', 'heldenklinge'] };
     const findRow = (k, at, st, who, ups) => {
       const g = E.piece(k, r), F = AG.FINDS[g.id], row = x => x, need = Object.keys(NEED).find(x => F.fx[x]), only = E.helps(k, r), fam = AG.famsOf(g.id)[0], icon = id => AG.pdef(id).icon;
       if (at !== 'live') {
@@ -668,7 +607,7 @@
           : { state: 'no', slots: [{ s: 'no', icon: AG.STAR.SEEK_ICON.weapon }], a: 'Stärkt noch niemanden', b: ['Fehlt', 'Ausrüstung direkt daneben'] });
       }
       if ((F.fx.harp || F.fx.orb || F.fx.tone) && !who.some(a => E.packBoosts(a, field, r).some(x => AG.FINDS[x.id].kri))) return row({ state: 'no', slots: [{ s: 'no', icon: AG.FINDS.f_bergkristall.icon }], a: 'Bewirkt noch nichts', b: ['Fehlt', `ein Kristall für ${who.length > 1 ? 'dieselben Helden' : AG.HEROES[who[0].id].name}`] });
-      if (F.fx.kecho && !F.mix && !st.ek.length) return row({ state: 'no', slots: [{ s: 'no', g: starSvg }], a: 'Bewirkt noch nichts', b: ['Fehlt', 'ein goldener Stern daneben'] });
+      if (F.fx.kecho && !F.mix && !st.ek.length) return row({ state: 'no', slots: [{ s: 'no', g: svg('star') }], a: 'Bewirkt noch nichts', b: ['Fehlt', 'ein goldener Stern daneben'] });
       const KIN = AG.famsOf(g.id).length > 1 ? ['einen Verwandten', 'Verwandte', 'Verwandten'] : IF.KIN[fam] || [], names = who.map(a => AG.HEROES[a.id].name), mine = gear.filter(o => who.some(a => a.id === E.piece(o, r).h)), base = F.kri ? AG.krSec(g.id, 0, AG.findStars(st)) : 0;
       return row({ state: 'on', slots: [{ s: 'ok', icon: picOf(mine[0]) }], a: `Aktiv für ${names.length > 3 ? `${IF.N[names.length]} Helden` : list(names)}`,
         b: F.kri ? st.e < base ? `${base - st.e} ${base - st.e > 1 ? 'Sekunden' : 'Sekunde'} schneller durch Nachbarn` : 'schneller neben goldenen Sternen'
@@ -692,10 +631,9 @@
       const g = E.piece(k, r), on = !!E.wearer(g.h, E.fieldArmy(r, true)), st = { id: g.f, s: g.fs || 1 };
       return box(IF.head({ id: g.f, s: st.s, who: on ? [g.h] : [], line: on ? `Steckt in ${pname(k)}` : away(g.h) }) + IF.story(on ? E.packSets(g.h, r, E.fieldArmy(r, true)).find(x => x.k === k) || st : st, on ? 'on' : 'no', { hs: r.army.filter(a => a.id === g.h) }));
     };
-    /* Vorschau im Flüsterwald: Der Knopf steht rechts oben neben dem Namen, im Zug steht dort „Loslassen“ */
+    /* Vorschau: Der Knopf steht rechts oben neben dem Namen, im Zug steht dort „Loslassen“ */
     const cost = k => { const n = r.gshop.includes(k) ? E.packPrice(k, r) : 0; return n ? ` <i class="pr">${n}${coin()}</i>` : ''; };   // liegt es noch im Angebot, steht der Preis auf dem Knopf
     const goEnd = (act, text) => act ? `<button class="if-do" data-a="${act}">${text}</button>` : `<span class="if-do drop">${text}</span>`;
-    const go = (left, act, text) => `<div class="if-go">${left}${act ? `<button data-a="${act}">${text}</button>` : `<span class="drop">${text}</span>`}</div>`;
     /* Infofeld beim Verschmelzen: was entsteht, für wen – und der Knopf dazu (im Zug genügt Loslassen). Ein neues Rezept verrät seine Wirkung,
        aber noch nicht seinen Namen. */
     /* Was der Platz davon hat: frei werdende Felder oder Taschenplätze – oder dass das neue Stück in die Seitentasche muss */
@@ -718,20 +656,16 @@
       const g = E.piece(z.k, r), f = E.piece(z.f, r), n = E.starsOn() ? AG.STAR.count(z.to) : 0, me = E.packHas(z.k, r);
       // das neue Stück hat ein Sternfeld: zeigen, ob es an seinem Platz schon erfüllt wäre (das Fundstück ist dann fort)
       const sp = n && me ? withList(r.pack.it.filter(it => it.k !== z.f), () => { const was = g.id; g.id = z.to; try { return spots(z.k); } finally { g.id = was; } }) : [];
-      if (GR) return box(IF.head({ id: z.to, p: g.p, line: E.packHas(z.f, r) ? `${(c => c > 1 ? `+${c} Felder` : '+1 Feld')(cells(z.f))} frei` : E.sideAt(z.f, r) >= 0 ? '+1 Platz frei' : 'Kein Feld nötig', end: goEnd('fuse', 'Vereinen' + cost(z.f)) }) + (n ? IF.stats(z.to, g.p) + IF.stars(z.to, sp, me ? '' : 'of') : IF.stats(z.to, g.p) + setRow(f.id, f.s || 1, g.h)));
-      return box(IF.head({ id: z.to, p: g.p, who: [g.h], line: n ? setLine(f.id, f.s || 1, g.h) : IF.kind(z.to) })
-        + (n ? IF.stars(z.to, sp, me ? '' : 'of') : setRow(f.id, f.s || 1, g.h)) + go(IF.stats(z.to, g.p, 'klein'), 'fuse', 'Vereinen' + cost(z.f)));
+      return box(IF.head({ id: z.to, p: g.p, line: E.packHas(z.f, r) ? `${(c => c > 1 ? `+${c} Felder` : '+1 Feld')(cells(z.f))} frei` : E.sideAt(z.f, r) >= 0 ? '+1 Platz frei' : 'Kein Feld nötig', end: goEnd('fuse', 'Vereinen' + cost(z.f)) }) + (n ? IF.stats(z.to, g.p) + IF.stars(z.to, sp, me ? '' : 'of') : IF.stats(z.to, g.p) + setRow(f.id, f.s || 1, g.h)));
     };
     /* Warten alle Sternfelder noch? (mindestens eins liegt im Rucksack, keins ist erfüllt – ruhende Stücke zählen nicht) */
     const starIdle = () => { if (!E.starsOn()) return null; const st = starsNow(E.packGrid(r), E.fieldArmy(r, true)).filter(sp => !sp.rest); return st.length > 0 && !st.some(sp => sp.ok) ? st[0] : null; };
-    /* Nichts gewählt: der Merksatz, darunter was der Rucksack zusammen bringt und was gerade ansteht */
+    /* Nichts gewählt: ein Merksatz und was gerade ansteht … */
     const idleInfo = (rule, area, row) => box(`<div class="if-say">${rule}</div>${area}${row}`, area ? '' : 'idle');
-    const sum = field => {
-      if (!r.pack.it.length || !field.length) return '';
+    /* … oder groß, was der Rucksack zusammen bringt */
+    const kraftInfo = (field, row) => {
       const pow = pack => field.reduce((n, a) => n + AG.heroPower(a.id, null, pack ? E.packItems(a, field, r) : [], a.st), 0), up = Math.round((pow(1) / pow(0) - 1) * 100);
-      const st = E.starsOn() ? starsNow(E.packGrid(r), field) : [], fs = r.pack.it.filter(it => E.isFind(it.k, r)).length, on = r.pack.it.filter(it => E.isFind(it.k, r) && !E.packRests(it.k, r, field)).length;
-      const L = [[`${up < 0 ? '−' : '+'}${Math.abs(up)}\u00a0%`, 'Kampfkraft'], ...(fs ? [[`${on}/${fs}`, 'Fundstücke']] : []), ...(st.length ? [[`${st.filter(sp => sp.ok && !sp.rest).length}/${st.length}`, 'Sternfelder']] : [])];
-      return IF.cols(L, L.map(x => x[0]).join('').length > 13 ? 'sum eng' : 'sum');
+      return box(`<div class="rh-z"><b>${up < 0 ? '−' : '+'}${Math.abs(up)}\u00a0%</b><small>Kampfkraft<br>durch den Rucksack</small></div>${row}`, 'rh');
     };
     const packInfo = () => {
       const s = ui.sel, fz = fuseSel(), mz = mergeSel(), row = IF.row;
@@ -756,17 +690,15 @@
         : E.findsOn() && !r.pack.it.some(it => E.isFind(it.k, r)) ? row({ state: 'of', slots: [{ s: 'of', icon: AG.FINDS.f_wetzstein.icon }], a: 'Fundstücke stärken Helden', b: 'deren Ausrüstung sie berühren' })
         : nothing ? of('bag', 'Alles gepackt', 'Mehr Ausrüstung legst du im Dorf an')
         : of('info', 'Umräumen kostet nichts', 'Antippen zeigt die Werte');
-      return idleInfo('Nur was im Rucksack liegt, wirkt im Kampf.', sum(field), l2);
+      return r.pack.it.length && field.length ? kraftInfo(field, l2) : idleInfo('Nur was im Rucksack liegt, wirkt im Kampf.', '', l2);
     };
     const pageP = () => {
       // was hier zum ersten Mal ausliegt, trägt die Marke „Neu“ und steht ab jetzt im Sammelalbum
       if (r.gshop.filter(k => k > 0 && E.isFind(k, r)).map(k => E.findSeen(k, r)).some(Boolean)) AG.Save.write();
-      const c = E.packCells(r);
-      return `<div class="sp-page">
-        <div class="sp-sec" data-z="offers">${head('Angebot', hint(), 'ht')}
-          <div class="sp-offers ${r.gfrozen ? 'frozen' : ''}">${r.gshop.map(offerCard).join('')}<div class="sp-back">${svg('out')}<span>Zurückgeben</span><b></b></div>${GR && E.sideOn() ? sideHtml(fuseSel(), mergeSel(), '') : ''}</div></div>
-        <div class="sp-sec">${head('Rucksack', `${c.used} von ${c.all} Feldern belegt`)}
-          <div class="sp-table">${bagHtml()}</div></div>
+      return `<div class="sp-page rs">
+        <div class="sp-sec" data-z="offers">${head('Angebot', ui.sel || learning() ? hint() : '', 'ht')}
+          <div class="sp-offers ${r.gfrozen ? 'frozen' : ''}" style="--n:${r.gshop.length}">${r.gshop.map(offerCard).join('')}<div class="sp-back">${svg('out')}<span>Zurückgeben</span><b></b></div>${E.sideOn() ? sideHtml(fuseSel(), mergeSel()) : ''}</div></div>
+        <div class="sp-table">${bagHtml()}</div>
         ${packInfo()}</div>`;
     };
 
@@ -778,21 +710,23 @@
         <button class="btn ghost rc-lock ${ice ? 'on' : ''}" data-a="lock" aria-label="${ice ? 'Auftauen' : 'Einfrieren'}" aria-pressed="${!!ice}">${AG.icon('i-lock')}</button>
         <button class="btn primary big" data-a="done" ${AG.UI.no(r.army.length ? '' : 'Heuere zuerst mindestens einen Helden an.')}>${onClose ? 'Aufstellen ›' : E.giftWaits(r) ? 'Zur Wahl ›' : 'Zur Karte ›'}</button></div>`;
     };
-    /* Rucksack und Seitentasche müssen nebeneinander auf die Fläche passen: Sie ist so breit wie das Fenster ohne Rand, ihre Höhe steht im CSS (--th) */
+    /* Die Felder sind so groß, dass der Rucksack die Fläche füllt: Sie ist so breit wie das Fenster ohne Rand, ihre Höhe ist, was zwischen
+       Angebot und Infofeld übrig bleibt (ui.th, gemessen beim Zeichnen) */
     const fitCell = () => { if (!el || !r.pack) return; const cs = getComputedStyle(el), px = v => parseFloat(v) || 0;
-      if (GR) return setCell(Math.min(FULL, Math.floor(((px(cs.getPropertyValue('--th')) || 307) - 2 * PAD - (MAX - 1) * G) / MAX)));   // für jede Größe gleich: Nichts verschiebt sich, wenn er wächst
-      setCell(cellFor(...E.packSize(), el.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight), px(cs.getPropertyValue('--th')) || 234, E.sideOn())); };
+      setCell(cellFor(...E.packSize(), el.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight), (ui.th || 300) - (mehr() ? 31 : 0))); };
     const draw = () => { E.tidyField(r); if (!pack()) ui.tab = 'h'; fitCell(); ui.want = ui.tab === 'p' ? gesucht() : null; r.pack && r.pack.it.forEach(it => { ui.rot[it.k] = it.r; }); return top() + (ui.tab === 'p' ? pageP() : pageH()) + btns(); };
+    const paint = () => { el.innerHTML = draw(); const n = q('.sp-table'); if (n && n.clientHeight !== ui.th) { ui.th = n.clientHeight; el.innerHTML = draw(); } };
 
     let el = null;
-    const s = AG.UI.sheet('', { center: true, cls: `narrow station recruit shop${GR ? ' gross' : ''}${GR && !E.sideOn() ? ' ohne' : ''}` });
-    el = s.el; el.parentNode.classList.add('shop-wrap'); el.innerHTML = draw();   // erst jetzt zeichnen: Die Größe der Felder richtet sich nach dem Fenster (fitCell)
+    const s = AG.UI.sheet('', { center: true, cls: `narrow station recruit shop gross${E.sideOn() ? '' : ' ohne'}` });
+    el = s.el; el.parentNode.classList.add('shop-wrap'); 
     const q = x => el.querySelector(x), qa = x => [...el.querySelectorAll(x)];
-    /* Infofeld im Flüsterwald: Name und Zeile darunter passen sich dem Platz neben Gesichtern und Knopf an */
-    const fitInfo = () => { const n = q('.sp-info.if'); if (GR && n && n.querySelector('.if-h')) IF.fit(n); if (n && n.matches('.nacht')) fitNacht(n); const z = q('.if-nacht b'); if (z) eng(z, 15, 12); };
+    paint();   // erst jetzt zeichnen: Die Größe der Felder richtet sich nach dem Fenster (fitCell)
+    /* Infofeld: Name und Zeile darunter passen sich dem Platz neben Gesichtern und Knopf an */
+    const fitInfo = () => { const n = q('.sp-info.if'); if (n && n.querySelector('.if-h')) IF.fit(n); if (n && n.matches('.nacht')) fitNacht(n); const z = q('.if-nacht b'); if (z) eng(z, 15, 12); };
     /* Schrift so weit verkleinern, bis die Zeile passt */
     const eng = (n, von, bis) => { n.style.fontSize = ''; for (let f = von; n.scrollWidth > n.clientWidth && f > bis;) n.style.fontSize = `${f = Math.max(bis, f - 0.4)}px`; return n.scrollWidth <= n.clientWidth; };
-    const fitNacht = n => { const t = n.querySelector('.t'); if (!eng(t, GR ? 17 : 18, 13.4)) { t.querySelector('i').remove(); eng(t, 17, 12.5); }   // langer Name: Dass es schläft, zeigt schon das Bild
+    const fitNacht = n => { const t = n.querySelector('.t'); if (!eng(t, 17, 13.4)) { t.querySelector('i').remove(); eng(t, 17, 12.5); }   // langer Name: Dass es schläft, zeigt schon das Bild
       eng(n.querySelector('.u'), 14, 12); n.querySelectorAll('.so span').forEach(s => eng(s, 12, 10)); };
     const setInfoHtml = h => { const n = q('.sp-info'); if (n) { n.outerHTML = h; fitInfo(); } };
     fitInfo();
@@ -809,17 +743,17 @@
       if (closed) return;
       const was = ui.act, schlief = ui.schlaf; ui.act = null;
       if (ui.sel || ui.moved) ui.grew = null;
-      el.innerHTML = draw(); fitInfo(); if (ui.tab === 'p') ui.glow = 0;
+      paint(); fitInfo(); if (ui.tab === 'p') ui.glow = 0;
       if (was && ui.act) lit([...ui.act].filter(x => !was.has(x)));
       if (ui.tab === 'p') { if (schlief) erwacht([...schlief].filter(k => !ui.schlaf.has(k) && E.packHas(k, r))); staub(); }
       // Sternfunken oben im Kampf gleich mitzählen
       const bc = AG.Battle && AG.Battle.active() && AG.Battle.q('coins'); if (bc) bc.textContent = r.coins;
       lesson();
     };
-    /* Was seit eben gilt, leuchtet kurz auf: die Sternmarke im Rucksack und die Zeile im Infofeld */
+    /* Was seit eben zusammen wirkt, leuchtet kurz auf: seine Marke im Rucksack und die Zeile im Infofeld */
     const lit = neu => {
       if (!neu.length) return;
-      neu.forEach(x => { const n = q(`.sp-marks [data-s="${x}"]`); if (n) n.classList.add('lit'); });
+      neu.forEach(x => { const n = q(`.sp-gm[data-p="${x}"]`); if (n) n.classList.add('lit'); });
       const row = q('.sp-info .if-r.on'); if (row) row.classList.add('pop');
     };
     /* Aufgewacht: Hinter dem Stück drehen sich kurz goldene Strahlen */
@@ -831,7 +765,7 @@
       const ort = n => { const b = n.getBoundingClientRect(); return { x: (b.left + b.width / 2 - R.left) * f - el.clientLeft, o: (b.top - R.top) * f - el.clientTop, u: (b.bottom - R.top) * f - el.clientTop }; };
       const Z = ort(ziel); let h = '';
       // Über Schrift und andere Stücke läuft kein Staub
-      const frei = [...el.querySelectorAll('.sp-h b, .sp-h span, .sp-ring span, .sp-it, .sp-side .sp-cell, .sp-card')].filter(n => n !== ziel).map(n => n.getBoundingClientRect()).filter(b => b.width).map(b => [(b.left - R.left) * f - el.clientLeft - 4, (b.top - R.top) * f - el.clientTop - 4, (b.right - R.left) * f - el.clientLeft + 4, (b.bottom - R.top) * f - el.clientTop + 4]), dort = (x, y) => frei.some(b => x > b[0] && x < b[2] && y > b[1] && y < b[3]);
+      const frei = [...el.querySelectorAll('.sp-h b, .sp-h span, .rh-w, .sp-it, .sp-side .sp-cell, .sp-card')].filter(n => n !== ziel).map(n => n.getBoundingClientRect()).filter(b => b.width).map(b => [(b.left - R.left) * f - el.clientLeft - 4, (b.top - R.top) * f - el.clientTop - 4, (b.right - R.left) * f - el.clientLeft + 4, (b.bottom - R.top) * f - el.clientTop + 4]), dort = (x, y) => frei.some(b => x > b[0] && x < b[2] && y > b[1] && y < b[3]);
       z.H.ks.forEach(k => { const n = z.H.wo === 'angebot' ? q(`.sp-card[data-o="${r.gshop.indexOf(k)}"]`) : q(`.sp-side .sp-it[data-k="${k}"]`); if (!n) return; const A = ort(n), P = [[A.x, A.u + 12], [A.x, A.u + 46], [Z.x, Z.o - 46], [Z.x, Z.o - 2]];
         const B = t => [0, 1].map(i => (1 - t) ** 3 * P[0][i] + 3 * (1 - t) ** 2 * t * P[1][i] + 3 * (1 - t) * t * t * P[2][i] + t ** 3 * P[3][i]), W = [[0, 0]]; let l = 0, v = B(0);
         for (let i = 1; i <= 200; i++) { const w = B(i / 200); l += Math.hypot(w[0] - v[0], w[1] - v[1]); W.push([l, i / 200]); v = w; }
@@ -839,7 +773,7 @@
           h += `<g transform="translate(${x} ${y})"><g style="animation-delay:${(i * 0.09).toFixed(2)}s">${i % 3 ? '<circle r="2.6" fill="#ffd65e" stroke="#c97b10" stroke-width=".9"/>' : `<path d="M0 ${-q}L${q * .3} ${-q * .3}L${q} 0L${q * .3} ${q * .3}L0 ${q}L${-q * .3} ${q * .3}L${-q} 0L${-q * .3} ${-q * .3}Z" fill="#fff6d2" stroke="#d98a12" stroke-width=".9"/>`}</g></g>`; } });
       if (h) el.insertAdjacentHTML('beforeend', `<svg class="sp-staub">${h}</svg>`); };
     /* Fundstücke, Familien, Auslöser, Vereinen, Verschmelzen, Sternfelder und Aufladen erklärt der Laden im passenden Moment, falls die Karte dazu noch nicht kam:
-       sobald das erste Fundstück ausliegt, zwei Verwandte beisammen sind, sich zum ersten Mal etwas vereinen oder verschmelzen lässt (auch mit dem Angebot) bzw. das erste Stück mit Sternmarke
+       sobald das erste Fundstück ausliegt, zwei Verwandte beisammen sind, sich zum ersten Mal etwas vereinen oder verschmelzen lässt (auch mit dem Angebot) bzw. das erste Stück mit Sternfeld
        im Rucksack oder der erste Kristall im Angebot liegt (aber erst nach dem ersten eigenen Kauf). Die Seitentasche erklärt er beim ersten Blick darauf. */
     let teaching = false;
     /* Karte nach kurzer Pause zeigen – nie, während der Finger gerade etwas zieht */
@@ -851,7 +785,7 @@
       // zwei Verwandte beisammen: beide gepackt, in der Tasche oder als Geschenk im Angebot
       const relatives = () => { const f = [...E.packOwn(r), ...r.gshop.filter(k => E.isGift(k, r))].flatMap(k => AG.famsOf(E.piece(k, r).id)); return new Set(f).size < f.length; };
       const id = E.findsOn() && !U.fundstuecke && r.gshop.some(k => k > 0 && E.isFind(k, r)) ? 'fundstuecke' : E.findsOn() && !U.familien && relatives() ? 'familien' : E.sideOn() && !U.seitentasche ? 'seitentasche' : E.fuseOn() && !U.vereinen && [...E.packOwn(r), ...r.gshop].some(k => k > 0 && E.packGoals(k, 0, r).some(z => z.kind === 'fuse')) ? 'vereinen'
-        : GR && AG.unl('ausloeser') && !U.ausloeser && r.pack.it.some(it => (AG.FINDS[E.piece(it.k, r).id] || {}).z) ? 'ausloeser'
+        : WALD && AG.unl('ausloeser') && !U.ausloeser && r.pack.it.some(it => (AG.FINDS[E.piece(it.k, r).id] || {}).z) ? 'ausloeser'
         : E.mergeOn() && !U.verschmelzen && [...E.packOwn(r), ...r.gshop].some(k => k > 0 && E.packGoals(k, 0, r).some(z => z.kind === 'join')) ? 'verschmelzen'
         : E.mixOn() && !U.rezepte && mz && mz.to.mix ? 'rezepte'
         : E.starsOn() && !U.sternfelder && (r.pack.it.some(it => starry(it.k)) || r.gshop.some(k => k > 0 && starry(k))) ? 'sternfelder'
@@ -1034,18 +968,17 @@
     const rectOf = n => n.getBoundingClientRect();
     const inside = (R, x, y, pad = 0) => x >= R.left - pad && x <= R.right + pad && y >= R.top - pad && y <= R.bottom + pad;
     const LIFT = 26;
-    /* Die Kartenreihe zum Zurückgeben – im Flüsterwald ohne die Seitentasche daneben */
+    /* Die Kartenreihe zum Zurückgeben – ohne die Seitentasche daneben */
     const offersRect = () => { const c = qa('.sp-offers > .sp-card').map(rectOf); return { left: c[0].left, top: c[0].top, right: c[c.length - 1].right, bottom: c[0].bottom, width: c[c.length - 1].right - c[0].left }; };
     /* Das Stück am Finger in Lage rot zeichnen; turn: Es dreht sich gerade um seine Mitte */
     const shape = (rot, turn) => {
       const g0 = E.piece(d.k, r), sh = AG.shapeOf(g0.id, rot), w = span(sh[0]), h = span(sh[1]), g = d.ghost, war = d.rot || 0;
       Object.assign(d, { rot, w, h });
       g.style.width = w + 'px'; g.style.height = h + 'px';
-      // die Sternmarken wandern mit: an ihrer Stelle am Rand des Stücks (golden, sobald die Stelle passt)
+      // seine Sternfelder wandern mit: leere Marken an seinem Rand, golden, sobald die Stelle passt
       d.spots = g0.h && E.starsOn() ? E.starSpots(g0.id, 0, 0, rot) : [];
-      g.innerHTML = `<div class="sp-it ${g0.h ? '' : findCls(g0.id)} ${polyCls(g0.id)}" style="${look(g0.id)}${polyVars(g0.id, rot)};left:0;top:0;width:${w}px;height:${h}px">${picture(g0.id, rot, w, h, !!g0.h, E.isKri(d.k, r) ? 'e' : hasNum(g0.id))}${g0.h ? faceImg(g0.h) : signs(g0.id) + findPills(g0.id, g0.s || 1, false, g0.gr || 0)}${E.isKri(d.k, r) ? secsMark(AG.krSec(g0.id, 0, g0.s)) : ''}${setImg(g0.f, w, h)}</div>`
-        + d.spots.map((sp, i) => { const v = sp.dx !== 0, e = (v ? sp.x : sp.y) * PITCH + (sp.dx + sp.dy > 0 ? C + 1.5 : -1.5), b = (v ? sp.y : sp.x) * PITCH + T_STAR[0];
-          return starMark(v ? e : b, v ? b : e, v, [{ key: 'g' + i }, null]); }).join('');
+      g.innerHTML = `<div class="sp-it ${g0.h ? '' : findCls(g0.id)} ${polyCls(g0.id)}" style="${AG.famVars(g0.id)}${polyVars(g0.id, rot)};left:0;top:0;width:${w}px;height:${h}px">${picture(g0.id, rot, w, h, !!g0.h, 'still')}${g0.h ? faceImg(g0.h) : signs(g0.id) + findPills(g0.id, g0.s || 1, false, g0.gr || 0)}${E.isKri(d.k, r) ? secsMark(AG.krSec(g0.id, 0, g0.s)) : ''}${setImg(g0.f, w, h)}</div>`
+        + d.spots.map((sp, i) => marke(fuge(sp).map(v => v - PAD), { stern: 1, leer: 1, key: 'g' + i })).join('');
       if (turn && g.animate) g.animate([{ transform: `rotate(${-3 - 90 * viertel(war, rot)}deg)` }, { transform: 'rotate(-3deg)' }], { duration: 140, easing: 'ease-out' });
     };
     /* Das Bild eines Stücks im Rucksack – rückt es gerade zur Seite und ist dort neu gezeichnet, dieses */
@@ -1117,12 +1050,8 @@
         g.className = 'sp-fly sp-ghost';
         Object.assign(d, { ghost: g, find: !g0.h, gid: g0.id, rot0: rotOf(k), plans: new Map(), shove: '', moved: '' });
         shape(d.rot0);
-        // seine Marken im Rucksack verschwinden; teilt es sich eine Marke mit einem Nachbarn, gehört sie jetzt dem allein
-        const own = n => n && (n.dataset.s || '').startsWith(k + ':');
-        qa('.sp-bag .sp-star').forEach(n => { const b = n.querySelector('b');
-          if (own(b)) b.remove();
-          else if (own(n)) { if (!b) return n.remove(); n.dataset.s = b.dataset.s; n.classList.toggle('on', b.classList.contains('on')); n.classList.toggle('rest', b.classList.contains('rest')); b.remove(); } });
-        d.marks = q('.sp-marks').innerHTML;
+        // Beim Ziehen ist der ganze Rucksack zu sehen, auch wenn eben noch etwas gewählt war
+        q('.sp-bag').classList.remove('wahl'); qa('.sp-miss').forEach(n => n.remove()); qa('.mit, .mate, .passt, .goal').forEach(n => n.classList.remove('mit', 'mate', 'passt', 'goal'));
         // Mitte des Stücks, vom Finger aus gesehen: Im Rucksack hängt es so am Finger, wie man es gegriffen hat, sonst mittig
         d.ox = d.oy = 0;
         if (d.kind === 'piece' && E.packHas(k, r)) { const R = rectOf(t); d.ox = R.left + R.width / 2 - d.x0; d.oy = R.top + R.height / 2 - d.y0; }
@@ -1134,7 +1063,7 @@
         el.classList.add(d.kind === 'piece' ? 'drag-piece' : 'drag-offer');
         ui.sel = d.kind === 'piece' ? { p: k } : { o: d.i };
         ui.drag = true;
-        d.at = ''; liveInfo(null);
+        d.at = ''; preview(null);
         const ht = q('.sp-h .ht'); if (ht) ht.innerHTML = hint();
         if (d.kind === 'piece') { const b = q('.sp-back b'); if (b) { b.innerHTML = `+${E.packRefund(k, r)}${coin()}`; b.previousElementSibling.textContent = E.isGift(k, r) ? 'Zurücklegen' : E.packFresh(k, r) ? 'Voller Preis zurück' : 'Zurückgeben'; if (E.isGift(k, r)) b.textContent = ''; } }
         qa('.sp-it.sel, .sp-card.sel').forEach(n => n.classList.remove('sel'));
@@ -1174,53 +1103,29 @@
       const h = at && at.x != null ? withList(E.packAfter(d.k, at.x, at.y, d.rot, shift, r), () => pieceInfo(d.k, 'live')) : pieceInfo(d.k, at || 'air');
       if (d.html !== h) { d.html = h; setInfoHtml(h); }
     };
-    /* Sternfelder beim Ziehen: Wie stünden alle Marken, läge das gezogene Stück bei at = { x, y } (null = es hängt noch in der Luft)?
-       Marken im Rucksack und am gezogenen Stück werden golden bzw. blass; neu erfüllte Sternfelder lassen ihre Stücke golden leuchten.
-       shift: Stücke, die dafür zur Seite rücken – dann liegen auch ihre Marken schon am neuen Platz. */
-    const starPreview = (at, shift = []) => {
-      if (!E.starsOn() || d.kind === 'hero') return;
-      const [W, H] = E.packSize(), after = at ? E.packAfter(d.k, at.x, at.y, d.rot, shift, r) : r.pack.it.filter(it => it.k !== d.k), grid = E.packGrid(r, [], after);
-      const glow = k => { const n = k && k !== d.k && tileOf(k); if (n) n.classList.add('near', 'gold'); };
-      const key = at && shift.length ? [at.x, at.y, d.rot].join() : '', was = new Map((ui.stars || []).map(sp => [sp.key, sp])), box = q('.sp-marks');
-      if (key) {
-        const field = E.fieldArmy(r, true), list = after.filter(o => o.k !== d.k && E.piece(o.k, r).h).flatMap(o => { const id = E.piece(o.k, r).id, rest = E.packRests(o.k, r, field);
-          return E.starSpots(id, o.x, o.y, o.r).map((sp, i) => Object.assign(sp, { k: o.k, rest, key: o.k + ':' + i, on: E.starOk(id, sp, grid, r) || !!E.wished(o.k, r, after, grid) })); });
-        if (d.moved !== key) {
-          const tiles = after.map(o => { const g = E.piece(o.k, r), sh = AG.shapeOf(g.id, o.r); return { x: o.x, y: o.y, w: sh[0], h: sh[1], face: !!g.h, set: !!g.f, e: ends(g.id, o.r) }; });
-          box.innerHTML = markLayout(W, H, tiles, list, []).stars.map(m => starMark(m.x, m.y, m.v, m.own)).join('');
-        }
-        list.forEach(sp => { if (sp.on && !(was.get(sp.key) || {}).ok) glow(sp.k); });
-      } else {
-        if (d.moved) box.innerHTML = d.marks;
-        (ui.stars || []).filter(sp => sp.k !== d.k).forEach(sp => {
-          const ok = E.starOk(sp.id, sp, grid, r) || !!E.wished(sp.k, r, after, grid), n = q(`[data-s="${sp.key}"]`);
-          if (n) n.classList.toggle('on', ok);
-          if (ok && !sp.ok && at) glow(sp.k);
-        });
+    /* Die Marken beim Ziehen: so, wie sie säßen, läge das Stück bei at = { x, y } (null = es hängt noch in der Luft; shift: was dafür zur Seite
+       rückt). Was dort neu zusammen wirkt, leuchtet. Leere Marken zeigen Sternfelder, die auf genau so ein Stück warten. */
+    const markPreview = (at, shift = []) => {
+      const key = at ? [at.x, at.y, d.rot, shift.map(o => [o.k, o.x, o.y, o.side])].join() : 'air';
+      if (d.mk !== key) {
+        const field = E.fieldArmy(r, true), [W, H] = E.packSize(), ohne = r.pack.it.filter(it => it.k !== d.k), after = at ? E.packAfter(d.k, at.x, at.y, d.rot, shift, r) : ohne, P = paare(field, after);
+        if (!d.vor) d.vor = paare(field, ohne);
+        const neu = [...P.values()].filter(z => !d.vor.has(z.key)), offen = withList(after, () => starsNow(E.packGrid(r), field)).filter(sp => sp.k !== d.k && !sp.ok && !sp.rest && sp.nx >= 0 && sp.ny >= 0 && sp.nx < W && sp.ny < H && E.starOk(sp.id, sp, new Map([[sp.ny * W + sp.nx, d.k]]), r));
+        d.mk = key; d.glow = [...new Set(neu.flatMap(z => [z.a, z.b]))].filter(k => k && k !== d.k); d.gold = neu.flatMap(z => z.stern).filter(s => s[0] === d.k).map(s => s[1]); d.secs = E.krSecs(r, null, after);
+        q('.sp-marks').innerHTML = marken(P, after).html + offen.map(sp => marke(fuge(sp, W, H), { stern: 1, leer: 1 })).join('');
       }
-      d.moved = key;
-      const wish = at ? E.wished(d.k, r, after, grid) : 0, mine = at ? E.starSpots(d.gid, at.x, at.y, d.rot).map(sp => wish || E.starOk(d.gid, sp, grid, r) ? sp : null) : d.spots.map(() => null);
-      mine.forEach((sp, i) => { const n = d.ghost.querySelector(`[data-s="g${i}"]`); if (n) n.classList.toggle('on', !!sp); if (sp) glow(wish || grid.get(sp.ny * W + sp.nx)); });
+      d.glow.forEach(k => { const n = tileOf(k); if (n) n.classList.add('near', 'gold'); });
+      d.ghost.querySelectorAll('.sp-gm').forEach((n, i) => n.classList.toggle('leer', !d.gold.includes(i)));
       // Kristalle: ihre Sekunden, läge das Stück dort – schneller leuchtet auf
-      const now = E.krSecs(r, null, after), base = d.find && AG.FINDS[d.gid].kri ? AG.krSec(d.gid, (E.piece(d.k, r) || {}).sl, (E.piece(d.k, r) || {}).s) : 0;
-      after.forEach(o => { const n = now.has(o.k) && o.k !== d.k && tileOf(o.k); if (n) setSecs(n, now.get(o.k).e, now.get(o.k).x2); });
-      if (base) setSecs(d.ghost, now.has(d.k) ? now.get(d.k).e : base, now.has(d.k) && now.get(d.k).x2);
-    };
-    /* Verwandte beim Ziehen: Die Laschen sitzen schon so, wie das Stück bei at läge, seine Verwandten leuchten golden */
-    const kinPreview = (at, shift = []) => {
-      if (d.kind === 'hero' || !E.findsOn()) return;
-      const after = at ? E.packAfter(d.k, at.x, at.y, d.rot, shift, r) : r.pack.it.filter(it => it.k !== d.k), h = kinHtml(after, z => !GR || at && (z.a === d.k || z.b === d.k)), box = q('.sp-kins');
-      // … und die Pfeile: was hier wen auslösen würde
-      if (GR) { const n = q('.sp-arrs'), a = arrows(after, E.fieldArmy(r, true)).html; if (n && d.arrs !== a) { d.arrs = a; n.innerHTML = a; } }
-      if (box && d.kins !== h) { d.kins = h; box.innerHTML = h; }
-      if (!d.find || !AG.famsOf(d.gid).length) return;
-      if (at) E.kinOf(d.k, r, after).forEach(k => { const n = tileOf(k); if (n) n.classList.add('near', 'gold'); });
+      const base = d.find && AG.FINDS[d.gid].kri ? AG.krSec(d.gid, (E.piece(d.k, r) || {}).sl, (E.piece(d.k, r) || {}).s) : 0;
+      d.secs.forEach((s, k) => { const n = k !== d.k && tileOf(k); if (n) setSecs(n, s.e, s.x2); });
+      if (base) { const s = d.secs.get(d.k) || { e: base }; setSecs(d.ghost, s.e, s.x2); }
     };
     /* Schläfer, die aufwachen würden, läge das Stück bei at, sind schon beim Ziehen wach */
     const wachPreview = (at, shift = []) => { if (d.kind === 'hero' || !ui.schlaf || !ui.schlaf.size) return; const after = at && E.packAfter(d.k, at.x, at.y, d.rot, shift, r), key = at ? [at.x, at.y, d.rot, shift.map(o => [o.k, o.x, o.y, o.side])].join() : '';
       if (d.wach === key) return; d.wach = key;
       ui.schlaf.forEach(k => { const n = k !== d.k && tileOf(k); if (n) n.classList.toggle('wach', !!after && after.some(o => o.k === k) && !withList(after, () => E.need(k, r))); }); };
-    const preview = (at, shift) => { starPreview(at, shift); kinPreview(at, shift); wachPreview(at, shift); liveInfo(at, shift); };
+    const preview = (at, shift) => { if (d.kind === 'hero') return; markPreview(at, shift); wachPreview(at, shift); liveInfo(at, shift); };
     /* Sekunden am Stück n auf e stellen; now = der echte Stand (kleiner als der: Die Marke wird golden) · x2: neben dem Prisma */
     const setSecs = (n, e, x2) => {
       const m = n.querySelector('.sp-secs'), z = n.querySelector('.sp-x2'); if (!m) return;
@@ -1236,7 +1141,9 @@
         const gx = x - d.gx, gy = y - d.gy - LIFT;
         d.ghost.style.left = gx + 'px'; d.ghost.style.top = gy + 'px';
         const cx = gx + d.w / 2, cy = gy + d.h / 2, a = r.army.find(v => v.u === d.u);
-        const hit = d.zones.filter(zn => inside(zn.R, cx, cy, 3)).sort((p, n) => Math.hypot((p.R.left + p.R.right) / 2 - cx, (p.R.top + p.R.bottom) / 2 - cy) - Math.hypot((n.R.left + n.R.right) / 2 - cx, (n.R.top + n.R.bottom) / 2 - cy))[0];
+// Es zählt, wo das Gesicht schwebt – liegt es gerade in einer Lücke, dann, wo der Finger ist
+        const nah = (px, py) => d.zones.filter(zn => inside(zn.R, px, py, 3)).sort((p, n) => Math.hypot((p.R.left + p.R.right) / 2 - px, (p.R.top + p.R.bottom) / 2 - py) - Math.hypot((n.R.left + n.R.right) / 2 - px, (n.R.top + n.R.bottom) / 2 - py))[0];
+        const hit = nah(cx, cy) || nah(x, y);
         if (!hit || !a) return;
         const from = a.at ? 'field' : 'bench';
         if (hit.z === 'sell') { if (r.army.length > 1) { d.drop = { sell: 1 }; hit.n.classList.add('hit'); } }
@@ -1248,14 +1155,14 @@
       const hang = rot => { if (d.rot !== rot) shape(rot, true); d.ghost.style.left = mx - d.w / 2 + 'px'; d.ghost.style.top = my - d.h / 2 + 'px'; };
       const away = () => { shove([]); preview(null); };
       // Seitentasche: Es zählt die Mitte des Stücks
-      if (d.side && inside(d.side, mx, my, 4) && (GR || !(mx < B.right && !inside(d.side, mx, my)))) {
+      if (d.side && inside(d.side, mx, my, 4)) {
         hang(d.rot0);
-        const i = Math.max(0, Math.min(AG.PACK.SIDE - 1, GR ? Math.floor((my - d.side.top + TG / 2) / (TH + TG)) : Math.floor((my - d.side.top - SP + G / 2) / PITCH))), pl = E.sidePlan(d.k, i, r), inside1 = E.sideList(r)[i];
+        const i = Math.max(0, Math.min(AG.PACK.SIDE - 1, Math.floor((my - d.side.top + TG / 2) / (TH + TG)))), pl = E.sidePlan(d.k, i, r), inside1 = E.sideList(r)[i];
         if (overGoal(d.goals.find(z => z.o === inside1))) return;
         preview(null); if (pl.ok) liveInfo('side');
         if (E.sideAt(d.k, r) === i) return shove([]);
         shove(pl.shift);
-        const m = document.createElement('i'); m.className = 'sp-mark ' + (pl.ok ? 'ok' : 'bad'); m.style.left = sideX() + 'px'; m.style.top = sideY(i) + 'px'; q('.sp-side').appendChild(m);
+        const m = document.createElement('i'); m.className = 'sp-mark ' + (pl.ok ? 'ok' : 'bad'); m.style.left = 0; m.style.top = sideY(i) + 'px'; q('.sp-side').appendChild(m);
         if (pl.ok) d.drop = { slot: i };
         return;
       }
@@ -1275,20 +1182,9 @@
         m.style.left = PAD + cx * PITCH + 'px'; m.style.top = PAD + cy * PITCH + 'px'; bag.appendChild(m);
       });
       shove(pl.shift);
-      // ein Fundstück zeigt schon beim Ziehen, wessen Stücke es hier berühren würde
-      // Der Feenstaub zeigt die Fundstücke, die er heben würde – und ein Fundstück den Feenstaub, der es hebt. Ebenso Stimmgabel oder Prisma und Kristall.
-      // Der Wunschstern lässt die Stücke leuchten, deren Sternmarken er golden macht (starPreview).
-      if (pl.ok && d.find) {
-        const grid = E.packGrid(r, [d.k], E.packAfter(d.k, ax, ay, rot, pl.shift, r)), field = E.fieldArmy(r, true), me = E.piece(d.k, r), staub = E.lifts(d.k, r), only = E.helps(d.k, r), toKri = o => E.tunes(o, r) || E.gives('prism', o, r);
-        const liftable = x => AG.FINDS[x.id] && !AG.FINDS[x.id].glanz && (x.s || 1) < AG.FIND.MAX;
-        new Set(pl.cells.flatMap(([x, y]) => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]).map(([x, y]) => x >= 0 && y >= 0 && x < W && y < H ? grid.get(y * W + x) : 0)).forEach(o => {
-          const g = o && E.piece(o, r), n = g && tileOf(o);
-          if (!n) return;
-          if (!g.h) { if (staub ? liftable(g) : (toKri(d.k) && E.isKri(o, r)) || (E.lifts(o, r) && liftable(me)) || (toKri(o) && E.isKri(d.k, r))) n.classList.add('near', 'gold'); return; }
-          if (only) return;
-          if (E.wearer(g.h, field)) n.classList.add('near');
-        });
-      }
+      // Waldfunde zeigen schon beim Ziehen, wessen Stücke sie hier berühren würden
+      if (pl.ok && WALD && d.find && !E.helps(d.k, r)) { const field = E.fieldArmy(r, true), after = E.packAfter(d.k, ax, ay, rot, pl.shift, r);
+        E.packTouch(d.k, r, after).forEach(o => { const g = E.piece(o, r), n = g.h && E.wearer(g.h, field) && tileOf(o); if (n) n.classList.add('near'); }); }
       preview(pl.ok ? { x: ax, y: ay } : null, pl.shift);
       if (pl.ok && !same) d.drop = { x: ax, y: ay, rot };
     };
@@ -1297,7 +1193,6 @@
       if (!D) return;
       if (!D.on) return;
       clearMarks();
-      (ui.stars || []).forEach(sp => { const n = q(`[data-s="${sp.key}"]`); if (n) n.classList.toggle('on', sp.ok); });   // Vorschau der Sternfelder zurück auf den echten Stand
       el.classList.remove('drag-hero', 'drag-piece', 'drag-offer', 'shoving');
       qa('.goal').forEach(n => n.classList.remove('goal'));
       ui.drag = false;

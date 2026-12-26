@@ -62,4 +62,3 @@
 /* ---------- Größe je Ort (Breite des Rahmens / 160) ---------- */
 .tipbox .bk { --k: .655; } .if-b.wd > .bk + .if-g { margin-top: 7px; }
 .cx-det .bk { --k: .665; flex: 1; height: auto; min-height: 75px; max-height: 94px; }
-.sheet.shop:not(.gross) .sp-info .bk { height: 101px; } .sheet.shop:not(.gross) .sp-info .bk .c { font-size: 12.5px; line-height: 14px; }

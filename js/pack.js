@@ -844,7 +844,7 @@
       const g = this.piece(k, r), fam = g && AG.FINDS[g.id] && AG.FINDS[g.id].fam;
       return fam ? this.packTouch(k, r, list, grid).filter(o => { const F = AG.FINDS[this.piece(o, r).id]; return F && F.fam && F.fam.some(f => fam.includes(f)); }) : [];
     },
-    /* Alle Paare von Verwandten, die sich berühren: [{ a, b }] (für die goldenen Laschen) */
+    /* Alle Paare von Verwandten, die sich berühren: [{ a, b }] (für die goldenen Marken) */
     kinPairs(r = this.run(), list = r.pack.it) {
       const g = this.packGrid(r, [], list), out = [];
       list.forEach(it => { if (this.isFind(it.k, r)) this.kinOf(it.k, r, list, g).forEach(b => { if (it.k < b) out.push({ a: it.k, b }); }); });

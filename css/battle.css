@@ -103,9 +103,6 @@
 
 .rc-btns { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
 .rc-btns .btn { margin: 0; }
-.sheet.recruit .btn.ghost { background: rgba(110,67,29,.1); color: var(--ink); border: 2px solid var(--ink2); box-shadow: 0 3px 0 var(--wood2); }
-.sheet.recruit .btn.primary { background: linear-gradient(180deg, #e8604a, var(--red) 55%, var(--red2)); color: #fff3dc;
-  border: 2px solid var(--wood2); box-shadow: inset 0 2px 0 rgba(255,200,170,.5), 0 3px 0 #4a160c; text-shadow: 0 2px 0 #5a160c; }
 .sheet.recruit .btn small { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; }
 .sheet.recruit .btn .ic { width: 15px; height: 15px; }
 
@@ -123,13 +120,8 @@
 .bx-title b { font-size: 15px; }
 }
 :is(#app, #sheet-layer) .sheet.panel.recruit .sheet-title { color: var(--ink); text-shadow: none; }
-:is(#app, #sheet-layer) .sheet.panel.recruit .btn.ghost { background: rgba(110,67,29,.1); color: var(--ink); border: 2px solid var(--ink2);
-  box-shadow: 0 3px 0 var(--wood2); text-shadow: none; }
-:is(#app, #sheet-layer) .sheet.panel.recruit .btn.ghost:is(:disabled,[aria-disabled=true]) { opacity: .5; }
-:is(#app, #sheet-layer) .sheet.panel.recruit .btn.ghost .ic { filter: none; }
 .rc-btns .btn { white-space: nowrap; }
 @media (max-width: 380px) {
-  .rc-btns .btn.big { font-size: 15px; padding: 0 10px; }
   .bx-l1 { gap: 5px; margin: 0 -4px; } .bx-title small { font-size: 10.5px; letter-spacing: .02em; }
 }
 
@@ -203,13 +195,13 @@ button.bs-row { width: 100%; margin: 0; padding: 0; border: 0; background: none;
 .bz-none span { display: block; font-weight: 500; font-size: 11.5px; color: #6e5232; }
 
 /* ===== Laden: Zinsen und Einfrieren ===== */
-.rc-btns { grid-template-columns: auto auto 1fr; }
+.rc-btns { grid-template-columns: 92px 58px minmax(0, 1fr); }
 /* alle drei Knöpfe gleich hoch (Neu war niedriger als Einfrieren und Aufstellen) */
 .sheet.recruit .rc-btns .btn { height: 56px; min-height: 56px; box-sizing: border-box; }
-.sheet.recruit .rc-lock { width: 50px; padding: 0; display: grid; place-items: center; }
-.sheet.recruit .rc-lock .ic { width: 22px; height: 22px; opacity: .75; }
-:is(#app, #sheet-layer) .sheet.panel.recruit .rc-lock.on { background: linear-gradient(180deg, #d8f0ff, #8cc4ec); border-color: #2f6d9c; box-shadow: 0 3px 0 #1d4566, 0 0 12px rgba(120,190,255,.6); }
-.sheet.recruit .rc-lock.on .ic { opacity: 1; }
+#app #sheet-layer .sheet.recruit .rc-btns .btn { padding: 0; } .sheet.recruit .rc-btns .btn.big { font-size: 17px; letter-spacing: .02em; }
+@media (max-width: 370px) { .rc-btns { grid-template-columns: 86px 54px minmax(0, 1fr); } .sheet.recruit .rc-btns .btn.big { font-size: 15.5px; } }
+.sheet.recruit .rc-lock { display: grid; place-items: center; } .sheet.recruit .rc-lock .ic { width: 22px; height: 24px; margin: 0; }
+#app #sheet-layer .sheet.recruit .btn.rc-lock.on { border-image-source: url(../assets/ui/btn_blau.webp); }
 .sheet.recruit .rc-shop.frozen .rc-card:not(.empty) { border-color: #6fb3e6; box-shadow: 0 0 0 2px #cfeaff, 0 0 12px rgba(120,190,255,.7), 0 3px 0 var(--wood2); }
 .sheet.recruit .rc-shop.frozen .rc-art::after { content: ''; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(160deg, rgba(210,240,255,.55), rgba(140,200,240,.15) 45%, rgba(210,240,255,.4)); }
@@ -217,8 +209,6 @@ button.bs-row { width: 100%; margin: 0; padding: 0; border: 0; background: none;
 .bt-loot .bt-int { position: relative; }
 .bt-loot .bt-int small { font: 700 11.5px var(--body); color: var(--p-muted); margin-left: 3px; align-self: flex-end; margin-bottom: 4px; }
 
-/* Aufstellen erst möglich, wenn mindestens ein Held angeheuert ist */
-.sheet.recruit .btn[aria-disabled="true"] { opacity: .5; filter: saturate(.5); }
 /* Beute im Ergebnis: erscheint kurz nach dem Sieg; Episch/Legendär mit einem einzelnen Lichtstreif */
 .bt-res .bt-item { position: relative; overflow: hidden; animation: itemIn .45s .45s cubic-bezier(.2,.9,.3,1.3) both; }
 @keyframes itemIn { from { opacity: 0; scale: .85; } }

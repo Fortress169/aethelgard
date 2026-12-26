@@ -78,11 +78,9 @@
 .sp-info.if.aus .if-r { background: #dbd2c0; color: #6b5d48; } .sp-info.if.aus .if-r .if-t > small { color: #6b5d48; } .sp-info.if.aus .if-pic img { filter: grayscale(.85); opacity: .75; } .sp-info.if.aus .if-n > div:first-child > b { color: #57493a; }
 .sp-info.if.aus .if-p.of > img { filter: grayscale(1); }
 /* Vorschau: unten links die Werte oder wer es bekommt, rechts der Knopf */
-.if-go { display: grid; grid-template-columns: minmax(0, 1fr) 124px; gap: 6px; height: 46px; }
-.if-go .if-c { height: 46px; } .if-go .if-c small { font-size: 13px; }
-.if-go button, .if-go .drop { box-sizing: border-box; margin: 0; padding: 0; height: 44px; border: 0; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; white-space: nowrap; background: linear-gradient(180deg, #ffe08a, #e9a92c); color: #4a2c00; font: 700 13px/15px var(--head); letter-spacing: .02em; box-shadow: 0 2px 0 #8a5a10, inset 0 1px 0 rgba(255,255,255,.55); cursor: pointer; }
-.if-go button:active { transform: translateY(1px); box-shadow: 0 1px 0 #8a5a10; }
-.if-go .drop { background: none; box-shadow: inset 0 0 0 2px #c88a06; height: 46px; }
+/* Nichts gewählt: groß, was der Rucksack zusammen bringt, darunter eine Zeile */
+.sheet.shop .sp-info.if.rh { justify-content: flex-end; gap: 6px; padding-bottom: 9px; }
+.rh-z { flex: 1; display: flex; align-items: center; justify-content: center; gap: 12px; } .rh-z b { font: 800 34px/1 var(--head); color: #2f7a1f; letter-spacing: -.01em; white-space: nowrap; } .rh-z small { font: 600 14px/17px var(--body); color: var(--ink); text-align: left; }
 /* Hinweise ohne Auswahl */
 .if-say { text-align: center; font: 700 16px/36px var(--body); color: #2a1206; white-space: nowrap; }
 .sheet.shop .sp-info.if.idle { gap: 8px; }
@@ -93,11 +91,6 @@
 .sp-miss img { width: 74%; height: 74%; object-fit: contain; display: block; }
 .drag-piece .sp-miss, .drag-offer .sp-miss { display: none; }
 
-/* „Drehen“ hängt unter der Seitentasche und ist so breit wie sie; ohne Tasche steht es rechts neben dem Rucksack */
-.sp-side > .sp-turn { position: absolute; left: 0; top: calc(100% + 11px); width: 100%; }
-.sp-bag > .sp-turn { position: absolute; left: calc(100% + 11px); bottom: 0; width: 58px; }
-.drag-piece .sp-turn, .drag-offer .sp-turn { visibility: hidden; }
-
 /* Der Laden sitzt mittig zwischen Kameraaussparung und Streifen am unteren Rand */
 .sheet-wrap.center.shop-wrap { padding: max(20px, var(--sat)) 20px max(20px, var(--sab)); }
 /* Zeile rechts neben „Angebot“ */
@@ -105,9 +98,6 @@
 .sp-h .ht b { font: 800 12.5px/18px var(--body); color: var(--ink); margin-left: 3px; letter-spacing: 0; }
 .sp-h .ht .ic { width: 14px; height: 14px; }
 #sheet-layer .sp-h .ht i.no { color: #b3261a; font-weight: 800; }
-/* Eine Sternmarke ist gerade golden geworden */
-.sp-star.lit { animation: ifLit .5s cubic-bezier(.3,1.6,.5,1) both; }
-@keyframes ifLit { 0% { transform: scale(2.1); } 100% { transform: scale(1); } }
 
 /* ---------- Blase (Kampf, Bilanz, Heldenblatt) ---------- */
 .tipbox.if { width: 292px; max-width: none; padding: 0; box-sizing: border-box; border-color: #6e431d; background: #fff8e6; --tb: #fff8e6; }

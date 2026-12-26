@@ -23,7 +23,7 @@ AG.Tut = {
       const c = rc.querySelector('.rc-card:not(.off):not(.empty)');
       if (run && !run.army.length) return c && { el: c, below: true, text: 'Heuere deinen ersten Helden an – er ist gratis.' };
       // solange noch Platz auf dem Feld ist und Sternfunken reichen: weiter anheuern (allein verliert man den ersten Kampf)
-      if (c && run && run.army.length < E.teamSize()) return { el: c, below: true, text: 'Mehr Helden, mehr Chancen – heuere noch einen an.' };
+      if (c && run && run.army.length < E.teamSize()) return { el: c, below: true, text: 'Mehr Helden, mehr Chancen: noch einen!' };
       return { el: rc.querySelector('[data-a=done]') };
     }
     const np = $('.np-pop [data-a=go]');

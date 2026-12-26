@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.144';
+AG.VERSION = '0.9.145';
 
 AG.ROLES = { tank: 'Verteidiger', mage: 'Zauberwirker', support: 'Unterstützer', assassin: 'Klingentänzer', ranger: 'Fernkämpfer' };
 
@@ -681,9 +681,9 @@ AG.UNLOCKS = [
   { id: 'fundstuecke', ex: 2, name: 'Fundstücke',      kicker: 'Neu auf Expeditionen', scene: 'find',
     text: 'Auf jedem Fundstück steht, wann es auslöst und was es tut. Es wirkt für Helden, deren Ausrüstung es berührt.' },
   { id: 'familien',   ex: 2,  name: 'Familien',        kicker: 'Neu im Rucksack', scene: 'kin', shop: 1,   // sobald zwei Verwandte beisammen sind
-    text: 'Fundstücke mit dem gleichen Zeichen sind verwandt. Berühren sie sich, verbindet sie eine goldene Lasche, und jedes wirkt 15 % stärker.' },
+    text: 'Fundstücke mit dem gleichen Zeichen sind verwandt. Berühren sie sich, verbindet sie eine goldene Marke, und jedes wirkt 15 % stärker.' },
   { id: 'ausloeser',  ex: 3,  name: 'Auslöser',        kicker: 'Neue Fundstücke', scene: 'chain',
-    text: 'Ein Auslöser löst alle Fundstücke aus, die er berührt. Die Pfeile zeigen, welche.' },
+    text: 'Ein Auslöser löst alle Fundstücke aus, die er berührt. Tippst du ihn an, zeigen Pfeile, welche.' },
   { id: 'verschmelzen', ex: 3, name: 'Verschmelzen',   kicker: 'Neu im Rucksack', scene: 'merge', shop: 1,   // sobald es ein Fundstück doppelt gibt, auch im Angebot
     text: 'Zieh zwei gleiche Fundstücke aufeinander, und sie werden zu einem stärkeren. Das geht auch, wenn der Rucksack voll ist.' },
   { id: 'seitentasche', ex: 3, name: 'Die Seitentasche', kicker: 'Neu am Rucksack', scene: 'side', shop: 1,   // beim ersten Blick auf die Tasche
@@ -693,7 +693,7 @@ AG.UNLOCKS = [
   { id: 'rezepte',    ex: 5, was: 14, name: 'Rezepte', kicker: 'Neu im Rucksack', scene: 'mix',
     text: 'Zieh auch verschiedene Fundstücke aufeinander. Manche ergeben zusammen ein neues, das beides kann. Welche das sind, findest du selbst heraus.' },
   { id: 'sternfelder', ex: 6, name: 'Sternfelder',    kicker: 'Neu im Rucksack', scene: 'star',
-    text: 'Seltene Stücke tragen jetzt eine Sternmarke. Liegt dort der gesuchte Nachbar, wird sie golden und das Stück bekommt im Kampf eine zweite Wirkung.' },
+    text: 'Seltene Stücke haben jetzt ein Sternfeld, du siehst es beim Antippen. Liegt dort der gesuchte Nachbar, wird es golden und weckt eine zweite Wirkung.' },
   { id: 'vereinen',   ex: 7,  name: 'Vereinen',        kicker: 'Neu im Rucksack', scene: 'fuse',
     text: 'Zieh ein Fundstück auf Ausrüstung, die dabei golden leuchtet. Sie wird für diese Expedition besser und behält die Wirkung des Fundstücks.' },
   { id: 'leit2',      ex: 8,  name: 'Neue Leitstücke', kicker: 'Neu auf Expeditionen', scene: 'pick2',
@@ -1161,8 +1161,8 @@ AG.famSvg = f => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="e
     /* Leitstücke zur Wahl. wahl = der Satz im Wahl-Fenster */
     f_prisma:       kp('Prisma', { prism: 1 }, { wahl: 'Kristalle, die es berührt, entladen sich doppelt.', miss: 'Es berührt keinen Kristall', idle: 'kein Kristall daneben.',
       txt() { return 'Kristalle, die es berührt,|entladen sich doppelt'; }, kurz() { return 'Kristalle entladen sich doppelt'; } }, 'Aus einem Strahl macht es sieben.'),
-    f_wunschstern:  kp('Wunschstern', { wish: 1 }, { short: 'Wunsch\u00ADstern', wahl: 'Stücke, die er berührt, haben nur goldene Sterne.', miss: 'Er berührt keine Sternmarke', idle: 'keine Sternmarke daneben.',
-      txt() { return 'Stücke, die er berührt,|haben nur goldene Sterne'; }, kurz() { return 'macht Sternmarken golden'; } }, 'Wer sich etwas wünscht, sollte gut packen.'),
+    f_wunschstern:  kp('Wunschstern', { wish: 1 }, { short: 'Wunsch\u00ADstern', wahl: 'Stücke, die er berührt, haben nur goldene Sterne.', miss: 'Er berührt kein Sternfeld', idle: 'kein Sternfeld daneben.',
+      txt() { return 'Stücke, die er berührt,|haben nur goldene Sterne'; }, kurz() { return 'macht Sternfelder golden'; } }, 'Wer sich etwas wünscht, sollte gut packen.'),
     f_kristallharfe: kp('Kristallharfe', { harp: 1 }, { short: 'Kristall\u00ADharfe', med: 1, count: 'max', wahl: 'Nach jeder Fähigkeit entladen sich die Kristalle ihres Trägers.',
       txt() { return 'nach jeder Fähigkeit entladen sich|die Kristalle ihres Trägers'; }, kurz() { return 'je Fähigkeit: Kristalle entladen'; } }, 'Spielt sich von allein, wenn Magie in der Luft liegt.'),
     f_diamantherz:  kp('Diamantherz', { hold: 1 }, { short: 'Diamant\u00ADherz', wahl: 'Schilde seiner Träger halten doppelt so viel aus.',

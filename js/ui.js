@@ -346,12 +346,13 @@
     payout(item) {
       const H = this.held; if (!H) return;
       const S = AG.Save.state, from = { x: innerWidth / 2, y: innerHeight * 0.45 };
+      const K = this.screen && this.screen.kasse && this.screen.kasse(['gold', 'amber'].filter(k => H[k] != null && H[k] !== S[k])), Q = q => (K || document).querySelector(q);   // auf der Expeditionskarte ist die Leiste oben ausgeblendet
       const go = (res, ic, n) => {
-        const box = $(`[data-res=${res}]`), num = $(`[data-val=${res}]`), start = H[res], end = S[res];
+        const box = Q(`[data-res=${res}]`), num = Q(`[data-val=${res}]`), start = H[res], end = S[res];
         if (start == null || start === end || !box) { delete H[res]; return; }
-        let got = 0;
+        let got = 0; num.textContent = fmt(start);
         AG.FX.fly(from, box, ic, n, () => {
-          got++; this.bump(res);
+          got++; this.bump(res, box);
           const v = Math.round(start + (end - start) * got / n); num.textContent = fmt(v);
         }, () => { delete H[res]; num.textContent = fmt(S[res]); });
       };
@@ -364,8 +365,8 @@
       setTimeout(() => { this.held = null; this.refreshTop(); }, 2600);
     },
 
-    bump(res) {
-      const el = $(`[data-res=${res}]`); if (!el) return;
+    bump(res, el = $(`[data-res=${res}]`)) {
+      if (!el) return;
       el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
     },
 
@@ -472,7 +473,7 @@
               : 'Im Laden packst du die Ausrüstung deiner Helden ein. Im Kampf wirkt nur, was im Rucksack liegt.'),
           who: row(icon('i-heroes'), 'Träger', 'Jedes Stück wirkt für den Helden, der es im Dorf trägt. Steht er nicht auf dem Feld, ruht es.'),
           star: row('<span class="cx-sm"><svg viewBox="0 0 24 24"><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8 5.9 21.1l1.2-6.9-5-4.8 6.9-.9z"/></svg></span>',
-            'Sternfelder', 'Seltene Stücke tragen eine Sternmarke. Liegt dort der gesuchte Nachbar, erwacht eine zweite Wirkung (★).'),
+            'Sternfelder', 'Seltene Stücke haben ein Sternfeld. Liegt dort der gesuchte Nachbar, erwacht eine zweite Wirkung (★).'),
           med: stars ? row(`<span class="cx-md">${AG.medal({ id: 'glutklinge', h: 'kael', D: 30, p: 1, cls: 'flat' })}</span>`,
             'Medaillons', 'Jedes erfüllte Sternfeld liegt im Kampf als Medaillon unter dem Brett. Antippen erklärt es.') : '',
           life: row(icon('i-heart'), 'Herzen und Sterne', 'Eine Niederlage kostet ein Herz. Ohne verlorenes Herz gibt es 3 Sterne – sie öffnen die Sternentruhen.'),

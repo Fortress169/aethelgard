@@ -2,7 +2,7 @@
    Programmcode (HTML/JS/CSS): Netz zuerst, damit Updates sofort da sind; bei langsamem Netz nach kurzer Zeit aus dem Speicher.
    Bilder & Schriften: immer sofort aus dem Speicher. Jede Datei hat einen Fingerabdruck – nur Geändertes wird neu geladen.
    Bei jeder Veröffentlichung CACHE-Version erhöhen; nach Änderungen an assets/ zusätzlich: python3 tools/build_sw.py */
-const CACHE = 'aethelgard-v0.9.144';
+const CACHE = 'aethelgard-v0.9.145';
 const ASSET_CACHE = 'aethelgard-assets';
 const CODE = ["./", "index.html", "manifest.webmanifest", "css/main.css", "css/skins.css", "css/battle.css", "css/menus.css", "css/pack.css", "css/info.css", "css/gross.css", "css/wahl.css", "css/szene.css", "css/nacht.css", "css/weg.css", "css/jubel.css", "css/haus.css", "css/dorf.css", "css/beute.css", "css/held.css", "css/bilanz.css", "css/griff.css", "js/data.js", "js/forest.js", "js/save.js", "js/sprites.js", "js/fx.js", "js/ui.js", "js/griff.js", "js/daily.js", "js/main.js", "js/screens/title.js", "js/screens/village.js", "js/screens/map.js", "js/screens/building.js", "js/screens/heroes.js", "js/screens/sternwarte.js", "js/screens/loot.js", "js/worte.js", "js/szene.js", "js/held.js", "js/info.js", "js/combat-data.js", "js/battle-sim.js", "js/chain.js", "js/expedition.js", "js/pack.js", "js/encounters.js", "js/fit.js", "js/screens/shop.js", "js/challenges.js", "js/challenge.js", "js/bilanz.js", "js/jubel.js", "js/battle.js", "js/tutorial.js", "js/unlock.js", "js/screens/expedition.js"];
 /* ASSETS-BEGIN */
@@ -34,6 +34,16 @@ const ASSETS = {
   "assets/backgrounds/int_sattlerei.webp": "8ba59e47dc",
   "assets/backgrounds/int_schmiede.webp": "ea133b1432",
   "assets/backgrounds/int_sternwarte.webp": "beb0530383",
+  "assets/backgrounds/karte_aschewacht.webp": "94c7cc6d6d",
+  "assets/backgrounds/karte_bernsteinfeste.webp": "abdea23be0",
+  "assets/backgrounds/karte_fluesterwald.webp": "c647904c9b",
+  "assets/backgrounds/karte_frostpass.webp": "243a73fba2",
+  "assets/backgrounds/karte_kristallgrotte.webp": "2e6243eaca",
+  "assets/backgrounds/karte_mondruinen.webp": "c97497f5d3",
+  "assets/backgrounds/karte_nebelmoor.webp": "0b3cc07a90",
+  "assets/backgrounds/karte_tiefe.webp": "7e6a1f4e22",
+  "assets/backgrounds/karte_wolkengipfel.webp": "18774781c5",
+  "assets/backgrounds/karte_zwielichtburg.webp": "842d8a6f20",
   "assets/backgrounds/path_aschewacht.webp": "5be9603cd7",
   "assets/backgrounds/path_bernsteinfeste.webp": "68ba2a158e",
   "assets/backgrounds/path_fluesterwald.webp": "973e2703ce",
@@ -56,6 +66,17 @@ const ASSETS = {
   "assets/encounters/schacht.webp": "ef4945854d",
   "assets/encounters/schleifer.webp": "89db55c56f",
   "assets/encounters/spiegelsee.webp": "563ae17fe8",
+  "assets/encounters/t_brunnen.webp": "740c7f7c15",
+  "assets/encounters/t_echo.webp": "8bcb67103f",
+  "assets/encounters/t_honigbaum.webp": "d89a78d930",
+  "assets/encounters/t_pilzkreis.webp": "c6da424205",
+  "assets/encounters/t_reigen.webp": "78ab271146",
+  "assets/encounters/t_schacht.webp": "c0318b5bad",
+  "assets/encounters/t_schleifer.webp": "03a1982a79",
+  "assets/encounters/t_spiegelsee.webp": "3a0d50a42c",
+  "assets/encounters/t_tausch.webp": "356854008f",
+  "assets/encounters/t_truhe.webp": "d0e85f04d4",
+  "assets/encounters/t_wanderer.webp": "820b55f060",
   "assets/encounters/tausch.webp": "c5b8c5053c",
   "assets/encounters/truhe.webp": "888aec774b",
   "assets/encounters/wanderer.webp": "e56cc6b861",
@@ -409,6 +430,7 @@ const ASSETS = {
   "assets/ui/it_sword.webp": "86d41721d0",
   "assets/ui/panel.webp": "7652a42cac",
   "assets/ui/parchment.webp": "6f2f7bc375",
+  "assets/ui/pinselrand.webp": "5c298040ef",
   "assets/ui/plank.webp": "6c2712a23a",
   "assets/ui/plaque.webp": "fb0184e457",
   "assets/ui/tab_off.webp": "10e336bb0f",
