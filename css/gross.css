@@ -78,6 +78,10 @@
 .gross .sp-info .if-c { flex: none; height: 27px; }
 .gross .sp-info .if-c > div { display: flex; align-items: baseline; justify-content: center; gap: 4px; }
 .gross .sp-info .if-c b { font-size: 15.5px; line-height: 27px; } .gross .sp-info .if-c small { font-size: 13px; line-height: 27px; }
+/* Was der Rucksack bringt: jede Spalte so breit wie ihr Text, damit nichts am Trennstrich klebt */
+.gross .sp-info .if-c.sum { display: flex; align-items: stretch; } .gross .sp-info .if-c.sum > div { flex: 1 1 auto; padding: 0 5px; gap: 3px; }
+.gross .sp-info .if-c.sum b { font-size: 15px; } .gross .sp-info .if-c.sum small { font-size: 12.5px; }
+.gross .sp-info .if-c.sum.eng > div { padding: 0 3px; gap: 2px; } .gross .sp-info .if-c.sum.eng b { font-size: 14px; } .gross .sp-info .if-c.sum.eng small { font-size: 11.5px; }
 .gross .sp-info .if-c.big { height: 75px; } .gross .sp-info .if-c.big > div { display: block; } .gross .sp-info .if-c.big b { font-size: 26px; line-height: 31px; } .gross .sp-info .if-c.big small { display: block; font-size: 14.5px; line-height: 19px; }
 .gross .sp-info .if-r { flex: none; height: 43px; } .gross .sp-info .if-p { width: 33px; height: 33px; } .gross .sp-info .if-p > img { width: 28px; height: 28px; } .gross .sp-info .if-p.free::before { width: 23px; height: 23px; }
 .gross .sp-info .if-r.two .if-p { width: 33px; height: 33px; } .gross .sp-info .if-r.two { grid-template-columns: 84px minmax(0, 1fr); }
