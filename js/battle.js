@@ -914,83 +914,34 @@
       this.setupFight(true);
     },
 
-    /* Was der Held aus dem Rucksack bekommt (oder warum gerade nichts): Bilder seiner gepackten Stücke und der Fundstücke, die für ihn
-       wirken, darunter in einer Zahl, was das zusammen bringt. Die Werte jedes Stücks zeigt ein Tipp auf sein Bild. */
-    packLine(u) {
-      const E = AG.Expedition, r = E.run(), a = this.armyOf(u);
-      if (!a || !E.packOpen(r)) return '';
-      const mine = E.packOf(a.id, r), H = AG.HEROES[a.id];
-      if (!mine.length) return `<div class="hc-pack"><b>Rucksack</b><span>Für ${H.name} ist noch nichts gepackt.</span></div>`;
-      const field = this.heroes.filter(h => !h.bench).map(h => this.armyOf(h)).filter(Boolean), on = E.wearer(a.id, field) === a;
-      // dazu die Fundstücke, die in seinen Stücken stecken oder eins davon berühren (nur solange er selbst der Träger ist)
-      const finds = E.packBoosts(a, field, r), n = mine.length + finds.length;
-      const gain = Math.round((AG.heroPower(a.id, null, E.packItems(a, field, r), a.st) / AG.heroPower(a.id, null, [], a.st) - 1) * 100);
-      const st = `<span class="${gain < 0 ? 'neg' : 'up'}">${gain < 0 ? '−' : '+'}${Math.abs(gain)}\u00a0% Kampfkraft</span> · Bild antippen zeigt die Werte`;
-      // Stücke mit Sternfeld tragen ihre Sternmarke: golden = erfüllt, blass = wartet
-      const lv = E.starLevels(r), mark = g => g.h && E.starsOn() && AG.STAR.count(g.id) ? `<i class="hc-sm${lv.get(g.k) ? ' on' : ''}"><svg viewBox="0 0 24 24"><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8 5.9 21.1l1.2-6.9-5-4.8 6.9-.9z"/></svg></i>` : '';
-      const pics = [...mine, ...finds].map(g => `<button data-g="${g.k}" ${g.h ? '' : `data-f="${g.id}" `}class="${g.h ? '' : (AG.FINDS[g.id].glanz ? 'find glanz' : AG.FINDS[g.id].kri ? 'find kri' : 'find') + (AG.famsOf(g.id).length ? ' fam' : '')}" style="--r:${AG.pcolor(g.id)};${AG.famVars(g.id)}" aria-label="${AG.pdef(g.id).name.replace(/\u00ad/g, '')}">${AG.icon(AG.pdef(g.id).icon)}${mark(g)}</button>`).join('');
-      return `<div class="hc-pack ${on ? 'on' : 'rest'}"><b>Rucksack <em>· ${on ? 'wirkt' : 'ruht'}</em></b><span class="pics${n > 8 ? ' many' : ''}" style="--n:${n}">${pics}</span>
-        <span>${on ? st : u.bench ? 'Die Ausrüstung wirkt nur auf dem Feld.' : 'Bei zwei gleichen Helden wirkt sie nur für den stärkeren.'}</span></div>`;
-    },
-
-    /* Antippen: Heldenkarte mit Werten, Fähigkeit und Verkaufen */
+    /* Antippen: der Helden-Bildschirm (js/held.js). Die Pfeile gehen erst über das Feld, von vorne nach hinten, dann über die Bank */
     info(u) {
       if (u.side !== 'hero') return;
-      const H = AG.HEROES[u.kind], a = this.armyOf(u), E = AG.Expedition;
-      const st = u.stats || AG.Expedition.unitStats({ id: u.kind, st: u.stars }), pos = this.posOf(u);
-      // die Fundstücke, die für ihn wirken (mit ihrem Stand, für den Tipp)
-      const finds = a && E.packOpen(E.run()) ? E.packBoosts(a, this.heroes.filter(h => !h.bench).map(h => this.armyOf(h)).filter(Boolean), E.run()) : [];
-      const fixed = this.run.daily === 'n';
-      const sh = AG.UI.heroSheet(`
-        ${AG.UI.heroCard(u.kind, u.stars, st, `${this.answerLine(H)}
-            ${this.packLine(u)}
-            ${pos ? `<div class="hc-pos${pos.on ? ' on' : ''}"><b>${pos.name} <em>· ${pos.on ? 'aktiv' : 'nicht aktiv'}</em></b><span>${pos.adj ? 'Steht ' : 'In der '}${pos.where}: ${pos.text}</span></div>` : ''}`)}
-        ${this.phase === 'prep' && a && !fixed ? `<div class="hc-btns"><button class="btn ghost" data-a="sell">Verkaufen <small>+${E.sellValue(a)} ${AG.icon('i-star')}</small></button>
-          <button class="btn primary" data-a="ok">Schließen</button></div>` : `<div class="hc-btns"><button class="btn primary" data-a="ok">Schließen</button></div>`}`);
-      // ein gepacktes Stück antippen: Name, Werte und Kniff
-      sh.el.querySelectorAll('.hc-pack [data-g]').forEach(b => b.onclick = () => {
-        const k = +b.dataset.g, id = b.dataset.f, g = E.piece(k), on = b.closest('.hc-pack').classList.contains('on');
-        // ein Fundstück: liegt es im Rucksack, oder steckt es seit dem Vereinen in einem Stück?
-        if (id) return AG.Info.open(b, this.findHtml(this.findList(true).find(m => m.k === k && m.id === id) || { k, id, us: [u], st: finds.find(x => x.k === k && x.id === id) || { id, s: 1 } }, true));
-        if (g && AG.ITEMS[g.id]) AG.Info.open(b, this.gearHtml(g, on));
-      });
-      sh.el.querySelector('[data-a=ok]').onclick = sh.close;
-      const sb = sh.el.querySelector('[data-a=sell]');
-      if (sb) sb.onclick = () => { sh.close(); this.sell(u); };
+      const E = AG.Expedition, prep = this.phase === 'prep' && this.run.daily !== 'n', foes = this.foes.filter(f => f.alive);
+      const L = [...this.boardHeroes().sort((a, b) => a.r - b.r || a.c - b.c), ...this.benchList()].map(h => ({ id: h.kind, st: h.stars, a: this.armyOf(h), stats: h.stats, pos: this.posOf(h), bench: h.bench, u: h }));
+      AG.Held.open({ list: L, i: L.findIndex(e => e.u === u), field: this.boardHeroes().map(h => this.armyOf(h)).filter(Boolean),
+        roles: foes.map(f => f.role).filter(Boolean), bigs: foes.filter(f => !f.boss).map(f => f.big).filter(Boolean),
+        foot: e => [...(prep && e.a ? [{ t: `Verkaufen +${E.sellValue(e.a)}${AG.icon('i-star')}`, run: () => this.sell(e.u) }] : []), { t: 'Schließen', gold: 1 }] });
     },
 
-    /* Antwort der Heldenklasse auf Gegnerrollen (nur, wenn eine passende Rolle im Kampf steht) */
-    answerLine(H) {
-      const on = this.foes.filter(f => f.alive);
-      return AG.UI.heroAnswer(H, on.map(f => f.role), on.filter(f => !f.boss).map(f => f.big));
+    /* Antippen eines Gegners: derselbe Rahmen mit Werten und Eigenschaften. all: alle Gegner dieses Kampfs zum Durchblättern (gleiche nur einmal) */
+    foeInfo(u, fight = this.fight, all = this.foes.filter(f => f.alive)) {
+      const art = f => [f.kind, f.role, f.big, f.elite, f.boss, f.leader, f.summoned, f.skill, (f.aff || []).join()].join('|'), L = [u];
+      all.forEach(f => { if (!L.some(x => art(x) === art(f))) L.push(f); });
+      const at = f => all.findIndex(x => art(x) === art(f)); L.sort((a, b) => at(a) - at(b));
+      AG.Held.foe({ list: L.map(f => this.foeEntry(f, fight)), i: L.indexOf(u) });
     },
-
-    /* Antippen eines Gegners: Werte und Eigenschaften */
-    foeInfo(u, fight = this.fight) {
-      const C = AG.COMBAT[u.kind], name = u.leader ? fight.name : AG.ENEMIES[u.kind].name;
-      const tag = u.boss ? (u.leader ? 'Anführer' : 'Boss') : u.elite ? 'Elite' : u.summoned ? 'Scherge' : 'Gegner';
-      // Zeilen: Spiegelbild/Echo, angeborene Fähigkeit, Fähigkeit mit Mana (Bosse, Spiegelbilder), Eigenschaften
-      const V = AG.VARIANT[u.kind], ab = u.ab || C.ab, Sk = u.skill && AG.SKILLS[u.skill];
-      const row = (icon, col, name, text, tip) => `<div class="fi-a">${icon}<span><b style="color:${col}">${name}</b>${text}${tip ? `<em>${tip}</em>` : ''}</span></div>`;
-      const fa = id => row(AG.abilIcon(id), AG.FOE_ABIL[id].color, AG.FOE_ABIL[id].name, AG.FOE_ABIL[id].text, AG.FOE_ABIL[id].tip);
-      const RL = u.role && AG.FOE_ROLES[u.role], BG = u.big && AG.BIG[u.big], BK = AG.BIG_K;
-      const rows = [
-        ...(BG ? [row(AG.bigIcon(u.big), AG.BIG_KIND[BG.kind].color, BG.name, BG.text, this.bigWhen(BG, u.bigFirst || BK.first))] : []),
-        ...(RL ? [row(AG.roleIcon(u.role), RL.color, RL.name, RL.text, RL.tip)] : []),
-        ...(V ? [fa(V.type)] : []),
-        ...(ab && AG.FOE_ABIL[ab] ? [fa(ab)] : []),
-        ...(Sk ? [row(`<span class="afx" style="--a:#d99a2b"><svg viewBox="0 0 24 24"><path d="M12 1.5 14.6 9H22l-6 4.6 2.3 7.4L12 16.5 5.7 21 8 13.6 2 9h7.4z"/></svg></span>`, '#d99a2b', Sk.name, Sk.desc)] : []),
-        ...(u.aff || []).map(a => row(AG.affixIcon(a), AG.AFFIX[a].color, AG.AFFIX[a].name, AG.AFFIX[a].text, AG.AFFIX[a].tip))
-      ];
-      const sh = AG.UI.sheet(`
-        <div class="fi">
-          <div class="fi-top"><span class="fi-pic${u.boss || u.elite ? ' el' : ''}"><img class="${AG.unitCls(u.kind).trim()}" src="assets/units/${skinOf(u)}_idle.webp" alt=""></span>
-            <span class="fi-tx"><small>${tag}</small><b>${name}</b></span></div>
-          <div class="hc-stats"><span><b>${Math.round(u.maxHp)}</b>Leben</span><span><b>${Math.round(u.atk)}</b>Angriff</span><span><b>${Math.round(u.def)}</b>Rüstung</span><span><b>${C.range > 1 ? C.range : 'Nah'}</b>Reichweite</span></div>
-          ${rows.length ? `<div class="fi-aff">${rows.join('')}</div>` : `<p class="fi-none">Keine besonderen Eigenschaften.</p>`}
-        </div>
-        <div class="hc-btns"><button class="btn primary" data-a="ok">Schließen</button></div>`, { center: true, cls: 'narrow' });
-      sh.el.querySelector('[data-a=ok]').onclick = sh.close;
+    foeEntry(u, fight) {
+      const C = AG.COMBAT[u.kind], V = AG.VARIANT[u.kind], ab = u.ab || C.ab, Sk = u.skill && AG.SKILLS[u.skill], RL = u.role && AG.FOE_ROLES[u.role], BG = u.big && AG.BIG[u.big];
+      const tag = u.boss ? (u.leader ? 'Anführer' : 'Boss') : u.elite ? 'Elite' : u.summoned ? 'Scherge' : 'Gegner', fa = id => ({ ic: AG.abilIcon(id), n: AG.FOE_ABIL[id].name, t: AG.FOE_ABIL[id].text, tip: AG.FOE_ABIL[id].tip });
+      return { name: u.leader ? fight.name : AG.ENEMIES[u.kind].name, sub: [tag, RL && RL.name].filter(Boolean).join(' · '), col: u.boss ? '#e8a526' : u.elite ? '#b26be6' : '#d0492f', kind: V ? V.base : u.kind, cls: AG.unitCls(u.kind).trim(),
+        stats: { hp: u.maxHp, atk: u.atk, def: u.def, spd: u.spd }, range: C.range || 1, crit: C.crit,
+        // Großangriff, Rolle, Spiegelbild/Echo, angeborene Fähigkeit, Fähigkeit mit Mana (Bosse, Spiegelbilder), Eigenschaften
+        rows: [...(BG ? [{ ic: AG.bigIcon(u.big), n: BG.name, t: BG.text, tip: this.bigWhen(BG, u.bigFirst || AG.BIG_K.first) }] : []),
+          ...(RL ? [{ ic: AG.roleIcon(u.role), n: RL.name, t: RL.text, tip: RL.tip }] : []),
+          ...(V ? [fa(V.type)] : []), ...(ab && AG.FOE_ABIL[ab] ? [fa(ab)] : []),
+          ...(Sk ? [{ ic: '<span class="afx" style="--a:#d99a2b"><svg viewBox="0 0 24 24"><path d="M12 1.5 14.6 9H22l-6 4.6 2.3 7.4L12 16.5 5.7 21 8 13.6 2 9h7.4z"/></svg></span>', n: Sk.name, t: Sk.desc }] : []),
+          ...(u.aff || []).map(a => ({ ic: AG.affixIcon(a), n: AG.AFFIX[a].name, t: AG.AFFIX[a].text, tip: AG.AFFIX[a].tip }))] };
     },
 
     /* ---------- Ablauf ---------- */
@@ -1315,7 +1266,7 @@
     findHtml(m, card) {
       const IF = AG.Info, E = AG.Expedition, st = m.st || E.findState(m.k), g = E.piece(m.k);
       return IF.head({ id: m.id, s: AG.findStars(st), who: m.us.map(u => u.kind), line: st.set && g ? `Steckt in ${IF.name(g.id)}` : AG.famText(m.id) })
-        + IF.body(IF.story(st, 'on', { k: m.k, hs: E.run().army.filter(a => m.us.some(u => u.kind === a.id)) }) + (card ? '' : this.gainHtml(m)), 'wd');
+        + IF.body(IF.story(st, 'on', { k: m.k, hs: m.hs || E.run().army.filter(a => m.us.some(u => u.kind === a.id)) }) + (card ? '' : this.gainHtml(m)), 'wd');
     },
     /* Tipp zu einem Stück im Heldenblatt: Werte und Sternfeld wie im Laden (on: sein Held steht auf dem Feld und trägt es) */
     gearHtml(g, on) {

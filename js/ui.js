@@ -389,7 +389,7 @@
     },
     untip() {
       const T = this._tip; if (!T) return;
-      this._tip = null; clearTimeout(T.timer); document.removeEventListener('pointerdown', T.off, { capture: true });
+      this._tip = null; this._tipT = performance.now(); clearTimeout(T.timer); document.removeEventListener('pointerdown', T.off, { capture: true });
       T.el.classList.remove('tip-on'); T.t.classList.remove('on'); setTimeout(() => T.t.remove(), 160);
     },
 
@@ -412,39 +412,11 @@
         opts.onClose && opts.onClose();
       };
       if (!opts.noClose) {
-        wrap.querySelector('.sheet-backdrop').onclick = close;
+        // ein Tipp daneben schließt erst eine offene Blase, dann das Fenster
+        wrap.querySelector('.sheet-backdrop').onclick = () => { if (performance.now() - (this._tipT || -1e4) > 450) close(); };
         const x = wrap.querySelector('.sheet-x'); if (x) x.onclick = close;
       }
       return { el: wrap.querySelector('.sheet'), close };
-    },
-
-    /* Große Heldenkarte: Bild, Werte, Fähigkeit (Kampf und Laden zeigen dieselbe). extra = weitere Kästen darunter */
-    heroCard(id, st, stats, extra = '') {
-      const H = AG.HEROES[id], C = AG.COMBAT[id], S = AG.SKILLS[C.skill], more = ['crit', 'ls', 'mana', 'regen'].filter(k => stats[k] > 0);
-      return `<div class="hc ${{ 2: 'c2', 3: 'c3', 4: 'c4', 5: 'c5' }[H.cost] || 'c2'}" style="--c:${H.color}">
-          <div class="hc-art">${AG.portrait(id, 'hc-pic')}<span class="hc-stars">${'★'.repeat(st)}</span><span class="hc-cost">${AG.icon('i-star')}${H.cost}</span></div>
-          <div class="hc-body">
-            <h3>${H.name}</h3><div class="hc-title">${H.title}${AG.ROLES[H.role] && AG.ROLES[H.role] !== H.title ? ` · ${AG.ROLES[H.role]}` : ''}</div>
-            <div class="hc-stats"><span><b>${Math.round(stats.hp)}</b>Leben</span><span><b>${Math.round(stats.atk)}</b>Angriff</span><span><b>${Math.round(stats.def)}</b>Rüstung</span><span><b>${C.range > 1 ? C.range : 'Nah'}</b>Reichweite</span></div>
-            ${more.length ? `<div class="hc-more">${more.map(k => `<span>${AG.STATS[k].short} ${AG.Screens.loot.fmt(k, stats[k])}</span>`).join('')}</div>` : ''}
-            <div class="hc-skill"><b>${S.name}</b><span>${S.desc.replace(/(\d) %/g, '$1\u00a0%')}</span></div>
-            ${extra}
-          </div>
-        </div>`;
-    },
-    /* Viele Kästen (Antwort, Rucksack, Stellung): Das Bild gibt so viel Höhe ab, dass alles ohne Scrollen passt */
-    heroSheet(html, opts) {
-      const s = this.sheet(html, Object.assign({ center: true, cls: 'narrow hero-card' }, opts)), art = s.el.querySelector('.hc-art');
-      const over = s.el.scrollHeight - s.el.clientHeight;
-      if (over > 0) art.style.height = Math.max(90, art.offsetHeight - over) + 'px';
-      return s;
-    },
-    /* Antwort der Heldenklasse auf Gegnerrollen: Welche der Rollen und Großangriffe, die gerade zählen, kontert sie? */
-    heroAnswer(H, roles, bigs) {
-      const A = AG.HERO_ANSWER[H.role];
-      if (!A) return '';
-      const here = [...A.roles.filter(r => roles.includes(r)).map(r => AG.roleIcon(r, 'hc-ri')), ...(A.bigs || []).filter(id => bigs.includes(id)).map(id => AG.bigIcon(id, 'hc-ri'))];
-      return `<div class="hc-ans${here.length ? ' on' : ''}"><b>${A.name}${here.length ? `<i>${here.join('')}</i>` : ''}</b><span>${A.text}</span></div>`;
     },
 
     closeSheets() { document.querySelectorAll('.sheet-wrap').forEach(w => { this.blurIn(w); w.remove(); }); },

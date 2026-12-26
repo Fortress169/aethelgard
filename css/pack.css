@@ -297,33 +297,11 @@
 @keyframes spNope { 20% { translate: -4px 0; } 50% { translate: 4px 0; } 80% { translate: -2px 0; } }
 .nope { animation: spNope .28s ease-out; }
 
-/* ---------- Heldenblatt im Kampf: was der Held aus dem Rucksack bekommt ---------- */
-.hc-pack { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 10px; border-radius: 10px; text-align: center; border: 1.5px dashed var(--p-line); font: 500 12.5px/1.35 var(--body); color: var(--p-muted); }
-.hc-pack b { font: 700 14px var(--head); color: var(--ink); }
-.hc-pack em { font: 700 11.5px var(--body); font-style: normal; color: var(--p-muted); }
-.hc-pack.on { border-style: solid; border-color: #a9793f; background: rgba(148,99,58,.12); color: var(--ink); font-weight: 700; }
-.hc-pack.on em { color: #8a5a22; }
-.hc-pack .neg { color: var(--red2); }
-.hc-pack .pics { display: flex; justify-content: center; gap: 5px; }
-.hc-pack .pics button { width: 30px; height: 30px; margin: 0; padding: 0; border: 0; border-radius: 7px; box-sizing: border-box; display: grid; place-items: center; cursor: pointer;
-  background: linear-gradient(165deg, #fbf0d2, #dcc594); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--r) 70%, #fff8e6), 0 1px 2px rgba(0,0,0,.4); }
-.hc-pack .pics .ic { width: 24px; height: 24px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
-.hc-pack .pics button.tip-on, .bz-it.tip-on { z-index: 4; box-shadow: inset 0 0 0 2px #fffdf4, 0 0 0 3px #e9a92c, 0 0 9px 3px rgba(233,169,44,.6) !important; }
-.hc-pack.rest .pics button { --r: #8d8882 !important; background: linear-gradient(165deg, #dcd8d2, #b9b4ac) !important; } .hc-pack.rest .pics button > * { filter: grayscale(.85) brightness(.9); }   /* der Inhalt ist grau, nicht der Rand der Auswahl */
-.hc-pack .pics button.find { background: linear-gradient(165deg, #f6f9de, #cde0a0); }
-.hc-pack .pics button.find.kri { background: linear-gradient(165deg, #f3f0ff, #c9c4f0); }
-.hc-pack .pics button.find.glanz { background: linear-gradient(165deg, #fff8d8, #f1d282); }
-.hc-pack .up { color: #2a6a1c; }
-/* mehr als acht Bilder: enger und kleiner, damit die Reihe nie umbricht */
-.hc-pack .pics.many { gap: 3px; align-self: stretch; }
-.hc-pack .pics.many button { width: calc((100% - (var(--n) - 1) * 3px) / var(--n)); height: auto; aspect-ratio: 1; flex: none; }
-.hc-pack .pics.many .ic { width: 80%; height: 80%; }
+.bz-it.tip-on { z-index: 4; box-shadow: inset 0 0 0 2px #fffdf4, 0 0 0 3px #e9a92c, 0 0 9px 3px rgba(233,169,44,.6) !important; }
 
 /* ---------- Heldenmenü: Grundausrüstung im leeren Platz ---------- */
 .mx-slot.base { background: linear-gradient(180deg, #f3ead6, #ddd0b4); }
 .mx-slot.base .ic { filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)) saturate(.85); }
-.hc-pack > span:last-child { text-wrap: balance; }
-.hc-pack > span span { white-space: nowrap; }
 
 /* ---------- Kodex: Reiter „Funde“ ---------- */
 /* Kodex, Reiter „Funde“: das Sammelalbum eines Gebiets – 16 Kacheln in vier Reihen, darunter das Feld zum angetippten Fundstück */
@@ -420,13 +398,6 @@
 .rk-hl[hidden] { display: none; }
 /* Hinweis „Der Rucksack kämpft mit“: keine Zeile bricht um */
 .tipbox.rk-tip { max-width: 373px; white-space: nowrap; }
-/* Heldenblatt im Kampf: Sternmarke am Bild eines Stücks */
-.hc-pack .pics button { position: relative; }
-.hc-sm { position: absolute; right: -3px; bottom: -3px; width: 13px; height: 13px; border-radius: 50%; box-sizing: border-box; display: grid; place-items: center; background: #eadfc6; border: 1.5px solid #8a6f48; }
-.hc-sm svg { width: 7px; height: 7px; display: block; fill: none; stroke: #8a6f48; stroke-width: 2.6; stroke-linejoin: round; }
-.hc-sm.on { background: radial-gradient(circle at 40% 32%, #fff6c4, #f2b02e); border-color: #6b3d00; }
-.hc-sm.on svg { fill: #5a3200; stroke: none; }
-.hc-pack .pics.many .hc-sm { right: -1px; bottom: -2px; }
 
 /* ---------- Itemkarte im Dorf: Zeile zum Sternfeld (unter dem Kniff, gleiche Schrift, Sterne golden) ---------- */
 .mx-perk > span { display: block; }
@@ -491,7 +462,7 @@
 .rk-m.fd.fam .rk-d { background: radial-gradient(circle at 50% 32%, #fffdf2, color-mix(in srgb, var(--bg) 88%, var(--fc)) 62%, color-mix(in srgb, var(--bg2) 62%, var(--fc))); border-color: color-mix(in srgb, var(--fc) 60%, #1a0f07); }
 .rk-m.fd.fam.ready { box-shadow: 0 3px 0 #1a0f07, 0 5px 9px rgba(0,0,0,.55), 0 0 9px 1px color-mix(in srgb, var(--fc) 70%, #fff); }
 .rk-m.fd.fam.fire .rk-d { background: radial-gradient(circle at 50% 40%, #ffffff, #fff1c4 60%, #f2d489); }
-.hc-pack .pics button.find.fam:not(.glanz), .mxr.fam, .en-t.fam:not(.gl) { background: linear-gradient(120deg, var(--bg) 25%, var(--bg2) 75%); }
+.mxr.fam, .en-t.fam:not(.gl) { background: linear-gradient(120deg, var(--bg) 25%, var(--bg2) 75%); }
 .en-t.fam:not(.gl) { border-color: var(--fc); }
 .mxr.fam:not(.to) { box-shadow: inset 0 0 0 1.5px var(--fc), 0 2px 4px rgba(0,0,0,.35); }
 /* Kodex, Schatz des Flüsterwalds: je Familie eine Reihe, vorn ihr Zeichen */

@@ -226,7 +226,7 @@ AG.Screens.expedition = {
         </div></div>`, { center: true, cls: 'mx-pop np-pop' });
     s.el.querySelector('[data-a=x]').onclick = s.close;
     // Antippen erklärt: Gegner (Rolle, Fähigkeit, Werte) und Kampfplan
-    s.el.querySelectorAll('[data-fi]').forEach(b => b.onclick = () => AG.Battle.foeInfo(AG.Battle.foeUnit(f, f.foes[+b.dataset.fi]), f));
+    s.el.querySelectorAll('[data-fi]').forEach(b => b.onclick = () => { const all = f.foes.map(x => AG.Battle.foeUnit(f, x)); AG.Battle.foeInfo(all[+b.dataset.fi], f, all); });
     const pb = s.el.querySelector('[data-a=plan]'); if (pb) pb.onclick = () => AG.Battle.planInfo(f.plan, false, true);
     const bb = s.el.querySelector('[data-a=big]'); if (bb) bb.onclick = () => AG.Battle.bigInfo(f, false, true);
     const go = s.el.querySelector('[data-a=go]');

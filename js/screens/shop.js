@@ -813,19 +813,20 @@
       if (up) AG.UI.toast(`<b>${AG.HEROES[up.id].name} ${stars(up.st)}</b> – drei wurden zu einem!`, 'good');
       ui.hero = null; redraw();
     };
-    /* Gedrückt halten: die große Heldenkarte mit Werten und Fähigkeit, für Karten im Angebot ({ i }) und Helden der Gruppe ({ u }) */
+    /* Gedrückt halten: der Helden-Bildschirm (js/held.js), für Karten im Angebot ({ i }) und Helden der Gruppe ({ u }).
+       Die Pfeile blättern im Angebot oder in der Gruppe, je nachdem, was man gehalten hat */
     const peek = ({ i, u }) => {
-      const a = u ? r.army.find(x => x.u === u) : null, id = a ? a.id : r.shop[i];
-      if (!id) return;
-      const S = AG.Save.state, seen = S.tut.seen = S.tut.seen || {}, field = E.fieldArmy(r, true), can = !a && E.canBuy(i), sells = a && r.army.length > 1;
+      const S = AG.Save.state, seen = S.tut.seen = S.tut.seen || {}, field = E.fieldArmy(r, true);
+      const pos = a => a.at ? AG.Sim.posInfo(a.id, a.at[0], a.at[1], r.army.filter(x => x !== a && x.at).map(x => ({ r: x.at[0], c: x.at[1] }))) : null;
+      const L = u ? r.army.slice().sort((a, b) => !a.at - !b.at || (a.at && b.at ? a.at[0] - b.at[0] || a.at[1] - b.at[1] : a.u - b.u)).map(a => ({ id: a.id, st: a.st, a, pos: pos(a), bench: !field.includes(a) }))
+        : r.shop.map((id, n) => ({ id, st: 1, offer: n })).filter(e => e.id);
+      const at = L.findIndex(e => u ? e.a.u === u : e.offer === i);
+      if (at < 0) return;
       if (!seen.hold) { seen.hold = 1; AG.Save.write(); }
-      const c = AG.UI.heroSheet(`${AG.UI.heroCard(id, a ? a.st : 1, E.unitStats(a || { id, st: 1 }, field), AG.UI.heroAnswer(AG.HEROES[id], [...soon], [...soonB]))}
-        <div class="hc-btns">${sells ? `<button class="btn ghost" data-a="sell">Verkaufen <small>+${E.sellValue(a)} ${coin()}</small></button><button class="btn primary" data-a="no">Schließen</button>`
-          : a ? '<button class="btn primary" data-a="no">Schließen</button>'
-          : `<button class="btn ghost" data-a="no">Schließen</button><button class="btn primary" data-a="buy" ${can ? '' : 'disabled'}>Anheuern <small>${E.price(id) ? `${E.price(id)} ${coin()}` : 'gratis'}</small></button>`}</div>`,
-        { onClose: redraw });
-      const on = (k, f) => { const b = c.el.querySelector(`[data-a=${k}]`); if (b) b.onclick = f; };
-      on('no', c.close); on('buy', () => { c.close(); hire(i); }); on('sell', () => { c.close(); sellHero(u); });
+      const zu = { t: 'Schließen' };
+      AG.Held.open({ list: L, i: at, field, roles: [...soon], bigs: [...soonB], onClose: redraw,
+        foot: e => e.a ? [...(r.army.length > 1 ? [{ t: `Verkaufen +${E.sellValue(e.a)}${coin()}`, run: () => sellHero(e.a.u) }] : []), Object.assign({ gold: 1 }, zu)]
+          : [zu, { t: `Anheuern ${E.price(e.id) ? `${E.price(e.id)}${coin()}` : 'gratis'}`, gold: 1, off: !E.canBuy(e.offer), run: () => hire(e.offer) }] });
     };
     const sellHero = u => {
       const a = r.army.find(x => x.u === u); if (!a) return;
