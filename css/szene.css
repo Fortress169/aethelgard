@@ -59,6 +59,13 @@
 .bk.on { background: linear-gradient(180deg, #dcf3cf, #c3e8b2); box-shadow: inset 0 0 0 2px #3c8b3a; }
 .bk.no { background: #e8dfcd; } .bk.aus { background: #dbd2c0; } .bk:is(.no, .aus) .sz { filter: grayscale(.8) brightness(.92); } .bk:is(.no, .aus) .w { color: #6c5d47; } .bk:is(.no, .aus) .w > img { filter: grayscale(.7); opacity: .75; }
 
+/* Es fehlt etwas: links der Rucksack mit dem, was es braucht, rechts der Wald mit dem, was dann passiert */
+.bk.fe { --k: .875; grid-template-columns: 1fr 18px 1fr; padding: 0; background: none; border-radius: 0; height: 77px; }
+.bk.fe .sz { border-radius: 8px; box-shadow: 0 0 0 1.5px #3f8a34, 0 0 0 3px #d5efc4, 0 2px 4px 2px rgba(40,70,20,.28); margin: 3px; height: 71px; } .bk.fe .sz::after { border-radius: 8px; }
+.bk.fe .sz.le { background: radial-gradient(circle at 50% 30%, #8d5c33, #5a3719); box-shadow: 0 0 0 1.5px #c53f2c, 0 0 0 3px #ffd9cd, 0 2px 4px 2px rgba(90,20,0,.28); } .bk.fe .sz.le::after { inset: 3px; border-radius: 6px; border: 1.5px dashed rgba(255,214,150,.5); box-shadow: none; }
+.bk.fe .sz-b { left: calc(50% - 80px * var(--k)); } .bk.fe .ar svg { width: 12px; height: 16px; } .bk.fe .c { padding-top: 9px; font-size: 12.5px; line-height: 14px; }
+.bk em { position: absolute; z-index: 6; left: 0; top: 0; height: 16px; padding: 0 8px 0 6px; border-radius: 0 0 9px 0; font: 700 10.5px/16px var(--head); letter-spacing: .02em; color: #fff; } .bk em.f { background: #c53f2c; } .bk em.d { background: #2f8a35; }
+.sz-b .st.wo { box-shadow: 0 0 0 1.5px #6d4219, 0 0 0 3.5px #ffb09c; }
 /* ---------- Größe je Ort (Breite des Rahmens / 160) ---------- */
 .tipbox .bk { --k: .655; } .if-b.wd > .bk + .if-g { margin-top: 7px; }
 .cx-det .bk { --k: .665; flex: 1; height: auto; min-height: 75px; max-height: 94px; }

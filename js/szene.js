@@ -152,8 +152,8 @@
     }
     if (D.nb) { const b = D.nb, T = b.f === '*' ? 'Fundstücke' : b.f === 'uhr' ? 'Stücke mit Uhr' : sts(b.f), I = c.hf.length ? c.hf : BEI[b.f], q = 3, neu = zahl(q / (1 + b.fl * s));
       return { l: text(steine(I, W), `${T} direkt daneben`, `${T} daneben`), r: text(steine(I, W, 'an') + (b.st ? '' : knopf('uhr', 80, 17, 30)), b.st ? 'Sie wirken stärker' : 'Sie wirken öfter'), v: [W1('', pct(b.st ? b.st * s : b.fl * s), b.st ? 'stärker' : 'öfter')], kl: b.st ? 'gilt für alle ihre Zahlen' : `alle ${neu} statt alle ${q}${NB}Sekunden` }; }
-    if (D.eq) { const von = Object.keys(D.eq)[0], zu = D.eq[von], Z = { faehig: ['Fähigkeit', 'f_irrlicht', 'f_morgentau', 'f_mondspeer'], krit: ['Krit', 'f_baerenkralle', 'f_wetzstein', 'f_drachenfalle'], gift: ['Vergiftung', 'f_sporenbeutel', 'f_giftkobold', 'f_bombenpilz'] }[zu];
-      return { l: wann(c, [von], ''), r: text(steine(c.hf.length ? c.hf : Z.slice(1), W, 'an'), `Das zählt auch als ${Z[0]}`, `Zählt auch als ${Z[0]}`), v: [W1('', '+1', 'Anlass für solche Stücke')], kl: 'gilt für alle deine Helden' }; }
+    if (D.eq) { const von = Object.keys(D.eq)[0], zu = D.eq[von], Z = { faehig: ['Fähigkeits-Stücke', 'Fähigkeit', 'f_irrlicht', 'f_morgentau', 'f_mondspeer'], krit: ['Krit-Stücke', 'Krit', 'f_baerenkralle', 'f_wetzstein', 'f_drachenfalle'], gift: ['Gift-Stücke', 'Gift', 'f_sporenbeutel', 'f_giftkobold', 'f_bombenpilz'] }[zu];
+      return { l: wann(c, [von], ''), r: text(steine(c.hf.length ? c.hf : Z.slice(2), W, 'an') + knopf(zu, 80, 17, 30), `Alle <q>${Z[0]}</q> wirken`, `<q>${Z[0]}</q> wirken`), v: [W1('', 'Auch', `ohne ${Z[1]}`)], kl: `Stücke, die sonst nur bei ${Z[1]} wirken` }; }
     if (D.alle) { const A = D.alle, z = jn || 0;
       return A.t === 'farben' ? { l: text(steine(BEI.farben, W), z ? `${z} ${z > 1 ? 'Familien' : 'Familie'} im Rucksack` : 'Für jede Familie im Rucksack', z ? `${z} ${z > 1 ? 'Familien' : 'Familie'}` : 'Je Familie im Rucksack'), r: text(steine(c.hf.length ? c.hf : BEI['*'], W, 'an'), 'Alle Fundstücke wirken stärker'), v: [W1('', pct(A.st * (z || 1)), 'stärker')], kl: z > 1 ? `${pct(A.st)} für jede Familie` : 'je mehr Familien, desto besser' }
         : { l: text(steine(c.hf.length ? c.hf : BEI[A.t], W), A.t === 'gross' ? 'Fundstücke mit mehreren Feldern' : 'Fundstücke mit nur einem Feld', A.t === 'gross' ? 'Stücke mit mehreren Feldern' : 'Stücke mit nur einem Feld'), r: text(steine(c.hf.length ? c.hf : BEI[A.t], W, 'an'), 'Sie wirken stärker'), v: [W1('', pct(A.st), 'stärker')], kl: 'egal wo sie im Rucksack liegen' }; }
@@ -249,6 +249,25 @@
     const bau = q => D.wald ? wald(c, q) : grotte(c, q), a = bau(f); if (!a) return null;
     if (f.von) { const v = bau(Object.assign({}, f, { s: f.von, von: 0 })); a.v.forEach((x, i) => { if (v.v[i] && v.v[i].n !== x.n) x.o = v.v[i].n; }); if (v.p && v.p !== a.p) a.po = v.p; if (v.l.c !== a.l.c && a.uhr) a.po = ''; }
     a.id = h.id; a.g = D.wald ? 'wald' : 'grotte'; return a;
+  };
+  /* Was einem Stück fehlt (need, hilft: Expedition.waldNeed und waldHilft): links, was es braucht, rechts, was es dann macht – beides in Farbe.
+     → { l, r: { h: Bild, c: Unterschrift }, z: Zeichen am linken Bild, da: Du hast das Passende schon oder es liegt im Angebot } */
+  const NEBEN = { getroffen: 'getroffen wird', krit: 'kritisch trifft', heil: 'geheilt wird' };
+  AG.fehlt = (f0, need, hilft, o) => {
+    const f = typeof f0 === 'string' ? { id: f0 } : f0, D = AG.waldDef(f), a = AG.szene(f, o); if (!a || !need) return null;
+    const n = AG.HEROES[a.id].name, s = AG.findStars(f), ids = hilft.ids, da = !!hilft.wo, nah = need.nah ? (need.links ? 'links daneben' : 'direkt daneben') : '', C = { id: need.h || a.id, n };
+    const W2 = L => L.length === 2 && L[0].u === L[1].u ? `${L[0].n} oder ${L[1].n}${NB}${L[0].u}` : L.map(v => `${v.n}${NB}${L.length > 1 ? v.u : v.k}`.trim()).join(', ');
+    // Auslöser und Wirkung, wenn beides in zwei Zeilen passt, sonst nur, was es bringt
+    const beide = (wann, was) => wann.length < 25 && was.length < 25 && wann.length + was.length < 43 ? `${wann}: ${was}` : was;
+    // ganze Stücke, unter dem Schild „Fehlt“ und über der Unterschrift
+    const S = (L0, cls) => { const L = L0.slice(0, 3), g = L.length > 2 ? 41 : 44, a = 10.5; return L.map((id, i) => stein(IT(id), (W - L.length * g - (L.length - 1) * a) / 2 + i * (g + a), 21, g, cls)).join(''); };
+    const l = need.art === 'held' ? { h: held(C, W / 2, 30, 128, 'aus'), c: need.h ? need.da ? `Stell ${AG.HEROES[need.h].name} auf das Feld` : `${AG.HEROES[need.h].name} ist nicht dabei` : 'Stell einen Helden auf das Feld' }
+      : need.art === 'ecke' ? { h: ecke(f.id), c: 'Zieh es in eine Ecke' } : need.art === 'leer' ? { h: stein(IT(f.id), 32, 21, 44) + stein('', 84, 21, 44, 'frei'), c: 'Lass daneben ein Feld frei' }
+      : { h: S(ids, da ? 'an' : 'wo'),
+          c: hilft.wo === 'sack' ? need.fuer ? `Leg es neben ${n}s Ausrüstung` : `Zieh es ${nah}` : hilft.wo === 'tasche' ? 'In der Seitentasche' : hilft.wo === 'angebot' ? 'Oben im Angebot' : ids.length > 1 ? nah ? `Leg eins ${need.links ? 'links ' : ''}daneben` : 'Eins davon genügt' : nah ? `Leg es ${nah}` : 'Das hier genügt' };
+    const v = W2(a.v), r = D.eq ? { h: a.l.h, c: `Wirkt auch, wenn ${n} ${NEBEN[Object.keys(D.eq)[0]]}` } : D.nb || D.alle || (D.je && D.je.st) ? { h: S(ids, 'an') + (D.nb && !D.nb.st ? knopf('uhr', 80, 12, 28) : ''), c: `${(D.nb ? 1 : ids.length) > 1 ? 'Wirken' : 'Wirkt'} ${v}` }
+      : D.fx.lift ? { h: S(ids, 'an') + im(UI('ic_star'), at(66, 0, 28), 'o'), c: 'Zählt einen Stern mehr' } : D.kopie ? { h: S([ids[0], ids[0]], 'an'), c: 'Wirkt ein zweites Mal' } : D.w.length && D.z && !Object.keys(D.a).length ? { h: need.art === 'zeug' ? a.r.h : S(ids, 'an'), c: D.zs ? a.r.k : 'Löst Stücke daneben aus' } : { h: a.r.h, c: D.w.length ? beide(a.l.k, v) : v };
+    return { l, r, da, g: a.g };
   };
   /* Kleingedrucktes mit der Pause: „bis der Kampf endet, höchstens alle 3 Sekunden“ */
   AG.szeneKlein = a => { const P = a.p ? `höchstens ${a.po ? `alle <i>${a.po}${NB}→</i> ` : ''}${a.po ? `<b>${a.p}</b>${NB}Sekunden` : a.pf ? `<b>${sek(a.p)}</b>` : sek(a.p)}` : ''; return gross([a.kl, P].filter(Boolean).join(', ')); };
