@@ -30,7 +30,8 @@ AG.Screens.map = {
     this.keep = false;
     const segs = AG.pathRegions().map((r, i) => this.segment(r, i)).reverse().join('');
     const C = AG.Challenge;
-    root.innerHTML = `<div class="pm"><div class="pm-scroll"><div class="pm-world">${segs}<div class="pm-foot"></div></div></div><div class="pm-panel"></div>
+    root.innerHTML = `<div class="pm"><div class="pm-scroll"><div class="pm-world">${segs}<div class="pm-foot"></div></div></div><i class="pm-dusk"></i><div class="pm-panel"></div>
+      <button class="pm-heim" data-a="heim" aria-label="Zurück zu meiner Stufe"><span><svg viewBox="0 0 24 24"><path d="M12 4l8 9h-5v7H9v-7H4z"/></svg></span><b></b></button>
       ${C.open() ? `<button class="pm-daily" data-a="daily" aria-label="Tagesprüfung"><span class="pm-dm">${AG.icon('i-swords')}</span><b>Prüfung</b>${C.ready() ? '<i class="pm-dot"></i>' : ''}</button>` : ''}</div>`;
     this.root = root;
     AG.FX.motes(root, { count: 18, colors: ['255,214,120', '180,255,200'], rise: 0.015 });
@@ -47,8 +48,24 @@ AG.Screens.map = {
       sc.scrollTop = top0 != null ? top0 : Math.max(0, y - vis / 2);
     };
     this.keepTop = null;
-    sc.addEventListener('scroll', () => { this.lastTop = sc.scrollTop; }, { passive: true });
-    place(); requestAnimationFrame(place);
+    // Knopf zurück: nur zu sehen, wenn die eigene Stufe aus dem Bild ist; der Pfeil zeigt, wo sie liegt
+    const hb = root.querySelector('.pm-heim'), me = root.querySelector(`[data-n="${this.current()}"]`);
+    hb.querySelector('b').textContent = `Stufe ${this.current()}`;
+    let my = 0;
+    const heim = () => {
+      if (!sc.isConnected) return;   // beim Verlassen der Karte kommt noch ein letztes Rollen
+      const y = my - sc.scrollTop, H = sc.clientHeight, up = y < 110, dn = y > H - root.querySelector('.pm-panel').offsetHeight - 50;
+      hb.classList.toggle('on', up || dn); if (up || dn) hb.classList.toggle('ab', dn);
+    };
+    const mess = () => { if (sc.isConnected) { my = me.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop + me.offsetHeight / 2; heim(); } };
+    hb.onclick = () => {
+      if (this.sel !== this.current()) this.pick(this.current());
+      const to = Math.max(0, my - (sc.clientHeight - root.querySelector('.pm-panel').offsetHeight - 10) / 2), far = Math.abs(to - sc.scrollTop) > sc.clientHeight * 2.5;
+      if (far) sc.scrollTop = to + (sc.scrollTop > to ? 1 : -1) * sc.clientHeight * 1.2;   // weite Wege abkürzen, die letzten Meter gleiten
+      sc.scrollTo({ top: to, behavior: 'smooth' });
+    };
+    sc.addEventListener('scroll', () => { this.lastTop = sc.scrollTop; heim(); }, { passive: true });
+    place(); mess(); requestAnimationFrame(() => { place(); mess(); });
   },
 
   segment(r, i) {
@@ -142,7 +159,7 @@ AG.Screens.map = {
         <span class="pp-md ${st.kind}">${n}</span>
         <span class="pp-tx"><b>${st.name}</b><small>${st.region.name}${kind}</small>
           <small class="pp-rec"><span class="pp-stars">${[0, 1, 2].map(k => `<i class="${k < stars ? 'on' : ''}">★</i>`).join('')}</span><em data-v="rec">…</em></small></span>
-        <span class="pp-foes">${this.foes(st).map(e => `<span class="${AG.COMBAT[e].boss ? 'boss' : ''}"><img class="${AG.unitCls(e).trim()}" src="${AG.unitSrc(e)}" alt=""></span>`).join('')}${aff.length ? `<i class="pp-aff">${aff.map(a => AG.affixIcon(a)).join('')}</i>` : ''}</span>
+        <span class="pp-foes">${this.foes(st).map(e => `<span class="${AG.COMBAT[e].boss ? 'boss' : ''}" data-foe="${e}"><img class="${AG.unitCls(e).trim()}" src="${AG.unitSrc(e)}" alt=""></span>`).join('')}${aff.length ? `<i class="pp-aff">${aff.map(a => AG.affixIcon(a)).join('')}</i>` : ''}</span>
       </div>
       <div class="pp-row">${run
         ? `${run.over ? '' : '<button class="mx-btn wood pp-quit" data-a="quit">Abbrechen</button>'}
@@ -158,7 +175,8 @@ AG.Screens.map = {
     const nm = box.querySelector('.pp-tx b');
     for (let fs = 16.5; fs >= 14 && nm.scrollWidth > nm.clientWidth; fs -= 0.5) nm.style.fontSize = fs + 'px';
     const pf = box.querySelector('.pp-foes');
-    if (aff.length) pf.onclick = () => AG.UI.toast(`Schlusskampf: ${aff.map(a => `${AG.AFFIX[a].name} – ${AG.AFFIX[a].text}`).join(' ')}`);
+    pf.querySelectorAll('[data-foe]').forEach(e => e.onclick = v => { v.stopPropagation(); AG.UI.foeTip(e, e.dataset.foe, e.previousElementSibling ? [] : aff); });   // vorn steht der Anführer des Schlusskampfs
+    pf.onclick = v => { const L = [...pf.querySelectorAll('[data-foe]')], ab = e => { const r = e.getBoundingClientRect(); return Math.abs(v.clientX - (r.left + r.right) / 2); }; L.sort((a, b) => ab(a) - ab(b))[0].click(); };   // knapp daneben zählt der nächste
     this.rec();
   },
 
@@ -208,6 +226,7 @@ AG.Screens.map = {
         <p class="sy-hint tp-hint">${inn ? `<b>${AG.HEROES[inn].name}</b> soll mit – und wer bleibt dafür hier?<br>Tippe den Helden an.` : 'Nur diese Helden begegnen dir auf der Expedition im Laden. Mehr Plätze bringt die Gildenhalle.'}</p>
         <div class="tp-grid n5 ${inn ? 'swap' : ''}">${Array.from({ length: Math.ceil(all.length / 5) * 5 }, (_, i) => tile(col[i])).join('')}</div>
         <div class="mx-row one"><button class="mx-btn gold" data-a="ok">Fertig</button></div>`;
+      box.querySelectorAll('[data-k]').forEach(b => AG.UI.hold(b, () => AG.UI.heroTip(b, b.dataset.k)));
       box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
         const k = b.dataset.k, tt = S.trupp;
         if (away.includes(k)) return AG.UI.toast(`${AG.HEROES[k].name} ist auf einem Gildenauftrag.`);
@@ -238,11 +257,11 @@ AG.Screens.map = {
           const w = E.chestReward(id, k), can = got >= need && !ch[k];
           return `<div class="cp-row ${ch[k] ? 'open' : can ? 'ready' : ''}"><span class="cp-ic">${AG.icon('i-chest')}</span>
             <span class="cp-tx"><b>${need} Sterne</b><small>${desc(w)}</small></span>
-            <button class="cp-btn" data-k="${k}" ${can ? '' : 'disabled'}>${ch[k] ? '✓ Offen' : can ? 'Öffnen' : `★ ${got}/${need}`}</button></div>`;
+            <button class="cp-btn" data-k="${k}" ${ch[k] ? 'disabled' : AG.UI.no(can ? '' : `Dir fehlen in diesem Gebiet noch <b>${need - got}\u00a0${need - got === 1 ? 'Stern' : 'Sterne'}</b>.`)}>${ch[k] ? '✓ Offen' : can ? 'Öffnen' : `★ ${got}/${need}`}</button></div>`;
         }).join('')}</div>
         ${msg ? `<p class="cp-msg">${msg}</p>` : '<p class="cp-msg"></p>'}
         <div class="mx-row one"><button class="mx-btn wood" data-a="x">Schließen</button></div>`;
-      box.querySelectorAll('.cp-btn:not([disabled])').forEach(b => b.onclick = () => {
+      box.querySelectorAll('.cp-btn:not([disabled]):not([aria-disabled])').forEach(b => b.onclick = () => {
         const S = AG.Save.state, held = { gold: S.gold, amber: S.amber }, k = +b.dataset.k;
         const out = E.openChest(id, k); if (!out) return;
         AG.UI.held = held; AG.UI.refreshTop(); AG.UI.badges && AG.UI.badges();

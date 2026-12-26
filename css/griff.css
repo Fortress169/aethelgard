@@ -1,0 +1,69 @@
+/* Griffe (js/griff.js): gesperrte Knöpfe aus Stein, fehlende Beträge rot, Blasen beim Halten, Balken im laufenden Kampf */
+
+/* Gesperrt: derselbe Knopf, aber aus grauem Stein – Schrift und rote Zahlen bleiben gut lesbar */
+.mx-btn[data-why], .mx-row .mx-btn[data-why], .mx-pop-in.ch .mx-btn[data-why] { background-image: url(../assets/ui/btn_stein.webp); color: #54483a; text-shadow: 0 1px 0 rgba(255,250,236,.55); filter: none; opacity: 1; }
+.btn[data-why], .btn.primary[data-why], #app #sheet-layer .sheet:not(.recruit):not(.hero-card) .btn[data-why] { border-image-source: url(../assets/ui/btn_stein.webp); color: #54483a; text-shadow: 0 1px 0 rgba(255,250,236,.55); filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); opacity: 1; }
+.cb .cb-b button[data-why] { border-image-source: url(../assets/ui/btn_stein.webp); color: #54483a; text-shadow: 0 1px 0 rgba(255,250,236,.55); filter: none; }
+[data-why] .cost:not(.low) .ic { filter: grayscale(.75); }
+[data-why] .cost-row { border-left-color: rgba(60,48,34,.35); }
+.cost.low { color: #b01b10; font-weight: 800; }
+[data-why] .cost.low { text-shadow: 0 0 3px rgba(255,248,230,.9), 0 1px 0 rgba(255,248,230,.8); }
+.btn.tip-on { filter: drop-shadow(0 0 1px #fffdf4) drop-shadow(0 0 2px #e9a92c) drop-shadow(0 0 7px rgba(255,196,70,.9)) !important; }
+.mx-btn.tip-on { box-shadow: none !important; filter: drop-shadow(0 0 1px #fffdf4) drop-shadow(0 0 2px #e9a92c) drop-shadow(0 0 7px rgba(255,196,70,.9)) !important; }
+
+/* Warum geht es nicht? */
+.tipbox.why-t { max-width: 250px; padding: 10px 14px 11px; } .tipbox.why-t p { margin: 0; text-align: center; text-wrap: balance; font: 500 14px/19px var(--body); } .tipbox.why-t b { font: 800 14px/19px var(--body); color: #b01b10; white-space: nowrap; }
+
+/* Gold, Bernstein, Kampfkraft */
+.topbar .res { cursor: pointer; } .topbar .res::after { content: ''; position: absolute; inset: -7px -3px; }
+.topbar .res.tip-on { box-shadow: none !important; filter: drop-shadow(0 0 1px #fffdf4) drop-shadow(0 0 2px #e9a92c) drop-shadow(0 0 6px rgba(255,196,70,.95)); }
+.tipbox.res-t { width: 262px; box-sizing: border-box; padding: 10px 13px 12px; } .tipbox.res-t > b { display: block; text-align: center; font: 700 16px/20px var(--head); }
+.tipbox.res-t > span { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 9px; align-items: center; margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(110,67,29,.2); }
+.tipbox.res-t .ic { width: 26px; height: 26px; object-fit: contain; } .tipbox.res-t q { quotes: none; font: 500 13px/17px var(--body); text-wrap: pretty; }
+
+/* Blase beim Halten: Werte in zwei Spalten, darunter die Fähigkeit */
+.tipbox.cb-t.held-t { width: 244px; box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; } .tipbox.held-t > b, .tipbox.held-t > p { grid-column: 1 / -1; } .tipbox.cb-t.held-t > b { font-size: 16px; }
+.tipbox.cb-t.held-t > p.ab { margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(110,67,29,.2); text-align: left; text-wrap: pretty; } .held-t p.ab strong { display: block; font: 700 14px/18px var(--head); color: var(--p-ink-deep); }
+.hat-info, .topbar [data-res], .np-foe, .exp-node, [data-foe] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.pp-foes [data-foe] { cursor: pointer; }
+
+/* Laufender Kampf: Leben und Mana als Balken */
+.cb-l.jetzt { gap: 9px; padding: 0 8px; } .cb-l.jetzt > span { flex: 1 1 0; min-width: 0; } .cb-l.jetzt > .hp { flex-grow: 1.75; }
+.cb-l.jetzt i { position: relative; flex: 1; min-width: 0; height: 18px; border-radius: 9px; overflow: hidden; background: #120b08; box-shadow: 0 0 0 1.5px #0c0705, 0 0 0 2.5px rgba(217,166,72,.7); font-style: normal; }
+.cb-l.jetzt u { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(180deg, #9be47c, #4c9a3a 60%, #3b7f2c); } .cb.foe .cb-l.jetzt .hp u { background: linear-gradient(180deg, #f08a76, #c24031 60%, #9c2c20); } .cb-l.jetzt .mp u { background: linear-gradient(180deg, #8fd0ff, #3b86d8 60%, #2a67b0); }
+.cb-l.jetzt s { position: absolute; right: 0; top: 0; height: 5px; background: #f4efdc; }
+.cb-l.jetzt b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 4px; font: 800 12.5px/18px var(--body); color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 1px 2px #000; white-space: nowrap; } .cb-l.jetzt b em { font: inherit; color: #f6eccb; }
+.cb-h span em.zu { font-style: normal; font-weight: 800; color: #ffb35c; }
+.cb.foe .cb-l.jetzt { margin: 0; }
+
+/* ---------- Stufenkarte ---------- */
+/* Dämmerung unter der oberen Leiste: Wegpunkte und Schilder laufen hinein, statt unter den Zahlen hervorzuschauen */
+.pm-dusk { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--tbh) + 26px); z-index: 4; pointer-events: none; background: linear-gradient(180deg, #0f0b16 0, rgba(15,11,22,.97) calc(var(--tbh) - 22px), rgba(15,11,22,.86) calc(var(--tbh) - 6px), rgba(15,11,22,.4) calc(var(--tbh) + 10px), transparent); }
+/* Zurück zur eigenen Stufe: Goldring mit Pfeil, darunter das Holzschild mit der Stufe */
+.pm-heim { position: absolute; z-index: 6; right: 12px; bottom: 156px; width: 72px; display: grid; justify-items: center; opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .2s, transform .2s, visibility 0s .2s; }
+.pm-heim.on { opacity: 1; visibility: visible; transform: none; transition: opacity .2s, transform .2s; }
+.pm-heim span { width: 58px; height: 58px; display: grid; place-items: center; background: url(../assets/ui/btn_round.webp) center/contain no-repeat; filter: drop-shadow(0 4px 5px rgba(0,0,0,.6)); }
+.pm-heim svg { width: 27px; height: 27px; fill: #ffd977; stroke: #5a3208; stroke-width: 1.4; stroke-linejoin: round; transition: transform .2s; } .pm-heim.ab svg { transform: rotate(180deg); }
+.pm-heim b { margin-top: -7px; position: relative; min-width: 62px; box-sizing: border-box; padding: 2px 8px 3px; text-align: center; white-space: nowrap; border-radius: 8px; font: 700 12px/15px var(--head); color: #fff1d0; background: #5a3a12; border: 1.5px solid #c89a4a; box-shadow: 0 2px 4px rgba(0,0,0,.5); }
+
+/* ---------- Tippflächen: überall rund 44 Punkte hoch, ohne dass die Knöpfe größer aussehen ---------- */
+.topbar::before, .topbar::after { pointer-events: none; }   /* der Schatten der Leiste lag über der oberen Hälfte von „Zurück“ */
+.view-head { pointer-events: none; } .view-head > * { pointer-events: auto; }   /* und die Kopfzeile der Expedition über dem Knopf der Gruppe */
+.mx-nav, .mx-head .mx-navs .mx-nav, .mx-pg .mx-nav, .cv-head .mx-nav { position: relative; }
+.back-btn::after, .mx-nav::after, .qp-btn::after, .cp-btn::after, .icon-btn.sheet-x::after { content: ''; position: absolute; inset: -5px; }
+.back-btn, .qp-btn, .cp-btn { position: relative; }
+.mx-sort::after { content: ''; position: absolute; inset: -7px 0; }
+.mx-tabs > .mx-f::before, .int-tabs .mx-f::before, .cx-tabs .mx-f::before { content: ''; position: absolute; inset: -5px 0; }
+.mx-star { margin: -7px 0; padding: 7px 0; } .mx-power, .mx-rk { position: relative; } .mx-power::after { content: ''; position: absolute; inset: -7px -4px; } .mx-rk::after { content: ''; position: absolute; inset: 0 -4px -14px; }
+.mx-x { position: relative; } .mx-x::after { content: ''; position: absolute; inset: -4px -2px -10px; }
+.pp-foes::before { content: ''; position: absolute; inset: -9px -3px; }
+.tipbox.cb-t.haus-t { width: 236px; box-sizing: border-box; } .haus-t p.ab { font-weight: 700 !important; } .haus-t q { display: inline-flex; align-items: center; gap: 3px; } .haus-t .cost { display: inline-flex; align-items: center; gap: 2px; margin-left: 5px; } .haus-t .cost .ic { width: 17px; height: 17px; }
+.tipbox:not(.on) { pointer-events: none; }   /* beim Ausblenden fängt sie keinen Finger mehr ab */
+/* Laden: „Neu“ ohne Sternfunken – blasser Knopf, der Preis rot */
+#sheet-layer .sheet.panel.recruit .rc-btns .btn.ghost[data-why] { opacity: 1; filter: none; color: #9a8668; border-color: #a58c66; box-shadow: 0 3px 0 #a58c66; } .rc-roll[data-why] small { color: #b01b10; }
+.sheet.recruit .rc-card.off { opacity: 1; filter: none; } .rc-card.off .rc-art { opacity: .5; filter: grayscale(.6); } .rc-card.off > b, .rc-card.off > .rc-role { opacity: .55; } .rc-card.off > em:not(.arm) { opacity: .55; }
+.sheet.recruit .rc-card > em.arm { color: #b01b10; }
+.cb-b button .cost { display: inline-flex; align-items: center; gap: 3px; } .cb-b button .cost .ic { filter: none !important; }
+.cb-b button.tip-on { box-shadow: none !important; filter: drop-shadow(0 0 1px #fffdf4) drop-shadow(0 0 2px #e9a92c) drop-shadow(0 0 7px rgba(255,196,70,.9)); }
+.bx-plan, .bs-tabs button { position: relative; } .bx-plan::after { content: ''; position: absolute; inset: -4px 0 -12px; } .bs-tabs button::after { content: ''; position: absolute; inset: -9px 0; }
+@media (max-width: 385px) { .cx-tabs.n6 .mx-f { font-size: 10.5px; } }

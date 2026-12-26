@@ -246,7 +246,7 @@ AG.Screens.expedition = {
       <h2 class="sheet-title">Lagerfeuer</h2>
       <p class="muted center">Das Feuer knistert. Deine Gruppe kann sich ausruhen oder trainieren.</p>
       <div class="st-choices">
-        <button class="btn primary" data-c="heal" ${full ? 'disabled' : ''}>${AG.icon('i-heart')} Ausruhen <small>+1 Herz</small></button>
+        <button class="btn primary" data-c="heal" ${AG.UI.no(full ? 'Du hast schon alle Herzen.' : '')}>${AG.icon('i-heart')} Ausruhen <small>+1 Herz</small></button>
         <button class="btn ghost" data-c="train">${AG.icon('i-swords')} Trainieren <small>${E.trainText()}</small></button>
       </div>`, { center: true, cls: 'narrow station' });
     s.el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
@@ -284,7 +284,7 @@ AG.Screens.expedition = {
           <p class="gf-note">${!open ? '<span class="far">Noch nicht erreichbar – folge dem Pfad.</span>' : why.every(Boolean) ? 'Gerade passt keins der Angebote. Du kannst weiterziehen.' : 'Eins von beiden kannst du haben.'}</p>
         </div>${asks.map(page).join('')}
       </div>
-      <div class="mx-row ${open ? '' : 'one'}"><button class="mx-btn wood" data-a="x">Schließen</button>${open ? `<button class="mx-btn gold" data-a="go" ${why.every(Boolean) ? '' : 'disabled'}>${why.every(Boolean) ? 'Weiterziehen' : 'Nehmen'}</button>` : ''}</div>`,
+      <div class="mx-row ${open ? '' : 'one'}"><button class="mx-btn wood" data-a="x">Schließen</button>${open ? `<button class="mx-btn gold" data-a="go">${why.every(Boolean) ? 'Weiterziehen' : 'Nehmen'}</button>` : ''}</div>`,
       { center: true, noClose: true, cls: 'narrow station en' });
     const q = x => s.el.querySelector(x), x = q('[data-a=x]'), go = q('[data-a=go]'), back = s.el.parentNode.querySelector('.sheet-backdrop');
     const L = { cur: null, on: 'm', pick: [], busy: 0 };
@@ -296,7 +296,7 @@ AG.Screens.expedition = {
       const o = O[L.cur], A = asks[L.cur];
       x.textContent = L.on === 'm' ? 'Schließen' : 'Zurück';
       go.textContent = none ? 'Weiterziehen' : L.on !== 'm' ? o.ok || 'Nehmen' : A ? 'Weiter' : 'Nehmen';
-      go.disabled = !none && (L.on === 'm' ? L.cur == null : A.some((_, l) => !L.pick[l]));
+      AG.UI.lock(go, !none && (L.on === 'm' ? L.cur == null : A.some((_, l) => !L.pick[l])) ? (L.on === 'm' ? 'Tippe zuerst eines der Angebote an.' : 'Tippe zuerst an, was du auswählen willst.') : '');
     };
     const say = () => { const o = O[L.cur], box = q(`.en-p[data-p="${L.cur}"] .en-say`), any = L.pick.some(Boolean), t = any && o.say(r, L.pick);
       const w = t && t.l[t.l.length - 1].f, f0 = asks[L.cur][0].list[0].f, wd = !!f0; box.classList.toggle('wd', wd);
@@ -344,7 +344,7 @@ AG.Screens.expedition = {
       <h2 class="sheet-title">${ev.title}</h2>
       <p class="flavor center">${ev.text}</p>
       <div class="st-choices">${ev.a.map((c, i) => `
-        <button class="btn ${i ? 'ghost' : 'primary'} ${c.risk ? 'risky' : ''}" data-c="${i}" ${c.need && r.coins < c.need ? 'disabled' : ''}>${c.label}${c.risk ? '<small class="st-risk">⚠ riskant</small>' : ''}</button>`).join('')}</div>`,
+        <button class="btn ${i ? 'ghost' : 'primary'} ${c.risk ? 'risky' : ''}" data-c="${i}" ${AG.UI.no(c.need && r.coins < c.need ? `Dir fehlen noch <b>${c.need - r.coins}\u00a0Sternfunken</b>.` : '')}>${c.label}${c.risk ? '<small class="st-risk">⚠ riskant</small>' : ''}</button>`).join('')}</div>`,
       { center: true, cls: 'narrow station' });
     s.el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
       const res = ev.a[+b.dataset.c].run(r), bad = Array.isArray(res), msg = bad ? res[0] : res;
@@ -364,7 +364,7 @@ AG.Screens.expedition = {
       <div class="st-coins">${AG.icon('i-star')}<b>${r.coins}</b> Sternfunken</div>
       <div class="st-shop">${E.SHOP.map(o => {
         const sold = n.sold.includes(o.id), can = !sold && r.coins >= o.cost && (!o.ok || o.ok(r));
-        return `<button class="st-offer ${sold ? 'sold' : ''}" data-o="${o.id}" ${can ? '' : 'disabled'}>
+        return `<button class="st-offer ${sold ? 'sold' : ''}" data-o="${o.id}" ${can ? '' : sold ? 'disabled' : AG.UI.no(r.coins < o.cost ? `Dir fehlen noch <b>${o.cost - r.coins}\u00a0Sternfunken</b>.` : 'Das brauchst du gerade nicht.')}>
           <b>${o.label}</b><span>${o.desc}</span><em>${sold ? 'Verkauft' : `${AG.icon('i-star')}${o.cost}`}</em></button>`; }).join('')}</div>
       <button class="btn primary" data-a="go">Weiterziehen</button>`;
     const s = AG.UI.sheet(draw(), { center: true, cls: 'narrow station' });
@@ -404,7 +404,7 @@ AG.Screens.expedition = {
     const mark = id => {
       sel = id;
       cards.forEach(c => { const on = c.dataset.g === id; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
-      s.el.classList.toggle('w', !!sel); take.disabled = !sel; box.classList.toggle('leer', !sel);
+      s.el.classList.toggle('w', !!sel); AG.UI.lock(take, sel ? '' : 'Tippe zuerst auf eine der drei Karten.'); box.classList.toggle('leer', !sel);
       box.innerHTML = sel ? this.findText(sel, w.opt.indexOf(sel)) : `<i></i><b>${big ? 'Es prägt die ganze Expedition' : 'Was nimmst du mit?'}</b><span>Tippe auf eine Karte</span><i></i>`;
     };
     mark(w.opt.includes(this._pick) ? this._pick : null); this._pick = null;

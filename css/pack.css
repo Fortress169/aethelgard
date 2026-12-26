@@ -46,7 +46,7 @@
 .sp-grp { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; padding-bottom: 20px; }   /* unten Platz für die Namen */
 .sheet.shop .rc-art { aspect-ratio: 4 / 6.3; }
 .sheet.shop .rc-card > b { font-size: 13.5px; } .sheet.shop .rc-role { font-size: 11.5px; }
-.sp-slot .nm { position: absolute; left: -5px; right: -5px; top: calc(100% + 7px); text-align: center; font: 700 10.5px/13px var(--body); color: var(--ink); white-space: nowrap; }
+.sp-slot .nm { position: absolute; left: -5px; right: -5px; top: calc(100% + 7px); text-align: center; font: 700 11.5px/13px var(--body); color: var(--ink); white-space: nowrap; }
 .sp-fly .nm { display: none; }
 .sp-slot { position: relative; aspect-ratio: 1; margin: 0; padding: 0; border-radius: 50%; box-sizing: border-box; display: grid; place-items: center; min-width: 0; }
 .sp-slot.hero { background: var(--c); border: 2px solid var(--ink2); box-shadow: 0 2px 0 var(--wood2); cursor: pointer; }
@@ -76,7 +76,7 @@
 .sp-card .art .ic { position: absolute; left: 50%; top: 5px; width: 50px; height: 50px; margin-left: -25px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
 .sp-card .art .plus { position: absolute; right: 3px; top: 3px; padding: 0 4px; border-radius: 6px; background: rgba(42,26,8,.75); color: #ffe9b8; font: 800 10px/14px var(--body); font-style: normal; }
 .sp-card > b { flex: none; height: 28px; margin-top: 3px; padding: 0 3px; display: flex; align-items: center; justify-content: center; text-align: center; font: 800 12px/14px var(--body); color: var(--ink); -webkit-hyphens: manual; hyphens: manual; }
-.sp-card .for { flex: none; height: 16px; display: flex; align-items: center; justify-content: center; gap: 4px; font: 700 10.5px/16px var(--body); color: var(--p-muted); white-space: nowrap; }
+.sp-card .for { flex: none; height: 16px; display: flex; align-items: center; justify-content: center; gap: 4px; font: 700 11.5px/16px var(--body); color: var(--p-muted); white-space: nowrap; }
 .sp-card .for .sp-who { position: static; width: 15px; height: 15px; box-shadow: none; border: 1.5px solid var(--c); }
 .sp-card .row { margin-top: auto; height: 24px; padding-bottom: 3px; box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
 .sp-card .row .sh { display: grid; place-items: center; }
@@ -165,10 +165,10 @@
 .sp-it.find.kri { background: linear-gradient(165deg, #f3f0ff, #c9c4f0); }
 .sp-secs { position: absolute; z-index: 3; left: 2px; top: 2px; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; display: block; text-align: center; pointer-events: none;
   background: radial-gradient(circle at 40% 30%, #6a59c4, #3a2c86); border: 1.5px solid #d9d2ff; box-shadow: 0 1px 2px rgba(0,0,0,.5); color: #fff; font: 800 8px/17px var(--body); font-style: normal; white-space: nowrap; }
-.sp-secs b { font: 800 11px/17px var(--body); }
+.sp-secs b { font: 800 11.5px/17px var(--body); }
 /* neben dem Prisma: entlädt sich doppelt */
 .sp-x2 { position: absolute; z-index: 3; right: 3px; top: 4px; width: 19px; height: 14px; box-sizing: border-box; border-radius: 7px; display: block; text-align: center; pointer-events: none;
-  background: linear-gradient(180deg, #fff3b8, #f0ae2c); border: 1.5px solid #6b3d00; color: #5a3200; font: 800 9.5px/11px var(--body); font-style: normal; white-space: nowrap; }
+  background: linear-gradient(180deg, #fff3b8, #f0ae2c); border: 1.5px solid #6b3d00; color: #5a3200; font: 800 11.5px/11px var(--body); font-style: normal; white-space: nowrap; }
 .sp-it.fz.used .sp-x2 { opacity: .45; }
 .sp-secs.up { background: radial-gradient(circle at 40% 32%, #fff6c4, #f2b02e); border-color: #6b3d00; color: #5a3200; }
 .sp-it.fz.used .sp-secs { opacity: .45; }
@@ -209,7 +209,7 @@
 .pill.stars img { width: 12px; height: 12px; display: block; margin: 0 -0.5px; }
 .sp-it.fz.used .pill { opacity: .45; }
 /* Karte im Angebot: Das gleiche Fundstück hast du schon, zusammen ergeben sie … */
-.sp-card .art .up2 { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 15px; font: 800 11px/15px var(--body); font-style: normal; letter-spacing: .04em; text-align: center; color: #4a2a00; background: linear-gradient(180deg, #ffe58e, #f4b93a); box-shadow: 0 -1px 0 #a8732a; }
+.sp-card .art .up2 { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 15px; font: 800 11.5px/15px var(--body); font-style: normal; letter-spacing: .04em; text-align: center; color: #4a2a00; background: linear-gradient(180deg, #ffe58e, #f4b93a); box-shadow: 0 -1px 0 #a8732a; }
 .sp-card.tw .art .up2 + .pill.stars { bottom: 16px; }
 .sp-card.tw .art .ic { top: 3px; width: 40px; height: 40px; margin-left: -20px; }
 .sp-card .art .pill.num { top: 3px; right: auto; left: 3px; }
@@ -322,7 +322,7 @@
 .cx-ic.q { --r: rgba(110,67,29,.35); font: 800 15px var(--head); color: rgba(110,67,29,.5); background: rgba(110,67,29,.06); box-shadow: inset 0 0 0 1.5px var(--r); }
 /* sechs Reiter: gleich breit, Schrift etwas kleiner, damit „Gegner“ Luft hat */
 .cx-tabs.n6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-.cx-tabs.n6 .mx-f { font-size: 10.5px; letter-spacing: 0; padding: 8.5px 0; }
+.cx-tabs.n6 .mx-f { font-size: 11px; letter-spacing: 0; padding: 8.5px 0; }
 
 /* ---------- Rezepte: zwei verschiedene Fundstücke werden eins ---------- */
 /* noch nicht entdeckt: Das Ergebnis zeigt in der Vorschau nur seinen Schattenriss */
@@ -366,7 +366,7 @@
 .rk-m img { position: absolute; max-width: none; object-fit: contain; pointer-events: none; filter: drop-shadow(0 1px 0 rgba(60,35,10,.4)); }
 /* wie oft es in diesem Kampf ausgelöst hat */
 .rk-n { position: absolute; right: -4px; bottom: -4px; box-sizing: border-box; min-width: 17px; height: 17px; padding: 0 3px; border-radius: 9px;
-  background: #3a2414; border: 1.5px solid #c99a4a; color: #ffe9bd; font: 800 10px/14px var(--head); text-align: center; }
+  background: #3a2414; border: 1.5px solid #c99a4a; color: #ffe9bd; font: 800 11.5px/14px var(--head); text-align: center; }
 .rk-n[hidden] { display: none; }
 .rk.s32 .rk-n { right: -3px; bottom: -4px; min-width: 15px; height: 15px; padding: 0 2px; font: 800 9px/12px var(--head); }
 .rk.s28 .rk-n, .rk.s24 .rk-n { right: -1px; bottom: -4px; min-width: 14px; height: 14px; padding: 0 2px; font: 800 8.5px/11px var(--head); }
@@ -433,8 +433,8 @@
   .sp-info.det { gap: 6px; }
   .sp-l1 { gap: 4px; }
   .sp-l1 b { font-size: 12.5px; }
-  .sp-l1 small { font-size: 11px; }
-  .sp-l3 { font-size: 10.6px; }
+  .sp-l1 small { font-size: 11.5px; }
+  .sp-l3 { font-size: 11.5px; }
   .sp-turn { width: 54px; }
 .sp-turn span { font-size: 8.5px; letter-spacing: .02em; }
 }
@@ -506,7 +506,7 @@
 .en-ic.find { background: linear-gradient(165deg, #f4fbe9, #cfe6ae); border-color: #6ea24a; }
 .en-ic.kri { background: linear-gradient(165deg, #f3f0ff, #c9c4f0); border-color: #8f83dc; }
 .en-ic img { width: 38px; height: 38px; display: block; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(60,35,10,.35)); }
-.en-risk { position: absolute; top: -7px; right: 12px; height: 18px; padding: 0 8px; border-radius: 9px; background: #a5381f; color: #ffeeda; font: 800 10.5px/18px var(--body); letter-spacing: .04em; box-shadow: 0 1px 2px rgba(40,20,5,.4); }
+.en-risk { position: absolute; top: -7px; right: 12px; height: 18px; padding: 0 8px; border-radius: 9px; background: #a5381f; color: #ffeeda; font: 800 11.5px/18px var(--body); letter-spacing: .04em; box-shadow: 0 1px 2px rgba(40,20,5,.4); }
 .en .gf-note { height: 17px; } .en .gf-note .far { color: #8a3a22; }
 /* Zweite Seite: ein Stück oder einen Helden auswählen */
 .en-ask { justify-content: center; }

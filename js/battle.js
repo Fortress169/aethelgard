@@ -307,7 +307,7 @@
       };
       this.fit();
       this.ro = new ResizeObserver(this.fit); this.ro.observe(root);
-      this.userPaused = false;
+      this.userPaused = false; this.peek = false;
       this.q('pause').onclick = () => {
         this.userPaused = !this.userPaused;
         this.q('pause').classList.toggle('on', this.userPaused);
@@ -329,7 +329,7 @@
       const loop = t => {
         if (!root.isConnected) return this.destroy();
         const dt = Math.min(0.05, (t - (this.last || t)) / 1000); this.last = t;
-        if (!this.userPaused && !document.hidden) this.update(dt);
+        if (!this.userPaused && !this.peek && !document.hidden) this.update(dt);
         this.syncPack();
         this.draw();
         this.raf = requestAnimationFrame(loop);
@@ -796,7 +796,9 @@
     start() {
       if (!this.boardHeroes().length) return AG.UI.toast('Stelle mindestens einen Helden auf.');
       this.phase = 'fight';
+      this.boardHeroes().forEach(h => { h._pos0 = this.posOf(h); });
       this.sim = new AG.Sim.Sim([...this.boardHeroes(), ...this.foes]);
+      this.sim.units.forEach(u => { u._w0 = { hp: u.maxHp, atk: u.atk, def: u.def, spd: this.sim.tempo(u) }; });   // Werte zu Beginn, für das Fenster im laufenden Kampf
       this.trackPack();
       this.run.phase = 'fight'; this.run.intBase = this.run.coins; this.persist(); this.saveT = 0;
       this.renderPrep();
@@ -817,6 +819,7 @@
       const cv = this.cv;
       const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
       cv.addEventListener('pointerdown', e => {
+        if (this.phase === 'fight') { const p = pos(e), u = this.unitAt(p); this.look = u && { u, x: p.x, y: p.y }; return; }
         if (this.phase !== 'prep' || this.userPaused) return;
         const p = pos(e);
         const hit = this.heroes.slice().reverse().find(h => {
@@ -846,17 +849,45 @@
         this.drag.drop = this.drag.sell ? null : this.dropAt(p.x + this.drag.dx, p.y + this.drag.dy);
       });
       const end = e => {
+        const lk = this.look; this.look = null;
+        // Das Fenster geht unter dem Finger auf – der Klick, der dem Loslassen folgt, darf es nicht gleich bedienen
+        if (lk) { const p = pos(e); AG.UI.keinKlick(); if (this.phase === 'fight' && lk.u.alive && Math.hypot(p.x - lk.x, p.y - lk.y) < 14) this.lookAt(lk.u); return; }
         const ft = this.foeTap; this.foeTap = null;
-        if (ft) { const p = pos(e); if (Math.hypot(p.x - ft.x, p.y - ft.y) < 10) this.foeInfo(ft.u); return; }
+        if (ft) { const p = pos(e); AG.UI.keinKlick(); if (Math.hypot(p.x - ft.x, p.y - ft.y) < 10) this.foeInfo(ft.u); return; }
         const d = this.drag; this.drag = null;
         this.el.classList.remove('dragging'); this.q('sell').classList.remove('hot');
         if (!d) return;
-        if (!d.moved) return this.info(d.u);
+        if (!d.moved) { AG.UI.keinKlick(); return this.info(d.u); }
         if (d.sell) return this.sell(d.u);
         if (d.drop) this.place(d.u, d.drop);
       };
       cv.addEventListener('pointerup', end);
       cv.addEventListener('pointercancel', () => { this.drag = null; this.el.classList.remove('dragging'); });
+    },
+
+    /* Figur unter dem Finger im laufenden Kampf: Sie stehen eng und bewegen sich – es zählt die nächste, mit etwas Rand */
+    unitAt(p) {
+      let best = null, bd = 1e9;
+      for (const u of this.sim ? this.sim.units : []) {
+        const b = u._box; if (!u.alive || u.hidden || !b || p.x < b.x0 - 10 || p.x > b.x1 + 10 || p.y < b.y0 - 8 || p.y > b.y1 + 8) continue;
+        const d = Math.hypot(p.x - (b.x0 + b.x1) / 2, (p.y - (b.y0 + b.y1) / 2) * 0.7);
+        if (d < bd) { bd = d; best = u; }
+      }
+      return best;
+    },
+    /* Der Kampf hält an, solange das Fenster offen ist, und läuft danach von selbst weiter */
+    lookAt(u) {
+      if (!u.alive || document.querySelector('.sheet-wrap')) return;
+      this.peek = true;
+      const zu = () => { this.peek = false; };
+      if (u.side === 'hero') this.info(u, zu); else this.foeInfo(u, this.fight, this.sim.units.filter(f => f.side === 'foe' && f.alive && !f.hidden), zu);
+    },
+    /* Wie es der Figur gerade geht (js/held.js zeigt es als Balken, Werte und Zustände) */
+    nowOf(u) {
+      const S = this.sim, T = S.time, on = k => u[k] > T;
+      return { hp: Math.max(1, Math.ceil(u.hp)), maxHp: Math.round(u.maxHp), shield: Math.round(u.shield), mana: u.mana, maxMana: u.maxMana, atk: u.atk, def: u.def, spd: S.tempo(u), w0: u._w0,
+        zust: [u.stun > 0 && 'Betäubt', on('iceT') && 'Eingefroren', on('netT') && 'Im Netz gefangen', on('stoneT') && 'Versteinert', u.po && u.po.length && 'Vergiftet', on('burnT') && 'Brennt',
+          on('curseT') && 'Verflucht', (on('slowT') || on('silkT')) && 'Verlangsamt', u.raged && 'In Raserei', S.tempo(u) > u.spd * 1.02 && !u.raged && 'Beschleunigt'].filter(Boolean) };
     },
 
     dropAt(x, y) {
@@ -915,8 +946,13 @@
     },
 
     /* Antippen: der Helden-Bildschirm (js/held.js). Die Pfeile gehen erst über das Feld, von vorne nach hinten, dann über die Bank */
-    info(u) {
+    info(u, onClose) {
       if (u.side !== 'hero') return;
+      if (onClose) {   // im laufenden Kampf: wer noch steht, mit den Werten von jetzt
+        const L = this.sim.units.filter(h => h.side === 'hero' && h.alive && this.armyOf(h)).map(h => ({ id: h.kind, st: h.stars, a: this.armyOf(h), stats: h.stats, pos: h._pos0 || null, now: this.nowOf(h), u: h }));
+        return AG.Held.open({ list: L, i: L.findIndex(e => e.u === u), field: this.boardHeroes().map(h => this.armyOf(h)).filter(Boolean), roles: this.foes.filter(f => f.alive && f.role).map(f => f.role),
+          bigs: this.foes.filter(f => f.alive && f.big && !f.boss).map(f => f.big), foot: () => [{ t: 'Weiter kämpfen', gold: 1 }], onClose });
+      }
       const E = AG.Expedition, prep = this.phase === 'prep' && this.run.daily !== 'n', foes = this.foes.filter(f => f.alive);
       const L = [...this.boardHeroes().sort((a, b) => a.r - b.r || a.c - b.c), ...this.benchList()].map(h => ({ id: h.kind, st: h.stars, a: this.armyOf(h), stats: h.stats, pos: this.posOf(h), bench: h.bench, u: h }));
       AG.Held.open({ list: L, i: L.findIndex(e => e.u === u), field: this.boardHeroes().map(h => this.armyOf(h)).filter(Boolean),
@@ -925,7 +961,8 @@
     },
 
     /* Antippen eines Gegners: derselbe Rahmen mit Werten und Eigenschaften. all: alle Gegner dieses Kampfs zum Durchblättern (gleiche nur einmal) */
-    foeInfo(u, fight = this.fight, all = this.foes.filter(f => f.alive)) {
+    foeInfo(u, fight = this.fight, all = this.foes.filter(f => f.alive), onClose = null) {
+      if (onClose) return AG.Held.foe({ list: all.map(f => Object.assign(this.foeEntry(f, fight), { now: this.nowOf(f) })), i: all.indexOf(u), onClose });   // im laufenden Kampf jeder für sich
       const art = f => [f.kind, f.role, f.big, f.elite, f.boss, f.leader, f.summoned, f.skill, (f.aff || []).join()].join('|'), L = [u];
       all.forEach(f => { if (!L.some(x => art(x) === art(f))) L.push(f); });
       const at = f => all.findIndex(x => art(x) === art(f)); L.sort((a, b) => at(a) - at(b));

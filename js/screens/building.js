@@ -48,8 +48,8 @@ AG.Screens.building = {
       ${id === 'sattlerei' ? this.packLines(lv, max) : this.bonusLines(b, lv, max)}
       ${max ? `<div class="maxed">Höchste Stufe erreicht</div>`
         : !AG.buildOpen(id) ? `<div class="maxed">Nächster Ausbau ab Stufe ${b.minStage(lv)}</div>` : `
-        <button class="btn primary big" data-a="upg" ${AG.UI.canPay(c) ? '' : 'disabled'}>
-          Ausbauen <span class="cost-row">${AG.UI.cost(c)}</span></button>`}`;
+        <button class="btn primary big" data-a="upg" ${AG.UI.no(AG.UI.lack(c))}>
+          Ausbauen <span class="cost-row">${AG.UI.cost(c, 1)}</span></button>`}`;
   },
   /* Sattlerei: der Rucksack jetzt und nach dem Ausbau als kleines Bild – die neuen Felder sind grün */
   packLines(lv, max) {
@@ -230,9 +230,9 @@ AG.Screens.building = {
       <div class="al-big" style="--pc:${P.color}">${AG.potionIcon(id)}</div>
       <p class="al-eff">${P.text}</p>
       <p class="sm-note">Wirkt eine ganze Expedition lang. Du wählst ihn beim Aufbruch aus dem Regal.</p>
-      <div class="al-facts"><span><small>Brauzeit</small><b>${AG.fmtTime(AG.ALCH.ms(id, l))}</b></span><span><small>Kosten</small>${AG.UI.cost({ gold: P.gold })}</span></div>
+      <div class="al-facts"><span><small>Brauzeit</small><b>${AG.fmtTime(AG.ALCH.ms(id, l))}</b></span><span><small>Kosten</small>${AG.UI.cost({ gold: P.gold }, 1)}</span></div>
       <div class="mx-row"><button class="mx-btn wood" data-a="x">Zurück</button>
-        <button class="mx-btn gold" data-a="brew" ${why ? 'disabled' : ''}>${why || 'Brauen'}</button></div></div>`,
+        <button class="mx-btn gold" data-a="brew" ${AG.UI.no(why && AG.ALCH.whyLong(id))}>${why || 'Brauen'}</button></div></div>`,
       { center: true, cls: 'mx-pop', onClose: () => this.redrawBody() });
     s.el.querySelector('[data-a=x]').onclick = s.close;
     const b = s.el.querySelector('[data-a=brew]');
@@ -309,16 +309,16 @@ AG.Screens.building = {
         const p0 = Math.round(AG.heroPower(o)); b.plus = nb.plus; const p1 = Math.round(AG.heroPower(o)); b.plus = p;
         pw = `<div class="cv-power ${p1 > p0 ? 'up' : ''}"><span class="cv-pf" style="--c:${AG.HEROES[o].color}">${AG.face(o)}</span><span>Kampfkraft</span><b>${p0}</b><i>→</i><b>${max ? p0 : p1}</b><em>${max || p1 === p0 ? 'gleich' : `▲ ${p1 - p0}`}</em></div>`;
       } else pw = `<div class="cv-power none"><span>Wird gerade von niemandem getragen</span></div>`;
-      const btn = max ? '<button class="mx-btn gold" disabled>Höchste Stufe</button>'
-        : top ? '<button class="mx-btn gold" disabled>Gesperrt</button>'
-        : `<button class="mx-btn gold" data-a="forge" ${AG.UI.canPay(c) ? '' : 'disabled'}>Schmieden</button>`;
+      const btn = max ? `<button class="mx-btn gold" ${AG.UI.no('Besser wird dieses Stück nicht mehr.')}>Höchste Stufe</button>`
+        : top ? `<button class="mx-btn gold" ${AG.UI.no(`Für +${p + 1} muss die Schmiede auf <b>Stufe ${2 * p + 1}</b> ausgebaut werden.`)}>Gesperrt</button>`
+        : `<button class="mx-btn gold" data-a="forge" ${AG.UI.no(AG.UI.lack(c))}>Schmieden</button>`;
       box.innerHTML = `
         <h3>Schmieden</h3>
         <div class="cv-items ${pk ? '' : 'noperk'} ${fx ? 'forged' : ''}">${side(b, 'Jetzt')}<span class="cv-vs">→</span>${max ? side(b, 'Höchste Stufe') : side(nb, 'Danach')}</div>
         <div class="cv-table">${L.stats(I).map(row).join('')}</div>
         ${pw}
         <p class="sm-note">${max ? 'Mehr geht nicht – ein Meisterstück.' : top ? `Für +${p + 1} muss die Schmiede auf Stufe ${2 * p + 1} ausgebaut werden.` : 'Schmieden gelingt immer. Kniffe bleiben gleich.'}</p>
-        <div class="sm-cost">${max || top ? '' : `<span>Kosten</span>${AG.UI.cost(c)}`}</div>
+        <div class="sm-cost">${max || top ? '' : `<span>Kosten</span>${AG.UI.cost(c, 1)}`}</div>
         <div class="mx-row"><button class="mx-btn wood" data-a="x">Zurück</button>${btn}</div>`;
       box.querySelector('[data-a=x]').onclick = s.close;
       const f = box.querySelector('[data-a=forge]');

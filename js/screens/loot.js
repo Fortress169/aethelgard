@@ -100,11 +100,11 @@ AG.Screens.loot = {
     q('.mx-loot').classList.toggle('selling', on);
     R.querySelectorAll('.mx-grid [data-u]').forEach(el => el.classList.toggle('sel', on && this.sel.has(+el.dataset.u)));
     const m = q('[data-a=many]'), jk = this.view().some(b => this.junk.has(b.uid));
-    m.textContent = !on ? 'Verkaufen' : n || !jk ? 'Abwählen' : 'Unnützes'; m.disabled = on ? !n && !jk : !this.free().length;
+    m.textContent = !on ? 'Verkaufen' : n || !jk ? 'Abwählen' : 'Unnützes'; AG.UI.lock(m, (on ? !n && !jk : !this.free().length) ? (on ? 'Tippe zuerst an, was weg kann.' : 'Es liegt nichts Freies in der Tasche.') : '');
     q('.mx-hint').innerHTML = !on ? `<span class="lt-cnt">${this.cnt()}</span><i class="mx-up-i">▲</i>Beste Wahl für einen Helden`
       : this.armed ? '<b class="lt-warn">Es ist etwas Wertvolles dabei!</b>' : `${jk ? 'Markiert ist, was keinem Helden nützt' : 'Tippe an, was weg kann'} · Halten zeigt die Karte`;
     const v = P.reduce((a, b) => a + this.price(b) * (b.qty || 1), 0), b = q('[data-a=sellall]');
-    b.classList.toggle('armed', this.armed); b.disabled = !n;
+    b.classList.toggle('armed', this.armed); AG.UI.lock(b, n ? '' : 'Tippe zuerst an, was du verkaufen willst.');
     b.innerHTML = `<span class="sl-t">${this.armed ? 'Sicher?' : n ? `${n} verkaufen` : 'Verkaufen'}</span>${AG.UI.cost({ gold: v })}`;
   },
   sellAll() {
@@ -126,26 +126,6 @@ AG.Screens.loot = {
     if (this.sel.has(u)) this.sel.delete(u); else this.sel.add(u);
     this.armed = false; this.marks();
   },
-  /* Halten im Verkaufsmodus: die Karte ansehen, ohne die Auswahl zu ändern */
-  hold(el) {
-    el.onpointerdown = e => {
-      if (!this.sel || this.busy) return;
-      const x = e.clientX, y = e.clientY;
-      const stop = () => { clearTimeout(t); el.onpointermove = el.onpointerup = el.onpointercancel = el.onpointerleave = null; };
-      const t = setTimeout(() => {
-        stop(); if (!el.isConnected || !this.sel) return;
-        // das Loslassen danach ist kein Antippen
-        const eat = c => { c.stopPropagation(); c.preventDefault(); };
-        document.addEventListener('click', eat, true);
-        const end = () => { ['pointerup', 'pointercancel'].forEach(k => document.removeEventListener(k, end, true)); setTimeout(() => document.removeEventListener('click', eat, true), 60); };
-        ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, end, true));
-        this.pop(+el.dataset.u);
-      }, 380);
-      el.onpointermove = m => { if (Math.hypot(m.clientX - x, m.clientY - y) > 10) stop(); };
-      el.onpointerup = el.onpointercancel = el.onpointerleave = stop;
-    };
-  },
-
   items() {
     const R = this.RK, T = this.TK, it = b => AG.ITEMS[b.id];
     const cmp = { rar: (a, b) => R[it(a).rarity] - R[it(b).rarity] || T[it(a).type] - T[it(b).type] || b.uid - a.uid,
@@ -190,7 +170,8 @@ AG.Screens.loot = {
         ${AG.icon(I.icon, 'item')}${AG.plusTag(b)}${b.qty > 1 ? `<span class="mx-q">${b.qty}</span>` : ''}
         ${b.isNew ? '<span class="mx-newtag">Neu</span>' : ''}${this._top.has(b.uid) ? '<span class="mx-up" title="Bringt einem Helden mehr Kampfkraft">▲</span>' : ''}</button>`;
     }).join('');
-    grid.querySelectorAll('[data-u]').forEach(el => { el.onclick = () => this.tap(el); this.hold(el); });
+    // Halten zeigt immer die Karte, auch im Verkaufsmodus (dort wählt Antippen aus)
+    grid.querySelectorAll('[data-u]').forEach(el => { el.onclick = () => this.tap(el); AG.UI.hold(el, () => { if (!this.busy) this.pop(+el.dataset.u); }); });
     this.marks();
     // Filter mit neuen Stücken bekommen einen Punkt
     const S = AG.Save.state;

@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.131';
+AG.VERSION = '0.9.132';
 
 AG.ROLES = { tank: 'Verteidiger', mage: 'Zauberwirker', support: 'Unterstützer', assassin: 'Klingentänzer', ranger: 'Fernkämpfer' };
 
@@ -715,6 +715,12 @@ AG.ALCH = {
     if (this.room() <= 0) return 'Regal voll';
     if (!AG.UI.canPay({ gold: P.gold })) return 'Zu wenig Gold';
     return '';
+  },
+  /* dasselbe als ganzer Satz, wenn man den gesperrten Knopf antippt */
+  whyLong(id) {
+    const P = AG.POTIONS[id], w = this.why(id);
+    return ({ 'Kessel belegt': 'Im Kessel braut schon etwas. Warte, bis es fertig ist.', 'Regal voll': 'Dein Regal ist voll. Nimm erst einen Trank mit auf eine Expedition.', 'Zu wenig Gold': AG.UI.lack({ gold: P.gold }) })[w]
+      || (w ? `Die Alchemiehütte muss erst auf <b>Stufe ${P.lv}</b> ausgebaut werden.` : '');
   },
   brew(id) {
     if (this.why(id)) return false;

@@ -45,9 +45,9 @@ AG.Screens.sternwarte = {
         <div class="sw-panel panel">
           <div class="sw-step">${next ? `Rang ${AG.RANK_NAMES[r - 1]} <em>→</em> Rang ${AG.RANK_NAMES[r]}` : `Rang ${AG.RANK_NAMES[r - 1]}`}</div>
           <div class="sw-rows">${this.gains(id, r)}</div>
-          ${!st.unlocked ? `<button class="mx-btn wood" disabled>Noch nicht in deiner Sammlung</button>`
-            : next ? `<button class="mx-btn sky" data-a="up" ${can ? '' : 'disabled'}>Aufsteigen<span class="sep"></span><span class="cost-row">${this.shard()}${next.cost}</span></button>`
-            : `<button class="mx-btn wood" disabled>Vollendet</button>`}
+          ${!st.unlocked ? `<button class="mx-btn wood" ${AG.UI.no('Diesen Helden musst du erst anwerben oder durch einen Boss gewinnen.')}>Noch nicht in deiner Sammlung</button>`
+            : next ? `<button class="mx-btn sky" data-a="up" ${AG.UI.no(can ? '' : `Dir fehlen noch <b>${next.cost - have}\u00a0Sternsplitter</b>.`)}>Aufsteigen<span class="sep"></span><span class="cost-row"><span class="cost${can ? '' : ' low'}">${this.shard()}${next.cost}</span></span></button>`
+            : `<button class="mx-btn wood" ${AG.UI.no('Höher geht es nicht: Das ist der letzte Rang.')}>Vollendet</button>`}
           <p class="sw-note">${!st.unlocked ? 'Helden kommen durch Bosse oder Anwerben in deine Sammlung.' : next && !can ? `Dir fehlen noch ${next.cost - have} Sternsplitter – es gibt sie in der Tagesprüfung, bei Bossen und in Sternentruhen.` : next ? 'Der Rang bleibt für immer – auch im Zwielicht.' : 'Mehr geht nicht. Ein wahrer Held.'}</p>
         </div>
       </section>`;

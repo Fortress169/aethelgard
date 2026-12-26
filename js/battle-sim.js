@@ -1459,11 +1459,16 @@ window.AG = window.AG || {};
     if (u.side === 'foe') for (const h of this.units) if (h.alive && h.side === 'hero') { if (h.sf) this.sfKill(h); if (h.fd) this.fdFell(h); }
   };
 
+  /* Schläge je Sekunde, so wie es gerade steht: mit Raserei, Eile, Seide und Frost */
+  P.tempo = function (u) {
+    return u.spd * (u.raged ? 1.5 : 1) * (u.hasteT > this.time ? 1.4 : 1) * hasteOf(this, u) * silkOf(this, u) / (u.slowT > this.time ? 1.35 : 1) / (this.iced(u) ? 1.7 : 1);
+  };
+
   P.attack = function (u) {
     const t = u.target;
     // Raserei ab halbem Leben, Frost bremst
     if (has(u, 'raserei') && !u.raged && u.hp < u.maxHp * 0.5) { u.raged = 1; this.emit({ t: 'shout', u, text: 'Raserei!', col: AG.AFFIX.raserei.color }); }
-    const spd = u.spd * (u.raged ? 1.5 : 1) * (u.hasteT > this.time ? 1.4 : 1) * hasteOf(this, u) * silkOf(this, u) / (u.slowT > this.time ? 1.35 : 1) / (this.iced(u) ? 1.7 : 1), rate = Math.min(1.7, Math.max(0.6, spd));
+    const spd = this.tempo(u), rate = Math.min(1.7, Math.max(0.6, spd));
     this.anim(u, 'attack', 0.42 / rate);
     u.wind = { t: 0.17 / rate, act: 'attack', tgt: t };
     u.cd = 1 / spd;

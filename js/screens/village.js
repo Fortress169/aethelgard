@@ -37,7 +37,10 @@ AG.Screens.village = {
         </div>
       </section>`;
     AG.FX.motes(root.querySelector('.village-scene'), { count: 18, colors: ['255,206,120', '255,236,170'], rise: 0.02 });
-    root.querySelectorAll('[data-b]').forEach(el => el.onclick = () => this.enter(el.dataset.b, el));
+    root.querySelectorAll('[data-b]').forEach(el => {
+      const id = el.dataset.b; el.onclick = () => this.enter(id, el);
+      if (AG.BUILDINGS[id] && AG.unl(id)) AG.UI.hold(el, () => AG.UI.hausTip(root.querySelector(`.hotspot[data-b=${id}] .hs-tag`), id));
+    });
     this.root = root;
     if (AG.unl('kasse')) this.drawBar();
     // Kasse füllt sich sichtbar weiter
@@ -86,12 +89,12 @@ AG.Screens.village = {
           return `<div class="qp-row ${q.done ? 'done' : ''} ${ok ? 'ok' : ''}">
             <div class="qp-main"><span class="qp-t">${d.text}</span>
               <span class="qp-bar"><i style="width:${q.p / d.n * 100}%"></i></span><small>${q.p}/${d.n}</small></div>
-            ${q.done ? '<span class="qp-claimed">✓</span>' : `<button class="qp-btn" data-i="${i}" ${ok ? '' : 'disabled'}>${rwTxt(d.rw)}</button>`}
+            ${q.done ? '<span class="qp-claimed">✓</span>' : `<button class="qp-btn" data-i="${i}" ${AG.UI.no(ok ? '' : `Noch nicht geschafft: <b>${q.p} von ${d.n}</b>.`)}>${rwTxt(d.rw)}</button>`}
           </div>`; }).join('')}</div>
         <div class="qp-bonus ${D.bonusReady() ? 'ok' : ''} ${Q.bonus ? 'done' : ''}">
           <span class="qp-chest">${AG.icon('i-bag')}</span>
           <span class="qp-main"><span class="qp-t">Alle drei geschafft</span><small>Truhe: seltener oder epischer Gegenstand + 1 Bernstein</small></span>
-          ${Q.bonus ? '<span class="qp-claimed">✓</span>' : `<button class="qp-btn" data-a="bonus" ${D.bonusReady() ? '' : 'disabled'}>Öffnen</button>`}
+          ${Q.bonus ? '<span class="qp-claimed">✓</span>' : `<button class="qp-btn" data-a="bonus" ${AG.UI.no(D.bonusReady() ? '' : 'Die Truhe öffnet sich, wenn du alle drei Belohnungen abgeholt hast.')}>Öffnen</button>`}
         </div>
         <p class="np-note">Neue Aufgaben in ${h} Std. ${m} Min.</p>
         <div class="mx-row one"><button class="mx-btn gold" data-a="x">Schließen</button></div>`;

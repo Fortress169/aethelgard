@@ -72,7 +72,7 @@
 /* Knöpfe */
 .cb-b { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; } .cb-b.one { grid-template-columns: 1fr; }
 .cb .cb-b button { height: 48px; border: 14px solid transparent; border-width: 0 22px; border-image: url(../assets/ui/btn_wood.webp) 120 120 fill / 22px 26px / 0 stretch; color: #ffe9b8; font: 700 16px/20px var(--body); display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; } .cb-b button .ic { width: 18px; height: 18px; } .cb .cb-b button.g { border-image-source: url(../assets/ui/btn_gold.webp); color: #3a2210; }
-.cb-b button:active { transform: translateY(1px); } .cb-b button:disabled { filter: grayscale(.8) brightness(.8); }
+.cb-b button:active { transform: translateY(1px); } .cb-b button:is(:disabled,[aria-disabled=true]) { filter: grayscale(.8) brightness(.8); }
 /* Gegner: ohne Ausrüstung, die Bühne füllt den Rest; Eigenschaften so hoch wie ihr Text */
 .cb.foe .cb-in, .cb.foe .cb-r { min-height: 0; }
 .cb.foe .cb-s { container-type: size; min-height: 130px; } .cb.foe .fig { bottom: 33px; height: min(230px, calc(100cqh - 43px)); width: 280px; } .cb.foe .ped { bottom: 18px; }

@@ -18,7 +18,7 @@
 .cb.aw .za > * { position: relative; min-width: 0; height: 66px; border-radius: 9px; background: linear-gradient(180deg, #fdf3da, #ecd5a4); box-shadow: inset 0 0 0 1.5px #c99a4c, 0 0 0 1.5px #3d2410, 0 3px 4px rgba(0,0,0,.4); display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .aw .za > *::before { content: ''; position: absolute; left: 10px; right: 10px; top: 5px; height: 4px; border-radius: 2px; background: var(--g); }
 .aw .za b { font: 700 21px/22px var(--head); color: color-mix(in srgb, var(--g) 78%, #2a1206); margin-top: 10px; white-space: nowrap; } .aw .za small { font: 700 12.5px/14px var(--body); color: #4f371c; } .aw .za em { font: 600 11.5px/13px var(--body); color: #80623c; white-space: nowrap; }
-.aw .za[style*="--n:4"] b { font-size: 19px; } .aw .za[style*="--n:5"] b { font-size: 17px; } .aw .za[style*="--n:4"] em { font-size: 11px; letter-spacing: -.1px; } .aw .za[style*="--n:5"] small { font-size: 11px; }
+.aw .za[style*="--n:4"] b { font-size: 19px; } .aw .za[style*="--n:5"] b { font-size: 17px; } .aw .za[style*="--n:4"] em { font-size: 11.5px; letter-spacing: -.1px; } .aw .za[style*="--n:5"] small { font-size: 11.5px; }
 .aw .za .nix { filter: saturate(.25); } .aw .za .nix b { opacity: .55; }
 .cb.aw .za .on { box-shadow: 0 0 0 2.5px #fffdf4, 0 0 0 5px #e9a92c, 0 0 12px 4px rgba(255,196,70,.75); z-index: 1; } .aw .za button:active { transform: scale(.97); }
 /* Pergament mit den Zeilen: Bild, Name und Text, wie oft, Zahl; der farbige Grund ist der Balken (--w = Anteil an der längsten Zeile) */

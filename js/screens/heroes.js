@@ -9,7 +9,7 @@ AG.Screens.heroes = {
           <div class="hx-grid">${ids.map(id => this.card(id)).join('')}</div>
         </div>
       </section>`;
-    root.querySelectorAll('[data-h]').forEach(el => el.onclick = () => AG.UI.view('hero', el.dataset.h));
+    root.querySelectorAll('[data-h]').forEach(el => { el.onclick = () => AG.UI.view('hero', el.dataset.h); AG.UI.hold(el, b => AG.UI.heroTip(b, b.dataset.h)); });
   },
 
   card(id) {
@@ -98,9 +98,9 @@ AG.Screens.hero = {
           </div>
           ${st.unlocked
             ? `<div class="mx-row mx-acts">${atCap ? `<button class="mx-btn gold" data-a="cap">Stufengrenze ${cap}</button>`
-                : `<button class="mx-btn gold" data-a="lvl" ${canLv ? '' : 'disabled'}>Stufe ${st.level + 1}<span class="sep"></span>${AG.UI.cost(lvCost)}</button>`}
+                : `<button class="mx-btn gold" data-a="lvl" ${AG.UI.no(AG.UI.lack(lvCost))}>Stufe ${st.level + 1}<span class="sep"></span>${AG.UI.cost(lvCost, 1)}</button>`}
                <button class="mx-btn sky ${canRk ? 'ready' : ''}" data-a="ascend">Aufstieg${nextR ? `<span class="sep"></span><span class="cost-row">${AG.Screens.sternwarte.shard()}${nextR.cost}</span>` : ''}</button></div>`
-            : `<button class="mx-btn gold" data-a="unlock" ${AG.UI.canPay(unCost) ? '' : 'disabled'}>Anwerben<span class="sep"></span>${AG.UI.cost(unCost)}</button>
+            : `<button class="mx-btn gold" data-a="unlock" ${AG.UI.no(AG.UI.lack(unCost))}>Anwerben<span class="sep"></span>${AG.UI.cost(unCost, 1)}</button>
                <p class="mx-note">Oder: Jeder erste Sieg über einen Boss bringt einen neuen Helden.</p>`}
         </div>
       </section>`;
@@ -133,8 +133,10 @@ AG.Screens.hero = {
     const pk = root.querySelector('[data-a=perks]');
     if (pk) pk.onclick = () => AG.UI.toast(AG.GEAR_SLOTS.map(sl => { const b = S.bag.find(x => x.uid === st.gear[sl]), I = b && AG.ITEMS[b.id];
       return I && I.perk ? `<b>${AG.itemName(b)}:</b> ${L.perkText(I)}` : ''; }).filter(Boolean).join('<br>'));
-    root.querySelectorAll('[data-slot]').forEach(b => b.onclick = () =>
-      st.unlocked ? this.gearPop(id, b.dataset.slot) : AG.UI.toast('Wirb den Helden zuerst an.'));
+    root.querySelectorAll('[data-slot]').forEach(b => {
+      b.onclick = () => st.unlocked ? this.gearPop(id, b.dataset.slot) : AG.UI.toast('Wirb den Helden zuerst an.');
+      const it = S.bag.find(x => x.uid === st.gear[b.dataset.slot]); if (it) AG.UI.hold(b, e => AG.UI.itemTip(e, it, id));
+    });
   },
 
   /* Rückmeldung nach dem Training: Werte zählen hoch, Zuwachs steht kurz in der Beschriftung, Held schimmert golden */
@@ -203,8 +205,8 @@ AG.Screens.hero = {
           ? `<span class="mx-pg"><button class="mx-nav" data-p="-1" ${page ? '' : 'disabled'} aria-label="Zurückblättern">‹</button>${page + 1} / ${pages}<button class="mx-nav" data-p="1" ${page < pages - 1 ? '' : 'disabled'} aria-label="Weiterblättern">›</button></span>`
           : `<span>${items.length ? 'Kampfkraft · Tippen zum Vergleichen' : 'nichts Passendes'}</span>`}</div>
         <div class="mx-alts">${shown.join('')}</div>
-        <div class="mx-row"><button class="mx-btn wood" data-a="x">Schließen</button>${cur ? '<button class="mx-btn gold" data-a="off">Ablegen</button>' : '<button class="mx-btn gold" disabled>Ablegen</button>'}</div>`;
-      box.querySelectorAll('[data-i]').forEach(el => el.onclick = () => cmp(items, +el.dataset.i));
+        <div class="mx-row"><button class="mx-btn wood" data-a="x">Schließen</button>${cur ? '<button class="mx-btn gold" data-a="off">Ablegen</button>' : `<button class="mx-btn gold" ${AG.UI.no('Hier ist noch nichts angelegt.')}>Ablegen</button>`}</div>`;
+      box.querySelectorAll('[data-i]').forEach(el => { el.onclick = () => cmp(items, +el.dataset.i); AG.UI.hold(el, b => AG.UI.itemTip(b, items[+b.dataset.i].b, id)); });
       box.querySelectorAll('[data-p]').forEach(el => el.onclick = () => { page += +el.dataset.p; draw(); });
       box.querySelector('[data-a=x]').onclick = s.close;
       const off = box.querySelector('[data-a=off]');

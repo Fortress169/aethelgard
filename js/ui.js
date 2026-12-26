@@ -257,9 +257,9 @@
       $('#stage').innerHTML = `
         <div class="shell">
           <header class="topbar">
-            <div class="res" data-res="gold">${icon('i-coin')}<b data-val="gold"></b></div>
-            <div class="res" data-res="amber">${icon('i-amber')}<b data-val="amber"></b></div>
-            <div class="res power">${icon('i-power')}<b data-val="power"></b></div>
+            <button class="res" data-res="gold" aria-label="Gold">${icon('i-coin')}<b data-val="gold"></b></button>
+            <button class="res" data-res="amber" aria-label="Bernstein">${icon('i-amber')}<b data-val="amber"></b></button>
+            <button class="res power" data-res="power" aria-label="Kampfkraft">${icon('i-power')}<b data-val="power"></b></button>
             <button class="icon-btn" data-act="menu" aria-label="Einstellungen">${icon('i-gear')}</button>
           </header>
           <main class="content" id="content"></main>
@@ -271,6 +271,7 @@
           </nav>
         </div>`;
       $('.topbar [data-act=menu]').onclick = () => this.settings();
+      document.querySelectorAll('.topbar [data-res]').forEach(b => b.onclick = () => this.tip(b, this.resTip(b.dataset.res), 'res-t'));
       document.querySelectorAll('.tab').forEach(b => b.onclick = () => this.go(b.dataset.tab, this.viewName));
       this.refreshTop();
       if (ui.view) this.view(ui.view, ui.param, true); else this.go(ui.tab, true);
@@ -314,6 +315,15 @@
     back() { this.go(this.tab, true); },
 
     rerender() { this.show(this.viewName || this.tab, this.param, this.tab, true); },
+
+    /* Antippen von Gold, Bernstein und Kampfkraft: wofür es gut ist und woher es kommt */
+    resTip(k) {
+      const S = AG.Save.state, D = AG.Daily, row = (ic, t) => `<span>${icon(ic)}<q>${t}</q></span>`;
+      if (k === 'gold') return `<b>Gold</b>${row('i-heroes', 'Trainiert Helden und baut das Dorf aus.')}${row('i-map', `Gibt es für jeden Sieg${AG.unl('kasse') ? `, aus der Dorfkasse (${D.rate()} je Stunde)` : ''} und für verkaufte Beute.`)}`;
+      if (k === 'amber') return `<b>Bernstein</b>${row('i-heroes', 'Wirbt neue Helden an und wird für höhere Ausbauten gebraucht.')}${row('i-map', `Selten: von Bossen${AG.unl('kasse') ? ', aus Tagesaufgaben' : ''} und aus Sternentruhen.`)}`;
+      const n = Object.keys(S.heroes).filter(h => S.heroes[h].unlocked).length;
+      return `<b>Kampfkraft</b>${row('i-power', `So stark sind deine ${n} Helden zusammen, noch ohne Rucksack.`)}${row('i-heroes', 'Steigt durch Training und Ausrüstung.')}`;
+    },
 
     refreshTop() {
       const S = AG.Save.state; if (!S) return;
@@ -366,7 +376,9 @@
       if (t) t._t.forEach(clearTimeout);
       else {
         t = document.createElement('div'); t.className = 'toast ' + kind; t.innerHTML = msg; t._msg = msg;
-        $('#toast-layer').appendChild(t);
+        const L = $('#toast-layer'), y = this.toastTop();
+        if (!L.children.length) L.style.top = y == null ? '' : y + 'px';
+        L.appendChild(t);
       }
       t._t = [setTimeout(() => t.classList.add('out'), 2200), setTimeout(() => t.remove(), 2700)];
     },
@@ -416,6 +428,7 @@
         wrap.querySelector('.sheet-backdrop').onclick = () => { if (performance.now() - (this._tipT || -1e4) > 450) close(); };
         const x = wrap.querySelector('.sheet-x'); if (x) x.onclick = close;
       }
+      wrap._zu = opts.noClose ? null : close;   // Zurück-Taste (js/griff.js)
       return { el: wrap.querySelector('.sheet'), close };
     },
 
@@ -669,10 +682,21 @@
     stars(n, max = 3) {
       return `<span class="stars">${Array.from({ length: max }, (_, i) => icon('i-star', 'star' + (i < n ? ' on' : ''))).join('')}</span>`;
     },
-    cost(c) {
-      return [c.gold ? `<span class="cost">${icon('i-coin')}${fmt(c.gold)}</span>` : '',
-              c.amber ? `<span class="cost">${icon('i-amber')}${c.amber}</span>` : ''].join('');
+    /* buy: Preis, den man zahlen soll – was dafür fehlt, wird rot */
+    cost(c, buy) {
+      const S = AG.Save.state, low = k => buy && S[k] < c[k] ? ' low' : '';
+      return [c.gold ? `<span class="cost${low('gold')}">${icon('i-coin')}${fmt(c.gold)}</span>` : '',
+              c.amber ? `<span class="cost${low('amber')}">${icon('i-amber')}${c.amber}</span>` : ''].join('');
     },
+    /* Was für diesen Preis noch fehlt, als Satz ('' = alles da) */
+    lack(c) {
+      const S = AG.Save.state, L = [['gold', 'Gold'], ['amber', 'Bernstein']].filter(([k]) => S[k] < (c[k] || 0)).map(([k, n]) => `<b>${fmt(c[k] - S[k])}\u00a0${n}</b>`);
+      return L.length ? `Dir fehlen noch ${L.join(' und ')}.` : '';
+    },
+    /* ---------- Gesperrte Knöpfe: sehen gesperrt aus, sagen beim Antippen aber, woran es liegt ----------
+       no(Grund) → Attribute für den Knopf ('' = frei) · lock(Knopf, Grund) dasselbe für einen Knopf, der schon da ist */
+    no(why) { return why ? `aria-disabled="true" data-why="${String(why).replace(/"/g, '&quot;')}"` : ''; },
+    lock(el, why) { if (why) { el.setAttribute('aria-disabled', 'true'); el.dataset.why = why; } else { el.removeAttribute('aria-disabled'); delete el.dataset.why; } },
     canPay(c) { const S = AG.Save.state; return S.gold >= (c.gold || 0) && S.amber >= (c.amber || 0); },
     pay(c) {
       const S = AG.Save.state; S.gold -= c.gold || 0; S.amber -= c.amber || 0;

@@ -23,7 +23,7 @@
   const buehne = (fig, cls, innen) => `<div class="cb-s"><span class="bg" style="background-image:url(${grund()})"></span><span class="ray"></span><span class="vg"></span><span class="ped"></span>${img(fig, `fig ${cls}`.trim())}${innen}</div>`;
   const werte = L => `<div class="cb-v">${L.map(w => `<button data-w="${w.k}"${`${w.v}${w.d || ''}`.length > 8 ? ' class="eng"' : ''}>${AG.icon(w.ic)}<b>${w.v}${w.d ? `<i${w.d[0] === '−' ? ' class="neg"' : ''}>${w.d}</i>` : ''}</b><small>${w.n}</small></button>`).join('')}</div>`;
   const reihe = r => `<div class="${r.aus ? 'aus' : ''}${r.ja == null ? ' erst' : ''}"><i>${r.ic}</i><p><b>${r.n}</b>${r.t}${r.tip ? `<em>${r.tip}</em>` : ''}</p>${r.ja == null ? '' : `<u class="${r.ja ? 'j' : 'n'}">${r.ja ? OK : NO}</u>`}</div>`;
-  const knoepfe = L => `<div class="cb-b${L.length < 2 ? ' one' : ''}">${L.map((b, i) => `<button class="${b.gold ? 'g' : ''}" data-b="${i}"${b.off ? ' disabled' : ''}>${b.t}</button>`).join('')}</div>`;
+  const knoepfe = L => `<div class="cb-b${L.length < 2 ? ' one' : ''}">${L.map((b, i) => `<button class="${b.gold ? 'g' : ''}" data-b="${i}" ${AG.UI.no(b.off)}>${b.t}</button>`).join('')}</div>`;
   /* Blase zu einem Wert oder einem leeren Platz: Überschrift, darunter Zeilen [Wort, Wert, grün] */
   const blase = (el, titel, L) => AG.UI.tip(el, `<b>${titel}</b>${L.map(z => typeof z === 'string' ? `<p>${z}</p>` : `<span>${z[0]}<q${z[2] ? ` class="${z[2]}"` : ''}>${z[1]}</q></span>`).join('')}`, 'cb-t');
 
@@ -43,6 +43,12 @@
     zeig(0);
     return s;
   };
+
+  /* Im laufenden Kampf: Leben (mit Schild) und Mana als Balken statt der Rucksack-Zeile, dazu, was gerade auf ihm liegt */
+  const jetzt = n => { const w = v => `width:${Math.max(0, Math.min(100, v * 100)).toFixed(1)}%`, sh = Math.min(1, n.shield / n.maxHp);
+    return `<div class="cb-l jetzt${n.maxMana ? '' : ' nur'}"><span class="hp">${AG.icon('i-heart')}<i><u style="${w(n.hp / n.maxHp)}"></u>${n.shield ? `<s style="${w(sh)}"></s>` : ''}<b>${zahl(n.hp)} / ${zahl(n.maxHp)}${n.shield ? ` <em>+${zahl(n.shield)}</em>` : ''}</b></i></span>
+      ${n.maxMana ? `<span class="mp"><i><u style="${w(n.mana / n.maxMana)}"></u><b>Mana ${Math.min(100, Math.floor(n.mana / n.maxMana * 100))}${NB}%</b></i></span>` : ''}</div>`; };
+  const zust = (n, sonst) => n && n.zust.length ? `<em class="zu">${n.zust.slice(0, 3).join(' · ')}</em>` : sonst;
 
   /* ---------- Held ---------- */
   /* Was seine Fähigkeit wirklich bringt: ein kurzer Satz mit der echten Zahl für seine jetzigen Werte (Formeln: js/battle-sim.js, P.skill) */
@@ -102,7 +108,9 @@
     return `<button data-f="${g.k}" data-id="${g.id}" style="--k:${c[0]};--g:${c[1]}" aria-label="${AG.Info.name(g.id, 99)}">${img(AG.iconSrc(F.icon))}</button>`; };
 
   const held = (e, o) => {
-    const Z = stand(e, o.field), H = AG.HEROES[e.id], C = AG.COMBAT[e.id], st = Z.st, A = AG.HERO_ANSWER[H.role], P = ORT[H.role];
+    const Z = stand(e, o.field), H = AG.HEROES[e.id], C = AG.COMBAT[e.id], N = e.now;
+    if (N) { Z.st0 = N.w0 || Z.st; Z.st = Object.assign({}, Z.st, { hp: N.maxHp, atk: N.atk, def: N.def, spd: N.spd }); }   // grün und rot: was sich seit Kampfbeginn geändert hat
+    const st = Z.st, A = AG.HERO_ANSWER[H.role], P = ORT[H.role];
     e._Z = Z;
     const diff = (k, m = 1) => { const v = Math.round(st[k] * m), d = v - Math.round(Z.st0[k] * m); return d ? `${d > 0 ? '+' : '−'}${Math.abs(d)}` : ''; };
     const gain = Math.round((Z.p1 / Z.p0 - 1) * 100), n = Z.finds.length;
@@ -111,10 +119,10 @@
     const amp = (1 + ((st.perks || {}).amp || 0)) * (st.rank >= 5 ? 1.4 : 1), hps = Z.F.map(x => x === Z.a ? st.hp : Z.E.unitStats(x, Z.F).hp);
     const c = { hp: st.hp, atk: st.atk, mean: hps.reduce((s, x) => s + x, 0) / Math.max(1, hps.length), g: (v, w, fest = 0) => `<strong>${zahl(fest + (v - fest) * amp)}${NB}${w}</strong>` };
     const titel = AG.titleOf(e.id), rolle = AG.ROLES[H.role];
-    return `<div class="cb-r" style="--c:${H.color}">${kopf([H.name, `<i>${AG.icon('i-star').repeat(e.st)}</i>`, 0], `${titel}${rolle && rolle !== titel ? ` · ${rolle}` : ''}`, o.list.length > 1)}
+    return `<div class="cb-r" style="--c:${H.color}">${kopf([H.name, `<i>${AG.icon('i-star').repeat(e.st)}</i>`, 0], zust(N, `${titel}${rolle && rolle !== titel ? ` · ${rolle}` : ''}`), o.list.length > 1)}
       ${buehne(`assets/units/${AG.skin(e.id)}_big.webp`, '', `<div class="cb-c l">${['helm', 'armor', 'boots'].map(s => platz(Z, e.id, s)).join('')}</div><div class="cb-c r">${['weapon', 'offhand', 'trinket'].map(s => platz(Z, e.id, s)).join('')}</div>
         ${Z.auf ? `<div class="cb-f${n > 9 ? ' zwei' : ''}" style="--n:${n > 9 ? Math.ceil(n / 2) : Math.max(n, 3)}">${n ? Z.finds.map(fund).join('') : '<span></span><span></span><span></span>'}</div>` : ''}`)}
-      <div class="cb-l"><span>${links}</span><span class="p">${AG.icon('i-power')}<b>${zahl(Z.p1)}</b>${Z.auf && gain ? `<em${gain < 0 ? ' class="neg"' : ''}>${gain < 0 ? '−' : '+'}${Math.abs(gain)}${NB}%</em>` : ''}</span></div>
+      ${N ? jetzt(N) : `<div class="cb-l"><span>${links}</span><span class="p">${AG.icon('i-power')}<b>${zahl(Z.p1)}</b>${Z.auf && gain ? `<em${gain < 0 ? ' class="neg"' : ''}>${gain < 0 ? '−' : '+'}${Math.abs(gain)}${NB}%</em>` : ''}</span></div>`}
       ${werte([{ k: 'hp', ic: 'i-heart', v: zahl(st.hp), d: diff('hp'), n: 'Leben' }, { k: 'atk', ic: 'it-sword', v: zahl(st.atk), d: diff('atk'), n: 'Angriff' }, { k: 'def', ic: 'it-shield', v: zahl(st.def), d: diff('def'), n: 'Rüstung' }, { k: 'spd', ic: 'it-boots', v: zahl(st.spd * 100), d: diff('spd', 100), n: 'Tempo' }])}
       <div class="cb-k">${reihe({ ic: img(`assets/skills/${C.skill}.webp`), n: AG.SKILLS[C.skill].name, t: KANN[C.skill](c) })}
         ${reihe({ ic: brett(P.f), n: AG.Sim.posInfo(e.id, -1, -1, []).name, t: P.t.replace(/(\d) %/g, `$1${NB}%`), aus: e.pos && !e.pos.on, ja: e.pos ? e.pos.on : null })}
@@ -134,7 +142,7 @@
     on('.cb-f button', b => { const k = +b.dataset.f, id = b.dataset.id, g = Z.finds.find(x => x.k === k && x.id === id);
       IF.open(b, AG.Battle.findHtml({ k, id, us: [{ kind: e.id, st: e.st }], hs: [Z.a], st: g }, true)); });
     on('.cb-v button', b => { const k = b.dataset.w, m = k === 'spd' ? 100 : 1, d = Math.round(st[k] * m) - Math.round(s0[k] * m), P = st.perks || {};
-      const L = d ? [['Ohne Rucksack', zahl(s0[k] * m)], ['Aus dem Rucksack', `${d > 0 ? '+' : '−'}${Math.abs(d)}`, d > 0 ? 'up' : 'neg']] : [];
+      const L = d ? [[e.now ? 'Zu Beginn des Kampfes' : 'Ohne Rucksack', zahl(s0[k] * m)], [e.now ? 'Seitdem' : 'Aus dem Rucksack', `${d > 0 ? '+' : '−'}${Math.abs(d)}`, d > 0 ? 'up' : 'neg']] : [];
       if (k === 'hp') { if (st.regen > 0) L.push(['Heilt sich je Sekunde', pct(st.regen)]); if (st.ls > 0) L.push(['Lebensraub', pct(st.ls)]); }
       if (k === 'atk') { L.push(['Reichweite', C.range > 1 ? `${C.range + (st.rank >= 3 && e.id === 'elowen' ? 1 : 0)} Felder` : 'direkt daneben'], ['Kritische Treffer', pct((C.crit || 0) + (st.crit || 0))]); }
       if (k === 'def') L.push(['Hält vom Schaden ab', pct(1 - 100 / (100 + 3 * st.def))]);
@@ -145,10 +153,13 @@
   /* ---------- Gegner ---------- */
   /* AG.Held.foe({ list, i }) · Eintrag: { name, sub, col, kind (Bild), cls, stats: { hp, atk, def, spd }, range, crit, rows: [{ ic, n, t, tip }] } */
   const KLEIN = new Set(['eiskobold', 'frostgeist', 'frostwolf', 'glitzerkralle', 'hortdrache', 'lavagolem', 'yeti']);   // ihr großes Bild ist kleiner als das vom Brett
-  const gegner = (e, o) => `<div class="cb-r" style="--c:${e.col}">${kopf([e.name, '', e.name.length], e.sub, o.list.length > 1)}
+  const seit = (e, k, m = 1) => { const w = e.now && e.now.w0, d = w ? Math.round(e.stats[k] * m) - Math.round(w[k] * m) : 0; return d ? `${d > 0 ? '+' : '−'}${Math.abs(d)}` : ''; };
+  const gegner = (e, o) => { if (e.now) e.stats = { hp: e.now.maxHp, atk: e.now.atk, def: e.now.def, spd: e.now.spd };
+    return `<div class="cb-r" style="--c:${e.col}">${kopf([e.name, '', e.name.length], zust(e.now, e.sub), o.list.length > 1)}
       ${buehne(`assets/units/${e.kind}_${KLEIN.has(e.kind) ? 'idle' : 'big'}.webp`, e.cls, '')}
-      ${werte([{ k: 'hp', ic: 'i-heart', v: zahl(e.stats.hp), n: 'Leben' }, { k: 'atk', ic: 'it-sword', v: zahl(e.stats.atk), n: 'Angriff' }, { k: 'def', ic: 'it-shield', v: zahl(e.stats.def), n: 'Rüstung' }, { k: 'spd', ic: 'it-boots', v: zahl(e.stats.spd * 100), n: 'Tempo' }])}
-      <div class="cb-k">${e.rows.length ? e.rows.map(reihe).join('') : '<p class="leer">Keine besonderen Eigenschaften.</p>'}</div></div>`;
+      ${e.now ? jetzt(e.now) : ''}
+      ${werte([{ k: 'hp', ic: 'i-heart', v: zahl(e.stats.hp), d: seit(e, 'hp'), n: 'Leben' }, { k: 'atk', ic: 'it-sword', v: zahl(e.stats.atk), d: seit(e, 'atk'), n: 'Angriff' }, { k: 'def', ic: 'it-shield', v: zahl(e.stats.def), d: seit(e, 'def'), n: 'Rüstung' }, { k: 'spd', ic: 'it-boots', v: zahl(e.stats.spd * 100), d: seit(e, 'spd', 100), n: 'Tempo' }])}
+      <div class="cb-k">${e.rows.length ? e.rows.map(reihe).join('') : '<p class="leer">Keine besonderen Eigenschaften.</p>'}</div></div>`; };
   const tippGegner = (box, e) => box.querySelectorAll('.cb-v button').forEach(b => b.onclick = () => { const k = b.dataset.w, s = e.stats;
     blase(b, `${AG.STATS[k].name} ${zahl(s[k] * (k === 'spd' ? 100 : 1))}`, k === 'hp' ? ['So viel Schaden hält er aus.'] : k === 'atk' ? [['Reichweite', e.range > 1 ? `${e.range} Felder` : 'direkt daneben'], ...(e.crit ? [['Kritische Treffer', pct(e.crit)]] : [])]
       : k === 'def' ? [['Hält vom Schaden ab', pct(1 - 100 / (100 + 3 * s.def))]] : [['Schläge je Sekunde', komma(s.spd, 2)]]); });
@@ -156,6 +167,6 @@
   AG.Held = {
     kopf, grund,   // auch für die Auswertung (js/bilanz.js)
     open(o) { const p = Object.assign({ field: [], roles: [], bigs: [], i: 0 }, o); return fenster(p.list, p.i, e => held(e, p), p.foot, tippHeld, p.onClose, 'held'); },
-    foe(o) { return fenster(o.list, o.i, e => gegner(e, o), () => [{ t: 'Schließen', gold: 1 }], tippGegner, o.onClose, 'foe'); }
+    foe(o) { return fenster(o.list, o.i, e => gegner(e, o), e => [{ t: e.now ? 'Weiter kämpfen' : 'Schließen', gold: 1 }], tippGegner, o.onClose, 'foe'); }
   };
 })();

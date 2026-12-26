@@ -346,7 +346,7 @@
           ${ans.length ? `<span class="rc-ans">${ans.slice(0, 2).join('')}</span>` : ''}</span>
         <b>${H.name}</b>
         <span class="rc-role">${AG.ROLES[H.role]}</span>
-        <em>${p ? `${coin()}${p}` : 'Gratis'}</em></button>`;
+        <em${r.coins < p ? ' class="arm"' : ''}>${p ? `${coin()}${p}` : 'Gratis'}</em></button>`;
     };
     const heroInfo = () => {
       const a = r.army.find(x => x.u === ui.hero);
@@ -725,9 +725,9 @@
     const btns = () => {
       const p = ui.tab === 'p', canRoll = p ? E.packCanRoll(r) : r.coins >= 1, ice = p ? r.gfrozen : r.frozen;
       return `<div class="rc-btns">
-        <button class="btn ghost rc-roll" data-a="roll" ${canRoll ? '' : 'disabled'}>Neu <small>${coin()}1</small></button>
+        <button class="btn ghost rc-roll" data-a="roll" ${AG.UI.no(canRoll ? '' : r.coins < 1 ? lack(1) : 'Mehr gibt es hier gerade nicht zu finden.')}>Neu <small>${coin()}1</small></button>
         <button class="btn ghost rc-lock ${ice ? 'on' : ''}" data-a="lock" aria-label="${ice ? 'Auftauen' : 'Einfrieren'}" aria-pressed="${!!ice}">${AG.icon('i-lock')}</button>
-        <button class="btn primary big" data-a="done" ${r.army.length ? '' : 'aria-disabled="true"'}>${onClose ? 'Aufstellen ›' : E.giftWaits(r) ? 'Zur Wahl ›' : 'Zur Karte ›'}</button></div>`;
+        <button class="btn primary big" data-a="done" ${AG.UI.no(r.army.length ? '' : 'Heuere zuerst mindestens einen Helden an.')}>${onClose ? 'Aufstellen ›' : E.giftWaits(r) ? 'Zur Wahl ›' : 'Zur Karte ›'}</button></div>`;
     };
     /* Rucksack und Seitentasche müssen nebeneinander auf die Fläche passen: Sie ist so breit wie das Fenster ohne Rand, ihre Höhe steht im CSS (--th) */
     const fitCell = () => { if (!el || !r.pack) return; const cs = getComputedStyle(el), px = v => parseFloat(v) || 0;
@@ -802,13 +802,15 @@
         n.animate([{ transform: `translate(${dx}px,${dy}px)${turned ? ` rotate(${-90 * turned}deg)` : ''}` }, { transform: 'none' }], { duration: 170, easing: 'ease-out' }); });
     };
     const nope = node => { if (!node) return; node.classList.remove('nope'); void node.offsetWidth; node.classList.add('nope'); };
+    /* Geht nicht: Das Stück wackelt, und eine Blase direkt daran sagt, warum (wie bei den gesperrten Knöpfen, js/griff.js) */
+    const sagt = (node, was) => { if (!node) return AG.UI.toast(was); nope(node); AG.UI.tip(node, `<p>${was}</p>`, 'why-t'); };
 
     /* ---------- Antippen ---------- */
     const tapHero = u => { ui.hero = ui.hero === u ? null : u; redraw(); };
     /* Einen Helden aus dem Angebot anheuern (Antippen der Karte oder Knopf in der großen Heldenkarte) */
     const hire = i => {
       const id = r.shop[i]; if (!id) return;
-      if (!E.canBuy(i)) { nope(q(`.rc-card[data-i="${i}"]`)); return AG.UI.toast(r.coins < E.price(id) ? lack(E.price(id) - r.coins) : 'Deine Gruppe ist voll – verkaufe zuerst einen Helden.'); }
+      if (!E.canBuy(i)) return sagt(q(`.rc-card[data-i="${i}"]`), r.coins < E.price(id) ? lack(E.price(id) - r.coins) : 'Deine Gruppe ist voll. Verkaufe zuerst einen Helden.');
       const up = E.buy(i);
       if (up) AG.UI.toast(`<b>${AG.HEROES[up.id].name} ${stars(up.st)}</b> – drei wurden zu einem!`, 'good');
       ui.hero = null; redraw();
@@ -826,11 +828,11 @@
       const zu = { t: 'Schließen' };
       AG.Held.open({ list: L, i: at, field, roles: [...soon], bigs: [...soonB], onClose: redraw,
         foot: e => e.a ? [...(r.army.length > 1 ? [{ t: `Verkaufen +${E.sellValue(e.a)}${coin()}`, run: () => sellHero(e.a.u) }] : []), Object.assign({ gold: 1 }, zu)]
-          : [zu, { t: `Anheuern ${E.price(e.id) ? `${E.price(e.id)}${coin()}` : 'gratis'}`, gold: 1, off: !E.canBuy(e.offer), run: () => hire(e.offer) }] });
+          : [zu, { t: `Anheuern ${E.price(e.id) ? `<span class="cost${r.coins < E.price(e.id) ? ' low' : ''}">${E.price(e.id)}${coin()}</span>` : 'gratis'}`, gold: 1, off: E.canBuy(e.offer) ? '' : r.coins < E.price(e.id) ? lack(E.price(e.id) - r.coins) : 'Deine Gruppe ist voll. Verkaufe zuerst einen Helden.', run: () => hire(e.offer) }] });
     };
     const sellHero = u => {
       const a = r.army.find(x => x.u === u); if (!a) return;
-      if (r.army.length <= 1) { AG.UI.toast('Dein letzter Held bleibt bei dir.'); return redraw(); }
+      if (r.army.length <= 1) { redraw(); return sagt(q(`[data-z=sell]`), 'Dein letzter Held bleibt bei dir.'); }
       const v = E.sell(u); ui.hero = null;
       if (v) AG.UI.toast(`${AG.HEROES[a.id].name} verkauft: +${v} Sternfunken`);
       redraw();
@@ -896,7 +898,7 @@
         if (act === 'turn' && ui.sel) {
           if (ui.sel.p && E.packHas(ui.sel.p, r)) {
             const aside = E.sideList(r);
-            if (!E.packRotate(ui.sel.p)) { nope(q('.sp-it.sel')); AG.UI.toast('Zum Drehen ist hier kein Platz.'); return; }
+            if (!E.packRotate(ui.sel.p)) return sagt(q('.sp-it.sel'), 'Zum Drehen ist hier kein Platz.');
             const out = E.sideList(r).filter(k => k && !aside.includes(k)).map(k => esc(AG.pdef(E.piece(k, r).id).name));
             if (out.length) AG.UI.toast(`Jetzt in der Seitentasche: ${out.join(' und ')}`);
           }
@@ -909,7 +911,7 @@
         const c = t.closest('[data-i]'), hu = t.closest('[data-u]');
         if (c) return hire(+c.dataset.i);
         if (hu) return tapHero(+hu.dataset.u);
-        if (z && z.dataset.z === 'sell') { if (ui.hero) return sellHero(ui.hero); nope(z); return AG.UI.toast('Tippe zuerst einen Helden an oder zieh ihn hierher.'); }
+        if (z && z.dataset.z === 'sell') { if (ui.hero) return sellHero(ui.hero); return sagt(z, 'Tippe zuerst einen Helden an oder zieh ihn hierher.'); }
         if (z && z.dataset.z === 'lock') return AG.UI.tip(z, 'Mehr Plätze auf dem Feld bringt die <b>Gildenhalle</b> im Dorf.');
         if (z && (z.dataset.z === 'field' || z.dataset.z === 'bench') && ui.hero) { if (moveHero(ui.hero, z.dataset.z)) ui.hero = null; return redraw(); }
         if (ui.hero) { ui.hero = null; redraw(); }
@@ -933,7 +935,7 @@
         if (i < 0 || !s || s.q) { ui.sel = s && s.q ? null : { q: 1 }; return redraw(); }
         if (s.p) { if (E.sideMove(s.p, i)) ui.sel = { p: s.p }; return glide(); }
         const blk = E.packBlock(s.o, r);
-        if (blk) { nope(q(`[data-o="${s.o}"]`)); return AG.UI.toast(lacks(s.o)); }
+        if (blk) return sagt(q(`[data-o="${s.o}"]`), lacks(s.o));
         buySide(s.o, i);
         return redraw();
       }
@@ -941,12 +943,12 @@
         const [cx, cy] = cell.dataset.c.split(',').map(Number);
         if (ui.sel.p) {
           const k = ui.sel.p, at = E.packNear(k, cx, cy, rotOf(k), r);
-          if (!at || !E.packMove(k, at.x, at.y, at.r)) { nope(cell); AG.UI.toast(TIGHT); return; }
+          if (!at || !E.packMove(k, at.x, at.y, at.r)) return sagt(cell, TIGHT);
         } else {
           const i = ui.sel.o, k = r.gshop[i], blk = E.packBlock(i, r);
-          if (blk) { nope(q(`[data-o="${i}"]`)); return AG.UI.toast(lacks(i)); }
+          if (blk) return sagt(q(`[data-o="${i}"]`), lacks(i));
           const at = E.packNear(k, cx, cy, rotOf(k), r);
-          if (!at || !buyAt(i, at.x, at.y, at.r)) { nope(cell); AG.UI.toast(TIGHT); return; }
+          if (!at || !buyAt(i, at.x, at.y, at.r)) return sagt(cell, TIGHT);
         }
         return glide();
       }
@@ -1249,7 +1251,7 @@
     };
     const HOLD = 380;   // so lange gedrückt halten, bis die Heldenkarte aufgeht
     /* Eine Karte ziehen, die man nicht kaufen kann: Sie wackelt und sagt, was fehlt */
-    const blocked = () => { const i = d.i; d = null; ui.sel = { o: i }; redraw(); nope(q(`.sp-card[data-o="${i}"]`)); AG.UI.toast(lacks(i)); };
+    const blocked = () => { const i = d.i; d = null; ui.sel = { o: i }; redraw(); sagt(q(`.sp-card[data-o="${i}"]`), lacks(i)); };
     el.addEventListener('pointerdown', e => {
       if (d || closed || (e.pointerType === 'mouse' && e.button !== 0)) return;
       const t = e.target, hu = t.closest('.sp-slot.hero'), it = t.closest('.sp-it'), card = t.closest('.sp-card[data-o]');

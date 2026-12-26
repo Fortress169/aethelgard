@@ -129,6 +129,14 @@ Wunsch des Nutzers: „Kann man da bei der Zusammenfassung irgendwie detailliert
 - Der Kampf schreibt mit (`u.buch` in `js/battle-sim.js`, Auslöser in `js/chain.js`), die Fenster stehen in `js/bilanz.js` und `css/bilanz.css`. Neue Schadens- oder Heilquellen brauchen dort ihren Eintrag, sonst fehlen sie in der Summe.
 - Skizze, Stil und die Probe-Mitschrift liegen in `skizzen/auswertung/`.
 
+## Durchsicht der Bedienung – 26.12.2026 (Punkte 5, 6, 8, 13, 15, 16, 17 umgesetzt in Version 0.9.132)
+
+18 Punkte vorgelegt; der Nutzer: „Ich schreib jetzt mal nur zu den Sachen was die ich interessant finde. Der Rest fliegt eh raus.“
+
+- **Gestrichen, nicht wieder vorschlagen:** 1 Tablet-Vollbild · 2 Ton, Musik, Vibration · 3 Kampf-Lesbarkeit im Gedränge · 7 dreifaches Tempo oder sofort zum Ergebnis · 14 größere Einstellungen.
+- **Gebaut (0.9.132):** 5 gesperrte Knöpfe sagen, was fehlt (Stein-Knopf, Betrag rot, Blase) · 6 Figuren im laufenden Kampf antippen (Kampf hält an, Werte von jetzt) · 8 kleinste Schriften 11 bis 11,5 px, Tippflächen unsichtbar vergrößert („nur wenn dann das nicht zu groß wird“) · 13 gedrückt halten zeigt überall die Info · 15 „Stufe 12“-Knopf zurück zur eigenen Stufe, Dämmerung unter der oberen Leiste · 16 Gold, Bernstein, Kampfkraft erklären sich beim Antippen · 17 verschlungene Buchstaben, Meldungen über Überschriften, Zurück-Taste auf Android.
+- **Skizzen folgen, dann Okay abwarten:** 4 Was einem Stück im Rucksack fehlt („hat mich noch nicht zu 100 % überzeugt. Ich glaub das könnte man noch besser machen.“ – Skizzen 57 und 58 abgelehnt, 59 halb) · 9 Häuser zeigen, was der Ausbau bringt · 10 Sieg-Moment (danach zuerst der Rucksack) · 11 gemalte Medaillons auf der Expeditionskarte · 12 Schilder, Sternwarte und Meldungen gemalt · 18 Beute als gemaltes Regal.
+
 ## Noch offen
 - Kampfpläne für die Gebiete 11–100 (Flüsterwald zuerst testen)
 - Spätere Gebiete nachmessen (Rammbock-Wucht, Fallen-Beute gelten überall)
