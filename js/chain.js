@@ -26,15 +26,15 @@
       if (def(c[k]).w.includes('uhr')) c[k].nx.uhr = f.p; } });
     if (any) this.ch = { c, q: [] };
   };
-  /* Held u passiert das Ereignis w (zwei: das zweite Mal durch den Vollmond – das zählt sofort). Was dank eines Leitstücks auch zählt (eq), ruht für sich. */
-  P.chEv = function (u, w, zwei) {
+  /* Held u passiert das Ereignis w. Was dank eines Leitstücks auch zählt (eq), ruht für sich. */
+  P.chEv = function (u, w) {
     if (!this.ch || !u.fd) return;
     for (const k in u.fd) { const c = this.ch.c[k]; if (!c) continue;
-      if (def(c).w.includes(w)) this.chFire(c, w, 0, zwei); else if (c.eq && c.eq[w]) { const n = c.n; this.chFire(c, 'eq'); if (c.n > n) c.ne = (c.ne || 0) + 1; } }
+      if (def(c).w.includes(w)) this.chFire(c, w); else if (c.eq && c.eq[w]) { const n = c.n; this.chFire(c, 'eq'); if (c.n > n) c.ne = (c.ne || 0) + 1; } }
   };
   /* Stück c soll auslösen: durch sein Wann w oder durch den Auslöser from (w = 'z') */
-  P.chFire = function (c, w, from, zwei) {
-    if (!zwei && (w !== 'z' || def(c).z)) { if (c.nx[w] > this.time + 1e-6) return; c.nx[w] = this.time + c.p; }
+  P.chFire = function (c, w, from) {
+    if (w !== 'z' || def(c).z) { if (c.nx[w] > this.time + 1e-6) return; c.nx[w] = this.time + c.p; }
     if (!mates(this, c.k).length) return;
     c.n++; if (from) c.by[from] = (c.by[from] || 0) + 1;
     this.ch.q.push([this.time + AG.FIND.LINK_T, c.k, from || 0]);
@@ -95,7 +95,7 @@
   P.fdShield = function (u, v) { if (v > 0) this.chEv(u, 'schild'); };
   P.fdFell = function (u) { this.chEv(u, 'faellt'); };
   P.fdBegin = function (heroes) { this.chStart(heroes); if (this.ch) heroes.forEach(h => { if (h.bench) return; this.chEv(h, 'start'); if (h.shield > 0) this.chEv(h, 'schild'); }); };
-  /* Nach jeder Fähigkeit; Vollmond: Sie wirkt gleich noch einmal, halb so stark (AG.FIND.AGAIN), und löst auch die Fundstücke noch einmal aus */
+  /* Nach jeder Fähigkeit; Vollmond: Sie wirkt gleich noch einmal, zählt für die Fundstücke aber nur einmal */
   P.fdCast = function (u) {
     this.chEv(u, 'faehig');
     for (const k in u.fd) if (u.fd[k].full && u.alive) { this.timers.push({ t: 0.45, again: +k, src: u, tgt: u }); break; }
@@ -104,8 +104,7 @@
     const f = u.fd && u.fd[k]; if (!f || u.bench) return;
     const d0 = u.sDmg || 0, h0 = u.sHeal || 0, s0 = u.sShield || 0, n0 = this.timers.length; u.again = 1; u.glow = 0.8;
     try { this.skill(u); } finally { u.again = 0; }
-    this.chEv(u, 'faehig', 1);
-    this.timers.slice(n0).forEach(t => { t.fk = k; t.more = AG.FIND.AGAIN; });   // Geschosse: ihr Treffer kommt erst noch
+    this.timers.slice(n0).forEach(t => { t.fk = k; t.more = 1; });   // Geschosse: ihr Treffer kommt erst noch
     const sh = (u.sShield || 0) - s0; f.gd += (u.sDmg || 0) - d0; f.gs += sh; f.gh += (u.sHeal || 0) - h0 - sh; this.fdTap(u, f);
   };
 
