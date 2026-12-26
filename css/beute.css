@@ -1,0 +1,104 @@
+/* Beute (Skizze 65): ein Regal in der Gildenhalle. Beute leuchtet in ihrer Seltenheit, leere Böden tragen gemalte Requisiten im Halbdunkel */
+.lr { isolation: isolate; }
+.lr-raum { position: absolute; inset: 0; overflow: hidden; z-index: -1; background: #120a06; }
+.lr-raum img { position: absolute; left: 50%; top: -30px; width: 520px; margin-left: -260px; max-width: none; filter: brightness(.6) saturate(.95) blur(1.5px); }
+.lr-raum::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,8,6,.72), rgba(14,8,6,.15) 22%, rgba(14,8,6,.35) 70%, rgba(14,8,6,.85)); }
+.mx-loot { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+
+/* Kopf: zwei Holzknöpfe und die Überschrift */
+.mx-loot .mx-head { height: 44px; display: flex; align-items: center; justify-content: space-between; }
+.mx-loot .mx-head h1 { margin: 0; font-size: 30px; color: #ffe2a0; text-shadow: 0 2px 0 #4a2408, 0 3px 8px #000; }
+.mx-sort { position: relative; width: 106px; height: 42px; padding: 0; border: 0; background: url(../assets/ui/btn_wood.webp) center / 100% 100% no-repeat; display: flex; align-items: center; justify-content: center; gap: 5px;
+  font: 700 12.5px/1 var(--body); color: #ffe9b8; text-shadow: 0 1px 2px #1b0d04; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); cursor: pointer; }
+.mx-sort:active { transform: translateY(2px); }
+.mx-sort:is(:disabled,[aria-disabled=true]) { background-image: url(../assets/ui/btn_stein.webp); color: #d5d0c8; }
+
+/* Reiter */
+.mx-filt { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; flex: none; }
+.mx-filt .mx-f { isolation: isolate; height: 58px; justify-content: center; gap: 0; padding: 0 0 2px; border: 0; background: none; box-shadow: none; font-size: 12px; color: #f1d6a6; text-shadow: 0 1px 2px #1b0d04; }
+.mx-filt .mx-f::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 13px solid transparent; border-image: url(../assets/ui/tab_off.webp) 78 fill / 13px stretch; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); }
+.mx-filt .mx-f.on { color: #351a02; text-shadow: 0 1px 0 rgba(255,246,214,.7); }
+.mx-filt .mx-f.on::before { border-image-source: url(../assets/ui/tab_on.webp); filter: drop-shadow(0 0 7px rgba(255,205,90,.85)) drop-shadow(0 3px 3px rgba(0,0,0,.5)); }
+.mx-filt .mx-f.has-new::after { top: -2px; right: 0; width: 11px; height: 11px; border-width: 1.5px; box-shadow: 0 1px 3px rgba(0,0,0,.6); }
+
+/* Fünf Reiter (mit Material) */
+.mx-filt:has(.mx-f:nth-child(5)) { gap: 0; margin: 0 -3px; } .mx-filt:has(.mx-f:nth-child(5)) .mx-f { font-size: 11px; letter-spacing: 0; }
+@media (max-width: 385px) { .mx-filt:has(.mx-f:nth-child(5)) .mx-f { font-size: 10.5px; } }
+@media (max-width: 365px) { .mx-filt:has(.mx-f:nth-child(5)) .mx-f { font-size: 10px; } }
+
+/* Regal: Rahmen mit Goldecken, dunkle Rückwand, Böden aus Holz */
+.lr-regal { position: relative; flex: 1; min-height: 0; margin: 1px -4px 0; padding: 19px 20px 13px; display: flex; flex-direction: column; isolation: isolate; touch-action: manipulation; }
+.lr-regal::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 32px solid transparent; border-image: url(../assets/ui/panel.webp) 128 fill / 32px stretch; filter: drop-shadow(0 5px 8px rgba(0,0,0,.65)); }
+.lr-regal::after { content: ''; position: absolute; inset: 17px 16px 15px; z-index: -1; border-radius: 3px; box-shadow: inset 0 0 22px 6px rgba(0,0,0,.7);
+  background: radial-gradient(60% 34% at 50% 12%, rgba(255,190,95,.3), transparent 75%), repeating-linear-gradient(90deg, transparent 0 60px, rgba(10,4,0,.34) 60px 62px, rgba(255,215,150,.05) 62px 63px), linear-gradient(180deg, rgba(38,20,9,.86), rgba(24,12,6,.93)); }
+.mx-loot .mx-grid { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.lr-boden { position: relative; flex: none; height: var(--rh); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; padding: 0 3px 16px; box-sizing: border-box; }
+.lr-boden::after { content: ''; position: absolute; left: -7px; right: -7px; bottom: 0; height: 19px; background: url(../assets/ui/plank.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 6px 5px rgba(0,0,0,.75)); }
+
+/* Ein Stück: leuchtet in der Farbe seiner Seltenheit; Gesicht = beste Wahl für diesen Helden */
+.lr-st { position: relative; z-index: 1; height: calc(var(--rh) - 16px); padding: 0; border: 0; background: none; display: grid; place-items: end center; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.lr-st::before { content: ''; position: absolute; left: 50%; bottom: -3px; width: calc(var(--st) + 14px); height: calc(var(--st) + 14px); margin-left: calc(var(--st) / -2 - 7px); border-radius: 50%; opacity: .92;
+  background: radial-gradient(circle, color-mix(in srgb, var(--r) 85%, #fff) 0, color-mix(in srgb, var(--r) 55%, transparent) 38%, transparent 69%); }
+.lr-st::after { content: ''; position: absolute; left: 50%; bottom: -4px; width: 46px; height: 9px; margin-left: -23px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.7), transparent); }
+.lr-st .ic { position: relative; z-index: 1; width: var(--st); height: var(--st); pointer-events: none; filter: drop-shadow(0 0 1px color-mix(in srgb, var(--r) 70%, #fff)) drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+.lr-st:active .ic { transform: translateY(2px); }
+.lr-wer { position: relative; display: block; width: 27px; height: 27px; border-radius: 50%; overflow: hidden; border: 2px solid #ffd76a; background: #3a2210; box-shadow: 0 2px 3px rgba(0,0,0,.6); box-sizing: border-box; }
+.lr-wer img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lr-st .lr-wer { position: absolute; z-index: 2; right: 2px; top: -4px; }
+.lr-neu { position: absolute; z-index: 2; left: 2px; top: -1px; padding: 0 6px; border-radius: 9px; font: 800 11.5px/17px var(--body); color: #fff; background: linear-gradient(#6fc04a, #3d8a29); border: 1.5px solid #fff3d0; box-shadow: 0 2px 3px rgba(0,0,0,.5); }
+.lr-st .mx-plus, .lr-st .mx-q { position: absolute; z-index: 2; left: auto; right: 4px; top: auto; bottom: -2px; width: auto; height: auto; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font: 800 14px/16px var(--body); color: #ffe28a; text-shadow: 0 0 3px #000, 0 1px 2px #000, 0 0 2px #000; }
+.lr-st.vanish { transition: transform .24s ease-in, opacity .24s ease-in; transform: scale(.4); opacity: 0; }
+
+/* Verkaufen: Gewähltes trägt den weiß-goldenen Ring und einen Haken, der Rest tritt zurück */
+.selling .lr-st:not(.sel) > *, .selling .lr-st:not(.sel)::before { opacity: .42; }
+.selling .lr-neu, .selling .lr-wer { display: none; }
+.lr-ring { display: none; }
+.lr-st.sel .lr-ring { display: block; position: absolute; z-index: 0; inset: auto 4.5px 0; height: calc(var(--st) + 4px); border-radius: 12px; background: rgba(255,232,170,.16); box-shadow: inset 0 0 0 2.5px #fff8e2, 0 0 0 2px #f0b83c, 0 0 10px 2px rgba(255,205,90,.75); }
+.lr-st.sel .ic { transform: translateY(-3px) scale(.88); } .lr-st.sel:is(*) :is(.mx-plus, .mx-q) { right: 9px; bottom: 3px; }
+.lr-ring::after { content: '✓'; position: absolute; right: -5px; top: -7px; width: 21px; height: 21px; border-radius: 50%; display: grid; place-items: center; box-sizing: border-box; font: 900 12px/1 var(--body); color: #fff; background: #c8432f; border: 2px solid #fff6dc; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+
+/* Requisiten */
+.lr-d { position: absolute; bottom: 14px; pointer-events: none; } .lr-d.truhe { pointer-events: auto; cursor: pointer; }
+.lr-d img { position: relative; display: block; width: auto; height: calc(var(--st) + 2px); filter: brightness(.74) saturate(.85) drop-shadow(0 3px 3px rgba(0,0,0,.6)); }
+.lr-d.sp img { transform: scaleX(-1); }
+.lr-d.m { left: 50%; width: 72px; margin-left: -36px; } .lr-d.m img { margin: 0 auto; }
+.lr-d.truhe img { filter: brightness(.78) saturate(.9) drop-shadow(0 3px 3px rgba(0,0,0,.6)); }
+.lr-d.rolle img { height: 26px; } .lr-d.tinte img { height: var(--st); } .lr-d.globus img { height: calc(var(--st) - 1px); }
+.lr-d:is(.kerze, .laterne) img { filter: brightness(.9) saturate(.95) drop-shadow(0 3px 3px rgba(0,0,0,.6)); }
+.lr-d:is(.kerze, .laterne, .truhe)::before { content: ''; position: absolute; left: 50%; bottom: -6px; width: 130px; height: 100px; margin-left: -65px; background: radial-gradient(closest-side, rgba(255,190,90,.42), rgba(255,160,60,.14) 55%, transparent); animation: lrlicht 3.6s ease-in-out infinite; }
+.lr-d.laterne::before { animation-delay: -1.3s; } .lr-d.truhe::before { animation-delay: -2.2s; }
+@keyframes lrlicht { 0%, 100% { opacity: .75; } 42% { opacity: 1; } 58% { opacity: .82; } 74% { opacity: .96; } }
+
+/* Fuß: immer gleich hoch, damit das Regal nie springt */
+.lr-fuss { flex: none; height: 68px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 48px; align-content: center; align-items: center; column-gap: 7px; }
+.lr-fuss.blatt { grid-template-columns: 46px minmax(0, 1fr) 46px; }
+.lr-fuss .mx-nav { display: none; width: 46px; height: 46px; border: 0; box-shadow: none; background: url(../assets/ui/btn_round.webp) center / contain no-repeat; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); color: #ffe9b8; font-size: 24px; }
+.lr-fuss.blatt .mx-nav { display: grid; }
+.lr-info { position: relative; isolation: isolate; height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 700 13.5px/1 var(--body); color: #ffe9b8; text-shadow: 0 1px 2px #1b0d04; white-space: nowrap; }
+.lr-info::before { content: ''; position: absolute; inset: 0 -4px; z-index: -1; background: url(../assets/ui/plank.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+.lr-fuss.blatt .lr-info::before { inset: 0; }
+.lr-info > div, .lr-info > div > span { display: flex; align-items: center; justify-content: center; gap: 7px; } .lr-info > div { gap: 18px; }
+.lr-info .lr-wer { width: 26px; height: 26px; flex: none; }
+.lr-fuss.blatt .lr-info > div { gap: 12px; } .lr-fuss.blatt .lr-info .lr-wer { width: 21px; height: 21px; border-width: 1.5px; }
+.lr-info .pdots i { background: rgba(255,233,184,.28); } .lr-info .pdots i.on { background: #ffd76a; }
+.lr-kn { display: none; } .lr-fuss .mx-hint { display: none; }
+.selling .lr-info { display: none; }
+.selling .lr-fuss { grid-template-rows: 16px 48px; row-gap: 4px; }
+.selling .lr-fuss .mx-hint { display: block; grid-column: 1 / -1; margin: 0; text-align: center; font: 600 12px/16px var(--body); color: #f1d6a6; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+.selling .lr-kn { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.lr-kn .mx-btn { height: 48px; padding: 0 12px; } .blatt .lr-kn .mx-btn { font-size: 14px; letter-spacing: 0; }
+.lt-warn { color: #ffb09c; }
+
+@media (max-height: 700px) {
+  .mx-loot { gap: 6px; } .mx-loot .mx-head { height: 38px; } .mx-sort { height: 38px; } .mx-loot .mx-head h1 { font-size: 26px; }
+  .mx-filt .mx-f { height: 50px; } .mx-filt .mx-f .ic { width: 22px; height: 22px; }
+  .lr-regal { padding: 17px 19px 11px; }
+  .lr-fuss { height: 64px; } .selling .lr-fuss { row-gap: 1px; } .lr-kn .mx-btn { height: 46px; }
+}
+@media (max-width: 385px) { .lr-fuss.blatt { grid-template-columns: 40px minmax(0, 1fr) 40px; column-gap: 4px; } .lr-fuss .mx-nav { width: 40px; height: 40px; } .mx-sort { width: 98px; } .lr-info { font-size: 13px; } .lr-info > div { gap: 13px; } }
+.blatt .mx-sell .sl-t { font-size: 13px; letter-spacing: 0; }
+
+/* Ziel einer Blase: der goldene Rand folgt der gemalten Form */
+.mx-sort.tip-on, .lr-d.truhe.tip-on { box-shadow: none !important; filter: drop-shadow(0 0 1px #fffdf4) drop-shadow(0 0 2px #e9a92c) drop-shadow(0 0 7px rgba(255,196,70,.95)); }
+.lr-d.truhe.tip-on::before { visibility: hidden; }
+.meldet .lr-info > * { visibility: hidden; }   /* die Meldung liegt auf der Leiste */

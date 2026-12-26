@@ -418,13 +418,7 @@ img { -webkit-user-drag: none; }
 
 /* Beute */
 
-.loot-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; align-content: start; }
-.loot-grid .slot { aspect-ratio: auto; }
 .slot.sel { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
-.loot-pager { display: flex; align-items: center; justify-content: center; gap: 14px; }
-.loot-pager:empty { display: none; }
-.loot-pager .icon-btn { width: 34px; height: 34px; font-size: 22px; padding-bottom: 3px; }
-.loot-pager .icon-btn:is(:disabled,[aria-disabled=true]) { opacity: .3; }
 .pdots { display: flex; gap: 6px; }
 .pdots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.2); }
 .pdots i.on { background: var(--gold-hi); box-shadow: 0 0 6px var(--gold); }

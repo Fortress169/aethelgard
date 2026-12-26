@@ -77,7 +77,6 @@
 /* Auswahl in der Heldenansicht: deckend, Gegenstände mit Seltenheitsrahmen */
 
 /* Beute */
-.loot-grid { align-content: center; }
 
 /* Fenster */
 .settings-sheet .group { gap: 8px; }
@@ -142,7 +141,6 @@ html.pwa #app { position: absolute; top: 0; bottom: auto; height: max(100lvh, va
 /* v0.5.7 Kampf-Kopfzeile: dunkles Band statt weicher Schatten → scharfe Schrift */
 
 /* v0.5.8 Beute: nichts springt mehr beim Umschalten */
-.loot-grid { align-content: start; }
 
 @container (max-height: 540px) { .loot-detail { height: 140px; padding: 8px 12px; gap: 6px; } }
 

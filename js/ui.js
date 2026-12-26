@@ -376,7 +376,7 @@
       let t = [...$('#toast-layer').children].find(n => n._msg === msg && !n.classList.contains('out'));
       if (t) t._t.forEach(clearTimeout);
       else {
-        t = document.createElement('div'); t.className = 'toast ' + kind; t.innerHTML = `<span class="ts-m">${pic[0] === '<' ? pic : icon(pic)}</span><span class="ts-t">${msg.replace(/(Stufe|Rang) (?=[\dIV])/g, '$1\u00a0')}</span>`; t._msg = msg;
+        t = document.createElement('div'); t.className = 'toast ' + kind; t.innerHTML = `<span class="ts-m">${pic[0] === '<' ? pic : icon(pic)}</span><span class="ts-t">${msg.replace(/\u00ad/g, '').replace(/(Stufe|Rang) (?=[\dIV])/g, '$1\u00a0').replace(/ (?=[+−]\d)/g, '\u00a0').replace(/(\d) (?=Gold\b)/g, '$1\u00a0')}</span>`; t._msg = msg;
         const L = $('#toast-layer'), y = this.toastTop();
         if (!L.children.length) { L.style.top = y == null ? '' : y + 'px'; L.style.right = this.toastR ? this.toastR + 'px' : ''; }
         L.appendChild(t); document.body.classList.add('meldet');
