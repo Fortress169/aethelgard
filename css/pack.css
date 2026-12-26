@@ -484,7 +484,6 @@
 
 /* ---------- Begegnungen (js/encounters.js) ---------- */
 /* Auf der Karte: das Bild der Figur füllt den runden Knoten */
-.exp-node.who { overflow: visible; }
 .en-face { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; display: block; object-fit: cover; }
 /* Alle Seiten liegen in derselben Rasterzelle: Die höchste bestimmt die Höhe des Fensters, beim Umschalten springt nichts */
 .en-ps { display: grid; grid-template-columns: minmax(0, 1fr); }

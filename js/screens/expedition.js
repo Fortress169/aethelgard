@@ -1,6 +1,6 @@
 /* Expedition: gemalte Pfadkarte von unten (Waldrand) nach oben (Boss) */
 AG.Screens.expedition = {
-  GAP: 92,
+  GAP: 100,
   BG: Object.fromEntries(AG.pathRegions().map(r => [r.id, `assets/backgrounds/expedition_${r.id}.webp`])),   // gemalte Expeditionskarten je Gebiet
   DIM: { mondruinen: 0.3, frostpass: 0.5, bernsteinfeste: 0.42, wolkengipfel: 0.42, tiefe: 0.4, nebelmoor: 0.15, zwielichtburg: 0.25 },   // helle Karten stärker abdunkeln, damit Wege und Punkte lesbar bleiben
 
@@ -52,6 +52,7 @@ AG.Screens.expedition = {
     const put = (sel, v) => { const el = root.querySelector(sel); if (el.innerHTML !== v) el.innerHTML = v; };
     put('.exp-head .kicker', kicker); put('.exp-hearts', hearts); put('.exp-coins b', '' + r.coins); put('.exp-army-btn b', '' + r.army.length); put('.exp-bless-btn b', '' + bless);
     root.querySelector('.exp-bless-btn').hidden = !bless;
+    const bar = root.querySelector('.exp-status'); bar.classList.remove('eng'); const z = [...bar.children].filter(e => e.offsetWidth).pop(); bar.classList.toggle('eng', z.offsetLeft + z.offsetWidth > bar.offsetWidth - 22);   // viele Herzen und Segen: Das Wort „Sternfunken“ macht Platz
     this.drawTrack(reach, stay);
     if (r.over) setTimeout(() => this.summary(), 350);
     else if (E.giftWaits(r)) setTimeout(() => this.chooseGift(), 350);
@@ -107,10 +108,29 @@ AG.Screens.expedition = {
     if (r.over) setTimeout(() => this.summary(), 350);
   },
 
+  /* Trittsteine von a nach b (a, b: { x, y, r } mit r = Abstand, den die Steine zur Mitte halten): Punkte alle etwa 15 px auf einer weichen Kurve.
+     frei: Rechtecke [x0, y0, x1, y1], die kein Stein berühren darf (Schild, Marken) */
+  stones(a, b, frei = []) {
+    const my = (a.y + b.y) / 2, B = t => { const u = 1 - t; return [u * u * u * a.x + 3 * u * u * t * a.x + 3 * u * t * t * b.x + t * t * t * b.x, u * u * u * a.y + 3 * u * u * t * my + 3 * u * t * t * my + t * t * t * b.y]; };
+    const P = []; let l = 0;
+    for (let i = 0, v; i <= 120; i++) { const w = B(i / 120); if (v) l += Math.hypot(w[0] - v[0], w[1] - v[1]); v = w;
+      if (Math.hypot(w[0] - a.x, w[1] - a.y) >= a.r && Math.hypot(w[0] - b.x, w[1] - b.y) >= b.r) P.push([l, w[0], w[1]]); }
+    if (!P.length) return [];
+    const s = P[0][0], L = P[P.length - 1][0] - s, k = Math.round(L / 15), out = [];
+    for (let i = 0; i <= k; i++) { const z = P.find(q => q[0] >= s + (k ? L * i / k : L / 2) - 1e-6) || P[P.length - 1]; out.push([z[1], z[2]]); }
+    return out.filter(([x, y]) => !frei.some(f => x > f[0] - 9 && x < f[2] + 9 && y > f[1] - 9 && y < f[3] + 9));
+  },
+  /* Wer auf der Karte läuft: der erste Held auf dem Feld, sonst der erste der Gruppe, sonst der stärkste der Sammlung */
+  walker(r) {
+    const S = AG.Save.state.heroes, a = r.army.find(x => x.at) || r.army[0], id = a ? a.id : AG.Expedition.collection().sort((x, y) => S[y].level - S[x].level)[0], sid = AG.skin(id);
+    return `assets/units/${AG.SPRITES.units[sid] ? sid : id}_idle.webp`;
+  },
+
   drawTrack(reach, stay) {
     const E = AG.Expedition, r = E.run(), track = this.root.querySelector('.exp-track'), sc = this.root.querySelector('.exp-scroll');
-    const floors = r.floors, G = this.GAP, padB = 70, padT = 110;
-    const H = padT + padB + (floors.length - 1) * G;
+    // Zwischen zwei Abschnitten ist Platz für das Schild (LUFT). Unten beginnt der Weg am Dorf (START über dem Rand).
+    const floors = r.floors, G = this.GAP, LUFT = 54, START = 42, padB = 176, padT = 110, sek = n => n.sec || 0;
+    const H = padT + padB + (floors.length - 1) * G + Math.max(...floors.map(f => sek(f[0]))) * LUFT;
     track.style.height = H + 'px';
     const im = track.querySelector('.exp-pic img');
     if (im) {   // Das Bild steht unten bündig, mittig und etwas höher als der Weg (alle Expeditionskarten: 1125 × 2000)
@@ -118,47 +138,56 @@ AG.Screens.expedition = {
       im.style.cssText = `width:${w}px;height:${h}px;margin-left:${-w / 2}px`;
       track.style.setProperty('--dim', this.DIM[r.region] || 0.12);
     }
-    const W = sc.clientWidth || 360;
-    const pos = n => ({ x: n.x * W, y: H - padB - n.f * G });
-    const done = new Set(r.done), lost = new Set(r.lost);
-    // gegangener Weg: Kette der erledigten Stationen
-    const walked = new Set();
-    r.done.forEach((id, i) => { if (i) walked.add(r.done[i - 1] + '-' + id); });
-    // Offener Weg: Ein Lichtfunke wandert ihn entlang. Bewegt wird nur dieses kleine Element, die Wege selbst stehen still –
-    // laufende Striche ließen den Browser die ganze Karte in jedem Bild neu zeichnen.
-    let paths = '', sparks = '';
-    const lead = (a, c, d, b) => {   // Bézierkurve a → b mit den Griffen c und d, an sechs Stellen abgetastet
-      paths += `<path class="open" d="M${a} C${c} ${d} ${b}"/>`;
-      const at = t => [0, 1].map(k => ((1 - t) ** 3 * a[k] + 3 * (1 - t) ** 2 * t * c[k] + 3 * (1 - t) * t * t * d[k] + t ** 3 * b[k]).toFixed(1) + 'px').join();
-      sparks += `<i class="exp-spark" style="${[0, 1, 2, 3, 4, 5].map(i => `--p${i}:${at(i / 5)}`).join(';')}"></i>`;
-    };
-    floors.forEach(fl => fl.forEach(n => n.next.forEach(m => {
-      const a = pos(n), b = pos(E.node(m)), my = (a.y + b.y) / 2;
-      const d = `M${a.x},${a.y} C${a.x},${my} ${b.x},${my} ${b.x},${b.y}`;
-      if (n.id === r.at && reach.includes(m) && !walked.has(n.id + '-' + m)) lead([a.x, a.y], [a.x, my], [b.x, my], [b.x, b.y]);
-      else paths += `<path class="${walked.has(n.id + '-' + m) ? 'walked' : ''}" d="${d}"/>`;
-    })));
-    if (r.at === null) reach.forEach(m => { const b = pos(E.node(m)); lead([W / 2, H - 8], [W / 2, H - 30], [b.x, b.y + 30], [b.x, b.y]); });
+    const W = sc.clientWidth || 360, SIZE = { elite: 39, boss: 44 };
+    const pos = n => ({ x: n.x * W, y: H - padB - n.f * G - sek(n) * LUFT }), start = { x: W / 2, y: H - START };
+    const done = new Set(r.done), lost = new Set(r.lost), open = new Set(reach), here = r.at === null ? null : E.node(r.at);
+    // Wohin geht es als Nächstes (golden), was ist danach noch erreichbar, was nicht mehr?
+    const next = here ? here.next : floors[0].map(n => n.id), can = new Set(next);
+    for (const z = [...next]; z.length;) E.node(z.pop()).next.forEach(m => { if (!can.has(m)) { can.add(m); z.push(m); } });
+    // Schilder zwischen den Abschnitten, Marken über den offenen Kämpfen
+    const signs = r.daily ? [] : floors.flatMap((fl, i) => { if (!i || sek(fl[0]) === sek(floors[i - 1][0])) return []; const a = pos(floors[i - 1][0]).y, b = pos(fl[0]).y; return [{ s: sek(fl[0]) + 1, y: (a + b) / 2 - 8 }]; });   // etwas näher am nächsten Abschnitt: darunter stehen die Marken des Elitekampfs
+    const R = n => (SIZE[n.t] || 33) * (open.has(n.id) ? 1.13 : 1), at = n => ({ ...pos(n), r: R(n) + (n === here ? 14 : 9) });
+    const frei = signs.map(z => [W / 2 - 84, z.y - 18, W / 2 + 84, z.y + 18]), chips = new Map();
+    // Marken: am Kartenrand rücken sie nach innen, stehen zwei offene Kämpfe dicht beisammen, rücken sie zusammen
+    const mk = reach.map(id => { const n = E.node(id), h = this.roleChips(n); return h && { id, h, p: pos(n), y: pos(n).y - R(n), k: (h.match(/class="afx/g) || []).length }; }).filter(Boolean);
+    const lay = z => { z.w = (z.k * (z.eng ? 17 : 24) + (z.eng ? 5 : -2)) * 0.565; z.x = Math.max(z.w + 5, Math.min(W - z.w - 5, z.p.x)); };
+    mk.forEach(lay); mk.sort((a, b) => a.p.x - b.p.x).forEach((z, i) => { const v = mk[i - 1]; if (v && z.x - z.w < v.x + v.w + 6) [v, z].forEach(o => { o.eng = 1; lay(o); }); });
+    mk.forEach(z => { frei.push([z.x - z.w, z.y - 18, z.x + z.w, z.y + 8]); chips.set(z.id, z.h.replace('class="exp-roles"', `class="exp-roles${z.eng ? ' eng' : ''}"${z.x === z.p.x ? '' : ` style="transform:translateX(${((z.x - z.p.x) / 1.13).toFixed(1)}px)"`}`)); });
+    // Trittsteine: golden, wo du gegangen bist und wohin du jetzt kannst · hell, was noch möglich ist · blass, was vorbei ist
+    const S = { gold: [], hell: [], blass: [] }, walked = new Set(r.done.slice(1).map((id, i) => r.done[i] + '-' + id));
+    const from = { ...start, r: here ? 34 : 50 };
+    (here ? [E.node(r.done[0])].filter(Boolean) : floors[0]).forEach(n => S.gold.push(...this.stones(from, at(n), frei)));
+    floors.flat().forEach(n => n.next.forEach(m => S[walked.has(n.id + '-' + m) || (n === here && can.has(m)) ? 'gold' : can.has(n.id) || n === here ? 'hell' : 'blass'].push(...this.stones(at(n), at(E.node(m)), frei))));
+    // Alle Steine einer Farbe sind ein einziger Strich aus runden Punkten: Grund, Stein, Glanz
+    const dots = (L, c) => { const d = (x, y) => L.map(q => `M${(q[0] + x).toFixed(1)} ${(q[1] + y).toFixed(1)}h.01`).join(''); return L.length ? `<g class="st ${c}"><path d="${d(0, 0)}"/><path d="${d(0, 0)}"/><path d="${d(-1.2, -1.5)}"/></g>` : ''; };
+    const svg = (cls, h) => `<svg class="exp-paths ${cls}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${h}</svg>`;
     const nodes = floors.flat().map(n => {
       const p = pos(n), K = E.KINDS[n.t], who = n.who && AG.ENCOUNTERS[n.who];
-      const st = lost.has(n.id) ? 'lost' : done.has(n.id) ? 'done' : reach.includes(n.id) ? 'open' : '';
-      return `<button class="exp-node t-${n.t} ${who ? 'who' : ''} ${st} ${n.id === r.at ? 'here' : ''}" data-n="${n.id}" style="left:${p.x}px;top:${p.y}px"
-                aria-label="${who ? who.name : K.name}">${who ? `<img class="en-face" src="${who.img}" alt="" draggable="false">` : AG.icon(K.icon)}${st === 'done' ? '<i class="ok"></i>' : ''}${st === 'open' ? this.roleChips(n) : ''}</button>`;
+      const st = lost.has(n.id) ? 'lost' : done.has(n.id) ? 'done' : open.has(n.id) ? 'open' : can.has(n.id) ? 'fern' : 'weg';
+      return `<button class="exp-node t-${n.t} ${who ? 'who' : ''} ${st} ${n === here ? 'here' : ''}" data-n="${n.id}" style="left:${p.x}px;top:${p.y}px"
+                aria-label="${who ? who.name : K.name}"><i class="rg"></i><i class="fl"></i>${who ? `<img class="en-face" src="${who.img}" alt="" draggable="false">` : AG.icon(K.icon)}${n !== here && (st === 'done' || st === 'lost') ? `<i class="ok${st === 'lost' ? ' no' : ''}"></i>` : ''}${chips.get(n.id) || ''}</button>`;
     }).join('');
-    // Abschnitts-Marken
-    const marks = r.daily ? '' : Array.from({ length: E.SECTIONS }, (_, s) => {
-      const y = H - padB - (s * E.PER - 0.5) * G;
-      return s ? `<div class="exp-sec" style="top:${y}px"><span>Abschnitt ${s + 1}</span></div>` : '';
-    }).join('');
-    track.querySelector('.exp-way').innerHTML = `<svg class="exp-paths" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${paths}</svg>${marks}${sparks}${nodes}`;
+    const marks = signs.map(z => `<div class="exp-sec" style="top:${z.y}px"><span>Abschnitt ${z.s}</span></div>`).join('');
+    const ziel = here ? pos(here) : start, foot = here ? 22 : 12;   // Die Figur steht im Medaillon, nicht auf seiner Mitte
+    track.querySelector('.exp-way').innerHTML = `${svg('', dots(S.blass, 'blass') + dots(S.hell, 'hell'))}${marks}
+      <i class="exp-start${here ? '' : ' here'}" style="left:${start.x}px;top:${start.y}px">${AG.icon('i-village')}</i>${nodes}${svg('oben', dots(S.gold, 'gold'))}
+      <div class="exp-fig" style="left:${ziel.x}px;top:${ziel.y + foot}px"><i></i><img src="${this.walker(r)}" alt=""></div>`;
     track.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
       const id = +b.dataset.n, n = E.node(id);
       if (done.has(id)) return AG.UI.toast(`${n.who ? AG.ENCOUNTERS[n.who].name : E.KINDS[n.t].name} – erledigt`);
       this.preview(n, reach.includes(id));
     });
+    // Weitergezogen? Dann läuft die Figur den Weg von der letzten Station hierher.
+    const last = this._last; this._last = { r, at: r.at };
+    if (stay && last && last.r === r && last.at !== r.at && here) {
+      const a = last.at === null ? start : pos(E.node(last.at)), L = this.stones({ ...a, r: 0 }, { ...ziel, r: 0 }), fig = track.querySelector('.exp-fig'), f0 = last.at === null ? 12 : 22;
+      const K = L.map(([x, y], i) => ({ transform: `translate(${(x - ziel.x).toFixed(1)}px,${(y + (f0 + (foot - f0) * i / (L.length - 1)) - ziel.y - foot - (i % 2 ? 7 : 0)).toFixed(1)}px)` }));
+      if (K.length > 1 && fig.animate) fig.animate(K, { duration: 110 * K.length, easing: 'linear' });
+    }
     // zur aktuellen Höhe scrollen
-    const focus = reach.length ? E.node(reach[0]) : (r.at !== null ? E.node(r.at) : floors[0][0]);
-    const goal = () => Math.max(0, Math.min(H - sc.clientHeight, pos(focus).y - sc.clientHeight * 0.62));
+    const focus = reach.length ? E.node(reach[0]) : here || floors[0][0];
+    const goal = () => { const h = sc.clientHeight, y = pos(focus).y;   // auch auf kleinen Bildschirmen stehen die offenen Stationen samt Marken und die Figur im Bild
+      return Math.max(0, Math.min(H - h, y - 80, Math.max(y - h * 0.58, ziel.y + foot + 24 - h))); };
     if (stay) { if (Math.abs(sc.scrollTop - goal()) > 2) sc.scrollTo({ top: goal(), behavior: 'smooth' }); return; }   // sanft weiterziehen
     const place = () => { if (sc.isConnected) sc.scrollTop = goal(); };
     place(); requestAnimationFrame(place);   // sofort an die richtige Stelle, nicht erst ein Bild später

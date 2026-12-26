@@ -1,0 +1,67 @@
+/* Expeditionskarte: gemalte Medaillons, Trittsteine und die Figur, die den Weg läuft (js/screens/expedition.js, drawTrack) */
+
+/* ---------- Stationen ---------- */
+.exp-node { position: absolute; z-index: 2; width: 66px; height: 66px; margin: -33px 0 0 -33px; padding: 0; border: 0; background: none; border-radius: 50%; display: grid; place-items: center; transition: transform .15s; }
+.exp-node.t-elite { width: 78px; height: 78px; margin: -39px 0 0 -39px; }
+.exp-node.t-boss { width: 88px; height: 88px; margin: -44px 0 0 -44px; }
+.exp-node .rg, .exp-start::before { position: absolute; inset: 0; background: url(../assets/ui/btn_round.webp) center / contain no-repeat; filter: drop-shadow(0 4px 4px rgba(0,0,0,.55)); }
+.exp-node .fl { position: absolute; inset: 11.5%; border-radius: 50%; background: radial-gradient(circle at 50% 36%, #7f8a94, #46505c 58%, #20262e); box-shadow: inset 0 3px 7px rgba(0,0,0,.6), inset 0 -2px 3px rgba(255,230,170,.3); }
+.exp-node.t-fight .fl { background: radial-gradient(circle at 50% 36%, #e2734a, #a8331f 58%, #5f1710); }
+.exp-node.t-elite .fl { background: radial-gradient(circle at 50% 36%, #8a2a22, #4a100f 58%, #1c0505); }
+.exp-node.t-rest .fl { background: radial-gradient(circle at 50% 40%, #5f8fc4, #2c4f86 58%, #142849); }
+.exp-node.t-shop .fl { background: radial-gradient(circle at 50% 36%, #6fc06a, #2f7d3d 58%, #164522); }
+.exp-node.t-event .fl { background: radial-gradient(circle at 50% 36%, #5cc3bd, #1f7d7c 58%, #0c4042); }
+.exp-node.t-boss .fl { background: radial-gradient(circle at 50% 36%, #ffd76a, #c98a22 58%, #6b3b0c); }
+.exp-node .ic { position: relative; width: 42px; height: 42px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.65)); }
+.exp-node.t-elite .ic { width: 50px; height: 50px; } .exp-node.t-boss .ic { width: 58px; height: 58px; }
+.exp-node.who .en-face { inset: 10%; width: 80%; height: 80%; }
+.exp-node.fern > :is(.rg, .fl, .ic, .en-face) { filter: brightness(.8) saturate(.85); }
+.exp-node.weg { opacity: .82; } .exp-node.weg > :is(.rg, .fl, .ic, .en-face) { filter: grayscale(.95) brightness(.62); }
+.exp-node:is(.done, .lost) > :is(.fl, .ic, .en-face) { filter: grayscale(.55) brightness(.72); }
+
+/* Hierhin kannst du jetzt */
+.exp-node.open { z-index: 3; transform: scale(1.13); }
+.exp-node.open:active { transform: scale(1.06); }
+.exp-node.open .rg { filter: drop-shadow(0 0 2px #fffbe2) drop-shadow(0 0 5px #ffd35c) drop-shadow(0 0 16px rgba(255,190,60,.95)); }
+.exp-node.open::before { content: ''; position: absolute; inset: -34px; border-radius: 50%; background: radial-gradient(circle, rgba(255,216,110,.9) 36%, rgba(255,196,70,.42) 54%, transparent 71%); pointer-events: none; animation: wegGlut 2.6s ease-in-out infinite; }
+@keyframes wegGlut { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .68; transform: scale(.94); } }
+
+/* Geschafft oder verloren */
+.exp-node .ok { position: absolute; right: -1px; bottom: -1px; width: 25px; height: 25px; background: url(../assets/ui/btn_round.webp) center / contain no-repeat; }
+.exp-node .ok::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: radial-gradient(circle at 42% 34%, #b9f08c, #58ad38 58%, #2f7a1f); }
+.exp-node .ok::after { content: ''; position: absolute; left: 9.5px; top: 5.5px; width: 4px; height: 9px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.exp-node .ok.no::before { background: radial-gradient(circle at 42% 34%, #ff9b7a, #c8381f 58%, #7c190c); }
+.exp-node .ok.no::after { left: 6px; top: 6px; width: 13px; height: 13px; border: 0; background: linear-gradient(#fff, #fff) center / 13px 2.8px no-repeat, linear-gradient(#fff, #fff) center / 2.8px 13px no-repeat; }
+
+/* Marken der Gegner über den offenen Kämpfen */
+.exp-roles { position: absolute; left: -30px; right: -30px; top: -15px; display: flex; justify-content: center; gap: 2px; pointer-events: none; }
+.exp-node.t-elite .exp-roles { top: -10px; }
+.exp-roles.eng { gap: 0; } .exp-roles.eng .afx + .afx { margin-left: -5px; }
+.exp-roles .afx { width: 22px; height: 22px; border-width: 1.5px; box-shadow: 0 1px 3px rgba(0,0,0,.6); }
+
+/* ---------- Trittsteine ---------- */
+.exp-paths { position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; pointer-events: none; } .exp-paths.oben { z-index: 4; }
+.exp-paths path { fill: none; stroke-linecap: round; }
+.st path:nth-child(1) { stroke: #2b2013; stroke-width: 12; } .st path:nth-child(2) { stroke: #a89c86; stroke-width: 8.6; } .st path:nth-child(3) { stroke: #e9e0cc; stroke-width: 3.4; }
+.st.blass { opacity: .5; }
+.st.gold { filter: drop-shadow(0 0 5px rgba(255,205,80,1)); } .st.gold path:nth-child(1) { stroke: #6d3d08; } .st.gold path:nth-child(2) { stroke: #ffc845; } .st.gold path:nth-child(3) { stroke: #fff8d8; }
+
+/* ---------- Schild zwischen zwei Abschnitten ---------- */
+.exp-sec { position: absolute; left: 0; right: 0; z-index: 1; height: 0; display: flex; justify-content: center; align-items: center; pointer-events: none; }
+.exp-sec span { flex: none; box-sizing: border-box; width: 168px; height: 36px; display: grid; place-items: center; background: url(../assets/ui/plank.webp) center / 100% 100% no-repeat; font: 700 14px/1 var(--head); letter-spacing: .06em; color: #ffe3a6; text-shadow: 0 1px 2px #1b0d04; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); }
+
+/* ---------- Hier bist du ---------- */
+.exp-start { position: absolute; z-index: 2; width: 50px; height: 50px; margin: -25px 0 0 -25px; display: grid; place-items: center; pointer-events: none; } .exp-start::before { content: ''; }
+.exp-start .ic { position: relative; width: 30px; height: 30px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+.exp-node.here .rg, .exp-start.here::before { filter: drop-shadow(0 0 3px #fff2c0) drop-shadow(0 0 8px #ffc83d); }
+.exp-fig { position: absolute; z-index: 5; width: 0; height: 0; pointer-events: none; will-change: transform; }
+.exp-fig i { position: absolute; left: -22px; top: -7px; width: 44px; height: 13px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.6), transparent); }
+.exp-fig img { position: absolute; left: -60px; bottom: 0; width: 120px; height: 66px; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 0 1.5px #fff3c4) drop-shadow(0 0 5px rgba(255,205,90,.9)) drop-shadow(0 4px 3px rgba(0,0,0,.6)); }
+
+/* ---------- Kopf und Leiste ---------- */
+.exp-status { height: 50px; box-sizing: border-box; padding: 0 26px; border: 0; background: none; isolation: isolate; }
+.exp-status::before { content: ''; position: absolute; inset: 0 -4px; z-index: -1; border: 14px solid transparent; border-image: url(../assets/ui/plaque.webp) 60 fill / 14px stretch; filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+.exp-status.eng .exp-coins small { display: none; }
+.exp-status small { color: #f1d6a6; text-shadow: 0 1px 2px #1b0d04; }
+.exp-army-btn, .exp-bless-btn { border: 1.5px solid rgba(233,189,98,.7); background: rgba(20,9,2,.45); color: #ffe9b8; } .exp-army-btn b, .exp-bless-btn b { color: #ffe9b8; }
+#app .exp-head .back-btn { height: 42px; margin-top: -3px; padding: 0 16px 0 14px; border: 0; background: url(../assets/ui/btn_wood.webp) center / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); }

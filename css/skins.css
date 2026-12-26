@@ -178,39 +178,6 @@ html.pwa #app { position: absolute; top: 0; bottom: auto; height: max(100lvh, va
   scrollbar-width: none; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22px, #000 calc(100% - 16px), transparent); }
 .exp-scroll::-webkit-scrollbar { display: none; }
 .exp-track { position: relative; }
-.exp-paths { position: absolute; left: 0; top: 0; overflow: visible; }
-.exp-paths path { fill: none; stroke: rgba(240,225,190,.28); stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; }
-.exp-paths path.walked { stroke: rgba(255,214,130,.85); stroke-width: 4; stroke-dasharray: 2 8; }
-.exp-paths path.open { stroke: rgba(255,236,190,.95); stroke-width: 4; stroke-dasharray: 2 8; }
-/* Lichtfunke, der den offenen Weg entlangwandert (nur transform/opacity) */
-.exp-spark { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; z-index: 1; pointer-events: none; opacity: 0;
-  background: radial-gradient(circle, #fffbe8 0 16%, rgba(255,222,140,.95) 30%, rgba(255,190,90,.35) 52%, rgba(255,190,90,0) 70%);
-  will-change: transform; animation: expspark 2.2s linear infinite; }
-@keyframes expspark {
-  0% { transform: translate(var(--p0)); opacity: 0; } 14% { transform: translate(var(--p1)); opacity: 1; } 28% { transform: translate(var(--p2)); opacity: 1; }
-  42% { transform: translate(var(--p3)); opacity: 1; } 56% { transform: translate(var(--p4)); opacity: 1; } 70%, 100% { transform: translate(var(--p5)); opacity: 0; } }
-.exp-sec { position: absolute; left: 10px; right: 0; height: 0; display: flex; justify-content: flex-start; pointer-events: none; }
-.exp-sec span { transform: translateY(-50%); font-family: var(--head); font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase;
-  color: rgba(240,225,190,.55); padding: 2px 12px; background: linear-gradient(90deg, transparent, rgba(10,8,18,.6), transparent); }
-.exp-node { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; display: grid; place-items: center;
-  background: radial-gradient(circle at 50% 35%, #3a2d48, #1a1424 70%); border: 2px solid rgba(226,181,92,.45);
-  box-shadow: 0 4px 10px rgba(0,0,0,.6), inset 0 0 0 2px rgba(0,0,0,.35); transition: transform .15s; }
-.exp-node .ic { width: 34px; height: 34px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
-.exp-node.t-elite { width: 62px; height: 62px; margin: -31px 0 0 -31px; border-color: rgba(226,103,90,.7); }
-.exp-node.t-boss { width: 84px; height: 84px; margin: -42px 0 0 -42px; border: 3px solid #e2675a;
-  background: radial-gradient(circle at 50% 35%, #5a2a2a, #1e1016 70%); box-shadow: 0 0 22px rgba(226,103,90,.45), 0 4px 10px rgba(0,0,0,.6); }
-.exp-node.t-boss .ic { width: 54px; height: 54px; }
-.exp-node:not(.open):not(.done):not(.lost):not(.here) { filter: saturate(.55) brightness(.72); }
-.exp-node.open { border-color: var(--gold-hi); z-index: 2; box-shadow: 0 0 16px rgba(255,200,110,.55), 0 4px 10px rgba(0,0,0,.6); }
-.exp-node.open::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid rgba(255,222,150,.9);
-  animation: nodering 1.6s ease-out infinite; pointer-events: none; }
-@keyframes nodering { from { transform: scale(1); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
-.exp-node.open:active { transform: scale(.94); }
-.exp-node.done, .exp-node.lost { filter: grayscale(.6) brightness(.6); }
-.exp-node.here { filter: none; border-color: var(--gold-hi); }
-.exp-node.lost { border-color: rgba(226,103,90,.6); }
-.exp-node .ok { position: absolute; right: -3px; bottom: -3px; width: 20px; height: 20px; border-radius: 50%; background: #6fbf5a; border: 2px solid #1a1424; }
-.exp-node .ok::after { content: ''; position: absolute; left: 6px; top: 2.5px; width: 4px; height: 9px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
 
 /* Stationen (Lagerfeuer, Begegnung, Händler, Segen) */
 .station { text-align: center; }
@@ -264,14 +231,9 @@ button.bless:active { transform: scale(.98); }
 .exp-pic::after { content: ''; position: absolute; inset: 0;
   background: linear-gradient(90deg, rgba(10,8,18,.55), rgba(10,8,18,0) 18%, rgba(10,8,18,0) 82%, rgba(10,8,18,.55)), rgba(14,10,24,var(--dim, .12)); }
 .exp-way { position: absolute; inset: 0; will-change: transform; }
-.exp-scene.pic .exp-node, .exp-scene.pic .exp-sec, .exp-scene.pic .exp-paths { z-index: 1; }
-.exp-scene.pic .exp-node.open { z-index: 2; }
 /* Hinter der Kopfzeile scheint das Bild dunkel durch. Hinter der Karte selbst bleibt es ruhig und dunkel – nie dasselbe Bild an anderer Stelle. */
 .exp-scene.pic .exp-bg::after { background: linear-gradient(180deg, rgba(10,8,18,.78) 0, rgba(10,8,18,.35) calc(var(--tbh) + 10px), rgba(10,8,18,.45) calc(var(--tbh) + 64px), #0d0a14 calc(var(--tbh) + 112px)); }
 .exp-bg img:not(.fallback) { filter: brightness(.35) saturate(.8); }
-.exp-scene.pic .exp-paths path { stroke: rgba(255,246,225,.55); }
-.exp-scene.pic .exp-paths path.walked, .exp-scene.pic .exp-paths path.open { stroke: #fff1c9; filter: none; }
-.exp-scene.pic .exp-sec span { color: #fff1d0; background: linear-gradient(90deg, rgba(10,8,18,.75), rgba(10,8,18,0)); }
 
 /* ===== v0.7 Anheuern, Trupp, Sammlung ===== */
 
@@ -327,11 +289,3 @@ button.bless:active { transform: scale(.98); }
 /* Beute im Ergebnis: Name in dunkler Seltenheitsfarbe, gut lesbar auf Pergament */
 .bt-res .bt-item b { color: color-mix(in srgb, var(--r, #8a6a44) 62%, var(--p-ink-deep)); }
 .bt-res .bt-item small { color: color-mix(in srgb, var(--r, #8a6a44) 70%, var(--p-ink)); font-weight: 700; }
-/* Abschnitts-Marke: mittig als ruhige Trennlinie, genau zwischen zwei Knotenreihen */
-.exp-sec { left: 24px; right: 24px; justify-content: center; align-items: center; gap: 10px; }
-.exp-sec::before, .exp-sec::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,236,190,.35)); }
-.exp-sec::after { background: linear-gradient(90deg, rgba(255,236,190,.35), transparent); }
-.exp-sec span, .exp-scene.pic .exp-sec span { transform: none; flex: none; font-size: 11.5px; padding: 2px 10px; border-radius: 8px; color: #fff1d0; background: rgba(10,8,18,.6); }
-/* Gegnerrollen unter offenen Kampfstationen */
-.exp-roles { position: absolute; left: -30px; right: -30px; top: 100%; margin-top: 3px; display: flex; justify-content: center; gap: 2px; pointer-events: none; }
-.exp-roles .afx { width: 19px; height: 19px; border-width: 1.5px; box-shadow: 0 1px 3px rgba(0,0,0,.6); }
