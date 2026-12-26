@@ -1714,7 +1714,9 @@ window.AG = window.AG || {};
     this.time += dt;
     if (this.kr) this.krTick(dt);
     if (this.ch) this.chStep();
-    this.timers = this.timers.filter(x => {
+    // Was beim Ablaufen neu dazukommt (die zweite Fähigkeit beim Vollmond, Ketten), landet in der neuen Liste und geht nicht verloren
+    const due = this.timers; this.timers = [];
+    const wait = due.filter(x => {
       if ((x.t -= dt) > 0) return true;
       const e = x.tgt;
       if (!e.alive || !x.src.alive) return false;
@@ -1724,6 +1726,7 @@ window.AG = window.AG || {};
       else this.shoot(x.src, e, 'star', 'star', { r: e.py - 2.6, c: e.px + 0.7, h: 1.2 }, x.fk ? { fk: x.fk, more: x.more } : null);
       return false;
     });
+    this.timers = wait.concat(this.timers);
     for (const u of this.units) {
       u.flash = Math.max(0, u.flash - dt); u.knock = Math.max(0, u.knock - dt); u.glow = Math.max(0, u.glow - dt);
       if (u.anim) { u.anim.t += dt; if (u.anim.t >= u.anim.dur) u.anim = null; }
