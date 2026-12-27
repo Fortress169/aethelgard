@@ -441,18 +441,19 @@ AG.Screens.expedition = {
       ${big ? '' : `<button class="fw-q" data-a="skip">Keins nehmen: +${E.skipCoins(r)}${star}</button>`}`,
       { center: true, noClose: true, bare: true, wrap: 'fw-wrap', cls: 'gift fw' });
     const q = x => s.el.querySelector(x), take = q('[data-a=take]'), skip = q('[data-a=skip]'), box = q('.fw-d'), cards = [...s.el.querySelectorAll('[data-g]')];
-    let sel = null;
+    let sel = null; const sagt = AG.Igel && AG.Igel.wahl(w, big && wald);   // im Flüsterwald erklärt der Igel, was ein Leitstück ist
     const mark = id => {
       sel = id;
       cards.forEach(c => { const on = c.dataset.g === id; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
-      s.el.classList.toggle('w', !!sel); AG.UI.lock(take, sel ? '' : 'Tippe zuerst auf eine der drei Karten.'); box.classList.toggle('leer', !sel);
-      box.innerHTML = sel ? this.findText(sel, w.opt.indexOf(sel)) : `<i></i><b>${big ? 'Es prägt die ganze Expedition' : 'Was nimmst du mit?'}</b><span>Tippe auf eine Karte</span><i></i>`;
+      s.el.classList.toggle('w', !!sel); AG.UI.lock(take, sel ? '' : 'Tippe zuerst auf eine der drei Karten.'); box.classList.toggle('leer', !sel); box.classList.toggle('sagt', !sel && !!sagt);
+      box.innerHTML = sel ? this.findText(sel, w.opt.indexOf(sel)) : sagt ? AG.Igel.innen(sagt) : `<i></i><b>${big ? 'Es prägt die ganze Expedition' : 'Was nimmst du mit?'}</b><span>Tippe auf eine Karte</span><i></i>`;
     };
     mark(w.opt.includes(this._pick) ? this._pick : null); this._pick = null;
     cards.forEach(b => b.onclick = () => mark(sel === b.dataset.g ? null : b.dataset.g));
     take.onclick = () => {
       const at = sel && E.giftTake(sel);
       if (!at) return;
+      if (sagt) AG.Igel.gewaehlt();
       s.close(); AG.UI.toast(`<b>${nm(sel)}</b> liegt ${where(at)}`, 'good', AG.pdef(sel).icon); this.refresh();
     };
     if (skip) skip.onclick = () => { const n = E.choiceSkip(); if (n) { s.close(); AG.UI.toast(`+${n} Sternfunke${n > 1 ? 'n' : ''}`, 'good', 'i-star'); this.refresh(); } };

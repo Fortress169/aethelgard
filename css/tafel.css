@@ -1,0 +1,48 @@
+/* Die Tafel „Welches Stück wozu?“ (js/tafel.js) und der Verweis darauf neben „Angebot“ */
+#sheet-layer .sheet.tf { --z: clamp(38px, calc((100vh - var(--sat, 0px) - var(--sab, 0px) - 372px) / 5), 70px); max-height: none; width: 373px; max-width: calc(100vw - 16px); box-sizing: border-box; padding: 13px 12px 13px; border-radius: 20px; color: #3d2107;
+  background: linear-gradient(180deg, #fbf0d6, #ecd6a8); box-shadow: 0 0 0 3px #7a4519, 0 0 0 5px #4a2609, 0 12px 30px rgba(0,0,0,.6); }
+.tf h3 { margin: 0; text-align: center; font: 800 22px/27px var(--head); color: #3d2107; }
+.tf .wie { margin: 1px 0 9px; text-align: center; font: 600 13.5px/18px var(--body); color: #6b4a26; }
+.tf .g { display: grid; grid-template-columns: 64px repeat(5, minmax(0, 1fr)); gap: 5px 4px; }
+.tf .g button { margin: 0; padding: 0; border: 0; cursor: pointer; }
+.tf .ko { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 700 12px/13px var(--body); text-align: center; color: #4d3014; transition: opacity .2s; }
+.tf .ko.sp { height: 50px; } .tf .ko.ze { height: var(--z); }
+.tf .ko i, .tf .we i, .tf .al h4 i { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--c); color: #fff; display: grid; place-items: center; box-shadow: 0 0 0 2px #fff8e4, 0 1px 4px rgba(60,30,0,.5); }
+.tf .ko svg, .tf .we svg, .tf .al h4 svg { width: 17px; height: 17px; fill: currentColor; display: block; }
+.tf .ec { display: flex; flex-direction: column; justify-content: space-between; font: 800 12.5px/15px var(--head); color: #8a5a22; padding: 2px 2px 3px; box-sizing: border-box; height: 50px; } .tf .ec b:first-child { text-align: right; }
+.tf .fe { position: relative; height: var(--z); border-radius: 10px; background: #fffaf0; box-shadow: inset 0 0 0 1.5px #d9bd85, 0 1px 2px rgba(80,45,10,.25); display: grid; place-items: center; }
+.tf .fe img { width: calc(var(--z) * .66); height: calc(var(--z) * .66); max-width: 46px; max-height: 46px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(60,30,0,.4)); }
+#sheet-layer .tf img.un { filter: brightness(0) opacity(.2); }
+.tf .fe.di { background: var(--b); box-shadow: inset 0 0 0 2px var(--c); }
+.tf .fe.di img { position: absolute; width: calc(var(--z) * .47); height: calc(var(--z) * .47); }
+.tf .fe.di img:nth-child(1) { left: 2px; top: 9%; } .tf .fe.di img:nth-child(2) { right: 2px; top: 9%; } .tf .fe.di img:nth-child(3) { left: calc(50% - var(--z) * .235); bottom: 9%; }
+.tf .fe.di u { position: absolute; right: -3px; bottom: -4px; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: var(--c); color: #fff; font: 800 12px/20px var(--body); text-align: center; text-decoration: none; box-shadow: 0 0 0 1.5px #fff8e4; }
+/* angetippt: das Feld im weiß-goldenen Rand, die passende Reihe golden, der Rest tritt zurück */
+.tf .aus { opacity: .4; }
+.tf .fe.go { z-index: 2; box-shadow: 0 0 0 2.5px #fff, 0 0 0 5px #ffc02e, 0 0 14px 4px rgba(255,170,30,.7); }
+.tf .fe.zu { box-shadow: inset 0 0 0 2.5px #e2a01c, 0 0 9px 1px rgba(255,180,40,.6); }
+.tf .in { position: relative; display: flex; align-items: center; gap: 12px; height: 104px; margin: 17px 5px 15px; padding: 0 17px 0 14px; box-sizing: border-box; }
+.tf .in > .hi { position: absolute; inset: 0; border-radius: 9px; background: linear-gradient(180deg, #fff6df, #f3dfb2); }
+.tf .in > .ra { position: absolute; inset: -6px -7px; border: 16px solid transparent; border-image: url(../assets/ui/panel.webp) 110 / 16px stretch; filter: drop-shadow(0 3px 5px rgba(50,25,5,.5)); pointer-events: none; }
+.tf .in .gr { position: relative; flex: none; width: 66px; height: 80px; display: flex; align-items: center; justify-content: center; } .tf .in .gr img { width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(70,35,0,.5)); }
+.tf .tx { position: relative; flex: 1; min-width: 0; text-align: left; } .tf .tx.mi { text-align: center; }
+.tf .tx h4 { margin: 0 0 2px; font: 800 17px/20px var(--head); white-space: nowrap; overflow: hidden; }
+.tf .tx p { margin: 0; font: 600 14px/18px var(--body); color: #4d3014; text-wrap: pretty; }
+.tf .we { display: flex; align-items: center; gap: 7px; margin-top: 5px; padding-left: 2px; color: #8a5200; } .tf .we i { width: 20px; height: 20px; box-shadow: 0 0 0 1.5px #fff8e4, 0 1px 3px rgba(60,30,0,.5); } .tf .we svg { width: 14px; height: 14px; }
+.tf .we em { flex: 1; min-width: 0; font: 700 13px/18px var(--body); font-style: normal; white-space: nowrap; overflow: hidden; }
+.tf .in button.zu { position: absolute; right: 13px; top: 12px; width: 30px; height: 26px; margin: 0; padding: 0 0 3px; border: 0; border-radius: 8px; background: #6b3a12; color: #fff3cf; font: 800 20px/22px var(--body); cursor: pointer; }
+.tf .in button.zu::after { content: ''; position: absolute; inset: -9px -10px; } .tf .in:has(button.zu) h4 { padding-right: 34px; }
+.tf .al h4 { display: flex; align-items: center; gap: 8px; padding: 2px 0 2px 2px; margin-bottom: 4px; } .tf .al h4 i { width: 20px; height: 20px; box-shadow: 0 0 0 1.5px #fff8e4; } .tf .al h4 svg { width: 14px; height: 14px; } .tf .al h4 small s { text-decoration: none; } .tf .al h4 small { margin-left: auto; font: 700 12.5px/18px var(--body); color: #7a5427; }
+.tf .al-g { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; } .tf .al-g button { position: relative; height: 46px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; } .tf .al-g img { width: 30px; height: 30px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(60,30,0,.4)); }
+.tf .mx-row { margin-top: 0; }
+@media (max-height: 700px) { .tf .in { height: 100px; margin: 15px 5px 13px; } #sheet-layer .sheet.tf { --z: clamp(38px, calc((100vh - var(--sat, 0px) - var(--sab, 0px) - 350px) / 5), 70px); padding: 10px 12px 11px; } .tf .we { margin-top: 3px; } }
+@media (max-width: 389px) { .tf .in { gap: 8px; padding: 0 14px 0 11px; } .tf .in .gr { width: 56px; } .tf .in .gr img { width: 54px; height: 54px; } .tf .tx p { font-size: 13.5px; } .tf .al h4 small s { display: none; } }
+@media (max-width: 340px) { #sheet-layer .sheet.tf { --z: clamp(38px, calc((100vh - 374px) / 5), 70px); } .tf .g { grid-template-columns: 58px repeat(5, minmax(0, 1fr)); gap: 4px 3px; } .tf .ko { font-size: 11px; } .tf .in .gr { width: 44px; } .tf .in .gr img { width: 44px; height: 44px; } .tf .tx p { font-size: 13px; line-height: 17px; } }
+
+/* ---------- Verweis neben „Angebot“ ---------- */
+.sp-h:has(.tf-link) { align-items: center; }
+.sp-h .tf-link { position: relative; display: flex; align-items: center; gap: 5px; height: 20px; margin: 0; padding: 0; border: 0; background: none; font: 700 13.5px/20px var(--body); color: #8a5200; white-space: nowrap; cursor: pointer; }
+.sp-h .tf-link::after { content: ''; position: absolute; inset: -12px -8px -8px; }
+.sp-h .tf-link img { width: 23px; height: 23px; object-fit: contain; }
+/* Die Zeichen am Stück im Infofeld führen auch dorthin */
+.sp-info.tag > .wer [data-a=tafel] { cursor: pointer; } .sp-info.tag > .wer [data-a=tafel]::after { content: ''; position: absolute; inset: -9px; }

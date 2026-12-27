@@ -1,0 +1,47 @@
+/* Der Igel führt durch den Flüsterwald (js/igel.js) */
+.ig-weg, .ig-f, .fw-d.sagt { --kopf: 66px; }
+.ig-weg { position: absolute; left: 16px; right: 16px; z-index: 7; display: flex; align-items: center; gap: 17px; box-sizing: border-box; padding: 0 14px 0 10px; color: #3d2107; text-align: left; }
+.ig-weg.lies { cursor: pointer; }
+.ig-weg.neu { animation: igDa .3s ease-out both; } @keyframes igDa { from { opacity: 0; transform: translateY(8px); } }
+.ig-weg > .hi, .fw-d.sagt > .hi { position: absolute; inset: 0; border-radius: 9px; background: linear-gradient(180deg, #fff6df, #f3dfb2); }
+.ig-weg > .ra, .fw-d.sagt > .ra { position: absolute; inset: -6px -7px; border: 16px solid transparent; border-image: url(../assets/ui/panel.webp) 110 / 16px stretch; filter: drop-shadow(0 4px 7px rgba(10,5,0,.6)); pointer-events: none; }
+.ig-weg > .kopf, .ig-f > .kopf, .fw-d.sagt > .kopf { position: relative; flex: none; width: var(--kopf); height: var(--kopf); border-radius: 50%; background: url(../assets/encounters/wanderer.webp) calc(var(--kopf) * -.833) calc(var(--kopf) * -.47) / calc(var(--kopf) * 3.152) auto no-repeat;
+  box-shadow: 0 0 0 2px #fff3cf, 0 0 0 4.5px #b67a26, 0 0 0 6px #5b3310, 0 3px 7px rgba(40,20,0,.5); }
+.ig-weg.klein { --kopf: 44px; gap: 14px; }
+.ig-weg.klein > .ra { border-width: 11px; border-image-width: 11px; }
+.ig-weg.klein h4 { line-height: 18px; } .ig-weg.klein p { margin-top: 1px; }
+.ig-weg.klein > .wt { top: -21px; height: 24px; line-height: 24px; }
+.ig-weg > .wo, .ig-f > .wo, .fw-d.sagt > .wo { position: relative; flex: 1; min-width: 0; }
+.ig-weg h4, .ig-f h4, .fw-d.sagt h4 { margin: 0; font: 800 17px/20px var(--head); letter-spacing: .01em; white-space: nowrap; color: #3d2107; text-shadow: none; }
+.ig-weg p, .ig-f p, .fw-d.sagt p { margin: 2px 0 0; font: 600 14.5px/18px var(--body); color: #4d3014; text-wrap: pretty; text-shadow: none; }
+.kopf > .pk { position: absolute; right: -7px; bottom: -6px; height: 21px; padding: 0 7px; border-radius: 11px; font: 800 12.5px/21px var(--body); color: #fff3cf; background: #6b3a12; box-shadow: 0 0 0 2px #fff3cf, 0 2px 4px rgba(30,15,0,.5); }
+.kopf > .pk.ok { background: #3f9a3a; color: #fff; }
+/* Schild zum Weitertippen: sitzt auf der oberen rechten Ecke des Rahmens */
+.ig-weg > .wt, .ig-f > .wt { position: absolute; right: 12px; top: -17px; height: 26px; padding: 0 13px; border-radius: 13px; font: 800 13.5px/26px var(--body); color: #3d2107; background: linear-gradient(180deg, #ffe79a, #f0b030); box-shadow: 0 0 0 2px #7a4519, 0 3px 6px rgba(20,10,0,.5); }
+/* Im Kampf ruht so lange die Leiste mit den Stücken */
+.ig-an .rk { visibility: hidden; }
+
+/* ---------- Im Laden: an der Stelle des Infofelds ---------- */
+.sheet.shop.gross .sp-info.if.ig-f, .sheet.shop .sp-info.if.ig-f { --kopf: 72px; position: relative; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 17px; padding: 0 14px 0 13px; text-align: left; }
+.sp-info.ig-f.lies { cursor: pointer; }
+.ig-f p { line-height: 18.5px; }
+/* Felder, auf denen das Stück gut liegt */
+.sp-bag .sp-cell.ig-c { background: rgba(255,214,102,.34); box-shadow: 0 0 0 2.5px #ffdf85, 0 0 14px 3px rgba(255,190,60,.75), inset 0 0 14px rgba(255,220,120,.45); z-index: 1; animation: igFeld 1.5s ease-in-out infinite; } @keyframes igFeld { 50% { opacity: .62; } }
+/* Lob nach einem Handgriff: zwischen Rucksack und Infofeld */
+.ig-lob { position: absolute; z-index: 8; display: flex; align-items: center; gap: 9px; height: 36px; padding: 0 15px 0 3px; box-sizing: border-box; border-radius: 18px; background: linear-gradient(180deg, #56a944, #357f2c); color: #fff; font: 700 14.5px/36px var(--body); white-space: nowrap; box-shadow: 0 0 0 2px #fff3cf, 0 0 0 4px #2f6d28, 0 4px 9px rgba(40,25,0,.4); pointer-events: none; animation: igDa .3s ease-out both; transition: opacity .28s; }
+.ig-lob.da { animation: none; } .ig-lob.fort { opacity: 0; }
+.ig-lob i { flex: none; width: 30px; height: 30px; border-radius: 50%; background: url(../assets/encounters/wanderer.webp) -25px -14px / 94px auto; box-shadow: 0 0 0 1.5px #fff3cf; }
+
+/* ---------- Leitstück-Wahl: wo sonst steht, dass man eine Karte antippen soll ---------- */
+.fw-d.leer.sagt { --kopf: 84px; flex-direction: row; justify-content: flex-start; gap: 20px; height: 112px; margin: 80px 0 50px; padding: 0 16px 0 14px; box-sizing: border-box; }
+.fw-d.leer.sagt > i { display: block; width: auto; height: auto; background-image: none; } .fw-d.leer.sagt > i::after { content: none; }
+.fw-d.leer.sagt > .hi { background: linear-gradient(180deg, #fff6df, #f3dfb2); }
+
+/* ---------- Nach dem Kampf ---------- */
+.ig-weg.im { position: relative; left: auto; right: auto; align-self: stretch; flex: none; z-index: 1; margin: 16px 6px 18px; height: 78px; }
+.ig-weg.im.klein { margin: 7px 6px 8px; height: 58px; }
+.bz-bag:not(:has(.tip-on)) .bz-it.ig-ring { z-index: 4; box-shadow: inset 0 0 0 2px #fffdf4, 0 0 0 3px #f0ac22, 0 0 14px 5px rgba(255,180,50,.8); }
+.bz-bag:not(:has(.tip-on)) .bz-it.poly.ig-ring { box-shadow: none; --ring: #ffc62e; --rim: #fffdf4; --glow: drop-shadow(0 0 6px rgba(255,190,60,1)); } .bz-bag:not(:has(.tip-on)) .bz-it.poly.ig-ring .ring { stroke-width: 6; }
+
+/* ---------- Karte: was es Neues zu finden gibt ---------- */
+.ul-neu .ul-new { margin: 14px 0 18px; } .ul-neu .ul-new b { font-size: 15px; margin-bottom: 11px; }

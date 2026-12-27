@@ -698,7 +698,8 @@
       this.saveFormation();
       this.renderPrep();
       if (!quiet) this.banner(fight.boss ? 'Bosskampf' : fight.elite ? 'Elitekampf' : 'Kampf', run.done.length === 0 ? 'Ziehe deine Helden auf ihre Felder' : fight.name);
-      // neue Gegnerrolle: einmal kurz erklären, worauf man auf dem Brett achten muss
+      // neue Gegnerrolle: einmal kurz erklären, worauf man auf dem Brett achten muss. Im Flüsterwald macht das der Igel (js/igel.js)
+      if (AG.Igel && AG.Igel.an(run)) return;
       const tut = S.tut;
       // (wartet, bis Laden & Co. zu sind – auch nach dem Laden, wenn der Kampf still neu aufgebaut wird)
       // neuer Kampfplan zuerst (er erklärt seine Rollen mit), sonst eine neue Rolle
@@ -805,6 +806,7 @@
 
     start() {
       if (!this.boardHeroes().length) return AG.UI.toast('Stelle mindestens einen Helden auf.', '', 'i-heroes');
+      if (AG.Igel) AG.Igel.los();
       this.phase = 'fight';
       this.boardHeroes().forEach(h => { h._pos0 = this.posOf(h); });
       this.sim = new AG.Sim.Sim([...this.boardHeroes(), ...this.foes]);
@@ -935,6 +937,7 @@
         } else if (u.bench && this.boardHeroes().length >= this.teamSize()) {
           return AG.UI.toast(this.run.daily ? `Höchstens ${this.teamSize()} Helden aufs Feld.` : `Höchstens ${this.teamSize()} Helden – baue die Gildenhalle aus für mehr.`, '', 'i-heroes');
         }
+        if (AG.Igel && (u.bench || u.r !== drop.r || u.c !== drop.c)) AG.Igel.tat('zog');
         u.bench = false; u.r = drop.r; u.c = drop.c; u.px = u.c; u.py = u.r;
         this.fx.push({ name: 'impact', r: u.r, c: u.c, h: 0.05, s: 0.5, dur: 0.28, t: 0 });
       }
@@ -963,6 +966,7 @@
         return AG.Held.open({ list: L, i: L.findIndex(e => e.u === u), field: this.boardHeroes().map(h => this.armyOf(h)).filter(Boolean), foot: () => [{ t: 'Weiter kämpfen', gold: 1 }], onClose });
       }
       const E = AG.Expedition, prep = this.phase === 'prep' && this.run.daily !== 'n';
+      if (AG.Igel) AG.Igel.tat('held');
       const L = [...this.boardHeroes().sort((a, b) => a.r - b.r || a.c - b.c), ...this.benchList()].map(h => ({ id: h.kind, st: h.stars, a: this.armyOf(h), stats: h.stats, pos: this.posOf(h), bench: h.bench, u: h }));
       AG.Held.open({ list: L, i: L.findIndex(e => e.u === u), field: this.boardHeroes().map(h => this.armyOf(h)).filter(Boolean),
         foot: e => [...(prep && e.a ? [{ t: `Verkaufen +${E.sellValue(e.a)}${AG.icon('i-star')}`, run: () => this.sell(e.u) }] : []), { t: 'Schließen', gold: 1 }] });
@@ -971,6 +975,7 @@
     /* Antippen eines Gegners: derselbe Rahmen mit Werten und Eigenschaften. all: alle Gegner dieses Kampfs zum Durchblättern (gleiche nur einmal) */
     foeInfo(u, fight = this.fight, all = this.foes.filter(f => f.alive), onClose = null) {
       if (onClose) return AG.Held.foe({ list: all.map(f => Object.assign(this.foeEntry(f, fight), { now: this.nowOf(f) })), i: all.indexOf(u), onClose });   // im laufenden Kampf jeder für sich
+      if (AG.Igel) AG.Igel.tat('gegner');
       const art = f => [f.kind, f.role, f.big, f.elite, f.boss, f.leader, f.summoned, f.skill, (f.aff || []).join()].join('|'), L = [u];
       all.forEach(f => { if (!L.some(x => art(x) === art(f))) L.push(f); });
       const at = f => all.findIndex(x => art(x) === art(f)); L.sort((a, b) => at(a) - at(b));
@@ -1147,7 +1152,7 @@
         this._rkT = 0;
         const m = next();
         if (this.phase !== 'prep' || !this.active() || n > 200 || !m) return;
-        if (document.querySelector('.sheet-wrap, .tipbox') || performance.now() < (this._banT || 0) + 300) { this._rkT = setTimeout(() => tryIt(n + 1), 600); return; }
+        if (document.querySelector('.sheet-wrap, .tipbox') || performance.now() < (this._banT || 0) + 300 || (AG.Igel && AG.Igel.redet())) { this._rkT = setTimeout(() => tryIt(n + 1), 600); return; }
         AG.UI.tip(m.el, this.PACK_HINT[m.find && AG.Expedition.waldOn(this.run) ? 'wald' : key(m)], 'rk-tip');
         (tut.seen = tut.seen || {})[key(m)] = 1; AG.Save.write();
       };
@@ -1420,6 +1425,7 @@
       this.resultShown = true;
       this.medOff(); this.q('pack').hidden = true; this._bz = 0;
       const hearts = Array.from({ length: run.maxHearts }, (_, i) => AG.icon('i-heart', i < run.hearts ? 'on' : 'off')).join('');
+      const bs0 = this.statsBox(), ig = AG.Igel && AG.Igel.bilanz(this, res), sagt = ig ? `<div class="ig-weg im">${AG.Igel.innen(ig)}</div>` : '';   // im Flüsterwald ein Satz vom Igel: was still blieb, wer zuerst fiel
       if (res === 'win') {
         const I = rw.item && AG.ITEMS[rw.item];
         const many = [rw.gold, rw.coins, run.lastInt, rw.amber].filter(Boolean).length > 3;   // vier Belohnungen: etwas kleiner, damit sie in eine Zeile passen
@@ -1431,7 +1437,7 @@
               ${rw.gold ? `<span>${AG.icon('i-coin')}<b data-n="${rw.gold}">+${rw.gold}</b></span>` : ''}${rw.coins ? `<span data-fly>${AG.icon('i-star')}<b data-n="${rw.coins}">+${rw.coins}</b></span>` : ''}${run.lastInt ? `<span class="bt-int">${AG.icon('i-star')}<b>+${run.lastInt}</b><small>Zinsen</small></span>` : ''}${rw.amber ? `<span>${AG.icon('i-amber')}<b data-n="${rw.amber}">+${rw.amber}</b></span>` : ''}
             </div>
             ${I ? `<div class="bt-item rar-${I.rarity}" style="--r:${AG.RARITY[I.rarity].color}"><span class="slot mini r-${I.rarity}">${AG.icon(I.icon, 'item')}</span><span><small>${AG.RARITY[I.rarity].name}</small><b>${I.name}</b></span></div>` : ''}
-            ${this.statsBox()}
+            ${sagt}${bs0}
             <button class="btn primary big" data-r="next">Weiter</button>
           </div>`;
       } else {
@@ -1444,8 +1450,8 @@
             ${run.daily ? `<p class="muted center">${run.daily === 'n' ? 'Stell anders auf oder nimm andere Helden mit – und versuch es gleich noch einmal.'
               : run.hearts ? `Du verlierst ein Herz – noch ${run.hearts} übrig.<br>Rüste im Laden nach und versuch es erneut.` : 'Keine Herzen mehr – die Prüfung ist vorbei.<br>Du kannst sie sofort neu beginnen.'}</p>
               ${AG.Challenge.hint(run.daily, this.node.f) ? `<p class="bt-hint">${AG.Challenge.hint(run.daily, this.node.f)}</p>` : ''}`
-            : `<p class="muted center">${run.hearts ? `Du verlierst ein Herz – noch ${run.hearts} übrig.<br>${f.boss ? 'Rüste nach und fordere den Boss erneut heraus.' : AG.Expedition.reachable().length > 1 ? 'Rüste nach und versuch es erneut – oder nimm einen anderen Weg.' : 'Rüste nach und versuch es erneut.'}` : 'Keine Herzen mehr – deine Gruppe kehrt heim.<br>Die Beute behältst du.'}</p>`}
-            ${this.statsBox()}
+            : sagt || `<p class="muted center">${run.hearts ? `Du verlierst ein Herz – noch ${run.hearts} übrig.<br>${f.boss ? 'Rüste nach und fordere den Boss erneut heraus.' : AG.Expedition.reachable().length > 1 ? 'Rüste nach und versuch es erneut – oder nimm einen anderen Weg.' : 'Rüste nach und versuch es erneut.'}` : 'Keine Herzen mehr – deine Gruppe kehrt heim.<br>Die Beute behältst du.'}</p>`}
+            ${bs0}
             ${run.hearts && !run.daily ? '<div class="bt-two"><button class="btn ghost big" data-r="next">Karte</button><button class="btn primary big" data-r="again">Nochmal</button></div>'
               : `<button class="btn primary big" data-r="next">${run.hearts || run.daily === 'n' ? 'Nochmal' : 'Zur Auswertung'}</button>`}
           </div>`;
@@ -1456,6 +1462,7 @@
       // langes Ergebnis auf kleinem Bildschirm: den Rucksack kleiner zeichnen, bis alles ins Bild passt
       const bs = getComputedStyle(box), room = box.clientHeight - parseFloat(bs.paddingTop) - parseFloat(bs.paddingBottom);
       while (pan && this._pl && this._pl.length && pan.offsetHeight > room && this._bz < 3) { this._bz++; pan.querySelector('.bs').outerHTML = this.statsBox(); }
+      if (ig && pan) { const w = pan.querySelector('.ig-weg'); if (pan.offsetHeight > room) w.classList.add('klein'); if (pan.offsetHeight > room && res === 'win') w.remove(); else AG.Igel.passt(w, w.classList.contains('klein') ? 11 : 19); const i = ig.k ? (this._pc || []).findIndex(t => t.it.k === ig.k) : -1, n = i >= 0 && pan.querySelector(`.bz-it[data-bz="${i}"]`); if (n) n.classList.add('ig-ring'); }
       if (pan && (box.clientHeight - pan.offsetHeight) % 2) pan.style.marginTop = '1px';
       requestAnimationFrame(() => box.classList.add('show'));
       // Belohnungen zählen kurz hoch (Breite bleibt fest, damit nichts springt)
@@ -1730,6 +1737,7 @@
       if (this.bgc) c.drawImage(this.bgc, 0, 0, this.W, this.H);
       this.drawAmbient(c, t);
       this.drawTiles(c, t);
+      if (AG.Igel) AG.Igel.male(this, c, t);
       const RP = this.rolePlans(), BP = this.bigPlans();
       if (RP.length) this.drawRoleGround(c, t, RP);
       const bigOn = BP.length || this.bigFlash.length || this.embers.length || this.shatter.length || this.foes.some(f => f._bz && f._bz.some(z => z.a > 0.02)) || (this.sim && (this.sim.howlT > this.sim.time || this.heroes.some(h => h.alive && h.markT > this.sim.time)));

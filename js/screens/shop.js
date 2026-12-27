@@ -256,6 +256,7 @@
     const pack = () => E.packOpen(r);
     /* Einführung: 0 = noch nichts gesehen, 1 = Karte gesehen, 2 = das erste Stück liegt im Rucksack */
     const PK = () => (AG.Save.state.pk = AG.Save.state.pk || {});
+    let ig = null;   // der Igel führt im Flüsterwald durch Laden und Rucksack (js/igel.js); sonst null
     const learning = () => pack() && (PK().seen || 0) < 2;
     /* Das erste Stück der Einführung: das gewählte, sonst das erste kaufbare Ausrüstungsstück (Fundstücke erst danach) */
     const firstBuy = () => {
@@ -308,7 +309,7 @@
         : r.frozen ? fx(svg('ice'), 'ice', '<b>Eingefroren:</b> Sie bleiben bis nach dem Kampf.')
         : !(AG.Save.state.tut.seen || {}).hold && r.shop.some(Boolean) ? fx(svg('info'), 'wood', '<b>Karte gedrückt halten</b> zeigt die Fähigkeit.')
         : fx(svg('out'), 'sell', 'Zum Verkaufen einen Helden auf <b>Verkauf</b> ziehen');
-      return `<div class="sp-info">${fx(svg('star'), 'st', `<b>Zinsen nach dem Kampf: +${E.interest(r.coins)}</b> <small>je ${E.INT_STEP} gespart, bis +${E.INT_MAX}</small>`)}${l2}</div>`;
+      return ig && ig.feld() || `<div class="sp-info">${fx(svg('star'), 'st', `<b>Zinsen nach dem Kampf: +${E.interest(r.coins)}</b> <small>je ${E.INT_STEP} gespart, bis +${E.INT_MAX}</small>`)}${l2}</div>`;
     };
     const pageH = () => {
       const team = E.teamSize(), field = sorted(E.onField(r)), bench = sorted(E.onBench(r));
@@ -436,8 +437,8 @@
       const neu = mz && mz.to.mix && E.packHas(mz.a, r) ? E.mixSpot(mz.a, mz.b, mz.to.id, r) : null, tasche = !!(neu && neu.side != null);
       const ort = it => !neu || tasche || it.k !== mz.a || neu.stay ? it : { k: it.k, x: neu.x, y: neu.y, r: neu.r };
       const hier = ui.want && !ui.drag ? wecker(ui.want, W, H, grid) : new Set(), schlaf = ui.schlaf = new Set(r.pack.it.filter(it => E.packRests(it.k, r, field)).map(it => it.k));
-      let h = '';
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) h += `<i class="sp-cell ${air.has(x + ',' + y) ? 'mate' : ''}${hier.has(x + ',' + y) ? ' hier' : ''}${ui.glow && (x >= ui.grew[0] || y >= ui.grew[1]) ? ' neu' : ''}" data-c="${x},${y}" style="left:${PAD + x * PITCH}px;top:${PAD + y * PITCH}px"></i>`;
+      let h = ''; const igz = ig ? ig.zellen() : new Set();
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) h += `<i class="sp-cell ${air.has(x + ',' + y) ? 'mate' : ''}${hier.has(x + ',' + y) ? ' hier' : ''}${igz.has(x + ',' + y) ? ' ig-c' : ''}${ui.glow && (x >= ui.grew[0] || y >= ui.grew[1]) ? ' neu' : ''}" data-c="${x},${y}" style="left:${PAD + x * PITCH}px;top:${PAD + y * PITCH}px"></i>`;
       r.pack.it.forEach(it => {
         const pair = fz && (it.k === fz.f || it.k === fz.k), mp = mz && (it.k === mz.a || it.k === mz.b);
         if (neu && !tasche && it.k === mz.b) return;
@@ -558,7 +559,7 @@
     const tagBox = (id, o) => {
       const dreh = o.dreh || '', L = o.viele, fuss = o.fuss || '';
       const mitte = o.html || (o.solo ? `<div class="ein">${tagRing(o.solo.bild, '', o.solo.go)}<div><small>${o.solo.a}</small><p${o.solo.o ? ' class="von"' : ''}>${zahl(o.solo)}</p></div></div>` : L ? `<div class="so n${L.length}">${L.map(z => z.mehr ? `<div><div class="f mehr"><b>+${z.mehr}</b></div><span><em>weitere</em></span></div>` : `<div>${tagRing(z.bild, '', z.go)}<span>${zahl(z)}</span></div>`).join('')}</div>` : '');
-      return `<div class="sp-info if nacht tag${dreh ? ' dr' : ''}${fuss ? ' mf' : ''}${o.stil ? ' ' + o.stil : ''}"><i class="hi"></i><i class="ra"></i><div class="wer${o.q ? ' q' : ''}"><img src="${src(AG.pdef(id).icon)}" alt="" draggable="false">${o.q ? '<b>?</b>' : (AG.FINDS[id] ? AG.famsOf(id) : []).map((f, i) => `<i class="fz${i}" style="--c:${AG.FAMS[f].col}">${AG.famSvg(f)}</i>`).join('')}${o.p ? `<u>${AG.wannSvg('uhr')}${o.po ? `${o.po} → <b>${o.p}</b>` : `Pause ${o.p}`} Sek.</u>` : ''}</div>${dreh}
+      return `<div class="sp-info if nacht tag${dreh ? ' dr' : ''}${fuss ? ' mf' : ''}${o.stil ? ' ' + o.stil : ''}"><i class="hi"></i><i class="ra"></i><div class="wer${o.q ? ' q' : ''}"><img src="${src(AG.pdef(id).icon)}" alt="" draggable="false">${o.q ? '<b>?</b>' : (AG.FINDS[id] ? AG.famsOf(id) : []).map((f, i) => `<i class="fz${i}" style="--c:${AG.FAMS[f].col}"${WALD && !learning() ? ` data-a="tafel" data-w="${id}"` : ''}>${AG.famSvg(f)}</i>`).join('')}${o.p ? `<u>${AG.wannSvg('uhr')}${o.po ? `${o.po} → <b>${o.p}</b>` : `Pause ${o.p}`} Sek.</u>` : ''}</div>${dreh}
         <div class="ntx"><div class="t"><span>${o.name || pname(0, id)}</span>${o.stern || ''}${(o.hs || []).slice(0, 3).map(h => faceImg(h)).join('')}</div><div class="u"${o.kurz ? ` data-k="${esc(o.kurz)}"` : ''}>${o.u}</div>${mitte}${fuss ? `<div class="fu${o.dick ? ' dick' : ''}">${fuss}</div>` : ''}${o.ende || ''}</div></div>`; };
     /* Was in der letzten Zeile immer Vorrang hat: Es liegt in der Seitentasche, oder es lässt sich auf ein anderes Stück ziehen */
     const vorrang = (k, at) => { const go = ui.drag && at === 'live' ? '' : goalText(k); return go ? `<span class="go">${go}</span>` : at === 'side' ? ASIDE : ui.drag ? '' : schief(k); };
@@ -641,6 +642,7 @@
       if (s && s.p && own(s.p)) return pieceInfo(s.p);
       if (s && s.q && E.sideOn()) { const n = E.sideList(r).filter(k => !k).length; return idleInfo('Seitentasche', IF.say(n ? `${n} ${n > 1 ? 'Plätze' : 'Platz'} frei` : 'Voll', 'für Stücke jeder Größe'), row({ state: 'of', slots: [{ s: 'of', g: svg('bag') }], a: 'Zum Aufheben', b: 'Was hier liegt, wirkt nicht im Kampf' })); }
       if (s && s.o != null && r.gshop[s.o] > 0) return pieceInfo(r.gshop[s.o]);
+      const sagt = ig && ig.feld(); if (sagt) return sagt;
       const field = E.fieldArmy(r, true), lazy = r.pack.it.filter(it => E.packRests(it.k, r, field)).map(it => it.k);
       const zwei = twin(), f1 = E.packOwn(r).find(k => E.packGoals(k, 0, r).some(z => z.kind === 'fuse')), wait = starIdle();
       const nothing = !r.gshop.some(k => k > 0) && !E.packPool(r).length, fi = learning() ? firstBuy() : -1, fg = fi >= 0 && E.piece(r.gshop[fi], r);
@@ -658,11 +660,14 @@
         : of('info', 'Umräumen kostet nichts', 'Antippen zeigt die Werte');
       return r.pack.it.length && field.length ? kraftInfo(field, l2) : idleInfo('Nur was im Rucksack liegt, wirkt im Kampf.', '', l2);
     };
+    /* Die Tafel: alle Zeichen auf einen Blick (js/tafel.js). Sie öffnet sich über den Verweis neben „Angebot“ oder über das Zeichen am Stück */
+    const tafelLink = () => WALD && E.findsOn() ? `<button class="tf-link" data-a="tafel"><img src="${src('it-book')}" alt="" draggable="false">Welches Stück wozu? ›</button>` : '';
+    const tafel = id => { if (ig) ig.tat('tafel'); AG.Tafel.open({ id, onClose: redraw }); };
     const pageP = () => {
       // was hier zum ersten Mal ausliegt, trägt die Marke „Neu“ und steht ab jetzt im Sammelalbum
       if (r.gshop.filter(k => k > 0 && E.isFind(k, r)).map(k => E.findSeen(k, r)).some(Boolean)) AG.Save.write();
       return `<div class="sp-page rs">
-        <div class="sp-sec" data-z="offers">${head('Angebot', ui.sel || learning() ? hint() : '', 'ht')}
+        <div class="sp-sec" data-z="offers">${head('Angebot', ui.sel || learning() ? hint() : tafelLink(), 'ht')}
           <div class="sp-offers ${r.gfrozen ? 'frozen' : ''}" style="--n:${r.gshop.length}">${r.gshop.map(offerCard).join('')}<div class="sp-back">${svg('out')}<span>Zurückgeben</span><b></b></div>${E.sideOn() ? sideHtml(fuseSel(), mergeSel()) : ''}</div></div>
         <div class="sp-table">${bagHtml()}</div>
         ${packInfo()}</div>`;
@@ -680,13 +685,14 @@
        Angebot und Infofeld übrig bleibt (ui.th, gemessen beim Zeichnen) */
     const fitCell = () => { if (!el || !r.pack) return; const cs = getComputedStyle(el), px = v => parseFloat(v) || 0;
       setCell(cellFor(...E.packSize(), el.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight), (ui.th || 300) - (mehr() ? 31 : 0))); };
-    const draw = () => { E.tidyField(r); if (!pack()) ui.tab = 'h'; fitCell(); ui.want = ui.tab === 'p' ? gesucht() : null; { const q0 = ui.sel, k0 = ui.tab === 'p' && q0 && !q0.s && !q0.m && !q0.w ? q0.p || (q0.o != null && r.gshop[q0.o]) || 0 : 0; ui.da = k0 > 0 ? new Set(passend(k0)) : null; } r.pack && r.pack.it.forEach(it => { ui.rot[it.k] = it.r; }); return top() + (ui.tab === 'p' ? pageP() : pageH()) + btns(); };
+    const draw = () => { E.tidyField(r); if (!pack()) ui.tab = 'h'; if (ig) ig.schau(); fitCell(); ui.want = ui.tab === 'p' ? gesucht() : null; { const q0 = ui.sel, k0 = ui.tab === 'p' && q0 && !q0.s && !q0.m && !q0.w ? q0.p || (q0.o != null && r.gshop[q0.o]) || 0 : 0; ui.da = k0 > 0 ? new Set(passend(k0)) : null; } r.pack && r.pack.it.forEach(it => { ui.rot[it.k] = it.r; }); return top() + (ui.tab === 'p' ? pageP() : pageH()) + btns(); };
     const paint = () => { el.innerHTML = draw(); const n = q('.sp-table'); if (n && n.clientHeight !== ui.th) { ui.th = n.clientHeight; el.innerHTML = draw(); } };
 
     let el = null;
     const s = AG.UI.sheet('', { center: true, cls: `narrow station recruit shop gross${E.sideOn() ? '' : ' ohne'}` });
     el = s.el; el.parentNode.classList.add('shop-wrap'); 
     const q = x => el.querySelector(x), qa = x => [...el.querySelectorAll(x)];
+    if (AG.Igel) ig = AG.Igel.laden({ E, r, ui, q, own, pack, learning, firstBuy, coach: () => coach(), rectOf: n => n.getBoundingClientRect(), rotOf, name: k => pname(k), redraw: () => redraw() });
     paint();   // erst jetzt zeichnen: Die Größe der Felder richtet sich nach dem Fenster (fitCell)
     /* Infofeld: Name und Zeile darunter passen sich dem Platz neben Gesichtern und Knopf an */
     const fitInfo = () => { const n = q('.sp-info.if'); if (n && n.querySelector('.if-h')) IF.fit(n); if (n && n.matches('.tag')) fitTag(n); else if (n && n.matches('.nacht:not(.ruhe)')) fitNacht(n); const z = q('.if-nacht b'); if (z) eng(z, 15, 12); };
@@ -715,12 +721,12 @@
       if (!eng(u, 14, 12.4)) { u.innerHTML = u.innerHTML.replace('liegt etwas Passendes:', 'passt:').replace('Nichts Passendes da.', 'Nichts da.'); eng(u, 14, 11); }
       namen(n.querySelector('.so'), 12); };
     const setInfoHtml = h => { const n = q('.sp-info'); if (n) { n.outerHTML = h; fitInfo(); } };
-    fitInfo();
+    fitInfo(); if (ig) ig.nach();
     let closed = false;
     const close = () => {
       if (closed) return;
       if (!r.army.length) return AG.UI.toast('Heuere zuerst mindestens einen Helden an.', '', 'i-heroes');
-      closed = true; this.lastTab = ui.tab;
+      closed = true; this.lastTab = ui.tab; if (ig) ig.zu();
       delete r.recruit; AG.Save.write(); AG.UI.untip && AG.UI.untip(); s.close();
       this._shop = null;
       if (onClose) onClose(); else this.refresh();
@@ -734,6 +740,7 @@
       if (ui.tab === 'p') { if (schlief) erwacht([...schlief].filter(k => !ui.schlaf.has(k) && E.packHas(k, r))); staub(); }
       // Sternfunken oben im Kampf gleich mitzählen
       const bc = AG.Battle && AG.Battle.active() && AG.Battle.q('coins'); if (bc) bc.textContent = r.coins;
+      if (ig) ig.nach();
       lesson();
     };
     /* Was seit eben zusammen wirkt, leuchtet kurz auf: seine Marke im Rucksack und die Zeile im Infofeld */
@@ -765,6 +772,7 @@
     /* Karte nach kurzer Pause zeigen – nie, während der Finger gerade etwas zieht */
     const calm = (ms, fn) => setTimeout(() => { if (closed) return; if (d || ui.drag) return calm(120, fn); fn(); }, ms);
     const lesson = () => {
+      if (ig) return;   // im Flüsterwald zeigt es der Igel als Handgriff
       if (closed || teaching || !pack() || ui.tab !== 'p' || ui.drag || d || (PK().seen || 0) < 2) return;
       const S = AG.Save.state, U = S.unl || (S.unl = {});
       const starry = k => { const g = E.piece(k, r); return !!(g && g.h && AG.STAR.count(g.id)); }, mz = mergeSel();
@@ -844,6 +852,7 @@
     const buySide = (i, slot) => { const k = r.gshop[i]; if (!E.sideBuy(i, slot)) return false; ui.sel = { p: k }; if ((PK().seen || 0) < 2) { PK().seen = 2; AG.Save.write(); } return true; };
     /* Verschmelzen (Knopf oder Ablegen auf dem gleichen Fundstück): to = Ergebnis der Regeln */
     const merged = to => {
+      if (ig && to) ig.tat(to.mix ? 'mix' : 'join');
       ui.sel = to ? { p: to.k } : null; redraw();
       if (!to) return;
       const n = q(`.sp-it[data-k="${to.k}"]`), nm = id => esc(AG.FINDS[id].name); if (n) n.classList.add('born');
@@ -875,12 +884,15 @@
         const act = a.dataset.a, p = ui.tab === 'p';
         if (act === 'done') return close();
         if (act === 'was') return zeig(a, a.dataset);
+        if (act === 'igel') return ig && ig.weiter();
+        if (act === 'tafel') return tafel(a.dataset.w);
         if (act === 'roll') { if (p ? E.packRoll() : E.reroll()) { ui.sel = null; redraw(); } return; }
         if (act === 'lock') { const on = p ? E.packFreeze() : E.toggleFreeze(); AG.UI.toast(p ? (on ? 'Angebot eingefroren' : 'Angebot aufgetaut') : (on ? 'Laden eingefroren' : 'Laden aufgetaut'), '', on ? 'itm-f_eiskristall' : 'i-shop'); return redraw(); }
         if (act === 'fuse') {
           const z = fuseSel(); if (!z) return redraw();
           const was = esc(AG.ITEMS[E.piece(z.k, r).id].name), fn = esc(AG.FINDS[E.piece(z.f, r).id].name), to = E.packFuse(z.f, z.k);
           if (!to) return redraw();
+          if (ig) ig.tat('fuse');
           ui.sel = { p: z.k }; redraw();
           const n = q(`.sp-it[data-k="${z.k}"]`); if (n) n.classList.add('born');
           return AG.UI.toast(`<b>${esc(AG.ITEMS[to].name)}</b> – aus ${was} und ${fn}`, 'good', AG.ITEMS[to].icon);
@@ -1254,6 +1266,7 @@
     /* Karte beim ersten Laden mit Rucksack (wie die Karten für neue Gebäude) */
     const introCard = () => {
       if (closed || !pack() || PK().seen) return;
+      if (ig) { PK().seen = 1; AG.Save.write(); return; }
       const S = AG.Save.state, has = E.packNews(r), I = AG.unlockDef('rucksack');
       PK().seen = 1; if (S.unl) S.unl.rucksack = 1; AG.Save.write();
       const have = new Set(r.army.map(a => a.id)), list = r.gear.filter(g => have.has(g.h));
@@ -1277,7 +1290,7 @@
       return { el: card, drag: [A.left + A.width / 2, A.top + A.height / 2, B.left + PAD + at.x * PITCH + span(w) / 2, B.top + PAD + at.y * PITCH + span(h) / 2] };
     };
     this._shop = { ui, redraw, close, coach, learning };
-    if (pack() && !PK().seen) setTimeout(introCard, 450);
+    if (pack() && !PK().seen) { if (ig) introCard(); else setTimeout(introCard, 450); }
     lesson();
   };
 })();

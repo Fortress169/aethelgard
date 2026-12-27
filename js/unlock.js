@@ -35,6 +35,8 @@ AG.Unlock = {
 
   show(u, scr) {
     const S = AG.Save.state;
+    // Im Flüsterwald bringt der Igel alles für den Rucksack als Handgriff bei (js/igel.js): Die Karte zeigt nur, was es jetzt zu finden gibt
+    if ((u.pack || u.ex) && !u.go && AG.Igel && AG.Igel.wald()) return this.neu(u);
     S.unl[u.id] = 1; if (scr !== 'village' || !u.go) (S.pk = S.pk || {}).cardEx = S.ex || 0;
     // die Dorfkasse startet nicht leer: zwei Stunden Gold liegen schon bereit
     if (u.id === 'kasse') S.till = Date.now() - 2 * 3600000;
@@ -44,6 +46,21 @@ AG.Unlock = {
     const s = this.card(u, () => { AG.UI.badges(); if (AG.UI.tab === 'village' && !AG.UI.viewName) AG.UI.rerender(); });
     const go = s.el.querySelector('[data-a=visit]');
     if (go) go.onclick = () => { s.close(); setTimeout(() => this.visit(u), 60); };
+  },
+
+  /* Nur Bilder: was mit der nächsten Expedition im Wald dazukommt */
+  neu(u) {
+    const S = AG.Save.state, P = S.pk = S.pk || {}, reihe = u.ex && !P.vet ? AG.newFinds(u.ex) : '';
+    S.unl[u.id] = 1; if (u.pack && !P.seen) P.seen = 1;
+    if (reihe) P.cardEx = S.ex || 0;
+    AG.Save.write(); if (!reihe) return;
+    const s = AG.UI.sheet(`<div class="mx-pop-in np ul-card ul-neu">
+        <div class="np-kicker">Im Flüsterwald</div>
+        <h3>Neu zu finden</h3>
+        ${reihe}
+        <div class="mx-row one"><button class="mx-btn gold" data-a="later">Weiter</button></div>
+      </div>`, { center: true, cls: 'mx-pop ul-pop', onClose: () => AG.UI.badges() });
+    s.el.querySelector('[data-a=later]').onclick = s.close;
   },
 
   /* Die Karte selbst (auch der Laden zeigt sie, wenn dort zum ersten Mal ein Fundstück liegt oder sich etwas vereinen lässt) */

@@ -1,5 +1,6 @@
 /* Geführter erster Lauf: ein leuchtender Rahmen und ein kurzer Satz zeigen den nächsten Schritt.
    Nichts blockiert – man kann jederzeit etwas anderes tippen. Endet mit dem ersten gewonnenen Kampf.
+   Im Laden und beim Aufstellen spricht im Flüsterwald der Igel (js/igel.js); Rahmen und Punkt zeichnet auch für ihn diese Datei.
    Danach (und für alte Spielstände) gibt es nur noch einmalige Tipps beim ersten Öffnen von Helden und Beute. */
 AG.Tut = {
   start() {
@@ -20,10 +21,10 @@ AG.Tut = {
     const E = AG.Expedition, run = E.run && E.run(), B = AG.Battle;
     const rc = $('.sheet.recruit');
     if (rc) {
-      const c = rc.querySelector('.rc-card:not(.off):not(.empty)');
-      if (run && !run.army.length) return c && { el: c, below: true, text: 'Heuere deinen ersten Helden an – er ist gratis.' };
+      const c = rc.querySelector('.rc-card:not(.off):not(.empty)'), igel = AG.Igel && AG.Igel.an(run);   // der Igel sagt es unten im Infofeld
+      if (run && !run.army.length) return c && { el: c, below: true, text: igel ? '' : 'Heuere deinen ersten Helden an – er ist gratis.' };
       // solange noch Platz auf dem Feld ist und Sternfunken reichen: weiter anheuern (allein verliert man den ersten Kampf)
-      if (c && run && run.army.length < E.teamSize()) return { el: c, below: true, text: 'Mehr Helden, mehr Chancen: noch einen!' };
+      if (c && run && run.army.length < E.teamSize()) return { el: c, below: true, text: igel ? '' : 'Mehr Helden, mehr Chancen: noch einen!' };
       return { el: rc.querySelector('[data-a=done]') };
     }
     const np = $('.np-pop [data-a=go]');
@@ -58,11 +59,11 @@ AG.Tut = {
     if (!T || !AG.UI.inGame || document.hidden) return this.hide();
     this.once(T);
     let s = null;
-    try { s = T.done ? this.later() : this.step(); } catch (e) { s = null; }
-    if (!s || (!s.el && !s.drag)) return this.hide();
+    try { s = (AG.Igel && AG.Igel.zeig()) || (T.done ? this.later() : this.step()); } catch (e) { s = null; }
+    if (!s || (!s.el && !s.rect && !s.drag)) return this.hide();
     // Liegt ein anderes Fenster über dem Ziel (z. B. der Gegner-Bildschirm), leuchtet nichts durch
     const oben = [...document.querySelectorAll('.sheet-wrap')].filter(w => w.getClientRects().length).pop();
-    if (oben && s.el && !oben.contains(s.el)) return this.hide();
+    if (oben && (s.el || s.wo) && !oben.contains(s.el || s.wo)) return this.hide();
     const L = this.layer, ring = L.firstChild, dot = ring.nextSibling, tip = L.lastChild;
     L.classList.add('on');
     // Selbsterklärende Knöpfe bekommen nur den Rahmen, keinen zusätzlichen Satz
@@ -70,14 +71,14 @@ AG.Tut = {
     if (s.text && tip.textContent !== s.text) tip.textContent = s.text;
     // Rahmen um ein Ziel, wandernder Punkt für einen Griff – oder beides zusammen
     let r = null;
-    if (s.el) {
-      r = s.el.getBoundingClientRect();
+    if (s.el || s.rect) {
+      r = s.el ? s.el.getBoundingClientRect() : s.rect;
       if (!r.width) return this.hide();
-      const pad = s.pad != null ? s.pad : 6, round = Math.abs(r.width - r.height) < 6;
+      const pad = s.pad != null ? s.pad : 6, round = !s.rund && Math.abs(r.width - r.height) < 6;
       Object.assign(ring.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px',
-        borderRadius: round ? '50%' : '16px' });
+        borderRadius: round ? '50%' : `${s.rund || 16}px` });
     }
-    ring.style.display = s.el ? 'block' : 'none';
+    ring.style.display = r ? 'block' : 'none';
     dot.style.display = s.drag ? 'block' : 'none';
     if (s.drag) {
       const [x1, y1, x2, y2] = s.drag;
