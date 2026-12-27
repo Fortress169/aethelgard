@@ -1,0 +1,28 @@
+/* Infofeld eines wachen Stücks: der Tag, das Gegenstück zur Nacht (css/nacht.css). Links steht das Stück in der Sonne, rechts der Anlass und was dann geschieht. */
+.tag > .hi { background: #f7e3b4 url(../assets/backgrounds/abspann.webp) no-repeat -150px -132px / 440px auto; }
+.tag > .hi::after { background: linear-gradient(90deg, rgba(255,244,214,0) 16%, rgba(255,243,212,.9) 33%, #fff3d6 42%); }
+.tag > .wer { height: 100px; margin-top: -50px; display: block; }
+.tag > .wer::before { left: -8px; right: -8px; top: 2px; bottom: auto; height: 82px; background: radial-gradient(circle, rgba(255,250,220,.95) 20%, rgba(255,226,140,.5) 48%, transparent 70%); }
+.tag > .wer img { position: absolute; left: 9px; top: 7px; width: 68px; height: 68px; filter: drop-shadow(0 2px 2px rgba(70,35,0,.5)); }
+.tag > .wer > i { position: absolute; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--c); color: #fff; display: grid; place-items: center; box-shadow: 0 0 0 1.5px #fff8e4, 0 1px 3px rgba(60,30,0,.5); } .tag > .wer > i svg { width: 13px; height: 13px; fill: currentColor; } .tag > .wer > .fz0 { left: 0; } .tag > .wer > .fz1 { right: 0; }
+.tag > .wer u { left: 0; right: 0; bottom: 3px; width: auto; height: 18px; border-radius: 9px; display: flex; align-items: center; justify-content: center; gap: 3px; font: 700 11.5px/18px var(--body); color: #ffedc4; background: rgba(66,34,10,.86); box-shadow: none; white-space: nowrap; } .tag > .wer u svg { width: 12px; height: 12px; fill: none; stroke: #ffd977; }
+.tag > .ntx { justify-content: center; }
+.tag .t { color: #3d2107; text-shadow: none; display: flex; align-items: center; gap: 5px; height: 22px; } .tag .t .st { color: #d98a12; font-size: 13px; } .tag .t img { width: 22px !important; height: 22px !important; border-radius: 50%; position: static !important; margin: 0; flex: none; }
+.tag .u { color: #5a3a1a; text-shadow: none; } .tag .u b { color: #3d2107; }
+.tag .ein { display: flex; align-items: center; gap: 7px; height: 46px; padding-left: 5px; margin-top: 2px; white-space: nowrap; }
+.tag .ein .f { flex: none; } .tag .ein > div:last-child { min-width: 0; color: #2f7a2c; line-height: 24px; }
+.tag .ein small { display: block; font: 700 13px/16px var(--body); color: #5a3a1a; } .tag .ein b { font: 800 22px/25px var(--head); } .tag .ein em { font: 700 14px/25px var(--body); font-style: normal; }
+.tag .fu { font: 500 13px/16px var(--body); color: #6b4a26; padding-left: 5px; white-space: nowrap; overflow: hidden; } .tag .fu b { color: #2f7a2c; }
+.tag .so { margin-top: 2px; } :is(.nacht, .tag) .so.n2 { grid-template-columns: 1fr 1fr; } .tag .so.n4 { grid-template-columns: repeat(4, 1fr); }
+.tag .so span { color: #5a3a1a; text-shadow: none; font-size: 13px; } .tag .so span b { color: #2f7a2c; font-weight: 800; }
+.tag.werte .so span b { font: 800 16px/16px var(--head); }
+/* Nacht: Was es weckt, aber nicht da ist, bleibt blass */
+.nacht .so.pr > div:not(.da) .f { filter: grayscale(.85) brightness(.72); opacity: .8; } .nacht .so.pr > div:not(.da) span { color: #aeb9d8; }
+.nacht .so.pr .da .f::after { content: ''; position: absolute; right: -3px; top: -3px; width: 18px; height: 18px; border-radius: 50%; background: #3f9a3a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.800l4.700 4.700L19 7.500' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat; box-shadow: 0 0 0 1.5px #fff; }
+.nacht .u .ja { color: #ffd35c; }
+/* Pfeil von einem Stück zum nächsten: golden und größer */
+.sp-arr path { fill: #ffc531; } .sp-arr path:first-child { stroke: #4a2406; stroke-width: 5; } .sp-arr path + path { stroke: #fff6da; stroke-width: 1.6; }
+/* Passt zum Gewählten: goldener Rand. Gewählt ist nur eins, das trägt den weißen Ring. */
+.sp-offers .sp-card.passt { box-shadow: 0 0 0 2.5px #f0b030, 0 0 12px 3px rgba(255,190,60,.9); }
+.tag .t { overflow: visible; } .tag .t img { width: 21px !important; height: 21px !important; }
+.tag > .if-turn, .nacht > .if-turn { right: 13px; top: 12px; } .tag .u { padding-right: 2px; }

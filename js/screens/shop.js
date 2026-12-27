@@ -181,7 +181,7 @@
   };
   /* Für die Karten: das Fundstück id, wie es am Finger über dem Feld (x, y) hängt (q: Rezept, dessen Teile geheim bleiben) */
   const hung = (id, x, y, q) => `<div class="sp-it hung ${findCls(id)}" style="${AG.famVars(id)};left:${PAD + x * PITCH + C * 0.34}px;top:${PAD + y * PITCH - C * 0.3}px;width:${C}px;height:${C}px">${q ? '<b class="sp-q">?</b>' : picture(id, 0, C, C, false, hasNum(id)) + signs(id)}</div>`;
-  const ARR2 = ['M12 0.6L19.800 10.600H4.200Z', 'M12 23.400L4.200 13.400H19.800Z'], ARR = 'M12 4.2L20.5 14.8Q21.6 18.8 17.8 18.6L12 16.4 6.2 18.6Q2.4 18.8 3.5 14.8Z';   // Pfeil von einem Stück zum nächsten, einfach und in beide Richtungen
+  const ARR2 = ['M12 0.6L19.800 10.600H4.200Z', 'M12 23.400L4.200 13.400H19.800Z'], ARR = 'M12 1.500L22 12.500H16V22H8V12.500H2Z';   // Pfeil von einem Stück zum nächsten, einfach und in beide Richtungen
   /* Die Sternfelder eines Stücks links oben im Bild: erfüllt oder noch leer */
   const sternfelder = (id, on) => AG.Expedition.starSpots(id, 0, 0, 0).map(sp => marke(fuge(sp, 2, 2), { stern: 1, leer: !on })).join('');
   /* Bilder der Karten „Fundstücke“, „Familien“, „Auslöser“, „Sternfelder“, „Verschmelzen“, „Seitentasche“, „Rezepte“, „Aufladen“, „Leitstücke“, „Der große Rucksack“ und „Vereinen“ */
@@ -341,7 +341,7 @@
       if (!(k > 0)) return '<div class="sp-card gone"></div>';
       const g = E.piece(k, r), I = AG.pdef(g.id), blk = E.packBlock(i, r), sel = ui.sel && (ui.sel.o === i || inOffer() === k), up = g.h ? 0 : E.twinStars(g.id, g.s || 1, r);
       // weckt das gewählte, schlafende Stück – oder tritt neben denen zurück, die es wecken
-      const wk = !ui.want || ui.want.H.wo !== 'angebot' ? '' : ui.want.H.ks.includes(k) ? 'passt' : up ? '' : 'matt';
+      const wk = !ui.da || ui.drag || sel ? '' : ui.da.has(k) ? 'passt' : ui.want && !up ? 'matt' : '';
       // ein Fundstück, das zurückgegeben wurde, zeigt seine Sterne und (Keimling) sein Wachstum auch auf der Karte
       // golden: Das gleiche Fundstück liegt schon im Rucksack – daraufgezogen wird es so stark
       const fp = g.h ? '' : `${up ? `<i class="up2">${AG.starStr(up)}</i>` : g.nw ? '<i class="plus neu">Neu</i>' : ''}${findPills(g.id, g.s || 1, false, g.gr || null)}`, price = E.packPrice(k, r);
@@ -402,6 +402,10 @@
     /* ---------- Schlafende Stücke ---------- */
     /* Ist ein Stück gewählt, das im Kampf nichts tut: was ihm fehlt (n) und welche Stücke es wecken (H) – sonst null */
     const gesucht = () => { const s = ui.sel, k = s && !s.s && !s.m && !s.w && s.p, n = k && E.packHas(k, r) && E.need(k, r); return n ? { k, n, H: E.needHilft(k, n, r) } : null; };
+    /* Welche Stücke im Angebot, in der Tasche und im Rucksack mit Stück k zusammen wirken würden */
+    const passend = k => { if (!k || !own(k) && !r.gshop.includes(k)) return []; const n = E.packHas(k, r) && E.need(k, r), alle = [...r.gshop, ...(E.sideOn() ? E.sideList(r) : []), ...r.pack.it.map(i => i.k)].filter(o => o > 0 && o !== k);
+      if (n) return n.ja ? alle.filter(o => { const g = E.piece(o, r); return n.ja(g.id) && !(n.st && (g.s || 1) >= n.st) && (!g.h || !!E.wearer(g.h, E.fieldArmy(r, true))); }) : [];
+      const a = E.piece(k, r); return a.h ? [] : alle.filter(o => { const b = E.piece(o, r); return !b.h && AG.wirktMit(a.id, b.id); }); };
     /* Wohin das „zZ“ an einem schlafenden Stück kommt: möglichst oben rechts, nie auf ein Zeichen, einen Stern oder eine Marke (marks: Mitten im Rucksack) */
     const zzAt = (it, marks) => {
       const g = E.piece(it.k, r), sh = AG.shapeOf(g.id, it.r), w = span(sh[0]), h = span(sh[1]), e = ends(g.id, it.r), n = g.h ? 0 : AG.famsOf(g.id).length, l = PAD + it.x * PITCH, o = PAD + it.y * PITCH;
@@ -426,7 +430,7 @@
       if (mz && mz.to.mix) { const g = E.piece(mz.a, r), id = g.id; g.id = mz.to.id; E.krSecs(r, field, r.pack.it.filter(it => it.k !== mz.b)).forEach((v, k) => secs.set(k, v)); g.id = id; }
       const s = ui.sel || {}, k0 = fz || mz || s.s ? 0 : s.p || (s.o != null && r.gshop[s.o]) || 0, sel = k0 && E.packHas(k0, r) ? k0 : 0, stars = starsNow(grid, field), P = paare(field);
       // Worauf man das gewählte Stück ziehen könnte (auch eins aus der Tasche oder dem Angebot)
-      const goals = new Set(k0 > 0 ? partners(k0) : []), wk = ui.want && !ui.drag ? ui.want.H.ks : [];
+      const goals = new Set(k0 > 0 ? partners(k0) : []), wk = ui.drag ? [] : ui.want ? ui.want.H.ks : ui.da && s.o != null ? [...ui.da] : [];
       // Ist im Rucksack etwas gewählt, tritt zurück, was damit nichts zu tun hat: Es leuchten das Stück und alles, was mit ihm zusammen wirkt oder ihm hilft
       const mit = new Set(fz ? [fz.f, fz.k] : mz ? [mz.a, mz.b] : s.s ? [s.p] : sel ? [sel, ...goals, ...wk] : []), air = new Set();
       if (sel) P.forEach(z => { if (z.a === sel && z.sp) air.add(z.sp.nx + ',' + z.sp.ny); else if (z.a === sel) mit.add(z.b); else if (z.b === sel) mit.add(z.a); });
@@ -528,28 +532,62 @@
       return null; };
     /* Infofeld für ein Stück. at: 'live' = es liegt im Rucksack (oder läge beim Loslassen dort), 'side' = in der Seitentasche, 'air' = Angebot oder am Finger */
     const placeOf = k => E.packHas(k, r) ? 'live' : E.sideAt(k, r) >= 0 ? 'side' : 'air';
-    const pieceInfo = (k, at = placeOf(k)) => { const n = at === 'live' && E.need(k, r); return n ? nachtInfo(k, n) : wachInfo(k, at); };
+    const pieceInfo = (k, at = placeOf(k)) => { const n = at === 'live' && E.need(k, r); return n ? nachtInfo(k, n) : tagInfo(k, at) || wachInfo(k, at); };
     const wachInfo = (k, at) => !E.isFind(k, r) ? gearInfo(k, at) : AG.FINDS[E.piece(k, r).id].wald ? waldInfo(k, at) : findInfo(k, at);
     /* „Drehen“ sitzt rechts oben im Infofeld */
     const turnBtn = k => !ui.drag && AG.turnsOf(E.piece(k, r).id) > 1 && E.sideAt(k, r) < 0 ? `<button class="if-turn" data-a="turn" aria-label="Drehen">${svg('turn')}</button>` : '';
     /* Infofeld eines schlafenden Stücks: die Nacht, darin das Stück und in goldenen Fassungen, was es weckt. Was davon schon da ist
        (im Rucksack, in der Tasche oder im Angebot), leuchtet. Antippen zeigt, was ein Stück macht. */
     const nachtInfo = (k, n) => {
-      const id = E.piece(k, r).id, H = E.needHilft(k, n, r), eins = H.L.length > 1, das = `<b>${eins ? 'eins davon' : 'das hier'}</b>`, nm = h => AG.HEROES[h].name, da = h => r.army.some(a => a.id === h);
+      const id = E.piece(k, r).id, H = E.needHilft(k, n, r), da0 = n.ja ? passend(k) : [], eins = H.L.length > 1, das = `<b>${eins ? 'eins davon' : 'das hier'}</b>`, nm = h => AG.HEROES[h].name, da = h => r.army.some(a => a.id === h);
       const fass = (bild, name, cls = '', tipp = '') => `<div class="${cls}"><button class="f"${tipp ? ` data-a="was" ${tipp}` : ' tabindex="-1"'} aria-label="${name}">${bild}</button><span>${name}</span></div>`, im = icon => `<img src="${src(icon)}" alt="" draggable="false">`;
       const stueck = z => fass(im(AG.pdef(z.id).icon) + (z.h ? faceImg(z.h) : ''), IF.name(z.id, 14), z.da ? 'da' : '', `data-w="${z.id}"${z.h ? ` data-h="${z.h}"` : ''}`), held = h => fass(`<img class="hd" src="assets/heroes/${AG.picSkin(h)}_face.webp" alt="" draggable="false">`, nm(h), da(h) ? 'da' : '', `data-h="${h}"`);
-      let u, so;
+      let u, so, da1 = '';
       if (n.art === 'held') { const hs = n.h ? [n.h] : r.army.slice(0, 3).map(a => a.id); u = n.h ? da(n.h) ? `Stell <b>${nm(n.h)}</b> auf das Feld:` : `Hol <b>${nm(n.h)}</b> in deine Gruppe:` : hs.length ? 'Stell <b>einen Helden</b> auf das Feld:' : 'Heuere zuerst <b>einen Helden</b> an.'; so = [...new Set(hs)].map(held); }
       else if (n.art === 'ecke') { const [W, Z] = E.packSize(), z = Math.min(13, Math.floor(50 / Math.max(W, Z))); u = 'Zieh es in <b>eine Ecke</b>:'; so = [`<div class="da"><div class="eck" style="grid-template-columns:repeat(${W},${z - 2}px);grid-auto-rows:${z - 2}px">${Array.from({ length: W * Z }, (_, i) => `<i${(i % W === 0 || i % W === W - 1) && (i < W || i >= W * (Z - 1)) ? ' class="e"' : ''}></i>`).join('')}</div></div>`]; }
       else if (n.art === 'leer') { u = 'Lass daneben <b>ein Feld</b> frei:'; so = [fass(im(AG.pdef(id).icon), pname(k)), '<div class="da"><div class="f leer"></div><span>Freies Feld</span></div>']; }
       else if (n.art === 'erst') { u = `Weck zuerst <b>${n.ks.length > 1 ? 'eins davon' : 'das hier'}</b> auf:`; so = n.ks.slice(0, 3).map(o => stueck({ id: E.piece(o, r).id, da: 1 }).replace('data-a="was"', `data-go="${o}"`)); }
       else if (!H.L.length) { u = 'Leg <b>Ausrüstung</b> daneben:'; so = [['it-sword', 'Waffe'], ['it-armor', 'Rüstung'], ['it-helmet', 'Helm']].map(z => fass(im(z[0]), z[1])); }
       else { const wer = (n.fuer || []).map(nm);
-        u = n.stern ? 'Leg <b>einen goldenen Stern</b> daneben:' : n.was && H.wo !== 'sack' ? `Leg <b>${n.was}</b> daneben:` : n.nah ? `${n.nicht ? 'Es wirkt je Held nur einmal.<br>' : ''}Leg ${das} ${n.links ? 'links ' : ''}daneben:` : wer.length ? `Leg ${das} zu ${wer.length > 2 ? 'denselben Helden' : wer.join(' und ')}:` : `${das.replace('>e', '>E').replace('>d', '>D')} weckt es auf:`; so = H.L.map(stueck); }
+        u = n.stern ? 'Leg <b>einen goldenen Stern</b> daneben:' : n.was && H.wo !== 'sack' ? `Leg <b>${n.was}</b> daneben:` : n.nah ? `${n.nicht ? 'Es wirkt je Held nur einmal.<br>' : ''}Leg ${das} ${n.links ? 'links ' : ''}daneben:` : wer.length ? `Leg ${das} zu ${wer.length > 2 ? 'denselben Helden' : wer.join(' und ')}:` : `${das.replace('>e', '>E').replace('>d', '>D')} weckt es auf:`; so = H.L.map(stueck);
+        const orte = [['im Angebot', r.gshop], ['in der Tasche', E.sideOn() ? E.sideList(r) : []], ['im Rucksack', r.pack.it.map(i => i.k)]].filter(z => da0.some(o => z[1].includes(o))).map(z => z[0]); da1 = orte[0] === 'im Rucksack' || (orte.length && n.nah && H.wo === 'sack') ? '' : orte.length ? `<b class="ja">${orte[0].replace('im A', 'Im A').replace('in d', 'In d').replace('im R', 'Im R')}</b> liegt etwas Passendes:` : '<b>Nichts Passendes da.</b> Gesucht:'; }
       const dreh = turnBtn(k);
       return `<div class="sp-info if nacht${dreh ? ' dr' : ''}"><i class="hi"></i><i class="ra"></i><button class="wer" data-a="was" data-w="${id}" data-k0="${k}" aria-label="Was macht ${esc(pname(k))}?">${im(AG.pdef(id).icon)}<u>i</u></button><span class="zz g"><i>z</i><i>z</i><i>Z</i></span>${dreh}
-        <div class="ntx"><div class="t">${pname(k)}<i> ${schlaeft(id)}</i></div><div class="u">${u}</div><div class="so">${so.join('')}</div></div></div>`;
+        <div class="ntx"><div class="t">${pname(k)}<i> ${schlaeft(id)}</i></div><div class="u">${da1 || u}</div><div class="so n${so.length}${da1 ? ' pr' : ''}">${so.join('')}</div></div></div>`;
     };
+    /* Infofeld eines wachen Stücks: der Tag. Erst der Anlass („Wenn Pippa kritisch trifft:“), darunter, was dann geschieht, mit der echten Zahl. */
+    const WENN = { uhr: (n, s) => `alle <b>${s} Sekunden</b>`, start: () => 'zu <b>Kampfbeginn</b>', krit: n => `<b>${n} kritisch trifft</b>`, treffer: n => `<b>${n} trifft</b>`, faehig: n => `<b>${n}s Fähigkeit wirkt</b>`, faellt: () => '<b>ein Gegner fällt</b>', heil: n => `<b>${n} geheilt wird</b>`, gift: n => `<b>${n} vergiftet</b>`, schild: n => `<b>${n} Schild bekommt</b>`, getroffen: n => `<b>${n} getroffen wird</b>`, nachbar: () => '<b>ein Stück daneben wirkt</b>' };
+    const STATIC = { hp: 'ic_heart', atk: 'it_sword', def: 'it_shield', spd: 'it_boots', crit: 'it_dagger', ls: 'f_blutstein', mana: 'it_crystal', regen: 'it_herb' };
+    const tagBox = (k, o) => { const g = E.piece(k, r), id = g.id, dreh = turnBtn(k), im = s => `<img src="${s}" alt="" draggable="false">`;
+      const ring = (bild, cls = '') => `<div class="f ${cls}">${im(bild)}</div>`;
+      const zeile = o.solo ? `<div class="ein">${ring(o.solo.bild)}<div><small>${o.solo.a}</small><b>${o.solo.n}</b> <em>${o.solo.w}</em></div></div>` : `<div class="so n${o.viele.length}">${o.viele.map(z => `<div>${ring(z.bild)}<span>${z.t}</span></div>`).join('')}</div>`;
+      return `<div class="sp-info if nacht tag${dreh ? ' dr' : ''}${o.cls || ''}"><i class="hi"></i><i class="ra"></i><div class="wer">${im(src(AG.pdef(id).icon))}${(g.h ? [] : AG.famsOf(id)).map((f, i) => `<i class="fz${i}" style="--c:${AG.FAMS[f].col}">${AG.famSvg(f)}</i>`).join('')}${o.p ? `<u>${AG.wannSvg('uhr')}Pause ${o.p} Sek.</u>` : ''}</div>${dreh}
+        <div class="ntx"><div class="t">${pname(k)}${g.p ? ` +${g.p}` : ''}${!g.h && g.s > 1 ? ` <span class="st">${AG.starStr(g.s)}</span>` : ''}${(o.who || []).map(h => faceImg(h)).join('')}</div><div class="u">${o.u}</div>${zeile}${o.fuss ? `<div class="fu">${o.fuss}</div>` : ''}</div></div>`; };
+    const undL = L => L.length < 2 ? L.join('') : `${L.slice(0, -1).join(', ')} und ${L[L.length - 1]}`, oderL = L => undL(L).replace(/ und (?=[^ ]+$)/, ' oder ');
+    const tagInfo = (k, at) => {
+      const g = E.piece(k, r), field = E.fieldArmy(r, true), live = at === 'live', namen = hs => hs.length > 2 ? 'alle drei' : undL(hs.map(a => AG.HEROES[a.id].name));
+      if (g.h) { const S = AG.itemStats({ id: g.id, plus: g.p || 0 }), l = L.stats(AG.ITEMS[g.id]).map(x => ({ bild: AG.szeneBild(STATIC[x]), n: L.fmt(x, S[x]), w: AG.STATS[x].name })), u = IF.perk(g.id) || `Stärkt <b>${AG.HEROES[g.h].name}</b> den ganzen Kampf`; if (E.starsOn() && AG.STAR.count(g.id)) return '';
+        return tagBox(k, l.length === 1 ? { u, who: [g.h], solo: { bild: l[0].bild, a: `Für ${AG.HEROES[g.h].name}`, n: l[0].n, w: l[0].w } } : { u, who: [g.h], cls: ' werte', viele: l.map(x => ({ bild: x.bild, t: `<b>${x.n}</b> ${x.w}` })) }); }
+      const D = AG.FINDS[g.id]; if (!D.wald) return '';
+      const w = live ? E.wald(r, field).get(k) : null, st = live ? E.findState(k, r, field) : { id: g.id, s: g.s || 1 }, a = AG.szene(st, { k }), hs = w && w.hs.length ? w.hs : [{ id: a.id }], n = oderL(hs.slice(0, 2).map(x => AG.HEROES[x.id].name));
+      const fam = (x, y) => AG.famsOf(E.piece(x, r).id).filter(f => AG.famsOf(E.piece(y, r).id).includes(f)), bild = o => src(AG.pdef(E.piece(o, r).id).icon);
+      if (D.w.length) {
+        const spez = D.w.filter(x => ['uhr', 'start'].includes(x)), rest = D.w.filter(x => !spez.includes(x)), T = [...spez.map(x => WENN[x](n, a.p || String(AG.waldP(st)).replace('.', ','))), ...(rest.length ? [`wenn ${rest.map(x => WENN[x](n)).join(' oder ')}`] : [])], wenn = undL(T).replace(/^./, c => c.toUpperCase());
+        if (D.z && !Object.keys(D.a).length) { const P = live ? w.nb : [...ui.da || []].filter(o => E.packHas(o, r) && AG.FINDS[E.piece(o, r).id].w.length); if (!P.length) return '';
+          const wert = o => { const b = E.findState(o, r, field), z = AG.szene(b, { k: o }); return { z, hs: E.wald(r, field).get(o).hs }; };
+          if (P.length === 1) { const { z, hs: H } = wert(P[0]), f = fam(k, P[0])[0], held = WAS_H.has(Object.keys(AG.FINDS[E.piece(P[0], r).id].a)[0]);
+            return tagBox(k, { u: `${wenn}:`, p: a.p, who: hs.map(x => x.id), solo: { bild: bild(P[0]), a: `${pname(P[0])} wirkt sofort`, n: z.v[0].n, w: `${z.v[0].k}${held ? ` für ${namen(H)}` : ''}` }, fuss: f ? `Beide sind ${AG.FAMS[f].name}: <b>+15 %</b> stärker` : '' }); }
+          return tagBox(k, { u: `${wenn}, wirken sofort:`, p: a.p, who: hs.map(x => x.id), viele: P.slice(0, 4).map(o => { const v = wert(o).z.v; return { bild: bild(o), t: v.length > 1 ? v.map(x => `<b>${x.n}</b>`).join(' ') : `<b>${v[0].n}</b> ${v[0].u}` }; }) }); }
+        const aus = live ? r.pack.it.map(i => i.k).filter(o => o !== k && (E.wald(r, field).get(o) || { nb: [] }).nb.includes(k)) : [], held = WAS_H.has(Object.keys(D.a)[0]), kl = String(a.kl || '').split(',')[0];
+        const fuss = aus.length ? `${undL(aus.slice(0, 2).map(o => `<b>${pname(o)}</b>`))} ${aus.length > 1 ? 'lösen' : 'löst'} es zusätzlich aus` : '';
+        if (a.v.length === 1) return tagBox(k, { u: `${wenn}:`, p: a.uhr ? '' : a.p, who: hs.map(x => x.id), solo: { bild: a.v[0].ic ? /^f_/.test(a.v[0].ic) ? src(AG.FINDS[a.v[0].ic].icon) : AG.szeneBild(a.v[0].ic) : src(AG.pdef(g.id).icon), a: held ? `Für ${namen(hs)}, ${kl === 'jedes Mal mehr' ? 'jedes Mal mehr' : 'jedes Mal'}` : a.r.c.replace(/<[^>]*>/g, ''), n: a.v[0].n, w: a.v[0].k }, fuss });
+        return tagBox(k, { u: `${wenn}:`, p: a.uhr ? '' : a.p, who: hs.map(x => x.id), viele: a.v.map(v => ({ bild: /^f_/.test(v.ic) ? src(AG.FINDS[v.ic].icon) : AG.szeneBild(v.ic), t: `<b>${v.n}</b> ${v.u}` })) });
+      }
+      if (D.nb) { const P = live && w.hf ? w.hf : [...ui.da || []].filter(o => E.packHas(o, r)); if (!P.length) return ''; const pro = Math.round((D.nb.st || D.nb.fl) * (g.s || 1) * 100);
+        return tagBox(k, { u: live ? `Diese Stücke wirken <b>${pro} % ${D.nb.st ? 'stärker' : 'öfter'}</b>:` : `Daneben wirkt alles <b>${pro} % ${D.nb.st ? 'stärker' : 'öfter'}</b>:`, viele: P.slice(0, 4).map(o => ({ bild: bild(o), t: pname(o, null) })) }); }
+      return '';
+    };
+    const WAS_H = new Set(['atk', 'wolf', 'krit', 'tempo', 'def', 'amp', 'mana', 'heil', 'schild']);
     const schlaeft = id => /(stiefel|schuhe|sohlen|flügel)$/i.test(IF.clean(AG.pdef(id).name)) ? 'schlafen' : 'schläft';
     /* Nichts gewählt, aber manches schläft: ein Streifen Nacht mit den Schläfern */
     const nachtRow = ks => { const viele = ks.length > 1, z = viele && (ks.length > 8 ? ks.length : IF.N[ks.length].replace(/^./, c => c.toUpperCase()));
@@ -714,7 +752,7 @@
        Angebot und Infofeld übrig bleibt (ui.th, gemessen beim Zeichnen) */
     const fitCell = () => { if (!el || !r.pack) return; const cs = getComputedStyle(el), px = v => parseFloat(v) || 0;
       setCell(cellFor(...E.packSize(), el.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight), (ui.th || 300) - (mehr() ? 31 : 0))); };
-    const draw = () => { E.tidyField(r); if (!pack()) ui.tab = 'h'; fitCell(); ui.want = ui.tab === 'p' ? gesucht() : null; r.pack && r.pack.it.forEach(it => { ui.rot[it.k] = it.r; }); return top() + (ui.tab === 'p' ? pageP() : pageH()) + btns(); };
+    const draw = () => { E.tidyField(r); if (!pack()) ui.tab = 'h'; fitCell(); ui.want = ui.tab === 'p' ? gesucht() : null; { const q0 = ui.sel, k0 = ui.tab === 'p' && q0 && !q0.s && !q0.m && !q0.w ? q0.p || (q0.o != null && r.gshop[q0.o]) || 0 : 0; ui.da = k0 > 0 ? new Set(passend(k0)) : null; } r.pack && r.pack.it.forEach(it => { ui.rot[it.k] = it.r; }); return top() + (ui.tab === 'p' ? pageP() : pageH()) + btns(); };
     const paint = () => { el.innerHTML = draw(); const n = q('.sp-table'); if (n && n.clientHeight !== ui.th) { ui.th = n.clientHeight; el.innerHTML = draw(); } };
 
     let el = null;

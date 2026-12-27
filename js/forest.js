@@ -197,3 +197,10 @@
     return e;
   };
 }
+
+/* Wirken die Waldstücke a und b zusammen (eins löst das andere aus, stärkt es, zählt es oder liefert seinen Anlass)? Reihenfolge egal. */
+AG.wirktMit = (a, b) => { const F = AG.FINDS, A = F[a], B = F[b]; if (!A || !B || !A.wald || !B.wald) return false;
+  const lauf = D => D.w.length > 0, hat = (D, q) => q === '*' || (D.fam || []).includes(q), ERG = { heil: ['heil'], schild: ['schild'], gift: ['gift', 'nebel'] };
+  const eins = (x, y) => (x.z && (x.zs ? hat(y, x.zs) : 1) && lauf(y)) || (y.w.includes('nachbar') && lauf(x)) || (x.nb && (x.nb.f === 'uhr' ? y.w.includes('uhr') : hat(y, x.nb.f) && (x.nb.fl ? lauf(y) : 1))) || (x.je && x.je.t === 'sack' && hat(y, x.je.f))
+    || (x.alle && !y.glanz && (x.alle.t === 'farben' || (x.alle.t === 'gross') === y.n > 1)) || (x.eq && y.w.includes(Object.values(x.eq)[0])) || Object.keys(ERG).some(e => y.w.includes(e) && ERG[e].some(q => x.a && x.a[q]));
+  return !!(eins(A, B) || eins(B, A)); };
