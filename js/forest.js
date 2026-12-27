@@ -197,3 +197,15 @@
     return e;
   };
 }
+
+/* Wirkt Waldstück a auf Waldstück b (löst es aus, stärkt es, lässt es öfter wirken, gibt ihm einen Stern)? Dieselben Regeln wie Expedition.wald, nur ohne Rucksack. */
+AG.wirktAuf = (a, b) => { const F = AG.FINDS, x = F[a], y = F[b]; if (!x || !y || !x.wald || !y.wald) return false;
+  const lauf = D => D.w.length > 0, hat = (D, q) => q === '*' || (D.fam || []).includes(q), wirkt = lauf(y) || !!(y.je && y.je.fx) || Object.keys(y.fx).some(k => !['ward', 'lift', 'full'].includes(k));
+  return !!((x.z && (!x.zs || hat(y, x.zs)) && lauf(y)) || (x.nb && (x.nb.fl ? (x.nb.f === 'uhr' ? y.w.includes('uhr') : hat(y, x.nb.f) && lauf(y)) : hat(y, x.nb.f) && wirkt)) || (x.je && x.je.st && hat(y, x.je.f) && wirkt)
+    || (x.alle && !y.glanz && wirkt && (x.alle.t === 'farben' || (x.alle.t === 'gross') === y.n > 1)) || (x.eq && y.w.includes(Object.values(x.eq)[0])) || (x.fx.lift && !y.glanz)); };
+/* Wirken die Waldstücke a und b zusammen (eins wirkt auf das andere, zählt es, macht es nach oder liefert seinen Anlass)? Reihenfolge egal. */
+AG.wirktMit = (a, b) => { const F = AG.FINDS, A = F[a], B = F[b]; if (!A || !B || !A.wald || !B.wald) return false;
+  const hat = (D, q) => (D.fam || []).includes(q), ERG = { heil: ['heil'], schild: ['schild'], gift: ['gift', 'nebel'] }, FX = { crown: ['gift', 'nebel'], root: ['stich', 'stachel'] }, tut = (D, L) => L.some(q => D.a[q]);
+  const eins = (x, y) => (y.w.includes('nachbar') && x.w.length > 0) || (x.je && (x.je.t === 'sack' ? hat(y, x.je.f) : x.je.t === 'farben' && !!y.fam)) || (x.kopie && !y.kopie && !y.glanz)
+    || Object.keys(ERG).some(e => y.w.includes(e) && tut(x, ERG[e])) || Object.keys(FX).some(e => x.fx[e] && tut(y, FX[e]));
+  return !!(AG.wirktAuf(a, b) || AG.wirktAuf(b, a) || eins(A, B) || eins(B, A)); };

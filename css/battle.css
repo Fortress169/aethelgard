@@ -223,8 +223,6 @@ button.bs-row { width: 100%; margin: 0; padding: 0; border: 0; background: none;
 .bt-loot b[data-n] { display: inline-block; text-align: left; }
 
 /* Laden: Held kontert Rollen der nächsten Kämpfe */
-.rc-ans { position: absolute; right: 3px; top: 3px; display: flex; flex-direction: column; gap: 2px; }
-.rc-ans .afx, .rc-ans .afx.big { width: 18px; height: 18px; border-width: 1.5px; box-shadow: 0 0 0 1.5px rgba(95,207,122,.95), 0 1px 3px rgba(0,0,0,.5); }
 
 /* Kampfplan und Großangriff: dunkle Bänder am Fuß der Titelkarte, Antippen erklärt sie. Zu zweit stehen sie nebeneinander, genau halb und halb */
 .bx-bands { display: flex; margin: 4px -10px -5px; }

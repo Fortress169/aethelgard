@@ -960,13 +960,11 @@
       if (u.side !== 'hero') return;
       if (onClose) {   // im laufenden Kampf: wer noch steht, mit den Werten von jetzt
         const L = this.sim.units.filter(h => h.side === 'hero' && h.alive && this.armyOf(h)).map(h => ({ id: h.kind, st: h.stars, a: this.armyOf(h), stats: h.stats, pos: h._pos0 || null, now: this.nowOf(h), u: h }));
-        return AG.Held.open({ list: L, i: L.findIndex(e => e.u === u), field: this.boardHeroes().map(h => this.armyOf(h)).filter(Boolean), roles: this.foes.filter(f => f.alive && f.role).map(f => f.role),
-          bigs: this.foes.filter(f => f.alive && f.big && !f.boss).map(f => f.big), foot: () => [{ t: 'Weiter kämpfen', gold: 1 }], onClose });
+        return AG.Held.open({ list: L, i: L.findIndex(e => e.u === u), field: this.boardHeroes().map(h => this.armyOf(h)).filter(Boolean), foot: () => [{ t: 'Weiter kämpfen', gold: 1 }], onClose });
       }
-      const E = AG.Expedition, prep = this.phase === 'prep' && this.run.daily !== 'n', foes = this.foes.filter(f => f.alive);
+      const E = AG.Expedition, prep = this.phase === 'prep' && this.run.daily !== 'n';
       const L = [...this.boardHeroes().sort((a, b) => a.r - b.r || a.c - b.c), ...this.benchList()].map(h => ({ id: h.kind, st: h.stars, a: this.armyOf(h), stats: h.stats, pos: this.posOf(h), bench: h.bench, u: h }));
       AG.Held.open({ list: L, i: L.findIndex(e => e.u === u), field: this.boardHeroes().map(h => this.armyOf(h)).filter(Boolean),
-        roles: foes.map(f => f.role).filter(Boolean), bigs: foes.filter(f => !f.boss).map(f => f.big).filter(Boolean),
         foot: e => [...(prep && e.a ? [{ t: `Verkaufen +${E.sellValue(e.a)}${AG.icon('i-star')}`, run: () => this.sell(e.u) }] : []), { t: 'Schließen', gold: 1 }] });
     },
 

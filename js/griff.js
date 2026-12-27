@@ -30,6 +30,7 @@
     ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, end, true));
   };
   AG.UI.keinKlick = () => iss(true);
+  AG.UI.gehalten = () => iss();   // ein Fenster ging beim Halten auf: Das Loslassen darf darin nichts antippen
   document.addEventListener('pointerdown', e => {
     los();
     if (!e.isPrimary || !e.target.closest) return;

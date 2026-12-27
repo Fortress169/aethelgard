@@ -2,10 +2,11 @@
    darunter die Fundstücke, die für den Helden wirken, seine Werte (grün = was der Rucksack dazu bringt) und seine Fähigkeiten.
    Er kommt im Kampf beim Antippen und im Laden beim Gedrückthalten eines Helden. Das Gegnerblatt trägt denselben Rahmen.
 
-   AG.Held.open({ list, i, field, roles, bigs, foot, onClose })
+   AG.Held.open({ list, i, field, foot, onClose })
      list:  [{ id, st, a, stats, pos, offer }]  a = Eintrag aus run.army (fehlt im Angebot) · stats = fertige Kampfwerte (sonst gerechnet)
             pos = AG.Sim.posInfo(…) oder null · bench = wartet auf der Bank · offer = Nummer im Angebot
-     i:     welcher zuerst · field: wer auf dem Feld steht · roles, bigs: Rollen und Großangriffe, gegen die es gerade geht
+     i:     welcher zuerst · field: wer auf dem Feld steht
+            Gegen wen ein Held gut ist, steht hier immer gleich da. Ob das gerade passt, findet der Spieler selbst heraus (Wunsch des Nutzers).
      foot:  e => [{ t: Beschriftung, gold, off, run }]  Knöpfe unter dem Bild (jeder schließt das Fenster vorher)
    AG.Held.foe({ list, i, … })  siehe unten */
 (function () {
@@ -115,7 +116,6 @@
     const diff = (k, m = 1) => { const v = Math.round(st[k] * m), d = v - Math.round(Z.st0[k] * m); return d ? `${d > 0 ? '+' : '−'}${Math.abs(d)}` : ''; };
     const gain = Math.round((Z.p1 / Z.p0 - 1) * 100), n = Z.finds.length;
     const links = !Z.auf ? '<q>Kampfkraft</q>' : `${SACK}<q>${!Z.gepackt ? 'Noch nichts gepackt' : Z.traegt ? `<b>${Z.gepackt} von ${Z.n}</b> Teilen gepackt` : e.bench ? 'Wirkt erst auf dem Feld' : 'Wirkt beim Stärkeren'}</q>`;
-    const hier = [...A.roles.filter(x => o.roles.includes(x)).map(x => AG.roleIcon(x)), ...(A.bigs || []).filter(x => o.bigs.includes(x)).map(x => AG.bigIcon(x))].slice(0, 4);
     const amp = (1 + ((st.perks || {}).amp || 0)) * (st.rank >= 5 ? 1.4 : 1), hps = Z.F.map(x => x === Z.a ? st.hp : Z.E.unitStats(x, Z.F).hp);
     const c = { hp: st.hp, atk: st.atk, mean: hps.reduce((s, x) => s + x, 0) / Math.max(1, hps.length), g: (v, w, fest = 0) => `<strong>${zahl(fest + (v - fest) * amp)}${NB}${w}</strong>` };
     const titel = AG.titleOf(e.id), rolle = AG.ROLES[H.role];
@@ -126,7 +126,7 @@
       ${werte([{ k: 'hp', ic: 'i-heart', v: zahl(st.hp), d: diff('hp'), n: 'Leben' }, { k: 'atk', ic: 'it-sword', v: zahl(st.atk), d: diff('atk'), n: 'Angriff' }, { k: 'def', ic: 'it-shield', v: zahl(st.def), d: diff('def'), n: 'Rüstung' }, { k: 'spd', ic: 'it-boots', v: zahl(st.spd * 100), d: diff('spd', 100), n: 'Tempo' }])}
       <div class="cb-k">${reihe({ ic: img(`assets/skills/${C.skill}.webp`), n: AG.SKILLS[C.skill].name, t: KANN[C.skill](c) })}
         ${reihe({ ic: brett(P.f), n: AG.Sim.posInfo(e.id, -1, -1, []).name, t: P.t.replace(/(\d) %/g, `$1${NB}%`), aus: e.pos && !e.pos.on, ja: e.pos ? e.pos.on : null })}
-        ${reihe({ ic: hier.length ? `<span class="v${hier.length}">${hier.join('')}</span>` : AG.roleIcon(A.roles[0]), n: A.name, t: ANTWORT[H.role], aus: !hier.length, ja: !!hier.length })}</div></div>`;
+        ${reihe({ ic: AG.roleIcon(A.roles[0]), n: A.name, t: ANTWORT[H.role], ja: null })}</div></div>`;
   };
 
   /* Tipps auf Werte, Ausrüstung und Fundstücke */
@@ -166,7 +166,7 @@
 
   AG.Held = {
     kopf, grund,   // auch für die Auswertung (js/bilanz.js)
-    open(o) { const p = Object.assign({ field: [], roles: [], bigs: [], i: 0 }, o); return fenster(p.list, p.i, e => held(e, p), p.foot, tippHeld, p.onClose, 'held'); },
+    open(o) { const p = Object.assign({ field: [], i: 0 }, o); return fenster(p.list, p.i, e => held(e, p), p.foot, tippHeld, p.onClose, 'held'); },
     foe(o) { return fenster(o.list, o.i, e => gegner(e, o), e => [{ t: e.now ? 'Weiter kämpfen' : 'Schließen', gold: 1 }], tippGegner, o.onClose, 'foe'); }
   };
 })();
