@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.146';
+AG.VERSION = '0.9.147';
 
 AG.ROLES = { tank: 'Verteidiger', mage: 'Zauberwirker', support: 'Unterstützer', assassin: 'Klingentänzer', ranger: 'Fernkämpfer' };
 
@@ -1016,7 +1016,7 @@ AG.wornBy = (h, gear) => {
 };
 
 /* Kurznamen für die schmalen Karten im Laden (der volle Name steht im Infofeld) */
-Object.entries({ wurzelpanzer: 'Wurzel\u00ADpanzer', drachenschuppen: 'Drachen\u00ADpanzer', eisenstiefel: 'Eisen\u00ADstiefel', schattensohlen: 'Schatten\u00ADsohlen', nachtschatten: 'Nachtwams', gluehstab: 'Glühwurm\u00ADstab', wanderschuhe: 'Wander\u00ADschuhe', glutherz: 'Glutherz' })
+Object.entries({ wurzelpanzer: 'Wurzel\u00ADpanzer', drachenschuppen: 'Drachen\u00ADpanzer', eisenstiefel: 'Eisen\u00ADstiefel', schattensohlen: 'Schatten\u00ADsohlen', siebenmeilen: 'Meilen\u00ADstiefel', nachtschatten: 'Nachtwams', gluehstab: 'Glühwurm\u00ADstab', wanderschuhe: 'Wander\u00ADschuhe', glutherz: 'Glutherz' })
   .forEach(([id, n]) => { AG.ITEMS[id].short = n; });
 
 /* ---------- Fundstücke ---------- */

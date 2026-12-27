@@ -105,6 +105,9 @@
   const pic = icon => `<img src="${AG.iconSrc(icon)}" alt="" draggable="false">`;
   /* Name eines Stücks; lange nehmen ihre Kurzform („Glutherz“ statt „Glutherz des Hortdrachen“) */
   const name = (id, max = 19) => { const D = AG.pdef(id), n = clean(D.name); return n.length > max && D.short ? clean(D.short) : n; };
+  /* … und mit Trennstellen, wo er in zwei Zeilen passen soll. Die meisten langen Namen bringen sie mit, sonst wird am letzten Wortteil getrennt */
+  const TEIL = /([a-zäöü]{4,})(klinge|bogen|hammer|messer|stab|stiefel|hemd|schild|kapuze|robe|kappe|maske|münze|tropfen|kranz|wall|fibel|laterne|reif|haube|heft|treter|splitter|hacke|stein|gold|seide|kristall|quarz|gabel|schale|kugel|stern|harfe|herz|blitz|saphir|zweig|mantel|falke|golem|korb|glocke|drache|flügel|sand|pilz|phiole|ling|kauz|zahn|kobold|ritter|satt|hort|kessel|riese|wabe|horn|troll|wicht|schaf|blume|geist|wal|trank|sichel|beutel|läufer)(?=$|[ -])/gi;
+  const silben = (id, max = 19) => { const D = AG.pdef(id), n = clean(D.name).length > max && D.short ? D.short : D.name; return /\u00ad/.test(n) ? n : n.replace(TEIL, '$1\u00ad$2'); };
   /* Kopf: { id, name (sonst der des Stücks), p (Plus), s + up (Sterne, einer davon vom Feenstaub), line (HTML), who: [Helden], q: Bild geheim, end: Knopf ganz rechts (HTML) } */
   /* n Sterne, dazu einer aus dem Feenstaub (up) */
   const sterne = (n, up) => n + (up ? 1 : 0) > 0 ? `<span class="if-st">${STAR_SVG('').repeat(n)}${up ? STAR_SVG('up') : ''}</span>` : '';
@@ -179,5 +182,5 @@
     const L = [...t.querySelectorAll('.if-t > b, .if-t > small')].filter(e => e.scrollWidth > e.clientWidth); if (!L.length) return;
     const f = L.map(e => parseFloat(getComputedStyle(e).fontSize) * (e.clientWidth - 1) / e.scrollWidth); L.forEach((e, i) => { e.style.fontSize = `${Math.max(11.5, f[i]).toFixed(2)}px`; }); };
   const open = (el, html) => { AG.UI.tip(el, html, 'if'); const t = AG.UI._tip.t; fit(t); t.style.setProperty('--c', t.querySelector('.if-h').style.getPropertyValue('--c')); return AG.UI._tip; };
-  AG.Info = { spots, mini, body, foot, starFoot, open, fit, kind, name, KIN, find, star, starLine, perk, head, sterne, famHead, cols, say, steps, stats, row, stars, story, storyBig, place, clean, N, pct };
+  AG.Info = { spots, mini, body, foot, starFoot, open, fit, kind, name, silben, KIN, find, star, starLine, perk, head, sterne, famHead, cols, say, steps, stats, row, stars, story, storyBig, place, clean, N, pct, num };
 })();
