@@ -45,4 +45,4 @@
 .sp-h .tf-link::after { content: ''; position: absolute; inset: -12px -8px -8px; }
 .sp-h .tf-link img { width: 23px; height: 23px; object-fit: contain; }
 /* Die Zeichen am Stück im Infofeld führen auch dorthin */
-.sp-info.tag > .wer [data-a=tafel] { cursor: pointer; } .sp-info.tag > .wer [data-a=tafel]::after { content: ''; position: absolute; inset: -9px; }
+.rg-k > .tf::after { content: ''; position: absolute; inset: -9px; }

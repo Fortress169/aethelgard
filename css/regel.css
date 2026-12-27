@@ -1,0 +1,41 @@
+/* Das Infofeld im Laden: helles Pergament im Holzrahmen, darauf steht in ganzen Sätzen, was ein Stück macht (Text: js/regel.js, gebaut von regelBox in js/screens/shop.js).
+   Die Schrift ist so groß, wie der Text es zulässt: e1 bis e6 machen sie schrittweise kleiner (fitRegel). */
+
+/* ---------- Der Rahmen: auch für „nichts gewählt“ und den Igel ---------- */
+.sheet.shop .sp-info.if.rahm { position: relative; display: block; padding: 0; background: none; box-shadow: none; overflow: visible; }
+.rahm > .hi { position: absolute; inset: 0; border-radius: 9px; overflow: hidden; background: linear-gradient(180deg, #fffaeb, #f8e9c6); }
+.rahm > .ra { position: absolute; inset: -6px -7px; border: 16px solid transparent; border-image: url(../assets/ui/panel.webp) 110 / 16px stretch; filter: drop-shadow(0 3px 5px rgba(50,25,5,.5)); pointer-events: none; }
+.rahm button { margin: 0; padding: 0; border: 0; cursor: pointer; }
+
+/* ---------- Der Text ---------- */
+.regel { --t: 15px; --z: 18px; --d: 14px; --dz: 17px; --l: 2px; }
+.regel.e1 { --t: 14.5px; --z: 17px; --l: 1px; } .regel.e2 { --t: 14px; --z: 16.5px; --d: 13.5px; --dz: 16px; --l: 1px; } .regel.e3 { --t: 13.5px; --z: 15.5px; --d: 13px; --dz: 15px; --l: 0px; }
+.regel.e4 { --t: 13px; --z: 14.8px; --d: 13px; --dz: 14.5px; --l: 0px; } .regel.e5 { --t: 12.5px; --z: 13.8px; --d: 12.5px; --dz: 13.5px; --l: 0px; } .regel.e6 { --t: 12px; --z: 12.8px; --d: 12px; --dz: 12.8px; --l: 0px; }
+/* Schmale, hohe Bildschirme: Über und unter dem Rucksack ist Platz übrig */
+@media (max-width: 370px) and (min-height: 740px) { .sheet.shop.gross .sp-info.if { height: 138px; } }
+@media (max-height: 700px) { .sheet.shop.gross .sp-info.if { height: 131px; } }
+.regel > .rg { position: absolute; left: 17px; right: 14px; top: 10px; bottom: 8px; display: flex; flex-direction: column; text-align: left; overflow: hidden; }
+.rg-k { flex: none; display: flex; align-items: center; gap: 7px; height: 23px; white-space: nowrap; overflow: hidden; } .regel.dr .rg-k { margin-right: 42px; }
+.rg-k > * { flex: none; } .rg-k b { font: 800 18px/23px var(--head); color: #3d2107; } .rg-k .if-st { display: inline-flex; } .rg-k > span:not(.if-st) { font: 600 13px/23px var(--body); color: #8a6234; }
+.rg-k > .tf { position: relative; cursor: pointer; text-decoration: underline dotted 1.5px rgba(138,98,52,.75); text-underline-offset: 3px; }
+.rg p { flex: none; margin: var(--l) 0 0; font: 500 var(--t)/var(--z) var(--body); color: #3d2107; text-wrap: pretty; } .rg p > b { font-weight: 800; color: #2f7a2c; }
+.rg .rg-d { font: 700 var(--d)/var(--dz) var(--body); color: #7a4a12; } .rg .eine { white-space: nowrap; overflow: hidden; }
+/* Was gerade mit dem Stück ist (es schläft, lässt sich verschmelzen, liegt in der Tasche): ein kleines Schild auf dem unteren Rahmen */
+.rg-z { position: absolute; left: 21px; right: 21px; bottom: -12px; z-index: 2; display: flex; justify-content: center; }
+.rg-z > * { box-sizing: border-box; max-width: 100%; height: 22px; padding: 0 10px; border-radius: 8px; font: 700 13px/22px var(--body); white-space: nowrap; overflow: hidden; color: #6b3a08; background: linear-gradient(180deg, #fffaeb, #f6dfae); box-shadow: 0 0 0 1.5px #5b3310, 0 0 0 3px #c8913f, 0 3px 5px rgba(40,20,0,.5); }
+.rg-z > .no { color: #b3301c; } .rg-z > .go { color: #2f7a2c; } .rg-z > [data-go] { cursor: pointer; }
+/* „Drehen“ sitzt oben in der Ecke; tippen kann man auch knapp daneben */
+.regel > .if-turn { position: absolute; right: 13px; top: 12px; z-index: 2; width: 32px; height: 23px; border-radius: 8px; box-shadow: 0 1.5px 0 #3d2410; } .regel > .if-turn svg { width: 16px; height: 16px; } .regel > .if-turn::after { content: ''; position: absolute; inset: -11px -10px -10px -9px; }
+/* Vorschau: Der Knopf sitzt oben rechts, der Text läuft um ihn herum */
+.regel.vor > .rg { display: block; } .regel.vor .if-do { float: right; width: 116px; height: 34px; margin: 1px 0 3px 8px; } .regel.vor .rg-k { height: 23px; }
+
+/* ---------- Im Rucksack ---------- */
+/* Pfeil von einem Stück zum nächsten: golden und größer */
+.sp-arr path { fill: #ffc531; } .sp-arr path:first-child { stroke: #4a2406; stroke-width: 5; } .sp-arr path + path { stroke: #fff6da; stroke-width: 1.6; }
+/* Passt zum Gewählten: goldener Rand. Gewählt ist nur eins, das trägt den weißen Ring. */
+.sp-offers .sp-card.passt { box-shadow: 0 0 0 2.5px #f0b030, 0 0 12px 3px rgba(255,190,60,.9); }
+
+/* ---------- Nichts gewählt: derselbe Rahmen, dahinter der Himmel ---------- */
+.ruhe > .hi { background: #f7e3b4 url(../assets/backgrounds/abspann.webp) no-repeat -60px -132px / 480px auto; } .ruhe > .hi::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255,246,220,.35), rgba(255,246,220,.86) 30%, rgba(255,246,220,.86) 70%, rgba(255,246,220,.35)); }
+.sheet.shop .sp-info.if.rahm.ruhe { display: flex; padding: 0 13px; gap: 5px; } .ruhe > *:not(.hi, .ra) { position: relative; }
+.ruhe .rh-z { flex: none; height: 46px; } .ruhe .rh-z b { color: #2f7a2c; } .ruhe .rh-z small { color: #3d2107; } .ruhe .if-say { color: #3d2107; }

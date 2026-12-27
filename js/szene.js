@@ -121,7 +121,7 @@
     if (H.length) P.push(w => amHelden(c, w, H)); if (G.length) P.push(w => amGegner(c, w, G)); if (z) P.push(w => nachbarn(c, w, z));
     const one = O.length === 1 && !z, D = WAS[O[0]], kl = [...new Set(O.map(k => typeof WAS[k].kl === 'function' ? WAS[k].kl(c) : WAS[k].kl).filter(Boolean))];
     const L = [...O.map(k => WAS[k]), ...(z ? [{ n: 'Nachbarn wirken auch' }] : [])];
-    return { r: { h: P.length > 1 ? teile(P) : P[0](W), c: one ? D.c(c.n) : satz(L), k: one ? (D.k || D.c)(c.n) : z || O.length > 2 ? gross(und([...O.map(k => WAS[k].n), ...(z ? ['Nachbarn'] : [])])) : satz(L) }, v: O.map(k => wert(WAS[k], c, a[k])), kl: one ? kl.join(', ') : O.some(k => WAS[k].kl === BIS) ? `Gift wirkt, ${BIS}` : kl.length === 1 && O.every(k => WAS[k].kl === MEHRMAL) ? MEHRMAL : '' }; };
+    return { r: { h: P.length > 1 ? teile(P) : P[0](W), c: one ? D.c(c.n) : satz(L), k: one ? (D.k || D.c)(c.n) : z || O.length > 2 ? gross(und([...O.map(k => WAS[k].n), ...(z ? ['Nachbarn'] : [])])) : satz(L) }, v: O.map(k => Object.assign(wert(WAS[k], c, a[k]), { q: k })), kl: one ? kl.join(', ') : O.some(k => WAS[k].kl === BIS) ? `Gift wirkt, ${BIS}` : kl.length === 1 && O.every(k => WAS[k].kl === MEHRMAL) ? MEHRMAL : '' }; };
   const nachbarn = (c, w, fam) => steine(c.nb.length ? c.nb : typeof fam === 'string' ? BEI[fam] : ['f_giftphiole', 'f_jungbrunnen'], w, 'an');
   /* Beispiele, wenn noch nichts daneben liegt: Stücke mit einem Auslöser je Familie */
   const BEI = { jagd: ['f_baerenkralle', 'f_phoenixfeder', 'f_jagdhorn'], dorn: ['f_dornenranke', 'f_klettenkranz', 'f_moosherz'], bluete: ['f_jungbrunnen', 'f_bienenkorb', 'f_schnappmaul'], mond: ['f_irrlicht', 'f_sternensand', 'f_mondspeer'], pilz: ['f_giftphiole', 'f_leuchtpilz', 'f_fliegenpilz'],
@@ -129,7 +129,7 @@
   const st = f => `<q>${AG.FAMS[f].name}-Stück</q>`, sts = f => `<q>${AG.FAMS[f].name}-Stücke</q>`;
 
   /* ---------- Fundstücke des Flüsterwalds ---------- */
-  const fest = (c, fx, m) => { const O = Object.keys(fx).filter(k => FEST[k]), L = O.map(k => FEST[k]); return { r: { h: amHelden(c, W, O), c: L.length > 1 ? satz(L) : L[0].c(c.n), k: L.length > 1 ? satz(L) : L[0].c(c.n) }, v: O.map(k => wert(FEST[k], c, fx[k] * m)), kl: '' }; };
+  const fest = (c, fx, m) => { const O = Object.keys(fx).filter(k => FEST[k]), L = O.map(k => FEST[k]); return { r: { h: amHelden(c, W, O), c: L.length > 1 ? satz(L) : L[0].c(c.n), k: L.length > 1 ? satz(L) : L[0].c(c.n) }, v: O.map(k => Object.assign(wert(FEST[k], c, fx[k] * m), { q: k })), kl: '' }; };
   const text = (h, c, k) => ({ h, c, k: k || c }), W1 = (ic, n, w, k) => ({ ic, n, w, k: k || w, u: w });
   const wald = (c, f) => {
     const D = AG.waldDef(f), m = AG.waldM(f), s = AG.findStars(f), p = AG.waldP(f), sec = zahl(p), sec0 = zahl(AG.waldP({ id: f.id, as: f.as, s: f.s })), n = c.n;

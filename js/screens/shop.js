@@ -500,16 +500,11 @@
       return sideBox(h);
     };
     /* ---------- Infofeld (Bausteine: js/info.js) ---------- */
-    const box = (inner, cls = '') => `<div class="sp-info if nacht ruhe ${cls}"><i class="hi"></i><i class="ra"></i>${inner}</div>`;   // derselbe Rahmen wie bei einem Stück, ganz im Tageslicht
+    const box = (inner, cls = '') => `<div class="sp-info if rahm ruhe ${cls}"><i class="hi"></i><i class="ra"></i>${inner}</div>`;   // derselbe Rahmen wie bei einem Stück, dahinter der Himmel
     const list = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} und ${a[a.length - 1]}`;
     const pname = (k, id) => IF.name(id || E.piece(k, r).id), picOf = k => AG.pdef(E.piece(k, r).id).icon;
     /* Rechnen, als läge der Rucksack so: Alle Regeln fragen r.pack.it */
     const withList = (it, fn) => { const was = r.pack.it; r.pack.it = it; try { return fn(); } finally { r.pack.it = was; } };
-    // warum ein Stück ruht: sein Träger steht nicht auf dem Feld oder ist gar nicht (mehr) in der Gruppe
-    const away = h => `<span class="no"><b>Fehlt:</b> ${AG.HEROES[h].name} ${r.army.some(a => a.id === h) ? 'auf dem Feld' : 'in der Gruppe'}</span>`;
-    const ASIDE = '<span class="no">Wirkt nicht in der Seitentasche</span>';
-    /* Die Fassung in Worten: kleines Bild des Fundstücks und seine Wirkung */
-    const setLine = (f, st = 1, h) => { const x = { id: f, s: st }; return `${IF.mini(f)}${AG.szeneWert(x, h && { hs: r.army.filter(a => a.id === h) })}`; };
     const lack = n => n === 1 ? 'Dir fehlt 1 Sternfunke.' : `Dir fehlen ${n} Sternfunken.`;
     /* Was fehlt für den Kauf von Platz i im Angebot? */
     const lacks = i => E.packBlock(i, r) === 'coins' ? lack(E.packPrice(r.gshop[i], r) - r.coins) : 'Kein Platz im Rucksack.';
@@ -521,71 +516,28 @@
       if (k && own(k) && !s.s) return E.isGift(k, r) ? 'zum Zurücklegen hierher ziehen' : `${E.packFresh(k, r) ? 'voller Preis zurück bis zum Kampf' : 'zum Zurückgeben hierher ziehen'}: <b>+${E.packRefund(k, r)}</b>${coin()}`;
       return 'zum Kaufen in den Rucksack ziehen';
     };
-    /* Die Sternfelder von Stück k an seinem Platz, mit dem, was dort liegt */
-    const spots = k => IF.spots(k, r);
-    /* Ein Stück ohne eigenes Sternfeld kann das eines Nachbarn erfüllen: → { id, n } des Nachbarn */
-    const wakes = k => { if (!E.starsOn()) return null; const field = E.fieldArmy(r, true);
-      for (const it of r.pack.it) { if (it.k === k || !E.piece(it.k, r).h || E.packRests(it.k, r, field)) continue; const sp = spots(it.k); if (sp.some(x => x.ok && x.o === k && !x.wish)) return { k: it.k, id: E.piece(it.k, r).id, n: sp.filter(x => x.ok).length }; }
-      return null; };
-    /* Infofeld für ein Stück. at: 'live' = es liegt im Rucksack (oder läge beim Loslassen dort), 'side' = in der Seitentasche, 'air' = Angebot oder am Finger */
+    /* Infofeld für ein Stück: was es macht, in ganzen Sätzen (js/regel.js, Aussehen: css/regel.css). Der Text ist überall derselbe, ob es im Rucksack
+       liegt, im Angebot oder in der Tasche. Was gerade mit ihm ist, steht auf einem kleinen Schild am Rahmen (zustand), nie im Text.
+       at: 'live' = es liegt im Rucksack (oder läge beim Loslassen dort), 'side' = in der Seitentasche, 'air' = Angebot oder am Finger */
     const placeOf = k => E.packHas(k, r) ? 'live' : E.sideAt(k, r) >= 0 ? 'side' : 'air';
-    const pieceInfo = (k, at = placeOf(k)) => { const n = at === 'live' && E.need(k, r); return n ? nachtInfo(k, n) : E.piece(k, r).h ? tagZeug(k, at) : tagFund(k, at); };
+    const pieceInfo = (k, at = placeOf(k)) => {
+      const g = E.piece(k, r), live = at === 'live', st = live && !g.h ? E.findStars(k, r) : g.s || 1;
+      return regelBox(g.h ? Object.assign(AG.Regel.zeug(g.id, g.p, g.h, E.starsOn()), { name: zeugName(k), set: g.f ? k : 0 }) : Object.assign(AG.Regel.fund({ id: g.id, s: st, gr: g.gr || 0 }, live ? { k } : null), { name: pname(k), stern: IF.sterne(st > 1 ? g.s || 1 : 0, st > (g.s || 1)), tafel: g.id }), { zeile: zustand(k, at), dreh: turnBtn(k) }); };
+    const zeugName = (k, id) => { const g = E.piece(k, r); return `${pname(k, id)}${g.p ? ` +${g.p}` : ''}`; };
     /* „Drehen“ sitzt rechts oben im Infofeld */
     const turnBtn = k => !ui.drag && AG.turnsOf(E.piece(k, r).id) > 1 && E.sideAt(k, r) < 0 ? `<button class="if-turn" data-a="turn" aria-label="Drehen">${svg('turn')}</button>` : '';
-    /* Infofeld eines schlafenden Stücks: die Nacht, darin das Stück und in goldenen Fassungen, was es weckt. Was davon schon da ist
-       (im Rucksack, in der Tasche oder im Angebot), leuchtet. Antippen zeigt, was ein Stück macht. */
-    const nachtInfo = (k, n) => {
-      const id = E.piece(k, r).id, H = E.needHilft(k, n, r), da0 = n.ja ? passend(k) : [], eins = H.L.length > 1, das = `<b>${eins ? 'eins davon' : 'das hier'}</b>`, nm = h => AG.HEROES[h].name, da = h => r.army.some(a => a.id === h);
-      const fass = (bild, name, cls = '', tipp = '') => `<div class="${cls}"><button class="f"${tipp ? ` data-a="was" ${tipp}` : ' tabindex="-1"'} aria-label="${esc(name)}">${bild}</button><span>${name}</span></div>`, im = icon => `<img src="${src(icon)}" alt="" draggable="false">`;
-      const stueck = z => fass(im(AG.pdef(z.id).icon) + (z.h ? faceImg(z.h) : ''), IF.silben(z.id, 14), z.da ? 'da' : '', `data-w="${z.id}"${z.h ? ` data-h="${z.h}"` : ''}`), held = h => fass(`<img class="hd" src="assets/heroes/${AG.picSkin(h)}_face.webp" alt="" draggable="false">`, nm(h), da(h) ? 'da' : '', `data-h="${h}"`);
-      let u, so, da1 = '';
-      if (n.art === 'held') { const hs = n.h ? [n.h] : r.army.slice(0, 3).map(a => a.id); u = n.h ? da(n.h) ? `Stell <b>${nm(n.h)}</b> auf das Feld:` : `Hol <b>${nm(n.h)}</b> in deine Gruppe:` : hs.length ? 'Stell <b>einen Helden</b> auf das Feld:' : 'Heuere zuerst <b>einen Helden</b> an.'; so = [...new Set(hs)].map(held); }
-      else if (n.art === 'ecke') { const [W, Z] = E.packSize(), z = Math.min(13, Math.floor(50 / Math.max(W, Z))); u = 'Zieh es in <b>eine Ecke</b>:'; so = [`<div class="da"><div class="eck" style="grid-template-columns:repeat(${W},${z - 2}px);grid-auto-rows:${z - 2}px">${Array.from({ length: W * Z }, (_, i) => `<i${(i % W === 0 || i % W === W - 1) && (i < W || i >= W * (Z - 1)) ? ' class="e"' : ''}></i>`).join('')}</div></div>`]; }
-      else if (n.art === 'leer') { u = 'Lass daneben <b>ein Feld</b> frei:'; so = [fass(im(AG.pdef(id).icon), IF.silben(id, 14)), '<div class="da"><div class="f leer"></div><span>Freies Feld</span></div>']; }
-      else if (n.art === 'erst') { u = `Weck zuerst <b>${n.ks.length > 1 ? 'eins davon' : 'das hier'}</b> auf:`; so = n.ks.slice(0, 3).map(o => stueck({ id: E.piece(o, r).id, da: 1 }).replace('data-a="was"', `data-go="${o}"`)); }
-      else if (!H.L.length) { u = 'Leg <b>Ausrüstung</b> daneben:'; so = [['it-sword', 'Waffe'], ['it-armor', 'Rüstung'], ['it-helmet', 'Helm']].map(z => fass(im(z[0]), z[1])); }
-      else { const wer = (n.fuer || []).map(nm);
-        u = n.stern ? 'Leg <b>einen goldenen Stern</b> daneben:' : n.was && H.wo !== 'sack' ? `Leg <b>${n.was}</b> daneben:` : n.nicht ? `Nur <b>einmal je Held</b>. Besser neben:` : n.nah ? `Leg ${das} ${n.links ? 'links ' : ''}daneben:` : wer.length ? `Leg ${das} zu ${wer.length > 2 ? 'denselben Helden' : wer.join(' und ')}:` : `${das.replace('>e', '>E').replace('>d', '>D')} weckt es auf:`; so = H.L.map(stueck);
-        const orte = [['im Angebot', r.gshop], ['in der Tasche', E.sideOn() ? E.sideList(r) : []], ['im Rucksack', r.pack.it.map(i => i.k)]].filter(z => da0.some(o => z[1].includes(o))).map(z => z[0]); da1 = orte[0] === 'im Rucksack' || (orte.length && n.nah && H.wo === 'sack') ? '' : orte.length ? `<b class="ja">${orte[0].replace('im A', 'Im A').replace('in d', 'In d').replace('im R', 'Im R')}</b> liegt etwas Passendes:` : '<b>Nichts Passendes da.</b> Gesucht:'; }
-      const dreh = turnBtn(k);
-      return `<div class="sp-info if nacht${dreh ? ' dr' : ''}"><i class="hi"></i><i class="ra"></i><button class="wer" data-a="was" data-w="${id}" data-k0="${k}" aria-label="Was macht ${esc(pname(k))}?">${im(AG.pdef(id).icon)}<u>i</u></button><span class="zz g"><i>z</i><i>z</i><i>Z</i></span>${dreh}
-        <div class="ntx"><div class="t">${pname(k)}<i> ${schlaeft(id)}</i></div><div class="u">${da1 || u}</div><div class="so n${so.length}${da1 ? ' pr' : ''}">${so.join('')}</div></div></div>`;
-    };
-    /* Infofeld eines wachen Stücks: der Tag (was es sagt: js/tag.js, Aussehen: css/tag.css). Links steht das Stück in der Sonne, rechts der Anlass,
-       darunter, was dann geschieht, mit der echten Zahl.
-       o = { u: Anlass, solo oder viele, fuss (dick: wichtig), p, po: Pause, hs: Träger, name, stern: HTML, stil: Klasse, ende: Knopf statt „Drehen“ } */
-    const zahl = z => `${z.o ? `<i>${z.o}\u00a0→\u00a0</i>` : ''}${z.n ? `<b>${z.n}</b>` : ''}${z.w ? `${z.n ? ' ' : ''}<em>${z.w}</em>` : ''}`;
-    const tagRing = (b, cls = '', go = 0) => `<div class="f${cls ? ' ' + cls : ''}"${go && E.packHas(go, r) ? ` data-go="${go}"` : ''}>${b[0] === '<' ? b : `<img src="${b}" alt="" draggable="false">`}</div>`;
-    const tagBox = (id, o) => {
-      const dreh = o.dreh || '', L = o.viele, fuss = o.fuss || '';
-      const mitte = o.html || (o.solo ? `<div class="ein">${tagRing(o.solo.bild, '', o.solo.go)}<div><small>${o.solo.a}</small><p${o.solo.o ? ' class="von"' : ''}>${zahl(o.solo)}</p></div></div>` : L ? `<div class="so n${L.length}">${L.map(z => z.mehr ? `<div><div class="f mehr"><b>+${z.mehr}</b></div><span><em>weitere</em></span></div>` : `<div>${tagRing(z.bild, '', z.go)}<span>${zahl(z)}</span></div>`).join('')}</div>` : '');
-      return `<div class="sp-info if nacht tag${dreh ? ' dr' : ''}${fuss ? ' mf' : ''}${o.stil ? ' ' + o.stil : ''}"><i class="hi"></i><i class="ra"></i><div class="wer${o.q ? ' q' : ''}"><img src="${src(AG.pdef(id).icon)}" alt="" draggable="false">${o.q ? '<b>?</b>' : (AG.FINDS[id] ? AG.famsOf(id) : []).map((f, i) => `<i class="fz${i}" style="--c:${AG.FAMS[f].col}"${WALD && !learning() ? ` data-a="tafel" data-w="${id}"` : ''}>${AG.famSvg(f)}</i>`).join('')}${o.p ? `<u>${AG.wannSvg('uhr')}${o.po ? `${o.po} → <b>${o.p}</b>` : `Pause ${o.p}`} Sek.</u>` : ''}</div>${dreh}
-        <div class="ntx"><div class="t"><span>${o.name || pname(0, id)}</span>${o.stern || ''}${(o.hs || []).slice(0, 3).map(h => faceImg(h)).join('')}</div><div class="u"${o.kurz ? ` data-k="${esc(o.kurz)}"` : ''}>${o.u}</div>${mitte}${fuss ? `<div class="fu${o.dick ? ' dick' : ''}">${fuss}</div>` : ''}${o.ende || ''}</div></div>`; };
-    /* Was in der letzten Zeile immer Vorrang hat: Es liegt in der Seitentasche, oder es lässt sich auf ein anderes Stück ziehen */
-    const vorrang = (k, at) => { const go = ui.drag && at === 'live' ? '' : goalText(k); return go ? `<span class="go">${go}</span>` : at === 'side' ? ASIDE : ui.drag ? '' : schief(k); };
-    const tagFund = (k, at) => {
-      const g = E.piece(k, r), live = at === 'live', up = live && E.lifted(k, r), go = at === 'air' ? E.twinStars(g.id, g.s || 1, r) : 0, st = go ? { id: g.id, s: go, von: g.s || 1, gr: g.gr || 0 } : null;
-      const t = AG.Tag.fund(k, { live, st, da: live ? [] : r.pack.it.map(i => i.k).filter(o => o !== k && !E.piece(o, r).h && AG.wirktAuf(g.id, E.piece(o, r).id) && !E.need(o, r)) }), vor = vorrang(k, at), n = g.s || 1;
-      return tagBox(g.id, Object.assign(t, { stern: IF.sterne(go || (n > 1 || up ? n : 0), up), dreh: turnBtn(k), stil: at === 'side' ? 'aus' : '' }, vor ? { fuss: vor, dick: 1 } : null)); };
-    /* Ausrüstung: ihre Werte, dazu ihr Kniff – oder ihr Sternfeld und ob es erfüllt ist */
-    const SOUGHT = { trinket: 'Waffen', armor: 'Helmen und Schilden', weapon: 'Büchern und Leuchten', boots: 'Rüstungen' };
-    const STATIC = { hp: 'ic_heart', atk: 'it_sword', def: 'it_shield', spd: 'it_boots', crit: 'it_dagger', ls: 'ic_heart', mana: 'it_crystal', regen: 'it_herb' };
-    const werte = (id, p) => { const S = AG.itemStats({ id, plus: p || 0 }); return L.stats(AG.ITEMS[id]).map(x => ({ bild: AG.Tag.bild(STATIC[x]), n: L.fmt(x, S[x]), w: x === 'regen' ? 'je Sek.' : AG.STATS[x].name, minus: S[x] < 0 })); };
-    const werteZeile = (id, p) => { const l = werte(id, p); return `<span class="we${l.length > 2 ? ' drei' : ''}">${l.map(z => `<span>${l.length > 2 ? `<img src="${z.bild}" alt="${z.w}">` : ''}<b${z.minus ? ' class="mi"' : ''}>${z.n}</b>${l.length > 2 ? '' : ` ${z.w}`}</span>`).join('')}</span>`; };
-    /* Das Sternfeld als Zeile: rund das Bild des Nachbarn (Haken = da, rot = es fehlt), daneben die Wirkung und was sie braucht.
-       spots: Stand der Felder (leer: es liegt nicht im Rucksack, dann ohne Urteil) */
-    const sternFeld = (id, spots) => {
-      const Z = AG.STAR, n = Z.count(id), kind = AG.pieceKind(id), seek = Z.SEEK[kind], frei = seek === 'free', got = spots.filter(x => x.ok).length, liste = Array.from({ length: n }, (_, i) => spots[i] || { of: 1 }), miss = liste.findIndex(x => !x.ok);
-      const was = frei ? 'freies Feld' : Z.SEEK_NAME[seek], ringe = liste.map(x => tagRing(x.ok ? x.wish ? src(AG.FINDS.f_wunschstern.icon) : frei ? AG.Tag.NAH : src(AG.pdef(x.by).icon) : frei ? AG.Tag.NAH : src(Z.SEEK_ICON[seek]), x.ok ? 'ja' : x.of ? 'of' : 'nein', x.ok && x.o || 0)).join('');
-      const wo = `${was} ${IF.place(id, Math.max(0, miss))}`, stand = !spots.length ? `Braucht: ${wo}` : got === n ? `<b class="ja">Aktiv</b>${liste.some(x => x.wish) ? ': Wunschstern' : frei ? ': Feld ist frei' : `: ${n > 1 ? { trinket: 'beide Talismane', armor: 'beide Rüstungen', weapon: 'beide Waffen', boots: 'beide Paar Schuhe' }[seek] : IF.name(liste[0].by, 16)}`}` : `<b class="no">Fehlt:</b> ${got ? `noch ${frei ? 'ein freies Feld' : `ein ${was}`.replace('ein Rüstung', 'eine Rüstung').replace('ein Waffe', 'eine Waffe').replace('ein Schuhe', 'ein Paar Schuhe')}` : wo}`;
-      return `<div class="ein stf r${n} ${!spots.length ? 'of' : got ? 'an' : 'weg'}"><div class="rs">${ringe}</div><div><p>${IF.starLine(id, Math.max(1, got))}</p><small>${stand}</small></div></div>`; };
-    const tagZeug = (k, at) => {
-      const g = E.piece(k, r), live = at === 'live', perk = IF.perk(g.id), n = E.starsOn() ? AG.STAR.count(g.id) : 0, fehlt = !E.wearer(g.h, E.fieldArmy(r, true)) && at !== 'live', nm = AG.HEROES[g.h].name;
-      const satz = g.f ? setLine(g.f, g.fs || 1, g.h) : '', w = live && !n ? wakes(k) : null, seek = E.starsOn() && !n && SOUGHT[AG.STAR.SOUGHT(g.id)];
-      const vor = fehlt ? away(g.h) : at === 'side' ? ASIDE : '', o = { hs: [g.h], name: `${pname(k)}${g.p ? ` +${g.p}` : ''}`, dreh: turnBtn(k), stil: at === 'side' ? 'aus' : '' };
-      if (n) return tagBox(g.id, Object.assign(o, { stil: `${o.stil} stern`, u: werteZeile(g.id, g.p), html: sternFeld(g.id, live ? spots(k) : []), fuss: vor || satz || perk, dick: vor ? 1 : 0 }));
-      const l = werte(g.id, g.p), fuss = vor || satz || (w ? `Füllt den Stern von <b>${pname(0, w.id)}</b>` : seek ? `Füllt Sterne von ${seek}` : '');
-      return tagBox(g.id, Object.assign(o, { u: perk || `Den <b>ganzen Kampf</b> für ${nm}:`, kurz: perk ? '' : 'Den <b>ganzen Kampf</b>:', fuss, dick: vor || w ? 1 : 0, stil: `${o.stil} werte` }, l.length === 1 ? { solo: Object.assign({ a: `Für ${nm}` }, l[0]) } : { viele: l })); };
+    /* o = { name, stern: HTML, art: Wort hinter dem Namen (tafel: Antippen zeigt dieses Stück auf der Tafel), t: Text, d: wichtige Zeile, set: das Stück, in dem ein Fundstück steckt }
+       u = { zeile: Schild auf dem unteren Rahmen, dreh: „Drehen“, knopf: Knopf der Vorschau } */
+    const regelBox = (o, u = {}) => {
+      const tf = o.tafel && o.fam && WALD && !learning(), f = o.set && E.piece(o.set, r).f;
+      return `<div class="sp-info if rahm regel${u.dreh ? ' dr' : ''}${u.knopf ? ' vor' : ''}"><i class="hi"></i><i class="ra"></i>${u.dreh || ''}<div class="rg">${u.knopf || ''}<div class="rg-k"><b>${o.name}</b>${o.stern || ''}${o.art && !u.knopf ? `<span${tf ? ` class="tf" data-a="tafel" data-w="${o.tafel}"` : ''}>${o.art}</span>` : ''}</div><p>${o.t}</p>${o.d ? `<p class="rg-d${o.eine ? ' eine' : ''}">${o.d}</p>` : ''}</div>${u.zeile ? `<div class="rg-z">${u.zeile}</div>` : f ? `<div class="rg-z"><span data-go="${o.set}" data-set="1">Darin steckt: ${pname(0, f)}${E.piece(o.set, r).fs > 1 ? ` ${AG.starStr(E.piece(o.set, r).fs)}` : ''} ›</span></div>` : ''}</div>`; };
+    /* Was gerade mit Stück k ist: Es schläft (warum), es lässt sich verschmelzen oder vereinen, es liegt in der Seitentasche – sonst nichts */
+    const zustand = (k, at) => {
+      const n = at === 'live' && E.need(k, r); if (n) return `<span class="no">${AG.Regel.schlaf(n)}</span>`;
+      const g = E.piece(k, r), go = ui.drag && at === 'live' ? '' : goalText(k); if (go) return `<span class="go">${go}</span>`;
+      if (at === 'side') return '<span class="no">In der Seitentasche wirkt es nicht.</span>';
+      if (g.h && !E.wearer(g.h, E.fieldArmy(r, true))) return `<span class="no">Wirkt erst, wenn ${AG.Regel.fehlt(g.h, r.army.some(a => a.id === g.h))}.</span>`;
+      return ui.drag ? '' : schief(k); };
     const schlaeft = id => /(stiefel|schuhe|sohlen|flügel)$/i.test(IF.clean(AG.pdef(id).name)) ? 'schlafen' : 'schläft';
     /* Nichts gewählt, aber manches schläft: ein Streifen Nacht mit den Schläfern */
     const nachtRow = ks => { const viele = ks.length > 1, z = viele && (ks.length > 8 ? ks.length : IF.N[ks.length].replace(/^./, c => c.toUpperCase()));
@@ -593,37 +545,35 @@
     /* Worauf man Fundstück k ziehen kann, in Worten – erst zwei gleiche, dann ein Rezept, dann Vereinen mit Ausrüstung ('' = auf nichts) */
     const goalText = k => {
       const zs = E.packGoals(k, 0, r), z = ['join', 'mix', 'fuse'].map(x => zs.find(g => g.kind === x)).find(Boolean); if (!z) return '';
-      return z.kind === 'join' ? `Zieh es auf das gleiche: <b>${AG.starStr(z.to.s)}</b>` : `<b>${z.kind === 'mix' ? 'Rezept' : 'Vereinen'}:</b> auf ${pname(z.o)} ziehen`; };
+      return z.kind === 'join' ? `Verschmelzen: Zieh es auf das gleiche.` : `${z.kind === 'mix' ? 'Rezept' : 'Vereinen'}: Zieh es auf ${pname(z.o)}.`; };
     /* Liegt daneben das andere Teil eines bekannten Rezepts, nur mit anderen Sternen? */
-    const schief = k => { if (!E.mixOn() || !E.packHas(k, r)) return ''; const g = E.piece(k, r); for (const o of E.packTouch(k, r)) { const p = E.piece(o, r), id = !p.h && (p.s || 1) !== (g.s || 1) && AG.mixOf(g.id, p.id); if (id && E.mixKnown(id)) return `<span class="no">Rezept braucht gleich viele Sterne</span>`; } return ''; };
+    const schief = k => { if (!E.mixOn() || !E.packHas(k, r)) return ''; const g = E.piece(k, r); for (const o of E.packTouch(k, r)) { const p = E.piece(o, r), id = !p.h && (p.s || 1) !== (g.s || 1) && AG.mixOf(g.id, p.id); if (id && E.mixKnown(id)) return `<span class="no">Ein Rezept braucht gleich viele Sterne.</span>`; } return ''; };
     /* Infofeld für die Fassung eines vereinten Stücks (Marke angetippt): das Fundstück, das darin steckt */
     const setInfo = k => {
-      const g = E.piece(k, r), on = !!E.wearer(g.h, E.fieldArmy(r, true)), hs = r.army.filter(a => a.id === g.h), st = on && E.packSets(g.h, r, E.fieldArmy(r, true)).find(x => x.k === k) || { id: g.f, s: g.fs || 1 };
-      const t = AG.Tag.fund(k, { live: on && !!AG.FINDS[g.f].wald, st, hs });
-      return tagBox(g.f, Object.assign(t, { hs: [g.h], stern: IF.sterne(st.s > 1 ? st.s : 0), fuss: on ? `Steckt in <b>${pname(k)}</b>` : away(g.h), dick: 1, stil: on ? '' : 'aus' })); };
+      const g = E.piece(k, r), hs = r.army.filter(a => a.id === g.h), s = g.fs || 1;
+      return regelBox(Object.assign(AG.Regel.fund({ id: g.f, s }, { hs }), { name: pname(0, g.f), stern: IF.sterne(s > 1 ? s : 0), tafel: g.f }), { zeile: E.wearer(g.h, E.fieldArmy(r, true)) ? `<span class="go">Steckt in: ${pname(k)}</span>` : zustand(k, 'live') }); };
     /* ---------- Vorschau: was entsteht, dazu der Knopf (im Zug genügt Loslassen) ---------- */
     const cost = k => { const n = r.gshop.includes(k) ? E.packPrice(k, r) : 0; return n ? ` <i class="pr">${n}${coin()}</i>` : ''; };   // liegt es noch im Angebot, steht der Preis auf dem Knopf
-    /* Werte in einer Zeile, darunter links, was der Platz davon hat, rechts der Knopf */
-    const vorschau = (id, o, V, platz, act, text) => tagBox(id, Object.assign(o, { stil: 'vor', html: `<div class="wz">${V.map(v => `<span>${zahl(v)}</span>`).join('')}</div>`, ende: `<div class="kn"><span>${platz}</span>${act === null ? '' : act ? `<button class="if-do" data-a="${act}">${text}</button>` : `<span class="if-do drop">${text}</span>`}</div>` }));
+    const tu = (act, text) => act ? `<button class="if-do" data-a="${act}">${text}</button>` : `<span class="if-do drop">${text}</span>`;
+    const frei = n => n > 0 ? `<span class="go">Macht ${n > 1 ? `${n} Felder` : 'ein Feld'} im Rucksack frei.</span>` : '', TASCHE = '<span class="go">Macht einen Platz in der Tasche frei.</span>';
     /* Was der Platz davon hat: frei werdende Felder oder Taschenplätze – oder dass das neue Stück in die Seitentasche muss */
     const mergeLine = z => {
-      if (z.eng) return '<span class="no"><b>Fehlt:</b> Platz für das neue Stück</span>';
-      const at = z.to.mix ? E.mixSpot(z.a, z.b, z.to.id, r) : null, felder = n => `${n} ${n > 1 ? 'Felder' : 'Feld'}`, into = E.packHas(z.a, r) || at && at.x != null;
-      if (at && at.side != null && E.packHas(z.a, r)) return 'In die Tasche';
+      if (z.eng) return '<span class="no">Für das neue Stück ist kein Platz im Rucksack.</span>';
+      const at = z.to.mix ? E.mixSpot(z.a, z.b, z.to.id, r) : null, into = E.packHas(z.a, r) || at && at.x != null;
+      if (at && at.side != null && E.packHas(z.a, r)) return '<span class="go">Das neue Stück kommt in die Seitentasche.</span>';
       const n = (E.packHas(z.a, r) ? cells(z.a) : 0) + (E.packHas(z.b, r) ? cells(z.b) : 0) - (into ? AG.sizeOf(z.to.id) : 0);
-      return n > 0 ? `<b>+${felder(n)}</b><br>${n > 1 ? 'werden' : 'wird'} frei` : n < 0 ? `Braucht<br><b>${felder(-n)}</b> mehr` : E.sideAt(z.b, r) >= 0 ? '<b>1 Platz</b><br>wird frei' : '';
+      return n > 0 ? frei(n) : n < 0 ? `<span class="go">Braucht ${n < -1 ? `${-n} Felder` : 'ein Feld'} mehr im Rucksack.</span>` : E.sideAt(z.b, r) >= 0 ? TASCHE : '';
     };
-    /* Verschmelzen: Ein neues Rezept verrät seine Wirkung, aber noch nicht seinen Namen */
+    /* Verschmelzen: Bei den Zahlen steht, was vorher galt. Ein neues Rezept verrät seine Wirkung, aber noch nicht seinen Namen */
     const mergeInfo = z => {
-      const id = z.to.id, who = E.findFor(z.a, r, E.fieldArmy(r, true), id), up = z.to.s < AG.FIND.MAX && E.lifted(z.a, r), now = ui.drag && !z.ask, q = secret(z.to), von = z.to.mix ? 0 : z.to.s - 1 + (up ? 1 : 0);
-      const st = { id, s: z.to.s + (up ? 1 : 0), gr: z.to.gr || 0, von }, t = AG.Tag.fund(z.a, { st, hs: who.length ? who : null }), V = t.solo ? [t.solo.n === 'Wirken' ? { w: 'Löst alles daneben aus' } : t.solo] : t.viele.filter(v => !v.mehr);
-      return vorschau(id, { u: t.u, q, p: t.p, po: t.po, name: q ? 'Neues Rezept' : '', stern: IF.sterne(z.to.s > 1 || up ? z.to.s : 0, up), hs: who.map(a => a.id) }, V, mergeLine(z), z.eng ? null : now ? '' : 'merge', now ? 'Loslassen' : 'Verschmelzen' + cost(z.b));
+      const id = z.to.id, who = E.findFor(z.a, r, E.fieldArmy(r, true), id), up = z.to.s < AG.FIND.MAX && E.lifted(z.a, r), now = ui.drag && !z.ask, q = secret(z.to), s = z.to.s + (up ? 1 : 0);
+      return regelBox(Object.assign(AG.Regel.fund({ id, s, gr: z.to.gr || 0, von: z.to.mix ? 0 : s - 1 }, who.length ? { hs: who } : null), { name: q ? 'Neues Rezept' : pname(0, id), stern: IF.sterne(s > 1 ? z.to.s : 0, up), tafel: q ? '' : id }), { zeile: mergeLine(z), knopf: z.eng ? '' : now ? tu('', 'Loslassen') : tu('merge', 'Verschmelzen' + cost(z.b)) });
     };
     const cells = k => AG.sizeOf(E.piece(k, r).id);
     /* Vereinen: Das Fundstück verschwindet in der Ausrüstung, seine Wirkung bleibt */
     const fuseInfo = z => {
-      const g = E.piece(z.k, r), f = E.piece(z.f, r), n = E.starsOn() ? AG.STAR.count(z.to) : 0, c = cells(z.f);
-      return vorschau(z.to, { u: werteZeile(z.to, g.p), name: `${pname(0, z.to)}${g.p ? ` +${g.p}` : ''}`, hs: [g.h] }, [{ w: setLine(f.id, f.s || 1, g.h) }, ...(n ? [{ w: `${IF.sterne(1)}Sternfeld` }] : [])], E.packHas(z.f, r) ? `<b>+${c} ${c > 1 ? 'Felder' : 'Feld'}</b><br>${c > 1 ? 'werden' : 'wird'} frei` : E.sideAt(z.f, r) >= 0 ? '<b>1 Platz</b><br>wird frei' : '', ui.drag ? '' : 'fuse', ui.drag ? 'Loslassen' : 'Vereinen' + cost(z.f));
+      const g = E.piece(z.k, r), f = E.piece(z.f, r), o = AG.Regel.zeug(z.to, g.p, g.h, E.starsOn());
+      return regelBox(Object.assign(o, { name: zeugName(z.k, z.to), t: `${o.t} ${pname(0, f.id)} steckt dann darin und wirkt weiter.` }), { zeile: E.packHas(z.f, r) ? frei(cells(z.f)) : E.sideAt(z.f, r) >= 0 ? TASCHE : '', knopf: ui.drag ? tu('', 'Loslassen') : tu('fuse', 'Vereinen' + cost(z.f)) });
     };
     /* Warten alle Sternfelder noch? (mindestens eins liegt im Rucksack, keins ist erfüllt – ruhende Stücke zählen nicht) */
     const starIdle = () => { if (!E.starsOn()) return null; const st = starsNow(E.packGrid(r), E.fieldArmy(r, true)).filter(sp => !sp.rest); return st.length > 0 && !st.some(sp => sp.ok) ? st[0] : null; };
@@ -694,32 +644,21 @@
     const q = x => el.querySelector(x), qa = x => [...el.querySelectorAll(x)];
     if (AG.Igel) ig = AG.Igel.laden({ E, r, ui, q, own, pack, learning, firstBuy, coach: () => coach(), rectOf: n => n.getBoundingClientRect(), rotOf, name: k => pname(k), redraw: () => redraw() });
     paint();   // erst jetzt zeichnen: Die Größe der Felder richtet sich nach dem Fenster (fitCell)
-    /* Infofeld: Name und Zeile darunter passen sich dem Platz neben Gesichtern und Knopf an */
-    const fitInfo = () => { const n = q('.sp-info.if'); if (n && n.querySelector('.if-h')) IF.fit(n); if (n && n.matches('.tag')) fitTag(n); else if (n && n.matches('.nacht:not(.ruhe)')) fitNacht(n); const z = q('.if-nacht b'); if (z) eng(z, 15, 12); };
+    /* Infofeld: Name und Text so groß, wie sie Platz haben */
+    const fitInfo = () => { const n = q('.sp-info.if'); if (n && n.querySelector('.if-h')) IF.fit(n); if (n && n.matches('.regel')) fitRegel(n); const z = q('.if-nacht b'); if (z) eng(z, 15, 12); };
     /* Schrift so weit verkleinern, bis die Zeile passt */
     const eng = (n, von, bis) => { n.style.fontSize = ''; for (let f = von; n.scrollWidth > n.clientWidth && f > bis;) n.style.fontSize = `${f = Math.max(bis, f - 0.4)}px`; return n.scrollWidth <= n.clientWidth; };
-    /* Der Tag: Name, Anlass, Zahlen und letzte Zeile so groß, wie sie Platz haben. Passt der Anlass nicht in eine Zeile, nimmt er zwei, und der Rest rückt zusammen. */
-    const fitTag = n => { const A = x => n.querySelector(x), t = A('.t'), u = A('.u'), so = A('.so');
-      if (!eng(t, 17, 13.4)) { [...t.querySelectorAll('img')].reverse().forEach(i => { if (t.scrollWidth > t.clientWidth) i.remove(); }); if (!eng(t, 17, 11.5)) { t.classList.add('knapp'); eng(t, 17, 10.5); } }
-      const we = u.querySelector('.we'); if (we && !eng(u, 14, 12)) { we.classList.add('knapp'); eng(u, 13.4, 10.8); }
-      if (!we && !eng(u, 14, 12.4)) { const k = u.dataset.k; u.style.fontSize = '';
-        if (k && (n.matches('.werte') || (so && so.children.length > 2 && n.matches('.mf')))) { u.innerHTML = k; if (eng(u, 14, 11.8)) u.dataset.kurz = 1; }
-        if (!u.dataset.kurz) { u.classList.add('zwei'); n.classList.add('z2'); for (let f = 12.8; u.offsetHeight > 32 && f > 10.6;) u.style.fontSize = `${f -= 0.3}px`; } }
-      const p = A('.ein p'), s = A('.ein small');
-      if (p && !n.matches('.stern')) { if (!eng(p, n.matches('.z2.mf') ? 13 : 14, 10.5)) { const i = p.querySelector('i'); if (i) i.remove(); eng(p, 14, 9.8); } } else if (p) for (let f = 13.8; p.offsetHeight > 32 && f > 11;) p.style.fontSize = `${f -= 0.3}px`;
-      if (s && !eng(s, 13, 11.4)) { s.innerHTML = s.innerHTML.replace(/^(<b[^>]*>)?(Braucht|Fehlt):(<\/b>)? /, ''); eng(s, 13, 10.5); }   // was fehlt, zeigt schon das Bild daneben
-      if (so) { namen(so, 13); breit(so); } const g = A('.fu'); if (g && !eng(g, 13, 11)) g.innerHTML = g.innerHTML.replace('Gilt für ', ''); [['.fu', 13, 10.4], ['.wz', 13.5, 10.5]].forEach(([x, a, b]) => { const e = A(x); if (e) eng(e, a, b); }); };
-    /* Unter den Bildern: erst etwas kleiner; dann fällt der alte Wert weg, und Namen nehmen zwei Zeilen (an der Fuge des Worts getrennt) */
-    const namen = (so, von) => so.querySelectorAll('span').forEach(s => { if (eng(s, von, 10.8)) return; const i = s.querySelector('i'); if (i) i.remove(); if (s.querySelector('b')) { if (!eng(s, von, 10.8)) so.classList.add('eng'); return; } s.style.fontSize = ''; so.classList.add('zl'); }) || so.matches('.zl') && so.querySelectorAll('span').forEach(s => eng(s, 11.5, 9.4));
-    /* Stehen die Zahlen zu dicht, werden die Spalten so breit wie ihr Inhalt. Reicht das nicht, rückt das Wort unter die Zahl. Bilder, die nur das Wort wiederholen, weichen dafür; Bilder von Stücken bleiben. Wo beides nicht geht, weicht das Wort. */
-    const breit = so => { const L = [...so.querySelectorAll('span')]; if (L.length < 2 || so.matches('.zl')) return;
-      const nah = () => { const R = L.map(s => { const g = document.createRange(); g.selectNodeContents(s); return g.getBoundingClientRect(); }); return L.some(s => s.scrollWidth > s.clientWidth) || R.some((a, i) => i && a.left - R[i - 1].right < 7); };
-      if (!nah()) return; so.classList.add('eng'); L.forEach(s => eng(s, 12.6, 11.4)); if (!nah()) return;
-      const wort = L.every(s => s.querySelector('b + em')), stueck = so.querySelector('.f[data-go]'), voll = so.closest('.tag.z2.mf');
-      so.classList.add(!wort || (stueck && voll) ? 'zahl' : stueck ? 'unter' : 'ohne'); L.forEach(s => eng(s, 13, 9.8)); };
-    const fitNacht = n => { const t = n.querySelector('.t'), u = n.querySelector('.u'); if (!eng(t, 17, 13.4)) { t.querySelector('i').remove(); eng(t, 17, 12); }   // langer Name: Dass es schläft, zeigt schon das Bild
-      if (!eng(u, 14, 12.4)) { u.innerHTML = u.innerHTML.replace('liegt etwas Passendes:', 'passt:').replace('Nichts Passendes da.', 'Nichts da.'); eng(u, 14, 11); }
-      namen(n.querySelector('.so'), 12); };
+    const fitRegel = n => { const g = n.querySelector('.rg'), k = n.querySelector('.rg-k'), b = k.firstChild, a = k.querySelector('span:last-child'), z = n.querySelector('.rg-z > *'), st = k.querySelector('.if-st'), zu = () => k.scrollWidth > k.clientWidth;
+      for (let f = 18; zu() && f > 14.5;) b.style.fontSize = `${f -= 0.5}px`;
+      if (a && a !== b && a !== st) for (let f = 13; zu() && f > 11;) a.style.fontSize = `${f -= 0.5}px`;
+      if (n.matches('.vor')) for (let f = 14.5; zu() && f > 12;) b.style.fontSize = `${f -= 0.5}px`;
+      if (zu() && st) st.remove();   // die Sterne stehen auch am Stück selbst
+      for (let f = parseFloat(b.style.fontSize) || 14.5; zu() && f > 11.5;) b.style.fontSize = `${f -= 0.5}px`;
+      if (z) eng(z, 13, 11);
+      const zuviel = () => g.scrollHeight > g.clientHeight, passt = max => { let i = 0; n.classList.remove('e1', 'e2', 'e3', 'e4', 'e5', 'e6'); while (zuviel() && i < max) { n.classList.remove(`e${i}`); n.classList.add(`e${++i}`); if (e) { e.style.fontSize = ''; eng(e, parseFloat(getComputedStyle(e).fontSize), 11.6); } } return !zuviel(); };
+      const e = g.querySelector('.eine'), d = n.matches('.vor') && g.querySelector('.rg-d'); if (e) { eng(e, 14, 12.4); if (e.scrollWidth > e.clientWidth) eng(e, 12.4, 11.6); if (e.scrollWidth > e.clientWidth) { e.classList.remove('eine'); e.style.fontSize = ''; } }   // die Zeile mit den Nachbarn bleibt eine Zeile; geht das nicht, bricht sie um
+      if (d && !passt(4)) d.remove();   // Vorschau: Was sich beim Verschmelzen nicht ändert, darf fehlen
+      passt(6); };
     const setInfoHtml = h => { const n = q('.sp-info'); if (n) { n.outerHTML = h; fitInfo(); } };
     fitInfo(); if (ig) ig.nach();
     let closed = false;
@@ -873,9 +812,6 @@
         </div>`, { center: true, cls: 'mx-pop ul-pop', onClose: () => { teaching = false; lesson(); } });
       c.el.querySelector('[data-a=ok]').onclick = c.close;
     };
-    /* Blase zu einem Bild im Nachtfeld: was das Stück macht oder wer der Held ist */
-    const zeig = (n, { w: id, h, k0: k }) => { if (!id) return AG.UI.heroTip(n, h); if (!AG.FINDS[id]) return AG.UI.itemTip(n, { id, plus: k ? E.piece(+k, r).p : 0 }, h || (k ? E.piece(+k, r).h : null));
-      const g = k ? E.piece(+k, r) : { id, s: 1 }; IF.open(n, IF.head({ id, s: g.s || 1, line: AG.famText(id) }) + IF.story({ id, s: g.s || 1, gr: g.gr || 0 }, 'of')); };
     const TIGHT = 'Hier ist es zu eng. Zieh das Stück, dann rücken die anderen.';
     const tap = t => {
       const a = t.closest('[data-a]'), z = t.closest('[data-z]');
@@ -883,7 +819,6 @@
       if (a) {
         const act = a.dataset.a, p = ui.tab === 'p';
         if (act === 'done') return close();
-        if (act === 'was') return zeig(a, a.dataset);
         if (act === 'igel') return ig && ig.weiter();
         if (act === 'tafel') return tafel(a.dataset.w);
         if (act === 'roll') { if (p ? E.packRoll() : E.reroll()) { ui.sel = null; redraw(); } return; }
@@ -925,7 +860,7 @@
       }
       // Zeile im Infofeld, die zu einem Stück führt
       const to = t.closest('[data-go]');
-      if (to) { ui.sel = { p: +to.dataset.go }; return redraw(); }
+      if (to) { ui.sel = Object.assign({ p: +to.dataset.go }, to.dataset.set && { s: 1 }); return redraw(); }
       const card = t.closest('[data-o]'), it = t.closest('[data-k]'), cell = t.closest('[data-c]'), slot = t.closest('[data-side]');
       if (card) { const i = +card.dataset.o; ui.sel = ui.sel && ui.sel.o === i ? null : { o: i }; return redraw(); }
       if (it) {

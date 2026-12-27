@@ -8,7 +8,7 @@
      Auswertung:   bilanz(B, res)                                      (js/battle.js, showResult) */
 (function () {
   const $ = (x, el = document) => el.querySelector(x), plain = s => String(s).replace(/\u00ad/g, '');
-  const SIE = new Set(['pippa', 'lyra', 'elowen', 'tilda', 'lumi', 'selene']), nm = h => AG.HEROES[h].name, er = h => SIE.has(h) ? 'sie' : 'er', ihn = h => SIE.has(h) ? 'sie' : 'ihn', Er = h => SIE.has(h) ? 'Sie' : 'Er';
+  const SIE = AG.Regel.SIE, nm = h => AG.HEROES[h].name, er = h => SIE.has(h) ? 'sie' : 'er', ihn = h => SIE.has(h) ? 'sie' : 'ihn', Er = h => SIE.has(h) ? 'Sie' : 'Er';
   const von = n => n + (/[sxzß]$/.test(n) ? '’' : 's'), und = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} und ${a[a.length - 1]}`;
   const den = n => /e$/.test(n) ? n + 'n' : n;   // „den Pilzschamanen“
   const ruht = () => document.querySelector('.sheet-wrap, .tipbox');
@@ -272,7 +272,7 @@
         },
         /* Sein Platz im Infofeld, solange nichts gewählt ist */
         feld() { if (!id || (L[id].tab && L[id].tab !== ui.tab)) return ''; const [h, p] = L[id].text(d);
-          return `<div class="sp-info if nacht ruhe ig-f${lies() ? ' lies' : ''}"${lies() ? ' data-a="igel" role="button"' : ''}>${I.innen({ h, p, knopf: lies() ? 'Alles klar' : '' })}</div>`; },
+          return `<div class="sp-info if rahm ruhe ig-f${lies() ? ' lies' : ''}"${lies() ? ' data-a="igel" role="button"' : ''}>${I.innen({ h, p, knopf: lies() ? 'Alles klar' : '' })}</div>`; },
         zellen() { return id && !lies() && L[id].zellen && ui.tab === 'p' ? L[id].zellen(d) : new Set(); },
         zeig() {
           if (!id || ui.drag || (L[id].tab && L[id].tab !== ui.tab)) return id || aus ? {} : null;
