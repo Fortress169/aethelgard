@@ -734,8 +734,7 @@
           <p class="ri-tx">${P.text}</p>
           <div class="pl-roles">${roles.map(r => { const R = AG.FOE_ROLES[r]; return `
             <div class="pl-role">${AG.roleIcon(r)}<div><b style="color:${R.color}">${R.name}${P.roles.filter(x => x === r).length > 1 ? ' ×' + P.roles.filter(x => x === r).length : ''}</b><p>${R.short}</p></div></div>`; }).join('')}</div>
-          <p class="ri-tip"><b>Tipp:</b> ${P.tip}</p>
-          <p class="ri-note">Im Kampfplan sind die Rollenträger zäher und schlagen härter zu\u00a0– die übrigen Gegner sind dafür schwächer.</p>
+          <p class="ri-note"><span>Was ${P.roles.length > 1 ? 'sie vorhaben' : 'er vorhat'}, siehst du beim Aufstellen auf dem Brett.</span><span>Im Kampfplan sind die Rollenträger zäher und schlagen härter zu\u00a0– die übrigen Gegner sind dafür schwächer.</span></p>
         </div>
         <div class="hc-btns"><button class="btn primary" data-a="ok">Verstanden</button></div>`, { center: true, cls: 'narrow' });
       sh.el.querySelector('[data-a=ok]').onclick = sh.close;
@@ -758,14 +757,15 @@
         <div class="fi ri pl bgi">
           <div class="fi-top"><span class="pl-ics n${list.length}">${list.map(x => AG.bigIcon(x.id)).join('')}</span><span class="fi-tx"><small>${intro ? 'Neu: ' : ''}${one ? 'Großangriff' : 'Großangriffe'}</small><b>${one ? one.B.name : 'Zwei auf einmal'}</b></span></div>
           ${first ? '<p class="ri-tx">Manche Gegner sammeln Kraft für einen Großangriff. Der Ring über ihrem Lebensbalken zählt herunter: Bei 0 schlagen sie zu, danach lädt die Uhr neu.</p>' : ''}
-          ${one ? `<p class="ri-tx">${one.B.text}</p>${one.B.tip ? `<p class="ri-tip"><b>Tipp:</b> ${one.B.tip}</p>` : ''}`
+          ${one ? `<p class="ri-tx">${one.B.text}</p>`
             : `<div class="pl-roles">${list.map(x => `
             <div class="pl-role">${AG.bigIcon(x.id)}<div><span class="bgi-h"><b style="color:${col(x)}">${x.B.name}</b><small>zuerst nach ${x.first}\u00a0s</small></span><p>${x.B.text}</p></div></div>`).join('')}</div>`}
-          <p class="ri-note">${one ? this.bigWhen(one.B, one.first) : `Danach alle ${K.every}\u00a0s. Fähigkeiten und Betäubungen werfen die Uhr um ${K.back}\u00a0s zurück.`}${one && one.B.arm ? '' : ' Fällt der Gegner, bleibt der Angriff aus.'}</p>
+          <p class="ri-note">${one && one.B.kind === 'ziel' ? '<span>Die Zielmarke wandert mit, während du deine Helden ziehst.</span>' : ''}<span>${one ? this.bigWhen(one.B, one.first) : `Danach alle ${K.every}\u00a0s. Fähigkeiten und Betäubungen werfen die Uhr um ${K.back}\u00a0s zurück.`}${one && one.B.arm ? '' : ' Fällt der Gegner, bleibt der Angriff aus.'}</span></p>
         </div>
         <div class="hc-btns"><button class="btn primary" data-a="ok">Verstanden</button></div>`, { center: true, cls: 'narrow', onClose: then ? () => setTimeout(then, 380) : null });
       sh.el.querySelector('[data-a=ok]').onclick = sh.close;
     },
+    /* Erklärt nur, was der Gegner vorhat. Wie man ihn schlägt, findet der Spieler selbst heraus (Wunsch des Nutzers) – es steht beim Helden (AG.HERO_ANSWER) */
     roleIntro(id) {
       if (this.phase !== 'prep' || !this.active() || document.querySelector('.sheet-wrap')) return;
       const R = AG.FOE_ROLES[id], tut = AG.Save.state.tut;
@@ -774,7 +774,6 @@
         <div class="fi ri">
           <div class="fi-top"><span class="ri-ic">${AG.roleIcon(id)}</span><span class="fi-tx"><small>Neue Gegnerrolle</small><b style="color:${R.color}">${R.name}</b></span></div>
           <p class="ri-tx">${R.text}</p>
-          <p class="ri-tip"><b>Tipp:</b> ${R.tip}</p>
           <p class="ri-note">${['meuchler', 'rammbock', 'belagerer', 'spiegler', 'sturmrufer', 'sturzflieger', 'strudel', 'seelenbinder'].includes(id) ? 'Was er vorhat, siehst du schon jetzt auf dem Brett – und es ändert sich, während du deine Helden ziehst.' : 'Was er vorhat, siehst du schon jetzt auf dem Brett.'}</p>
         </div>
         <div class="hc-btns"><button class="btn primary" data-a="ok">Verstanden</button></div>`, { center: true, cls: 'narrow' });
@@ -981,15 +980,15 @@
     },
     foeEntry(u, fight) {
       const C = AG.COMBAT[u.kind], V = AG.VARIANT[u.kind], ab = u.ab || C.ab, Sk = u.skill && AG.SKILLS[u.skill], RL = u.role && AG.FOE_ROLES[u.role], BG = u.big && AG.BIG[u.big];
-      const tag = u.boss ? (u.leader ? 'Anführer' : 'Boss') : u.elite ? 'Elite' : u.summoned ? 'Scherge' : 'Gegner', fa = id => ({ ic: AG.abilIcon(id), n: AG.FOE_ABIL[id].name, t: AG.FOE_ABIL[id].text, tip: AG.FOE_ABIL[id].tip });
+      const tag = u.boss ? (u.leader ? 'Anführer' : 'Boss') : u.elite ? 'Elite' : u.summoned ? 'Scherge' : 'Gegner', fa = id => ({ ic: AG.abilIcon(id), n: AG.FOE_ABIL[id].name, t: AG.FOE_ABIL[id].text });
       return { name: u.leader ? fight.name : AG.ENEMIES[u.kind].name, sub: [tag, RL && RL.name].filter(Boolean).join(' · '), col: u.boss ? '#e8a526' : u.elite ? '#b26be6' : '#d0492f', kind: V ? V.base : u.kind, cls: AG.unitCls(u.kind).trim(),
         stats: { hp: u.maxHp, atk: u.atk, def: u.def, spd: u.spd }, range: C.range || 1, crit: C.crit,
         // Großangriff, Rolle, Spiegelbild/Echo, angeborene Fähigkeit, Fähigkeit mit Mana (Bosse, Spiegelbilder), Eigenschaften
         rows: [...(BG ? [{ ic: AG.bigIcon(u.big), n: BG.name, t: BG.text, tip: this.bigWhen(BG, u.bigFirst || AG.BIG_K.first) }] : []),
-          ...(RL ? [{ ic: AG.roleIcon(u.role), n: RL.name, t: RL.text, tip: RL.tip }] : []),
+          ...(RL ? [{ ic: AG.roleIcon(u.role), n: RL.name, t: RL.text }] : []),
           ...(V ? [fa(V.type)] : []), ...(ab && AG.FOE_ABIL[ab] ? [fa(ab)] : []),
           ...(Sk ? [{ ic: '<span class="afx" style="--a:#d99a2b"><svg viewBox="0 0 24 24"><path d="M12 1.5 14.6 9H22l-6 4.6 2.3 7.4L12 16.5 5.7 21 8 13.6 2 9h7.4z"/></svg></span>', n: Sk.name, t: Sk.desc }] : []),
-          ...(u.aff || []).map(a => ({ ic: AG.affixIcon(a), n: AG.AFFIX[a].name, t: AG.AFFIX[a].text, tip: AG.AFFIX[a].tip }))] };
+          ...(u.aff || []).map(a => ({ ic: AG.affixIcon(a), n: AG.AFFIX[a].name, t: AG.AFFIX[a].text }))] };
     },
 
     /* ---------- Ablauf ---------- */
