@@ -1187,7 +1187,8 @@ window.AG = window.AG || {};
         if (!e) return;
         s.n = 0; this.timers.push({ t: 0.08, src: u, tgt: e, kind: u.proj || 'leaf', mult: f.v, pas: 1, sf: k }); this.sfFire(u, k, s);
       } else if (T === 'critHaste') {
-        if (o.didCrit && d > 0 && !(u.sfHT > this.time)) { u.sfHT = this.time + f.dur; u.sfHV = f.v; u.sfHK = k; u.sfHE = 0; this.sfFire(u, k, s, sfHaste(f)); }
+        // ein weiterer Krit zieht die Zeit wieder auf; gezählt und gezeigt wird nur, wenn das Tempo neu beginnt
+        if (o.didCrit && d > 0 && (!(u.sfHT > this.time) || u.sfHK === k)) { const neu = !(u.sfHT > this.time); u.sfHT = Math.max(u.sfHT || 0, this.time + f.dur); u.sfHV = f.v; u.sfHK = k; u.sfHE = 0; if (neu) this.sfFire(u, k, s, sfHaste(f)); }
       }
     });
     this.hasteGain(u, eff);
@@ -1249,7 +1250,8 @@ window.AG = window.AG || {};
     sfEach(tgt, (s, f, k) => {
       if (hit || f.t !== 'nthDodge' || (!(s.e > 0) && ++s.n < f.n)) return;
       const w = sfWould(tgt, base, o); s.gb += w; hit = true;
-      if (s.e > 0) { s.e--; this.echoGain(tgt, s.ek, 'gb', w); } else s.n = 0;   // eine Ladung aus dem Echokristall geht vor tgt.sfMiss = this.time;
+      if (s.e > 0) { s.e--; this.echoGain(tgt, s.ek, 'gb', w); } else s.n = 0;   // eine Ladung aus dem Echokristall geht vor
+      tgt.sfMiss = this.time;
       this.fx('shard', tgt, { h: 0.45, s: 0.7, dur: 0.35 });
       this.sfFire(tgt, k, s, { text: 'Ausgewichen' });
     });
