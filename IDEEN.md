@@ -147,6 +147,13 @@ Wunsch des Nutzers: „Kann man da bei der Zusammenfassung irgendwie detailliert
 ## Flüsterwald als Tutorial – Wunsch vom 27.12.2026 (offen)
 - Wörtlich: „Vielleicht können wir ja im kompletten flüsterwald quasi das Tutorial machen. Also hier wird man noch an die Hand genommen und ab dem nächsten Gebiet ist man dann mehr auf sich alleine gestellt.“ Vorher alle Stücke und Kombinationen prüfen („ich weiß nicht ob irgendwas nicht funktioniert oder ob es teilweise so gewollt ist“).
 - Leichter wird das Spiel dadurch nicht, nur besser erklärt.
+- **Stücke geprüft (0.9.148):** alle Fundstücke, Rezepte, Leitstücke, Kristalle und Ausrüstung in echten Kämpfen. Zwei Fehler behoben (Nachtschatten, Waldläufer-Kapuze), alles andere tut, was dransteht. Häufigster Grund für „tut nichts“: Das Stück wartet auf seinen Anlass, meist auf kritische Treffer.
+- **Vorschlag (Skizzen 70 bis 73, `skizzen/tutorial/`, wartet auf das Okay):**
+  - **Begleiter:** Der müde Wanderer (der Igel mit dem Korb voller Fundstücke, gibt es schon) führt durch den Wald. Immer am selben Platz, immer nur ein kurzer Satz, das Ziel leuchtet, der Spieler macht es selbst. Nichts blockiert. Nach dem Boss der Stufe 10 verabschiedet er sich, ab der Kristallgrotte ist man allein.
+  - **Kampf, je Stufe eins:** 1 vorn und hinten · 2 Gegner antippen, blauer Balken = Fähigkeit · 3 Rammbock · 4 Fallen und erster Großangriff · 5 Treibjagd · 6 Meuchler · 7 Zange · 8 Bannerträger · 9 Hinterhalt · 10 Boss ohne Hilfe. Die Textkarten „Neuer Kampfplan“ entfallen im Wald, das Brett zeigt es.
+  - **Rucksack, je Expedition eins:** nach der 1. einpacken · 2. Fundstück neben Ausrüstung, Familien · 3. Verschmelzen, Auslöser, Seitentasche · 4. Leitstück · 5. Rezept · 6. Sternfeld · 7. Vereinen. Jede Lektion ist ein echter Handgriff im eigenen Rucksack statt einer Textkarte.
+  - **Tafel „Welches Stück wozu?“:** fünf Zeichen mal fünf Zeichen, links das Wenn, oben das Dann. Nachgeprüft: Alle 20 Stücke mit zwei Zeichen folgen der Regel (linkes Zeichen = wann, rechtes = was); auf der Schräge liegen die 11 Stücke einer Familie. Unentdecktes bleibt ein Schatten. Erreichbar neben „Angebot“ und über das Zeichen am Stück.
+  - **Nach dem Kampf:** ein Satz, warum ein Stück still blieb; nach einer Niederlage, was passiert ist. Nur Tatsachen, keine Lösung.
 
 ## Noch offen
 - Kampfpläne für die Gebiete 11–100 (Flüsterwald zuerst testen)

@@ -60,6 +60,9 @@ AG.Tut = {
     let s = null;
     try { s = T.done ? this.later() : this.step(); } catch (e) { s = null; }
     if (!s || (!s.el && !s.drag)) return this.hide();
+    // Liegt ein anderes Fenster über dem Ziel (z. B. der Gegner-Bildschirm), leuchtet nichts durch
+    const oben = [...document.querySelectorAll('.sheet-wrap')].filter(w => w.getClientRects().length).pop();
+    if (oben && s.el && !oben.contains(s.el)) return this.hide();
     const L = this.layer, ring = L.firstChild, dot = ring.nextSibling, tip = L.lastChild;
     L.classList.add('on');
     // Selbsterklärende Knöpfe bekommen nur den Rahmen, keinen zusätzlichen Satz
