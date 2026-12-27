@@ -64,8 +64,12 @@ AG.Tut = {
     // Liegt ein anderes Fenster über dem Ziel (z. B. der Gegner-Bildschirm), leuchtet nichts durch
     const oben = [...document.querySelectorAll('.sheet-wrap')].filter(w => w.getClientRects().length).pop();
     if (oben && (s.el || s.wo) && !oben.contains(s.el || s.wo)) return this.hide();
-    const L = this.layer, ring = L.firstChild, dot = ring.nextSibling, tip = L.lastChild;
+    // Gleitet das Fenster noch herein oder schließt es gerade, wartet der Rahmen, sonst säße er kurz daneben
+    const fe = oben && oben.querySelector('.sheet');
+    if (fe && (!oben.classList.contains('open') || +getComputedStyle(fe).opacity < .995)) return this.hide();
+    const L = this.layer, ring = L.firstChild, dot = ring.nextSibling, tip = L.lastChild, neu = !L.classList.contains('on');
     L.classList.add('on');
+    if (neu) ring.style.transition = 'none';   // frisch eingeblendet: gleich an der richtigen Stelle, nicht vom alten Platz herüber
     // Selbsterklärende Knöpfe bekommen nur den Rahmen, keinen zusätzlichen Satz
     tip.style.display = s.text ? 'block' : 'none';
     if (s.text && tip.textContent !== s.text) tip.textContent = s.text;
@@ -79,6 +83,7 @@ AG.Tut = {
         borderRadius: round ? '50%' : `${s.rund || 16}px` });
     }
     ring.style.display = r ? 'block' : 'none';
+    if (neu) { ring.offsetWidth; ring.style.transition = ''; }
     dot.style.display = s.drag ? 'block' : 'none';
     if (s.drag) {
       const [x1, y1, x2, y2] = s.drag;

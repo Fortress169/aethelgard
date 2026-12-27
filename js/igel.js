@@ -49,6 +49,8 @@
     bernsteinflut: ['Der Bernsteinwächter', 'Wer in der markierten Reihe steht, ist 2,5\u00a0Sekunden betäubt.']
   };
 
+  const LEIT2 = { f_mondwolf: 'Mit dem Mondwolf legen bei kritischen Treffern auch Stücke los, die auf Fähigkeiten warten.', f_igelkoenig: 'Mit dem Igelkönig legen auch Stücke für kritische Treffer los, wenn der Held getroffen wird.', f_bienenkoenigin: 'Mit der Bienenkönigin legen bei jeder Heilung auch Stücke los, die auf Gift warten.' };
+
   const G = AG.Igel = {
     st() { const S = AG.Save.state, T = S.tut || (S.tut = { done: 1, seen: { heroes: 1, loot: 1 } }); return T.ig || (T.ig = {}); },
     hat(id) { return !!this.st()[id]; },
@@ -95,16 +97,17 @@
       const roles = [...new Set(B.foes.map(u => u.role).filter(Boolean))], fremd = roles.filter(x => !hat('role_' + x));
       fremd.forEach(x => { const t = ROLLE[x] || [`Neu: ${AG.FOE_ROLES[x].name}`, AG.FOE_ROLES[x].short];
         L.push({ id: 'role_' + x, h: t[0], p: t[1], ring: foe(u => u.role === x) });
-        if (x === 'rammbock' && !hat('zieh')) L.push({ id: 'zieh', h: 'Stell jemanden um', p: 'Zieh einen Helden woandershin. Du siehst sofort, wen es dann trifft.', fertig: c => c.tat.zog }); });
+        if (x === 'rammbock' && !hat('zieh')) { const leer = !B.boardHeroes().length; L.push({ id: 'zieh', h: leer ? 'Stell jemanden auf' : 'Stell jemanden um', p: `Zieh einen Helden ${leer ? 'aufs Brett' : 'woandershin'}. Du siehst sofort, wen es dann trifft.`, fertig: c => c.tat.zog }); } });
       if (f.plan && !hat('plan_' + f.plan)) { if (!fremd.length && PLAN[f.plan]) L.push({ id: 'plan_' + f.plan, h: PLAN[f.plan][0], p: PLAN[f.plan][1] }); else L.push({ id: 'plan_' + f.plan, still: 1 }); }
-      if (f.plan || (f.big || []).length) return L;
+      // Alte Spielstände lernen hier manchmal alles auf einmal kennen: höchstens drei Sätze, der Rest kommt im nächsten Kampf
+      if (f.plan || (f.big || []).length) return L.filter(s => !s.still).length > 3 ? L.slice(0, 3) : L;
       // Kein besonderer Gegner: Wo steht wer am besten? Im allerersten Kampf stellt er alle mit auf, danach nur, wessen Platz man noch nicht kennt.
       const frei = B.teamSize() - B.boardHeroes().length, wer = [...B.benchList().slice().sort((a, b) => FOLGE.indexOf(AG.HEROES[a.kind].role) - FOLGE.indexOf(AG.HEROES[b.kind].role)).slice(0, Math.max(0, frei)),
         ...B.boardHeroes().filter(u => !(B.posOf(u) || {}).on)].filter(u => PLATZ[AG.HEROES[u.kind].role]);
       const schon = new Set(), art = new Set();
       wer.forEach(u => { const id = lektion(u.kind), kennt = hat(id) || schon.has(id); if (neu ? kennt && !u.bench : kennt || schon.size) return;
         const t = PLATZ[AG.HEROES[u.kind].role](u.kind); schon.add(id);
-        L.push({ id: kennt ? 'x' : id, h: kennt ? art.has(u.kind) ? `Noch ${SIE.has(u.kind) ? 'eine' : 'ein'} ${nm(u.kind)}` : `Und jetzt ${nm(u.kind)}` : t[0], p: kennt ? 'Den Platz kennst du schon: Zieh einfach auf ein leuchtendes Feld.' : t[1], au: u.au,
+        L.push({ id: kennt ? 'x' : id, h: kennt ? art.has(u.kind) ? `Noch ${SIE.has(u.kind) ? 'eine' : 'ein'} ${nm(u.kind)}` : `Und jetzt ${nm(u.kind)}` : t[0], p: kennt ? `Den Platz kennst du schon. Zieh ${ihn(u.kind)} auf ein leuchtendes Feld.` : t[1], au: u.au,
           fertig: c => { const h = c.B.heroes.find(x => x.au === u.au); return !h || (h.bench ? c.B.boardHeroes().length >= c.B.teamSize() : (c.B.posOf(h) || {}).on); } }); art.add(u.kind); });
       if (neu && wer.some(u => u.bench)) { if (!hat('los')) L.push({ id: 'los', h: 'Dann los!', p: 'Deine Helden kämpfen von allein. Tipp auf „Kampf!“.', ring: c => c.B.q('go'), knopf: 0 }); return L; }
       if (L.some(s => s.fertig)) return L;
@@ -253,7 +256,7 @@
         tafel: { tab: 'p', geht: () => hat('fund') && !X.learning() && {}, text: () => ['Welches Stück wozu?', 'Tipp oben darauf. Die Tafel zeigt, wann ein Stück loslegt und was dann passiert.'], ring: () => q('.tf-link'), fertig: () => tat.tafel, lob: () => '' },
         tasche: { tab: 'p', lies: 1, geht: () => E.sideOn() && hat('fund') && {}, text: () => ['Die Seitentasche', 'Hier hebst du zwei Stücke auf. Im Kampf wirken sie dort nicht.'], ring: () => q('.sp-side') },
         drei: { tab: 'h', lies: 1, geht: () => { if (!T.done) return null; const i = r.shop.findIndex(id => id && E.copies(id, 1) >= 1); return i >= 0 ? { i } : null; }, text: d => ['Drei gleiche Helden', `Hast du ${nm(r.shop[d.i])} dreimal, ${SIE.has(r.shop[d.i]) ? 'wird daraus eine' : 'wird daraus einer'} mit zwei Sternen.`], ring: d => q(`.rc-card[data-i="${d.i}"]`) },
-        zinsen: { tab: 'h', lies: 1, geht: () => T.done && hat('drei') && r.coins >= E.INT_STEP && {}, text: () => ['Sparen lohnt sich', `Für je ${E.INT_STEP} übrige Sternfunken gibt es nach dem Kampf 1 dazu, höchstens ${E.INT_MAX}.`], ring: () => q('.sp-coins') }
+        zinsen: { tab: 'h', lies: 1, geht: () => T.done && hat('drei') && r.coins >= E.INT_STEP && {}, text: () => ['Sparen lohnt sich', `Je ${E.INT_STEP} Sternfunken, die du übrig lässt, bringen nach dem Kampf einen dazu, höchstens ${['', 'einen', 'zwei', 'drei'][E.INT_MAX] || E.INT_MAX}.`], ring: () => q('.sp-coins') }
       };
       const REIHE = ['gruss', 'hallo', 'packen', 'fund', 'verschmelzen', 'familien', 'ausloeser', 'vereinen', 'rezept', 'sternfeld', 'tafel', 'tasche', 'drei', 'zinsen'];
       /* Ausrüstung mit ihrem Träger: „Brams Holzschild“, Fundstücke beim Namen */
@@ -294,11 +297,13 @@
     /* ================= Wahl nach dem Sieg und vor der Expedition ================= */
     wahl(w, big) {
       const r = AG.Save.state.run; if (!big || !this.an(r)) return null;
-      if (!this.hat('leitstueck')) { this._w = 'leitstueck'; return { h: 'Dein Leitstück', p: 'Es bleibt die ganze Expedition bei dir. Tipp auf eine Karte, dann siehst du mehr.' }; }
-      if (!this.hat('leit2') && w.opt.some(id => AG.FINDS[id].eq)) { this._w = 'leit2'; return { h: 'Eins tut so, als ob', p: 'Bei manchen Leitstücken zählt eine Sache auch als eine andere. Tipp darauf.' }; }
+      // alter Spielstand: Er stellt sich gleich hier vor
+      if (!this.hat('leitstueck')) { this._w = ['gruss', 'leitstueck']; return !this.hat('gruss') ? { h: 'Ich komme mit!', p: 'Durch den Flüsterwald helfe ich dir. Such dir zuerst ein Leitstück aus. Es bleibt die ganze Expedition bei dir.' } : { h: 'Dein Leitstück', p: 'Es bleibt die ganze Expedition bei dir. Tipp auf eine Karte, dann siehst du mehr.' }; }
+      const eq = !this.hat('leit2') && w.opt.find(id => LEIT2[id]);
+      if (eq) { this._w = ['leit2']; return { h: 'Zwei Anlässe auf einmal', p: LEIT2[eq] }; }
       return null;
     },
-    gewaehlt() { if (this._w) this.merk(this._w); this._w = null; },
+    gewaehlt() { if (this._w) this.merk(...this._w); this._w = null; },
 
     /* ================= Nach dem Kampf ================= */
     /* Ein Satz zur Auswertung: → { h, p, k: Stück, um das es geht } oder null. Nur Tatsachen. */

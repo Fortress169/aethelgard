@@ -345,6 +345,7 @@ AG.Screens.expedition = {
     show('m'); face();
     s.el.querySelectorAll('.en-o').forEach(b => b.onclick = () => {
       const i = +b.dataset.o;
+      if (L.on !== 'm') return;
       if (why[i]) return AG.UI.toast(why[i], '', 'i-lock');
       if (L.cur !== i) L.pick = [];
       L.cur = i; s.el.querySelectorAll('.en-o').forEach(c => { c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', c === b); }); face();

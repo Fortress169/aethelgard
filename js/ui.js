@@ -425,7 +425,7 @@
       requestAnimationFrame(() => wrap.classList.add('open'));
       const close = () => {
         this.blurIn(wrap);
-        wrap.classList.remove('open');
+        wrap.classList.remove('open'); if (AG.Tut) AG.Tut.hide();
         setTimeout(() => wrap.remove(), 260);
         opts.onClose && opts.onClose();
       };

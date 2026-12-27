@@ -3,7 +3,7 @@
    Antippen zeigt unten, was es macht, und hebt die Reihe hervor, zu der es passt.
      AG.Tafel.open({ id: gleich markiertes Stück, onClose })   aus dem Laden (js/screens/shop.js) */
 (function () {
-  const FAM = ['jagd', 'dorn', 'mond', 'bluete', 'pilz'];
+  const FAM = ['jagd', 'dorn', 'bluete', 'mond', 'pilz'];
   const WENN = { jagd: 'trifft kritisch', dorn: 'wird getroffen', mond: 'nutzt Fähigkeit', bluete: 'wird geheilt', pilz: 'vergiftet' };
   const DANN = { jagd: 'Angriff', dorn: 'Schild', mond: 'Mana', bluete: 'Heilung', pilz: 'Gift' };
   /* Was das Ergebnis in der nächsten Reihe bewirkt (Regel: js/chain.js) */
