@@ -1,0 +1,14 @@
+/* Skizze 74: das Infofeld nur als Text. Oben, was das Stück macht (immer gleich), unten, ob es gerade wirkt */
+.tf{position:relative;box-sizing:border-box}
+.tf>.tf-h{position:absolute;inset:0;border-radius:9px;background:linear-gradient(180deg,#fffaeb,#f8e9c6)}
+.tf>.tf-r{position:absolute;inset:-6px -7px;border:16px solid transparent;border-image:url(assets/ui/panel.webp) 110/16px stretch;filter:drop-shadow(0 3px 5px rgba(50,25,5,.5));pointer-events:none}
+.tf>.tf-t{position:absolute;left:18px;right:16px;top:11px;bottom:12px;display:flex;flex-direction:column}
+.tf .tf-k{display:flex;align-items:baseline;gap:8px;height:24px;white-space:nowrap}
+.tf .tf-k b{font:800 18px/24px var(--head);color:#3d2107}
+.tf .tf-k span{font:600 13px/24px var(--body);color:#8a6234}
+.tf p{margin:1px 0 0;font:500 15px/18px var(--body);color:#3d2107;text-wrap:pretty}
+.tf .tf-s{margin:5px 0 0;font:700 14px/17px var(--body);color:#7a4a12;text-wrap:pretty}
+.tf.eng p{font-size:13.5px;line-height:15.5px;margin-top:0}.tf.eng .tf-s{font-size:13px;line-height:15px;margin-top:2px}
+.tf .tf-s.no{color:#b3301c}
+.tf .tf-d{position:absolute;right:15px;top:11px;width:32px;height:23px;border-radius:8px;display:grid;place-items:center;color:#ffedc4;background:linear-gradient(180deg,#8a5a30,#6e431d);box-shadow:0 1.5px 0 #4a2a10}
+.tf .tf-d svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4}
