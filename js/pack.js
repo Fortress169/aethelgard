@@ -75,7 +75,7 @@
         else r.coins += this.packPrice(it.k, r);
       });
       r.gshop = Array.from({ length: P.WALD.OFFER }, (_, i) => r.gshop[i] || 0);
-      const used = new Set([...this.packOwn(r), ...r.gshop.filter(k => k > 0)]); r.gear = r.gear.filter(g => g.h || used.has(g.k));
+      this.packTidy(r);
       if (r.gl && !r.gl.opt && !r.gl.got) delete r.gl;
       if (!r.gear.some(g => AG.FINDS[g.id] && AG.FINDS[g.id].glanz)) { delete r.gl; this.giftOpen(r); }
       const here = r.at == null ? null : r.floors.flat().find(n => n.id === r.at), at = here ? here.f : -1;
@@ -184,27 +184,28 @@
     /* Die offene Wahl: { opt, ice } oder null. Das Leitstück kommt zuerst. */
     choice(r = this.run()) { return r && r.gl && r.gl.opt ? r.gl : (r && r.ch) || null; },
     giftWaits(r = this.run()) { return !!this.choice(r); },
-    /* Wohin kommt das gewählte (oder ein geschenktes) Fundstück? Ins Angebot: auf einen leeren Platz, sonst vorn – nie auf ein anderes
-       Geschenk. War das Angebot eingefroren, weicht dort nur ein Stück Ausrüstung (das kommt wieder); liegen lauter Fundstücke aus,
-       geht es in die Seitentasche. Liegen dort und im Angebot nur noch ungepackte Geschenke, wird das älteste dafür verkauft.
+    /* Wohin kommt das gewählte (oder ein geschenktes) Fundstück? Ins Angebot: auf einen leeren Platz, sonst auf ein anderes Fundstück –
+       nie auf ein anderes Geschenk und möglichst nie auf die letzte Ausrüstung: Ohne Ausrüstung wirkt kein Fundstück. Geht es nur so,
+       kommt es in die Seitentasche. War das Angebot eingefroren, weicht dort nur ein Stück Ausrüstung (das kommt wieder); liegen lauter
+       Fundstücke aus, geht es in die Seitentasche. Liegen dort und im Angebot nur noch ungepackte Geschenke, wird das älteste dafür verkauft.
        → { i } oder { side } oder { i, sell: Stück } */
     giftSpot(r = this.run()) {
-      const free = r.gshop.findIndex(k => !(k > 0)), side = this.sideFree(r), ice = r.gfrozen || (this.choice(r) || {}).ice;
+      const S = r.gshop, free = S.findIndex(k => !(k > 0)), side = this.sideFree(r), ice = r.gfrozen || (this.choice(r) || {}).ice;
       if (free >= 0) return { i: free };
-      const gear = r.gshop.findIndex(k => k > 0 && !this.isFind(k, r)), any = r.gshop.findIndex(k => !this.isGift(k, r));
-      if (gear < 0 && side >= 0 && (ice || any < 0)) return { side };
-      if (any >= 0) return { i: ice && gear >= 0 ? gear : any };
-      const old = r.gshop.filter(k => !AG.FINDS[this.piece(k, r).id].pick).sort((a, b) => a - b)[0] || r.gshop[0];
-      return { i: r.gshop.indexOf(old), sell: old };
+      const gear = S.findIndex(k => !this.isFind(k, r)), last = gear >= 0 && S.filter(k => !this.isFind(k, r)).length < 2, find = S.findIndex(k => this.isFind(k, r) && !this.isGift(k, r));
+      if (side >= 0 && (ice ? gear < 0 : find < 0 && (gear < 0 || last))) return { side };
+      const i = ice && gear >= 0 ? gear : find >= 0 ? find : gear;
+      if (i >= 0) return { i };
+      const old = S.filter(k => !AG.FINDS[this.piece(k, r).id].pick).sort((a, b) => a - b)[0] || S[0];
+      return { i: S.indexOf(old), sell: old };
     },
     /* Stück g als Geschenk hinlegen (giftSpot). Was dafür im Angebot Platz macht, merkt es sich (g.un) und kommt danach zurück. → wohin */
     giftPut(g, r = this.run()) {
       const to = this.giftSpot(r);
       r.gear.push(g); r.recruit = true;
       if (to.side != null) { delete g.fr; this.setSide(to.side, g.k, r); }
-      else { const o = r.gshop[to.i], p = o > 0 && this.piece(o, r); if (p && p.h) g.un = o; if (to.sell) { r.coins += P.SKIP * this.purse(r); if (p.un) g.un = p.un; } r.gshop[to.i] = g.k; }
-      const used = new Set([...this.packOwn(r), ...r.gshop.filter(k => k > 0)]);
-      r.gear = r.gear.filter(x => x.h || used.has(x.k));
+      else { const o = r.gshop[to.i], p = o > 0 && this.piece(o, r); if (to.sell) { r.coins += P.SKIP * this.purse(r); if (p.un) g.un = p.un; } else if (p) g.un = o; r.gshop[to.i] = g.k; }
+      this.packTidy(r);
       return to;
     },
     /* Eins nehmen, es kostet nichts. → wohin es kam (giftPut), null wenn es nicht zur Wahl steht */
@@ -241,25 +242,32 @@
       seen[g.id] = 1; g.nw = 1;
       return true;
     },
+    /* Fundstücke, die weder ausliegen noch dabei sind noch unter einem Geschenk warten (g.un), gibt es nicht mehr */
+    packTidy(r = this.run()) {
+      const lie = r.gshop.filter(k => k > 0), used = new Set([...this.packOwn(r), ...lie, ...lie.map(k => (this.piece(k, r) || {}).un)]);
+      r.gear = r.gear.filter(g => g.h || used.has(g.k));
+    },
     /* Freie Plätze füllen. all: alles neu auslegen (Neu-Würfeln, frischer Laden); sonst nur Plätze, die noch nie belegt waren.
-       Mit Fundstücken: vorn Ausrüstung, der letzte Platz ein Fundstück. Im Flüsterwald ist nur der erste Platz für Ausrüstung (zwei,
-       solange noch keine gepackt ist: Ohne sie wirkt kein Fundstück). Ist bei einem frischen Angebot keine Ausrüstung mehr
+       Mit Fundstücken: vorn Ausrüstung, der letzte Platz ein Fundstück. Im Flüsterwald liegt immer eine Ausrüstung aus (zwei,
+       solange noch keine gepackt ist: Ohne sie wirkt kein Fundstück). Gezählt wird, was ausliegt, nicht der Platz: Liegen vorn
+       ungepackte Geschenke, rückt die Ausrüstung auf den nächsten freien Platz. Ist bei einem frischen Angebot keine Ausrüstung mehr
        übrig, füllen Fundstücke auch die vorderen Plätze. */
     packFill(r = this.run(), all) {
       if (!r.pack) return;
-      const have = new Set(r.army.map(a => a.id)), finds = this.findsOn(), N = r.gshop.length, W = P.WALD,
-        GEAR = !finds ? N : !this.waldOn(r) ? N - 1 : r.pack.it.some(it => this.piece(it.k, r).h) ? W.GEAR : W.FIRST;
+      const have = new Set(r.army.map(a => a.id)), finds = this.findsOn(), N = r.gshop.length, W = P.WALD, wald = this.waldOn(r),
+        GEAR = !finds ? N : !wald ? N - 1 : r.pack.it.some(it => this.piece(it.k, r).h) ? W.GEAR : W.FIRST;
       // Stücke von Helden, die nicht mehr zur Gruppe gehören, verschwinden aus dem Angebot
       r.gshop = r.gshop.map(k => { const g = k > 0 && this.piece(k, r); return g && this.isGift(k, r) ? k : all || (k > 0 && (!g || (g.h && !have.has(g.h)))) ? 0 : k; });
-      for (let i = 0; i < N; i++) {
-        if (r.gshop[i] !== 0) continue;
-        const pool = i < GEAR ? this.packPool(r) : [];
+      // Frisches Angebot: Was für Geschenke Platz gemacht hat, gehört noch zum alten
+      if (all) r.gshop.forEach(k => { const g = k > 0 && this.piece(k, r); if (g && g.un && this.isFind(g.un, r)) delete g.un; });
+      const frei = r.gshop.map((k, i) => k === 0 ? i : -1).filter(i => i >= 0), da = r.gshop.filter(k => k > 0 && this.piece(k, r).h).length;
+      let zeug = finds && wald ? GEAR - da : frei.filter(i => i < GEAR).length || (da ? 0 : 1);   // so viele Plätze sind noch für Ausrüstung
+      frei.forEach(i => {
+        const vorn = zeug-- > 0, pool = vorn ? this.packPool(r) : [];
         if (pool.length) r.gshop[i] = pick(pool).k;
-        else if (finds && (i >= GEAR || (all && r.army.length))) r.gshop[i] = this.newFind(r).k;
-      }
-      // Fundstücke, die weder ausliegen noch dabei sind, gibt es nicht mehr
-      const used = new Set([...this.packOwn(r), ...r.gshop.filter(k => k > 0)]);
-      r.gear = r.gear.filter(g => g.h || used.has(g.k));
+        else if (finds && (!vorn || (all && r.army.length))) r.gshop[i] = this.newFind(r).k;
+      });
+      this.packTidy(r);
     },
     /* Nach dem Kampf: frisches Angebot; eingefroren bleiben die ausliegenden Stücke, gekaufte Plätze füllen sich neu */
     packAfterFight(r = this.run()) {
@@ -455,7 +463,7 @@
       if (!(k > 0) || r.coins < this.packPrice(k, r)) return false;
       const g = this.piece(k, r);
       r.coins -= g.b = this.packPrice(k, r);
-      const u = g.un && this.piece(g.un, r), back = u && r.army.some(a => a.id === u.h) && !this.packOwn(r).includes(g.un) && !r.gshop.includes(g.un);   // unter einem Geschenk liegt noch, was ihm Platz gemacht hat
+      const u = g.un && this.piece(g.un, r), back = u && (!u.h || r.army.some(a => a.id === u.h)) && !this.packOwn(r).includes(g.un) && !r.gshop.includes(g.un);   // unter einem Geschenk liegt noch, was ihm Platz gemacht hat
       r.gshop[i] = back ? g.un : -1;
       delete g.nw; delete g.fr; delete g.un;
       return true;
@@ -571,7 +579,7 @@
       r.coins += v;
       if (!g.h || r.army.some(a => a.id === g.h)) {
         let i = slot != null && !(r.gshop[slot] > 0) ? slot : r.gshop.findIndex(x => !(x > 0));
-        if (i < 0 && this.isGift(k, r)) i = Math.max(0, r.gshop.findIndex(x => !this.isFind(x, r)));
+        if (i < 0 && this.isGift(k, r)) { i = r.gshop.findIndex(x => this.isFind(x, r) && !this.isGift(x, r)); if (i < 0) i = Math.max(0, r.gshop.findIndex(x => !this.isFind(x, r))); }
         if (i >= 0) r.gshop[i] = k;
       }
       this.packFill(r);

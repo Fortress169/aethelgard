@@ -157,6 +157,15 @@ Wunsch des Nutzers: „Kann man da bei der Zusammenfassung irgendwie detailliert
 - **Regeln beim Bau:** höchstens eine Lektion je Ladenbesuch und je Kampf (Neues über die Gegner kommt immer, aber höchstens drei Sätze vor einem Kampf); eine Lektion erscheint nur, wenn der Spieler sie gerade wirklich ausführen kann (z. B. zwei gleiche Stücke da sind); lässt er sie liegen, kommt sie noch einmal, danach gilt sie als bekannt; jedes stille Stück wird je Expedition nur einmal erwähnt. Alte Spielstände im Wald holen die Lektionen nach, ab der Kristallgrotte und in der Tagesprüfung schweigt er. Gemerkt wird in `S.tut.ig`.
 - Nach einer Expedition zeigt im Wald eine reine Bilderkarte „Neu zu finden“, was dazugekommen ist; die Textkarten zu Rucksack-Regeln und Kampfplänen kommen dort nicht mehr.
 
+## Infofeld im Rucksack nur als Text – vorgelegt am 27.12.2026 (Skizzen 74 und 75, noch nicht gebaut)
+- **Anlass:** „Ich finde das das super schlecht erklärt ist. Was soll mir das sagen? ‚Alle 3 Sekunden für Lyras Fähigkeit +44 Mana? +30 % durch 2 Verwandte daneben‘“ und zum ersten neuen Entwurf mit Gesicht, Balken und kleinen Bildern: „Nein ich finde des sollte allgemeiner hingeschrieben sein. Da werden Bilder usw hingedacht anstatt dass es vernünftig als Text allgemein erklärt wird“.
+- **Verworfen:** Bilder, Balken und Bruchstücke im Infofeld (auch die Fassung aus Skizze 69).
+- **Vorschlag:** Name und Familie als Wort, darunter ein bis zwei ganze Sätze, was das Stück allgemein macht („Gibt dem Helden alle 3 Sekunden 44 Mana. Dadurch setzt er seine Fähigkeit öfter ein.“). Unten eine Zeile, ob es gerade wirkt: grün „Wirkt für Lyra. 30 % stärker, weil Irrlicht und Mondsplitter daneben liegen.“ oder rot „Wirkt noch nicht. Leg ihn direkt neben die Ausrüstung eines Helden.“ Der obere Text bleibt immer gleich, nur Zahl und untere Zeile ändern sich. Gilt genauso für schlafende Stücke, Angebote, Leitstücke und Ausrüstung.
+
+## Ausrüstung im Angebot – Fehler behoben in Version 0.9.151 (27.12.2026)
+- „Hier kommen irgendwie nur Fundstücke. Ist das normal?“ Im Wald lag Ausrüstung nur auf dem ersten Platz. Ungepackte Gratis-Stücke blieben dort liegen und versperrten ihn: 0 von 400 Angeboten mit Ausrüstung.
+- Jetzt zählt, was ausliegt, nicht der Platz: Es liegt immer eine Ausrüstung aus (zwei, solange noch keine gepackt ist). Ein Geschenk verdeckt zuerst ein anderes Fundstück, das nach dem Einpacken wiederkommt. Einzige Ausnahme: Alle Plätze sind mit ungepackten Gratis-Stücken belegt.
+
 ## Noch offen
 - Kampfpläne für die Gebiete 11–100 (Flüsterwald zuerst testen)
 - Spätere Gebiete nachmessen (Rammbock-Wucht, Fallen-Beute gelten überall)
