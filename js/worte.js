@@ -2,7 +2,7 @@
      AG.kurzText(id)    der knappe Satz auf der Karte im Fenster „Wähle ein Fundstück“, ohne Zahlen, höchstens drei schmale Zeilen
      AG.kartenName(id)  der Name mit der Stelle, an der er auf der schmalen Karte getrennt wird
      AG.wannSvg(k)      Zeichen für einen Anlass (Uhr, Krit, Heilung, …)
-   Was ein Stück genau macht, zeigen überall die Bildergeschichten aus js/szene.js. */
+   Was ein Stück genau macht, steht überall in den Sätzen aus js/regel.js. */
 (function () {
   const F = AG.FINDS;
   /* ---------- Auf der Karte ---------- */

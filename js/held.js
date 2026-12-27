@@ -135,9 +135,7 @@
     on('.cb-i', b => {
       const sl = b.dataset.sl, t = Z.teile[sl];
       if (!t) return blase(b, AG.ITEM_TYPES[sl], [sl === 'offhand' && doppelt(Z, e.id) ? `${IF.name(Z.teile.weapon.id, 99)} braucht beide Hände.` : `${H.name} trägt hier noch nichts.`]);
-      // im Rucksack: dieselbe Blase wie überall im Kampf; sonst seine Werte und was fehlt
-      IF.open(b, t.drin ? AG.Battle.gearHtml(t.g, t.ok) : IF.head({ id: t.id, p: t.p, who: [e.id], line: IF.perk(t.id) || IF.kind(t.id) })
-        + IF.body(IF.stats(t.id, t.p) + (t.ok ? '' : IF.row({ state: 'no', slots: [{ s: 'no', g: SACK }], a: 'Wirkt noch nicht', b: ['Fehlt', 'Platz im Rucksack'] })), 'val'));
+      IF.open(b, AG.Battle.gearHtml(t.g || { id: t.id, p: t.p, h: e.id }, t.g && !t.drin ? 'Wirkt erst, wenn es im Rucksack liegt.' : t.g && !t.ok ? e.bench ? `Wirkt erst, wenn ${AG.Regel.fehlt(e.id, true)}.` : `Wirkt nur ${AG.Regel.SIE.has(e.id) ? 'bei der' : 'beim'} Stärkeren der beiden.` : ''));
     });
     on('.cb-f button', b => { const k = +b.dataset.f, id = b.dataset.id, g = Z.finds.find(x => x.k === k && x.id === id);
       IF.open(b, AG.Battle.findHtml({ k, id, us: [{ kind: e.id, st: e.st }], hs: [Z.a], st: g }, true)); });

@@ -96,10 +96,10 @@
       const H = AG.HEROES[id], s = AG.heroStats(id), k = AG.SKILLS[AG.COMBAT[id].skill], z = (n, v) => `<span>${n}<q>${v}</q></span>`;
       this.tip(el, `<b>${H.name}</b>${z('Leben', Math.round(s.hp))}${z('Angriff', Math.round(s.atk))}${z('Rüstung', Math.round(s.def))}${z('Tempo', Math.round(s.spd * 100))}<p class="ab"><strong>${k.name}</strong>${k.desc}</p>`, 'cb-t held-t');
     },
-    /* Ausrüstungsstück aus der Tasche: derselbe Kasten wie im Kampf und im Laden */
+    /* Ausrüstungsstück aus der Beute: dieselben Sätze wie im Kampf und im Laden (hero: wer es trägt, sonst niemand) */
     itemTip(el, b, hero) {
       const F = AG.Info;
-      F.open(el, F.head({ id: b.id, p: b.plus || 0, who: hero ? [hero] : [], line: F.perk(b.id) || F.kind(b.id) }) + F.body(F.stats(b.id, b.plus || 0), 'val'));
+      F.open(el, F.head({ id: b.id, p: b.plus || 0, who: hero ? [hero] : [], line: AG.Regel.art(b.id, hero) }) + F.body(F.regel(AG.Regel.zeug(b.id, b.plus || 0, hero, AG.Expedition.starsOn()))));
     },
     /* Haus im Dorf: was es gerade bringt und was der nächste Ausbau kostet */
     hausTip(el, id) {

@@ -120,20 +120,20 @@
     ['runenrabe', 'Runenrabe', '', '1x1', 'uhr', 4, {}, { z: 1, ex: 6 }, 'Weiß mehr, als er krächzt.'],
     ['spukuhr', 'Spukuhr', '', '1x2', '', 0, {}, { nb: { f: 'uhr', fl: 0.7 }, ex: 6 }, 'Geht vor. Meistens zur Tür hinaus.']
   ];
-  /* Leitstücke: eins davon wählt man vor dem ersten Kampf, es gibt die Richtung vor. wahl = der Satz im Wahl-Fenster */
+  /* Leitstücke: eins davon wählt man vor dem ersten Kampf, es gibt die Richtung vor. */
   const G = [
-    ['leitwolf', 'Leitwolf', 'jagd', 'uhr', 8, { z: 1, zs: 'jagd', ex: 4, wahl: 'Alle 8 Sekunden lösen alle Jagd-Stücke im Rucksack aus.' }, 'Er heult nie. Er wartet.'],
-    ['urwurzel', 'Urwurzel', 'dorn', '', 0, { fx: { root: 1 }, ex: 4, wahl: 'Jeder Stich trifft auch die Gegner daneben.' }, 'Älter als der Wald, sagt der Wald.'],
-    ['bernsteintropfen', 'Bernstein\u00ADtropfen', 'bluete', '', 0, { fx: { rise: 0.5 }, med: 1, word: 'Steht wieder auf', ex: 4, wahl: 'Fällt ein Held, steht er einmal je Kampf mit 50\u00a0% Leben wieder auf.' }, 'Darin schläft ein zweiter Atemzug.'],
-    ['vollmond', 'Vollmond', 'mond', '', 0, { fx: { full: 1 }, med: 1, ex: 4, wahl: 'Jede Fähigkeit deiner Helden wirkt sofort noch einmal.' }, 'Alles ist heute ein bisschen mehr.'],
-    ['kroetenkrone', 'Kröten\u00ADkrone', 'pilz', '', 0, { fx: { crown: 1 }, ex: 4, wahl: 'Gift zählt doppelt.' }, 'Geküsst wurde sie nie. Sie hat es überlebt.'],
-    ['feenstaub', 'Feenstaub', '', '', 0, { fx: { lift: 1 }, ex: 8, wahl: 'Fundstücke, die er berührt, zählen einen Stern höher.' }, 'Eine Prise macht aus Gut noch Besser.'],
-    ['mondwolf', 'Mondwolf', 'jagd mond', '', 0, { eq: { krit: 'faehig' }, ex: 8, wahl: 'Jeder kritische Treffer zählt auch als Fähigkeit.' }, 'Heult nicht den Mond an. Er ist verwandt.'],
-    ['igelkoenig', 'Igelkönig', 'dorn jagd', '', 0, { eq: { getroffen: 'krit' }, ex: 8, wahl: 'Getroffen zu werden zählt auch als kritischer Treffer.' }, 'Sein Hofstaat hält Abstand.'],
-    ['bienenkoenigin', 'Bienen\u00ADkönigin', 'bluete pilz', '', 0, { eq: { heil: 'gift' }, ex: 8, wahl: 'Jede Heilung zählt auch als Vergiftung.' }, 'Sie summt, und alle hören zu.'],
-    ['hexenkessel', 'Hexenkessel', '', '', 0, { alle: { t: 'farben', st: 0.09 }, ex: 4, wahl: 'Je mehr Familien im Rucksack liegen, desto stärker wird alles.' }, 'Rühren, nicht probieren.'],
-    ['steinriese', 'Steinriese', '', '', 0, { alle: { t: 'gross', st: 0.35 }, ex: 4, wahl: 'Fundstücke, die mehr als ein Feld brauchen, wirken 35\u00a0% stärker.' }, 'Drei Bäume auf der Schulter, keine Eile.'],
-    ['wichtelkoenig', 'Wichtel\u00ADkönig', '', '', 0, { alle: { t: 'klein', st: 0.4 }, ex: 4, wahl: 'Fundstücke, die nur ein Feld brauchen, wirken 40\u00a0% stärker.' }, 'Sein Reich passt in einen Stiefel.']
+    ['leitwolf', 'Leitwolf', 'jagd', 'uhr', 8, { z: 1, zs: 'jagd', ex: 4 }, 'Er heult nie. Er wartet.'],
+    ['urwurzel', 'Urwurzel', 'dorn', '', 0, { fx: { root: 1 }, ex: 4 }, 'Älter als der Wald, sagt der Wald.'],
+    ['bernsteintropfen', 'Bernstein\u00ADtropfen', 'bluete', '', 0, { fx: { rise: 0.5 }, med: 1, word: 'Steht wieder auf', ex: 4 }, 'Darin schläft ein zweiter Atemzug.'],
+    ['vollmond', 'Vollmond', 'mond', '', 0, { fx: { full: 1 }, med: 1, ex: 4 }, 'Alles ist heute ein bisschen mehr.'],
+    ['kroetenkrone', 'Kröten\u00ADkrone', 'pilz', '', 0, { fx: { crown: 1 }, ex: 4 }, 'Geküsst wurde sie nie. Sie hat es überlebt.'],
+    ['feenstaub', 'Feenstaub', '', '', 0, { fx: { lift: 1 }, ex: 8 }, 'Eine Prise macht aus Gut noch Besser.'],
+    ['mondwolf', 'Mondwolf', 'jagd mond', '', 0, { eq: { krit: 'faehig' }, ex: 8 }, 'Heult nicht den Mond an. Er ist verwandt.'],
+    ['igelkoenig', 'Igelkönig', 'dorn jagd', '', 0, { eq: { getroffen: 'krit' }, ex: 8 }, 'Sein Hofstaat hält Abstand.'],
+    ['bienenkoenigin', 'Bienen\u00ADkönigin', 'bluete pilz', '', 0, { eq: { heil: 'gift' }, ex: 8 }, 'Sie summt, und alle hören zu.'],
+    ['hexenkessel', 'Hexenkessel', '', '', 0, { alle: { t: 'farben', st: 0.09 }, ex: 4 }, 'Rühren, nicht probieren.'],
+    ['steinriese', 'Steinriese', '', '', 0, { alle: { t: 'gross', st: 0.35 }, ex: 4 }, 'Drei Bäume auf der Schulter, keine Eile.'],
+    ['wichtelkoenig', 'Wichtel\u00ADkönig', '', '', 0, { alle: { t: 'klein', st: 0.4 }, ex: 4 }, 'Sein Reich passt in einen Stiefel.']
   ];
   /* Rezepte: Zwei verschiedene Stücke mit gleich vielen Sternen werden eins. Es hat beide Wann und beide Was und braucht weniger Platz
      als seine Teile. Zuletzt steht seine Form (ohne Angabe: ein Feld).
@@ -166,7 +166,7 @@
   const put = (id, name, B, o) => {
     F['f_' + id] = Object.assign({ name, icon: 'itm-f_' + id, at: 1, wald: 1 }, B, { fx: {}, w: [], p: 0, a: {}, price: B.n, count: o.w && o.w.length ? 'max' : 'sum' }, o, o.w && o.w.length ? { med: 1 } : null); };
   L.forEach(([id, name, fam, b, w, p, a, o, desc]) => { const f = fams(fam), B = form(b); put(id, name, B, Object.assign({ fam: f, w: w ? w.split(' ') : [], p, a: was(a, B.n, p, f || []), rel: a, desc }, o)); });
-  G.forEach(([id, name, fam, w, p, o, desc]) => put(id, name, form('1x1'), Object.assign({ fam: fams(fam), w: w ? w.split(' ') : [], p, glanz: 1, pick: 1, price: 0, note: 'Je Expedition wählst du eins.', desc }, o)));
+  G.forEach(([id, name, fam, w, p, o, desc]) => put(id, name, form('1x1'), Object.assign({ fam: fams(fam), w: w ? w.split(' ') : [], p, glanz: 1, pick: 1, price: 0, desc }, o)));
   R.forEach(([id, name, x, y, desc, b, eig]) => { const A = F['f_' + x], B = F['f_' + y], f = [...new Set([...(A.fam || []).slice(0, (B.fam || []).length > 0 && !(B.fam || []).includes((A.fam || [])[0]) ? 1 : 2), ...(B.fam || [])])].slice(0, 2), p = Math.max(A.p, B.p), a = {};
     // wer dadurch seltener auslöst als sein Teil, bekommt dessen Wirkung im gleichen Maß stärker
     [[x, A], [y, B]].forEach(([q, D]) => { const v = RA[q] ? was(RA[q], D.n, p, D.fam) : D.a; for (const k in v) a[k] = +((a[k] || 0) + round(k, v[k] * (RA[q] ? 1 : p / D.p) * (eig || MIX))).toFixed(3); });

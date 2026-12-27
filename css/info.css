@@ -28,7 +28,6 @@
 .if-c { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); align-items: center; height: 44px; border-radius: 9px; background: #f3e7cb; text-align: center; white-space: nowrap; box-sizing: border-box; }
 .if-c > div + div { box-shadow: -1.5px 0 0 rgba(110,67,29,.15); }
 .if-c b { display: block; font: 700 21px/23px var(--head); word-spacing: -.1em; color: #4a2a10; }
-.if-c .neg b { color: #7d6242; }
 .if-c small { display: block; font: 500 13.5px/15px var(--body); color: #4f371c; }
 
 /* ---------- Zeile: gilt es? ---------- */
@@ -56,28 +55,19 @@
 .if-p.free { background: #a57a52; }
 .if-p.free::before { content: ''; width: 28px; height: 28px; border-radius: 5px; background: rgba(34,18,7,.45); box-shadow: inset 0 2px 3px rgba(0,0,0,.45); }
 .if-p.free.no, .if-p.free.of { background: rgba(255,250,240,.6); } .if-p.free.no::before, .if-p.free.of::before { opacity: .4; }
-.if-r.on { background: linear-gradient(180deg, #d4f0c6, #b5e2a2); box-shadow: inset 0 0 0 2px #3c8b3a, 0 0 10px 1px rgba(90,180,70,.55); color: #164a18; }
-.if-r.on .if-t > small { color: #2a5a20; }
-.if-r.on.part .if-t > small, .if-r.on.part .if-t > small b { color: #9c1f13; }
 .if-r.no { background: #e8dfcd; color: #74654e; }
 .if-r.no .if-t > small, .if-r.no .if-t > small b { color: #b3261a; }
 .if-r.of { background: #efe5cf; color: #4a2a10; } .if-r.of .if-t > small { color: #5f4a2e; }
 .if-r.gold { background: linear-gradient(180deg, #ffeeb4, #ffdc80); box-shadow: inset 0 0 0 2px #c88a06; color: #4a2c00; } .if-r.gold .if-t > small { color: #6b4708; }
-/* gerade erfüllt: Die Zeile leuchtet kurz auf, der Haken springt herein */
-.if-r.pop::after { content: ''; position: absolute; inset: 0; border-radius: 10px; background: #fff; pointer-events: none; animation: ifFlash .6s ease-out both; }
-.if-r.pop .if-p.ok > u { animation: ifPop .42s cubic-bezier(.3,1.6,.5,1) both; }
-@keyframes ifFlash { 0% { opacity: .95; } 100% { opacity: 0; } }
-@keyframes ifPop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
 
 /* ---------- Laden: das Feld unter dem Rucksack ---------- */
 .sheet.shop .sp-info.if { height: 152px; padding: 0 9px; gap: 5px; background: #fbf1d8; align-items: stretch; }
 /* ohne Zeile füllen die Werte den Platz und sind größer */
 .sp-info.if .if-c.big { height: 101px; } .if-c.big b { font-size: 32px; line-height: 38px; } .if-c.big small { font-size: 16px; line-height: 20px; }
 /* zählt gerade nicht (Held fehlt, Seitentasche): das ganze Fenster ist blass */
-.sp-info.if.aus { background: #e6dfd1; } .sp-info.if.aus .if-c { background: #dbd2c0; } .sp-info.if.aus .if-c b, .sp-info.if.aus .if-c .neg b { color: #7b6d57; } .sp-info.if.aus .if-c small { color: #6b5d48; }
+.sp-info.if.aus { background: #e6dfd1; } .sp-info.if.aus .if-c { background: #dbd2c0; } .sp-info.if.aus .if-c b { color: #7b6d57; } .sp-info.if.aus .if-c small { color: #6b5d48; }
 .sp-info.if.aus .if-r { background: #dbd2c0; color: #6b5d48; } .sp-info.if.aus .if-r .if-t > small { color: #6b5d48; } .sp-info.if.aus .if-pic img { filter: grayscale(.85); opacity: .75; } .sp-info.if.aus .if-n > div:first-child > b { color: #57493a; }
 .sp-info.if.aus .if-p.of > img { filter: grayscale(1); }
-/* Vorschau: unten links die Werte oder wer es bekommt, rechts der Knopf */
 /* Nichts gewählt: groß, was der Rucksack zusammen bringt, darunter eine Zeile */
 .sheet.shop .sp-info.if.rh { justify-content: flex-end; gap: 6px; padding-bottom: 9px; }
 .rh-z { flex: 1; display: flex; align-items: center; justify-content: center; gap: 12px; } .rh-z b { font: 800 34px/1 var(--head); color: #2f7a1f; letter-spacing: -.01em; white-space: nowrap; } .rh-z small { font: 600 14px/17px var(--body); color: var(--ink); text-align: left; }
@@ -107,30 +97,28 @@
 .tipbox.if::after { background: var(--tb); border-color: #6e431d; } .tipbox.if.down::after { background: color-mix(in srgb, var(--c) 14%, #fff8e6); }
 .if-b { padding: 9px 8px 10px; text-align: center; color: #4f371c; }
 .if-b:last-child { border-radius: 0 0 10.5px 10.5px; }
-.if-b .if-c { height: auto; background: none; } .if-b .if-c b { font-size: 23px; line-height: 28px; } .if-b .if-c small { font-size: 14px; line-height: 19px; }
-.if-b.on { background: #d9efd0; } .tipbox.if:has(> .if-b.on:last-child) { --tb: #d9efd0; }
-.if-b.on .if-c b { color: #247027; } .if-b.on .if-c small { color: #2f4d25; } .if-b.on .if-c > div + div { box-shadow: -1.5px 0 0 rgba(40,100,40,.2); }
 /* was es bisher gebracht hat */
 .if-g { margin: 7px 2px -3px; padding-top: 6px; border-top: 1.5px solid rgba(40,100,40,.2); font: 500 14px/19px var(--body); color: #2f4d25; white-space: nowrap; }
 .if-g b { font: 700 14px/19px var(--body); color: #1d6420; }
-.if-f { padding: 8px 10px 9px; text-align: center; border-top: 1.5px solid rgba(110,67,29,.18); }
-.if-f p { margin: 0; font: 500 13.5px/18px var(--body); color: #4f371c; text-wrap: balance; } .if-f p + p { margin-top: 7px; }
-.if-f p > b { font: 700 13.5px/18px var(--body); color: #247027; } .if-f p > small { display: block; font: 500 13px/17px var(--body); color: #7a6243; }
-.if-f .if-mini, .if-u .if-mini { display: inline-block; width: 17px; height: 17px; margin-right: 4px; vertical-align: -4px; border-radius: 50%; background: linear-gradient(165deg, #f6f9de, #cde0a0); box-shadow: inset 0 0 0 1px #5f9a3a; }
-.if-f .if-mini img, .if-u .if-mini img { width: 13px; height: 13px; margin: 2px; display: block; object-fit: contain; }
-/* Heldenblatt: Werte und Sternfeld wie im Laden */
-.tipbox.if:has(> .if-b.val) { width: 316px; } .if-b.val { padding: 8px; display: grid; gap: 6px; } .if-b.val .if-c { background: #f3e7cb; height: 50px; padding-top: 1px; }
 
 /* ---------- Kodex „Funde“: oben Album oder Rezepte, unten das angetippte Stück ---------- */
 .mx-pop .mx-pop-in.fixed.cx { height: 624px; }
 .cx-top { flex: none; height: 239px; display: flex; flex-direction: column; }
 .cx-det { flex: none; height: 176px; margin-top: 7px; padding: 8px 9px 7px; box-sizing: border-box; display: flex; flex-direction: column; gap: 5px; border-radius: 12px; background: #fbf1d8; box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.2); }
 .cx-det .if-h { flex: none; } .cx-det .if-c { flex: 1; height: auto; min-height: 0; } .cx-det .if-c.big b { font-size: 25px; line-height: 31px; } .cx-det .if-c.big small { font-size: 14.5px; line-height: 18px; }
-.if-pic.fam { display: grid; place-items: center; background: var(--c); box-shadow: inset 0 0 0 1px var(--c), inset 0 0 0 2.5px #fffaf0; border-radius: 50%; } .if-pic.fam svg { width: 23px; height: 23px; fill: #fff; display: block; }
-/* Sternleiter: zwei gleich breite Felder */
-.if-s { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; height: 27px; }
-.if-s > span { display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 8px; background: #f3e7cb; white-space: nowrap; }
-.if-s b { font: 700 15.5px/27px var(--head); word-spacing: -.1em; color: #4a2a10; } .if-s.zwei > span { gap: 4px; } .if-s.zwei b { font-size: 13.5px; } .if-s.zwei .if-star { width: 12px; height: 12px; } .if-s.zwei .if-st { gap: 0; }
+/* Ein, zwei oder drei Sterne: drei gleich breite Knöpfe */
+.if-s { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; height: 27px; }
+.if-s button { position: relative; margin: 0; padding: 0; border: 0; border-radius: 8px; display: grid; place-items: center; background: #efe0bd; box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.22); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.if-s button::before { content: ''; position: absolute; inset: -7px -3px; } .if-s button:not(.on) .if-star { opacity: .55; }
+.if-s .on { background: #fff6d8; box-shadow: inset 0 0 0 1.5px #c98a12, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
+/* Rezept im Wald: links, woraus es entsteht, rechts die Sterne */
+.cx-ms { flex: none; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 16px; height: 36px; }
+.cx-ms .if-s { gap: 6px; height: 30px; } .cx-ms .if-star { width: 11px; height: 11px; } .cx-ms .if-st { gap: 0; }
+@media (max-width: 380px) { .cx-ms { gap: 9px; } .cx-ms .if-star { width: 10px; height: 10px; } }
+/* Schmale, hohe Bildschirme: Die Texte brauchen mehr Zeilen, dafür ist in der Höhe Platz */
+@media (max-width: 370px) { .cx-det.wd .cx-ms .mxr-row { --m: 32px; } .cx-det p.fl { margin: 0 -4px; letter-spacing: -.1px; } }
+@media (max-width: 370px) and (min-height: 740px) { .mx-pop .mx-pop-in.fixed.cx { height: 650px; } .cx-det.gr { height: 202px; } .cx-det.wd.wd { height: 219px; } }
+.cx-ms > .mxr-row:only-child { grid-column: 1 / -1; justify-self: center; }
 .cx-det p { flex: none; margin: 0; height: 18px; font: 500 13px/18px var(--body); color: #4f371c; text-align: center; white-space: nowrap; display: flex; align-items: center; justify-content: center; }
 .cx-det p b { font-weight: 700; margin: 0 4px; } .cx-det p .cx-ic { width: 18px; height: 18px; border-radius: 5px; margin-left: 5px; } .cx-det p .cx-ic .ic { width: 14px; height: 14px; } .cx-det p .cx-ic.q { font-size: 11.5px; }
 .cx-det p + p { margin-top: -4px; } .cx-det p.fl { height: 16px; font: italic 500 11.5px/16px var(--body); color: #7a6243; }

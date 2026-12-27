@@ -341,7 +341,11 @@ AG.Screens.expedition = {
     };
     const say = () => { const o = O[L.cur], box = q(`.en-p[data-p="${L.cur}"] .en-say`), any = L.pick.some(Boolean), t = any && o.say(r, L.pick);
       const w = t && t.l[t.l.length - 1].f, f0 = asks[L.cur][0].list[0].f, wd = !!f0; box.classList.toggle('wd', wd);
-      box.innerHTML = wd && w ? `<span class="en-n"><b>${t.n}</b>${t.l.map(l => stars(l.s)).join('<i>→</i>')}</span>${AG.Info.story(w)}` : t ? `<b>${t.n}</b>${t.l.map(l => `<span class="${l.up ? 'up' : ''}">${stars(l.s)}<em>${l.x}</em></span>`).join('')}` : '<small>Tippe an, was du auswählen willst.</small>'; };
+      box.innerHTML = wd && w ? `<span class="en-n"><b>${t.n}</b>${t.l.map(l => stars(l.s)).join('<i>→</i>')}</span>${AG.Info.regel(AG.Regel.fund(Object.assign({}, w, { von: t.l.length > 1 && t.l[0].f.id === w.id ? t.l[0].s : 0 })))}` : t ? `<b>${t.n}</b>${t.l.map(l => `<span class="${l.up ? 'up' : ''}">${stars(l.s)}<em>${l.x}</em></span>`).join('')}` : '<small>Tippe an, was du auswählen willst.</small>'; AG.Info.passt(box, 14.5, 12); };
+    // Das Feld unter der Auswahl ist so hoch, wie es der längste der Texte braucht. So bleibt es beim Antippen gleich groß
+    asks.forEach((A, i) => { if (!A || !O[i].say(r, A.map(a => a.list[0])).l.some(l => l.f)) return; const box = q(`.en-p[data-p="${i}"] .en-say`); let h = 117; box.classList.add('wd'); box.style.height = 'auto';
+      A.forEach(a => a.list.forEach(t => { box.innerHTML = `<span class="en-n"><b>${t.f}</b></span>${AG.Info.regel(AG.Regel.fund({ id: t.f, s: Math.min(AG.FIND.MAX, (t.s || 1) + 1), von: t.s || 1 }))}`; box.querySelector('.rt').style.setProperty('--t', '13px'); h = Math.max(h, box.offsetHeight); }));
+      box.innerHTML = ''; box.style.height = `${Math.min(172, h)}px`; });
     show('m'); face();
     s.el.querySelectorAll('.en-o').forEach(b => b.onclick = () => {
       const i = +b.dataset.o;
@@ -448,7 +452,12 @@ AG.Screens.expedition = {
       cards.forEach(c => { const on = c.dataset.g === id; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
       s.el.classList.toggle('w', !!sel); AG.UI.lock(take, sel ? '' : 'Tippe zuerst auf eine der drei Karten.'); box.classList.toggle('leer', !sel); box.classList.toggle('sagt', !sel && !!sagt);
       box.innerHTML = sel ? this.findText(sel, w.opt.indexOf(sel)) : sagt ? AG.Igel.innen(sagt) : `<i></i><b>${big ? 'Es prägt die ganze Expedition' : 'Was nimmst du mit?'}</b><span>Tippe auf eine Karte</span><i></i>`;
+      AG.Info.passt(box, 17, 13);
     };
+    // Das Pergament ist bei allen drei Karten gleich hoch: so hoch, wie der längste Text es braucht. Dann springt beim Antippen nichts, und es bleibt kein halbes Blatt leer
+    let hoch = 150;
+    w.opt.forEach((id, i) => { box.innerHTML = this.findText(id, i); const t = box.querySelector('.fw-r'); t.style.bottom = 'auto'; t.querySelector('.rt').style.setProperty('--t', '17px'); hoch = Math.max(hoch, t.offsetHeight + 30); });
+    box.style.setProperty('--fh', `${Math.min(212, hoch)}px`);
     mark(w.opt.includes(this._pick) ? this._pick : null); this._pick = null;
     cards.forEach(b => b.onclick = () => mark(sel === b.dataset.g ? null : b.dataset.g));
     take.onclick = () => {
@@ -470,12 +479,12 @@ AG.Screens.expedition = {
       <span class="in"><span class="a"><img src="${AG.iconSrc(D.icon)}" alt="" draggable="false"></span></span><b>${AG.kartenName(id)}</b><p>${AG.kurzText(id)}</p>${fr(a || art, '')}${f.length > 1 ? fr(z, ' r2') : ''}${up ? `<span class="up2">${AG.icon('i-star').repeat(up)}</span>` : ''}
       ${a ? `<span class="f">${f.map(x => `<i style="background:${AG.FAMS[x].col}">${AG.famSvg(x)}</i>`).join('')}</span>` : ''}${D.wald ? `<span class="s">${AG.shapeGlyph(id, 0, 8)}</span>` : ''}</button>`;
   },
-  /* Das Pergament unter den Karten: seine Bildergeschichte mit dem Helden der Gruppe, dem es am meisten bringt. n = Karte, auf die der Zeiger deutet.
+  /* Das Pergament unter den Karten: Name, Familie und was es macht, mit denselben Sätzen wie im Rucksack (js/regel.js). n = Karte, auf die der Zeiger deutet.
      Liegt das gleiche schon im Rucksack, stehen die Zahlen vorher und nachher da und wie man die beiden zusammenbringt. */
   findText(id, n) {
-    const up = AG.Expedition.twinStars(id);
+    const up = AG.Expedition.twinStars(id), R = AG.Regel.fund(up ? { id, s: up, von: 1 } : { id, s: 1 });
     return `<span class="bg"></span><svg class="zg p${n}" viewBox="0 0 22 12"><path d="M1 12L11 1.500 21 12" fill="#ecd9ae" stroke="#7a4d22" stroke-width="1.600" stroke-linejoin="round"/></svg>`
-      + AG.Info.storyBig(up ? { id, s: up, von: 1 } : { id, s: 1 }, null, up ? `<b>${AG.icon('i-star').repeat(up)} Im Rucksack auf das gleiche ziehen</b>` : '');
+      + `<div class="fw-r"><div class="rg-k"><b>${AG.Info.name(id, 99)}</b>${AG.Info.sterne(up || 0)}<span>${R.art}</span></div>${AG.Info.regel(R)}${up ? '<p class="zw">Dafür ziehst du es im Rucksack auf das gleiche.</p>' : ''}</div>`;
   },
 
   /* ---------- Segen ---------- */

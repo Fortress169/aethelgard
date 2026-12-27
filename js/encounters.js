@@ -101,8 +101,8 @@
   const coins = (t, n, d) => ({ t, d: r => (d || (v => `Bringt ${v} Sternfunken.`))(n * X(r)), ic: 'i-star', run(r) { r.coins += n * X(r); return { toast: `+${n * X(r)} Sternfunken` }; } });
   const tile = g => Object.assign({ f: g.id, s: s1(g), k: g.k }, AG.FINDS[g.id].fx.grow ? { gr: g.gr || 0 } : null, AG.FINDS[g.id].kri ? { e: E.findState(g.k).e } : null);
   const where = to => to.side != null ? 'in deiner Seitentasche' : 'kostenlos in deinem Angebot';
-  /* Zeile „★★ Wirkung“ */
-  const eff = (id, s, gr) => ({ s: AG.FINDS[id].glanz ? 0 : s, x: AG.findText({ id, s, gr }, 'kurz'), f: { id, s, gr } });   // f: Waldfunde zeigen stattdessen ihr Wann und Was
+  /* Ein Fundstück mit seinen Sternen: Oben stehen die Sterne, darunter, was es macht (js/regel.js) */
+  const eff = (id, s, gr) => ({ s: AG.FINDS[id].glanz ? 0 : s, f: { id, s, gr } });
   const more = s => E.mergeOn() ? Math.min(AG.FIND.MAX, (s || 1) + 1) : s || 1;   // ein Stern mehr, sobald es Sterne gibt
   const needFind = r => E.encOwn(r).length ? '' : 'Dafür brauchst du ein Fundstück.';
   const needLow = r => E.encOwn(r, g => s1(g) < AG.FIND.MAX).length ? '' : needFind(r) || 'Deine Fundstücke haben schon alle Sterne.';
@@ -181,7 +181,7 @@
     schacht: { gb: 1, at: 18, name: 'Der alte Schacht', say: 'Eine morsche Leiter führt hinab. Unten glitzert etwas Großes.', a: [
       { t: 'Hinabsteigen', d: 'Du findest zwei Leitstücke und nimmst eins davon mit.', ic: 'itm-f_diamantherz', no: r => E.giftIds(r).length ? '' : 'Hier liegt kein Leitstück mehr.', ok: 'Nehmen',
         ask: (r, n) => [{ q: 'Welches Leitstück?', list: E.encRoll(n, 'a', () => shuffle(E.giftIds(r)).slice(0, 2)).filter(id => !E.giftOwn(id, r)).map(f => ({ f, s: 1 })) }],
-        say: (r, [a]) => ({ n: plain(a.f), l: [{ s: 0, x: AG.FINDS[a.f].wahl }] }),
+        say: (r, [a]) => ({ n: plain(a.f), l: [eff(a.f, 1)] }),
         run(r, [a]) { const to = E.giveFind(r, a.f), K0 = AG.Save.state.pk = AG.Save.state.pk || {}; (K0.fs = K0.fs || {})[a.f] = 1; return { toast: `<b>${plain(a.f)}</b> liegt ${where(to)}` }; } },
       coins('Erz sammeln', K.erz)] }
   };

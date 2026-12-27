@@ -1307,21 +1307,22 @@
     },
     medHtml(m) {
       if (m.find) return this.findHtml(m);
-      const IF = AG.Info, g = AG.Expedition.piece(m.k), a = IF.star(m.id, m.s.lv), n = AG.STAR.count(m.id);
+      const IF = AG.Info, g = AG.Expedition.piece(m.k), n = AG.STAR.count(m.id);
       return IF.head({ id: m.id, p: g && g.p, who: [m.u.kind], line: n < 2 ? 'Sternfeld aktiv' : m.s.lv > 1 ? 'Beide Sternfelder aktiv' : 'Eins von zwei Sternfeldern aktiv' })
-        + IF.body(IF.say(a[0], a[1]) + this.gainHtml(m), 'on');
+        + IF.body(IF.regel({ t: AG.Regel.stern(m.id, m.u.kind) }) + this.gainHtml(m));
     },
     gainHtml(m) { const g = this.medGain(m); return g ? `<div class="if-g">${g}</div>` : ''; },
     /* Tipp zu einem Fundstück: für wen es wirkt, die Wirkung groß, im Kampf der Ertrag bisher (nicht im Heldenblatt: card) */
     findHtml(m, card) {
       const IF = AG.Info, E = AG.Expedition, st = m.st || E.findState(m.k), g = E.piece(m.k);
       return IF.head({ id: m.id, s: AG.findStars(st), who: m.us.map(u => u.kind), line: st.set && g ? `Steckt in ${IF.name(g.id)}` : AG.famText(m.id) })
-        + IF.body(IF.story(st, 'on', { k: m.k, hs: m.hs || E.run().army.filter(a => m.us.some(u => u.kind === a.id)) }) + (card ? '' : this.gainHtml(m)), 'wd');
+        + IF.body(IF.regel(AG.Regel.fund(st, { k: m.k, hs: m.hs || E.run().army.filter(a => m.us.some(u => u.kind === a.id)) })) + (card ? '' : this.gainHtml(m)));
     },
-    /* Tipp zu einem Stück im Heldenblatt: Werte und Sternfeld wie im Laden (on: sein Held steht auf dem Feld und trägt es) */
-    gearHtml(g, on) {
-      const IF = AG.Info, E = AG.Expedition, n = E.starsOn() ? AG.STAR.count(g.id) : 0;
-      return IF.head({ id: g.id, p: g.p, who: [g.h], line: IF.perk(g.id) || IF.kind(g.id) }) + IF.body(IF.stats(g.id, g.p) + (n ? IF.stars(g.id, IF.spots(g.k), on ? '' : 'off') : ''), 'val');
+    /* Tipp zu einem Ausrüstungsstück im Heldenblatt: dieselben Sätze wie im Laden, darunter, ob sein Sternfeld erfüllt ist – oder warum es gerade nicht wirkt (nie) */
+    gearHtml(g, nie) {
+      const IF = AG.Info, E = AG.Expedition, sf = g.k != null && E.starsOn(), n = sf ? AG.STAR.count(g.id) : 0, got = n && !nie ? IF.spots(g.k).filter(s => s.ok).length : 0;
+      const z = nie || (n ? got < n ? got ? 'Eins von zwei Sternfeldern ist erfüllt.' : n > 1 ? 'Noch ist keins der beiden Sternfelder erfüllt.' : 'Das Sternfeld ist noch nicht erfüllt.' : n > 1 ? 'Beide Sternfelder sind erfüllt.' : 'Das Sternfeld ist erfüllt.' : '');
+      return IF.head({ id: g.id, p: g.p, who: [g.h], line: AG.Regel.art(g.id, g.h) }) + IF.body(IF.regel(AG.Regel.zeug(g.id, g.p, g.h, sf)) + (z ? `<div class="if-g${got ? '' : ' no'}">${z}</div>` : ''));
     },
     /* Ein Fundstück löst aus: Sein Medaillon blitzt, unter dem Helden leuchtet der goldene Ring, und über ihm steht das Wort mit dem
        Bild des Fundstücks (quiet: ohne Wort – das Jagdhorn, wenn sein Tempo noch läuft). */
@@ -1614,7 +1615,7 @@
       if (m.by === 0 && !Object.keys(AG.waldDef(m.st).a).length) return Object.assign(m, { g: 4, v: 0, t: 'nichts ausgelöst' });
       if (m.more != null) { const n = Math.round(m.more); return Object.assign(m, n ? { g: 3, v: n, t: `<b>+${n}</b> Entladung${n > 1 ? 'en' : ''}` } : { g: 4, v: 0, t: 'nichts gebracht' }); }
       if (x || c) return Object.assign(m, { g: 3, v: c, t: x ? `<b>${x}</b>` : `${c}× ausgelöst` });
-      if (m.old && m.find && !AG.FINDS[m.id].med) return Object.assign(m, { g: 3, v: 0, t: AG.findText(m.st).split('|')[0] });
+      if (m.old && m.find && !AG.FINDS[m.id].med) return Object.assign(m, { g: 3, v: 0, t: AG.zahlenText(m.st) });
       return Object.assign(m, { g: 4 + (m.idle ? 1 : 0), v: 0, t: m.why || (m.s || (m.find && AG.FINDS[m.id].med) ? 'nicht ausgelöst' : 'nichts gebracht') });
     },
     /* Jedes Stück im Rucksack mit allem, was es gebracht hat; steckt ein Fundstück darin, zählt es mit.

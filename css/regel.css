@@ -1,5 +1,22 @@
-/* Das Infofeld im Laden: helles Pergament im Holzrahmen, darauf steht in ganzen Sätzen, was ein Stück macht (Text: js/regel.js, gebaut von regelBox in js/screens/shop.js).
-   Die Schrift ist so groß, wie der Text es zulässt: e1 bis e6 machen sie schrittweise kleiner (fitRegel). */
+/* Was ein Stück macht, steht überall in denselben ganzen Sätzen (Text: js/regel.js).
+   Im Laden im Infofeld: helles Pergament im Holzrahmen (gebaut von regelBox in js/screens/shop.js). Die Schrift ist so groß, wie der Text es zulässt: e1 bis e6 machen sie schrittweise kleiner (fitRegel).
+   An allen anderen Stellen als .rt (gebaut von AG.Info.regel), Schriftgröße --t; wo die Höhe fest ist, passt AG.Info.passt sie an. */
+
+/* ---------- Der Text außerhalb des Ladens ---------- */
+.rt { text-align: left; color: #3d2107; }
+.rt.rt p { display: block; height: auto; margin: 0; font: 500 var(--t, 14.5px)/1.22 var(--body); color: inherit; text-align: left; white-space: normal; text-wrap: pretty; } .rt.rt p > b { margin: 0; font: inherit; font-weight: 800; color: #2f7a2c; }
+.rt.rt .rg-d { margin-top: 4px; font-weight: 700; color: #7a4a12; }
+/* Blase im Kampf, auf dem Heldenblatt und in der Beute */
+.tipbox.if:has(.rt) { width: 316px; } .tipbox.if .if-b:has(.rt) { padding: 9px 12px 11px; } .if-g.if-g { white-space: normal; text-align: left; margin: 8px 0 -3px; border-top-color: rgba(110,67,29,.2); } .if-g.no { color: #b3301c; }
+/* Wahl nach dem Kampf: auf dem Pergament */
+.fw-r { position: absolute; left: 21px; right: 19px; top: 15px; bottom: 14px; display: flex; flex-direction: column; color: #3d2107; } .fw-r .rg-k { height: 27px; } .fw-r .rg-k b { font-size: 19px; line-height: 27px; } .fw-r .rg-k > span:not(.if-st) { font-size: 14px; line-height: 27px; }
+.fw-r .rt { flex: 1; min-height: 0; margin-top: 3px; } .fw-r .zw { flex: none; margin: 5px 0 0; font: 700 14px/18px var(--body); color: #2f7a2c; }
+/* Kodex, Begegnung, neues Rezept, Auswertung */
+.cx-det .rt { flex: 1; min-height: 0; padding: 0 3px; }
+.en-say.wd .rt { flex: 1; min-height: 0; align-self: stretch; padding: 0 5px; }
+.mxr-say .rt { padding: 10px 13px 11px; border-radius: 11px; background: rgba(255,250,235,.72); }
+
+/* ---------- Das Infofeld im Laden ---------- */
 
 /* ---------- Der Rahmen: auch für „nichts gewählt“ und den Igel ---------- */
 .sheet.shop .sp-info.if.rahm { position: relative; display: block; padding: 0; background: none; box-shadow: none; overflow: visible; }
@@ -13,8 +30,9 @@
 .regel.e4 { --t: 13px; --z: 14.8px; --d: 13px; --dz: 14.5px; --l: 0px; } .regel.e5 { --t: 12.5px; --z: 13.8px; --d: 12.5px; --dz: 13.5px; --l: 0px; } .regel.e6 { --t: 12px; --z: 12.8px; --d: 12px; --dz: 12.8px; --l: 0px; }
 /* Schmale, hohe Bildschirme: Über und unter dem Rucksack ist Platz übrig */
 @media (max-width: 370px) and (min-height: 740px) { .sheet.shop.gross .sp-info.if { height: 138px; } }
-@media (max-height: 700px) { .sheet.shop.gross .sp-info.if { height: 131px; } }
-.regel > .rg { position: absolute; left: 17px; right: 14px; top: 10px; bottom: 8px; display: flex; flex-direction: column; text-align: left; overflow: hidden; }
+@media (max-height: 700px) { .sheet.shop.gross .sp-info.if { height: 133px; } }
+/* Der Text endet über dem Rahmen – und über dem Schild, wenn eins darauf sitzt (sch) */
+.regel > .rg { position: absolute; left: 17px; right: 14px; top: 10px; bottom: 11px; display: flex; flex-direction: column; text-align: left; overflow: hidden; } .regel.sch > .rg { bottom: 14px; }
 .rg-k { flex: none; display: flex; align-items: center; gap: 7px; height: 23px; white-space: nowrap; overflow: hidden; } .regel.dr .rg-k { margin-right: 42px; }
 .rg-k > * { flex: none; } .rg-k b { font: 800 18px/23px var(--head); color: #3d2107; } .rg-k .if-st { display: inline-flex; } .rg-k > span:not(.if-st) { font: 600 13px/23px var(--body); color: #8a6234; }
 .rg-k > .tf { position: relative; cursor: pointer; text-decoration: underline dotted 1.5px rgba(138,98,52,.75); text-underline-offset: 3px; }
@@ -26,8 +44,8 @@
 .rg-z > .no { color: #b3301c; } .rg-z > .go { color: #2f7a2c; } .rg-z > [data-go] { cursor: pointer; }
 /* „Drehen“ sitzt oben in der Ecke; tippen kann man auch knapp daneben */
 .regel > .if-turn { position: absolute; right: 13px; top: 12px; z-index: 2; width: 32px; height: 23px; border-radius: 8px; box-shadow: 0 1.5px 0 #3d2410; } .regel > .if-turn svg { width: 16px; height: 16px; } .regel > .if-turn::after { content: ''; position: absolute; inset: -11px -10px -10px -9px; }
-/* Vorschau: Der Knopf sitzt oben rechts, der Text läuft um ihn herum */
-.regel.vor > .rg { display: block; } .regel.vor .if-do { float: right; width: 116px; height: 34px; margin: 1px 0 3px 8px; } .regel.vor .rg-k { height: 23px; }
+/* Vorschau: Der Knopf sitzt in der Zeile mit dem Namen, darunter hat der Text die ganze Breite */
+.regel.vor > .rg { display: block; } .regel.vor .if-do { position: relative; float: right; flex-direction: row; gap: 4px; width: auto; min-width: 116px; height: 27px; margin: 0 0 2px 8px; padding: 0 9px; } .regel.vor.enger .if-do { gap: 3px; min-width: 0; padding: 0 6px; font-size: 11px; } .regel.vor .rg-k { height: 29px; } .regel.vor button.if-do::after { content: ''; position: absolute; inset: -11px -9px -9px; }
 
 /* ---------- Im Rucksack ---------- */
 /* Pfeil von einem Stück zum nächsten: golden und größer */

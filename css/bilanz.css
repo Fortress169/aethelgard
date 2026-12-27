@@ -46,5 +46,5 @@
 .aw .fe b { display: block; font: 700 14px/18px var(--head); color: #2f6b22; white-space: nowrap; } .aw .fe .leer b { color: #a53a26; } .aw .fe small { display: block; font: 600 12.5px/16px var(--body); color: #4f371c; white-space: nowrap; }
 .aw .fe p.tx { display: block; text-align: center; font: 600 13.5px/18px var(--body); color: #4f371c; } .aw .fe.rot h4 { color: #a53a26; }
 /* Hat ein Stück nicht gewirkt: seine Bildergeschichte mit dem, was fehlt */
-.aw .so .bk { margin: 0 auto; }
+.aw .so .rt { --t: 14px; padding: 0 3px; }
 @media (max-height: 780px) { .cb.aw .za > * { height: 60px; } .aw .za b { margin-top: 7px; } .aw .pg { border-width: 11px; } .aw .pg h4 { margin: -2px 0 3px; } .aw .rr { gap: 4px; } .aw .rr[style*="--z:54"] { --z: 48px !important; } }

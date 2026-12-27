@@ -527,10 +527,10 @@
     /* „Drehen“ sitzt rechts oben im Infofeld */
     const turnBtn = k => !ui.drag && AG.turnsOf(E.piece(k, r).id) > 1 && E.sideAt(k, r) < 0 ? `<button class="if-turn" data-a="turn" aria-label="Drehen">${svg('turn')}</button>` : '';
     /* o = { name, stern: HTML, art: Wort hinter dem Namen (tafel: Antippen zeigt dieses Stück auf der Tafel), t: Text, d: wichtige Zeile, set: das Stück, in dem ein Fundstück steckt }
-       u = { zeile: Schild auf dem unteren Rahmen, dreh: „Drehen“, knopf: Knopf der Vorschau } */
+       u = { zeile: Schild auf dem unteren Rahmen, dreh: „Drehen“, knopf: Knopf der Vorschau, neu: es entsteht ein anderes Stück } */
     const regelBox = (o, u = {}) => {
       const tf = o.tafel && o.fam && WALD && !learning(), f = o.set && E.piece(o.set, r).f;
-      return `<div class="sp-info if rahm regel${u.dreh ? ' dr' : ''}${u.knopf ? ' vor' : ''}"><i class="hi"></i><i class="ra"></i>${u.dreh || ''}<div class="rg">${u.knopf || ''}<div class="rg-k"><b>${o.name}</b>${o.stern || ''}${o.art && !u.knopf ? `<span${tf ? ` class="tf" data-a="tafel" data-w="${o.tafel}"` : ''}>${o.art}</span>` : ''}</div><p>${o.t}</p>${o.d ? `<p class="rg-d${o.eine ? ' eine' : ''}">${o.d}</p>` : ''}</div>${u.zeile ? `<div class="rg-z">${u.zeile}</div>` : f ? `<div class="rg-z"><span data-go="${o.set}" data-set="1">Darin steckt: ${pname(0, f)}${E.piece(o.set, r).fs > 1 ? ` ${AG.starStr(E.piece(o.set, r).fs)}` : ''} ›</span></div>` : ''}</div>`; };
+      return `<div class="sp-info if rahm regel${u.dreh ? ' dr' : ''}${u.knopf ? ' vor' : ''}${u.neu ? ' neu' : ''}${u.zeile || f ? ' sch' : ''}"><i class="hi"></i><i class="ra"></i>${u.dreh || ''}<div class="rg">${u.knopf || ''}<div class="rg-k"><b>${o.name}</b>${o.stern || ''}${o.art && !u.knopf ? `<span${tf ? ` class="tf" data-a="tafel" data-w="${o.tafel}"` : ''}>${o.art}</span>` : ''}</div><p>${o.t}</p>${o.d ? `<p class="rg-d${o.eine ? ' eine' : ''}">${o.d}</p>` : ''}</div>${u.zeile ? `<div class="rg-z">${u.zeile}</div>` : f ? `<div class="rg-z"><span data-go="${o.set}" data-set="1">Darin steckt: ${pname(0, f)}${E.piece(o.set, r).fs > 1 ? ` ${AG.starStr(E.piece(o.set, r).fs)}` : ''} ›</span></div>` : ''}</div>`; };
     /* Was gerade mit Stück k ist: Es schläft (warum), es lässt sich verschmelzen oder vereinen, es liegt in der Seitentasche – sonst nichts */
     const zustand = (k, at) => {
       const n = at === 'live' && E.need(k, r); if (n) return `<span class="no">${AG.Regel.schlaf(n)}</span>`;
@@ -567,7 +567,7 @@
     /* Verschmelzen: Bei den Zahlen steht, was vorher galt. Ein neues Rezept verrät seine Wirkung, aber noch nicht seinen Namen */
     const mergeInfo = z => {
       const id = z.to.id, who = E.findFor(z.a, r, E.fieldArmy(r, true), id), up = z.to.s < AG.FIND.MAX && E.lifted(z.a, r), now = ui.drag && !z.ask, q = secret(z.to), s = z.to.s + (up ? 1 : 0);
-      return regelBox(Object.assign(AG.Regel.fund({ id, s, gr: z.to.gr || 0, von: z.to.mix ? 0 : s - 1 }, who.length ? { hs: who } : null), { name: q ? 'Neues Rezept' : pname(0, id), stern: IF.sterne(s > 1 ? z.to.s : 0, up), tafel: q ? '' : id }), { zeile: mergeLine(z), knopf: z.eng ? '' : now ? tu('', 'Loslassen') : tu('merge', 'Verschmelzen' + cost(z.b)) });
+      return regelBox(Object.assign(AG.Regel.fund({ id, s, gr: z.to.gr || 0, von: z.to.mix ? 0 : s - 1 }, who.length ? { hs: who } : null), { name: q ? 'Neues Rezept' : pname(0, id), stern: IF.sterne(s > 1 ? z.to.s : 0, up), tafel: q ? '' : id }), { zeile: mergeLine(z), knopf: z.eng ? '' : now ? tu('', 'Loslassen') : tu('merge', 'Verschmelzen' + cost(z.b)), neu: z.to.mix });
     };
     const cells = k => AG.sizeOf(E.piece(k, r).id);
     /* Vereinen: Das Fundstück verschwindet in der Ausrüstung, seine Wirkung bleibt */
@@ -653,11 +653,12 @@
       if (a && a !== b && a !== st) for (let f = 13; zu() && f > 11;) a.style.fontSize = `${f -= 0.5}px`;
       if (n.matches('.vor')) for (let f = 14.5; zu() && f > 12;) b.style.fontSize = `${f -= 0.5}px`;
       if (zu() && st) st.remove();   // die Sterne stehen auch am Stück selbst
+      if (zu() && n.matches('.vor')) { n.classList.add('enger'); b.style.fontSize = '14.5px'; }   // langer Name, schmaler Schirm: Der Knopf rückt zusammen
       for (let f = parseFloat(b.style.fontSize) || 14.5; zu() && f > 11.5;) b.style.fontSize = `${f -= 0.5}px`;
       if (z) eng(z, 13, 11);
-      const zuviel = () => g.scrollHeight > g.clientHeight, passt = max => { let i = 0; n.classList.remove('e1', 'e2', 'e3', 'e4', 'e5', 'e6'); while (zuviel() && i < max) { n.classList.remove(`e${i}`); n.classList.add(`e${++i}`); if (e) { e.style.fontSize = ''; eng(e, parseFloat(getComputedStyle(e).fontSize), 11.6); } } return !zuviel(); };
-      const e = g.querySelector('.eine'), d = n.matches('.vor') && g.querySelector('.rg-d'); if (e) { eng(e, 14, 12.4); if (e.scrollWidth > e.clientWidth) eng(e, 12.4, 11.6); if (e.scrollWidth > e.clientWidth) { e.classList.remove('eine'); e.style.fontSize = ''; } }   // die Zeile mit den Nachbarn bleibt eine Zeile; geht das nicht, bricht sie um
-      if (d && !passt(4)) d.remove();   // Vorschau: Was sich beim Verschmelzen nicht ändert, darf fehlen
+      const zuviel = () => g.scrollHeight > g.clientHeight, passt = max => { let i = 0; n.classList.remove('e1', 'e2', 'e3', 'e4', 'e5', 'e6'); while (zuviel() && i < max) { n.classList.remove(`e${i}`); n.classList.add(`e${++i}`); if (e) { e.style.fontSize = ''; eng(e, parseFloat(getComputedStyle(e).fontSize), 11); } } return !zuviel(); };
+      const e = g.querySelector('.eine'), d = n.matches('.vor') && g.querySelector('.rg-d'); if (e) { eng(e, 14, 12.4); if (e.scrollWidth > e.clientWidth) eng(e, 12.4, 11); if (e.scrollWidth > e.clientWidth) { e.classList.remove('eine'); e.style.fontSize = ''; } }   // die Zeile mit den Nachbarn bleibt eine Zeile; geht das nicht, bricht sie um
+      if (d && !n.matches('.neu') && !passt(4)) d.remove();   // Vorschau: Was sich beim Verschmelzen nicht ändert, darf fehlen; bei einem Rezept ist alles neu
       passt(6); };
     const setInfoHtml = h => { const n = q('.sp-info'); if (n) { n.outerHTML = h; fitInfo(); } };
     fitInfo(); if (ig) ig.nach();
@@ -682,11 +683,10 @@
       if (ig) ig.nach();
       lesson();
     };
-    /* Was seit eben zusammen wirkt, leuchtet kurz auf: seine Marke im Rucksack und die Zeile im Infofeld */
+    /* Was seit eben zusammen wirkt, leuchtet kurz auf: seine Marke im Rucksack */
     const lit = neu => {
       if (!neu.length) return;
       neu.forEach(x => { const n = q(`.sp-gm[data-p="${x}"]`); if (n) n.classList.add('lit'); });
-      const row = q('.sp-info .if-r.on'); if (row) row.classList.add('pop');
     };
     /* Aufgewacht: Hinter dem Stück drehen sich kurz goldene Strahlen */
     const erwacht = ks => ks.forEach(k => { const n = q(`.sp-bag .sp-it[data-k="${k}"]`); if (!n) return; const w = Math.max(n.offsetWidth, n.offsetHeight) + 80, s = document.createElement('i');
@@ -807,7 +807,8 @@
           <div class="np-kicker">Rezept entdeckt</div>
           <h3>${esc(F.name)}</h3>
           <div class="ul-pic pk-pic"><div class="mxr-row">${pic(to.from[0])}<b>+</b>${pic(to.from[1])}<b>=</b>${pic(to.id, 'to')}</div><i class="ul-shine"></i></div>
-          <div class="mxr-say">${IF.story({ id: to.id, s: to.s })}</div>
+          <div class="mxr-say">${IF.regel(AG.Regel.fund({ id: to.id, s: to.s }))}</div>
+          <p class="mxr-fl">„${F.desc}“</p>
           <div class="mx-row one"><button class="mx-btn gold" data-a="ok">Weiter</button></div>
         </div>`, { center: true, cls: 'mx-pop ul-pop', onClose: () => { teaching = false; lesson(); } });
       c.el.querySelector('[data-a=ok]').onclick = c.close;

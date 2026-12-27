@@ -125,7 +125,7 @@
   /* Stand des Stücks in diesem Kampf (danach kann es gewachsen sein). stumm: Es lag bei einem Helden, hatte aber nichts zu geben – Schneckenburg ohne Ecke, Keimling vor dem ersten Sieg */
   const stand = (m, u) => (u.gl || []).find(x => x.k === m.k && x.id === m.id) || m.st;
   const stumm = m => { const D = F[m.id], S = (m.je || []).map(j => stand(m, j.u)); return S.length > 0 && !(m.an && m.an.length) && ((!!D.je && !D.je.st && S.every(x => !x.jn)) || (!!D.fx.grow && S.every(x => !x.gr))); };
-  const immer = (m, u, k) => { const a = B().armyOf(u), t = a && AG.szene(stand(m, u), { k: m.k, hs: [a] }), ab = /Leben|Rüstung|Schild|halten/, v = t && t.v.find(v => v.n && v.w && !/Sekunde/.test(v.w) && (k === 'b' ? ab.test(v.w) : k === 'h' ? !/Angriff|krit/.test(v.w) : !ab.test(v.w))); return v ? `${v.n[0] === '+' ? 'durch ' : ''}${v.n} ${t.v.length > 1 ? v.u : v.k}` : k === 'b' ? 'hielt mehr aus' : ART[k][0]; };
+  const immer = (m, u, k) => { const a = B().armyOf(u), t = a && AG.zahlen(stand(m, u), { k: m.k, hs: [a] }), ab = /Leben|Rüstung|Schild|halten/, v = t && t.find(v => v.n && v.w && !/Sekunde/.test(v.w) && (k === 'b' ? ab.test(v.w) : k === 'h' ? !/Angriff|krit/.test(v.w) : !ab.test(v.w))); return v ? `${v.n[0] === '+' ? 'durch ' : ''}${v.n} ${t.length > 1 ? v.u : v.k}` : k === 'b' ? 'hielt mehr aus' : ART[k][0]; };
   const warum = (m, u, n) => { const f = u.fd && u.fd[m.k], D = F[m.id]; if (!n && D.med) return D.fx.rise ? 'ist nicht gefallen' : D.fx.ward ? 'wurde nicht gebraucht' : 'kam nicht dazu'; return !D.med ? 'brachte nichts' : f && f.gs > 0 ? 'Schild wurde nicht gebraucht' : (F[m.id].a && F[m.id].a.heil) || F[m.id].fx.kheal ? 'war nicht verletzt' : 'brachte nichts Zählbares'; };
 
   /* ---------- Ausrüstung ---------- */
@@ -192,7 +192,7 @@
     else if (m.an && !(D.med && N)) { const n = m.an.length, w = m.up ? paar(`+${pct(m.up[1])}`, m.up[0] === 'st' ? 'stärker' : 'öfter<br>ausgelöst') : null, extra = m.more != null && m.more >= .5 ? paar(`+${Math.round(m.more)}`, `Entladung${Math.round(m.more) > 1 ? 'en' : ''}`) : m.lit ? paar(`${m.lit}×`, 'Sternfeld<br>ausgelöst') : D.fx.lift ? paar('+1', 'Stern für<br>jedes davon') : D.eq ? paar(mal(m.an.reduce((s, x) => s + (x.n || 0), 0)) || '0×', 'zusätzlich<br>ausgelöst') : null;
       l = paar(n, n > 1 ? `${D.gb ? 'Stücken' : 'Stücken'}<br>geholfen` : 'Stück<br>geholfen'); r = w || extra || anteil || dauer; }
     else if (D.med) { l = paar(`${N}×`, kr ? 'entladen' : 'ausgelöst'); r = N > 1 ? paar(sek(zeit / N), 'im Schnitt<br>dazwischen') : anteil || dauer; }
-    else { const a = m.je && m.je[0] && AG.szene(stand(m, m.je[0].u), { k: t.it.k, hs: [B().armyOf(m.je[0].u)] }), v = a && a.v[0]; l = v ? paar(v.n, v.w.replace(/ (?=\S+$)/, '<br>')) : dauer; r = v ? anteil || dauer : anteil || paar('immer', 'wirksam'); }
+    else { const a = m.je && m.je[0] && AG.zahlen(stand(m, m.je[0].u), { k: t.it.k, hs: [B().armyOf(m.je[0].u)] }), v = a && a[0]; l = v ? paar(v.n, v.w.replace(/ (?=\S+$)/, '<br>')) : dauer; r = v ? anteil || dauer : anteil || paar('immer', 'wirksam'); }
     // Fragen, Kette, Kleines darunter
     const an = m.an && m.an.length, je = m.je && m.je.length, frage = zeug || !da ? `Was ${hat(id)} gebracht?` : an && !L.some(r => /^h/.test(r.go || '') && r.v) ? D.z || c && c.n && !D.je ? `Welche Stücke ${hat(id)} ausgelöst?` : D.fx.wish ? `Welchen Sternfeldern ${hat(id)} geholfen?` : `Welchen Stücken ${hat(id)} geholfen?` : an ? `Was ${hat(id)} gebracht?` : `Wem ${hat(id)} was gebracht?`;
     let H = '';
@@ -207,7 +207,7 @@
     const wuchs = !zeug && ((B().run.rw || {}).grew || []).find(x => x.k === t.it.k);
     if (wuchs) H += zeile(`<em class="wn">${AG.wannSvg('kette')}</em>`, `Gewachsen auf +${String(Math.round(wuchs.gr * 10) / 10).replace('.', ',')}${NB}%`, 'Durch den Sieg, das bleibt für die Expedition', 'plus');
     if (zeug && da) H += sternfeld(id, t.it.k, m);
-    if (viel && !da && !zeug && !alt) { const s = AG.Info.story(m.st || { id }, 'aus', { k: t.it.k }); if (s) H += `<div class="pg so"><h4>So würde ${er(id)} wirken</h4>${s}</div>`; }
+    if (viel && !da && !zeug && !alt) H += `<div class="pg so"><h4>So würde ${er(id)} wirken</h4>${AG.Info.regel(AG.Regel.fund(m.st || { id }, { k: t.it.k }))}</div>`;
     const sub = zeug ? `${P.h ? von(AG.HEROES[P.h].name) + ' ' : ''}${AG.Info.kind(id)}${inn ? ` mit ${name(inn.id, 22)}` : ''}` : AG.kurzText(id) || (D.mix ? `Aus ${D.mix.map(x => clean(F[x].name)).join(' und ')}` : ''), s = !zeug && AG.findStars(m.st || { id, s: P.s }) || 0;
     return { farbe: farbe(id), arten: tip ? arten : [], sel, html: kopf(clean(AG.pdef(id).name) + (zeug && P.p ? ` +${P.p}` : ''), [sub, s > 1 ? `<i>${AG.icon('i-star').repeat(s)}</i>` : ''], true) + buehne(`<img class="ob${da || alt ? '' : ' zu'}" src="${AG.iconSrc(AG.pdef(id).icon)}" alt="" draggable="false">`, l, r) + kacheln(posten.map(k => [k, y[k]]), G.ges, sel, tip) + H };
   };

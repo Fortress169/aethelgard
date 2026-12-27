@@ -33,7 +33,7 @@
 .ig-lob i { flex: none; width: 30px; height: 30px; border-radius: 50%; background: url(../assets/encounters/wanderer.webp) -25px -14px / 94px auto; box-shadow: 0 0 0 1.5px #fff3cf; }
 
 /* ---------- Leitstück-Wahl: wo sonst steht, dass man eine Karte antippen soll ---------- */
-.fw-d.leer.sagt { --kopf: 84px; flex-direction: row; justify-content: flex-start; gap: 20px; width: 359px; height: 112px; margin: 80px 7px 50px; padding: 0 16px 0 14px; box-sizing: border-box; }
+.fw-d.leer.sagt { --kopf: 84px; flex-direction: row; justify-content: flex-start; gap: 20px; width: 359px; height: 112px; margin: calc(var(--fo, 30px) + (var(--fh, 212px) - 112px) / 2) 7px calc((var(--fh, 212px) - 112px) / 2); padding: 0 16px 0 14px; box-sizing: border-box; }
 .fw-d.leer.sagt > i { display: block; width: auto; height: auto; background-image: none; } .fw-d.leer.sagt > i::after { content: none; }
 .fw-d.leer.sagt > .hi { background: linear-gradient(180deg, #fff6df, #f3dfb2); }
 

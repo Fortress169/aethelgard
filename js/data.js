@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.152';
+AG.VERSION = '0.9.153';
 
 AG.ROLES = { tank: 'Verteidiger', mage: 'Zauberwirker', support: 'Unterstützer', assassin: 'Klingentänzer', ranger: 'Fernkämpfer' };
 
@@ -1052,7 +1052,6 @@ Object.entries({ wurzelpanzer: 'Wurzel\u00ADpanzer', drachenschuppen: 'Drachen\u
    glanz: Leitstück – ohne Sterne, verschmilzt nicht, je Expedition höchstens eins im Rucksack.
      pick: nicht zu kaufen – nach dem ersten gewonnenen Elitekampf wählt man eins von dreien (AG.UNLOCKS „glanzwahl“, Expedition.giftOpen).
    med: löst im Kampf aus und liegt als Medaillon in der Rucksack-Leiste.
-   txt(s): die Wirkung in Worten bei s Sternen („|“ = hier darf die Zeile umbrechen).
    Werte gemessen mit der Mustergruppe am Boss der Stufe 10 (KONZEPT.md, Paket B). */
 AG.FIND = { name: 'Fundstück', color: '#86c25c', gname: 'Leitstück', gcolor: '#e9b23c', kname: 'Kristall', kcolor: '#8f83dc', MAX: 3, HORN_T: 5, HASTE_MAX: 2,
   K: { base: 8, min: 3, again: 0.4 }, SUN_T: 4, SLOW_T: 3, ICE_T: 3,
@@ -1086,56 +1085,34 @@ AG.FAMS = {
 /* Zeichen einer Familie als Bild */
 AG.famSvg = f => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${AG.FAMS[f].d}"/></svg>`;
 {
-  const pct = v => `${Math.abs(v) >= 0.0995 ? Math.round(v * 100) : String(Math.round(v * 1000) / 10).replace('.', ',')}\u00a0%`, rd = Math.round, lv = (v, s) => Array.isArray(v) ? v[s - 1] : v * s;
-  const zahl = v => Math.abs(v) >= 9.95 ? '' + Math.round(v) : String(Math.round(v * 10) / 10).replace('.', ',');
+  const lv = (v, s) => Array.isArray(v) ? v[s - 1] : v * s;
   const mk = (name, at, fx, o, desc) => Object.assign({ name, at, fx, desc, price: 2 }, o);
-  const val = (key, word) => ({ txt(s) { return `+${pct(lv(this.fx[key], s))} ${word}`; } });
   AG.FINDS = {};   // der Schatz des Flüsterwalds kommt aus js/forest.js
   /* Der Schatz der Kristallgrotte */
   const kg = (name, at, fx, o, desc) => mk(name, at, fx, Object.assign({ gb: 1 }, o), desc), kr = (name, at, fx, o, desc) => kg(name, at, fx, Object.assign({ kri: 1, med: 1, count: 'max' }, o), desc);
-  const kp = (name, fx, o, desc) => kg(name, 14, fx, Object.assign({ glanz: 1, pick: 1, price: 0, note: 'Je Expedition wählst du eins.' }, o), desc);
-  const mal = ['', 'zweimal', 'dreimal'];
+  const kp = (name, fx, o, desc) => kg(name, 14, fx, Object.assign({ glanz: 1, pick: 1, price: 0 }, o), desc);
   Object.assign(AG.FINDS, {
-    f_quarzsplitter: kg('Quarzsplitter', 11, { amp: 0.7 }, { fits: ['zauberstab'], to: 'kristallstab', short: 'Quarz\u00ADsplitter',
-      txt(s) { return `Fähigkeiten wirken ${pct(this.fx.amp * s)} stärker`; } }, 'Er summt leise mit, wenn jemand zaubert.'),
-    f_grubenhacke:  kg('Grubenhacke', 11, { pierce: [0.5, 0.8, 1] }, { fits: ['schwert', 'axt'], to: 'heldenklinge', short: 'Gruben\u00ADhacke',
-      txt(s) { return `Treffer ignorieren ${pct(this.fx.pierce[s - 1])} der Rüstung`; } }, 'Was Fels spaltet, spaltet auch Rüstungen.'),
-    f_tropfstein:   kg('Tropfstein', 11, { hpP: 0.2 }, Object.assign({ fits: ['hammer'], to: 'klanhammer', short: 'Tropf\u00ADstein' }, val('hpP', 'Leben')), 'Tausend Jahre Geduld in Form eines Zapfens.'),
-    f_katzengold:   kg('Katzengold', 11, { crit: 0.3, critDmg: 0.5 }, { fits: ['dolch'], to: 'mondsichel', short: 'Katzen\u00ADgold',
-      txt(s) { return `+${pct(this.fx.crit * s)} Krit, kritische Treffer|richten ${pct(this.fx.critDmg * s)} mehr an`; }, kurz(s) { return `+${pct(this.fx.crit * s)} Krit, Krits +${pct(this.fx.critDmg * s)}`; } }, 'Glänzt wie Gold und kratzt wie eine Katze.'),
-    f_geode:        kg('Geode', 11, { startShield: 1 }, { fits: ['schild'], to: 'rindenschild',
-      txt(s) { return `zu Kampfbeginn ein Schild:|${pct(this.fx.startShield * s)} des Lebens`; }, kurz(s) { return `Startschild: ${pct(this.fx.startShield * s)} des Lebens`; } }, 'Außen ein Stein. Innen ein kleiner Himmel.'),
-    f_spinnenseide: kg('Spinnenseide', 11, { slow: [0.3, 0.45, 0.6] }, { fits: ['bogen'], to: 'eschenbogen', short: 'Spinnen\u00ADseide',
-      txt(s) { return `Treffer bremsen das Ziel um ${pct(this.fx.slow[s - 1])}`; } }, 'Reißt nie. Fragt die Fliegen.'),
-    f_blitzkristall: kr('Blitzkristall', 14, { zap: 5 }, { short: 'Blitz\u00ADkristall',
-      txt(s) { return `trifft zwei Gegner mit ${pct(this.fx.zap * s)} Angriff`; }, kurz(s) { return `trifft zwei Gegner mit ${pct(this.fx.zap * s)}`; } }, 'Wer ihn reibt, dem stehen die Haare zu Berge.'),
-    f_bergkristall: kr('Bergkristall', 14, { kshield: 0.2 }, { short: 'Berg\u00ADkristall',
-      txt(s) { return `gibt einen Schild: ${pct(this.fx.kshield * s)} des Lebens`; }, kurz(s) { return `Schild: ${pct(this.fx.kshield * s)} des Lebens`; } }, 'Klar wie Quellwasser und genauso stur wie der Berg.'),
-    f_rosenquarz:   kr('Rosenquarz', 14, { kheal: 0.2 }, { short: 'Rosen\u00ADquarz',
-      txt(s) { return `heilt ${pct(this.fx.kheal * s)} des Lebens`; } }, 'Warm wie eine Hand, die man lange hält.'),
-    f_saphir:       kr('Saphir', 15, { kmana: 60 }, { txt(s) { return `gibt +${this.fx.kmana * s} Mana`; } }, 'Darin schläft ein ganzer Bergsee.'),
-    f_sonnenstein:  kr('Sonnenstein', 15, { khaste: 2.5 }, { short: 'Sonnen\u00ADstein',
-      txt(s) { return `gibt ${AG.FIND.SUN_T} Sekunden +${pct(this.fx.khaste * s)} Tempo`; }, kurz(s) { return `${AG.FIND.SUN_T} Sekunden +${pct(this.fx.khaste * s)} Tempo`; } }, 'Hat den Sommer gespeichert, für alle Fälle.'),
-    f_eiskristall:  kr('Eiskristall', 16, { kice: [1.5, 2.2, 3] }, { short: 'Eis\u00ADkristall', word: 'Eingefroren', note: 'Wer auftaut, ist kurz geschützt.',
-      txt(s) { return `friert einen Gegner ${zahl(this.fx.kice[s - 1])} Sekunden ein`; } }, 'Schmilzt nicht einmal am Lagerfeuer.'),
-    f_echokristall: kr('Echokristall', 17, { kecho: 1 }, { short: 'Echo\u00ADkristall',
-      txt(s) { return `löst goldene Sternfelder ${s > 1 ? mal[s - 1] : 'sofort'} aus`; } }, 'Sagt alles zweimal. Alles zweimal.'),
-    f_stimmgabel:   kg('Stimmgabel', 16, { fork: 1 }, { short: 'Stimm\u00ADgabel', note: 'Wirkt auf Kristalle, nicht auf Helden.',
-      txt(s) { return s > 1 ? `zählt für berührte Kristalle|wie ${s === 2 ? 'zwei' : 'drei'} goldene Sterne` : 'zählt für berührte Kristalle|wie ein goldener Stern'; },
-      kurz(s) { return `spart Kristallen ${s > 1 ? s + ' Sekunden' : 'eine Sekunde'}`; } }, 'Trifft immer den richtigen Ton.'),
-    f_klangschale:  kg('Klangschale', 17, { tone: 0.2 }, { med: 1, count: 'max', short: 'Klang\u00ADschale', note: 'Wächst bis zum Ende des Kampfes.',
-      txt(s) { return `jede Entladung: +${pct(this.fx.tone * s)} Angriff|bis zum Ende des Kampfes`; }, kurz(s) { return `je Entladung +${pct(this.fx.tone * s)} Angriff`; } }, 'Ein Ton, der einfach nicht aufhören will.'),
-    f_kristallkugel: kg('Kristallkugel', 17, { orb: 2 }, { short: 'Kristall\u00ADkugel', note: 'Für die Kristalle ihrer Träger.',
-      txt(s) { return `jede Fähigkeit lädt die Kristalle|ihres Trägers ${this.fx.orb * s} Sekunden weiter auf`; }, kurz(s) { return `je Fähigkeit: Kristalle ${this.fx.orb * s}${'\u00a0'}s weiter`; } }, 'Zeigt die Zukunft. Meistens Nebel.'),
-    /* Leitstücke zur Wahl. wahl = der Satz im Wahl-Fenster */
-    f_prisma:       kp('Prisma', { prism: 1 }, { wahl: 'Kristalle, die es berührt, entladen sich doppelt.', miss: 'Es berührt keinen Kristall', idle: 'kein Kristall daneben.',
-      txt() { return 'Kristalle, die es berührt,|entladen sich doppelt'; }, kurz() { return 'Kristalle entladen sich doppelt'; } }, 'Aus einem Strahl macht es sieben.'),
-    f_wunschstern:  kp('Wunschstern', { wish: 1 }, { short: 'Wunsch\u00ADstern', wahl: 'Stücke, die er berührt, haben nur goldene Sterne.', miss: 'Er berührt kein Sternfeld', idle: 'kein Sternfeld daneben.',
-      txt() { return 'Stücke, die er berührt,|haben nur goldene Sterne'; }, kurz() { return 'macht Sternfelder golden'; } }, 'Wer sich etwas wünscht, sollte gut packen.'),
-    f_kristallharfe: kp('Kristallharfe', { harp: 1 }, { short: 'Kristall\u00ADharfe', med: 1, count: 'max', wahl: 'Nach jeder Fähigkeit entladen sich die Kristalle ihres Trägers.',
-      txt() { return 'nach jeder Fähigkeit entladen sich|die Kristalle ihres Trägers'; }, kurz() { return 'je Fähigkeit: Kristalle entladen'; } }, 'Spielt sich von allein, wenn Magie in der Luft liegt.'),
-    f_diamantherz:  kp('Diamantherz', { hold: 1 }, { short: 'Diamant\u00ADherz', wahl: 'Schilde seiner Träger halten doppelt so viel aus.',
-      txt() { return 'Schilde halten doppelt so viel aus'; } }, 'Hart im Nehmen, weich im Kern.')
+    f_quarzsplitter: kg('Quarzsplitter', 11, { amp: 0.7 }, { fits: ['zauberstab'], to: 'kristallstab', short: 'Quarz\u00ADsplitter' }, 'Er summt leise mit, wenn jemand zaubert.'),
+    f_grubenhacke:  kg('Grubenhacke', 11, { pierce: [0.5, 0.8, 1] }, { fits: ['schwert', 'axt'], to: 'heldenklinge', short: 'Gruben\u00ADhacke' }, 'Was Fels spaltet, spaltet auch Rüstungen.'),
+    f_tropfstein:   kg('Tropfstein', 11, { hpP: 0.2 }, { fits: ['hammer'], to: 'klanhammer', short: 'Tropf\u00ADstein' }, 'Tausend Jahre Geduld in Form eines Zapfens.'),
+    f_katzengold:   kg('Katzengold', 11, { crit: 0.3, critDmg: 0.5 }, { fits: ['dolch'], to: 'mondsichel', short: 'Katzen\u00ADgold' }, 'Glänzt wie Gold und kratzt wie eine Katze.'),
+    f_geode:        kg('Geode', 11, { startShield: 1 }, { fits: ['schild'], to: 'rindenschild' }, 'Außen ein Stein. Innen ein kleiner Himmel.'),
+    f_spinnenseide: kg('Spinnenseide', 11, { slow: [0.3, 0.45, 0.6] }, { fits: ['bogen'], to: 'eschenbogen', short: 'Spinnen\u00ADseide' }, 'Reißt nie. Fragt die Fliegen.'),
+    f_blitzkristall: kr('Blitzkristall', 14, { zap: 5 }, { short: 'Blitz\u00ADkristall' }, 'Wer ihn reibt, dem stehen die Haare zu Berge.'),
+    f_bergkristall: kr('Bergkristall', 14, { kshield: 0.2 }, { short: 'Berg\u00ADkristall' }, 'Klar wie Quellwasser und genauso stur wie der Berg.'),
+    f_rosenquarz:   kr('Rosenquarz', 14, { kheal: 0.2 }, { short: 'Rosen\u00ADquarz' }, 'Warm wie eine Hand, die man lange hält.'),
+    f_saphir:       kr('Saphir', 15, { kmana: 60 }, {}, 'Darin schläft ein ganzer Bergsee.'),
+    f_sonnenstein:  kr('Sonnenstein', 15, { khaste: 2.5 }, { short: 'Sonnen\u00ADstein' }, 'Hat den Sommer gespeichert, für alle Fälle.'),
+    f_eiskristall:  kr('Eiskristall', 16, { kice: [1.5, 2.2, 3] }, { short: 'Eis\u00ADkristall', word: 'Eingefroren', note: 'Wer auftaut, ist kurz geschützt.' }, 'Schmilzt nicht einmal am Lagerfeuer.'),
+    f_echokristall: kr('Echokristall', 17, { kecho: 1 }, { short: 'Echo\u00ADkristall' }, 'Sagt alles zweimal. Alles zweimal.'),
+    f_stimmgabel:   kg('Stimmgabel', 16, { fork: 1 }, { short: 'Stimm\u00ADgabel' }, 'Trifft immer den richtigen Ton.'),
+    f_klangschale:  kg('Klangschale', 17, { tone: 0.2 }, { med: 1, count: 'max', short: 'Klang\u00ADschale' }, 'Ein Ton, der einfach nicht aufhören will.'),
+    f_kristallkugel: kg('Kristallkugel', 17, { orb: 2 }, { short: 'Kristall\u00ADkugel' }, 'Zeigt die Zukunft. Meistens Nebel.'),
+    /* Leitstücke zur Wahl */
+    f_prisma:       kp('Prisma', { prism: 1 }, { miss: 'Es berührt keinen Kristall', idle: 'kein Kristall daneben.' }, 'Aus einem Strahl macht es sieben.'),
+    f_wunschstern:  kp('Wunschstern', { wish: 1 }, { short: 'Wunsch\u00ADstern', miss: 'Er berührt kein Sternfeld', idle: 'kein Sternfeld daneben.' }, 'Wer sich etwas wünscht, sollte gut packen.'),
+    f_kristallharfe: kp('Kristallharfe', { harp: 1 }, { short: 'Kristall\u00ADharfe', med: 1, count: 'max' }, 'Spielt sich von allein, wenn Magie in der Luft liegt.'),
+    f_diamantherz:  kp('Diamantherz', { hold: 1 }, { short: 'Diamant\u00ADherz' }, 'Hart im Nehmen, weich im Kern.')
   });
   /* Rezepte (AG.unl('rezepte')): Zwei verschiedene Fundstücke mit gleich vielen Sternen ergeben ein neues, das beides kann und nur
      ein Feld braucht. mix = die beiden Teile. Ein Rezept-Fundstück liegt nie im Laden aus; sein Preis ist, was die Teile gekostet haben.
@@ -1145,14 +1122,10 @@ AG.famSvg = f => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="e
   const mx = (name, mix, o, desc) => mk(name, Math.max(14, ...mix.map(id => AG.FINDS[id].at)), Object.assign({}, ...mix.map(id => AG.FINDS[id].fx)), Object.assign({ mix, price: mix.reduce((a, id) => a + AG.FINDS[id].price, 0) }, fams(mix), o), desc);
   const kx = (name, mix, o, desc) => mx(name, mix, Object.assign({ gb: 1, kri: 1, med: 1, count: 'max' }, o), desc);
   Object.assign(AG.FINDS, {
-    f_frostblitz:   kx('Frostblitz', ['f_blitzkristall', 'f_eiskristall'], { short: 'Frost\u00ADblitz', word: 'Eingefroren', note: 'Wer auftaut, ist kurz geschützt.',
-      txt(s) { return `trifft zwei Gegner mit ${pct(this.fx.zap * s)} Angriff|und friert einen ${zahl(this.fx.kice[s - 1])}\u00a0Sekunden ein`; }, kurz(s) { return `trifft zwei mit ${pct(this.fx.zap * s)}, friert ${zahl(this.fx.kice[s - 1])}\u00a0s ein`; } }, 'Erst der Knall, dann die Stille.'),
-    f_lebenskristall: kx('Lebenskristall', ['f_bergkristall', 'f_rosenquarz'], { short: 'Lebens\u00ADkristall',
-      txt(s) { return `Schild und Heilung:|je ${pct(this.fx.kheal * s)} des Lebens`; }, kurz(s) { return `Schild und Heilung: je ${pct(this.fx.kheal * s)}`; } }, 'Schlägt leise, wenn man ihn ans Ohr hält.'),
-    f_sternsaphir:  kx('Sternsaphir', ['f_saphir', 'f_quarzsplitter'], { short: 'Stern\u00ADsaphir',
-      txt(s) { return `gibt +${this.fx.kmana * s} Mana, Fähigkeiten|wirken ${pct(this.fx.amp * s)} stärker`; }, kurz(s) { return `+${this.fx.kmana * s} Mana, Fähigkeiten +${pct(this.fx.amp * s)}`; } }, 'Darin ist immer Nacht, und immer klar.'),
-    f_singkristall: kx('Singkristall', ['f_echokristall', 'f_stimmgabel'], { short: 'Sing\u00ADkristall',
-      txt(s) { return `löst goldene Sternfelder ${s > 1 ? mal[s - 1] : 'sofort'} aus,|lädt sich und Kristalle daneben ${s}\u00a0s schneller`; }, kurz(s) { return `löst Sternfelder ${s > 1 ? mal[s - 1] : 'sofort'} aus, Kristalle −${s}\u00a0s`; } }, 'Kennt nur ein Lied, aber das kann er.')
+    f_frostblitz:   kx('Frostblitz', ['f_blitzkristall', 'f_eiskristall'], { short: 'Frost\u00ADblitz', word: 'Eingefroren', note: 'Wer auftaut, ist kurz geschützt.' }, 'Erst der Knall, dann die Stille.'),
+    f_lebenskristall: kx('Lebenskristall', ['f_bergkristall', 'f_rosenquarz'], { short: 'Lebens\u00ADkristall' }, 'Schlägt leise, wenn man ihn ans Ohr hält.'),
+    f_sternsaphir:  kx('Sternsaphir', ['f_saphir', 'f_quarzsplitter'], { short: 'Stern\u00ADsaphir' }, 'Darin ist immer Nacht, und immer klar.'),
+    f_singkristall: kx('Singkristall', ['f_echokristall', 'f_stimmgabel'], { short: 'Sing\u00ADkristall' }, 'Kennt nur ein Lied, aber das kann er.')
   });
   for (const k in AG.FINDS) AG.FINDS[k].icon = 'itm-' + k;
   /* Was die beiden Sorten a und b zusammen ergeben (egal in welcher Reihenfolge), sonst null (AG.MIXES: js/forest.js) */
@@ -1176,14 +1149,6 @@ AG.famSvg = f => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="e
      (neben dem Prisma, x2, zählt jede Entladung doppelt). Von den Waldstücken zählt jedes. */
   AG.findRank = f => { const F = AG.FINDS[f.id], s = stars(f); return F.kri ? s * (f.x2 ? 2 : 1) + (20 - (f.e || AG.krSec(f.id, 0, s))) / 100 : s; };
   AG.findBest = list => { const by = {}; list.forEach(f => { if (!by[f.id] || AG.findRank(f) > AG.findRank(by[f.id])) by[f.id] = f; }); return list.filter(f => AG.FINDS[f.id].wald || by[f.id] === f); };
-  /* Wirkung in Worten. f = Sorte (dann mit einem Stern) oder der Stand im Rucksack (Expedition.findState).
-     Ohne mode: ausführlich, „|“ ist der erlaubte Zeilenumbruch. mode true: ausführlich in einer Zeile. mode 'kurz': die knappe Fassung für enge Zeilen. */
-  AG.findText = (f, mode) => {
-    const o = typeof f === 'string' ? { id: f } : f, F = AG.FINDS[o.id], s = stars(o);
-    if (F.wald) return AG.szeneWert(o);
-    const t = mode === 'kurz' && F.kurz ? F.kurz(s) : F.txt(s);
-    return mode ? t.replace(/\|/g, ' ') : t;
-  };
   /* Die Werte-Anteile einer Liste von Fundstücken (für Summenzeilen): [{ t }] */
   AG.findSum = finds => {
     const sum = {}; AG.findBest(finds).forEach(f => { const e = AG.findFx(f); for (const k in e) sum[k] = (sum[k] || 0) + e[k]; });

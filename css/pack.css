@@ -9,7 +9,7 @@
 .sat-mini i.new { background: #9be07f; box-shadow: 0 0 3px rgba(140,230,110,.9); }
 
 /* ================= Laden mit zwei Reitern ================= */
-#sheet-layer .sheet.shop { display: flex; flex-direction: column; width: 100%; height: 744px; max-height: calc(100dvh - 40px); overflow: hidden; box-sizing: border-box; padding: 16px 14px 14px; text-align: left;
+#sheet-layer .sheet.shop { display: flex; flex-direction: column; width: 100%; height: 756px; max-height: calc(100dvh - max(20px, var(--sat)) - max(20px, var(--sab))); overflow: hidden; box-sizing: border-box; padding: 16px 14px 14px; text-align: left;
   touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .sheet.shop > * { flex: none; }
 .sheet.shop img { -webkit-user-drag: none; pointer-events: none; }
