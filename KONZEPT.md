@@ -2018,6 +2018,14 @@ So bleibt es bei fünf Zeichen auf der Tafel und der Überblick erhalten („Ich
 5. Kodex (Album der Grotte), Bilanz, Wahl nach dem Kampf, Kampfleiste, „Was fehlt“ für die neuen Wirkungen; Sätze mit doppeltem Wort glätten (Kronleuchter, Froschkönig).
 6. 64 Bilder: vier Sammelbilder zu je 16.
 
+### Echte Zahlen im Infofeld (Wunsch vom 29.12.2026, kommt mit 0.9.154)
+**Wortlaut:** „Es gibt ja so Sachen wie wenn man zwei Gift Fundstücke nebeneinander hat verstärkt sich das um X Prozent. Das könnte man doch irgendwie gleich im tooltip anzeigen oder? Also nicht nebeneinander-> macht z.B. 5 Schaden pro Sekunde und wenn man dann ein zweites gift Teil daneben tut wir die Zahl grün und es sind z.B. 9 Schaden.“
+- **Im Rucksack** steht im Satz die Zahl, die das Stück an genau dieser Stelle hat, mit allem, was der Rucksack beiträgt: Stücke derselben Familie daneben (je 15 %), Verstärker (Zauberspiegel, Hexenring), „öfter“ (Hexenbesen, Geisterköcher), Feenstaub, Leitstücke (Krötenkrone). Ist sie dadurch anders als allein, wird sie grün. Trifft „Für jedes anliegende Pilz-Stück 15 % stärker“ gerade zu, ist auch dieser Satz grün. Beispiel Giftphiole: allein 7,6 Schaden pro Sekunde, neben einem Pilz-Stück **8,8**, neben zweien **9,9**.
+- **Beim Ziehen** ändert sich die Zahl schon, bevor man loslässt. **Beim Verschmelzen** stehen beide echten Zahlen da („24 statt 12“).
+- **Stücke, die zählen** („für jedes Erz-Stück im Rucksack“), nennen ab zwei auch die Summe: „Jetzt sind es 96 % mehr Angriff.“
+- **Nicht im Rucksack** (Angebot, Wahl nach dem Kampf, Kodex) bleibt es bei der Zahl des einzelnen Stücks. Im Kampf und auf dem Heldenblatt gilt dasselbe wie im Rucksack.
+- Gerechnet in js/zahlen.js (`up` = verstärkt) aus dem Stand `AG.Expedition.findState`, Sätze in js/regel.js. Nachgemessen: jedes Stück mit und ohne Verstärkung, ein und drei Sterne, auf 393×852, 375×667 und 360×780 – alles passt ins Feld.
+
 ### Paket G: gebaut und gemessen (Version 0.9.122)
 Gebaut nach dem Vorschlag darunter. Hier steht, was dabei anders geworden ist, die endgültige Stückliste und was die Messung ergab.
 

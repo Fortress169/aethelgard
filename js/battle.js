@@ -625,7 +625,7 @@
         return { lv: this.REC.filter(v => q < v).length, rec: Math.round(all / q / 50) * 50, own: Math.round(all), q };
       }
       const st = AG.stage(stage), fight = E._fight(st.region.id, E.SECTIONS - 1, E.PER - 1, st.kind === 'normal' ? 'elite' : 'boss', stage);
-      const half = Math.floor(ids.length / 2), typ = E.packTypical(ids, E.SECTIONS * 3 - 1), fm = fight.fm || 1;   // fm: was Fundstücke typischerweise bringen
+      const half = Math.floor(ids.length / 2), typ = E.packTypical(ids, E.SECTIONS * 3 - 1), fm = (fight.fm || 1) * (fight.af || 1);   // so viel bringt der Rucksack typischerweise
       const team = k => { const used = new Set();
         return ids.map((id, j) => {
           const st = AG.heroStats(id, j < half ? 2 : 1, null, typ[id]); st.hp *= k * fm; st.atk *= k * fm;

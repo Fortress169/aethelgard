@@ -185,7 +185,7 @@
 .pill.stars img.up { filter: hue-rotate(-75deg) saturate(1.2) brightness(1.15); }
 /* schmale Schirme (360 Punkte): eine Spur kleiner, damit nichts abgeschnitten wird */
 @media (max-width: 380px) { .sheet.shop .rc-role { font-size: 10.8px; letter-spacing: -.01em; } }
-@media (max-width: 370px) { .sheet.shop .sp-fx { font-size: 12px; } .sheet.shop .sp-tab { font-size: 11.5px; } }
+@media (max-width: 370px) { .sheet.shop .sp-fx { font-size: 12px; } .sheet.shop .sp-tab { font-size: 11px; gap: 3px; } .sheet.shop .sp-tab svg { width: 14px; height: 14px; } }
 /* niedrige Schirme (iPhone SE): Das Fenster nutzt die ganze Höhe, der Rucksack bekommt weniger davon (fitCell) */
 @media (max-height: 740px) {
   #sheet-layer .sheet.shop { max-height: calc(100dvh - 16px); }

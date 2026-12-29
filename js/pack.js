@@ -97,8 +97,11 @@
       r.floors.flat().forEach(n => { delete n.roll; });
       this.giftOpen(r); if (wahl) this.choiceOpen(r);
       const here = r.at == null ? null : r.floors.flat().find(n => n.id === r.at);
-      if (here && (here.sec || here.step === 3)) r.tt = 'tune153';   // erster Abschnitt schon vorbei: Die Gegner bleiben so stark wie in der Version, in der er gepackt wurde
-      this.neuEichen(r, here ? here.f : -1);
+      const weit = here && (here.sec || here.step === 3), at = here ? here.f : -1; if (weit) r.tt = 'tune153';   // erster Abschnitt schon vorbei: Die Gegner bleiben so stark wie in der Version, in der er gepackt wurde
+      this.neuEichen(r, at);
+      // Ab Stufe 21 steckt der Zuschlag schon im Kampf: Er wird für alles, was noch kommt, gegen den neuen getauscht
+      if (!weit && r.stage > 2 * AG.PATH_PER) r.floors.flat().forEach(n => { const f = n.fight; if (!f || n.f <= at) return;
+        const neu = P.after(r.stage, n.sec, n.step); f.mul = (f.mul || 1) * neu / P.after(r.stage, n.sec, n.step, P.AFTER153); if (neu > 1) f.zh = AG.zaeh(r.stage, neu); });
       if (this.findsOn()) this.packFill(r);
       AG.Save.write();
     },
@@ -836,11 +839,11 @@
       list.forEach(it => { if (this.isFind(it.k, r)) this.kinOf(it.k, r, list, g).forEach(b => { if (it.k < b) out.push({ a: it.k, b }); }); });
       return out;
     },
-    /* Fundstück k mit seinem Stand von jetzt, so wie es für einen Helden zählt: { id, k, s, n, gr, v } (n = wie viele Helden es stärkt, v = Verwandte daneben),
+    /* Fundstück k mit seinem Stand von jetzt, so wie es für einen Helden zählt: { id, k, s, s0, n, gr, v } (s0 = seine eigenen Sterne, n = wie viele Helden es stärkt, v = Verwandte daneben),
        im Rucksack dazu, was waldState nennt */
     findState(k, r = this.run(), field) {
       const g = this.piece(k, r), f = field || this.fieldArmy(r), wd = this.packHas(k, r) && this.wald(r, f).get(k);
-      return Object.assign({ id: g.id, k, s: this.packHas(k, r) ? this.findStars(k, r) : g.s || 1, n: this.findFor(k, r, f).length, gr: g.gr || 0, v: this.packHas(k, r) ? this.kinOf(k, r).length : 0 }, wd ? this.waldState(wd) : null);
+      return Object.assign({ id: g.id, k, s: this.packHas(k, r) ? this.findStars(k, r) : g.s || 1, s0: g.s || 1, n: this.findFor(k, r, f).length, gr: g.gr || 0, v: this.packHas(k, r) ? this.kinOf(k, r).length : 0 }, wd ? this.waldState(wd) : null);
     },
     /* Das, was AG.waldFx, AG.satz und der Kampf vom Stand eines Waldstücks brauchen (up: so viele Stücke stärkt es) */
     waldState(w) { return Object.assign({ st: w.st, fl: w.fl, jn: w.jn, nb: w.nb, by: w.by, rt: w.rt }, w.as ? { as: w.as } : null, w.eq ? { eq: w.eq } : null, w.hf ? { up: w.hf.length } : null); },

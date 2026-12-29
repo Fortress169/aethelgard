@@ -2,10 +2,10 @@
    Aus ihnen entstehen die Sätze (js/regel.js) und die Zeilen der Auswertung (js/bilanz.js). Niemand schreibt sie von Hand: Sie kommen aus den Werten
    in js/forest.js und js/data.js, dadurch stimmen sie immer mit dem Kampf überein.
 
-     AG.zahlen(f, o)      f = Sorte oder Stand im Rucksack (Expedition.findState), f.von = Zahl der Sterne vorher
+     AG.zahlen(f, o)      f = Sorte oder Stand im Rucksack (Expedition.findState), f.von = Zahl der Sterne vorher (f.vor = sein Stand dabei), f.s0 = Sterne ohne Nachbarn
                           o.k = Nummer des Stücks im Rucksack: Dann gilt es für den Helden, für den es dort wirkt
                           o.hs = Helden, für die es wirkt (Einträge der Gruppe) · sonst sucht es sich den aus der Gruppe, dem es am meisten bringt
-       → [{ n: Zahl, w: Wort dahinter, k: Wort im schmalen Feld, u: Einheit neben anderen, q: Wirkung, o: Zahl vorher (nur mit f.von) }] oder null
+       → [{ n: Zahl, w: Wort dahinter, k: Wort im schmalen Feld, u: Einheit neben anderen, q: Wirkung, o: Zahl vorher (nur mit f.von), up: Nachbarn verstärken sie }] oder null
      AG.zahlenText(f, o)  alles in einer Zeile: „+34 Angriff, 15 % Tempo“ */
 (function () {
   const Q = AG.FIND, F = AG.FINDS, NB = '\u00a0';
@@ -84,7 +84,9 @@
     const h = waehle(f, gruppe(o)); if (!h) return null;
     let B = null; const up = { healUp: 0, crown: 0 }; (h.S.finds || []).forEach(x => { up.healUp += x.healUp || 0; up.crown = Math.max(up.crown, x.crown || 0); });
     const c = { S: h.S, up, get B() { return B || (B = h.base()); } }, v = wald(c, f); if (!v.length) return null;
-    if (f.von) { const alt = wald(c, Object.assign({}, f, { s: f.von, von: 0 })); v.forEach((x, i) => { if (alt[i] && alt[i].n !== x.n) x.o = alt[i].n; }); }
+    // Verstärken es gerade seine Nachbarn? Dann ist up gesetzt, wo dadurch eine andere Zahl herauskommt (js/regel.js zeigt sie grün)
+    if (f.k != null || o.k != null) { const roh = wald(Object.assign({}, c, { up: { healUp: 0, crown: 0 }, get B() { return B || (B = h.base()); } }), Object.assign({}, f, { s: f.s0 || f.s, v: 0, st: 1 })); v.forEach((x, i) => { if (roh[i] && roh[i].n !== x.n) x.up = 1; }); }
+    if (f.von) { const alt = wald(c, Object.assign({}, f, f.vor, { s: f.von, von: 0 })); v.forEach((x, i) => { if (alt[i] && alt[i].n !== x.n) x.o = alt[i].n; }); }
     return v;
   };
   AG.zahlenText = (f, o) => { const v = AG.zahlen(f, o); return v ? v.map(x => `${x.n} ${v.length > 1 ? x.u : x.w}`.trim()).join(', ') : ''; };

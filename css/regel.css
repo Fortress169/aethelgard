@@ -37,13 +37,13 @@
 .rg-k > * { flex: none; } .rg-k b { font: 800 18px/23px var(--head); color: #3d2107; } .rg-k .if-st { display: inline-flex; } .rg-k > span:not(.if-st) { font: 600 13px/23px var(--body); color: #8a6234; }
 .rg-k > .tf { position: relative; cursor: pointer; text-decoration: underline dotted 1.5px rgba(138,98,52,.75); text-underline-offset: 3px; }
 .rg p { flex: none; margin: var(--l) 0 0; font: 500 var(--t)/var(--z) var(--body); color: #3d2107; text-wrap: pretty; } .rg p > b { font-weight: 800; color: #2f7a2c; }
-.rg .rg-d { font: 700 var(--d)/var(--dz) var(--body); color: #7a4a12; } .rg .eine { white-space: nowrap; overflow: hidden; }
+.rg .rg-d { font: 700 var(--d)/var(--dz) var(--body); color: #7a4a12; } .rg .rg-d.ja, .rt.rt .rg-d.ja { color: #2f7a2c; } .rg .eine { white-space: nowrap; overflow: hidden; }
 /* Was gerade mit dem Stück ist (es schläft, lässt sich verschmelzen, liegt in der Tasche): ein kleines Schild auf dem unteren Rahmen */
 .rg-z { position: absolute; left: 21px; right: 21px; bottom: -12px; z-index: 2; display: flex; justify-content: center; }
 .rg-z > * { box-sizing: border-box; max-width: 100%; height: 22px; padding: 0 10px; border-radius: 8px; font: 700 13px/22px var(--body); white-space: nowrap; overflow: hidden; color: #6b3a08; background: linear-gradient(180deg, #fffaeb, #f6dfae); box-shadow: 0 0 0 1.5px #5b3310, 0 0 0 3px #c8913f, 0 3px 5px rgba(40,20,0,.5); }
 .rg-z > .no { color: #b3301c; } .rg-z > .go { color: #2f7a2c; } .rg-z > [data-go] { cursor: pointer; }
 /* „Drehen“ sitzt oben in der Ecke; tippen kann man auch knapp daneben */
-.regel > .if-turn { position: absolute; right: 13px; top: 12px; z-index: 2; width: 32px; height: 23px; border-radius: 8px; box-shadow: 0 1.5px 0 #3d2410; } .regel > .if-turn svg { width: 16px; height: 16px; } .regel > .if-turn::after { content: ''; position: absolute; inset: -11px -10px -10px -9px; }
+.regel > .if-turn { position: absolute; right: 13px; top: 10px; z-index: 2; width: 32px; height: 21px; border-radius: 8px; box-shadow: 0 1.5px 0 #3d2410; } .regel > .if-turn svg { width: 16px; height: 16px; } .regel > .if-turn::after { content: ''; position: absolute; inset: -11px -10px -12px -9px; }
 /* Vorschau: Der Knopf sitzt in der Zeile mit dem Namen, darunter hat der Text die ganze Breite */
 .regel.vor > .rg { display: block; } .regel.vor .if-do { position: relative; float: right; flex-direction: row; gap: 4px; width: auto; min-width: 116px; height: 27px; margin: 0 0 2px 8px; padding: 0 9px; } .regel.vor.enger .if-do { gap: 3px; min-width: 0; padding: 0 6px; font-size: 11px; } .regel.vor .rg-k { height: 29px; } .regel.vor button.if-do::after { content: ''; position: absolute; inset: -11px -9px -9px; }
 

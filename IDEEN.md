@@ -179,3 +179,7 @@ Wunsch des Nutzers: „Kann man da bei der Zusammenfassung irgendwie detailliert
 - Boss-Mechaniken mit Umstell-Pause
 - Fallen unter Helden besser sichtbar, Kampfpläne im Kodex
 - Prestige (bewusst zurückgestellt), Schrittweise Freischaltung, neue Helden/Synergien
+
+## Echte Zahlen im Infofeld – Wunsch vom 29.12.2026 (gebaut, kommt mit 0.9.154)
+„Es gibt ja so Sachen wie wenn man zwei Gift Fundstücke nebeneinander hat verstärkt sich das um X Prozent. Das könnte man doch irgendwie gleich im tooltip anzeigen oder? Also nicht nebeneinander-> macht z.B. 5 Schaden pro Sekunde und wenn man dann ein zweites gift Teil daneben tut wir die Zahl grün und es sind z.B. 9 Schaden.“
+- Die Zahl im Satz ist immer die, die das Stück an dieser Stelle hat. Verstärken Nachbarn sie, ist sie grün. Einzelheiten in KONZEPT.md, „Echte Zahlen im Infofeld“.

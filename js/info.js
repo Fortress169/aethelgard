@@ -64,8 +64,8 @@
   const ends = (who, end) => end ? `<span class="if-end">${who}${end}</span>` : who;
   /* Eine Aussage als Überschrift, darunter klein, was dazugehört */
   const say = (n, t, cls = '') => `<div class="if-c one${cls ? ' ' + cls : ''}"><div><b>${n}</b>${t ? `<small>${t}</small>` : ''}</div></div>`;
-  /* Was ein Stück macht, in ganzen Sätzen. o = { t, d } aus AG.Regel.fund oder AG.Regel.zeug */
-  const regel = o => `<div class="rt"><p>${o.t}</p>${o.d ? `<p class="rg-d">${o.d}</p>` : ''}</div>`;
+  /* Was ein Stück macht, in ganzen Sätzen. o = { t, d, ja: die letzte Zeile trifft gerade zu } aus AG.Regel.fund oder AG.Regel.zeug */
+  const regel = o => `<div class="rt"><p>${o.t}</p>${o.d ? `<p class="rg-d${o.ja ? ' ja' : ''}">${o.d}</p>` : ''}</div>`;
   /* In einem Feld mit fester Höhe: die Schrift so groß, wie der Text es zulässt (von bis Pixel). → die Größe */
   const passt = (box, von, bis) => { const n = box && box.querySelector('.rt'); let f = von; if (n) while (n.style.setProperty('--t', `${f}px`), n.scrollHeight > n.clientHeight + 0.5 && f > bis) f -= 0.5; return f; };
   /* Kodex: drei gleich breite Knöpfe für ein, zwei und drei Sterne. Der Text darüber zeigt dann, was es damit macht */

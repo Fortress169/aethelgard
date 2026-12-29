@@ -510,7 +510,7 @@
     const placeOf = k => E.packHas(k, r) ? 'live' : E.sideAt(k, r) >= 0 ? 'side' : 'air';
     const pieceInfo = (k, at = placeOf(k)) => {
       const g = E.piece(k, r), live = at === 'live', st = live && !g.h ? E.findStars(k, r) : g.s || 1;
-      return regelBox(g.h ? Object.assign(AG.Regel.zeug(g.id, g.p, g.h, E.starsOn()), { name: zeugName(k), set: g.f ? k : 0 }) : Object.assign(AG.Regel.fund({ id: g.id, s: st, gr: g.gr || 0 }, live ? { k } : null), { name: pname(k), stern: IF.sterne(st > 1 ? g.s || 1 : 0, st > (g.s || 1)), tafel: g.id }), { zeile: zustand(k, at), dreh: turnBtn(k) }); };
+      return regelBox(g.h ? Object.assign(AG.Regel.zeug(g.id, g.p, g.h, E.starsOn()), { name: zeugName(k), set: g.f ? k : 0 }) : Object.assign(AG.Regel.fund(live ? E.findState(k, r, E.fieldArmy(r, true)) : { id: g.id, s: st, gr: g.gr || 0 }, live ? { k } : null), { name: pname(k), stern: IF.sterne(st > 1 ? g.s || 1 : 0, st > (g.s || 1)), tafel: g.id }), { zeile: zustand(k, at), dreh: turnBtn(k) }); };
     const zeugName = (k, id) => { const g = E.piece(k, r); return `${pname(k, id)}${g.p ? ` +${g.p}` : ''}`; };
     /* „Drehen“ sitzt rechts oben im Infofeld */
     const turnBtn = k => !ui.drag && AG.turnsOf(E.piece(k, r).id) > 1 && E.sideAt(k, r) < 0 ? `<button class="if-turn" data-a="turn" aria-label="Drehen">${svg('turn')}</button>` : '';
@@ -518,7 +518,7 @@
        u = { zeile: Schild auf dem unteren Rahmen, dreh: „Drehen“, knopf: Knopf der Vorschau, neu: es entsteht ein anderes Stück } */
     const regelBox = (o, u = {}) => {
       const tf = o.tafel && o.fam && WALD && !learning(), f = o.set && E.piece(o.set, r).f;
-      return `<div class="sp-info if rahm regel${u.dreh ? ' dr' : ''}${u.knopf ? ' vor' : ''}${u.neu ? ' neu' : ''}${u.zeile || f ? ' sch' : ''}"><i class="hi"></i><i class="ra"></i>${u.dreh || ''}<div class="rg">${u.knopf || ''}<div class="rg-k"><b>${o.name}</b>${o.stern || ''}${o.art && !u.knopf ? `<span${tf ? ` class="tf" data-a="tafel" data-w="${o.tafel}"` : ''}>${o.art}</span>` : ''}</div><p>${o.t}</p>${o.d ? `<p class="rg-d${o.eine ? ' eine' : ''}">${o.d}</p>` : ''}</div>${u.zeile ? `<div class="rg-z">${u.zeile}</div>` : f ? `<div class="rg-z"><span data-go="${o.set}" data-set="1">Darin steckt: ${pname(0, f)}${E.piece(o.set, r).fs > 1 ? ` ${AG.starStr(E.piece(o.set, r).fs)}` : ''} ›</span></div>` : ''}</div>`; };
+      return `<div class="sp-info if rahm regel${u.dreh ? ' dr' : ''}${u.knopf ? ' vor' : ''}${u.neu ? ' neu' : ''}${u.zeile || f ? ' sch' : ''}"><i class="hi"></i><i class="ra"></i>${u.dreh || ''}<div class="rg">${u.knopf || ''}<div class="rg-k"><b>${o.name}</b>${o.stern || ''}${o.art && !u.knopf ? `<span${tf ? ` class="tf" data-a="tafel" data-w="${o.tafel}"` : ''}>${o.art}</span>` : ''}</div><p>${o.t}</p>${o.d ? `<p class="rg-d${o.eine ? ' eine' : ''}${o.ja ? ' ja' : ''}">${o.d}</p>` : ''}</div>${u.zeile ? `<div class="rg-z">${u.zeile}</div>` : f ? `<div class="rg-z"><span data-go="${o.set}" data-set="1">Darin steckt: ${pname(0, f)}${E.piece(o.set, r).fs > 1 ? ` ${AG.starStr(E.piece(o.set, r).fs)}` : ''} ›</span></div>` : ''}</div>`; };
     /* Was gerade mit Stück k ist: Es schläft (warum), es lässt sich verschmelzen oder vereinen, es liegt in der Seitentasche – sonst nichts */
     const zustand = (k, at) => {
       const n = at === 'live' && E.need(k, r); if (n) return `<span class="no">${AG.Regel.schlaf(n)}</span>`;
@@ -539,7 +539,7 @@
     /* Infofeld für die Fassung eines vereinten Stücks (Marke angetippt): das Fundstück, das darin steckt */
     const setInfo = k => {
       const g = E.piece(k, r), hs = r.army.filter(a => a.id === g.h), s = g.fs || 1;
-      return regelBox(Object.assign(AG.Regel.fund({ id: g.f, s }, { hs }), { name: pname(0, g.f), stern: IF.sterne(s > 1 ? s : 0), tafel: g.f }), { zeile: E.wearer(g.h, E.fieldArmy(r, true)) ? `<span class="go">Steckt in: ${pname(k)}</span>` : zustand(k, 'live') }); };
+      return regelBox(Object.assign(AG.Regel.fund(E.packSets(g.h, r, E.fieldArmy(r, true)).find(x => x.k === k) || { id: g.f, s }, { hs }), { name: pname(0, g.f), stern: IF.sterne(s > 1 ? s : 0), tafel: g.f }), { zeile: E.wearer(g.h, E.fieldArmy(r, true)) ? `<span class="go">Steckt in: ${pname(k)}</span>` : zustand(k, 'live') }); };
     /* ---------- Vorschau: was entsteht, dazu der Knopf (im Zug genügt Loslassen) ---------- */
     const cost = k => { const n = r.gshop.includes(k) ? E.packPrice(k, r) : 0; return n ? ` <i class="pr">${n}${coin()}</i>` : ''; };   // liegt es noch im Angebot, steht der Preis auf dem Knopf
     const tu = (act, text) => act ? `<button class="if-do" data-a="${act}">${text}</button>` : `<span class="if-do drop">${text}</span>`;
@@ -555,7 +555,8 @@
     /* Verschmelzen: Bei den Zahlen steht, was vorher galt. Ein neues Rezept verrät seine Wirkung, aber noch nicht seinen Namen */
     const mergeInfo = z => {
       const id = z.to.id, who = E.findFor(z.a, r, E.fieldArmy(r, true), id), up = z.to.s < AG.FIND.MAX && E.lifted(z.a, r), now = ui.drag && !z.ask, q = secret(z.to), s = z.to.s + (up ? 1 : 0);
-      return regelBox(Object.assign(AG.Regel.fund({ id, s, gr: z.to.gr || 0, von: z.to.mix ? 0 : s - 1 }, who.length ? { hs: who } : null), { name: q ? 'Neues Rezept' : pname(0, id), stern: IF.sterne(s > 1 ? z.to.s : 0, up), tafel: q ? '' : id }), { zeile: mergeLine(z), knopf: z.eng ? '' : now ? tu('', 'Loslassen') : tu('merge', 'Verschmelzen' + cost(z.b)), neu: z.to.mix });
+      const F = E.fieldArmy(r, true), hier = !z.to.mix && E.packHas(z.a, r), vor = hier && E.findState(z.a, r, F), nach = hier && withList(r.pack.it.filter(it => it.k !== z.b), () => E.findState(z.a, r, F));
+      return regelBox(Object.assign(AG.Regel.fund(Object.assign({}, nach, { id, s, s0: z.to.s, k: null, gr: z.to.gr || 0, von: z.to.mix ? 0 : s - 1 }, vor ? { vor: Object.assign({}, vor, { gr: z.to.gr || 0 }) } : null), who.length ? { hs: who } : null), { name: q ? 'Neues Rezept' : pname(0, id), stern: IF.sterne(s > 1 ? z.to.s : 0, up), tafel: q ? '' : id }), { zeile: mergeLine(z), knopf: z.eng ? '' : now ? tu('', 'Loslassen') : tu('merge', 'Verschmelzen' + cost(z.b)), neu: z.to.mix });
     };
     const cells = k => AG.sizeOf(E.piece(k, r).id);
     /* Vereinen: Das Fundstück verschwindet in der Ausrüstung, seine Wirkung bleibt */
