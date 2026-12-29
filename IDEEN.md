@@ -166,6 +166,9 @@ Wunsch des Nutzers: „Kann man da bei der Zusammenfassung irgendwie detailliert
 - **Seit 0.9.153 überall („Ja“, 27.12.2026):** Wahl nach dem Kampf, Kampf, Auswertung, Heldenblatt, Kodex, Begegnungen und die Karte „Rezept entdeckt“ nehmen dieselben Sätze. Die Bildergeschichten (`js/szene.js`, `css/szene.css`) sind weg, die Zahlen für die Auswertung kommen aus `js/zahlen.js`. Bei der Wahl nach dem Kampf bleiben die drei großen Bilder oben. Im Kodex kann man unten einen, zwei oder drei Sterne antippen, der Text zeigt dann diese Wirkung. Der Spruch zu einem Rezept steht jetzt auf der Karte „Rezept entdeckt“, im Kodex nur, wenn Platz ist.
 - **Dabei behoben:** Bei den längsten Rezepten (Hummelbär, Nebelgeist) lag die letzte Zeile der Vorschau unter dem Rahmen, und der Satz zu den Nachbarn fehlte. Das Infofeld ist jetzt etwas höher, der Knopf „Verschmelzen“ sitzt in der Zeile mit dem Namen, und der Text endet immer über dem Rahmen.
 
+## Kristallgrotte mit großem Schatz – vorgeschlagen, noch kein OK (Skizzen 77 bis 82, 29.12.2026)
+- Auftrag: „Ja arbeite den Vorschlag für die Kristallgrotte aus“. Gleiche Regeln wie im Wald, zwei neue Familien (Kristall, Erz) statt Dorn und Blüte, 64 neue Stücke, Aufladen fällt weg. Beschreibung in KONZEPT.md, Paket H. Gebaut wird erst nach seinem OK.
+
 ## Ausrüstung im Angebot – Fehler behoben in Version 0.9.151 (27.12.2026)
 - „Hier kommen irgendwie nur Fundstücke. Ist das normal?“ Im Wald lag Ausrüstung nur auf dem ersten Platz. Ungepackte Gratis-Stücke blieben dort liegen und versperrten ihn: 0 von 400 Angeboten mit Ausrüstung.
 - Jetzt zählt, was ausliegt, nicht der Platz: Es liegt immer eine Ausrüstung aus (zwei, solange noch keine gepackt ist). Ein Geschenk verdeckt zuerst ein anderes Fundstück, das nach dem Einpacken wiederkommt. Einzige Ausnahme: Alle Plätze sind mit ungepackten Gratis-Stücken belegt.

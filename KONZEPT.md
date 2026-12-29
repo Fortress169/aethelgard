@@ -1966,6 +1966,58 @@ Empfehlung: erst V1, dann spielt der Nutzer damit. Gefällt es, folgen V2 und V3
 
 In den Skizzen sind die neuen Funde und das Gelände nur Platzhalter.
 
+### Paket H im Feinen: Die Kristallgrotte mit großem Schatz (Skizzen 77 bis 82; Vorschlag vom 29.12.2026, noch nicht gebaut)
+**Anlass:** „Ja arbeite den Vorschlag für die Kristallgrotte aus“ auf meine Empfehlung, dass die Grotte nach dem Wald ein Rückschritt ist: Vor Stufe 11 liegen 78 verschiedene Funde im Angebot, auf Stufe 11 noch 6, ab Stufe 18 dann 16, alle ein Feld groß, ohne Familien, mit 4 Rezepten. Die Aschewacht bietet dieselben Stücke an.
+
+**Grundsatz (24.12.):** Tiefe kommt aus Stücken, nicht aus neuen Regeln. In der Grotte gelten genau die Regeln des Waldes: Rucksack wächst bis 6×6, fünf Angebote, eins von drei nach jedem Sieg, Leitstück vor dem ersten Kampf, Formen, Familien, Verschmelzen, Rezepte, Tafel „Welches Stück wozu?“. **Das Aufladen der Kristalle fällt weg**, mit ihm die 24 alten Kristallstücke und die Freischaltung auf Stufe 14.
+
+**Fünf Familien in jedem Gebiet.** Jagd, Mond und Pilz kommen mit in die Tiefe. Dorn und Blüte bleiben im Wald (in einer Höhle wächst nichts). Neu:
+- **Kristall** (türkis, Edelstein): legt los, wenn ein Held einen Schild bekommt. Gibt Schilde und wirft Splitter (Schaden nach der Stärke des Schilds, gerechnet höchstens mit dem halben Leben des Helden).
+- **Erz** (bronze, Amboss): legt los, wenn ein Held trifft. Bricht Rüstung, schlägt nach, betäubt kurz (derselbe Gegner höchstens alle 3 Sekunden).
+So bleibt es bei fünf Zeichen auf der Tafel und der Überblick erhalten („Ich tu mich nämlich gerade auch schwer einen Überblick zu behalten über die ganzen items“). Spätere Gebiete nach demselben Muster: drei bekannte Familien kommen mit, zwei sind neu (Aschewacht: Glut, Frostpass: Frost).
+
+**Der Schatz: 128 Stücke, 64 bekannt, 64 neu** (Wortlaut aller neuen Stücke in `skizzen/grotte/texte.js`, Werte in js/cave.js auf dem Zweig `grotte-gross`):
+- **Kristall (10):** Echogeode, Kristallfee, Kristallmammut, Glasskorpion, Glasqualle, Prismalaterne, Kristallthron, Diamantkäfer, Kronleuchter, Geisterharfe
+- **Erz (10):** Klopfgeist, Beißhacke, Eisennashorn, Donnerhammer, Magnetwicht, Erzwurm, Goldesel, Zahnradmaus, Wanderamboss, Maulwurfgraf
+- **Brücken (14):** Splitterluchs, Steinadler, Spiegelkatze, Kristallkugel, Smaragdkröte, Kristallwidder, Kristallschwan, Meteor, Pilzkrabbe, Rostschnecke, Uhrwerkfalke, Sternenlore, Quecksilbergeist, Panzerassel
+- **Einzelgänger (6, dazu die 8 aus dem Wald):** Grubenlaterne, Einsiedlerkrebs, Höhlenkrake, Sternmull, Siebenschläfer, Drachenei (schlüpft nach vier Siegen: Kristalldrache)
+- **Leitstücke (6, dazu 8 aus dem Wald):** Herz des Berges, Zwergenkönig, Spiegelkönigin, Runenschmied, Goldene Gans, Bodenlose Tasche
+- **Rezepte (17, dazu 12 aus dem Wald):**
+  - Glockengeist = Echogeode + Klopfgeist
+  - Kristallnixe = Kristallfee + Glasqualle
+  - Glasnatter = Glasskorpion + Natternzahn
+  - Bohrkäfer = Beißhacke + Zahnradmaus
+  - Donnerbüffel = Eisennashorn + Donnerhammer
+  - Diamantbär = Kristallmammut + Diamantkäfer
+  - Orakel = Kristallkugel + Glühwürmchenglas
+  - Goldphönix = Steinadler + Phönixfeder
+  - Froschkönig = Smaragdkröte + Sporenbeutel
+  - Säuredrache = Rostschnecke + Giftphiole
+  - Sternenzug = Sternenlore + Sternensand
+  - Schwanenkönigin = Kristallschwan + Seelenfalter
+  - Uhrwerkeule = Uhrwerkfalke + Zauberkauz
+  - Goldenes Vlies = Kristallwidder + Wetzstein
+  - Kometendrache = Meteor + Irrlicht
+  - Geisterkapelle = Geisterharfe + Jagdhorn
+  - Säbelzahntiger = Splitterluchs + Bärenkralle
+
+**Freischaltung:** Auf Stufe 11 sofort alles Bekannte und die Grundstücke beider neuer Familien, danach etwa zehn neue je gewerteter Expedition, alles bis etwa Stufe 15. Ab Stufe 21 gilt dieser Schatz weiter, bis das nächste Gebiet seinen eigenen hat.
+
+**Ohne Igel:** ab der Grotte keine Führung mehr. Beim Eintritt einmal eine Karte, die die beiden neuen Familien nennt.
+
+**Gemessen in der Probe (Stufe 15 bis 18, Test-Spieler mit Beute, Training und Gebäuden):**
+- 24 Expeditionen mit dem ganzen Schatz (Stufe 16): 90 verschiedene Stücke lagen am Ende im Rucksack, zwei Rucksäcke teilen im Schnitt 11 % ihrer Stücke, höchstens die Hälfte. Am häufigsten: Einsiedlerkrebs und Echogeode in 13 von 24. Kampfdauer im Schnitt 30 Sekunden.
+- Jedes Stück einzeln in 20 fertige Rucksäcke gelegt: neue im Schnitt so stark wie die bekannten (−0,04 gegen −0,07), keins tot.
+- Die 15 Wege aus einer oder zwei Familien liegen noch zwischen ×0,53 (Mond und Erz) und ×1,98 (Pilz und Kristall). Kristall ist noch zu stark, Erz und Mond zu schwach, und manche Wege sind nach 5 Sekunden fertig.
+
+**Beim Bau zu tun:**
+1. Wege bis auf ein Drittel angleichen, Kämpfe 30 bis 45 Sekunden (wie Paket G6). Glockengeist ist zu stark; Höhlenkrake, Kristallmammut und Drachenei sind zu schwach.
+2. Stufen 11 bis 20 neu eichen, schwer: ab Stufe 11 höchstens jede dritte Expedition für einen guten Packer, Boss höchstens jede vierte, ohne Plan höchstens halb so oft. Ganze Spieler, die oft verlieren, echte Karten. Mustergruppe der Grotte mit neuen Stücken packen. Stufen ab 21 nachmessen.
+3. Begegnungen Steinschleifer und Schacht brauchen neue Angebote (hingen am Aufladen).
+4. Laufende Expeditionen in der Grotte dürfen nicht kaputtgehen: Alte Kristalle bleiben darin bis zum Ende nutzbar oder werden zum vollen Preis zurückgegeben.
+5. Kodex (Album der Grotte), Bilanz, Wahl nach dem Kampf, Kampfleiste, „Was fehlt“ für die neuen Wirkungen; Sätze mit doppeltem Wort glätten (Kronleuchter, Froschkönig).
+6. 64 Bilder: vier Sammelbilder zu je 16.
+
 ### Paket G: gebaut und gemessen (Version 0.9.122)
 Gebaut nach dem Vorschlag darunter. Hier steht, was dabei anders geworden ist, die endgültige Stückliste und was die Messung ergab.
 
