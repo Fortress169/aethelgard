@@ -470,10 +470,10 @@ AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total
     11: [1.03, 1.46, 2.67, 3.43, 4.09], 12: [1.1, 1.47, 2.53, 3.48, 3.98], 13: [1.11, 1.44, 2.51, 3.29, 3.9], 14: [1.06, 1.5, 2.65, 3.49, 4.65], 15: [1.09, 1.51, 2.4, 3.13, 3.99],
     16: [1.04, 1.48, 2.42, 3.16, 3.88], 17: [1, 1.46, 2.64, 3.49, 4.26], 18: [0.98, 1.37, 2.41, 3.7, 4.48], 19: [1.03, 1.48, 2.71, 3.73, 4.55], 20: [0.99, 1.5, 3.07, 3.78, 4.41] },
   tune: {
-    3: [0.78, 0.76, 0.75, 0.96, 1.31, 2.14, 2.49], 4: [0.85, 0.96, 0.95, 1.37, 2.06, 3.41, 3.96], 5: [0.81, 0.89, 0.9, 1.39, 2, 3.39, 3.95], 6: [0.8, 0.96, 0.98, 1.52, 2.14, 3.61, 4.01],
-    7: [0.85, 0.98, 1.06, 1.63, 2.35, 4.01, 4.57], 8: [0.85, 0.96, 1.09, 1.64, 2.25, 4.01, 4.92], 9: [0.89, 0.88, 0.99, 1.53, 2.17, 4, 4.8], 10: [0.99, 1, 1.1, 1.64, 2.67, 5.07, 5.77],
-    11: [0.91, 1.17, 1.31, 2, 2.37, 2.86, 3.64], 12: [0.92, 1.05, 1.11, 1.71, 2.09, 2.22, 2.93], 13: [0.92, 0.99, 1.04, 1.59, 1.99, 2.1, 2.89], 14: [0.9, 0.96, 0.98, 1.55, 1.98, 2, 2.71], 15: [0.97, 1.07, 1.11, 1.7, 2.1, 2.14, 3],
-    16: [0.8, 0.79, 0.79, 1.23, 1.56, 1.59, 2.23], 17: [0.82, 0.9, 0.92, 1.42, 1.77, 1.78, 2.53], 18: [0.87, 1.01, 1.04, 1.59, 1.89, 1.95, 2.8], 19: [0.8, 0.83, 0.85, 1.31, 1.56, 1.64, 2.4], 20: [0.83, 0.89, 0.92, 1.4, 1.63, 1.72, 2.59] } };
+    3: [0.76, 0.72, 0.71, 0.91, 1.25, 2.04, 2.37], 4: [0.85, 0.96, 0.95, 1.37, 2.06, 3.41, 3.96], 5: [0.82, 0.91, 0.92, 1.42, 2.05, 3.47, 4.05], 6: [0.81, 0.98, 1, 1.56, 2.19, 3.7, 4.11],
+    7: [0.86, 1, 1.09, 1.67, 2.41, 4.11, 4.68], 8: [0.86, 0.98, 1.12, 1.68, 2.31, 4.11, 5.04], 9: [0.9, 0.9, 1.01, 1.57, 2.22, 4.1, 4.92], 10: [1, 1.02, 1.13, 1.68, 2.74, 5.2, 5.91],
+    11: [0.86, 1.17, 1.31, 2, 2.37, 2.86, 3.64], 12: [0.87, 1.05, 1.11, 1.71, 2.09, 2.22, 2.93], 13: [0.87, 0.99, 1.04, 1.59, 1.99, 2.1, 2.89], 14: [0.85, 0.96, 0.98, 1.55, 1.98, 2, 2.71], 15: [0.92, 1.07, 1.11, 1.7, 2.1, 2.14, 3],
+    16: [0.76, 0.79, 0.79, 1.23, 1.56, 1.59, 2.23], 17: [0.78, 0.9, 0.92, 1.42, 1.77, 1.78, 2.53], 18: [0.81, 0.96, 0.99, 1.51, 1.8, 1.85, 2.66], 19: [0.76, 0.83, 0.85, 1.31, 1.56, 1.64, 2.4], 20: [0.79, 0.89, 0.92, 1.4, 1.63, 1.72, 2.59] } };
 /* der Wert daraus für den i-ten Kampf (0 bis 8, E.packIndex) im Abschnitt sec, end = der letzte Kampf des Abschnitts.
    Sieben Werte: Auftakt, dann je Abschnitt die Kämpfe und sein letzter. Fünf Werte (alte Tabellen): Auftakt, drei Abschnitte, Schluss. */
 AG.planTune = (stage, sec, i, end, tab = 'tune') => { const t = AG.PLAN_K[tab][stage]; return t ? t[!i ? 0 : t.length > 5 ? 1 + sec * 2 + (end ? 1 : 0) : i > 7 ? 4 : sec + 1] : 1; };
@@ -1183,9 +1183,9 @@ AG.PACK = {
      Gebietskarte ab Stufe 21 (AG.Battle.recPower), gemessen an denselben Spielern. Dazwischen wird gerade verbunden. */
   NEED: [[20, 13900], [30, 16400], [40, 18100], [50, 19700], [60, 20700], [70, 22000], [80, 23100], [90, 24500], [100, 25500]],
   need(stage) { const N = this.NEED, i = Math.max(1, N.findIndex(x => x[0] >= stage)), [a, p] = N[i - 1], [b, q] = N[i]; return p + (q - p) * (stage - a) / (b - a); },
-  /* Die Stufen 1 und 2 haben noch keine Kampfpläne und werden deshalb nicht geeicht. Gemessen mit dem großen Rucksack: Ein guter Packer schafft
-     auf Stufe 1 fast jede Expedition (88 %), auf Stufe 2 etwa zwei von drei (69 %), ohne Plan jede zweite und jede fünfte. Ohne den Zuschlag
-     verlor auf Stufe 1 niemand einen Kampf. */
+  /* Die Stufen 1 und 2 haben noch keine Kampfpläne und werden deshalb nicht geeicht (drei Werte: je Abschnitt, der allererste Kampf bleibt bei 1).
+     Gemessen seit 0.9.155: Hier lernt man die Bedienung. Perfekt gepackt gelingen fast alle Expeditionen, gut gepackt etwa neun von zehn, schlecht
+     gepackt auf Stufe 2 noch zwei von drei. Ab Stufe 3 zählt der Rucksack. */
   EARLY: { 1: [1, 1.15, 1.35], 2: [1.2, 1.25, 1.45] },
   AFTER153: [[1.55, 1.55, 3.4, 3.4, 4.5, 4.5], [1.33, 1.33, 1.96, 1.96, 2.46, 2.46]],   // so war er bis 0.9.153 (AG.Expedition.grotteFix)
   AFTER154: [[2.4, 2.6, 6.2, 8.6, 15.5, 20.5], [3.4, 3.7, 6.5, 9.2, 16, 21], [2.1, 2.5, 4.6, 6.2, 11.5, 13], [3, 3.2, 6.3, 8, 14, 18.7], [2.5, 2.55, 4.2, 6, 9.9, 13.6], [2.6, 2.9, 5.5, 7.5, 12.4, 17.5], [2.1, 2.1, 4.4, 6.6, 11, 14.5], [2, 2.15, 3.5, 4.9, 8.4, 11.2]],
