@@ -845,6 +845,12 @@
       const g = this.piece(k, r), f = field || this.fieldArmy(r), wd = this.packHas(k, r) && this.wald(r, f).get(k);
       return Object.assign({ id: g.id, k, s: this.packHas(k, r) ? this.findStars(k, r) : g.s || 1, s0: g.s || 1, n: this.findFor(k, r, f).length, gr: g.gr || 0, v: this.packHas(k, r) ? this.kinOf(k, r).length : 0 }, wd ? this.waldState(wd) : null);
     },
+    /* Gepacktes Fundstück k, wenn es an seinem Platz s Sterne bekommt (weg: dieses Stück verschwindet dabei) – für die Vorschau „24 statt 12“ (AG.Regel.fund) */
+    findNach(k, s, r = this.run(), weg) {
+      const F = this.fieldArmy(r, true), vor = this.findState(k, r, F), up = s < AG.FIND.MAX && this.lifted(k, r), was = r.pack.it; let nach = vor;
+      if (weg != null && this.packHas(weg, r)) { r.pack.it = was.filter(it => it.k !== weg); try { nach = this.findState(k, r, F); } finally { r.pack.it = was; } }
+      return Object.assign({}, nach, { s: s + (up ? 1 : 0), s0: s, k: null, von: vor.s, vor });
+    },
     /* Das, was AG.waldFx, AG.satz und der Kampf vom Stand eines Waldstücks brauchen (up: so viele Stücke stärkt es) */
     waldState(w) { return Object.assign({ st: w.st, fl: w.fl, jn: w.jn, nb: w.nb, by: w.by, rt: w.rt }, w.as ? { as: w.as } : null, w.eq ? { eq: w.eq } : null, w.hf ? { up: w.hf.length } : null); },
     /* Gepackte Fundstücke, die für Gruppenmitglied a wirken (die liegenden) */

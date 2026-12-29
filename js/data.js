@@ -433,17 +433,17 @@ AG.PLANS = {
    Mustergruppe seiner Stufe geeicht (AG.MUSTER) – so stark, dass davon nur der Anteil share gewinnt (normaler Kampf die Hälfte bis ein
    Drittel je nach Abschnitt, Elite ein Viertel bis ein Sechstel, der Wächter der harten Stelle ein Sechstel, der Boss ein Achtel).
    In beide Richtungen, höchstens um cal. Das Ergebnis hängt nur am Kampf, nicht am Spieler: Die Gegner sind für alle gleich stark. slope: wie steil die Siegchance mit der Gegnerstärke kippt
-   (Annahme des Messverfahrens). tune: So viel stärker als die Mustergruppe sind die Gegner einer Stufe. Im Flüsterwald sieben Werte: der
+   (Annahme des Messverfahrens). tune: So viel stärker als die Mustergruppe sind die Gegner einer Stufe. Sieben Werte: der
    Auftaktkampf (vor ihm konnte man noch nichts aufbauen), dann je Abschnitt die Kämpfe und sein letzter (Elite, Boss). Der große Rucksack
    wächst nach jedem Abschnitt, deshalb steigt die Kurve steil: So kostet jeder Abschnitt Herzen, und der Schlusskampf ist der schwerste.
-   Ab Stufe 11 fünf Werte: Auftakt, erster, zweiter und dritter Abschnitt, Schluss (letzter Kampf vor dem Ende und das Ende selbst).
+   Ältere Tabellen (tune118 bis tune153) haben fünf Werte: Auftakt, erster, zweiter und dritter Abschnitt, Schluss.
    An ganzen Expeditionen auf echten Karten gemessen, mit Rast, Segen, Training, Begegnungen und eins von drei nach jedem Sieg, und zwar an
    Spielern, die pro Stufe etwa drei Anläufe brauchen und dadurch stärker sind als die Mustergruppe. Das Spiel soll schwer sein
    (CLAUDE.md): Wer gut packt, schafft ab Stufe 5 höchstens etwa jede dritte Expedition, einen Gebiets-Boss höchstens jede vierte, ohne
    Plan höchstens halb so oft. Zum Schluss hin wird es viel schwerer, weil Funde, Segen und Begegnungen den eigenen Trupp der Mustergruppe
    davonwachsen lassen.
    tough: Mit den Funden wächst der Schaden der Helden viel stärker als ihr Leben. Damit Kämpfe gegen starke Gegner nicht in Sekunden
-   entschieden sind, halten sie mehr aus und schlagen sanfter zu: Leben × z, Angriff ÷ z, z = tune hoch tough (Wald, Grotte; AG.Battle.foeMul). */
+   entschieden sind, halten sie mehr aus und schlagen sanfter zu: Leben × z, Angriff ÷ z, z = tune hoch tough (Wald, Grotte und alles danach, AG.zaeh; AG.Battle.foeMul). */
 AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total: 1.12, bossTotal: 0.8,
   forms: 64, slope: 0.08, share: { fight: [0.5, 0.4, 0.333], elite: [0.25, 0.2, 0.167], guard: 0.167, boss: 0.125 }, cal: [0.5, 40], tough: [0.42, 0.42],
   // Zuschlag bis 0.9.117: gilt weiter für Karten, die damals begonnen wurden (ohne Figuren, mit den alten Segen)
@@ -475,7 +475,7 @@ AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total
     11: [1.11, 1.46, 2.12, 4.4, 6.6, 11.8, 16], 12: [1.15, 1.36, 1.88, 3.95, 6.1, 9.6, 13.5], 13: [1.13, 1.26, 1.72, 3.6, 5.7, 8.9, 13], 14: [1.13, 1.25, 1.7, 3.6, 5.9, 8.6, 12.6], 15: [1.14, 1.25, 1.7, 3.5, 5.5, 8.3, 12.4],
     16: [1.07, 1.18, 1.52, 3.2, 5.2, 7.9, 11.8], 17: [1.07, 1.2, 1.62, 3.35, 5.35, 7.9, 12], 18: [1.06, 1.22, 1.65, 3.4, 5.1, 7.8, 11.8], 19: [1.06, 1.18, 1.55, 3.2, 4.9, 7.7, 12], 20: [1.06, 1.22, 1.65, 3.4, 5, 7.8, 12.5] } };
 /* der Wert daraus für den i-ten Kampf (0 bis 8, E.packIndex) im Abschnitt sec, end = der letzte Kampf des Abschnitts.
-   Sieben Werte (Flüsterwald): Auftakt, dann je Abschnitt die Kämpfe und sein letzter. Fünf Werte: Auftakt, drei Abschnitte, Schluss. */
+   Sieben Werte: Auftakt, dann je Abschnitt die Kämpfe und sein letzter. Fünf Werte (alte Tabellen): Auftakt, drei Abschnitte, Schluss. */
 AG.planTune = (stage, sec, i, end, tab = 'tune') => { const t = AG.PLAN_K[tab][stage]; return t ? t[!i ? 0 : t.length > 5 ? 1 + sec * 2 + (end ? 1 : 0) : i > 7 ? 4 : sec + 1] : 1; };
 /* So viel zäher (und sanfter) macht der Zuschlag t einen Kampf dieser Stufe, siehe tough */
 AG.zaeh = (stage, t, k = AG.PLAN_K.tough) => Math.round(Math.pow(Math.max(1, t), k[Math.min(k.length - 1, Math.floor((stage - 1) / AG.PATH_PER))]) * 1000) / 1000;

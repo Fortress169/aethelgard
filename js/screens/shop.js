@@ -555,8 +555,8 @@
     /* Verschmelzen: Bei den Zahlen steht, was vorher galt. Ein neues Rezept verrät seine Wirkung, aber noch nicht seinen Namen */
     const mergeInfo = z => {
       const id = z.to.id, who = E.findFor(z.a, r, E.fieldArmy(r, true), id), up = z.to.s < AG.FIND.MAX && E.lifted(z.a, r), now = ui.drag && !z.ask, q = secret(z.to), s = z.to.s + (up ? 1 : 0);
-      const F = E.fieldArmy(r, true), hier = !z.to.mix && E.packHas(z.a, r), vor = hier && E.findState(z.a, r, F), nach = hier && withList(r.pack.it.filter(it => it.k !== z.b), () => E.findState(z.a, r, F));
-      return regelBox(Object.assign(AG.Regel.fund(Object.assign({}, nach, { id, s, s0: z.to.s, k: null, gr: z.to.gr || 0, von: z.to.mix ? 0 : s - 1 }, vor ? { vor: Object.assign({}, vor, { gr: z.to.gr || 0 }) } : null), who.length ? { hs: who } : null), { name: q ? 'Neues Rezept' : pname(0, id), stern: IF.sterne(s > 1 ? z.to.s : 0, up), tafel: q ? '' : id }), { zeile: mergeLine(z), knopf: z.eng ? '' : now ? tu('', 'Loslassen') : tu('merge', 'Verschmelzen' + cost(z.b)), neu: z.to.mix });
+      const gr = z.to.gr || 0, f = !z.to.mix && E.packHas(z.a, r) ? Object.assign(E.findNach(z.a, z.to.s, r, z.b), { gr }) : { id, s, gr, von: z.to.mix ? 0 : s - 1 };
+      return regelBox(Object.assign(AG.Regel.fund(f, who.length ? { hs: who } : null), { name: q ? 'Neues Rezept' : pname(0, id), stern: IF.sterne(s > 1 ? z.to.s : 0, up), tafel: q ? '' : id }), { zeile: mergeLine(z), knopf: z.eng ? '' : now ? tu('', 'Loslassen') : tu('merge', 'Verschmelzen' + cost(z.b)), neu: z.to.mix });
     };
     const cells = k => AG.sizeOf(E.piece(k, r).id);
     /* Vereinen: Das Fundstück verschwindet in der Ausrüstung, seine Wirkung bleibt */
