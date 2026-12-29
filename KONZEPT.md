@@ -2011,7 +2011,7 @@ So bleibt es bei fünf Zeichen auf der Tafel und der Überblick erhalten („Ich
 - Die 15 Wege aus einer oder zwei Familien liegen noch zwischen ×0,53 (Mond und Erz) und ×1,98 (Pilz und Kristall). Kristall ist noch zu stark, Erz und Mond zu schwach, und manche Wege sind nach 5 Sekunden fertig.
 
 **Beim Bau zu tun:**
-1. Wege bis auf ein Drittel angleichen, Kämpfe 30 bis 45 Sekunden (wie Paket G6). Glockengeist ist zu stark; Höhlenkrake, Kristallmammut und Drachenei sind zu schwach.
+1. (Erledigt, Werte unten.) Wege bis auf ein Drittel angleichen, Kämpfe 30 bis 45 Sekunden (wie Paket G6). Glockengeist ist zu stark; Höhlenkrake, Kristallmammut und Drachenei sind zu schwach.
 2. Stufen 11 bis 20 neu eichen, schwer: ab Stufe 11 höchstens jede dritte Expedition für einen guten Packer, Boss höchstens jede vierte, ohne Plan höchstens halb so oft. Ganze Spieler, die oft verlieren, echte Karten. Mustergruppe der Grotte mit neuen Stücken packen. Stufen ab 21 nachmessen.
 3. Begegnungen Steinschleifer und Schacht brauchen neue Angebote (hingen am Aufladen).
 4. Laufende Expeditionen in der Grotte dürfen nicht kaputtgehen: Alte Kristalle bleiben darin bis zum Ende nutzbar oder werden zum vollen Preis zurückgegeben.
@@ -2024,6 +2024,12 @@ So bleibt es bei fünf Zeichen auf der Tafel und der Überblick erhalten („Ich
 - **Der Test-Spieler war ab Stufe 20 zu schwach gerechnet:** Er ließ niemanden aufsteigen und stellte nie einen sechsten Helden auf. Richtig wächst seine Kampfkraft von 15.800 (Stufe 20) auf 24.500 (Stufe 41), 29.200 (Stufe 65) und 37.000 (Stufe 95). Damit ist gemessen.
 - **Einschätzung auf der Gebietskarte ab Stufe 21:** Sie kam bisher aus einer Probe mit Kämpfen und sagte mit dem neuen Zuschlag fast überall „Gut machbar“. Jetzt vergleicht sie wie auf den Stufen 3 bis 20 die Kampfkraft am Ende der Expedition mit einer festen, gemessenen Kurve (`AG.PACK.NEED`). Wer der Stufe gerade gewachsen ist, liest „Schwer“. Ein Spieler der Stufe 20 liest auf Stufe 25 „Sehr schwer“. Dauert unter 10 ms statt mehrerer Sekunden.
 - **Laufende Expeditionen** ab Stufe 21 bekommen den neuen Zuschlag nur, wenn der erste Abschnitt noch nicht vorbei ist (nachgeprüft auf den Stufen 21, 30, 35, 65 und 95: Die Kämpfe sind dann genau so stark wie in einer neu begonnenen).
+
+**Stärke der Wege, wie sie jetzt eingestellt ist (gemessen 29.12.2026, je Weg 16 fertige Rucksäcke auf den Stufen 14 und 18, 1 = Mittel aller Wege):**
+- Alle 15 Wege liegen zwischen ×0,73 und ×1,28 (in der Probe ×0,53 bis ×1,98), jeder Wert schwankt um etwa 0,12: Erz 1,28 · Kristall und Erz 1,22 · Jagd und Pilz 1,21 · Pilz 1,16 · Pilz und Kristall 1,12 · Jagd und Erz 1,07 · Pilz und Erz 1,06 · Kristall 1,06 · Jagd 1,02 · Mond und Erz 1,00 · Jagd und Kristall 0,91 · Jagd und Mond 0,85 · Mond und Pilz 0,76 · Mond und Kristall 0,76 · Mond 0,73. Schwächer sind die Wege mit Mond, obwohl Mond angehoben wurde.
+- **Kampfdauer:** in dieser Messung im Mittel 18 Sekunden, weil die Rucksäcke dort fertig gepackt sind. Reines Kristall kämpft am längsten (75 Sekunden), Jagd am kürzesten (8 bis 9). In ganzen Expeditionen dauern die Kämpfe im Mittel 20 bis 41 Sekunden.
+- **Ein Schild wird höchstens halb so groß wie das Leben des Helden** (`AG.SHIELD_MAX`). Ohne diese Grenze wurden Rucksäcke mit viel Kristall unverwundbar. Das gilt überall im Spiel, auch im Wald, und steht in der Erklärung zum Wert „Leben“.
+- **Auch der Wald ändert sich dadurch ein wenig:** Mond-Stücke sind dort etwas stärker (`AG.CHAIN_FAM` 1,3 → 1,45), Pilz-Stücke etwas schwächer (0,92 → 0,8). Auf den Stufen 4, 6, 8 und 10 gelingen damit 14 von 64 Expeditionen statt 16 von 64, es ist also nicht leichter geworden. An den Texten der 120 Waldstücke haben sich nur diese Zahlen geändert.
 
 ### Echte Zahlen im Infofeld (Wunsch vom 29.12.2026, kommt mit 0.9.154)
 **Wortlaut:** „Es gibt ja so Sachen wie wenn man zwei Gift Fundstücke nebeneinander hat verstärkt sich das um X Prozent. Das könnte man doch irgendwie gleich im tooltip anzeigen oder? Also nicht nebeneinander-> macht z.B. 5 Schaden pro Sekunde und wenn man dann ein zweites gift Teil daneben tut wir die Zahl grün und es sind z.B. 9 Schaden.“

@@ -628,6 +628,7 @@
     const paint = () => { el.innerHTML = draw(); const n = q('.sp-table'); if (n && n.clientHeight !== ui.th) { ui.th = n.clientHeight; el.innerHTML = draw(); } };
 
     let el = null;
+    AG.UI.toastWeg();
     const s = AG.UI.sheet('', { center: true, cls: `narrow station recruit shop gross${E.sideOn() ? '' : ' ohne'}` });
     el = s.el; el.parentNode.classList.add('shop-wrap'); 
     const q = x => el.querySelector(x), qa = x => [...el.querySelectorAll(x)];

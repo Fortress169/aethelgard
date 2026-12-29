@@ -375,8 +375,11 @@
         const zuviel = this.toastMax ? t.offsetLeft + t.offsetWidth - this.toastMax : 0; if (zuviel > 0) t.style.marginRight = 2 * zuviel + 'px';   // rückt nur so weit nach links, dass der Knopf daneben frei bleibt
       }
       const zeit = Math.min(4500, Math.max(2200, 900 + t.textContent.length * 34));   // lange Meldungen bleiben zum Lesen länger stehen
-      t._t = [setTimeout(() => t.classList.add('out'), zeit), setTimeout(() => { t.remove(); if (!$('#toast-layer').children.length) document.body.classList.remove('meldet'); }, zeit + 500)];
+      t._t = this.toastEnde(t, zeit);
     },
+    toastEnde: (t, zeit) => [setTimeout(() => t.classList.add('out'), zeit), setTimeout(() => { t.remove(); if (!$('#toast-layer').children.length) document.body.classList.remove('meldet'); }, zeit + 500)],
+    /* Öffnet sich der Laden, gehen alte Meldungen der Karte weg, sonst lägen sie über seinen Reitern */
+    toastWeg() { [...$('#toast-layer').children].forEach(t => { t._t.forEach(clearTimeout); t._t = this.toastEnde(t, 0); }); },
 
     /* ---------- Erklär-Blase: kurz antippen, erscheint direkt am Element, nächster Tipp schließt sie ---------- */
     tip(el, html, cls) {
