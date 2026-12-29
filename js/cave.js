@@ -8,7 +8,7 @@
      je.t  'funde' = anliegende Fundstücke · 'sterne' = Sterne der anliegenden Fundstücke
      fx    gold: Sternfunken nach jedem Sieg (je Stern) · egg: schlüpft nach so vielen Siegen (wird: was daraus wird)
            hold: Schilde halten so viel mehr aus · rost: jeder Treffer nimmt so viel Rüstung · bag: Rucksack sofort ausgewachsen
-     tr    in welchen Gebieten es zu finden ist (AG.TREASURES) */
+     tr    in welchen Gebieten es zu finden ist (AG.TREASURES) · gx: ab so vielen gewerteten Expeditionen in der Grotte (AG.Save.state.gx) */
 {
   const F = AG.FINDS;
   const L = [
@@ -85,13 +85,16 @@
     ['saebelzahntiger', 'Säbelzahn\u00ADtiger', 'splitterluchs', 'baerenkralle', 'Ausgestorben? Das hat ihm niemand gesagt.', '2x2']
   ];
   const alt = Object.keys(F), dabei = ['jagd', 'mond', 'pilz'];
-  AG.WALD.bau(L, G, R, {}, { gb: 1, ex: 0, tr: [1] });
+  AG.WALD.bau(L, G, R, {}, { gb: 1, gx: 0, tr: [1] });
+  /* Von Anfang an liegen die Grundstücke beider neuer Familien aus, danach kommt nach jeder gewerteten Expedition in der Grotte ein Schwung dazu */
+  ['spiegelkatze smaragdkroete splitterluchs pilzkrabbe steinadler rostschnecke uhrwerkfalke panzerassel sternmull spiegelkoenigin',
+    'kristallkugel kristallschwan kristallwidder sternenlore meteor quecksilbergeist siebenschlaefer goldesel goldenegans',
+    'kronleuchter geisterharfe kristallthron erzwurm maulwurfgraf hoehlenkrake drachenei runenschmied bodenlosetasche'].forEach((l, i) => l.split(' ').forEach(id => { F['f_' + id].gx = i + 1; }));
   // Das schlüpft aus dem Drachenei
-  AG.WALD.bau([['kristalldrache', 'Kristall\u00ADdrache', 'kristall', '2x2', 'start uhr', 3, { irr: 1.9, schild: 0.6 }, { ei: 1 }, 'Vorhin passte er noch in ein Ei.']], [], [], {}, { gb: 1, ex: 0, tr: [1] });
+  AG.WALD.bau([['kristalldrache', 'Kristall\u00ADdrache', 'kristall', '2x2', 'start uhr', 3, { irr: 1.9, schild: 0.6 }, { ei: 1 }, 'Vorhin passte er noch in ein Ei.']], [], [], {}, { gb: 1, gx: 3, tr: [1] });
   // Bekannte Stücke, die mit in die Tiefe kommen: alles, was nur zu Jagd, Mond und Pilz gehört oder zu keiner Familie
   alt.forEach(id => { const D = F[id]; if (!D.wald || (D.tr || []).includes(1)) return; D.tr = (D.fam || []).every(f => dabei.includes(f)) ? [0, 1] : [0]; });
   alt.filter(id => F[id].mix).forEach(id => { if (!F[id].mix.every(q => F[q].tr.includes(1))) F[id].tr = [0]; });
-  AG.GROTTE = { L: L.map(l => 'f_' + l[0]), G: G.map(l => 'f_' + l[0]), R: R.map(l => 'f_' + l[0]) };
   AG.MIXES = Object.keys(F).filter(k => F[k].mix);
   /* Gehört Sorte id zum Schatz ts? */
   AG.inTreasure = (id, ts) => (F[id].tr || [F[id].gb || 0]).includes(ts);

@@ -105,7 +105,7 @@
     const star = t.ok && t.k != null && Z.lv.get(t.k);
     return `<button class="cb-i${t.ok ? '' : ' zu'}" data-sl="${sl}" style="--r:${AG.pcolor(t.id)}" aria-label="${AG.Info.name(t.id, 99)}">${AG.icon(AG.pdef(t.id).icon)}${t.p ? `<s>+${t.p}</s>` : ''}${star ? `<u>${STERN}</u>` : ''}</button>`;
   };
-  const fund = g => { const f = AG.famsOf(g.id)[0], F = AG.FINDS[g.id], c = f ? [AG.FAMS[f].col, AG.FAMS[f].bg] : F.kri ? ['#8f83dc', '#dcd7f7'] : F.glanz ? ['#d9a22c', '#f8e6ae'] : ['#86b05c', '#e2efcf'];
+  const fund = g => { const f = AG.famsOf(g.id)[0], F = AG.FINDS[g.id], c = f ? [AG.FAMS[f].col, AG.FAMS[f].bg] : F.glanz ? ['#d9a22c', '#f8e6ae'] : ['#86b05c', '#e2efcf'];
     return `<button data-f="${g.k}" data-id="${g.id}" style="--k:${c[0]};--g:${c[1]}" aria-label="${AG.Info.name(g.id, 99)}">${img(AG.iconSrc(F.icon))}</button>`; };
 
   const held = (e, o) => {

@@ -9,15 +9,15 @@
                                      nw = lag als „Neu“ im Angebot (der Spielstand hatte es noch nie gesehen)
                                      b = seit dem letzten Kampf dafür bezahlt (so viel gibt es bis zum nächsten Kampf voll zurück)
                                      fr = geschenkt (Wahl nach dem Sieg, Begegnung): liegt kostenlos im Angebot, bis man es packt
-                                     un = das Stück, das dafür im Angebot Platz gemacht hat: Es kommt zurück, sobald das Geschenk gepackt ist · sl = Sekunden, die ein geschliffener Kristall spart
+                                     un = das Stück, das dafür im Angebot Platz gemacht hat: Es kommt zurück, sobald das Geschenk gepackt ist
      run.pack  = { it: [{ k, x, y, r }] }   gepackte Stücke (x/y = linkes oberes Feld, r = 1 gedreht)
                  side: [k | 0, k | 0]       Seitentasche (mit dem Verschmelzen): je Platz ein Stück jeder Größe, es wirkt nicht im Kampf
      run.gshop = [k | 0 | -1, …]     Angebot: Stück, 0 = noch nie belegt (füllt sich, sobald es etwas gibt), -1 = gekauft
-                                     Sobald es Fundstücke gibt, gehört der letzte Platz einem davon – im Flüsterwald alle bis auf den ersten.
-     run.gr    = 1: großer Rucksack (Flüsterwald, seit 0.9.122). Er wächst nach jedem Abschnitt, die Fundstücke haben Formen (js/forest.js)
-     run.gl    = Leitstück-Wahl, im Flüsterwald vor dem ersten Kampf, sonst nach dem ersten gewonnenen Elitekampf: { opt: [Sorten] } solange sie offen ist
+                                     Sobald es Fundstücke gibt, gehören ihnen alle Plätze bis auf den ersten.
+     run.gr    = 1: großer Rucksack (im Flüsterwald seit 0.9.122, sonst seit 0.9.154). Er wächst nach jedem Abschnitt, die Fundstücke haben Formen
+     run.gl    = Leitstück-Wahl vor dem ersten Kampf: { opt: [Sorten] } solange sie offen ist
                                      (ice = das Angebot war eingefroren), danach { got: Sorte }. Das gewählte liegt kostenlos im Angebot, bis man es packt.
-     run.ch    = eins von drei nach jedem anderen Sieg: { opt: [Sorten], ice } solange die Wahl offen ist
+     run.ch    = eins von drei nach jedem Sieg: { opt: [Sorten], ice } solange die Wahl offen ist
      run.ts    = welchen Gebietsschatz der Laden anbietet (AG.TREASURES; fehlt = Waldschatz, auch in Läufen aus der Zeit davor)
    Läufe ohne run.pack stammen aus der Zeit vor dem Rucksack und laufen nach den alten Regeln zu Ende. */
 (function () {
@@ -28,7 +28,7 @@
   Object.assign(E, {
     /* Gilt der Rucksack in diesem Lauf? (nicht in der Tagesprüfung: dort ist die Ausrüstung fest) */
     packOn(r = this.run()) { return !!(r && r.pack && !r.daily); },
-    /* Läuft gerade eine Expedition mit dem großen Rucksack des Flüsterwalds? */
+    /* Läuft gerade eine Expedition mit dem großen Rucksack? */
     waldOn(r = this.run()) { return !!(r && r.gr && r.pack); },
     /* So viel mal mehr Sternfunken gibt es dort überall */
     purse(r = this.run()) { return this.waldOn(r) ? P.WALD.PURSE : 1; },
@@ -41,13 +41,10 @@
     findsOn() { return AG.unl('fundstuecke'); },
     fuseOn() { return AG.unl('vereinen'); },
     mergeOn() { return AG.unl('verschmelzen'); },
-    /* Kristalle (Aufladen) offen? */
-    kriOn() { return AG.Save.state.path.reached >= P.KRI_AT; },
     /* Rezepte offen? Kennt der Spielstand das Rezept-Fundstück id schon? */
     mixOn() { return AG.unl('rezepte'); },
     mixKnown(id) { const K = AG.Save.state.pk; return !!(K && K.fs && K.fs[id]); },
     isFind(k, r = this.run()) { const g = this.piece(k, r); return !!(g && AG.FINDS[g.id]); },
-    isKri(k, r = this.run()) { const g = this.piece(k, r); return !!(g && AG.FINDS[g.id] && AG.FINDS[g.id].kri); },
 
     /* Beim Aufbruch: festhalten, was die Helden des Trupps tragen. Was später im Dorf geändert wird, gilt ab der nächsten Expedition. */
     initPack(r) {
@@ -58,7 +55,7 @@
       r.gk = k;
       const ts = AG.treasureAt(r.stage); if (ts) r.ts = ts; r.gr = 1;
       r.gshop = Array.from({ length: P.WALD.OFFER }, () => 0);
-      this.giftOpen(r);   // Flüsterwald: Das Leitstück wählt man vor dem ersten Kampf
+      this.giftOpen(r);   // Das Leitstück wählt man vor dem ersten Kampf
     },
     /* Expedition im Flüsterwald aus einer Version vor 0.9.122: Sie geht mit dem großen Rucksack weiter. Ausrüstung bleibt, wo sie liegt.
        Fundstücke haben jetzt Formen: Was nicht mehr passt, rückt auf den nächsten freien Platz, sonst in die Seitentasche, sonst gibt es
@@ -80,12 +77,37 @@
       if (!r.gear.some(g => AG.FINDS[g.id] && AG.FINDS[g.id].glanz)) { delete r.gl; this.giftOpen(r); }
       const here = r.at == null ? null : r.floors.flat().find(n => n.id === r.at), at = here ? here.f : -1;
       if (here && (here.sec || here.step === 3)) r.tt = 'tune121';   // erster Abschnitt schon vorbei: Die Gegner bleiben so stark wie in der Version, in der er gepackt wurde
+      this.neuEichen(r, at);
+      if (this.findsOn()) this.packFill(r);
+      AG.Save.write();
+    },
+    /* Expedition ab der Kristallgrotte aus einer Version vor 0.9.154: Sie geht mit dem großen Rucksack weiter. Ausrüstung bleibt, wo sie liegt.
+       Die alten Fundstücke der Grotte gibt es nicht mehr: Sie kommen heraus und werden voll bezahlt (WEG: Rezepte und Leitstücke, alle anderen
+       kosteten 2), dafür gibt es sofort eine neue Leitstück-Wahl. Was in einem vereinten Stück steckte, wird auch bezahlt, das bessere Stück bleibt. */
+    WEG: { f_frostblitz: 4, f_lebenskristall: 4, f_sternsaphir: 4, f_singkristall: 4, f_prisma: 0, f_wunschstern: 0, f_kristallharfe: 0, f_diamantherz: 0 },
+    grotteFix(r) {
+      const alt = g => !g.h, wert = (id, s) => (this.WEG[id] != null ? this.WEG[id] : 2) * Math.pow(2, (s || 1) - 1) * P.WALD.PURSE, own = new Set(this.packOwn(r));
+      r.gear.forEach(g => { if (alt(g)) { if (own.has(g.k) || g.fr) r.coins += wert(g.id, g.s); } else if (g.f) { r.coins += wert(g.f, g.fs); delete g.f; delete g.fs; } });
+      const weg = new Set(r.gear.filter(alt).map(g => g.k));
+      r.pack.it = r.pack.it.filter(it => !weg.has(it.k)); r.pack.side = this.sideList(r).map(k => weg.has(k) ? 0 : k);
+      r.gear = r.gear.filter(g => !alt(g)); r.gear.forEach(g => { if (weg.has(g.un)) delete g.un; });
+      r.gr = 1; r.w3 = 1; r.ts = AG.treasureAt(r.stage); r.gfrozen = false;
+      r.gshop = Array.from({ length: P.WALD.OFFER }, (_, i) => { const k = r.gshop[i] || 0; return weg.has(k) ? 0 : k; });
+      const wahl = !!r.ch; delete r.ch; delete r.gl;
+      r.floors.flat().forEach(n => { delete n.roll; });
+      this.giftOpen(r); if (wahl) this.choiceOpen(r);
+      const here = r.at == null ? null : r.floors.flat().find(n => n.id === r.at);
+      if (here && (here.sec || here.step === 3)) r.tt = 'tune153';   // erster Abschnitt schon vorbei: Die Gegner bleiben so stark wie in der Version, in der er gepackt wurde
+      this.neuEichen(r, here ? here.f : -1);
+      if (this.findsOn()) this.packFill(r);
+      AG.Save.write();
+    },
+    /* Was nach der Ebene at noch an Kämpfen kommt, wird neu geeicht. Der laufende Kampf beginnt noch einmal bei der Aufstellung. */
+    neuEichen(r, at) {
       r.floors.flat().forEach(n => { const f = n.fight; if (!f || n.f <= at) return;
         if (f.need != null) f.mul = (f.mul || 1) / (f.cal || 1);
         ['cal', 'need', 'av', 'zh', 'old'].forEach(k => { delete f[k]; }); });
-      if (r.snap && !r.res) { delete r.snap; if (r.node != null) r.phase = 'prep'; }   // der laufende Kampf beginnt noch einmal bei der Aufstellung
-      if (this.findsOn()) this.packFill(r);
-      AG.Save.write();
+      if (r.snap && !r.res) { delete r.snap; if (r.node != null) r.phase = 'prep'; }
     },
     /* Nächste freie Nummer für ein Stück (Fundstücke kommen im Lauf dazu) */
     nextK(r) { r.gk = Math.max(r.gk || 0, ...r.gear.map(g => g.k + 1)); return r.gk++; },
@@ -159,12 +181,11 @@
       while (out.length < n && pool.length) { const fresh = kin.length ? null : pool.find(id => !AG.kinGroup(id).some(f => out.some(o => AG.kinGroup(o).includes(f)))); take(fresh || pool[0]); }
       return mix(out);
     },
-    /* Nach einem Sieg (Station n): Leitstück-Wahl nach dem ersten gewonnenen Elitekampf (nicht im Flüsterwald: dort vor dem ersten Kampf), sonst eins von drei Fundstücken.
+    /* Nach einem Sieg (Station n): eins von drei Fundstücken.
        Die Angebote stehen fest, auch nach dem Neuladen. Nach dem letzten Kampf gibt es keine Wahl mehr. */
     winOpen(n, r = this.run()) {
       if (!n.fight || n.f >= this.FLOORS - 1 || this.choice(r) || !this.packOn(r) || !this.findsOn()) return false;
-      if (!r.w3 && !r.ts) return false;
-      return (n.t === 'elite' && this.giftOpen(r)) || (!!r.w3 && this.choiceOpen(r));
+      return !!r.w3 && this.choiceOpen(r);
     },
     /* Leitstück-Wahl öffnen (je Expedition einmal) */
     giftOpen(r = this.run()) {
@@ -497,7 +518,6 @@
       if (to.mix) { to.from = [g.id, this.piece(k, r).id]; const seen = K.fs = K.fs || {}; if (!seen[to.id]) { seen[to.id] = 1; to.neu = 1; } g.id = to.id; }
       else K.merge = 1;
       g.s = to.s; delete g.gr; if (to.gr) g.gr = to.gr; delete g.nw;
-      const sl = Math.max(g.sl || 0, this.piece(k, r).sl || 0); if (sl && AG.FINDS[g.id].kri) g.sl = sl;   // geschliffen bleibt geschliffen
       const paid = (g.b || 0) + (this.piece(k, r).b || 0); if (paid) g.b = paid;
       this.packTake(k, r);
       r.gear = r.gear.filter(x => x.k !== k);
@@ -687,33 +707,20 @@
     },
 
     /* Die Mustergruppe einer Stufe (AG.MUSTER) vor ihrem i-ten Kampf (ab 0) im Abschnitt sec, ordentlich gepackt:
-       → [{ id, st: Sterne, stats: Kampfwerte, n: Fundstücke im Rucksack }]. Hängt nicht am Spielstand – für alle gleich.
-       Von ihren Stücken kommt hinein, was am meisten bringt, solange Sternfunken und Platz reichen; davor nimmt sie so viele
-       Fundstücke, wie die Gruppe am Ende am stärksten macht. bare: ohne Fundstücke und
-       Sternfelder (für den Vergleich auf der Gebietskarte). */
+       → [{ id, st: Sterne, stats: Kampfwerte }]. Hängt nicht am Spielstand – für alle gleich.
+       Von ihren Stücken kommt hinein, was am meisten bringt, solange Sternfunken und Platz reichen. Was Fundstücke bringen, steckt im
+       Zuschlag der Stufe (AG.PLAN_K.tune). bare: ohne Sternfelder (für den Vergleich auf der Gebietskarte). */
     musterTeam(stage, sec, i, bare) {
       const M = AG.MUSTER, [lv, , schm, alch, sat, rk] = M.at(stage), ids = M.ids.slice(0, M.count(stage, i)), T = this.TYP;
       const cells = id => AG.sizeOf(id), open = (stage || 1) > 1 || i >= 3;   // in der allerersten Expedition ist der Rucksack im ersten Abschnitt noch zu
-      const gear = M.gear(stage).filter(g => ids.includes(g.h));
-      const team = nf => {
-        const items = {}; ids.forEach(h => { items[h] = []; });
-        let n = 0, room = open ? this.packSizeAt(stage, sec, sat).reduce((a, b) => a * b) : 0;
-        // was für den Rucksack bleibt, richtet sich nach der ganzen Gruppe – auch der Held, der noch fehlt, will bezahlt sein
-        let coins = Math.round(Math.max(0, T.perFight * (i + 1) - T.late[Math.max(0, Math.min(3, lv.length - 3))]) * T.luck);
-        const take = (id, c) => { const p = P.price(id); if (p > coins || c > room) return false; coins -= p; room -= c; return true; };
-        const finds = M.findsAt(stage).slice(0, nf).filter(([f]) => take(f, 1) && ++n);
-        const got = [];
-        gear.forEach(g => { if (!take(g.id, cells(g.id))) return; const e = { id: g.id, plus: g.plus, k: got.length + 1 }; got.push(e); items[g.h].push(e); });
-        if (stage >= AG.STAR.AT && !bare) this.typStars(got, room);
-        finds.forEach(([f, hs], j) => hs.forEach(h => { if (items[h] && items[h].length) items[h].push(Object.assign({ id: f, s: 1, n: hs.length, k: 90 + j }, AG.FINDS[f].kri ? { e: AG.krSec(f, 1), ek: [] } : null)); }));
-        return ids.map((id, j) => { const st = j < sec ? 2 : 1; return { id, st, n, stats: AG.villageStats(AG.calcStats(id, lv[j], st, items[id]), schm, alch, rk ? rk[j] : 1) }; });
-      };
-      let best = null, bp = 0;
-      for (let nf = bare || stage < P.FIND_AT ? 0 : M.maxFinds(stage); nf >= 0; nf--) {
-        const t = team(nf), p = t.reduce((x, m) => x + AG.statPower(m.id, m.stats), 0);
-        if (p > bp) { bp = p; best = t; }
-      }
-      return best;
+      const items = {}, got = []; ids.forEach(h => { items[h] = []; });
+      let room = open ? this.packSizeAt(stage, sec, sat).reduce((a, b) => a * b) : 0;
+      // was für den Rucksack bleibt, richtet sich nach der ganzen Gruppe – auch der Held, der noch fehlt, will bezahlt sein
+      let coins = Math.round(Math.max(0, T.perFight * (i + 1) - T.late[Math.max(0, Math.min(3, lv.length - 3))]) * T.luck);
+      M.gear(stage).filter(g => ids.includes(g.h)).forEach(g => { const p = P.price(g.id), c = cells(g.id); if (p > coins || c > room) return;
+        coins -= p; room -= c; const e = { id: g.id, plus: g.plus, k: got.length + 1 }; got.push(e); items[g.h].push(e); });
+      if (stage >= AG.STAR.AT && !bare) this.typStars(got, room);
+      return ids.map((id, j) => { const st = j < sec ? 2 : 1; return { id, st, stats: AG.villageStats(AG.calcStats(id, lv[j], st, items[id]), schm, alch, rk ? rk[j] : 1) }; });
     },
 
     /* ---------- Wirkung ---------- */
@@ -766,11 +773,9 @@
     starsOf(k, r = this.run(), grid) {
       const me = this.packHas(k, r), g = this.piece(k, r);
       if (!me || !g || !g.h || !this.starsOn()) return [];
-      const G = grid || this.packGrid(r), w = this.wished(k, r, r.pack.it, G);
-      return this.starSpots(g.id, me.x, me.y, me.r).map(sp => Object.assign(sp, w ? { ok: true, wish: w } : { ok: this.starOk(g.id, sp, G, r) }));
+      const G = grid || this.packGrid(r);
+      return this.starSpots(g.id, me.x, me.y, me.r).map(sp => Object.assign(sp, { ok: this.starOk(g.id, sp, G, r) }));
     },
-    /* Berührt Stück k einen Wunschstern? Dann sind alle seine Sternfelder golden. → der Wunschstern oder 0 (list, grid: eine andere Lage) */
-    wished(k, r = this.run(), list = r.pack.it, grid) { return list.some(it => this.gives('wish', it.k, r)) ? this.packTouch(k, r, list, grid).find(o => this.gives('wish', o, r)) || 0 : 0; },
     /* Stufe der Sternfeld-Wirkung je gepacktem Stück: Stück → 1 (oder 2, wenn beide Sternfelder eines legendären Stücks erfüllt sind) */
     starLevels(r = this.run()) {
       const out = new Map();
@@ -796,7 +801,7 @@
       }));
       return out;
     },
-    /* Wen stärkt Fundstück k? Die Träger der Stücke, die es berührt (jeden einmal). Feenstaub, Stimmgabel, Prisma und Wunschstern stärken keinen Helden. */
+    /* Wen stärkt Fundstück k? Die Träger der Stücke, die es berührt (jeden einmal). Wer nur andere Stücke stärkt (waldHelps), stärkt keinen Helden. */
     findFor(k, r = this.run(), field, id) {
       const f = field || this.fieldArmy(r), out = [];
       if (this.helps(k, r, id) || (!id && this.idles(k, r))) return out;
@@ -804,46 +809,18 @@
       this.packTouch(k, r).forEach(o => { const g = this.piece(o, r), w = g.h && this.wearer(g.h, f); if (w && !out.includes(w)) out.push(w); });
       return out;
     },
-    /* Leitstücke des Flüsterwalds gelten für alle Helden, egal, was sie berühren */
-    forAll(k, r = this.run()) { const g = this.piece(k, r), F = g && AG.FINDS[g.id]; return !!(F && F.wald && F.glanz); },
-    /* Hat Fundstück k die Wirkung key? */
-    gives(key, k, r = this.run()) { const g = this.piece(k, r), F = g && AG.FINDS[g.id]; return !!(F && F.fx[key]); },
+    /* Leitstücke gelten für alle Helden, egal, was sie berühren */
+    forAll(k, r = this.run()) { const g = this.piece(k, r), F = g && AG.FINDS[g.id]; return !!(F && F.glanz); },
     /* Ist Stück k der Feenstaub (hebt berührte Fundstücke um einen Stern)? */
-    lifts(k, r = this.run()) { return this.gives('lift', k, r); },
-    /* Die Fundstücke, die Feenstaub k gerade hebt: berührte Fundstücke mit Sternen, die noch nicht drei haben */
-    liftFor(k, r = this.run()) {
-      return this.lifts(k, r) ? this.packTouch(k, r).filter(o => { const g = this.piece(o, r), F = AG.FINDS[g.id]; return F && !F.glanz && (g.s || 1) < AG.FIND.MAX; }) : [];
-    },
-    /* Ist Stück k eine Stimmgabel (zählt für berührte Kristalle wie goldene Sterne)? Und welche Kristalle berührt sie, welche das Prisma? */
-    tunes(k, r = this.run()) { return this.gives('fork', k, r); },
-    tuneFor(k, r = this.run()) { return this.tunes(k, r) || this.gives('prism', k, r) ? this.packTouch(k, r).filter(o => this.isKri(o, r)) : []; },
-    /* Die Stücke mit Sternmarke, die Wunschstern k berührt */
-    wishFor(k, r = this.run(), field) { const f = field || this.fieldArmy(r, true);
-      return this.starsOn() && this.gives('wish', k, r) ? this.packTouch(k, r).filter(o => { const g = this.piece(o, r); return g.h && AG.STAR.count(g.id) && this.wearer(g.h, f); }) : []; },
-    /* Stärkt Stück k nur andere Stücke statt Helden (Feenstaub, Stimmgabel, Prisma, Wunschstern)? Und welche gerade?
-       Der Singkristall kann beides: Er wirkt für Helden und beschleunigt Kristalle daneben. id: als wäre es schon dieses Fundstück (Rezept). */
-    helps(k, r = this.run(), id) { const g = this.piece(k, r), F = g && AG.FINDS[id || g.id]; if (!F) return false; if (F.wald) return this.waldHelps(id || this.waldAs(k, r)); return Object.keys(F.fx).every(x => AG.FIND.HELP.includes(x)); },
+    lifts(k, r = this.run()) { const g = this.piece(k, r), F = g && AG.FINDS[g.id]; return !!(F && F.fx.lift); },
+    /* Stärkt Stück k nur andere Stücke statt Helden? id: als wäre es schon dieses Fundstück (Rezept). */
+    helps(k, r = this.run(), id) { const g = this.piece(k, r); return !!(g && AG.FINDS[id || g.id]) && this.waldHelps(id || this.waldAs(k, r)); },
     /* Welche Sorte ist Waldstück k gerade? (Der Doppelgänger ist, was er nachmacht) */
     waldAs(k, r = this.run()) { const g = this.piece(k, r); if (!AG.FINDS[g.id].kopie || !this.packHas(k, r)) return g.id; const w = this.wald(r).get(k); return (w && w.as) || g.id; },
     /* Doppelgänger, der gerade niemanden nachmacht */
     idles(k, r = this.run()) { const F = AG.FINDS[(this.piece(k, r) || {}).id]; return !!(F && F.kopie) && AG.FINDS[this.waldAs(k, r)].kopie === 1; },
-    helpFor(k, r = this.run(), field) { const F = AG.FINDS[this.piece(k, r).id]; if (F.wald) { const w = this.packHas(k, r) && this.wald(r, field).get(k); return (w && w.hf) || []; } return this.lifts(k, r) ? this.liftFor(k, r) : this.gives('wish', k, r) ? this.wishFor(k, r, field) : this.tuneFor(k, r); },
-    /* Aufladen: Alle wie viel Sekunden entlädt sich jeder gepackte Kristall? Jeder goldene Stern an einem Stück, das er berührt, spart eine
-       Sekunde (ruhende Stücke zählen nicht), eine Stimmgabel daneben so viele, wie sie Sterne hat. list: eine andere Lage (Vorschau beim Ziehen).
-       → Map(Kristall → { e: Sekunden, gold: goldene Sterne, ek: [berührte Stücke mit goldenem Stern], x2: berührt ein Prisma }) */
-    krSecs(r = this.run(), field, list = r.pack.it) {
-      const out = new Map(), kr = list.filter(it => this.isKri(it.k, r));
-      if (!kr.length) return out;
-      const f = field || this.fieldArmy(r, true), G = this.packGrid(r, [], list), gold = new Map();
-      if (this.starsOn()) list.forEach(it => { const g = this.piece(it.k, r); if (!g.h || !this.wearer(g.h, f)) return;
-        const sps = this.starSpots(g.id, it.x, it.y, it.r), n = sps.length && (this.wished(it.k, r, list, G) ? sps : sps.filter(sp => this.starOk(g.id, sp, G, r))).length; if (n) gold.set(it.k, n); });
-      kr.forEach(it => {
-        const ek = [], t = this.packTouch(it.k, r, list, G); let n = 0, x2 = 0;
-        t.forEach(o => { if (gold.has(o)) { n += gold.get(o); ek.push(o); } else if (this.tunes(o, r)) n += AG.findStars(this.piece(o, r)); else if (this.gives('prism', o, r)) x2 = 1; });
-        out.set(it.k, { e: AG.krSec(this.piece(it.k, r).id, n + (this.piece(it.k, r).sl || 0), AG.findStars(this.piece(it.k, r))), gold: n, ek, x2 });
-      });
-      return out;
-    },
+    /* Welche Stücke stärkt k gerade? */
+    helpFor(k, r = this.run(), field) { const w = this.packHas(k, r) && this.wald(r, field).get(k); return (w && w.hf) || []; },
     /* Hebt ein Feenstaub Fundstück k? */
     lifted(k, r = this.run()) { const g = this.piece(k, r), F = g && AG.FINDS[g.id]; return !!(F && !F.glanz && (g.s || 1) < AG.FIND.MAX && this.packHas(k, r) && this.packTouch(k, r).some(o => this.lifts(o, r))); },
     /* Sterne, mit denen Fundstück k zählt: seine eigenen, neben dem Feenstaub einer mehr (höchstens drei) */
@@ -860,11 +837,10 @@
       return out;
     },
     /* Fundstück k mit seinem Stand von jetzt, so wie es für einen Helden zählt: { id, k, s, n, gr, v } (n = wie viele Helden es stärkt, v = Verwandte daneben),
-       bei einem Kristall dazu e = Sekunden bis zur Entladung, ek = berührte Stücke mit goldenem Stern und x2 = entlädt sich doppelt */
+       im Rucksack dazu, was waldState nennt */
     findState(k, r = this.run(), field) {
-      const g = this.piece(k, r), f = field || this.fieldArmy(r), kr = AG.FINDS[g.id].kri && (this.packHas(k, r) ? this.krSecs(r, f).get(k) : { e: AG.krSec(g.id, g.sl, g.s), ek: [] });
-      const wd = AG.FINDS[g.id].wald && this.packHas(k, r) && this.wald(r, f).get(k);
-      return Object.assign({ id: g.id, k, s: this.packHas(k, r) ? this.findStars(k, r) : g.s || 1, n: this.findFor(k, r, f).length, gr: g.gr || 0, v: this.packHas(k, r) ? this.kinOf(k, r).length : 0 }, wd ? this.waldState(wd) : null, kr ? Object.assign({ e: kr.e, ek: kr.ek }, kr.x2 ? { x2: 1 } : null) : null);
+      const g = this.piece(k, r), f = field || this.fieldArmy(r), wd = this.packHas(k, r) && this.wald(r, f).get(k);
+      return Object.assign({ id: g.id, k, s: this.packHas(k, r) ? this.findStars(k, r) : g.s || 1, n: this.findFor(k, r, f).length, gr: g.gr || 0, v: this.packHas(k, r) ? this.kinOf(k, r).length : 0 }, wd ? this.waldState(wd) : null);
     },
     /* Das, was AG.waldFx, AG.satz und der Kampf vom Stand eines Waldstücks brauchen (up: so viele Stücke stärkt es) */
     waldState(w) { return Object.assign({ st: w.st, fl: w.fl, jn: w.jn, nb: w.nb, by: w.by, rt: w.rt }, w.as ? { as: w.as } : null, w.eq ? { eq: w.eq } : null, w.hf ? { up: w.hf.length } : null); },
@@ -875,12 +851,12 @@
       return r.pack.it.filter(it => this.isFind(it.k, r) && this.findFor(it.k, r, f).includes(a)).map(it => this.piece(it.k, r));
     },
     /* Fundstücke, die in den gepackten, vereinten Stücken von Held id stecken: [{ id: Fundstück, k: das Stück }] */
-    packSets(id, r = this.run(), field) { return this.packOf(id, r).filter(g => g.f).map(g => { const w = AG.FINDS[g.f].wald && this.wald(r, field).get(g.k); return Object.assign({ id: g.f, k: g.k, s: g.fs || 1, set: 1 }, w ? this.waldState(w) : null); }); },
-    /* Alles, was a an Fundstücken stärkt: liegende und eingefasste (nur für den Träger), jede Sorte einmal – die stärkste.
+    packSets(id, r = this.run(), field) { return this.packOf(id, r).filter(g => g.f).map(g => { const w = this.wald(r, field).get(g.k); return Object.assign({ id: g.f, k: g.k, s: g.fs || 1, set: 1 }, w ? this.waldState(w) : null); }); },
+    /* Alles, was a an Fundstücken stärkt: liegende und eingefasste (nur für den Träger).
        → [{ id, k, s, n, gr, set }] (k = das Fundstück, bei einer Fassung das Stück, in dem es steckt) */
     packBoosts(a, field, r = this.run()) {
       const f = field || this.fieldArmy(r);
-      return this.wearer(a.id, f) === a ? AG.findBest([...this.packSets(a.id, r, f), ...this.packFinds(a, f, r).map(g => this.findState(g.k, r, f))]) : [];
+      return this.wearer(a.id, f) === a ? [...this.packSets(a.id, r, f), ...this.packFinds(a, f, r).map(g => this.findState(g.k, r, f))] : [];
     },
     /* Lässt sich Stück g mit Fundstück F vereinen? Nur graue und gewöhnliche Stücke der passenden Art, jedes einmal je Expedition. */
     fusable(F, g) { const I = AG.ITEMS[g.id]; return !!(F.to && I && g.h && !g.c && F.fits.includes(I.kind) && (I.rarity === 'base' || I.rarity === 'common')); },
@@ -904,8 +880,8 @@
       return to;
     },
 
-    /* ---------- Flüsterwald: Wie Nachbarn ein Stück verändern ---------- */
-    /* Stand aller Waldstücke im Rucksack (js/forest.js), auch derer, die in einem vereinten Stück stecken (dessen Nachbarn sind auch ihre).
+    /* ---------- Wie Nachbarn ein Stück verändern ---------- */
+    /* Stand aller Fundstücke im Rucksack (js/forest.js), auch derer, die in einem vereinten Stück stecken (dessen Nachbarn sind auch ihre).
        list = eine andere Lage (Vorschau beim Ziehen). → Map(Stück → {
          s: Sterne, as: Sorte, die es nachmacht, st/fl: Stärke und Häufigkeit (1 = unverändert), by: [Stücke, die es stärken],
          jn: Stand seines Zählers, hs: [Träger], nb: [Stücke, die es auslöst: ein Auslöser alle, die er berührt, sonst nur „Nachbar löst aus“],
@@ -938,7 +914,7 @@
           : j.t === 'ecke' ? felder(n).some(([x, y]) => (x === 0 || x === W - 1) && (y === 0 || y === H - 1)) ? 1 : 0
           : new Set(felder(n).flatMap(([x, y]) => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]).filter(([x, y]) => x >= 0 && y >= 0 && x < W && y < H && !G.has(y * W + x)).map(c => c.join())).size; });
       // wer stärkt wen?
-      const wirkt = m => m.d.w.length || (m.d.je && m.d.je.fx) || Object.keys(m.d.fx).some(k => !['ward', 'lift', 'full'].includes(k)), lauf = m => m.d.w.length > 0;
+      const wirkt = m => AG.staerkbar(m.d), lauf = m => m.d.w.length > 0;
       L.forEach(n => { const b = n.d.nb, A = n.d.alle, j = n.d.je, hf = [], add = (m, st, fl) => { m.st += st || 0; m.fl += fl || 0; m.by.push(n.k); hf.push(m.k); };
         if (b && b.f === 'reihe') { const Y = new Set(felder(n).map(c => c[1])); L.forEach(m => { if (m !== n && !m.d.glanz && lauf(m) && felder(m).some(c => Y.has(c[1]))) add(m, 0, b.fl * n.s); }); }
         else if (b && b.f === 'einzig') { if (n.f.length === 1 && wirkt(n.f[0])) add(n.f[0], b.st * n.s); }
@@ -970,29 +946,38 @@
         n.rt = n.d.w.reduce((a, w) => a + rest(from(n, w)), 0) + Object.keys(n.eq || {}).filter(e => n.d.w.includes(n.eq[e]) && !n.d.w.includes(e)).reduce((a, e) => a + rest(from(n, e)), 0) + (n.d.z ? rest(z) : z); });
     },
     /* Was fehlt einem gepackten Waldstück, damit es wirkt? → null (es wirkt) oder
-         { t: Text für „Es fehlte: …“, art: 'fund' | 'zeug' | 'held' | 'ecke' | 'leer' | 'erst' (ks: Stücke, die richtig liegen, aber selbst schlafen),
-           ja: Sorte → taugt sie?, nah: es muss direkt daneben liegen, links: und zwar links, st: mit weniger Sternen als st,
+         { t: Text für „Es fehlte: …“, art: 'fund' | 'zeug' | 'held' | 'ecke' | 'leer' | 'viel' (zu viele daneben) | 'erst' (ks: Stücke, die richtig liegen, aber selbst schlafen),
+           ja: Sorte → taugt sie?, nah: es muss direkt daneben liegen, links: und zwar links, reihe: in derselben Reihe, st: mit weniger Sternen als st,
            fuer: [Helden, für die es wirken muss], h: der Held, der fehlt } */
     waldNeed(k, r = this.run(), field, list = r.pack.it) {
       const f = field || this.fieldArmy(r, true), w = this.wald(r, f, list).get(k); if (!w) return null;
       const id = w.as || this.piece(k, r).id, D = AG.FINDS[id], F = AG.FINDS, NAH = 'direkt daneben ', fam = q => `ein ${AG.FAMS[q].name}-Stück`, von = (x, q) => q === '*' || AG.famsOf(x).includes(q);
-      const lauf = x => F[x].w.length > 0, wirkt = x => lauf(x) || !!(F[x].je && F[x].je.fx) || Object.keys(F[x].fx).some(q => !['ward', 'lift', 'full'].includes(q));
+      const lauf = x => F[x].w.length > 0, wirkt = x => AG.staerkbar(F[x]);
       const fund = (t, fn, o) => Object.assign({ t, art: 'fund', ja: x => !!F[x] && !!F[x].wald && !F[x].kopie && fn(x) }, o), nah = { nah: 1 };
       const BEI = { krit: 'das bei Krit wirkt', faehig: 'das bei Fähigkeiten wirkt', gift: 'das bei Gift wirkt' };
       if (D.kopie) return fund('links daneben ein Fundstück', x => !F[x].glanz, { nah: 1, links: 1 });
+      if (D.fx.gold || D.fx.egg) return null;   // zählt nach dem Sieg, egal was daneben liegt
       if (w.hf) { if (w.hf.length) return null;
+        if (D.nb && D.nb.f === 'reihe') return fund('in derselben Reihe ein Stück, das auslöst', x => !F[x].glanz && lauf(x), { reihe: 1 });
+        if (D.nb && D.nb.f === 'einzig' && this.packTouch(k, r, list).filter(o => (g => F[g.h ? g.f : g.id])(this.piece(o, r))).length > 1) return { t: 'mehr als ein Fundstück', art: 'viel' };
+        if (D.nb && D.nb.f === 'einzig') return fund(NAH + 'ein Fundstück, das selbst wirkt', wirkt, nah);
         if (D.nb) { const q = D.nb.f; return fund(NAH + (q === '*' ? 'ein Stück, das auslöst' : q === 'uhr' ? 'ein Stück mit Uhr' : fam(q)), x => q === 'uhr' ? F[x].w.includes('uhr') : von(x, q) && (D.nb.fl ? lauf(x) : wirkt(x)), nah); }
         if (D.alle) { const q = D.alle.t; return fund(q === 'gross' ? 'ein Stück mit mehreren Feldern' : q === 'klein' ? 'ein Stück mit nur einem Feld' : 'ein anderes Fundstück', x => !F[x].glanz && wirkt(x) && (q === 'farben' || (q === 'gross') === F[x].n > 1)); }
         if (D.je) return fund(fam(D.je.f), x => von(x, D.je.f) && wirkt(x));
         if (D.eq) { const ev = Object.values(D.eq)[0]; return fund(`ein Stück, ${BEI[ev]}`, x => F[x].w.includes(ev)); }
         return fund(NAH + 'ein Fundstück ohne drei Sterne', x => !F[x].glanz, { nah: 1, st: AG.FIND.MAX }); }
       if (!w.hs.length) return this.heroNeed(D.glanz ? [] : this.packTouch(k, r, list), D.glanz, r);
-      if (D.je && !w.jn) { const q = D.je.t; return q === 'waffe' ? { t: NAH + 'eine Waffe', art: 'zeug', was: 'eine Waffe', nah: 1, ja: x => !F[x] && AG.ITEMS[x].type === 'weapon' } : q === 'farben' ? fund(NAH + 'ein Stück mit Familie', x => AG.famsOf(x).length > 0, nah)
+      if (D.je && !w.jn) { const q = D.je.t; return q === 'waffe' ? { t: NAH + 'eine Waffe', art: 'zeug', was: 'eine Waffe', nah: 1, ja: x => !F[x] && AG.ITEMS[x].type === 'weapon' } : q === 'farben' ? fund(NAH + 'ein Stück mit Familie', x => AG.famsOf(x).length > 0, nah) : q === 'funde' || q === 'sterne' ? fund(NAH + 'ein Fundstück', () => true, nah)
         : q === 'ecke' ? { t: 'ein Platz in der Ecke', art: 'ecke' } : { t: 'ein leeres Feld daneben', art: 'leer' }; }
       const wer = w.hs.length > 1 ? 'dieselben Helden' : AG.HEROES[w.hs[0].id].name;
       if (D.w.length && !w.rt) return D.w.includes('nachbar') ? fund(NAH + 'ein Stück, das auslöst', x => lauf(x) && !F[x].w.includes('nachbar'), nah) : fund(`ein Stück, das für ${wer} vergiftet`, x => !!(F[x].a.gift || F[x].a.nebel), { fuer: w.hs.map(a => a.id) });
       if (D.z && !Object.keys(D.a).length && !w.nb.length) return D.zs ? fund(`${fam(D.zs)}, das auslöst`, x => von(x, D.zs) && lauf(x)) : fund(NAH + 'ein Stück, das auslöst', lauf, nah);
       return null;
+    },
+    /* Stücke, die in denselben Reihen liegen wie Stück k */
+    packRow(k, r = this.run(), list = r.pack.it) {
+      const Y = it => this.cellsAt(it.k, it.x, it.y, it.r, r).map(c => c[1]), me = list.find(x => x.k === k), y = me ? Y(me) : [];
+      return list.filter(it => it.k !== k && Y(it).some(q => y.includes(q))).map(it => it.k);
     },
     waldMiss(k, r, field, list) { const n = this.waldNeed(k, r, field, list); return n ? n.t : ''; },
     /* Ein Fundstück hat keinen Träger: Ihm fehlt Ausrüstung daneben – oder der Held, dem sie gehört (touch: was es berührt, alle: jeder Held auf dem Feld genügt) */
@@ -1003,39 +988,29 @@
     },
     /* Was fehlt irgendeinem gepackten Stück (Fundstück oder Ausrüstung), damit es im Kampf etwas tut? → null oder wie bei waldNeed */
     need(k, r = this.run(), field, tief) {
-      const g = this.piece(k, r), f = field || this.fieldArmy(r, true), F = AG.FINDS[g.id], G = AG.FINDS, NAH = 'direkt daneben ';
+      const g = this.piece(k, r), f = field || this.fieldArmy(r, true);
       if (g.h) return this.wearer(g.h, f) ? null : { t: `${AG.HEROES[g.h].name} ${r.army.some(a => a.id === g.h) ? 'auf dem Feld' : 'in der Gruppe'}`, art: 'held', h: g.h };
-      if (F.wald) { const n = this.waldNeed(k, r, f), erst = ks => ({ t: `${AG.Info.name(this.piece(ks[0], r).id)} schläft selbst`, art: 'erst', ks }); if (tief) return n;
-        // Es stärkt nur Stücke, die selbst schlafen: Dann bringt es noch nichts
-        if (!n) { const L = this.helpFor(k, r, f); return L.length && L.every(o => this.need(o, r, f, 1)) ? erst(L) : null; }
-        if (n.art !== 'fund') return n;
-        // liegt schon das Richtige da, schläft aber selbst? Dann muss zuerst das wach werden
-        const w = this.wald(r, f), da = (n.nah ? this.packTouch(k, r) : n.fuer ? r.pack.it.map(i => i.k).filter(o => o !== k && (w.get(o) || { hs: [] }).hs.some(a => n.fuer.includes(a.id))) : r.pack.it.map(i => i.k)).filter(o => o !== k && !this.piece(o, r).h && n.ja(this.piece(o, r).id) && this.need(o, r, f, 1));
-        return da.length ? erst(da) : n; }
-      const touch = this.packTouch(k, r), kri = (t, o) => Object.assign({ t, art: 'fund', ja: x => !!(G[x] && G[x].kri) }, o);
-      if (this.helps(k, r)) return this.helpFor(k, r, f).length ? null : F.fx.lift ? { t: NAH + 'ein Fundstück ohne drei Sterne', art: 'fund', nah: 1, st: AG.FIND.MAX, ja: x => !!G[x] && !G[x].glanz }
-        : F.fx.wish ? { t: NAH + 'ein Stück mit Sternfeld', art: 'zeug', nah: 1, ja: x => !G[x] && AG.STAR.count(x) > 0 } : kri(NAH + 'ein Kristall', { nah: 1 });
-      if (this.tuneFor(k, r).length) return null;
-      const alle = this.findFor(k, r, f), who = alle.filter(a => this.packBoosts(a, f, r).some(x => x.k === k));
-      if (!alle.length) return this.heroNeed(this.forAll(k, r) ? [] : touch, this.forAll(k, r), r);
-      if (!who.length) return { t: NAH + 'Ausrüstung eines anderen Helden', art: 'zeug', nah: 1, nicht: alle.map(a => a.id), ja: x => !G[x] };   // jede Sorte zählt je Held nur einmal
-      if ((F.fx.harp || F.fx.orb || F.fx.tone) && !who.some(a => this.packBoosts(a, f, r).some(x => G[x.id].kri))) return kri(`ein Kristall für ${who.length > 1 ? 'dieselben Helden' : AG.HEROES[who[0].id].name}`, { fuer: who.map(a => a.id) });
-      if (F.fx.kecho && !F.mix && !this.findState(k, r, f).ek.length) return { t: NAH + 'ein goldener Stern', art: 'zeug', nah: 1, stern: 1, ja: x => !G[x] && AG.STAR.count(x) > 0 };
-      return null;
+      const n = this.waldNeed(k, r, f), erst = ks => ({ t: `${AG.Info.name(this.piece(ks[0], r).id)} schläft selbst`, art: 'erst', ks }); if (tief) return n;
+      // Es stärkt nur Stücke, die selbst schlafen: Dann bringt es noch nichts
+      if (!n) { const L = this.helpFor(k, r, f); return L.length && L.every(o => this.need(o, r, f, 1)) ? erst(L) : null; }
+      if (n.art !== 'fund') return n;
+      // liegt schon das Richtige da, schläft aber selbst? Dann muss zuerst das wach werden
+      const w = this.wald(r, f), da = (n.nah ? this.packTouch(k, r) : n.reihe ? this.packRow(k, r) : n.fuer ? r.pack.it.map(i => i.k).filter(o => o !== k && (w.get(o) || { hs: [] }).hs.some(a => n.fuer.includes(a.id))) : r.pack.it.map(i => i.k)).filter(o => o !== k && !this.piece(o, r).h && n.ja(this.piece(o, r).id) && this.need(o, r, f, 1));
+      return da.length ? erst(da) : n;
     },
     /* Welche Stücke erfüllen n = need(k)? Erst die eigenen (im Rucksack, in der Tasche), dann die im Angebot, sonst Beispiele, die man in
        dieser Expedition finden kann. → { wo: 'sack' | 'tasche' | 'angebot' | '', ks: ihre Nummern, L: höchstens drei Sorten [{ id, h: Träger, da: schon da }] } */
     needHilft(k, n, r = this.run(), field) {
       if (!n || !n.ja) return { wo: n && n.ks ? 'sack' : '', ks: (n && n.ks) || [], L: [] };
-      const f = field || this.fieldArmy(r, true), traegt = h => !!this.wearer(h, f) && !(n.nicht || []).includes(h), S = AG.sizeOf, F = AG.FINDS, kurz = x => AG.Info.name(x).length > 12 ? 1 : 0;
+      const f = field || this.fieldArmy(r, true), traegt = h => !!this.wearer(h, f), S = AG.sizeOf, F = AG.FINDS, kurz = x => AG.Info.name(x).length > 12 ? 1 : 0;
       // Was selbst erst einen Nachbarn oder Gift braucht, schläft oft mit: Es wird erst nach allen anderen vorgeschlagen
       const matt = x => F[x] && F[x].wald && (!F[x].w.length || F[x].w.includes('nachbar') || F[x].w.includes('gift')) ? 1 : 0;
-      const ok = o => { if (!(o > 0) || o === k) return false; const g = this.piece(o, r); return n.ja(g.id) && !(n.st && (g.s || 1) >= n.st) && (!g.h || traegt(g.h)) && !(n.stern && !this.starsOf(o, r).some(s => s.ok)); };
+      const ok = o => { if (!(o > 0) || o === k) return false; const g = this.piece(o, r); return n.ja(g.id) && !(n.st && (g.s || 1) >= n.st) && (!g.h || traegt(g.h)); };
       const sorten = L => L.map(o => this.piece(o, r)).filter((g, i, A) => A.findIndex(x => x.id === g.id && x.h === g.h) === i).map(g => ({ id: g.id, h: g.h || null, da: 1 }));
       // Beispiele: Ausrüstung der Helden auf dem Feld, sonst Fundstücke dieser Expedition – die kleinen zuerst
-      const mehr = () => n.art === 'zeug' ? r.gear.filter(g => g.h && traegt(g.h) && n.ja(g.id)).map(g => ({ id: g.id, h: g.h })) : (L => (L.length ? L : Object.keys(AG.FINDS).filter(x => (AG.FINDS[x].gb || 0) === (r.ts || 0) && !AG.FINDS[x].mix && !AG.FINDS[x].pick && n.ja(x))).sort((a, b) => matt(a) - matt(b) || S(a) - S(b) || kurz(a) - kurz(b) || a.localeCompare(b)).map(id => ({ id, h: null })))(this.findIds(r).filter(n.ja));
+      const mehr = () => n.art === 'zeug' ? r.gear.filter(g => g.h && traegt(g.h) && n.ja(g.id)).map(g => ({ id: g.id, h: g.h })) : (L => (L.length ? L : Object.keys(AG.FINDS).filter(x => AG.inTreasure(x, r.ts || 0) && !AG.FINDS[x].mix && !AG.FINDS[x].pick && n.ja(x))).sort((a, b) => matt(a) - matt(b) || S(a) - S(b) || kurz(a) - kurz(b) || a.localeCompare(b)).map(id => ({ id, h: null })))(this.findIds(r).filter(n.ja));
       const out = (wo, ks) => { ks = [...ks].sort((a, b) => matt(this.piece(a, r).id) - matt(this.piece(b, r).id)); const da = sorten(ks); return { wo, ks, L: [...da, ...(wo === 'sack' ? [] : mehr().filter(z => !da.some(x => x.id === z.id && x.h === z.h)))].slice(0, 3) }; };
-      const sack = n.nah || n.fuer ? r.pack.it.map(i => i.k).filter(ok) : []; if (sack.length) return out('sack', sack);
+      const sack = n.nah || n.reihe || n.fuer ? r.pack.it.map(i => i.k).filter(ok) : []; if (sack.length) return out('sack', sack);
       const side = this.sideOn() ? this.sideList(r).filter(ok) : []; if (side.length) return out('tasche', side);
       const shop = r.gshop.filter(ok); return out(shop.length ? 'angebot' : '', shop);
     },

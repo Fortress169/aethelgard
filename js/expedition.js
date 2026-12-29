@@ -526,9 +526,9 @@
     },
     fightKind(f) { return f.boss ? (f.guard ? 'guard' : 'boss') : f.elite ? 'elite' : 'fight'; },
     /* Mit welchem Anteil ihrer Aufstellungen soll die Mustergruppe diesen Kampf gewinnen? Von Abschnitt zu Abschnitt weniger, denn
-       mit dem Rucksack wächst, was man selbst dazutun kann. Vor den Fundstücken (Stufen 3 und 4) bleibt es beim ersten Abschnitt. */
+       mit dem Rucksack wächst, was man selbst dazutun kann. Vor der Stufe 5 bleibt es beim ersten Abschnitt. */
     shareFor(f, sec, stage) { const v = AG.PLAN_K.share[this.fightKind(f)];
-      return Array.isArray(v) ? v[(stage || 1) < AG.PACK.FIND_AT ? 0 : Math.max(0, Math.min(v.length - 1, sec || 0))] : v; },
+      return Array.isArray(v) ? v[(stage || 1) < 5 ? 0 : Math.max(0, Math.min(v.length - 1, sec || 0))] : v; },
     measure(r, n) { return AG.Battle.calSteps(n.fight, r.stage, n.sec || 0, this.packIndex(n), this.shareFor(n.fight, n.sec, r.stage)); },
     /* Feste, geeichte Gegner: überall, wo es die Mustergruppe gibt und die Kämpfe Kampfplan oder Großangriff haben (Flüsterwald ab Stufe 3) */
     fixedOn(stage) { const s = AG.stage(stage), R = AG.MUSTER.on(stage) && s.region; return !!(R && (R.oldPlans || Object.keys(R.plans || {}).some(k => k <= s.k))); },
@@ -578,7 +578,7 @@
       if (!r.sx) this.starFix(r);
       if ((r.mg || 0) < 2) this.oldFights(r);
       if ((r.bg || 0) < 2) this.bigFix(r);
-      if (r.pack && !r.gr && !r.ts && !r.daily && !AG.treasureAt(r.stage)) this.waldFix(r);
+      if (r.pack && !r.gr && !r.daily) { if (AG.treasureAt(r.stage)) this.grotteFix(r); else this.waldFix(r); }
       if (!r.army) {   // Expedition aus einer älteren Version: alle Helden der Sammlung mitnehmen
         const f = AG.Save.state.formation || {};
         this.initArmy(r, this.collection().slice(0, this.truppSize()));
@@ -854,7 +854,7 @@
     counts(r) { return !!r && !r.daily && r.done.some(id => { const n = r.floors.flat().find(x => x.id === id); return n && n.fight && !(r.lost || []).includes(id); }); },
     end() {
       const S = AG.Save.state;
-      if (this.counts(S.run)) S.ex = (S.ex || 0) + 1;
+      if (this.counts(S.run)) { S.ex = (S.ex || 0) + 1; if (S.run.ts) S.gx = (S.gx || 0) + 1; }
       if (S.run && S.run.daily) AG.Challenge.leave(); else delete S.run;
       AG.Save.write();
       AG.UI.refreshTop();

@@ -101,7 +101,7 @@
 .cx-gr .cx-sg svg { width: 20px; height: 20px; display: block; fill: #fff; }
 .cx-gr .cx-sg.on { opacity: 1; box-shadow: 0 0 0 1px var(--c), 0 0 0 3.5px #ffd24a, 0 0 9px 3px rgba(255,180,60,.9); }
 .cx-wd { flex: 1; margin-top: 8px; display: grid; justify-content: center; gap: 6px 4px; grid-template-columns: repeat(7, minmax(0, 42px)); grid-auto-rows: 84px; }
-.cx-wd.frei { grid-template-columns: repeat(4, 42px); column-gap: 14px; } .cx-wd.leit { grid-template-columns: repeat(6, 42px); column-gap: 10px; } .cx-wd.mix { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 31.6px; gap: 4px; }
+.cx-wd.frei { grid-template-columns: repeat(4, 42px); column-gap: 14px; } .cx-wd.n6.frei { grid-template-columns: repeat(3, 42px); } .cx-wd.n10 { grid-template-columns: repeat(5, 42px); column-gap: 14px; } .cx-wd.leit { grid-template-columns: repeat(6, 42px); column-gap: 10px; } .cx-wd.mix { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 31.6px; gap: 4px; }
 .cx-wd button { position: relative; margin: 0; padding: 5px 0 0; border: 0; border-radius: 9px; display: flex; flex-direction: column; align-items: center; -webkit-tap-highlight-color: transparent; --ln: #86c25c; background: linear-gradient(165deg, #f6f9de, #cde0a0); box-shadow: inset 0 0 0 1.5px var(--ln); }
 .cx-wd button.fam { --ln: var(--fc); background: linear-gradient(120deg, var(--bg) 25%, var(--bg2) 75%); }
 .cx-wd button.gl { --ln: #d9a22c; background: linear-gradient(165deg, #fff8d8, #f1d282); }

@@ -76,10 +76,10 @@
   const row = ({ state, slots, a, b, go, cls = '' }) => `<div class="if-r ${state}${slots.length > 1 ? ' two' : ''}${cls ? ' ' + cls : ''}"${go ? ` data-go="${go}"` : ''}><span class="if-ps">${slots.map(slot).join('')}</span><span class="if-t"><b>${a}</b>${b ? `<small>${Array.isArray(b) ? `<b>${b[0]}:</b> ${b[1]}` : b}</small>` : ''}</span></div>`;
   /* Was für ein Stück ist das? So heißt es auch, wenn ein Sternfeld danach sucht */
   const kind = id => { const k = AG.pieceKind(id), K = AG.KINDS[k]; return K ? (K.name === AG.pdef(id).name && K.h === 2 ? 'Zweihandwaffe' : K.name) : { helm: 'Helm', armor: 'Rüstung', boots: 'Schuhe', trinket: 'Talisman' }[k]; };
-  /* Stand der Sternfelder eines gepackten Stücks: erfüllt, durch den Wunschstern, hinter dem Rand, von welchem Stück (o = seine Nummer) */
-  const spots = (k, r = AG.Expedition.run()) => { const E = AG.Expedition, it = E.packHas(k, r), id = E.piece(k, r).id, [W, H] = E.packSize(r), grid = E.packGrid(r), wish = E.wished(k, r, r.pack.it, grid);
+  /* Stand der Sternfelder eines gepackten Stücks: erfüllt, hinter dem Rand, von welchem Stück (o = seine Nummer) */
+  const spots = (k, r = AG.Expedition.run()) => { const E = AG.Expedition, it = E.packHas(k, r), id = E.piece(k, r).id, [W, H] = E.packSize(r), grid = E.packGrid(r);
     return E.starSpots(id, it.x, it.y, it.r).map(sp => { const out = sp.nx < 0 || sp.ny < 0 || sp.nx >= W || sp.ny >= H, o = out ? 0 : grid.get(sp.ny * W + sp.nx), real = E.starOk(id, sp, grid, r);
-      return { ok: real || !!wish, wish: !real && !!wish, out, by: real && o ? E.piece(o, r).id : null, o }; }); };
+      return { ok: real, out, by: real && o ? E.piece(o, r).id : null, o }; }); };
 
   /* ---------- Blase (Kampf, Bilanz, Heldenblatt): derselbe Kopf, darunter eine Fläche ---------- */
   /* Fläche unter dem Kopf. cls 'on' = grün, 'off' = zählt gerade nicht */

@@ -16,7 +16,7 @@
 .fw-k::before { content: ''; position: absolute; inset: 2px; border-radius: 8px; box-shadow: 0 5px 10px rgba(0,0,0,.6); }
 .fw-k .in { position: absolute; inset: 6px; border-radius: 5px; overflow: hidden; background: linear-gradient(180deg, #fdf3da, #f1dcae); }
 .fw-k .a { display: block; position: relative; height: var(--ah); background: radial-gradient(circle at 50% 54%, #fff 0, rgba(255,255,255,.87) 24%, rgba(255,255,255,0) 66%), repeating-conic-gradient(from 0deg at 50% 54%, rgba(255,255,255,.55) 0 10deg, transparent 10deg 24deg), linear-gradient(90deg, var(--c1), var(--c2)); }
-.fw-k.silber { --c1: #a9b2c4; --c2: #a9b2c4; } .fw-k.kristall { --c1: #a59ae6; --c2: #a59ae6; }
+.fw-k.silber { --c1: #a9b2c4; --c2: #a9b2c4; }
 .fw-k .a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(180deg, #f3cf7a, #a8732a); }
 .fw-k .a img { position: absolute; left: 0; right: 0; top: calc((var(--ah) - var(--ih)) / 2 - 1px); margin: 0 auto; width: var(--ih); height: var(--ih); object-fit: contain; filter: drop-shadow(0 4px 4px rgba(50,20,0,.45)); }
 .fw-k .f { position: absolute; left: 0; right: 0; top: calc(var(--ah) - 7px); display: flex; justify-content: center; gap: 4px; }

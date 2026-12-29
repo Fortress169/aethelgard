@@ -19,8 +19,8 @@
 
   /* Er, sie, es: für die Fragen über den Zeilen („Wem hat sie was gebracht?“). Was hier nicht steht, ist männlich. pl = Mehrzahl */
   const W = s => new Set(s.split(' '));
-  const SIE = W('f_baerenkralle f_wolfsfaehrte f_phoenixfeder f_drachenfalle f_dornenranke f_drachenschuppe f_honigwabe f_feenglocke f_giftphiole f_keilermaske f_blutfledermaus f_schlangenranke f_sternschnuppe f_nebelmorchel f_spinnenkoenigin f_schneckenburg f_spukuhr f_urwurzel f_kroetenkrone f_bienenkoenigin f_dornenrinde f_mondlaterne f_stachelwabe f_hydra f_dornenkobra f_totenblume f_grubenhacke f_geode f_spinnenseide f_stimmgabel f_klangschale f_kristallkugel f_kristallharfe eichenklinge funkenschleuder heldenklinge glutklinge mooskapuze sternenrobe lederkappe eulenmaske mondkrone gluecksmuenze laterne kraeuterfibel wolfszahn handaxt zwergenaxt leinenrobe mondrobe himmelsrobe wildlederjacke eisenhaube wolfskopf pippa lyra elowen selene tilda lumi');
-  const ES = W('f_jagdhorn f_rindenstueck f_moosherz f_sonnenzepter f_schnappmaul f_gluehglas f_irrlicht f_waechterauge f_runengeweih f_trollblut f_wachssiegel f_sternenhorn f_traumschaf f_einhorn f_katzengold f_prisma f_diamantherz jagdmesser lederwams kettenhemd rindenschild eisenschild turmschild glutherz sternenbuch nachtschatten morgenrot g_holzschild g_rezeptheft g_zahnrad g_gloeckchen g_mondband');
+  const SIE = W('f_baerenkralle f_wolfsfaehrte f_phoenixfeder f_drachenfalle f_dornenranke f_drachenschuppe f_honigwabe f_feenglocke f_giftphiole f_keilermaske f_blutfledermaus f_schlangenranke f_sternschnuppe f_nebelmorchel f_spinnenkoenigin f_schneckenburg f_spukuhr f_urwurzel f_kroetenkrone f_bienenkoenigin f_dornenrinde f_mondlaterne f_stachelwabe f_hydra f_dornenkobra f_totenblume f_echogeode f_kristallfee f_glasqualle f_prismalaterne f_geisterharfe f_beisshacke f_zahnradmaus f_spiegelkatze f_kristallkugel f_smaragdkroete f_pilzkrabbe f_rostschnecke f_sternenlore f_panzerassel f_grubenlaterne f_kristallnixe f_glasnatter f_schwanenkoenigin f_uhrwerkeule f_geisterkapelle f_spiegelkoenigin f_goldenegans f_bodenlosetasche eichenklinge funkenschleuder heldenklinge glutklinge mooskapuze sternenrobe lederkappe eulenmaske mondkrone gluecksmuenze laterne kraeuterfibel wolfszahn handaxt zwergenaxt leinenrobe mondrobe himmelsrobe wildlederjacke eisenhaube wolfskopf pippa lyra elowen selene tilda lumi');
+  const ES = W('f_jagdhorn f_rindenstueck f_moosherz f_sonnenzepter f_schnappmaul f_gluehglas f_irrlicht f_waechterauge f_runengeweih f_trollblut f_wachssiegel f_sternenhorn f_traumschaf f_einhorn f_kristallmammut f_eisennashorn f_drachenei f_orakel f_goldenesvlies f_bergherz jagdmesser lederwams kettenhemd rindenschild eisenschild turmschild glutherz sternenbuch nachtschatten morgenrot g_holzschild g_rezeptheft g_zahnrad g_gloeckchen g_mondband');
   const PL = W('f_feenfluegel reisestiefel windlaeufer wanderschuhe eisenstiefel schattensohlen siebenmeilen g_leisetreter');
   const er = id => SIE.has(id) ? 'sie' : ES.has(id) ? 'es' : 'er', hat = id => PL.has(id) ? 'haben sie' : `hat ${er(id)}`, ihn = id => SIE.has(id) ? 'sie' : 'ihn';
 
@@ -169,9 +169,9 @@
   /* Alle Stücke in der Reihenfolge des Reiters: das Beste zuerst */
   const stuecke = () => B().packCells().sort((a, b) => a.g - b.g || b.v - a.v || a.it.k - b.it.k);
   const stueckBild = (t, G, sel, max, viel, ab) => {
-    const P = E().piece(t.it.k), id = P.id, zeug = !!I[id], m = t.ms.find(x => !x.find === zeug) || t.ms[0] || { idle: 1, y: {}, id, k: t.it.k, us: [], find: zeug ? 0 : 1 }, inn = zeug ? t.ms.find(x => x.find) : null, C = ((B().sim && B().sim.ch) || {}).c || {}, K = (B().sim && B().sim.kr) || {}, D = F[id];
+    const P = E().piece(t.it.k), id = P.id, zeug = !!I[id], m = t.ms.find(x => !x.find === zeug) || t.ms[0] || { idle: 1, y: {}, id, k: t.it.k, us: [], find: zeug ? 0 : 1 }, inn = zeug ? t.ms.find(x => x.find) : null, C = ((B().sim && B().sim.ch) || {}).c || {}, D = F[id];
     const y = {}; POSTEN.forEach(k => { y[k] = t.ms.reduce((s, x) => s + ((x.y && x.y[k]) || 0), 0); });
-    const da = !m.idle && !(!zeug && stumm(m)), alt = !G.hs.some(u => u.buch), c = C[t.it.k], kr = K[t.it.k], zeit = G.zeit, dauer = paar(sek(zeit), 'dauerte<br>der Kampf');
+    const da = !m.idle && !(!zeug && stumm(m)), alt = !G.hs.some(u => u.buch), c = C[t.it.k], zeit = G.zeit, dauer = paar(sek(zeit), 'dauerte<br>der Kampf');
     // Zeilen
     let L = [];
     if (zeug && da && !alt && m.u) L = zeugReihen(m, G);
@@ -183,18 +183,18 @@
     if (sel && !arten.includes(sel)) sel = null;
     const R = sel ? L.filter(r => r.k === sel) : L;
     // Bühne links und rechts
-    const N = zeug ? 0 : c ? c.n : kr ? kr.n : D.med ? B().findCount(m) : 0, best = ['d', 'h', 'b'].filter(k => y[k] >= 1 && G.ges[k] >= 1).sort((a, b) => y[b] / G.ges[b] - y[a] / G.ges[a])[0], anteil = best && paar(pct(Math.min(1, y[best] / G.ges[best])), `${best === 'd' ? 'vom Schaden' : best === 'h' ? 'der Heilung' : 'vom Schutz'}<br>der Gruppe`);
+    const N = zeug ? 0 : c ? c.n : D.med ? B().findCount(m) : 0, best = ['d', 'h', 'b'].filter(k => y[k] >= 1 && G.ges[k] >= 1).sort((a, b) => y[b] / G.ges[b] - y[a] / G.ges[a])[0], anteil = best && paar(pct(Math.min(1, y[best] / G.ges[best])), `${best === 'd' ? 'vom Schaden' : best === 'h' ? 'der Heilung' : 'vom Schutz'}<br>der Gruppe`);
     let l, r;
     if (zeug) { const h = P.h || (m.u && m.u.kind), H = h && AG.HEROES[h], x = m.u && G.H.get(m.u), q = x && ['d', 'b', 'h'].filter(k => y[k] >= 1 && x[k] >= 1).sort((a, b) => y[b] - y[a])[0];
       l = H ? `<div>${gesicht(h)}<small>getragen<br>von ${H.name}</small></div>` : '<div></div>';
       r = q ? paar(pct(Math.min(1, y[q] / x[q])), `von ${von(H.name)}<br>${ART[q][0]}`) : dauer; }
     else if (!da) { l = alt ? '<div></div>' : paar('0×', 'gewirkt'); r = dauer; }
-    else if (m.an && !(D.med && N)) { const n = m.an.length, w = m.up ? paar(`+${pct(m.up[1])}`, m.up[0] === 'st' ? 'stärker' : 'öfter<br>ausgelöst') : null, extra = m.more != null && m.more >= .5 ? paar(`+${Math.round(m.more)}`, `Entladung${Math.round(m.more) > 1 ? 'en' : ''}`) : m.lit ? paar(`${m.lit}×`, 'Sternfeld<br>ausgelöst') : D.fx.lift ? paar('+1', 'Stern für<br>jedes davon') : D.eq ? paar(mal(m.an.reduce((s, x) => s + (x.n || 0), 0)) || '0×', 'zusätzlich<br>ausgelöst') : null;
-      l = paar(n, n > 1 ? `${D.gb ? 'Stücken' : 'Stücken'}<br>geholfen` : 'Stück<br>geholfen'); r = w || extra || anteil || dauer; }
-    else if (D.med) { l = paar(`${N}×`, kr ? 'entladen' : 'ausgelöst'); r = N > 1 ? paar(sek(zeit / N), 'im Schnitt<br>dazwischen') : anteil || dauer; }
+    else if (m.an && !(D.med && N)) { const n = m.an.length, w = m.up ? paar(`+${pct(m.up[1])}`, m.up[0] === 'st' ? 'stärker' : 'öfter<br>ausgelöst') : null, extra = D.fx.lift ? paar('+1', 'Stern für<br>jedes davon') : D.eq ? paar(mal(m.an.reduce((s, x) => s + (x.n || 0), 0)) || '0×', 'zusätzlich<br>ausgelöst') : null;
+      l = paar(n, n > 1 ? 'Stücken<br>geholfen' : 'Stück<br>geholfen'); r = w || extra || anteil || dauer; }
+    else if (D.med) { l = paar(`${N}×`, 'ausgelöst'); r = N > 1 ? paar(sek(zeit / N), 'im Schnitt<br>dazwischen') : anteil || dauer; }
     else { const a = m.je && m.je[0] && AG.zahlen(stand(m, m.je[0].u), { k: t.it.k, hs: [B().armyOf(m.je[0].u)] }), v = a && a[0]; l = v ? paar(v.n, v.w.replace(/ (?=\S+$)/, '<br>')) : dauer; r = v ? anteil || dauer : anteil || paar('immer', 'wirksam'); }
     // Fragen, Kette, Kleines darunter
-    const an = m.an && m.an.length, je = m.je && m.je.length, frage = zeug || !da ? `Was ${hat(id)} gebracht?` : an && !L.some(r => /^h/.test(r.go || '') && r.v) ? D.z || c && c.n && !D.je ? `Welche Stücke ${hat(id)} ausgelöst?` : D.fx.wish ? `Welchen Sternfeldern ${hat(id)} geholfen?` : `Welchen Stücken ${hat(id)} geholfen?` : an ? `Was ${hat(id)} gebracht?` : `Wem ${hat(id)} was gebracht?`;
+    const an = m.an && m.an.length, je = m.je && m.je.length, frage = zeug || !da ? `Was ${hat(id)} gebracht?` : an && !L.some(r => /^h/.test(r.go || '') && r.v) ? D.z || c && c.n && !D.je ? `Welche Stücke ${hat(id)} ausgelöst?` : `Welchen Stücken ${hat(id)} geholfen?` : an ? `Was ${hat(id)} gebracht?` : `Wem ${hat(id)} was gebracht?`;
     let H = '';
     if (alt && !R.length) H += satz('Keine genauen Zahlen', 'Ab dem nächsten Kampf wird alles mitgeschrieben.');
     else if (!da) H += satz('Hat nicht gewirkt', grund(m, id), ' rot');
@@ -202,8 +202,6 @@
     else H += satz('Hat nichts gebracht', D && D.z ? 'Kein Stück daneben hat ausgelöst.' : 'In diesem Kampf kam es nicht zum Zug.', ' rot');
     if (da && c && c.wy) { const zu = Object.entries(C).map(([k, o]) => [k, (o.wy && o.wy[t.it.k]) || 0]).filter(x => x[1]).sort((a, b) => b[1] - a[1]); H += kette('Ausgelöst durch', quellen(Object.entries(c.wy).sort((a, b) => b[1] - a[1])), 'Löste danach aus', quellen(zu)); }
     else if (da && c == null && !zeug && Object.values(C).some(o => o.wy && o.wy[t.it.k])) H += kette('Ausgelöst durch', quellen([['faehig', N]]), 'Löste danach aus', quellen(Object.entries(C).map(([k, o]) => [k, (o.wy && o.wy[t.it.k]) || 0]).filter(x => x[1]).sort((a, b) => b[1] - a[1])));
-    if (da && kr) { const nh = Object.entries(kr.nh || {}), pr = kr.nx ? E().run().pack.it.map(i => i.k).find(k => F[E().piece(k).id] && E().gives('prism', k)) : 0, uhr = kr.n - (kr.nx || 0) - nh.reduce((s, x) => s + x[1], 0);
-      H += kette('Entladen durch', quellen([['uhr', uhr], ...nh, ...(pr ? [['' + pr, kr.nx]] : [])].filter(x => x[1] > 0).sort((a, b) => b[1] - a[1])), 'Lädt sich auf in', `<span><em class="wn">${AG.wannSvg('uhr')}</em><b>${String(Math.round(kr.every * 10) / 10).replace('.', ',')}${NB}Sekunden</b></span>`); }
     const wuchs = !zeug && ((B().run.rw || {}).grew || []).find(x => x.k === t.it.k);
     if (wuchs) H += zeile(`<em class="wn">${AG.wannSvg('kette')}</em>`, `Gewachsen auf +${String(Math.round(wuchs.gr * 10) / 10).replace('.', ',')}${NB}%`, 'Durch den Sieg, das bleibt für die Expedition', 'plus');
     if (zeug && da) H += sternfeld(id, t.it.k, m);
@@ -211,12 +209,12 @@
     const sub = zeug ? `${P.h ? von(AG.HEROES[P.h].name) + ' ' : ''}${AG.Info.kind(id)}${inn ? ` mit ${name(inn.id, 22)}` : ''}` : AG.kurzText(id) || (D.mix ? `Aus ${D.mix.map(x => clean(F[x].name)).join(' und ')}` : ''), s = !zeug && AG.findStars(m.st || { id, s: P.s }) || 0;
     return { farbe: farbe(id), arten: tip ? arten : [], sel, html: kopf(clean(AG.pdef(id).name) + (zeug && P.p ? ` +${P.p}` : ''), [sub, s > 1 ? `<i>${AG.icon('i-star').repeat(s)}</i>` : ''], true) + buehne(`<img class="ob${da || alt ? '' : ' zu'}" src="${AG.iconSrc(AG.pdef(id).icon)}" alt="" draggable="false">`, l, r) + kacheln(posten.map(k => [k, y[k]]), G.ges, sel, tip) + H };
   };
-  const farbe = id => { const f = AG.famOf(id); return f ? f.col : F[id] ? F[id].kri ? '#8f83dc' : F[id].glanz ? '#d9a22c' : '#86b05c' : AG.pcolor(id); };
+  const farbe = id => { const f = AG.famOf(id); return f ? f.col : F[id] ? F[id].glanz ? '#d9a22c' : '#86b05c' : AG.pcolor(id); };
   /* Warum hat ein Stück gar nicht gewirkt? */
   const grund = (m, id) => { if (I[id]) return m.h ? `${AG.HEROES[m.h].name} stand nicht auf dem Feld.` : 'Es war in diesem Kampf nicht dabei.';
     if (F[id].fx.grow) return ((B().run.rw || {}).grew || []).some(x => x.k === m.k) ? 'Er wirkt ab dem nächsten Kampf.' : 'Er wächst erst mit deinem nächsten Sieg.';
-    const f = F[id].wald && E().waldMiss(m.k); if (f) return `Es fehlte: ${f}`; const x = F[id].fx;
-    return x.lift ? 'Es berührt kein Fundstück, das gewirkt hat.' : x.wish ? 'Es berührt kein Stück mit Sternfeld.' : x.fork || x.prism ? 'Es berührt keinen Kristall, der gewirkt hat.' : 'Es berührt kein Stück eines Helden auf dem Feld.'; };
+    const f = E().waldMiss(m.k); if (f) return `Es fehlte: ${f}`;
+    return F[id].fx.lift ? 'Es berührt kein Fundstück, das gewirkt hat.' : 'Es berührt kein Stück eines Helden auf dem Feld.'; };
 
   /* ---------- Held ---------- */
   const heldBild = (u, G, sel, max, ab) => {

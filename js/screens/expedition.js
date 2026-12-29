@@ -310,7 +310,7 @@ AG.Screens.expedition = {
     /* Kachel eines Fundstücks oder Helden */
     const tile = (t, l, j) => t.h
       ? `<button class="en-t hero" data-l="${l}" data-j="${j}" style="--c:${AG.HEROES[t.h].color}" aria-label="${AG.HEROES[t.h].name}">${AG.face(t.h)}<i class="pill stars"><img src="${src('i-star')}" alt=""></i></button>`
-      : `<button class="en-t ${AG.findCls(t.f)}${AG.famsOf(t.f).length ? ' fam' : ''}" style="${AG.famVars(t.f)}" data-l="${l}" data-j="${j}" aria-label="${AG.FINDS[t.f].name.replace(/\u00ad/g, '')}"><img class="en-im" src="${src(AG.FINDS[t.f].icon)}" alt="" draggable="false">${t.e ? `<i class="sp-secs"><b>${t.e}</b>s</i>` : ''}${t.gr != null ? `<i class="pill num"><u>+${t.gr}\u00a0%</u></i>` : ''}${t.s > 1 ? `<i class="pill stars">${`<img src="${src('i-star')}" alt="">`.repeat(t.s)}</i>` : ''}</button>`;
+      : `<button class="en-t ${AG.findCls(t.f)}${AG.famsOf(t.f).length ? ' fam' : ''}" style="${AG.famVars(t.f)}" data-l="${l}" data-j="${j}" aria-label="${AG.FINDS[t.f].name.replace(/\u00ad/g, '')}"><img class="en-im" src="${src(AG.FINDS[t.f].icon)}" alt="" draggable="false">${t.gr != null ? `<i class="pill num"><u>+${t.gr}\u00a0%</u></i>` : ''}${t.s > 1 ? `<i class="pill stars">${`<img src="${src('i-star')}" alt="">`.repeat(t.s)}</i>` : ''}</button>`;
     const asks = O.map((o, i) => open && o.ask && !why[i] ? o.ask(r, n) : null);
     const size = k => k <= 8 ? 'a' : k <= 18 ? 'b' : 'c';
     const page = (A, i) => A ? `<div class="en-p en-ask" data-p="${i}">${A.map((q, l) => `<p class="en-q">${q.q}</p><div class="en-ts ${size(A.length > 1 ? Math.max(q.list.length, 9) : q.list.length)}">${q.list.map((t, j) => tile(t, l, j)).join('')}</div>`).join('')}<div class="en-say"></div></div>` : '';
@@ -474,10 +474,10 @@ AG.Screens.expedition = {
      Ein Stück aus zwei Familien trägt links die eine und rechts die andere Farbe.
      Liegt das gleiche schon im Rucksack, zeigt ein goldenes Schild, wie viele Sterne die beiden zusammen ergeben. */
   findCard(id) {
-    const D = AG.FINDS[id], up = AG.Expedition.twinStars(id), f = AG.famsOf(id), art = D.wald ? 'silber' : 'kristall', fr = (x, c) => `<i class="r${c}" style="background-image:url(assets/ui/fund_${x}.webp)"></i>`, mix = x => `color-mix(in srgb,${AG.FAMS[x].col} 48%,${AG.FAMS[x].bg})`, a = f[0], z = f[f.length - 1];
+    const D = AG.FINDS[id], up = AG.Expedition.twinStars(id), f = AG.famsOf(id), art = 'silber', fr = (x, c) => `<i class="r${c}" style="background-image:url(assets/ui/fund_${x}.webp)"></i>`, mix = x => `color-mix(in srgb,${AG.FAMS[x].col} 48%,${AG.FAMS[x].bg})`, a = f[0], z = f[f.length - 1];
     return `<button class="fw-k${a ? '' : ' ' + art}${f.length > 1 ? ' zwei' : ''}" data-g="${id}" aria-pressed="false"${a ? ` style="--c1:${mix(a)};--c2:${mix(z)}"` : ''}>
       <span class="in"><span class="a"><img src="${AG.iconSrc(D.icon)}" alt="" draggable="false"></span></span><b>${AG.kartenName(id)}</b><p>${AG.kurzText(id)}</p>${fr(a || art, '')}${f.length > 1 ? fr(z, ' r2') : ''}${up ? `<span class="up2">${AG.icon('i-star').repeat(up)}</span>` : ''}
-      ${a ? `<span class="f">${f.map(x => `<i style="background:${AG.FAMS[x].col}">${AG.famSvg(x)}</i>`).join('')}</span>` : ''}${D.wald ? `<span class="s">${AG.shapeGlyph(id, 0, 8)}</span>` : ''}</button>`;
+      ${a ? `<span class="f">${f.map(x => `<i style="background:${AG.FAMS[x].col}">${AG.famSvg(x)}</i>`).join('')}</span>` : ''}<span class="s">${AG.shapeGlyph(id, 0, 8)}</span></button>`;
   },
   /* Das Pergament unter den Karten: Name, Familie und was es macht, mit denselben Sätzen wie im Rucksack (js/regel.js). n = Karte, auf die der Zeiger deutet.
      Liegt das gleiche schon im Rucksack, stehen die Zahlen vorher und nachher da und wie man die beiden zusammenbringt. */

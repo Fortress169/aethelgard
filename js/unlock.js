@@ -35,8 +35,8 @@ AG.Unlock = {
 
   show(u, scr) {
     const S = AG.Save.state;
-    // Im Flüsterwald bringt der Igel alles für den Rucksack als Handgriff bei (js/igel.js): Die Karte zeigt nur, was es jetzt zu finden gibt
-    if ((u.pack || u.ex) && !u.go && AG.Igel && AG.Igel.wald()) return this.neu(u);
+    // Im Flüsterwald bringt der Igel alles für den Rucksack als Handgriff bei (js/igel.js), in der Kristallgrotte ist es bekannt: Die Karte zeigt nur, was es jetzt zu finden gibt
+    if (u.gx || ((u.pack || u.ex) && !u.go && AG.Igel && AG.Igel.wald())) return this.neu(u);
     S.unl[u.id] = 1; if (scr !== 'village' || !u.go) (S.pk = S.pk || {}).cardEx = S.ex || 0;
     // die Dorfkasse startet nicht leer: zwei Stunden Gold liegen schon bereit
     if (u.id === 'kasse') S.till = Date.now() - 2 * 3600000;
@@ -48,14 +48,14 @@ AG.Unlock = {
     if (go) go.onclick = () => { s.close(); setTimeout(() => this.visit(u), 60); };
   },
 
-  /* Nur Bilder: was mit der nächsten Expedition im Wald dazukommt */
+  /* Nur Bilder: was mit der nächsten Expedition dazukommt */
   neu(u) {
-    const S = AG.Save.state, P = S.pk = S.pk || {}, reihe = u.ex && !P.vet ? AG.newFinds(u.ex) : '';
+    const S = AG.Save.state, P = S.pk = S.pk || {}, reihe = u.gx || (u.ex && !P.vet) ? AG.newFinds(u) : '';
     S.unl[u.id] = 1; if (u.pack && !P.seen) P.seen = 1;
     if (reihe) P.cardEx = S.ex || 0;
     AG.Save.write(); if (!reihe) return;
     const s = AG.UI.sheet(`<div class="mx-pop-in np ul-card ul-neu">
-        <div class="np-kicker">Im Flüsterwald</div>
+        <div class="np-kicker">${u.gx ? 'In der Kristallgrotte' : 'Im Flüsterwald'}</div>
         <h3>Neu zu finden</h3>
         ${reihe}
         <div class="mx-row one"><button class="mx-btn gold" data-a="later">Weiter</button></div>
@@ -73,7 +73,7 @@ AG.Unlock = {
         <h3>${u.name}</h3>
         ${pic}
         <p class="np-text">${u.text}</p>
-        ${u.ex && !u.shop && !AG.Save.state.pk.vet ? AG.newFinds(u.ex) : ''}
+        ${u.ex && !u.shop && !AG.Save.state.pk.vet ? AG.newFinds(u) : ''}
         <div class="mx-row${u.go ? '' : ' one'}">${u.go ? '<button class="mx-btn wood" data-a="later">Später</button><button class="mx-btn gold" data-a="visit">Hingehen</button>' : '<button class="mx-btn gold" data-a="later">Verstanden</button>'}</div>
       </div>`, { center: true, cls: 'mx-pop ul-pop', onClose });
     s.el.querySelector('[data-a=later]').onclick = s.close;

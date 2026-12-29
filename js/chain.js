@@ -63,7 +63,7 @@
 
   /* Schaden durch ein Stück: kein Treffer im Sinn der Regel. Ein Stich (th) trifft mit der Urwurzel auch die Gegner daneben. */
   P.chHurt = function (u, f, e, v, o) {
-    const d0 = u.sDmg || 0, O = Object.assign({ noCrit: true, guarded: true, back: true, kri: 1, star: f.k, q: f.k }, o); delete O.th;
+    const d0 = u.sDmg || 0, O = Object.assign({ noCrit: true, guarded: true, back: true, star: f.k, q: f.k }, o); delete O.th;
     this.damage(u, e, Math.max(1, Math.round(v)), O); f.gd += (u.sDmg || 0) - d0;
     if (!o.th) return;
     let r = null; for (const k in u.fd) if (u.fd[k].root) r = u.fd[k]; if (!r) return;

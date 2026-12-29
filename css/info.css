@@ -117,22 +117,10 @@
 @media (max-width: 380px) { .cx-ms { gap: 9px; } .cx-ms .if-star { width: 10px; height: 10px; } }
 /* Schmale, hohe Bildschirme: Die Texte brauchen mehr Zeilen, dafür ist in der Höhe Platz */
 @media (max-width: 370px) { .cx-det.wd .cx-ms .mxr-row { --m: 32px; } .cx-det p.fl { margin: 0 -4px; letter-spacing: -.1px; } }
-@media (max-width: 370px) and (min-height: 740px) { .mx-pop .mx-pop-in.fixed.cx { height: 650px; } .cx-det.gr { height: 202px; } .cx-det.wd.wd { height: 219px; } }
+@media (max-width: 370px) and (min-height: 740px) { .mx-pop .mx-pop-in.fixed.cx { height: 650px; } .cx-det.wd.wd { height: 219px; } }
 .cx-ms > .mxr-row:only-child { grid-column: 1 / -1; justify-self: center; }
 .cx-det p { flex: none; margin: 0; height: 18px; font: 500 13px/18px var(--body); color: #4f371c; text-align: center; white-space: nowrap; display: flex; align-items: center; justify-content: center; }
 .cx-det p b { font-weight: 700; margin: 0 4px; } .cx-det p .cx-ic { width: 18px; height: 18px; border-radius: 5px; margin-left: 5px; } .cx-det p .cx-ic .ic { width: 14px; height: 14px; } .cx-det p .cx-ic.q { font-size: 11.5px; }
 .cx-det p + p { margin-top: -4px; } .cx-det p.fl { height: 16px; font: italic 500 11.5px/16px var(--body); color: #7a6243; }
 .cx-det p.two { height: 36px; padding: 0 14px; display: grid; place-items: center; white-space: normal; text-wrap: balance; }
 .cx-det.aus { background: #e6dfd1; } .cx-det.aus .if-c { background: #dbd2c0; } .cx-det.aus .if-c b { color: #7b6d57; } .cx-det.aus .if-c small, .cx-det.aus p { color: #6b5d48; } .cx-det.aus .if-n > div:first-child > b { color: #57493a; } .cx-det.aus .if-pic { filter: grayscale(.85); }
-/* Rezepte: zwei Spalten „a + b = c“ */
-.cx-mix { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 45px; gap: 5px; }
-.cx-mr { margin: 0; padding: 0; border: 0; border-radius: 11px; background: #fbf1d8; box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.18); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.cx-mix:not(.few) .cx-mr:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 2.5px); }
-.cx-mr.on { box-shadow: inset 0 0 0 1.5px #c98a12, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
-.cx-mr .mxr-row { --m: 34px; gap: 4px; } .cx-mr .mxr-row > b { width: 10px; font-size: 14px; color: var(--p-muted); }
-.cx-mr .mxr { border-radius: 9px; box-shadow: inset 0 0 0 1.5px #86c25c; } .cx-mr .mxr.kri { box-shadow: inset 0 0 0 1.5px #8f83dc; } .cx-mr .mxr.fam:not(.to) { box-shadow: inset 0 0 0 1.5px var(--fc); }
-.cx-mr .mxr.to { box-shadow: inset 0 0 0 1.5px #d9a22c, 0 0 0 1.5px rgba(255,210,74,.75); } .cx-mr .mxr.q { background: rgba(110,67,29,.06); box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.3); color: rgba(110,67,29,.5); }
-.cx-mix.few { grid-auto-rows: 82px; } .cx-mix.few .mxr-row { --m: 36px; gap: 3px; } .cx-mr .n { font: 700 14px/18px var(--head); color: #2a1206; } .cx-mr.un .n { color: rgba(110,67,29,.5); }
-.cx-top .cx-note { margin: auto 0; }
-/* Grotte: vier Reihen Stücke, darunter Bildergeschichte, Sternleiter und Spruch */
-.cx-top.gr { height: 208px; } .cx-det.gr { height: 207px; } .cx-top.gr .cx-alb { grid-auto-rows: 48px; } .cx-top.gr .cx-alb.five { grid-template-columns: repeat(5, minmax(0, 1fr)); } .cx-top.gr .cx-alb img { width: 40px; height: 40px; }
