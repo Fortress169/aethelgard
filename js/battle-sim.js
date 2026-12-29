@@ -829,7 +829,7 @@ window.AG = window.AG || {};
     if (tgt.sf && src !== tgt && !o.guarded && !o.back) d = this.sfSoften(src, tgt, d, o);
     let ab = 0;
     // Statistik: nur was wirklich ankommt (kein Überschuss beim letzten Schlag)
-    const fH = tgt.shield > 0 ? fdOf(tgt, 'hold') : null, hold = fH ? 1 + fH.hold : 1;   // Diamantherz: Schilde halten doppelt so viel aus
+    const fH = tgt.shield > 0 ? fdOf(tgt, 'hold') : null, hold = fH ? AG.Sim.holdOf(tgt) : 1;   // Diamantherz: Schilde halten doppelt so viel aus
     const eff = Math.min(d, Math.max(0, tgt.hp) + tgt.shield * hold);
     if (src !== tgt) src.sDmg = (src.sDmg || 0) + eff;   // Feuer und Pfützen besiegter Gegner: Er trifft sich nicht selbst
     tgt.sTaken = (tgt.sTaken || 0) + eff;
@@ -839,6 +839,7 @@ window.AG = window.AG || {};
     if (tgt.q) { const sh = Math.min(d, tgt.shield * hold), Q = tgt.q; Q.ab += sh; Q.hp += eff - sh; if (!o.raw && src !== tgt) Q[o.magic ? 'dm' : 'dp'] += eff; }
     if (o.amped) this.ampGain(src, 'gd', eff);
     if (fP && tgt.def > 0) fP.gd += eff * (1 - (100 + tgt.def * dm * (1 - fP.pierce)) / (100 + tgt.def * dm));
+    if (tgt.fdCk && !o.raw) { const all = tgt.def0 - tgt.def, mehr = all > 0 ? eff * (1 - (100 + tgt.def * dm) / (100 + tgt.def0 * dm)) : 0; if (mehr > 0) for (const k in tgt.fdCk) if (k.slice(-1) !== '#') { const w = this.units.find(x => x.uid === tgt.fdCk[k + '#']), f = w && w.fd && w.fd[k]; if (f) f.gd += mehr * tgt.fdCk[k] / all; } }
     if (src.fdUp && !o.raw) this.fdUpGain(src, eff);
     if (src.fdCr && crit && !o.raw) this.fdCritGain(src, eff, critMul(src));
     if (src.fdAm && !o.raw && (this.casting === src || o.skill)) this.fdAmpGain(src, 'gd', eff);

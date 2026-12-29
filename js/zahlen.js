@@ -20,13 +20,14 @@
     tempo: { mehr: 1, v: (c, v) => [pct(Math.min(v, Q.HASTE_MAX)), 'schneller', 'schneller', 'Tempo'] }, def: { mehr: 1, v: (c, v) => ['+' + zahl(v), 'Rüstung'] }, amp: { v: (c, v) => [pct(v), 'stärker'] }, mana: { v: (c, v) => ['+' + Math.round(v), 'Mana'] },
     heil: { v: (c, v) => ['+' + zahl(c.S.hp * v * (1 + c.up.healUp)), 'Leben'] }, schild: { v: (c, v) => ['+' + zahl(c.S.hp * v), 'Schild'] },
     gift: { v: gift }, nebel: { v: gift }, knall: { v: (c, v) => [zahl(v), 'Sekunden Gift auf einmal', 'Sek. Gift auf einmal', ''] },
+    prall: { v: (c, v) => [pct(v), 'der Schildstärke als Schaden', 'vom Schild'] }, bruch: { v: (c, v) => [pct(v), 'weniger Rüstung'] }, beben: { v: (c, v) => [pct(v), 'weniger Rüstung für jeden', 'weniger Rüstung'] }, dumpf: { v: (c, v) => [zahl(v), 'Sekunden betäubt', 'Sek. betäubt'] },
     stich: { v: (c, v) => [zahl(c.S.hp * v), 'Schaden'] }, stachel: { v: (c, v) => [zahl(c.S.def * v), 'Schaden'] }, biene: { v: (c, v) => [zahl(c.S.atk * v), 'Schaden'] },
     irr: { v: (c, v) => [zahl(c.S.atk * v), 'Schaden für jeden', 'Schaden für jeden', 'Schaden'] }, hieb: { v: (c, v) => [zahl(c.S.atk * v), 'Schaden'] }
   };
   /* Werte, die immer gelten: c.B = Grundwerte des Helden, auf die sich die Prozente beziehen */
   const FEST = {
     atkP: { v: (c, v) => ['+' + zahl(c.B.atk * v), 'Angriff'] }, hpP: { v: (c, v) => ['+' + zahl(c.B.hp * v), 'Leben'] }, crit: { v: prozent(['kritische Treffer', 'Krit']) }, def: { v: (c, v) => ['+' + zahl(v), 'Rüstung'] },
-    amp: { v: (c, v) => [pct(v), 'stärker'] }, healUp: { v: (c, v) => ['+' + pct(v), 'Heilung'] }
+    amp: { v: (c, v) => [pct(v), 'stärker'] }, healUp: { v: (c, v) => ['+' + pct(v), 'Heilung'] }, hold: { v: (c, v) => ['+' + pct(v), 'Schilde'] }
   };
   const wert = (D, c, v) => { const [n, w, k, u] = D.v(c, v); return { n, w, k: k || w, u: u == null ? w : u }; };
   const fest = (c, fx, m) => Object.keys(fx).filter(k => FEST[k]).map(k => Object.assign(wert(FEST[k], c, fx[k] * m), { q: k }));
@@ -40,6 +41,11 @@
     if (D.nb) return [W(pct((D.nb.st || D.nb.fl) * s), D.nb.st ? 'stärker' : 'öfter')];
     if (D.eq) return [W('+1', 'Anlass für solche Stücke')];
     if (D.alle) return [W(pct(D.alle.st * (D.alle.t === 'farben' ? jn || 1 : 1)), 'stärker')];
+    if (x.gold) return [W('+' + x.gold * s, 'Sternfunken nach jedem Sieg', 'Sternfunken')];
+    if (x.egg) return [W(String(x.egg), 'Siege, dann schlüpft er', 'Siege')];
+    if (x.bag) return [W('6×6', 'Felder sofort')];
+    if (x.rost) return [W('−' + pct(x.rost), 'Rüstung je Treffer')];
+    if (x.hold && D.glanz) return [W('2×', 'so viel Schutz')];
     if (x.grow) { const v = x.grow * s / 100; return [wert(FEST.atkP, c, v), wert(FEST.hpP, c, v)]; }
     if (x.ward) return [wert(WAS.schild, c, x.wardUp)];
     if (x.lift) return [W('+1', 'Stern für jedes davon', 'Stern für jedes')];

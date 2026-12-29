@@ -79,7 +79,7 @@ CELL, GAP, ROUND, RAND, F = 46, 3, 8, 2.5, 256
 
 def forms():
     """id → Feldermuster, z. B. ['X.', 'XX'] (steht in js/forest.js am Stück)"""
-    t = open(os.path.join(ROOT, 'js/forest.js'), encoding='utf8').read()
+    t = '\n'.join(open(os.path.join(ROOT, f), encoding='utf8').read() for f in ('js/forest.js', 'js/cave.js'))
     return {m[1]: m[2].split('/') for m in re.finditer(r"\['(\w+)', '[^'\n]*',[^\]\n]*?'([X.]+(?:/[X.]+)+)'", t)}
 
 

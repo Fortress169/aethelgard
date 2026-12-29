@@ -163,7 +163,7 @@
       p += ((f.pierce || 0) * 0.75) * dps * W.a + (f.slow || 0) * 1.3 * tough * W.d;
       // Waldstücke: wie oft sie auslösen (geschätzt, Expedition.waldRate) mal dem, was es bringt – über einen halben Kampf gerechnet
       if (f.m && f.rt) { const a = AG.waldDef(f).a, q = b => AG.chainPower(b, f.m * f.rt, s, dps * W.a, tough * W.d, W.m); p += q(a); if (a.gift || a.nebel) po += q({ gift: a.gift, nebel: a.nebel }); if (a.stich || a.stachel) th += q({ stich: a.stich, stachel: a.stachel }); }
-      p += (f.full || 0) * 0.3 * dps * W.a;
+      p += (f.full || 0) * 0.3 * dps * W.a + (f.rost || 0) * 8 * dps * W.a;
       tone += f.tone || 0; orb += f.orb || 0;
       if (f.every) {
         // Kristallharfe: Entladungen nach jeder Fähigkeit dazu, zusammen höchstens eine alle K.min Sekunden · Prisma: jede doppelt
@@ -187,7 +187,7 @@
   AG.chainPower = (a, r, s, D, T, M) => {
     const A = s.atk * 3.2, V = k => (a[k] || 0) * r;
     return D * (V('atk') * 7 + V('krit') * 8 + V('tempo') * 1.4 + V('amp') * 2 + V('wolf') * 20) + A * (V('gift') * 6 + V('nebel') * 24 + V('biene') * 0.8 + V('hieb') * 0.8 + V('irr') * 1.2 + V('knall') * 0.6)
-      + s.hp * 3.2 * V('stich') + s.def * 2.2 * V('stachel') + T * (15 * V('heil') + 44 * V('schild')) + V('def') * 60 + V('mana') * M * 8;
+      + s.hp * 1.6 * V('prall') + D * (V('bruch') * 5 + V('beben') * 20 + V('dumpf') * 1.2) + s.hp * 3.2 * V('stich') + s.def * 2.2 * V('stachel') + T * (15 * V('heil') + 44 * V('schild')) + V('def') * 60 + V('mana') * M * 8;
   };
   AG.teamPower = () => Object.keys(AG.Save.state.heroes).filter(k => AG.Save.state.heroes[k].unlocked)
     .reduce((a, k) => a + AG.heroPower(k), 0);

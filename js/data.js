@@ -1079,6 +1079,10 @@ AG.FAMS = {
     d: 'M12 1.8a4 4 0 0 1 3.7 5.5 4 4 0 0 1 4.9 5.4 4 4 0 0 1-3.3 2.5 4 4 0 0 1-2.2 6.2 4 4 0 0 1-3.1-.8 4 4 0 0 1-3.1.8 4 4 0 0 1-2.2-6.2 4 4 0 0 1-3.3-2.5 4 4 0 0 1 4.9-5.4A4 4 0 0 1 12 1.8zm0 8a2.9 2.9 0 1 0 0 5.8 2.9 2.9 0 0 0 0-5.8z' },
   mond: { name: 'Mond', col: '#3f77c9', bg: '#ddeafc', line: 'Fähigkeiten: öfter, stärker und mit Begleitung.',
     d: 'M14.8 2.2a10 10 0 1 0 7 13.6A8.6 8.6 0 0 1 14.8 2.2z' },
+  kristall: { name: 'Kristall', col: '#0f8f9b', bg: '#d3f1f1', line: 'Schilde, die zurückschlagen: Je dicker der Schild, desto schärfer die Splitter.',
+    d: 'M7.2 3h9.6L22 9.2 12 21.6 2 9.2 7.2 3zm.9 2L5.3 8.4h3.5L10.4 5H8.100zm5.500 0 1.600 3.400h3.500L15.900 5h-2.300zM9 10.200H5.500l4.900 6.100L9 10.200zm2 0 1 6.200 1-6.200h-2zm4 0-1.400 6.100 4.900-6.100H15z' },
+  erz: { name: 'Erz', col: '#a5700c', bg: '#f8e6b4', line: 'Wucht, die Rüstung bricht: Nach jedem Treffer hält der Gegner weniger aus.',
+    d: 'M2 6.200h4.200V5H21v2.400c-3.600 0-5.600 1.700-6.200 4.400v1.400c.4 1.600 1.700 2.600 3.600 3V19H6.400v-2.800c1.900-.4 3.200-1.400 3.600-3v-1.400C5.500 11.600 2.300 9.900 2 6.200z' },
   pilz: { name: 'Pilz', col: '#8d44b4', bg: '#f1e1fa', line: 'Gift, das bis zum Ende des Kampfes wirkt und sich sammelt.',
     d: 'M12 2.2c5.6 0 9.8 4.2 9.8 8.8 0 1.7-1.5 2.4-3.2 2.4H5.4c-1.7 0-3.2-.7-3.2-2.4 0-4.6 4.2-8.8 9.8-8.8zM8.8 15h6.4l1 4.6c.3 1.5-1.2 2.4-4.2 2.4s-4.5-.9-4.2-2.4z' }
 };
@@ -1089,7 +1093,7 @@ AG.famSvg = f => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="e
   const mk = (name, at, fx, o, desc) => Object.assign({ name, at, fx, desc, price: 2 }, o);
   AG.FINDS = {};   // der Schatz des Flüsterwalds kommt aus js/forest.js
   /* Der Schatz der Kristallgrotte */
-  const kg = (name, at, fx, o, desc) => mk(name, at, fx, Object.assign({ gb: 1 }, o), desc), kr = (name, at, fx, o, desc) => kg(name, at, fx, Object.assign({ kri: 1, med: 1, count: 'max' }, o), desc);
+  const kg = (name, at, fx, o, desc) => mk(name, at, fx, Object.assign({ gb: 1, tr: [] }, o), desc), kr = (name, at, fx, o, desc) => kg(name, at, fx, Object.assign({ kri: 1, med: 1, count: 'max' }, o), desc);
   const kp = (name, fx, o, desc) => kg(name, 14, fx, Object.assign({ glanz: 1, pick: 1, price: 0 }, o), desc);
   Object.assign(AG.FINDS, {
     f_quarzsplitter: kg('Quarzsplitter', 11, { amp: 0.7 }, { fits: ['zauberstab'], to: 'kristallstab', short: 'Quarz\u00ADsplitter' }, 'Er summt leise mit, wenn jemand zaubert.'),

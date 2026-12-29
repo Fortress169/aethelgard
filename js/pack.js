@@ -56,9 +56,9 @@
       r.trupp.forEach(h => AG.wornBy(h).forEach(w => r.gear.push({ k: k++, h, id: w.id, p: w.plus })));
       r.pack = { it: [] };
       r.gk = k;
-      const ts = AG.treasureAt(r.stage); if (ts) r.ts = ts; else r.gr = 1;
-      r.gshop = Array.from({ length: ts ? P.OFFER : P.WALD.OFFER }, () => 0);
-      if (!ts) this.giftOpen(r);   // Flüsterwald: Das Leitstück wählt man vor dem ersten Kampf
+      const ts = AG.treasureAt(r.stage); if (ts) r.ts = ts; r.gr = 1;
+      r.gshop = Array.from({ length: P.WALD.OFFER }, () => 0);
+      this.giftOpen(r);   // Flüsterwald: Das Leitstück wählt man vor dem ersten Kampf
     },
     /* Expedition im Flüsterwald aus einer Version vor 0.9.122: Sie geht mit dem großen Rucksack weiter. Ausrüstung bleibt, wo sie liegt.
        Fundstücke haben jetzt Formen: Was nicht mehr passt, rückt auf den nächsten freien Platz, sonst in die Seitentasche, sonst gibt es
@@ -93,6 +93,7 @@
     piece(k, r = this.run()) { return r.gear.find(g => g.k === k) || null; },
     /* Wie viele Abschnitte sind geschafft? Um so viel ist der große Rucksack schon gewachsen. */
     packGrown(r = this.run()) {
+      if (this.waldOn(r) && r.gear.some(g => AG.FINDS[g.id] && AG.FINDS[g.id].fx.bag)) return 2;
       if (!this.waldOn(r) || r.at == null) return 0;
       const c = this._gw; if (c && c.r === r && c.at === r.at) return c.n;
       const me = this.nodeOf(r, r.at), nx = me && me.next && me.next.length ? this.nodeOf(r, me.next[0]) : me, n = nx ? nx.sec || 0 : 0;
@@ -102,7 +103,7 @@
     nodeOf(r, id) { for (const fl of r.floors) for (const n of fl) if (n.id === id) return n; return null; },
     packSize(r = this.run()) { return P.size(AG.Save.state.buildings.sattlerei, this.packGrown(r) * P.WALD.GROW); },
     /* Größe im Abschnitt sec der Stufe stage bei Stufe lv der Sattlerei (für die Vermessung) */
-    packSizeAt(stage, sec, lv) { return P.size(lv, AG.treasureAt(stage) ? 0 : (sec || 0) * P.WALD.GROW); },
+    packSizeAt(stage, sec, lv) { return P.size(lv, (sec || 0) * P.WALD.GROW); },
     packCells(r = this.run()) { const [w, h] = this.packSize(r); return { all: w * h, used: r.pack.it.reduce((a, x) => a + AG.sizeOf(this.piece(x.k, r).id), 0) }; },
     packHas(k, r = this.run()) { return r.pack.it.find(x => x.k === k) || null; },
 
@@ -131,7 +132,7 @@
       return F && F.to ? r.gear.filter(g => g.h && have.has(g.h) && this.fusable(F, g)) : [];
     },
     /* Welche Fundstücke kann man in dieser Expedition finden? Die aus dem Schatz des Gebiets, soweit sie offen sind (AG.findOpen) */
-    findIds(r = this.run()) { const ts = (r && r.ts) || 0; return Object.keys(AG.FINDS).filter(id => { const F = AG.FINDS[id]; return (F.gb || 0) === ts && !F.mix && !F.pick && AG.findOpen(id); }); },
+    findIds(r = this.run()) { const ts = (r && r.ts) || 0; return Object.keys(AG.FINDS).filter(id => { const F = AG.FINDS[id]; return AG.inTreasure(id, ts) && !F.mix && !F.pick && !F.ei && AG.findOpen(id); }); },
     /* Wie oft liegt Sorte id aus (Gewicht)? Keins doppelt in der Auslage. Öfter: was sich mit einem Stück der Gruppe vereinen ließe,
        mit dem Verschmelzen, was man schon hat und was noch verschmelzen kann, und mit den Rezepten das Gegenstück dazu
        und die Teile eines Rezept-Fundstücks, das noch Sterne bekommen kann. */
@@ -143,7 +144,7 @@
     },
     /* ---------- Leitstück-Wahl ---------- */
     /* Welche Leitstücke stehen in dieser Expedition zur Wahl? (nur Gebiete, deren Schatz welche hat) */
-    giftIds(r = this.run()) { const ts = (r && r.ts) || 0; return this.packOn(r) ? Object.keys(AG.FINDS).filter(id => AG.FINDS[id].pick && (AG.FINDS[id].gb || 0) === ts && AG.findOpen(id) && !this.giftOwn(id, r)) : []; },
+    giftIds(r = this.run()) { const ts = (r && r.ts) || 0; return this.packOn(r) ? Object.keys(AG.FINDS).filter(id => AG.FINDS[id].pick && AG.inTreasure(id, ts) && AG.findOpen(id) && !this.giftOwn(id, r)) : []; },
     /* Hat man das Leitstück id schon (gepackt oder im Angebot)? Jedes gibt es je Expedition einmal. */
     giftOwn(id, r = this.run()) { return r.gear.some(g => g.id === id); },
     /* Familien der Fundstücke, die man dabeihat (auch was als Geschenk noch im Angebot liegt) */
@@ -933,12 +934,15 @@
         if (n.d.alle && n.d.alle.t === 'farben') n.jn = farben;
         const j = n.d.je; if (!j) return;
         n.jn = j.t === 'sack' ? inPack(j.f) : j.t === 'zeug' ? to(n).filter(m => m.gear).length : j.t === 'waffe' ? to(n).filter(m => m.gear && m.gear.type === 'weapon').length : j.t === 'farben' ? new Set(n.f.flatMap(m => m.d.fam || [])).size
+          : j.t === 'funde' ? n.f.length : j.t === 'sterne' ? n.f.reduce((a, m) => a + m.s, 0)
           : j.t === 'ecke' ? felder(n).some(([x, y]) => (x === 0 || x === W - 1) && (y === 0 || y === H - 1)) ? 1 : 0
           : new Set(felder(n).flatMap(([x, y]) => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]).filter(([x, y]) => x >= 0 && y >= 0 && x < W && y < H && !G.has(y * W + x)).map(c => c.join())).size; });
       // wer stärkt wen?
       const wirkt = m => m.d.w.length || (m.d.je && m.d.je.fx) || Object.keys(m.d.fx).some(k => !['ward', 'lift', 'full'].includes(k)), lauf = m => m.d.w.length > 0;
       L.forEach(n => { const b = n.d.nb, A = n.d.alle, j = n.d.je, hf = [], add = (m, st, fl) => { m.st += st || 0; m.fl += fl || 0; m.by.push(n.k); hf.push(m.k); };
-        if (b) n.f.forEach(m => { if (b.fl ? (b.f === 'uhr' ? m.d.w.includes('uhr') : hat(m.d, b.f) && lauf(m)) : hat(m.d, b.f) && wirkt(m)) add(m, (b.st || 0) * n.s, (b.fl || 0) * n.s); });
+        if (b && b.f === 'reihe') { const Y = new Set(felder(n).map(c => c[1])); L.forEach(m => { if (m !== n && !m.d.glanz && lauf(m) && felder(m).some(c => Y.has(c[1]))) add(m, 0, b.fl * n.s); }); }
+        else if (b && b.f === 'einzig') { if (n.f.length === 1 && wirkt(n.f[0])) add(n.f[0], b.st * n.s); }
+        else if (b) n.f.forEach(m => { if (b.fl ? (b.f === 'uhr' ? m.d.w.includes('uhr') : hat(m.d, b.f) && lauf(m)) : hat(m.d, b.f) && wirkt(m)) add(m, (b.st || 0) * n.s, (b.fl || 0) * n.s); });
         else if (A) L.forEach(m => { if (m !== n && !m.d.glanz && wirkt(m) && (A.t === 'farben' || (A.t === 'gross') === m.d.n > 1)) add(m, A.t === 'farben' ? A.st * farben : A.st); });
         else if (j && j.st) L.forEach(m => { if (m !== n && hat(m.d, j.f) && wirkt(m)) add(m, j.st * n.s * n.jn); });
         else if (n.d.eq) { const ev = Object.values(n.d.eq)[0]; L.forEach(m => { if (m.d.w.includes(ev)) { m.eq = n.d.eq; hf.push(m.k); } }); }
@@ -1056,6 +1060,7 @@
     packWin(r = this.run(), wolf = {}) {
       const out = [];
       if (!r || !r.pack || r.daily) return out;
+      r.pack.it.forEach(it => { const g = this.piece(it.k, r), D = g && !g.h && AG.FINDS[g.id]; if (!D) return; if (D.fx.gold) r.coins += D.fx.gold * (g.s || 1); if (D.fx.egg) { g.br = (g.br || 0) + 1; if (g.br >= D.fx.egg) { g.id = D.wird; delete g.br; } } });
       r.pack.it.forEach(it => { const g = this.piece(it.k, r); if (!g || !AG.FINDS[g.id]) return;
         const F = AG.FINDS[g.id].wald ? AG.FINDS[this.waldAs(it.k, r)] : AG.FINDS[g.id], by = F.fx.grow ? F.fx.grow * this.findStars(it.k, r) : Math.round((wolf[it.k] || 0) * 10) / 10; if (!by) return; g.gr = Math.round(((g.gr || 0) + by) * 10) / 10; out.push({ k: it.k, by, gr: g.gr }); });
       return out;
