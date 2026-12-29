@@ -157,13 +157,13 @@
     spiegelsee: { gb: 1, at: 11, name: 'Der Spiegelsee', say: 'Was sich hier spiegelt, gibt es auf einmal zweimal.', a: [
       { t: 'Fundstück spiegeln', d: r => `Du bekommst es ein zweites Mal, mit einem Stern mehr. Dazu ${K.spiegel * X(r)} Sternfunken.`, ic: 'itm-f_spiegelkatze', tone: 'find', no: needFind, ok: 'Spiegeln',
         ask: r => [{ q: 'Welches Fundstück?', list: E.encOwn(r).map(tile) }],
-        say: (r, [a]) => ({ n: `Ein zweites Mal: ${plain(a.f)}`, l: [eff(a.f, a.s, a.gr), more(a.s) > a.s && Object.assign(eff(a.f, more(a.s), a.gr), { up: 1 })].filter(Boolean) }),
+        say: (r, [a]) => ({ n: plain(a.f), l: [eff(a.f, a.s, a.gr), more(a.s) > a.s && Object.assign(eff(a.f, more(a.s), a.gr), { up: 1 })].filter(Boolean) }),
         run(r, [a]) { const g = E.piece(a.k, r), to = E.giveFind(r, g.id, { s: more(s1(g)), gr: g.gr }); r.coins += K.spiegel * X(r); return { toast: `<b>${plain(a.f)}</b> liegt ${where(to)}, dazu +${K.spiegel * X(r)} Sternfunken` }; } },
       held('Held spiegeln', 'Ein Held mit einem Stern steigt auf zwei Sterne.', 'Spiegeln')] },
     tausch: { gb: 1, at: 11, name: 'Die Tauschhändlerin', say: '„Kopfüber sieht man erst, was etwas wert ist, Liebes.“', a: [
       { t: 'Tauschen', d: r => `Ein Fundstück gegen ein anderes mit einem Stern mehr, dazu ${K.tausch * X(r)} Sternfunken.`, ic: 'i-shop', tone: 'find', no: needFind, ok: 'Tauschen',
         ask(r, n) { return [{ q: 'Was gibst du her?', list: E.encOwn(r).map(tile) }, { q: 'Was nimmst du dafür?', list: E.encRoll(n, 'a', () => E.kinPick(E.encFinds(r), 3, r)).map(f => ({ f })) }]; },
-        say: (r, [a, b]) => ({ n: b ? (a ? `${plain(a.f)} › ${plain(b.f)}` : plain(b.f)) : plain(a.f), l: [a && eff(a.f, a.s, a.gr), b && Object.assign(eff(b.f, a ? more(a.s) : 1), a && { up: 1 })].filter(Boolean) }),
+        say: (r, [a, b]) => ({ n: plain((b || a).f), l: [a && eff(a.f, a.s, a.gr), b && Object.assign(eff(b.f, a ? more(a.s) : 1), a && { up: 1 })].filter(Boolean) }),
         run(r, [a, b]) { const g = E.piece(a.k, r); g.s = more(s1(g)); g.id = b.f; ['gr', 'br', 'nw', 'b'].forEach(x => delete g[x]); r.coins += K.tausch * X(r); E.findSeen(g.k, r); delete g.nw; return { toast: `<b>${plain(b.f)}</b> liegt jetzt an derselben Stelle, dazu +${K.tausch * X(r)} Sternfunken` }; } },
       { t: 'Handeln', d: `Fundstücke kosten bis zum Ende der Expedition ${K.rab} Sternfunken weniger, mindestens aber 1.`, ic: 'i-star', run(r) { r.rab = K.rab; return { toast: 'Fundstücke kosten jetzt weniger' }; } }] },
     echo: { gb: 1, at: 11, name: 'Das Echo', say: 'Du rufst in den Stollen. Er antwortet, bevor du fertig bist.', a: [

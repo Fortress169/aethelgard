@@ -526,7 +526,7 @@
           <div class="cx-page">${pages[tab]()}</div>
           <div class="mx-row"><button class="mx-btn gold" data-a="x">Schließen</button></div>`;
         const D = box.querySelector('.cx-det'), fl = D && D.querySelector('.fl');
-        if (AG.Info.passt(D, 15, 12) < 13.5 && fl) { fl.remove(); AG.Info.passt(D, 15, 12); }   // ein langer Text geht vor: Dann weicht der Spruch
+        if (AG.Info.passt(D, 15, 11) < 13.5 && fl) { fl.remove(); AG.Info.passt(D, 15, 11); }   // ein langer Text geht vor: Dann weicht der Spruch
         box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
         box.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { pg[tab] += +b.dataset.pg; draw(); });
         box.querySelectorAll('.cx-top [data-g]').forEach(b => b.onclick = () => { grp = b.dataset.g; alb = null; stf = 1; draw(); });

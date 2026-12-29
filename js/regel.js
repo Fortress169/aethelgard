@@ -55,18 +55,20 @@
     dumpf: { g: 'dumpf', s: () => 'ein Gegner', v: 'wird', r: n => `für ${n} Sekunden betäubt` }, irr: { g: 'irr', s: () => 'Irrlichter', v: 'treffen', r: n => `drei Gegner und machen je ${n} Schaden` }
   };
   /* Wird der Held ohnehin gerade geheilt, trifft er ohnehin einen Gegner oder nutzt er seine Fähigkeit, klingt es anders */
-  const NOCH = { bruch: { bei: 'treffer', w: { g: 'bruch', s: () => 'der Gegner', v: 'verliert', r: n => `${n} seiner Rüstung${ENDE}` } }, heil: { bei: 'heil', w: { g: 'heil', s: wer, v: 'bekommt', r: n => `weitere ${n} Leben` } }, gift: { bei: 'treffer', w: { g: 'gift', s: wer, v: 'vergiftet', r: () => 'ihn' } }, amp: { bei: 'faehig', nur: 1, w: { g: 'amp', s: () => 'sie', v: 'wird', r: n => `${n} stärker` } } };
+  const NOCH = { bruch: { bei: 'treffer', w: { g: 'bruch', s: () => 'der Gegner', v: 'verliert', r: n => `${n} seiner Rüstung${ENDE}` } }, heil: { bei: 'heil', w: { g: 'heil', s: wer, v: 'bekommt', r: n => `weitere ${n} Leben` } }, gift: { bei: 'treffer', w: { g: 'gift', s: wer, v: 'vergiftet', r: () => 'ihn' } }, schild: { bei: 'schild', w: { g: 'gibt', s: wer, v: 'bekommt', r: n => `noch einen, der ${n} Schaden abfängt` } }, amp: { bei: 'faehig', nur: 1, w: { g: 'amp', s: () => 'sie', v: 'wird', r: n => `${n} stärker` } } };
+  const WEITER = { bei: '*', w: { g: 'gift', s: wer, v: 'vergiftet', r: () => 'noch einen Gegner' } };   // er hat gerade schon jemanden vergiftet
   const FOLGE = ['mehr', 'wolf', 'heil', 'gibt', 'amp', 'tempo', 'hieb', 'gift', 'knall', 'stich', 'prall', 'bruch', 'dumpf', 'biene', 'irr'];
   /* Alle Wirkungen a (Reihenfolge nach FOLGE) als Sätze hinter dem Satzanfang w */
   const taten = (w, a, n, z, ev, ruht) => {
     /* Bei mehreren Wirkungen steht der Schaden gleich beim Gift, und was bis zum Ende hält, steht nur einmal da */
     const gi = a.gift ? 'gift' : a.nebel ? 'nebel' : '', viel = gi && Object.keys(a).length > 1, haelt = viel ? { atk: 'Angriff', krit: 'Krit-Chance', def: 'Rüstung', amp: 'Fähigkeit' }[Object.keys(a).find(k => k === 'atk' || k === 'krit' || k === 'def' || k === 'amp')] : '';
-    const wie = k => { const N = NOCH[k]; return N && ev.includes(N.bei) && (!N.nur || ev.length === 1 && K[0] === k) ? N.w : WAS[k]; }, K = Object.keys(a).sort((x, y) => FOLGE.indexOf(WAS[x].g) - FOLGE.indexOf(WAS[y].g)), G = [...new Set(K.map(k => WAS[k].g))].map(g => K.filter(k => WAS[k].g === g)); let er = w.er;
+    const wie = k => { const N = k === 'gift' && ev.includes('gift') && !ev.includes('treffer') ? WEITER : NOCH[k]; return N && (N.bei === '*' || ev.includes(N.bei)) && (!N.nur || ev.length === 1 && K[0] === k) ? N.w : WAS[k]; }, K = Object.keys(a).sort((x, y) => FOLGE.indexOf(WAS[x].g) - FOLGE.indexOf(WAS[y].g)), G = [...new Set(K.map(k => WAS[k].g))].map(g => K.filter(k => WAS[k].g === g)); let er = w.er;
     /* Eine Gruppe: umgestellt („steigt sein Angriff um 5“) oder gerade („sein Angriff steigt um 5“), ohne Subjekt, wenn es dasselbe ist wie davor */
     const satz = (L, art) => { const T = L.map(wie), s = T[0].s(er), mehr = T.slice(1).map((t, i) => t.g === 'mehr' ? `${t.s(1)} ${t.r(n(L[i + 1]))}` : t.r(n(L[i + 1]))), mit = viel && L.includes(gi) ? ` mit ${n(gi)} Schaden pro Sekunde${haelt ? '' : ENDE}` : ''; er = 1;
       return `${art === 'um' ? `${T[0].v} ${s}` : art === 'ohne' ? T[0].v : `${s} ${T[0].v}`} ${und([T[0].r(n(L[0])), ...mehr])}${art === 'um' && (T[0].g === 'mehr' || T[0].g === 'amp') && !haelt ? ENDE : ''}${mit}`; };
     const S = [`${w.t} ${satz(G[0], 'um')}.`], selbst = q => wie(q[0]).s(1) === 'er';
-    if (G[1]) S.push(`Dazu ${satz(G[1], 'um')}${G[2] ? ` und ${satz(G[2], selbst(G[1]) && selbst(G[2]) ? 'ohne' : 'gerade')}` : ''}.`);
+    const S1 = G[1] ? satz(G[1], 'um') : '';
+    if (G[1]) S.push(`Dazu ${S1}${G[2] ? `${/, der \S+ Schaden abfängt$/.test(S1) ? ',' : ''} und ${satz(G[2], selbst(G[1]) && selbst(G[2]) ? 'ohne' : 'gerade')}` : ''}.`);
     if (a.wolf) S.push(...(z ? ['Das bleibt'] : [...ruht, 'Der Angriff bleibt']).map((t, i, L) => i === L.length - 1 ? `${t} für die ganze Expedition.` : t));
     if (haelt) S.push(`${haelt} und Gift bleiben${ENDE}.`); else if (gi && !viel) S.push(`Jedes Gift macht ${n(gi)} Schaden pro Sekunde${ENDE}.`);
     if (z) S.push((G[1] ? 'Außerdem' : 'Dazu') + ' lösen alle anliegenden Fundstücke aus.');
