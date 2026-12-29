@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.154';
+AG.VERSION = '0.9.155';
 
 AG.ROLES = { tank: 'Verteidiger', mage: 'Zauberwirker', support: 'Unterstützer', assassin: 'Klingentänzer', ranger: 'Fernkämpfer' };
 
@@ -1168,18 +1168,18 @@ AG.PACK = {
   /* Zuschlag für die Gebiete, die noch nicht an der Mustergruppe geeicht sind: je Gebiet ab Stufe 21 eine Zeile mit sieben Werten wie bei
      PLAN_K.tune (Auftaktkampf, dann je Abschnitt die Kämpfe und sein letzter). NIVEAU gleicht dazu die Stufen untereinander an, dazwischen
      wird gerade verbunden. Gemessen an ganzen Expeditionen mit Spielern, die bis dahin mitgewachsen sind (Beute, Training, Häuser, Aufstieg,
-     sechster Held): perfekt gepackt praktisch immer. Gut gepackt gelingen hier noch etwa drei von vier Expeditionen, weil diese Gebiete noch keinen
+     sechster Held): perfekt gepackt praktisch immer. Gut gepackt gelingen hier noch etwa vier von fünf Expeditionen, weil diese Gebiete noch keinen
      eigenen Schatz haben und das Packen deshalb weniger ausmacht als im Wald. */
   AFTER: [
-    [0.64, 0.9, 0.95, 2.1, 2.5, 3.2, 3.95],
-    [0.72, 1.55, 1.62, 2.75, 3.4, 4, 4.9],
-    [0.57, 0.92, 1, 1.9, 3, 3.15, 3.3],
-    [0.7, 1.15, 1.35, 2.35, 3.4, 3.7, 5],
-    [0.52, 1, 1.03, 1.42, 1.88, 2.05, 3.6],
-    [0.52, 1.06, 1.1, 1.7, 1.85, 2.8, 3],
-    [0.53, 0.9, 0.92, 1.05, 2.1, 2.3, 2.6],
-    [0.24, 0.58, 0.6, 1, 1.25, 2.3, 2.5]],
-  NIVEAU: [[21, 1.03], [25, 1.12], [30, 0.84], [31, 1.1], [35, 0.92], [40, 1], [41, 1.07], [45, 1.1], [50, 0.83], [51, 1.04], [60, 0.96], [61, 1.02], [70, 0.98], [71, 1], [75, 0.96], [80, 1.04], [81, 1.05], [85, 0.88], [90, 1.08], [91, 0.9], [100, 1.12]],
+    [0.78, 0.84, 0.87, 1.74, 1.88, 3.3, 4],
+    [0.66, 1.36, 1.38, 2.35, 2.85, 4.2, 5.7],
+    [0.55, 0.82, 0.92, 1.72, 2.45, 2.95, 3.15],
+    [0.68, 1.12, 1.2, 2.05, 3.3, 3.9, 5.7],
+    [0.5, 0.85, 1.06, 1.2, 1.77, 1.9, 2.7],
+    [0.4, 0.84, 0.86, 1.6, 1.75, 2.7, 2.9],
+    [0.51, 0.88, 0.9, 1.03, 2.1, 2.2, 2.46],
+    [0.23, 0.4, 0.42, 0.73, 1.02, 2.1, 2.15]],
+  NIVEAU: [[21, 1.06], [25, 1.03], [30, 0.9], [31, 1.1], [35, 0.9], [40, 1], [41, 1.06], [45, 1], [50, 0.92], [51, 1.06], [55, 0.94], [60, 1], [61, 0.99], [70, 1.01], [71, 1.08], [75, 1.04], [80, 0.9], [81, 1.05], [85, 0.87], [90, 1.1], [91, 1.08], [95, 0.86], [100, 1.07]],
   /* So stark ist die typische Gruppe am Ende einer Expedition, wenn sie der Stufe gerade gewachsen ist: für die Einschätzung auf der
      Gebietskarte ab Stufe 21 (AG.Battle.recPower), gemessen an denselben Spielern. Dazwischen wird gerade verbunden. */
   NEED: [[20, 13900], [30, 16400], [40, 18100], [50, 19700], [60, 20700], [70, 22000], [80, 23100], [90, 24500], [100, 25500]],

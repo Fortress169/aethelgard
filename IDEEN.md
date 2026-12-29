@@ -183,3 +183,14 @@ Wunsch des Nutzers: „Kann man da bei der Zusammenfassung irgendwie detailliert
 ## Echte Zahlen im Infofeld – Wunsch vom 29.12.2026 (gebaut, kommt mit 0.9.154)
 „Es gibt ja so Sachen wie wenn man zwei Gift Fundstücke nebeneinander hat verstärkt sich das um X Prozent. Das könnte man doch irgendwie gleich im tooltip anzeigen oder? Also nicht nebeneinander-> macht z.B. 5 Schaden pro Sekunde und wenn man dann ein zweites gift Teil daneben tut wir die Zahl grün und es sind z.B. 9 Schaden.“
 - Die Zahl im Satz ist immer die, die das Stück an dieser Stelle hat. Verstärken Nachbarn sie, ist sie grün. Einzelheiten in KONZEPT.md, „Echte Zahlen im Infofeld“.
+
+## Dorfkasse von Anfang an und neue Zielwerte – Wunsch vom 29.12.2026 (gebaut, Version 0.9.155)
+„Ja mach die dorfkasse von Anfang an. Und ganz ehrlich wenn ich einen perfekt gepackten Rucksack hab muss ich eigentlich zu 100% gewinnen können. Und mit einem gut gepackten wär 5/9 in Ordnung. Die schlecht gepackten dürfen ruhig immer verlieren“
+- Dorfkasse und Tagesaufgaben sind beim ersten Öffnen da. Alle Stufen von 1 bis 100 sind neu eingestellt. Zahlen in KONZEPT.md, „Neue Zielwerte und Dorfkasse von Anfang an“.
+- **Noch offen, ab Stufe 21:** Gut gepackt gelingt dort öfter als 5 von 9, weil diese Gebiete noch keinen eigenen Schatz haben. Der Abstand zwischen perfekt und gut wächst erst mit einem eigenen Schatz je Gebiet (zuerst Aschewacht).
+
+## Hilfe nach Niederlagen – gezeichnet, wartet auf das OK (Skizze 83, 29.12.2026)
+Anlass: Die Freunde kamen nicht über Stufe 4 hinaus. Nur Tatsachen, keine Lösungen:
+1. Nach einer Niederlage leuchten die Stücke auf, die still blieben. Ein Tipp zeigt, was ihnen fehlte.
+2. Lagen zwei gleiche Stücke getrennt, zeigt der Igel den Handgriff zum Verschmelzen im Laden wieder, bis man ihn einmal selbst gemacht hat.
+3. Auf der Karte steht bei „Sehr gefährlich“ dazu, dass ein gut gepackter Rucksack am meisten Kraft bringt.

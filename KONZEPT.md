@@ -3166,11 +3166,26 @@ Wörtlich: „Ja mach die dorfkasse von Anfang an. Und ganz ehrlich wenn ich ein
 
 Ein aufmerksamer Mensch packt eher besser als der „perfekte“ Testspieler. Darum gilt: Testspieler um 93 bis 95 % heißt für einen wirklich perfekten Rucksack praktisch immer.
 
-**Expeditionen geschafft (Prozent; je Stufe und Spieler 19 bis 57 ganze Expeditionen auf echten Karten, daraus für jeden Kampf die Grenze gemessen und mit den endgültigen Gegnerstärken durchgerechnet):**
+**Expeditionen geschafft (Prozent; bis Stufe 20 je Stufe 19 bis 57, ab Stufe 21 je Stufe 10 bis 40 ganze Expeditionen auf echten Karten, daraus für jeden Kampf die Grenze gemessen und mit den endgültigen Gegnerstärken durchgerechnet):**
 
-@@TAB@@
+| Stufen | perfekt | gut | schlecht |
+|---|---|---|---|
+| 1 und 2 (Bedienung lernen) | 95 | 91 | um 80 |
+| 3 bis 10 (Flüsterwald) | 94 | 65 | 3: 63 · 4: 35 · 5: 21 · 6: 10 · 7: 22 · 8: 37 (wenige Läufe, die Zahlen schwanken) |
+| 11 bis 20 (Kristallgrotte) | 91 | 70 | nicht gemessen |
+| 21 bis 30 | 95 | 88 | nicht gemessen |
+| 31 bis 40 | 96 | 79 | |
+| 41 bis 50 | 94 | 84 | |
+| 51 bis 60 | 95 | 67 | |
+| 61 bis 70 | 94 | 89 | |
+| 71 bis 80 | 97 | 89 | |
+| 81 bis 90 | 95 | 77 | |
+| 91 bis 100 | 92 | 86 | |
 
 - Die Zahl für „gut“ liegt im Mittel über 5 von 9. Härter ging es nicht, ohne dass auch perfekte Rucksäcke öfter verlieren; „perfekt gewinnt“ geht vor.
+- **Ab Stufe 21** liegen perfekt und gut enger beieinander, weil diese Gebiete noch keinen eigenen Schatz haben. Der Abstand wächst erst mit einem eigenen Schatz je Gebiet.
+- **Vorher (0.9.154):** Auf den Stufen ab 21 schaffte auch ein perfekter Packer keine einzige von 58 Expeditionen, die Gegner im letzten Abschnitt waren drei- bis sechsmal so stark wie jetzt.
+- **Kontrolle im echten Ablauf** mit der ersten Fassung der neuen Werte: perfekt 124 von 144 Expeditionen ab Stufe 21 geschafft, schwächste Stufen 25, 45 und 95. Danach sind diese Stellen in zwei Schritten nachgezogen. Neue Karten mit fast fertigen Werten: Stufen 3 bis 20 36 von 40, Stufen 25, 35, 40, 80, 95 und 100 42 von 48; danach mit den endgültigen Werten Stufen 40, 71, 75 und 80 28 von 32. Rund neun von zehn sind also gemessen, nicht hundert Prozent.
 - Perfekte Packer sind an Spielern gemessen, die jede Stufe gleich schaffen (wenig Zusatzbeute), gute an Spielern mit etwa zwei Anläufen je Stufe.
 - **So sind die Kämpfe jetzt verteilt:** Der allererste Kampf jeder Expedition ist leichter als die übrigen, weil dort noch niemand etwas gepackt hat. Danach steigt es je Abschnitt, der letzte Kampf eines Abschnitts ist immer der härteste.
 - **Tabellen:** `AG.PLAN_K.tune` (Stufen 3 bis 20), `AG.PACK.EARLY` (1 und 2), `AG.PACK.AFTER` und `NIVEAU` (ab 21, je Gebiet sieben Werte und ein Niveau je Stufe). Laufende Expeditionen bekommen beim Laden die neue Stärke für alles, was noch kommt (`AG.Pack.staerkeFix`).
