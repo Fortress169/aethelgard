@@ -24,11 +24,11 @@
   const F = AG.FINDS, Q = AG.FIND, sz = [0, 1, 2.05, 4.7, 7.4, 11.5];
   /* Übliche Stärke jeder Wirkung für ein kleines Stück mit einem Stern, das höchstens alle drei Sekunden auslöst. Große Stücke bekommen mehr
      (sz), seltenere im gleichen Maß. Die Zahl am Stück ist die, die im Kampf gilt. */
-  const STD = AG.CHAIN_STD = { atk: 0.022, krit: 0.022, tempo: 0.13, gift: 0.045, nebel: 0.009, stich: 0.038, biene: 0.6, irr: 0.48, hieb: 0.18, heil: 0.018, schild: 0.012, def: 0.9, mana: 8, amp: 0.035, wolf: 0.01, knall: 0.42, stachel: 2 };
+  const STD = AG.CHAIN_STD = { prall: 0.2, bruch: 0.035, beben: 0.014, dumpf: 0.1, atk: 0.022, krit: 0.022, tempo: 0.13, gift: 0.045, nebel: 0.009, stich: 0.038, biene: 0.6, irr: 0.48, hieb: 0.18, heil: 0.018, schild: 0.012, def: 0.9, mana: 8, amp: 0.035, wolf: 0.01, knall: 0.42, stachel: 2 };
   /* Ausgleich der Familien */
-  const FAM = AG.CHAIN_FAM = { jagd: 1.45, dorn: 0.95, bluete: 0.85, mond: 1.3, pilz: 0.92 };
+  const FAM = AG.CHAIN_FAM = { jagd: 1.45, dorn: 0.95, bluete: 0.85, mond: 1.3, pilz: 0.92, kristall: 0.72, erz: 1.2 };
   const MIX = 0.85;   // so stark ist das Was eines Rezepts, gemessen an seinen Teilen
-  const round = (k, v) => { const u = k === 'def' ? 0.5 : k === 'mana' ? 1 : k === 'stachel' || k === 'knall' ? 0.1 : v >= 0.995 ? 0.1 : v >= 0.095 ? 0.01 : 0.005; return Math.max(u, Math.round(v / u) * u); };
+  const round = (k, v) => { const u = k === 'def' ? 0.5 : k === 'mana' ? 1 : k === 'stachel' || k === 'knall' || k === 'dumpf' ? 0.1 : v >= 0.995 ? 0.1 : v >= 0.095 ? 0.01 : 0.005; return Math.max(u, Math.round(v / u) * u); };
   const famK = f => f.length ? f.reduce((a, q) => a * FAM[q], 1) ** (1 / f.length) : 1;
   const was = (a, n, p, fam) => { const o = {}; for (const k in a) o[k] = +round(k, a[k] * STD[k] * sz[n] * (p || 3) / 3 * famK(fam)).toFixed(3); return o; };
 
@@ -163,15 +163,18 @@
   const form = s => { if (/^\d/.test(s)) { const b = s.split('x').map(Number); return { b, n: b[0] * b[1] }; }
     const z = s.split('/'), m = z.flatMap((r, y) => [...r].map((c, x) => c === 'X' ? [x, y] : 0).filter(Boolean)); return { b: [z[0].length, z.length], n: m.length, m }; };
   /* Ein Stück löst im Kampf aus (Medaillon, Zählwerk), wenn es ein Wann hat oder eine besondere Wirkung (med) */
-  const put = (id, name, B, o) => {
-    F['f_' + id] = Object.assign({ name, icon: 'itm-f_' + id, at: 1, wald: 1 }, B, { fx: {}, w: [], p: 0, a: {}, price: B.n, count: o.w && o.w.length ? 'max' : 'sum' }, o, o.w && o.w.length ? { med: 1 } : null); };
-  L.forEach(([id, name, fam, b, w, p, a, o, desc]) => { const f = fams(fam), B = form(b); put(id, name, B, Object.assign({ fam: f, w: w ? w.split(' ') : [], p, a: was(a, B.n, p, f || []), rel: a, desc }, o)); });
-  G.forEach(([id, name, fam, w, p, o, desc]) => put(id, name, form('1x1'), Object.assign({ fam: fams(fam), w: w ? w.split(' ') : [], p, glanz: 1, pick: 1, price: 0, desc }, o)));
+  const put = (id, name, B, o, mehr) => {
+    F['f_' + id] = Object.assign({ name, icon: 'itm-f_' + id, at: 1, wald: 1 }, B, { fx: {}, w: [], p: 0, a: {}, price: B.n, count: o.w && o.w.length ? 'max' : 'sum' }, o, o.w && o.w.length ? { med: 1 } : null, mehr); };
+  const bau = (L, G, R, RA, mehr) => {
+  L.forEach(([id, name, fam, b, w, p, a, o, desc]) => { const f = fams(fam), B = form(b); put(id, name, B, Object.assign({ fam: f, w: w ? w.split(' ') : [], p, a: was(a, B.n, p, f || []), rel: a, desc }, o, mehr)); });
+  G.forEach(([id, name, fam, w, p, o, desc]) => put(id, name, form('1x1'), Object.assign({ fam: fams(fam), w: w ? w.split(' ') : [], p, glanz: 1, pick: 1, price: 0, desc }, o, mehr)));
   R.forEach(([id, name, x, y, desc, b, eig]) => { const A = F['f_' + x], B = F['f_' + y], f = [...new Set([...(A.fam || []).slice(0, (B.fam || []).length > 0 && !(B.fam || []).includes((A.fam || [])[0]) ? 1 : 2), ...(B.fam || [])])].slice(0, 2), p = Math.max(A.p, B.p), a = {};
     // wer dadurch seltener auslöst als sein Teil, bekommt dessen Wirkung im gleichen Maß stärker
     [[x, A], [y, B]].forEach(([q, D]) => { const v = RA[q] ? was(RA[q], D.n, p, D.fam) : D.a; for (const k in v) a[k] = +((a[k] || 0) + round(k, v[k] * (RA[q] ? 1 : p / D.p) * (eig || MIX))).toFixed(3); });
-    put(id, name, form(b || '1x1'), { fam: f.length ? f : undefined, w: [...new Set([...A.w, ...B.w])], p, a, z: A.z || B.z, mix: ['f_' + x, 'f_' + y], price: A.price + B.price, desc }); });
-  AG.WALD = { L: L.map(l => 'f_' + l[0]), G: G.map(l => 'f_' + l[0]), R: R.map(l => 'f_' + l[0]) };
+    put(id, name, form(b || '1x1'), { fam: f.length ? f : undefined, w: [...new Set([...A.w, ...B.w])], p, a, z: A.z || B.z, mix: ['f_' + x, 'f_' + y], price: A.price + B.price, desc }, mehr); });
+  };
+  bau(L, G, R, RA);
+  AG.WALD = { bau, L: L.map(l => 'f_' + l[0]), G: G.map(l => 'f_' + l[0]), R: R.map(l => 'f_' + l[0]) };
   AG.MIXES = Object.keys(F).filter(k => F[k].mix);
 
   /* ---------- Stand im Rucksack ---------- */
@@ -184,11 +187,11 @@
   /* Ein reiner Auslöser hat keine Zahl, die mit den Sternen wachsen könnte: Er löst mit zwei Sternen doppelt und mit drei dreimal so oft aus */
   AG.waldP = f => { const D = AG.waldDef(f); return D.p ? D.p / (f.fl || 1) / (AG.nurZ(D) ? AG.findStars(f) : 1) : 0; };
   /* Was dem Träger immer gilt: { Wirkung: Wert } */
-  const FEST = ['rise', 'full', 'crown', 'root', 'wardUp'];
+  const FEST = ['rise', 'full', 'crown', 'root', 'wardUp', 'rost', 'bag'];
   AG.waldFx = f => {
     const D = AG.waldDef(f), m = AG.waldM(f), e = {}, add = (k, v) => { e[k] = (e[k] || 0) + v; };
     for (const k in D.fx) {
-      if (k === 'grow') { const g = (f.gr || 0) / 100 * m / AG.findStars(f); add('atkP', g); add('hpP', g); }
+      if (k === 'gold' || k === 'egg' || k === 'bag') continue; else if (k === 'grow') { const g = (f.gr || 0) / 100 * m / AG.findStars(f); add('atkP', g); add('hpP', g); }
       else if (k === 'ward') add(k, AG.findStars(f));
       else if (k !== 'lift') add(k, D.fx[k] * (FEST.includes(k) ? 1 : m));
     }

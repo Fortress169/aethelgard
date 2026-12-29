@@ -50,11 +50,13 @@
     gift: { g: 'gift', s: wer, v: 'vergiftet', r: () => 'einen Gegner' }, nebel: { g: 'gift', s: wer, v: 'vergiftet', r: () => 'alle Gegner' },
     knall: { g: 'knall', s: () => 'das Gift', v: 'explodiert', r: n => `beim Gegner mit dem meisten Gift und macht den Schaden von ${n} Sekunden auf einmal` },
     stich: { g: 'stich', s: () => 'Dornen', v: 'stechen', r: n => `einen Gegner und machen ${n} Schaden` }, stachel: { g: 'stich', s: () => 'Dornen', v: 'stechen', r: n => `einen Gegner und machen ${n} Schaden, mehr mit jeder Rüstung` },
-    biene: { g: 'biene', s: () => 'eine Biene', v: 'sticht', r: n => `einen Gegner und macht ${n} Schaden` }, irr: { g: 'irr', s: () => 'Irrlichter', v: 'treffen', r: n => `drei Gegner und machen je ${n} Schaden` }
+    biene: { g: 'biene', s: () => 'eine Biene', v: 'sticht', r: n => `einen Gegner und macht ${n} Schaden` }, prall: { g: 'prall', s: () => 'Splitter', v: 'treffen', r: n => `einen Gegner und machen ${n} der Schildstärke als Schaden` },
+    bruch: { g: 'bruch', s: () => 'ein Gegner', v: 'verliert', r: n => `${n} seiner Rüstung${ENDE}` }, beben: { g: 'bruch', s: () => 'alle Gegner', v: 'verlieren', r: n => `${n} ihrer Rüstung${ENDE}` },
+    dumpf: { g: 'dumpf', s: () => 'ein Gegner', v: 'wird', r: n => `für ${n} Sekunden betäubt` }, irr: { g: 'irr', s: () => 'Irrlichter', v: 'treffen', r: n => `drei Gegner und machen je ${n} Schaden` }
   };
   /* Wird der Held ohnehin gerade geheilt, trifft er ohnehin einen Gegner oder nutzt er seine Fähigkeit, klingt es anders */
-  const NOCH = { heil: { bei: 'heil', w: { g: 'heil', s: wer, v: 'bekommt', r: n => `weitere ${n} Leben` } }, gift: { bei: 'treffer', w: { g: 'gift', s: wer, v: 'vergiftet', r: () => 'ihn' } }, amp: { bei: 'faehig', nur: 1, w: { g: 'amp', s: () => 'sie', v: 'wird', r: n => `${n} stärker` } } };
-  const FOLGE = ['mehr', 'wolf', 'heil', 'gibt', 'amp', 'tempo', 'hieb', 'gift', 'knall', 'stich', 'biene', 'irr'];
+  const NOCH = { bruch: { bei: 'treffer', w: { g: 'bruch', s: () => 'der Gegner', v: 'verliert', r: n => `${n} seiner Rüstung${ENDE}` } }, heil: { bei: 'heil', w: { g: 'heil', s: wer, v: 'bekommt', r: n => `weitere ${n} Leben` } }, gift: { bei: 'treffer', w: { g: 'gift', s: wer, v: 'vergiftet', r: () => 'ihn' } }, amp: { bei: 'faehig', nur: 1, w: { g: 'amp', s: () => 'sie', v: 'wird', r: n => `${n} stärker` } } };
+  const FOLGE = ['mehr', 'wolf', 'heil', 'gibt', 'amp', 'tempo', 'hieb', 'gift', 'knall', 'stich', 'prall', 'bruch', 'dumpf', 'biene', 'irr'];
   /* Alle Wirkungen a (Reihenfolge nach FOLGE) als Sätze hinter dem Satzanfang w */
   const taten = (w, a, n, z, ev, ruht) => {
     /* Bei mehreren Wirkungen steht der Schaden gleich beim Gift, und was bis zum Ende hält, steht nur einmal da */
@@ -78,7 +80,7 @@
   };
 
   /* ---------- Was immer gilt ---------- */
-  const GIB = { atkP: n => `${n} mehr Angriff`, hpP: n => `${n} mehr Leben`, crit: n => `${n} Krit-Chance`, def: n => `${n} Rüstung`, amp: n => `${n} stärkere Fähigkeiten`, healUp: n => `${n} mehr Heilung` };
+  const GIB = { atkP: n => `${n} mehr Angriff`, hpP: n => `${n} mehr Leben`, crit: n => `${n} Krit-Chance`, def: n => `${n} Rüstung`, amp: n => `${n} stärkere Fähigkeiten`, healUp: n => `${n} mehr Heilung`, hold: n => `${n} stärkere Schilde` };
   const stueck = f => `${AG.FAMS[f].name}-Stück`, stuecke = f => f === '*' ? 'Fundstücke' : f === 'uhr' ? 'Fundstücke' : `${AG.FAMS[f].name}-Stücke`;
   const MAL = { 1: 'einmal', 2: 'zweimal', 3: 'dreimal' }, FACH = { 2: 'doppelt', 3: 'dreifach', 4: 'vierfach', 5: 'fünffach', 6: 'sechsfach' };
   const wald = (f, a) => {
@@ -99,13 +101,22 @@
     if (j) {
       const g = und(Object.keys(j.fx).map(k => GIB[k](k === 'def' ? statt(zahl(j.fx.def * s), v0 && zahl(j.fx.def * v0)) : pr(j.fx[k]))));
       if (j.t === 'ecke') return [`Liegt es in einer Ecke des Rucksacks, bekommt der anliegende Held ${g}.`];
-      const fuer = { sack: () => `jedes ${stueck(j.f)} im Rucksack. Es zählt selbst mit`, zeug: () => 'jede anliegende Ausrüstung', waffe: () => 'jede anliegende Waffe', farben: () => 'jede Familie, von der ein Fundstück anliegt', leer: () => 'jedes leere Feld daneben' }[j.t]();
+      const fuer = { sack: () => `jedes ${stueck(j.f)} im Rucksack. Es zählt selbst mit`, zeug: () => 'jede anliegende Ausrüstung', waffe: () => 'jede anliegende Waffe', farben: () => 'jede Familie, von der ein Fundstück anliegt', leer: () => 'jedes leere Feld daneben', funde: () => 'jedes anliegende Fundstück', sterne: () => 'jeden Stern der anliegenden Fundstücke' }[j.t]();
       return [`Gibt dem anliegenden Helden ${g} für ${fuer}.`];
     }
+    if (D.nb && D.nb.f === 'reihe') return [`Alle Fundstücke in derselben Reihe lösen ${pr(D.nb.fl)} öfter aus.`];
+    if (D.nb && D.nb.f === 'einzig') return [`Liegt genau ein Fundstück an, wirkt dieses ${pr(D.nb.st)} stärker.`];
     if (D.nb) { const b = D.nb; return [b.f === 'uhr' ? `Anliegende Fundstücke, die alle paar Sekunden wirken, tun das ${pr(b.fl)} öfter.` : `Alle anliegenden ${stuecke(b.f)} ${b.st ? 'wirken' : 'lösen'} ${pr(b.st || b.fl)} ${b.st ? 'stärker' : 'öfter aus'}.`]; }
+    if (D.eq && D.eq.schild) return ['Bekommt einer deiner Helden einen Schild, zählt das auch als genutzte Fähigkeit und löst die gleichen Fundstücke aus.'];
+    if (D.eq && D.eq.treffer) return ['Jeder Treffer deiner Helden zählt auch als kritischer Treffer und löst die gleichen Fundstücke aus.'];
     if (D.eq) return [{ faehig: 'Jeder kritische Treffer deiner Helden zählt auch als genutzte Fähigkeit und löst die gleichen Fundstücke aus.', krit: 'Wird einer deiner Helden getroffen, zählt das auch als kritischer Treffer und löst die gleichen Fundstücke aus.', gift: 'Wird einer deiner Helden geheilt, zählt das auch als Vergiftung und löst die gleichen Fundstücke aus.' }[Object.values(D.eq)[0]]];
     if (D.alle) { const A = D.alle; return [A.t === 'farben' ? `Alle Fundstücke wirken ${pct(A.st)} stärker für jede Familie, die im Rucksack liegt.` : `Alle Fundstücke, die ${A.t === 'gross' ? 'mehr als ein' : 'nur ein'} Feld brauchen, wirken ${pct(A.st)} stärker.`]; }
     const x = D.fx;
+    if (x.gold) return [`Nach jedem Sieg bekommst du ${statt(String(x.gold * s), v0 && String(x.gold * v0))} Sternfunken mehr.`];
+    if (x.egg) return [`Nach ${x.egg} Siegen schlüpft daraus der Kristalldrache.${f.br ? ` Noch ${x.egg - f.br}.` : ''}`];
+    if (x.bag) return ['Der Rucksack ist sofort so groß wie sonst erst im letzten Abschnitt.'];
+    if (x.rost) return [`Jeder Treffer deiner Helden nimmt dem Gegner ${pct(x.rost)} seiner Rüstung${ENDE}.`];
+    if (x.hold && D.glanz) return ['Alle Schilde deiner Helden halten doppelt so viel aus.'];
     if (x.lift) return ['Alle anliegenden Fundstücke zählen einen Stern mehr, höchstens aber drei Sterne.'];
     if (x.grow) { const w = v => `${zahl(x.grow * v)}${NB}%`; return [`Nach jedem Sieg bekommt der anliegende Held ${statt(w(s), v0 && w(v0))} mehr Angriff und Leben. Das bleibt für die ganze Expedition.${f.gr ? ` Bisher sind es ${zahl(f.gr)}${NB}%.` : ''}`]; }
     if (x.ward) { const q = z => z > 1 ? `Die ersten ${z}` : 'Der erste'; return [s > 1 ? `Die ersten ${v0 ? `<b>${s}</b>` : s} Großangriffe auf den anliegenden Helden gehen in jedem Kampf daneben.` : 'Der erste Großangriff auf den anliegenden Helden geht in jedem Kampf daneben.', `Dabei bekommen alle Helden einen Schild, der ${a[0].n.replace(/^\+/, '')} Schaden abfängt.`]; }

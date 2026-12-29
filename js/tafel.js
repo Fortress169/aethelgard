@@ -3,17 +3,18 @@
    Antippen zeigt unten, was es macht, und hebt die Reihe hervor, zu der es passt.
      AG.Tafel.open({ id: gleich markiertes Stück, onClose })   aus dem Laden (js/screens/shop.js) */
 (function () {
-  const FAM = ['jagd', 'dorn', 'bluete', 'mond', 'pilz'];
-  const WENN = { jagd: 'trifft kritisch', dorn: 'wird getroffen', mond: 'nutzt Fähigkeit', bluete: 'wird geheilt', pilz: 'vergiftet' };
-  const DANN = { jagd: 'Angriff', dorn: 'Schild', mond: 'Mana', bluete: 'Heilung', pilz: 'Gift' };
+  let FAM = ['jagd', 'dorn', 'bluete', 'mond', 'pilz'];
+  const ts = () => { const r = AG.Expedition.run(); return r && r.ts ? 1 : 0; };
+  const WENN = { jagd: 'trifft kritisch', dorn: 'wird getroffen', mond: 'nutzt Fähigkeit', bluete: 'wird geheilt', pilz: 'vergiftet', kristall: 'bekommt Schild', erz: 'trifft' };
+  const DANN = { jagd: 'Angriff', dorn: 'Schild', mond: 'Mana', bluete: 'Heilung', pilz: 'Gift', kristall: 'Schild', erz: 'Wucht' };
   /* Was das Ergebnis in der nächsten Reihe bewirkt (Regel: js/chain.js) */
-  const PASST = { jagd: 'Mehr Angriff macht Krits stärker', dorn: 'Mit Schild hält er mehr Treffer aus', mond: 'Mana bringt die Fähigkeit schneller', bluete: 'Heilung löst diese Reihe aus', pilz: 'Gift löst diese Reihe aus' };
+  const PASST = { jagd: 'Mehr Angriff macht Krits stärker', dorn: 'Mit Schild hält er mehr Treffer aus', mond: 'Mana bringt die Fähigkeit schneller', bluete: 'Heilung löst diese Reihe aus', pilz: 'Gift löst diese Reihe aus', kristall: 'Schild löst diese Reihe aus', erz: 'Wucht bricht die Rüstung der Gegner' };
   const plain = s => String(s).replace(/\u00ad/g, '');
   AG.Tafel = {
     /* → { rein: { Familie: [Stücke] }, zwei: { 'a>c': Stück } } */
     ordnung() {
-      const F = AG.FINDS, rein = {}, zwei = {}; FAM.forEach(f => { rein[f] = []; });
-      Object.keys(F).forEach(id => { const D = F[id]; if (!D.wald || D.mix || D.glanz || !D.fam) return; if (D.fam.length > 1) zwei[D.fam[0] + '>' + D.fam[1]] = id; else rein[D.fam[0]].push(id); });
+      const F = AG.FINDS, rein = {}, zwei = {}; FAM = ts() ? ['jagd', 'mond', 'pilz', 'kristall', 'erz'] : ['jagd', 'dorn', 'bluete', 'mond', 'pilz']; FAM.forEach(f => { rein[f] = []; });
+      Object.keys(F).forEach(id => { const D = F[id]; if (!D.wald || D.mix || D.glanz || !D.fam || !AG.inTreasure(id, ts())) return; if (ts() && id === 'f_kristalldrache') return; if (D.fam.length > 1) zwei[D.fam[0] + '>' + D.fam[1]] = id; else rein[D.fam[0]].push(id); });
       FAM.forEach(f => rein[f].sort((a, b) => F[a].ex - F[b].ex));
       return { rein, zwei };
     },
