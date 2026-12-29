@@ -3123,3 +3123,29 @@ Jedes Paket wird einzeln fertig, geprüft und hochgeladen. Danach testest du, be
 48. **Genaue Auswertung nach dem Kampf** (Nutzer am 26.12.: „Damit man genau analysieren könnte was und wie viel und wie oft er was gemacht hat“, dann „Ja bau das so wie in Skizze 56“). Umgesetzt in Version 0.9.131: Antippen eines Stücks oder eines Helden öffnet ein eigenes Fenster mit großen Zahlen und einer Zeile je Quelle (was, wie oft, wie viel). Bei Fundstücken steht dazu, wodurch sie ausgelöst wurden und was sie danach ausgelöst haben. Der Kampf selbst ist unverändert: Gleiche Kämpfe mit alter und neuer Version enden gleich.
 
 Damit ist das Konzept für alle vier Systeme entschieden. Umgesetzt wird erst nach dem ausdrücklichen Okay des Nutzers.
+
+## Frage vom 29.12.2026: Warum scheitern die Freunde spätestens auf Stufe 4? (gemessen mit 0.9.154, nichts geändert)
+
+Simulierte Neulinge ab Stufe 1, ganze Expeditionen auf echten Karten, mit Beute, Training, Häusern und Verkauf.
+
+| Spieler | Stufe 3 | Stufe 4 |
+|---|---|---|
+| kauft drauflos, räumt nie um, stellt zufällig auf | 0 von 180 | nie erreicht |
+| packt vernünftig, aber nicht gründlich | 8 von 80 | 3 von 95 |
+| packt fast perfekt, prüft sechs Aufstellungen | 5 von 9 | 5 von 19 |
+
+Je 24 Expeditionen auf Stufe 4 aus demselben Stand, mit je einer Schwäche:
+
+| Schwäche | geschafft | Kampfkraft am Ende von Abschnitt 1 / 2 (Mustergruppe = 1) |
+|---|---|---|
+| keine | 4 | 1,8 / 5,4 |
+| stellt zufällig auf | 2 | 1,8 / 5,0 |
+| verschmilzt nie | 2 | 1,5 / 4,0 |
+| würfelt nie | 1 | nicht ausgewertet |
+| packt nur kurz überlegt | 1 | 1,4 / 2,2 |
+| räumt nie um | 0 | 1,1 / 2,8 |
+| legt Stücke irgendwohin | 0, alle enden in Abschnitt 1 | 0,9 / – |
+
+- Wiederholen hilft kaum: 15 Anläufe auf Stufe 3 machen die Gruppe 20 % stärker, sie kommt trotzdem nicht weiter (1,8 gegen 2,1 Siege).
+- Das Spiel zeigt woandershin: Die Gefahr auf der Karte sagt „Dein Trupp ist dafür zu schwach – verstärke ihn vorher.“ Nach einer Niederlage nennt der Igel nur, wer zuerst fiel; warum ein Stück still blieb, sagt er nur nach Siegen (js/igel.js, bilanz).
+- Dorfkasse: Sie öffnet erst mit Stufe 8, und im Dorf deutet vorher nichts auf sie hin.
