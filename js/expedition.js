@@ -130,9 +130,9 @@
       item: kind === 'elite' || kind === 'boss', chance: kind === 'fight' };
     // Gegner wachsen mit: später hat man meist schon verschmolzene ★★-Helden. Dazu der Ausgleich für den Rucksack (AG.PACK.EASE),
     // für die Fundstücke (AG.PACK.FIND; fm merkt sich der Kampf, damit die Probe ihn der Gruppe zurechnen kann) und der feste
-    // Aufschlag für Sternfelder (AG.PACK.STARS; für alle gleich, sx merkt sich der Kampf). af: der Zuschlag ab Stufe 21 (AG.PACK.AFTER), auch für die Probe
+    // Aufschlag für Sternfelder (AG.PACK.STARS; für alle gleich, sx merkt sich der Kampf). af: der Zuschlag ab Stufe 21 (AG.PACK.AFTER)
     const fm = AG.PACK.finds(st.n, sec), sx = AG.PACK.stars(st.n, sec), af = AG.PACK.after(st.n, sec, step), mul = (1 + sec * 0.1) * AG.PACK.ease(st.n, sec) * af * fm * sx;
-    const out = { name, plan: hasPlan ? plan : undefined, big: big.length ? big : undefined, boss: kind === 'boss', guard, elite: kind === 'elite', scale, mul, zh: st.n > 2 * AG.PATH_PER && af > 1 ? AG.zaeh(st.n, af) : undefined, fm: fm > 1 ? fm : undefined, af: st.n > 2 * AG.PATH_PER && af > 1 ? af : undefined, sx: sx > 1 ? sx : undefined, foes, reward, aff, call: [...P0.base].sort((a, b) => AG.COMBAT[a].hp - AG.COMBAT[b].hp)[0] };
+    const out = { name, plan: hasPlan ? plan : undefined, big: big.length ? big : undefined, boss: kind === 'boss', guard, elite: kind === 'elite', scale, mul, zh: st.n > 2 * AG.PATH_PER && af > 1 ? AG.zaeh(st.n, af) : undefined, fm: fm > 1 ? fm : undefined, sx: sx > 1 ? sx : undefined, foes, reward, aff, call: [...P0.base].sort((a, b) => AG.COMBAT[a].hp - AG.COMBAT[b].hp)[0] };
     // Endboss: welche zwei Echos er bei der Verwandlung ruft
     if (kind === 'boss' && P.boss && AG.COMBAT[P.boss].next) out.echoes = echoesFor(st);
     return out;

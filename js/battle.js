@@ -610,22 +610,23 @@
     /* Einschätzung einer Stufe auf der Gebietskarte → { lv: 0 „Gut machbar", 1 „Fordernd", 2 „Schwer", 3 „Sehr schwer", rec, own }.
        · Flüsterwald ab Stufe 3 und Kristallgrotte (feste, an der Mustergruppe geeichte Gegner): Vergleich der Kampfkraft am Ende der Expedition –
          die typische eigene Gruppe (stärkste Helden des Trupps, zwei davon ★★, von ihrer Ausrüstung das, was bis dahin
-         in den Rucksack passt, E.packBest) gegen die Mustergruppe der Stufe, beide ohne Fundstücke.
+         in den Rucksack passt, E.packBest) gegen die Mustergruppe der Stufe, beide ohne Fundstücke. Ab Stufe 21 gegen die
+         gemessene Kampfkraft der Stufe (AG.PACK.need).
          REC: ab welchem Verhältnis es „Gut machbar", „Fordernd" bzw. „Schwer" heißt (gemessen an durchgespielten Expeditionen, KONZEPT.md).
-       · sonst eine Probe: Wie stark müsste dieser Trupp sein, um den Schlusskampf meist (≥ 60 %) zu schlagen? Angenommen wird
+       · Stufen 1 und 2 eine Probe: Wie stark müsste dieser Trupp sein, um den Schlusskampf meist (≥ 60 %) zu schlagen? Angenommen wird
          dieselbe typische Gruppe, die Hälfte davon ★★. */
     REC: [1.3, 1.2, 1],
     recPower(stage, trupp) { return seeded(7, () => this._recPower(stage, trupp)); },
     _recPower(stage, trupp) {
       const E = AG.Expedition, ids = trupp.slice().sort((a, b) => AG.heroPower(b) - AG.heroPower(a)).slice(0, E.teamSize());
       const all = trupp.reduce((a, k) => a + AG.heroPower(k), 0), last = E.SECTIONS * 3 - 1;
-      if (E.fixedOn(stage)) {
+      if (E.fixedOn(stage) || AG.treasureAt(stage)) {
         const typ = E.packBest(ids, last), mine = ids.reduce((x, id, j) => x + AG.heroPower(id, null, typ[id], j < E.SECTIONS - 1 ? 2 : 1), 0);
-        const q = mine / E.musterTeam(stage, E.SECTIONS - 1, last, true).reduce((x, m) => x + AG.statPower(m.id, m.stats), 0);
+        const q = mine / (E.fixedOn(stage) ? E.musterTeam(stage, E.SECTIONS - 1, last, true).reduce((x, m) => x + AG.statPower(m.id, m.stats), 0) : AG.PACK.need(stage));
         return { lv: this.REC.filter(v => q < v).length, rec: Math.round(all / q / 50) * 50, own: Math.round(all), q };
       }
       const st = AG.stage(stage), fight = E._fight(st.region.id, E.SECTIONS - 1, E.PER - 1, st.kind === 'normal' ? 'elite' : 'boss', stage);
-      const half = Math.floor(ids.length / 2), typ = E.packTypical(ids, E.SECTIONS * 3 - 1), fm = (fight.fm || 1) * (fight.af || 1);   // so viel bringt der Rucksack typischerweise
+      const half = Math.floor(ids.length / 2), typ = E.packTypical(ids, E.SECTIONS * 3 - 1), fm = fight.fm || 1;   // fm: was Fundstücke typischerweise bringen
       const team = k => { const used = new Set();
         return ids.map((id, j) => {
           const st = AG.heroStats(id, j < half ? 2 : 1, null, typ[id]); st.hp *= k * fm; st.atk *= k * fm;

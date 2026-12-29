@@ -1165,12 +1165,23 @@ AG.PACK = {
      Im Flüsterwald gleicht die Grundausrüstung den kleinen Unterschied aus. Fundstücke (2b) gleicht FIND aus; mit 2c bis 2e (mehr Kraft aus dem Rucksack) neu messen. */
   EASE: [[1, 1, 1], [0.82, 0.9, 0.93], [0.7, 0.78, 0.83], [0.68, 0.76, 0.81], [0.66, 0.71, 0.78], [0.64, 0.69, 0.76], [0.6, 0.65, 0.7]],
   ease(stage, sec) { const e = this.EASE[Math.max(0, Math.min(this.EASE.length - 1, Math.floor(((stage || 1) - 1) / AG.PATH_PER)))]; return e[Math.max(0, Math.min(2, sec || 0))]; },
-  /* Zuschlag für die Gebiete, die noch nicht an der Mustergruppe geeicht sind (ab Stufe 21): Segen, Training und Begegnungen machen den
-     eigenen Trupp seit 0.9.118 stärker, eins von drei nach jedem Sieg seit 0.9.119 noch einmal, und die Kämpfe dort waren ohnehin leichter als
-     auf Stufe 20. Nie im Auftaktkampf, vor dem man noch nichts entscheiden konnte. Drittes Gebiet (erste Zeile): an ganzen Expeditionen der
-     Stufen 21 bis 25 gemessen. Danach im selben Verhältnis mitgezogen, damit nichts leichter wird – jedes Gebiet bekommt mit seinem Paket
-     eine eigene Eichung. */
-  AFTER: [[1.55, 1.55, 3.4, 3.4, 4.5, 4.5], [1.33, 1.33, 1.96, 1.96, 2.46, 2.46]],
+  /* Zuschlag für die Gebiete, die noch nicht an der Mustergruppe geeicht sind: je Gebiet ab Stufe 21 eine Zeile, darin je Abschnitt die Kämpfe
+     und sein letzter. Nie im Auftaktkampf, vor dem man noch nichts entscheiden konnte. Gemessen mit dem großen Rucksack der Kristallgrotte an
+     ganzen Expeditionen mit je 16 Spielern, die bis dahin mitgewachsen sind (Beute, Training, Häuser, Aufstieg, sechster Held): Etwa jede
+     vierte Expedition gelingt. Jedes Gebiet bekommt mit seinem eigenen Paket eine eigene Eichung wie der Flüsterwald. */
+  AFTER: [
+    [2.4, 2.6, 6.2, 8.6, 15.5, 20.5],
+    [3.4, 3.7, 6.5, 9.2, 16, 21],
+    [2.1, 2.5, 4.6, 6.2, 11.5, 13],
+    [3, 3.2, 6.3, 8, 14, 18.7],
+    [2.5, 2.55, 4.2, 6, 9.9, 13.6],
+    [2.6, 2.9, 5.5, 7.5, 12.4, 17.5],
+    [2.1, 2.1, 4.4, 6.6, 11, 14.5],
+    [2, 2.15, 3.5, 4.9, 8.4, 11.2]],
+  /* So stark ist die typische Gruppe am Ende einer Expedition, wenn sie der Stufe gerade gewachsen ist: für die Einschätzung auf der
+     Gebietskarte ab Stufe 21 (AG.Battle.recPower), gemessen an denselben Spielern. Dazwischen wird gerade verbunden. */
+  NEED: [[20, 13100], [30, 15600], [40, 16800], [50, 18000], [60, 18900], [70, 20400], [80, 22700], [90, 24300], [100, 25400]],
+  need(stage) { const N = this.NEED, i = Math.max(1, N.findIndex(x => x[0] >= stage)), [a, p] = N[i - 1], [b, q] = N[i]; return p + (q - p) * (stage - a) / (b - a); },
   /* Die Stufen 1 und 2 haben noch keine Kampfpläne und werden deshalb nicht geeicht. Gemessen mit dem großen Rucksack: Ein guter Packer schafft
      auf Stufe 1 fast jede Expedition (88 %), auf Stufe 2 etwa zwei von drei (69 %), ohne Plan jede zweite und jede fünfte. Ohne den Zuschlag
      verlor auf Stufe 1 niemand einen Kampf. */
