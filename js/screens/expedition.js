@@ -446,6 +446,8 @@ AG.Screens.expedition = {
       ${big ? '' : `<button class="fw-q" data-a="skip">Keins nehmen: +${E.skipCoins(r)}${star}</button>`}`,
       { center: true, noClose: true, bare: true, wrap: 'fw-wrap', cls: 'gift fw' });
     const q = x => s.el.querySelector(x), take = q('[data-a=take]'), skip = q('[data-a=skip]'), box = q('.fw-d'), cards = [...s.el.querySelectorAll('[data-g]')];
+    // ein sehr langer Name wird etwas kleiner geschrieben, damit er in der Karte bleibt
+    cards.forEach(c => { const b = c.querySelector('b'), g = document.createRange(); g.selectNodeContents(b); for (let f = parseFloat(getComputedStyle(b).fontSize); f > 11.5 && g.getBoundingClientRect().width > b.clientWidth + 3;) b.style.fontSize = `${f -= 0.5}px`; });
     let sel = null; const sagt = AG.Igel && AG.Igel.wahl(w, big && wald);   // im Flüsterwald erklärt der Igel, was ein Leitstück ist
     const mark = id => {
       sel = id;

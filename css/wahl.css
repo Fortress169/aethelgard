@@ -1,7 +1,7 @@
 /* Fenster „Wähle ein Fundstück“, „Wähle dein Leitstück“ und „Wähle ein Glanzstück“ (Expedition.chooseGift) */
 .fw-wrap .sheet-backdrop { background: radial-gradient(ellipse 300px 230px at 50% 41%, rgba(255,206,110,.34), rgba(255,180,80,.10) 55%, transparent 75%), rgba(12,8,24,.965); }
 .sheet-wrap.center.fw-wrap { padding: var(--sat) 0 var(--sab); }
-.sheet-wrap.center .sheet.fw { width: 393px; max-width: none; max-height: none; overflow: visible; padding: 20px 10px 0; box-sizing: border-box; background: none; border: 0; border-radius: 0; display: flex; flex-direction: column; align-items: center;
+.sheet-wrap.center .sheet.fw { --kw: 119px; --kg: 8px; width: 393px; max-width: none; max-height: none; overflow: visible; padding: 20px 10px 0; box-sizing: border-box; background: none; border: 0; border-radius: 0; display: flex; flex-direction: column; align-items: center;
   font-family: var(--body); color: #ffe9c0; transform: none; }
 .fw * { box-sizing: border-box; }
 .fw button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
@@ -11,7 +11,7 @@
 .fw-t small { position: absolute; left: 0; right: 0; top: -20px; font: 700 12.5px/16px var(--body); letter-spacing: .16em; text-transform: uppercase; color: #ffd98a; }
 .fw-t b { position: absolute; left: 0; right: 0; top: 19px; font: 700 19.5px/28px var(--head); }
 /* Karten */
-.fw-c { flex: none; display: grid; grid-template-columns: repeat(3, 119px); gap: 8px; }
+.fw-c { flex: none; display: grid; grid-template-columns: repeat(3, var(--kw)); gap: var(--kg); }
 .fw-k { --ah: 116px; --ih: 84px; position: relative; top: 0; height: calc(var(--ah) + 146px); padding: 0; border: 0; background: none; color: #3a2210; text-align: center; cursor: pointer; }
 .fw-k::before { content: ''; position: absolute; inset: 2px; border-radius: 8px; box-shadow: 0 5px 10px rgba(0,0,0,.6); }
 .fw-k .in { position: absolute; inset: 6px; border-radius: 5px; overflow: hidden; background: linear-gradient(180deg, #fdf3da, #f1dcae); }
@@ -36,8 +36,8 @@
 .fw-k.on { top: -6px; } .fw-k.on::before { box-shadow: 0 0 0 3px #ffe6a0, 0 0 20px 6px rgba(255,196,80,.95); }
 .fw-k:active { opacity: .85; }
 /* Pergament: was es genau macht. --fh = so hoch, wie es der längste der drei Texte braucht (chooseGift) */
-.fw-d { position: relative; flex: none; width: 373px; height: var(--fh, 212px); margin-top: var(--fo, 30px); text-align: left; }
-.fw-d .zg { position: absolute; top: -9px; left: 48.500px; width: 22px; height: 12px; } .fw-d .zg.p1 { left: 175.500px; } .fw-d .zg.p2 { left: 302.500px; }
+.fw-d { position: relative; flex: none; width: calc(var(--kw) * 3 + var(--kg) * 2); height: var(--fh, 212px); margin-top: var(--fo, 30px); text-align: left; }
+.fw-d .zg { position: absolute; top: -9px; left: calc(var(--kw) / 2 - 11px); width: 22px; height: 12px; } .fw-d .zg.p1 { left: calc(var(--kw) * 1.5 + var(--kg) - 11px); } .fw-d .zg.p2 { left: calc(var(--kw) * 2.5 + var(--kg) * 2 - 11px); }
 .fw-d .bg { position: absolute; inset: 0; border: 20px solid transparent; border-image: url(../assets/ui/parchment.webp) 90 fill / 20px stretch; filter: drop-shadow(0 5px 8px rgba(0,0,0,.5)); }
 .fw-d.leer { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; color: #ffe0a3; text-shadow: 0 1px 3px #000; }
 .fw-d.leer b { font: 700 20px/26px var(--head); } .fw-d.leer span { font: 600 14.5px/19px var(--body); color: #e4c491; }
@@ -57,3 +57,6 @@
   .fw-k { --ah: 92px; --ih: 68px; }
   .fw-d { --fo: 28px; } .fw-n { margin-top: 6px; } .fw-b { margin-top: 8px; } .fw-q { margin-top: 0; height: 38px; }
 }
+/* Schmale Geräte: Karten und Pergament behalten einen Rand */
+@media (max-width: 379px) { .sheet-wrap.center .sheet.fw { --kg: 5px; } }
+@media (max-width: 370px) { .sheet-wrap.center .sheet.fw { --kw: 113px; } .fw-t { width: 338px; } .fw-b { width: 338px; } .fw-k b { left: 10px; right: 10px; font-size: 13.5px; } .fw-k p { left: 11px; right: 11px; } }

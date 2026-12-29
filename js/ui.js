@@ -172,10 +172,11 @@
   };
   /* Kampfkraft einer Wirkung a (js/worte.js, WAS), die r-mal je Sekunde kommt: D = Schaden, T = Zähigkeit, M = Wert eines Punkts Mana des Trägers.
      Was bis zum Kampfende bleibt, zählt mit dem, was sich in etwa 10 Sekunden ansammelt. */
+  const satt = v => v > 0.06 ? 0.06 * (1 + Math.log(v / 0.06)) : v;   // immer noch mehr Schild bringt immer weniger: Unverwundbar allein gewinnt keinen Kampf
   AG.chainPower = (a, r, s, D, T, M) => {
     const A = s.atk * 3.2, V = k => (a[k] || 0) * r;
     return D * (V('atk') * 7 + V('krit') * 8 + V('tempo') * 1.4 + V('amp') * 2 + V('wolf') * 20) + A * (V('gift') * 6 + V('nebel') * 24 + V('biene') * 0.8 + V('hieb') * 0.8 + V('irr') * 1.2 + V('knall') * 0.6)
-      + s.hp * 1.6 * V('prall') + D * (V('bruch') * 5 + V('beben') * 20 + V('dumpf') * 1.2) + s.hp * 3.2 * V('stich') + s.def * 2.2 * V('stachel') + T * (15 * V('heil') + 44 * V('schild')) + V('def') * 60 + V('mana') * M * 8;
+      + s.hp * 0.7 * V('prall') + D * (V('bruch') * 5 + V('beben') * 20 + V('dumpf') * 1.2) + s.hp * 3.2 * V('stich') + s.def * 2.2 * V('stachel') + T * (15 * V('heil') + 44 * satt(V('schild'))) + V('def') * 60 + V('mana') * M * 8;
   };
   AG.teamPower = () => Object.keys(AG.Save.state.heroes).filter(k => AG.Save.state.heroes[k].unlocked)
     .reduce((a, k) => a + AG.heroPower(k), 0);
@@ -207,7 +208,7 @@
     const red = m => 1 - 100 / (100 + s.def * 3 * m);
     return ({
       power: `<b>Kampfkraft</b><br>Alle Werte, Ausrüstung und Kniffe in einer Zahl. Je höher, desto stärker ist ${n} im Kampf.`,
-      hp: `<b>Leben ${Math.round(s.hp)}</b><br>So viel Schaden hält ${n} aus, bevor die Figur fällt.`,
+      hp: `<b>Leben ${Math.round(s.hp)}</b><br>So viel Schaden hält ${n} aus, bevor die Figur fällt. Ein Schild kommt obendrauf. Er wird höchstens halb so groß wie das Leben.`,
       atk: `<b>Angriff ${Math.round(s.atk)}</b><br>Schaden pro Treffer, bevor die Rüstung des Gegners ihn mindert. Auch die Fähigkeit wird damit stärker.`,
       def: `<b>Rüstung ${Math.round(s.def)}</b><br>Hält <span class="tip-v">${pct(red(1))}</span> des Schadens ab, bei Magie <span class="tip-v">${pct(red(0.5))}</span>.`,
       spd: `<b>Tempo ${Math.round(s.spd * 100)}</b><br><span class="tip-v">${String(Math.round(s.spd * 100) / 100).replace('.', ',')}</span> Angriffe pro Sekunde.`,

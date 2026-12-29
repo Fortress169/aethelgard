@@ -1299,10 +1299,11 @@ window.AG = window.AG || {};
     if (amped) amt *= 1 + src.sfAV;
     if (src.nearHand && src !== tgt && cheb(src, tgt) === 1) amt *= 1.3;
     if (tgt.curseT > this.time) amt *= 0.5;
+    const neu = amt; if (tgt.side === 'hero') amt = Math.max(0, Math.min(amt, tgt.maxHp * AG.SHIELD_MAX - tgt.shield));   // ein Schild wächst höchstens bis zur Hälfte des Lebens; auch dann hat der Held einen bekommen
     tgt.shield += amt; src.sHeal = (src.sHeal || 0) + amt; src.sShield = (src.sShield || 0) + amt;   // sHeal: beides zusammen (Reiter „Heilung“), sShield: nur der Schild
     if (tgt.q) tgt.q.sg += amt;
     if (src.buch) buche(src.buch.s, by, amt);
-    if (tgt.fd) this.fdShield(tgt, amt, by);
+    if (tgt.fd) this.fdShield(tgt, neu, by);
     if (src.q && this.casting === src) src.q.ss += amt;
     if (amped) this.ampGain(src, 'gs', amt);
   };

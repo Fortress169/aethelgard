@@ -674,11 +674,11 @@ AG.UNLOCKS = [
     text: 'Mooswinkel zahlt dir Gold, auch wenn du nicht spielst. Dazu gibt es jeden Tag drei Aufgaben mit Belohnung.' },
   { id: 'grotte',     at: 11, name: 'Die Kristallgrotte', kicker: 'Neues Gebiet', scene: 'grotte',
     text: 'Dorn und Blüte bleiben im Wald zurück. Hier unten warten zwei neue Familien: Kristall und Erz.' },
+  { id: 'grotte1', gx: 1 }, { id: 'grotte2', gx: 2 }, { id: 'grotte3', gx: 3 },
   { id: 'sternwarte', at: 11, name: 'Sternwarte',      kicker: 'Neues Gebäude',  img: 'int_sternwarte', go: 'sternwarte',
     text: 'Mit Sternsplittern steigen Helden im Rang auf – für immer. Der Boss hat dir deine ersten geschenkt.' },
   { id: 'werkstatt',  at: 13, was: 11, name: 'Schmiede-Werkstatt', kicker: 'Neu in der Schmiede', img: 'int_schmiede', go: 'schmiede',
     text: 'Verbessere einzelne Ausrüstungsteile. Jede Stufe gibt +12\u00a0% auf ihre Werte.' },
-  { id: 'grotte1', gx: 1 }, { id: 'grotte2', gx: 2 }, { id: 'grotte3', gx: 3 },
   { id: 'pruefung',   at: 17, was: 16, name: 'Tagesprüfung',    kicker: 'Neu auf der Karte', img: 'trial', go: 'pruefung',
     text: 'Jeden Tag zwei Prüfungen mit vorgegebenen Helden. Wer besteht, bekommt Sternsplitter.' },
   { id: 'brauen',     at: 21, name: 'Braukessel',      kicker: 'Neu in der Alchemiehütte', img: 'int_alchemie', go: 'alchemie',
@@ -1039,6 +1039,8 @@ Object.entries({ wurzelpanzer: 'Wurzel\u00ADpanzer', drachenschuppen: 'Drachen\u
      pick: nicht zu kaufen – vor dem ersten Kampf wählt man eins von dreien (AG.UNLOCKS „glanzwahl“, Expedition.giftOpen).
    med: löst im Kampf aus und liegt als Medaillon in der Rucksack-Leiste.
    Werte gemessen mit der Mustergruppe am Boss der Stufe 10 (KONZEPT.md, Paket B). */
+/* So groß wird ein Schild am Helden höchstens (Anteil seines Lebens). Ohne Grenze wurden Rucksäcke mit viel Schild unverwundbar. */
+AG.SHIELD_MAX = 0.5;
 AG.FIND = { name: 'Fundstück', color: '#86c25c', gname: 'Leitstück', gcolor: '#e9b23c', MAX: 3, HORN_T: 5, HASTE_MAX: 2,
   /* alle so viel Sekunden wirkt Gift · so lange dauert es von einem Stück zum nächsten (eine Kette läuft sichtbar durch den Rucksack) */
   POI_T: 0.5, LINK_T: 0.3 };

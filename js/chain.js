@@ -90,7 +90,7 @@
     biene(S, u, f, v) { const e = near(S, u, 1)[0]; if (e) { S.emit({ t: 'fly', kind: 'bee', u, to: e }); S.chHurt(u, f, e, u.atk * v, { raw: true }); } },
     irr(S, u, f, v) { near(S, u, 3).forEach(e => { S.emit({ t: 'fly', kind: 'wisp', u, to: e }); S.chHurt(u, f, e, u.atk * v, { magic: true }); }); },
     /* Splitter: so viel vom eigenen Schild trifft den Gegner */
-    prall(S, u, f, v) { const e = aim(S, u), k = u.fdK && f && holdOf(u); if (e && u.shield > 0) { S.fx('shard', e, { h: 0.5, s: 0.9, dur: 0.35 }); S.chHurt(u, f, e, Math.min(u.shield * (k || 1), u.maxHp * 0.5) * v, { raw: true }); } },
+    prall(S, u, f, v) { const e = aim(S, u); if (e && u.shield > 0) { S.fx('shard', e, { h: 0.5, s: 0.9, dur: 0.35 }); S.chHurt(u, f, e, u.shield * v, { raw: true }); } },
     /* Rüstung brechen: ein Anteil dessen, was der Gegner am Anfang hatte, bis zum Ende des Kampfes */
     bruch(S, u, f, v) { const e = aim(S, u); if (e) S.crack(u, f, e, v); },
     beben(S, u, f, v) { foes(S, u).forEach(e => S.crack(u, f, e, v)); },
