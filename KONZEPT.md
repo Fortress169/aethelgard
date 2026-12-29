@@ -1966,7 +1966,7 @@ Empfehlung: erst V1, dann spielt der Nutzer damit. Gefällt es, folgen V2 und V3
 
 In den Skizzen sind die neuen Funde und das Gelände nur Platzhalter.
 
-### Paket H im Feinen: Die Kristallgrotte mit großem Schatz (Skizzen 77 bis 82; Vorschlag vom 29.12.2026, noch nicht gebaut)
+### Paket H im Feinen: Die Kristallgrotte mit großem Schatz (Skizzen 77 bis 82; Vorschlag und OK vom 29.12.2026, im Bau auf dem Zweig `grotte-gross`)
 **Anlass:** „Ja arbeite den Vorschlag für die Kristallgrotte aus“ auf meine Empfehlung, dass die Grotte nach dem Wald ein Rückschritt ist: Vor Stufe 11 liegen 78 verschiedene Funde im Angebot, auf Stufe 11 noch 6, ab Stufe 18 dann 16, alle ein Feld groß, ohne Familien, mit 4 Rezepten. Die Aschewacht bietet dieselben Stücke an.
 
 **Grundsatz (24.12.):** Tiefe kommt aus Stücken, nicht aus neuen Regeln. In der Grotte gelten genau die Regeln des Waldes: Rucksack wächst bis 6×6, fünf Angebote, eins von drei nach jedem Sieg, Leitstück vor dem ersten Kampf, Formen, Familien, Verschmelzen, Rezepte, Tafel „Welches Stück wozu?“. **Das Aufladen der Kristalle fällt weg**, mit ihm die 24 alten Kristallstücke und die Freischaltung auf Stufe 14.
