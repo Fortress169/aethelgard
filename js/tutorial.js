@@ -51,7 +51,7 @@ AG.Tut = {
     if (scr === 'expedition') { const n = $('.exp-node.open'); return n && { el: n, text: 'Wähle deinen ersten Kampf.' }; }
     if (run) return null;
     if (scr === 'map') { const g = $('.pm-panel [data-a=go]'); return vis(g) && { el: g, text: 'Dein erstes Abenteuer.' }; }
-    return { el: $('[data-tab=map]'), text: 'Hier beginnt dein Abenteuer.' };
+    return { el: $('[data-tab=map]'), text: 'Hier beginnt dein Abenteuer.', frei: $('.vl-bar') };   // der Satz steht über Dorfkasse und Aufgaben
   },
 
   tick() {
@@ -96,7 +96,7 @@ AG.Tut = {
     const W = tip.offsetWidth, H = tip.offsetHeight, m = 12;
     const x = Math.min(innerWidth - W - m, Math.max(m, (r.left + r.right) / 2 - W / 2));
     const above = !s.below && r.top - H - 16 > 70;
-    tip.style.left = x + 'px'; tip.style.top = (above ? r.top - H - 14 : r.bottom + 14) + 'px';
+    tip.style.left = x + 'px'; tip.style.top = (above ? (s.frei ? s.frei.getBoundingClientRect().top - H - 8 : r.top - H - 14) : r.bottom + 14) + 'px';
   },
 
   /* Nach dem ersten Lauf führt nur noch Neues: der erste Griff in den Rucksack (der Laden weiß, was dran ist) */
@@ -113,6 +113,13 @@ AG.Tut = {
     const c = document.querySelector('.content'), scr = c && (c.className.match(/screen-(\w+)/) || [])[1];
     if (!c || document.querySelector('.sheet-wrap, .mx-pop, .tipbox') || (AG.Battle && AG.Battle.active())) { this.since = 0; return; }
     const key = scr === 'building' ? (document.querySelector('.ws-grid') ? 'forge' : document.querySelector('.al-recs') ? 'brew' : document.querySelector('.gd-list') ? 'guild' : scr) : scr;
+    // Zurück von der ersten Expedition: Im Dorf liegt schon Gold bereit
+    if (scr === 'village' && T.kasse && T.done && !AG.Save.state.run) {
+      if ((this.since = (this.since || 0) + 1) < 3) return;
+      const el = document.querySelector('.vl-kasse'); this.since = 0; if (!el) return;
+      delete T.kasse; AG.Save.write();
+      return AG.UI.tip(el, 'Das ist die Dorfkasse. Mooswinkel zahlt dir Gold, auch wenn du nicht spielst. Tippe darauf, um es abzuholen.');
+    }
     const map = {
       heroes: ['.hx[data-h]:not(.locked), [data-h]', 'Tippe einen Helden an: Ausrüstung, Werte und Training.'],
       loot: ['.mx-grid [data-u]', 'Tippe einen Gegenstand an – du siehst sofort, wem er am meisten bringt.'],

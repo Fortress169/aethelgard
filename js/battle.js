@@ -612,10 +612,11 @@
          die typische eigene Gruppe (stärkste Helden des Trupps, zwei davon ★★, von ihrer Ausrüstung das, was bis dahin
          in den Rucksack passt, E.packBest) gegen die Mustergruppe der Stufe, beide ohne Fundstücke. Ab Stufe 21 gegen die
          gemessene Kampfkraft der Stufe (AG.PACK.need).
-         REC: ab welchem Verhältnis es „Gut machbar", „Fordernd" bzw. „Schwer" heißt (gemessen an durchgespielten Expeditionen, KONZEPT.md).
+         REC: ab welchem Verhältnis es „Gut machbar", „Fordernd" bzw. „Schwer" heißt. Wer eine Stufe gerade erreicht, liegt bei 0,85 bis 0,95:
+         „Schwer" – gut gepackt gelingt dann etwa jede zweite Expedition (KONZEPT.md, Zielwerte vom 29.12.2026).
        · Stufen 1 und 2 eine Probe: Wie stark müsste dieser Trupp sein, um den Schlusskampf meist (≥ 60 %) zu schlagen? Angenommen wird
          dieselbe typische Gruppe, die Hälfte davon ★★. */
-    REC: [1.3, 1.2, 1],
+    REC: [1.2, 0.97, 0.8],
     recPower(stage, trupp) { return seeded(7, () => this._recPower(stage, trupp)); },
     _recPower(stage, trupp) {
       const E = AG.Expedition, ids = trupp.slice().sort((a, b) => AG.heroPower(b) - AG.heroPower(a)).slice(0, E.teamSize());

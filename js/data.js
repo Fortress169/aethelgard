@@ -470,10 +470,10 @@ AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total
     11: [1.03, 1.46, 2.67, 3.43, 4.09], 12: [1.1, 1.47, 2.53, 3.48, 3.98], 13: [1.11, 1.44, 2.51, 3.29, 3.9], 14: [1.06, 1.5, 2.65, 3.49, 4.65], 15: [1.09, 1.51, 2.4, 3.13, 3.99],
     16: [1.04, 1.48, 2.42, 3.16, 3.88], 17: [1, 1.46, 2.64, 3.49, 4.26], 18: [0.98, 1.37, 2.41, 3.7, 4.48], 19: [1.03, 1.48, 2.71, 3.73, 4.55], 20: [0.99, 1.5, 3.07, 3.78, 4.41] },
   tune: {
-    3: [0.97, 1.13, 1.42, 2.55, 4.25, 7.25, 11.2], 4: [1.02, 1.3, 1.65, 3.3, 6.1, 10.6, 16.3], 5: [0.98, 1.27, 1.65, 3.5, 6.2, 11, 17], 6: [0.96, 1.3, 1.7, 3.65, 6.3, 11.2, 16.5],
-    7: [0.98, 1.36, 1.85, 3.95, 7.05, 12.6, 19.1], 8: [1.01, 1.5, 2.2, 4.55, 7.7, 14.4, 23.5], 9: [1.06, 1.56, 2.2, 4.75, 8.3, 16, 25.5], 10: [1.18, 1.95, 2.75, 5.65, 11.3, 22.5, 34],
-    11: [1.11, 1.46, 2.12, 4.4, 6.6, 11.8, 16], 12: [1.15, 1.36, 1.88, 3.95, 6.1, 9.6, 13.5], 13: [1.13, 1.26, 1.72, 3.6, 5.7, 8.9, 13], 14: [1.13, 1.25, 1.7, 3.6, 5.9, 8.6, 12.6], 15: [1.14, 1.25, 1.7, 3.5, 5.5, 8.3, 12.4],
-    16: [1.07, 1.18, 1.52, 3.2, 5.2, 7.9, 11.8], 17: [1.07, 1.2, 1.62, 3.35, 5.35, 7.9, 12], 18: [1.06, 1.22, 1.65, 3.4, 5.1, 7.8, 11.8], 19: [1.06, 1.18, 1.55, 3.2, 4.9, 7.7, 12], 20: [1.06, 1.22, 1.65, 3.4, 5, 7.8, 12.5] } };
+    3: [0.81, 0.81, 0.83, 1.17, 1.4, 2.28, 2.76], 4: [0.86, 0.97, 1, 1.58, 2.09, 3.46, 4.18], 5: [0.82, 0.92, 0.97, 1.63, 2.06, 3.49, 4.23], 6: [0.81, 0.96, 1.02, 1.74, 2.14, 3.62, 4.19],
+    7: [0.82, 0.93, 1.04, 1.75, 2.23, 3.8, 4.52], 8: [0.85, 0.96, 1.14, 1.86, 2.25, 4.01, 5.13], 9: [0.89, 0.88, 1.03, 1.74, 2.17, 4, 5], 10: [0.99, 1, 1.15, 1.87, 2.68, 5.08, 6.03],
+    11: [1.02, 1.05, 1.31, 2.42, 2.97, 4.72, 5.6], 12: [1.06, 0.98, 1.17, 2.17, 2.75, 3.84, 4.72], 13: [1.04, 0.91, 1.07, 1.98, 2.56, 3.56, 4.55], 14: [1.04, 0.9, 1.05, 1.98, 2.66, 3.44, 4.41], 15: [1.05, 0.9, 1.05, 1.93, 2.48, 3.32, 4.34],
+    16: [0.98, 0.85, 0.94, 1.76, 2.34, 3.16, 4.13], 17: [0.98, 0.86, 1, 1.84, 2.41, 3.16, 4.2], 18: [0.98, 0.88, 1.02, 1.87, 2.29, 3.12, 4.13], 19: [0.98, 0.85, 0.96, 1.76, 2.21, 3.08, 4.2], 20: [0.98, 0.88, 1.02, 1.87, 2.25, 3.12, 4.38] } };
 /* der Wert daraus für den i-ten Kampf (0 bis 8, E.packIndex) im Abschnitt sec, end = der letzte Kampf des Abschnitts.
    Sieben Werte: Auftakt, dann je Abschnitt die Kämpfe und sein letzter. Fünf Werte (alte Tabellen): Auftakt, drei Abschnitte, Schluss. */
 AG.planTune = (stage, sec, i, end, tab = 'tune') => { const t = AG.PLAN_K[tab][stage]; return t ? t[!i ? 0 : t.length > 5 ? 1 + sec * 2 + (end ? 1 : 0) : i > 7 ? 4 : sec + 1] : 1; };
@@ -666,14 +666,14 @@ AG.UNLOCKS = [
     text: 'Zieh ein Fundstück auf Ausrüstung, die dabei golden leuchtet. Sie wird für diese Expedition besser und behält die Wirkung des Fundstücks.' },
   { id: 'leit2',      ex: 8,  name: 'Neue Leitstücke', kicker: 'Neu auf Expeditionen', scene: 'pick2',
     text: 'Vier weitere Leitstücke liegen im Wald. Mit ihnen zählt eine Sache auch als eine andere.' },
+  { id: 'kasse',      at: 1,  name: 'Dorfkasse',       kicker: 'Neu in Mooswinkel', img: 'village', go: 'village',
+    text: 'Mooswinkel zahlt dir Gold, auch wenn du nicht spielst. Dazu gibt es jeden Tag drei Aufgaben mit Belohnung.' },
   { id: 'schmiede',   at: 3,  name: 'Schmiede',        kicker: 'Neues Gebäude',  img: 'int_schmiede', go: 'schmiede',
     text: 'Baue die Schmiede aus – jede Stufe gibt allen Helden mehr Angriff.' },
   { id: 'sattlerei',  at: 4,  name: 'Sattlerei',       kicker: 'Neues Gebäude',  img: 'int_sattlerei', go: 'sattlerei',
     text: 'Baue die Sattlerei aus – jede Stufe macht deinen Rucksack größer. So passt auf Expeditionen mehr Ausrüstung hinein.' },
   { id: 'alchemie',   at: 6,  name: 'Alchemiehütte',   kicker: 'Neues Gebäude',  img: 'int_alchemie', go: 'alchemie',
     text: 'Baue die Alchemiehütte aus – jede Stufe gibt allen Helden mehr Leben.' },
-  { id: 'kasse',      at: 8,  name: 'Dorfkasse',       kicker: 'Neu in Mooswinkel', img: 'village', go: 'village',
-    text: 'Mooswinkel zahlt dir Gold, auch wenn du nicht spielst. Dazu gibt es jeden Tag drei Aufgaben mit Belohnung.' },
   { id: 'grotte',     at: 11, name: 'Die Kristallgrotte', kicker: 'Neues Gebiet', scene: 'grotte',
     text: 'Dorn und Blüte bleiben im Wald zurück. Hier unten warten zwei neue Familien: Kristall und Erz.' },
   { id: 'grotte1', gx: 1 }, { id: 'grotte2', gx: 2 }, { id: 'grotte3', gx: 3 },
@@ -1185,9 +1185,11 @@ AG.PACK = {
   /* Die Stufen 1 und 2 haben noch keine Kampfpläne und werden deshalb nicht geeicht. Gemessen mit dem großen Rucksack: Ein guter Packer schafft
      auf Stufe 1 fast jede Expedition (88 %), auf Stufe 2 etwa zwei von drei (69 %), ohne Plan jede zweite und jede fünfte. Ohne den Zuschlag
      verlor auf Stufe 1 niemand einen Kampf. */
-  EARLY: { 1: [1, 1.15, 1.35], 2: [1.3, 1.7, 2.2] },
+  EARLY: { 1: [1, 1.15, 1.35], 2: [1.2, 1.25, 1.45] },
   AFTER153: [[1.55, 1.55, 3.4, 3.4, 4.5, 4.5], [1.33, 1.33, 1.96, 1.96, 2.46, 2.46]],   // so war er bis 0.9.153 (AG.Expedition.grotteFix)
-  after(stage, sec, step, tab = this.AFTER) { if (this.EARLY[stage]) return sec || step ? this.EARLY[stage][sec || 0] : 1; const g = Math.floor((stage - 1) / AG.PATH_PER) - 2, A = tab[Math.max(0, Math.min(g, tab.length - 1))]; return g < 0 || !(sec || step) ? 1 : A[Math.max(0, Math.min(2, sec || 0)) * 2 + (step === 3 ? 1 : 0)]; },
+  AFTER154: [[2.4, 2.6, 6.2, 8.6, 15.5, 20.5], [3.4, 3.7, 6.5, 9.2, 16, 21], [2.1, 2.5, 4.6, 6.2, 11.5, 13], [3, 3.2, 6.3, 8, 14, 18.7], [2.5, 2.55, 4.2, 6, 9.9, 13.6], [2.6, 2.9, 5.5, 7.5, 12.4, 17.5], [2.1, 2.1, 4.4, 6.6, 11, 14.5], [2, 2.15, 3.5, 4.9, 8.4, 11.2]],
+  EARLY154: { 1: [1, 1.15, 1.35], 2: [1.3, 1.7, 2.2] },   // so waren beide bis 0.9.154 (AG.Expedition.staerkeFix)
+  after(stage, sec, step, tab = this.AFTER, early = this.EARLY) { if (early[stage]) return sec || step ? early[stage][sec || 0] : 1; const g = Math.floor((stage - 1) / AG.PATH_PER) - 2, A = tab[Math.max(0, Math.min(g, tab.length - 1))]; return g < 0 || !(sec || step) ? 1 : A[Math.max(0, Math.min(2, sec || 0)) * 2 + (step === 3 ? 1 : 0)]; },
   /* Feste Tabelle für Fundstücke, für alle gleich: Um so viel sind die Gegner je Abschnitt stärker, weil eine ordentliche Gruppe
      Fundstücke packt. Flüsterwald: 1 – dort sind die Kämpfe an der Mustergruppe geeicht, die ihre Fundstücke schon trägt (AG.MUSTER).
      Ab der Kristallgrotte: gemessen mit echten Kämpfen an zwei Spielern – einer packt erst alle Ausrüstung und Fundstücke vom

@@ -26,11 +26,11 @@
       regions: { fluesterwald: { unlocked: true, cleared: false } },
       path: { reached: 1, stars: {}, chests: {} },
       settings: { tempo: 1 },
-      tut: { seen: {} },
+      tut: { seen: {}, kasse: 1 },   // kasse: Der Hinweis auf die Dorfkasse steht noch aus (js/tutorial.js)
       alch: { brew: null, shelf: [] },
       chal: { day: '', won: {}, loss: {} },
       shards: 0, shardBack: 1,
-      unl: {},
+      unl: { kasse: 1 }, till: Date.now() - 2 * 3600000,   // die Dorfkasse ist von Anfang an offen, zwei Stunden Gold liegen schon bereit
       ex: 0, gx: 0,
       pk: { b1: 1, gr: 1 }
     };
@@ -53,7 +53,7 @@
     s.ex = M.ex(N); s.gx = Math.max(0, N - AG.PATH_PER - 1);
     AG.UNLOCKS.forEach(u => { if (u.gx ? u.gx < s.gx : u.ex ? u.ex < s.ex : u.at < N) s.unl[u.id] = 1; });
     // Einführungen: alles, was vor dieser Stufe schon vorkam
-    const seen = s.tut.seen; s.tut.done = 1;
+    const seen = s.tut.seen; s.tut.done = 1; delete s.tut.kasse;
     ['heroes', 'loot', 'map', 'hero', 'pos', 'forge', 'village', 'prep', 'shop', 'rk'].forEach(k => { seen[k] = 1; });
     AG.pathRegions().forEach((R, i) => { const at = i * AG.PATH_PER;
       if (N > at) s.regions[R.id] = { unlocked: true, cleared: N > at + AG.PATH_PER };

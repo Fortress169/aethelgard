@@ -31,6 +31,7 @@
       if (v < 1) return 0;
       // angebrochene Stunde bleibt erhalten, außer die Kasse war voll
       S.till = v >= this.cap() ? Date.now() : S.till + v / this.rate() * HOUR;
+      if (S.tut) delete S.tut.kasse;   // wer sie von selbst findet, braucht keinen Hinweis mehr
       S.gold += v; this.track('collect');
       AG.Save.write();
       return v;

@@ -2966,14 +2966,14 @@ Jedes Gebiet bekommt ein Thema:
 
 | Stufe | Rucksack | Kampf und Karte | Dorf (wie heute) |
 |---|---|---|---|
-| 1 | nach dem ersten Elitekampf: **Rucksack mit der Grundausrüstung** | Grundspiel | – |
+| 1 | nach dem ersten Elitekampf: **Rucksack mit der Grundausrüstung** | Grundspiel | Dorfkasse und Tagesaufgaben (seit 0.9.155, vorher Stufe 8) |
 | 2 | – | – | – |
 | 3 | – | Kampfpläne beginnen (wie heute) | Schmiede |
 | 4 | – | **Großangriffe:** Funkenregen | **Sattlerei** (Rucksack ausbauen) |
 | 5 | **Fundstücke** | – | Borin, Elowen |
 | 6 | – | Aschenmal | Alchemiehütte, Tilda, Lumi |
 | 7 | **Kombinationen** | – | – |
-| 8 | – | Kriegsgeheul; ab hier Großangriffe auch zusammen mit Kampfplänen | Dorfkasse, Selene, Rhen |
+| 8 | – | Kriegsgeheul; ab hier Großangriffe auch zusammen mit Kampfplänen | Selene, Rhen |
 | 9 | – | alles zusammen | – |
 | 10 | – | Boss mit Bernsteinflut | – |
 | 11 | – | **Weg bauen** mit drei einfachen Landschaftskarten | Sternwarte |

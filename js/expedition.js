@@ -455,6 +455,7 @@
       S.run = { v: 2, sx: 1, mg: 2, bg: 2, region: regionId, stage, floors: generate(regionId, stage), at: null, done: [], lost: [], lostHearts: 0,
         hearts: HEARTS, maxHearts: HEARTS, coins: START_COINS, blessings: [], gold: 0, amber: 0, items: [], phase: 'map' };
       if (this.encOn()) S.run.enc = 1;
+      S.run.e5 = 1;   // Gegner in der Stärke ab 0.9.155 (staerkeFix)
       S.run.w3 = 1;   // seit 0.9.119: nach jedem Sieg eins von drei. Ältere laufende Expeditionen enden nach ihren alten Regeln, denn ihre Gegner sind darauf geeicht
       // Tränke aus dem Regal: werden beim Aufbruch verbraucht und wirken die ganze Expedition
       const A = AG.ALCH.st(); S.run.pots = [];
@@ -578,7 +579,8 @@
       if (!r.sx) this.starFix(r);
       if ((r.mg || 0) < 2) this.oldFights(r);
       if ((r.bg || 0) < 2) this.bigFix(r);
-      if (r.pack && !r.gr && !r.daily) { if (AG.treasureAt(r.stage)) this.grotteFix(r); else this.waldFix(r); }
+      if (r.pack && !r.gr && !r.daily) { if (AG.treasureAt(r.stage)) { this.grotteFix(r); r.e5 = 1; } else this.waldFix(r); }
+      if (r.pack && !r.e5) this.staerkeFix(r);
       if (!r.army) {   // Expedition aus einer älteren Version: alle Helden der Sammlung mitnehmen
         const f = AG.Save.state.formation || {};
         this.initArmy(r, this.collection().slice(0, this.truppSize()));
