@@ -21,7 +21,8 @@ def box(a):
     return [(x1 - x0) / N, (y1 - y0) / N, ((x0 + x1) / 2 - N / 2) / N, ((y0 + y1) / 2 - N / 2) / N]
 
 
-def fit(path):
+def fit(path, liegt=False):
+    """liegt: Das Stück ist breiter als hoch (2x1). Ist das Motiv selbst schon breit, bleibt es, wie es gemalt ist."""
     im = Image.open(path).convert('RGBA')
     im.thumbnail((N, N), Image.LANCZOS)
     sq = Image.new('RGBA', (N, N), (0, 0, 0, 0))
@@ -35,11 +36,12 @@ def fit(path):
     l1 = (xx + yy) / 2 + math.hypot((xx - yy) / 2, xy)
     l2 = (xx + yy) / 2 - math.hypot((xx - yy) / 2, xy)
     rot = -90 - math.degrees(th)                               # CSS-Drehung (im Uhrzeigersinn positiv), nach der die Achse senkrecht steht
+    if liegt: rot -= 90                                        # hier soll die Achse liegen
     while rot <= -90: rot += 180
     while rot > 90: rot -= 180
     out = [round(float(v), 3) for v in box(a)]
     # lang und schräg gemalt? Dann aufrichten. Aufrechte Motive (Laterne) und kompakte (Schild, Buch) bleiben, wie sie sind.
-    if math.sqrt(l1 / l2) >= 1.5 and abs(rot) > 12:
+    if math.sqrt(l1 / l2) >= 1.5 and abs(rot) > 12 and not (liegt and out[0] >= out[1] * 0.9):
         # auf doppelt so großer Fläche drehen: lange Motive liegen auf der Diagonale und reichen bis in die Ecken
         big = Image.new('RGBA', (N * 2, N * 2), (0, 0, 0, 0)); big.paste(sq, (N // 2, N // 2))
         r = big.rotate(-rot, resample=Image.BICUBIC)                # PIL dreht gegen den Uhrzeigersinn, daher das Minus
@@ -83,6 +85,16 @@ def forms():
     return {m[1]: m[2].split('/') for m in re.finditer(r"\['(\w+)', '[^'\n]*',[^\]\n]*?'([X.]+(?:/[X.]+)+)'", t)}
 
 
+def lying():
+    """Stücke mit zwei Feldern nebeneinander"""
+    t = '\n'.join(open(os.path.join(ROOT, f), encoding='utf8').read() for f in ('js/forest.js', 'js/cave.js'))
+    return {m[1] for m in re.finditer(r"\['(\w+)', '[^'\n]*',[^\]\n]*?'2x1'", t)}
+
+
+# Was steht oder hängt, wird nicht schräg gelegt, nur damit es etwas größer ins Feld passt
+GERADE = {'f_kristallthron', 'f_kronleuchter', 'f_sternenzug'}
+
+
 def mask(rows):
     z, h, w = 4, len(rows), len(rows[0]); P = CELL + GAP
     im = Image.new('1', ((w * P - GAP) * z, (h * P - GAP) * z)); d = ImageDraw.Draw(im); R = RAND
@@ -118,7 +130,7 @@ def poly(path, rows):
         y, x = ok[np.argmin(((ok - ok.mean(axis=0)) ** 2).sum(axis=1))]                         # mitten im Spielraum
         return s, x - x0 + k / 2, y - y0 + k / 2
 
-    for g in range(-45, 46, 5):
+    for g in [0] if os.path.basename(path)[:-5] in GERADE else range(-45, 46, 5):
         r = sq.rotate(-g, expand=True, resample=Image.BILINEAR); r = r.crop((0, 0, max(r.size), max(r.size)))
         lo, hi = (best[0] if best else 30.0), 190.0; p = place(r, lo * 1.002)
         if p is None: continue
@@ -130,10 +142,10 @@ def poly(path, rows):
     return [round(float(best[0]), 1), best[1], round(float(best[2]), 1), round(float(best[3]), 1)]
 
 
-res, rund = {}, {}
+res, rund, liegt = {}, {}, lying()
 for p in sorted(glob.glob(os.path.join(ROOT, 'assets/items/*.webp'))):
     n = os.path.basename(p)[:-5]
-    if not n.startswith('tr_'): res['itm-' + n] = fit(p); rund['itm-' + n] = circle(p)
+    if not n.startswith('tr_'): res['itm-' + n] = fit(p, n[2:] in liegt); rund['itm-' + n] = circle(p)
 for p in sorted(glob.glob(os.path.join(ROOT, 'assets/ui/it_*.webp'))):
     k = 'it-' + os.path.basename(p)[3:-5].replace('_', '-')
     res[k] = fit(p); rund[k] = circle(p)

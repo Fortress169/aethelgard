@@ -178,7 +178,20 @@ HOLE_AT = {'f_geisterkoecher': [(259, 330), (282, 224), (229, 116)], 'f_drachenf
            'f_giftphiole': [(267, 175), (288, 384)], 'f_pilzritter': [(157, 305)], 'f_runenrabe': [(372, 128), (372, 168)],
            'f_hexenkessel': [(86, 222), (360, 223), (80, 266), (366, 266)], 'f_steinriese': 'fein', 'f_giftkobold': 'fein',
            'f_falkenbogen': True, 'f_hydra': [(187, 194)], 'f_greif': [(156, 361)], 'f_dornentroll': 'fein',
-           'f_dornenkobra': [(288, 348)], 'f_drachenmet': [(177, 338)], 'f_nebelgeist': [(358, 186), (158, 373)]}
+           'f_dornenkobra': [(288, 348)], 'f_drachenmet': [(177, 338)], 'f_nebelgeist': [(358, 186), (158, 373)],
+           # Kristallgrotte (Punkte im Feld 512×512)
+           'f_glasskorpion': [(188, 296), (219, 274)], 'f_prismalaterne': [(255, 71)],
+           'f_kronleuchter': [(256, 50), (256, 89), (256, 125), (225, 250), (286, 251), (233, 166), (289, 211), (214, 234), (188, 322), (323, 322), (172, 353), (339, 352)],
+           'f_geisterharfe': [(193, 235), (231, 217), (247, 222), (263, 229), (278, 237), (293, 243), (309, 248), (326, 251), (342, 251), (360, 249), (379, 244), (400, 236)],
+           'f_grubenlaterne': [(239, 117), (256, 106), (255, 146), (194, 272), (317, 272), (193, 369), (318, 369)],
+           'f_hoehlenkrake': [(116, 183), (99, 210), (136, 162), (317, 382)], 'f_siebenschlaefer': [(155, 159), (133, 180), (399, 341)],
+           'f_magnetwicht': [(199, 376)], 'f_zahnradmaus': [(295, 133), (350, 153)], 'f_bodenlosetasche': [(100, 342), (414, 368)],
+           'f_steinadler': [(256, 411)], 'f_bergherz': [(358, 380), (422, 294)], 'f_kristallwidder': [(303, 152), (402, 155)], 'f_rostschnecke': [(219, 202), (162, 209), (141, 257), (161, 302), (216, 311)],
+           'f_uhrwerkfalke': [(333, 125), (368, 176), (237, 395)], 'f_sternenlore': [(326, 354), (225, 382), (312, 386), (183, 412)],
+           'f_panzerassel': [(196, 307)], 'f_glockengeist': [(276, 80)], 'f_kristalldrache': [(195, 405)],
+           'f_kristallnixe': [(325, 144), (166, 143), (360, 192)], 'f_glasnatter': [(173, 177), (274, 342), (165, 366), (360, 383)],
+           'f_donnerbueffel': [(146, 140)], 'f_diamantbaer': [(230, 375)], 'f_froschkoenig': [(109, 329)], 'f_schwanenkoenigin': [(197, 409)],
+           'f_goldenesvlies': [(197, 121), (225, 129), (289, 159), (345, 154), (381, 159)]}
 # Helles, das trotzdem bleibt (Glanz auf dem Mond im Traumfänger)
 KEEP_AT = {'f_traumfaenger': [(189, 149), (184, 166), (190, 200)]}
 # Gemaltes Leuchten rund ums Stück: bis zu diesem Farbabstand gehört die Fläche außen zum Leuchten (sonst 48)
@@ -187,11 +200,23 @@ GLOW = {'f_phoenixfeder': 130, 'f_geisterkoecher': 80, 'f_sturmfalke': 40, 'f_bo
 # Leuchten nur entlang einer Strecke: (x1, y1, x2, y2, Umkreis, Farbabstand) – das Horn, während das helle Fell unberührt bleibt
 BEAM = {'f_einhorn': (306, 132, 392, 28, 34, 70), 'f_jungbrunnen': (40, 402, 410, 402, 14, 120)}
 # Immer deckend, auch wenn es an das Leuchten grenzt: Ellipsen (x, y, Halbmesser x, Halbmesser y)
-SOLID = {'f_kerzenwicht': [(225, 116, 39, 47), (225, 320, 140, 160)]}
+SOLID = {'f_kerzenwicht': [(225, 116, 39, 47), (225, 320, 140, 160)],
+         'f_kronleuchter': [(187, 240, 16, 32), (326, 242, 16, 32), (195, 290, 28, 32), (315, 290, 28, 32)],
+         'f_kristallnixe': [(393, 125, 32, 32), (412, 100, 22, 22), (424, 86, 8, 12)],
+         'f_donnerbueffel': [(78, 340, 34, 30), (103, 320, 20, 16)]}
 # So kräftig muss eine Farbe mindestens sein, um ganz zu decken (sonst 150): blasser Rauch und blasse Blitze sollen blass bleiben
 FULL = {'f_mondwolf': 64.0, 'f_sturmfalke': 90.0}
 # Weich auslaufender Ansatz (Hals des Einhorns): ab x, von y bis y
 FADE = {'f_einhorn': (150, 352, 402)}
+# Weich auslaufender Rauch nach rechts: oberhalb von y, von x0 bis x1
+RAUCH = {'f_sternenzug': (196, 172, 262)}
+# Gemalter Lichtschein auf dem Weiß soll ganz weg: außen blasser als der erste Wert ist leer, ab dem zweiten bleibt es unverändert
+CLEAN = {'f_prismalaterne': (90, 140), 'f_sternmull': (90, 140), 'f_kronleuchter': (50, 110), 'f_sternenlore': (70, 120), 'f_kristallnixe': (80, 130),
+         'f_glasskorpion': (70, 120), 'f_goldphoenix': (60, 110)}
+# Nur das Hauptstück ohne lose Funken ringsum
+SOLO = {'f_kometendrache'}
+# Heller Kern eines Blitzes bleibt deckend: (x0, y0, x1, y1) im Feld
+BOLT = {'f_donnerbueffel': (0, 60, 270, 190)}
 # Krümel, die nicht zum Stück gehören: (x0, y0, x1, y1) im Feld
 WIPE = {'f_bienenritter': [(228, 340, 252, 372)]}
 
@@ -200,7 +225,7 @@ def fine(px, iid):
     """Weiche Deckkraft und reine Farbe eines Feldes: Deckkraft = Abstand zum Weiß geteilt durch den kräftigsten Abstand gleich daneben."""
     bg = np.array([254.0, 254.0, 254.0])
     d = np.clip((bg - px).max(axis=2), 0, 255)
-    lim = np.full(d.shape, float(GLOW.get(iid, 48)))
+    lim = np.full(d.shape, float(GLOW.get(iid, CLEAN[iid][1] if iid in CLEAN else 48)))
     yy, xx = np.mgrid[0:d.shape[0], 0:d.shape[1]] - 80
     if iid in BEAM:
         x1, y1, x2, y2, r, t = BEAM[iid]
@@ -232,10 +257,23 @@ def fine(px, iid):
     D = np.maximum(ndimage.maximum_filter(d, 7), FULL.get(iid, 150.0))
     a = np.ones_like(d)
     a[zone] = np.clip((d[zone] - 5) / (D[zone] * 0.92 - 5), 0, 1)
+    if iid in CLEAN:
+        lo, hi = CLEAN[iid]
+        a[region] *= np.clip((d[region] - lo) / (hi - lo), 0, 1)
+    if iid in BOLT:
+        x0, y0, x1, y1 = (v + 80 for v in BOLT[iid])
+        m = d[y0:y1, x0:x1] >= 60
+        ker = np.hypot(*np.mgrid[-4:5, -4:5]) <= 4
+        core = ndimage.binary_closing(m, ker) & ~m
+        a[y0:y1, x0:x1][core] = 1
     if iid in FADE:
         x0, y0, y1 = FADE[iid]
         k = np.clip((yy - y0) / (y1 - y0), 0, 1)
         a = np.where(xx > x0, a * (1 - k * k * (3 - 2 * k)), a)
+    if iid in RAUCH:
+        y0, x0, x1 = RAUCH[iid]
+        k = np.clip((xx - x0) / (x1 - x0), 0, 1)
+        a = np.where(yy < y0, a * (1 - k * k * (3 - 2 * k)), a)
     for x0, y0, x1, y1 in WIPE.get(iid, []):
         y0, y1, x0, x1 = y0 + 80, y1 + 80, x0 + 80, x1 + 80
         a[y0:y1, x0:x1][d[y0:y1, x0:x1] < 90] = 0
@@ -258,9 +296,10 @@ def gap(line, at, end, cell):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    only = sys.argv[1:]   # nur diese Bögen neu schneiden (ohne Angabe: alle)
+    only = sys.argv[1:]   # nur diese Bögen oder Stücke neu schneiden (ohne Angabe: alle)
     for sheet, ids in SHEETS.items():
-        if only and sheet not in only:
+        nur = {k for k in only if k in ids}
+        if only and sheet not in only and not nur:
             continue
         cols, rows = GRID.get(sheet, (3, 3))
         px = b.load(sheet)
@@ -269,7 +308,7 @@ def main():
         dist = np.sqrt(((px - np.median(border, axis=0)) ** 2).sum(axis=2))
         h, w = alpha.shape
         for i, iid in enumerate(ids):
-            if not iid:
+            if not iid or (nur and iid not in nur):
                 continue
             r, c = divmod(i, cols)
             y0, y1, x0, x1 = r * h // rows, (r + 1) * h // rows, c * w // cols, (c + 1) * w // cols
@@ -311,7 +350,7 @@ def main():
                 a = a.copy()
                 a[hm] = np.minimum(a[hm], np.clip((cd[hm] - lo) / (hi - lo), 0, 1))
             # nur das Hauptstück und was dicht daran hängt (Funken, Glühen) – keine Krümel vom Nachbarfeld
-            lab, n = ndimage.label(ndimage.binary_dilation(a > 0.05, iterations=18))
+            lab, n = ndimage.label(ndimage.binary_dilation(a > 0.05, iterations=1 if iid in SOLO else 18))
             if n > 1:
                 sizes = ndimage.sum(a, lab, range(1, n + 1))
                 a[lab != (int(np.argmax(sizes)) + 1)] = 0
