@@ -3148,4 +3148,31 @@ Je 24 Expeditionen auf Stufe 4 aus demselben Stand, mit je einer Schwäche:
 
 - Wiederholen hilft kaum: 15 Anläufe auf Stufe 3 machen die Gruppe 20 % stärker, sie kommt trotzdem nicht weiter (1,8 gegen 2,1 Siege).
 - Das Spiel zeigt woandershin: Die Gefahr auf der Karte sagt „Dein Trupp ist dafür zu schwach – verstärke ihn vorher.“ Nach einer Niederlage nennt der Igel nur, wer zuerst fiel; warum ein Stück still blieb, sagt er nur nach Siegen (js/igel.js, bilanz).
-- Dorfkasse: Sie öffnet erst mit Stufe 8, und im Dorf deutet vorher nichts auf sie hin.
+- Dorfkasse: Sie öffnet erst mit Stufe 8, und im Dorf deutet vorher nichts auf sie hin. (Seit 0.9.155 von Anfang an offen, siehe unten.)
+
+## Neue Zielwerte und Dorfkasse von Anfang an (Wunsch vom 29.12.2026, Version 0.9.155)
+
+Wörtlich: „Ja mach die dorfkasse von Anfang an. Und ganz ehrlich wenn ich einen perfekt gepackten Rucksack hab muss ich eigentlich zu 100% gewinnen können. Und mit einem gut gepackten wär 5/9 in Ordnung. Die schlecht gepackten dürfen ruhig immer verlieren“
+
+**Dorfkasse und Tagesaufgaben** sind ab dem ersten Öffnen da. Beim neuen Spiel liegen schon zwei Stunden Gold bereit (120). Nach der ersten Expedition zeigt ein Satz auf die Kasse, wenn sie bis dahin niemand geleert hat. Alte Spielstände vor Stufe 8 bekommen beides beim nächsten Dorfbesuch, mit der üblichen Karte.
+
+**Wer gemeint ist (so gemessen):**
+
+| Spieler | packt | stellt auf |
+|---|---|---|
+| perfekt | probiert 300 bis 700 Umbauten je Laden und behält den besten | vergleicht 6 bis 8 Aufstellungen |
+| gut | probiert 60 Umbauten | vergleicht 2 |
+| schlecht | legt die Stücke irgendwohin, räumt nie um | eine, ohne Vergleich |
+
+Ein aufmerksamer Mensch packt eher besser als der „perfekte“ Testspieler. Darum gilt: Testspieler um 93 bis 95 % heißt für einen wirklich perfekten Rucksack praktisch immer.
+
+**Expeditionen geschafft (Prozent; je Stufe und Spieler 19 bis 57 ganze Expeditionen auf echten Karten, daraus für jeden Kampf die Grenze gemessen und mit den endgültigen Gegnerstärken durchgerechnet):**
+
+@@TAB@@
+
+- Die Zahl für „gut“ liegt im Mittel über 5 von 9. Härter ging es nicht, ohne dass auch perfekte Rucksäcke öfter verlieren; „perfekt gewinnt“ geht vor.
+- Perfekte Packer sind an Spielern gemessen, die jede Stufe gleich schaffen (wenig Zusatzbeute), gute an Spielern mit etwa zwei Anläufen je Stufe.
+- **So sind die Kämpfe jetzt verteilt:** Der allererste Kampf jeder Expedition ist leichter als die übrigen, weil dort noch niemand etwas gepackt hat. Danach steigt es je Abschnitt, der letzte Kampf eines Abschnitts ist immer der härteste.
+- **Tabellen:** `AG.PLAN_K.tune` (Stufen 3 bis 20), `AG.PACK.EARLY` (1 und 2), `AG.PACK.AFTER` und `NIVEAU` (ab 21, je Gebiet sieben Werte und ein Niveau je Stufe). Laufende Expeditionen bekommen beim Laden die neue Stärke für alles, was noch kommt (`AG.Pack.staerkeFix`).
+- **Gefahr auf der Karte:** Wer eine Stufe gerade erreicht, sieht meist „Schwer“ (`Battle.REC`).
+- **Messfehler, der nicht noch einmal passieren soll:** Mein Messprogramm rechnete ab Stufe 21 ohne die zähen Gegner (mehr Leben, weniger Angriff, `AG.zaeh`). Damit sahen die Gebiete ab 21 viel härter aus, als sie sind. Aufgefallen ist es nur, weil die Zahlen einer älteren Messung widersprachen. Ergebnisse immer gegen eine zweite, unabhängige Messung im echten Ablauf halten.

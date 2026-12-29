@@ -1168,17 +1168,18 @@ AG.PACK = {
   /* Zuschlag für die Gebiete, die noch nicht an der Mustergruppe geeicht sind: je Gebiet ab Stufe 21 eine Zeile mit sieben Werten wie bei
      PLAN_K.tune (Auftaktkampf, dann je Abschnitt die Kämpfe und sein letzter). NIVEAU gleicht dazu die Stufen untereinander an, dazwischen
      wird gerade verbunden. Gemessen an ganzen Expeditionen mit Spielern, die bis dahin mitgewachsen sind (Beute, Training, Häuser, Aufstieg,
-     sechster Held), mit denselben Zielwerten wie die Stufen 3 bis 20: perfekt gepackt praktisch immer, gut gepackt etwa fünf von neun. */
+     sechster Held): perfekt gepackt praktisch immer. Gut gepackt gelingen hier noch etwa drei von vier Expeditionen, weil diese Gebiete noch keinen
+     eigenen Schatz haben und das Packen deshalb weniger ausmacht als im Wald. */
   AFTER: [
-    [0.8, 1, 1, 1.95, 2.1, 2.4, 3.5],
-    [1, 1.35, 1.35, 1.75, 2.4, 3.3, 4.1],
-    [0.85, 1, 1.12, 1.7, 1.95, 2.4, 2.95],
-    [0.9, 1.15, 1.2, 2.2, 3, 3.4, 3.8],
-    [0.7, 1.03, 1.03, 1.3, 1.6, 2.6, 2.75],
-    [0.6, 1.05, 1.05, 1.5, 1.9, 2.9, 4.4],
-    [0.55, 0.72, 0.9, 1.2, 1.43, 2, 2.13],
-    [0.38, 0.5, 0.53, 0.72, 0.85, 1.4, 2.2]],
-  NIVEAU: [[21, 1], [100, 1]],
+    [0.64, 0.9, 0.95, 2.1, 2.5, 3.2, 3.95],
+    [0.72, 1.55, 1.62, 2.75, 3.4, 4, 4.9],
+    [0.57, 0.92, 1, 1.9, 3, 3.15, 3.3],
+    [0.7, 1.15, 1.35, 2.35, 3.4, 3.7, 5],
+    [0.52, 1, 1.03, 1.42, 1.88, 2.05, 3.6],
+    [0.52, 1.06, 1.1, 1.7, 1.85, 2.8, 3],
+    [0.53, 0.9, 0.92, 1.05, 2.1, 2.3, 2.6],
+    [0.24, 0.58, 0.6, 1, 1.25, 2.3, 2.5]],
+  NIVEAU: [[21, 1.03], [25, 1.12], [30, 0.84], [31, 1.1], [35, 0.92], [40, 1], [41, 1.07], [45, 1.1], [50, 0.83], [51, 1.04], [60, 0.96], [61, 1.02], [70, 0.98], [71, 1], [75, 0.96], [80, 1.04], [81, 1.05], [85, 0.88], [90, 1.08], [91, 0.9], [100, 1.12]],
   /* So stark ist die typische Gruppe am Ende einer Expedition, wenn sie der Stufe gerade gewachsen ist: für die Einschätzung auf der
      Gebietskarte ab Stufe 21 (AG.Battle.recPower), gemessen an denselben Spielern. Dazwischen wird gerade verbunden. */
   NEED: [[20, 13900], [30, 16400], [40, 18100], [50, 19700], [60, 20700], [70, 22000], [80, 23100], [90, 24500], [100, 25500]],
