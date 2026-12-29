@@ -18,7 +18,7 @@
   const aim = (sim, u) => u.target && u.target.alive && u.target.side !== u.side && !(u.target.riseT > sim.time) ? u.target : near(sim, u, 1)[0];
   const plus = (u, key, k, v) => { const o = u[key] = u[key] || {}; o[k] = (o[k] || 0) + v; };
 
-  const holdOf = AG.Sim.holdOf = u => { let v = 1; for (const k in u.fd) v += u.fd[k].hold || 0; return v; };
+  AG.Sim.holdOf = u => { let v = 1; for (const k in u.fd) v += u.fd[k].hold || 0; return v; };
   P.crack = function (u, f, e, v) { if (e.def0 == null) e.def0 = e.def; const d = Math.min(e.def, e.def0 * v); if (d <= 0) return; e.def -= d; const o = e.fdCk = e.fdCk || {}; o[f.k] = (o[f.k] || 0) + d; o[f.k + '#'] = u.uid; };
 
   /* Zu Kampfbeginn: je Stück ein Zählwerk für alle seine Träger */

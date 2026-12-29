@@ -445,7 +445,7 @@ AG.PLANS = {
    tough: Mit den Funden wächst der Schaden der Helden viel stärker als ihr Leben. Damit Kämpfe gegen starke Gegner nicht in Sekunden
    entschieden sind, halten sie mehr aus und schlagen sanfter zu: Leben × z, Angriff ÷ z, z = tune hoch tough (Wald, Grotte; AG.Battle.foeMul). */
 AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total: 1.12, bossTotal: 0.8,
-  forms: 64, slope: 0.08, share: { fight: [0.5, 0.4, 0.333], elite: [0.25, 0.2, 0.167], guard: 0.167, boss: 0.125 }, cal: [0.5, 40], tough: [0.42, 0.2],
+  forms: 64, slope: 0.08, share: { fight: [0.5, 0.4, 0.333], elite: [0.25, 0.2, 0.167], guard: 0.167, boss: 0.125 }, cal: [0.5, 40], tough: [0.42, 0.42],
   // Zuschlag bis 0.9.117: gilt weiter für Karten, die damals begonnen wurden (ohne Figuren, mit den alten Segen)
   before: {
     5: [0.99, 1.03, 1.23, 1.25, 1.27], 6: [0.94, 0.93, 1.1, 1.13, 1.16], 7: [0.94, 0.98, 1.08, 1.1, 1.14], 8: [0.99, 1.02, 1.15, 1.18, 1.21],
@@ -1168,12 +1168,12 @@ AG.PACK = {
      auf Stufe 20. Nie im Auftaktkampf, vor dem man noch nichts entscheiden konnte. Drittes Gebiet (erste Zeile): an ganzen Expeditionen der
      Stufen 21 bis 25 gemessen. Danach im selben Verhältnis mitgezogen, damit nichts leichter wird – jedes Gebiet bekommt mit seinem Paket
      eine eigene Eichung. */
-  AFTER: [[1.55, 3.4, 4.5], [1.33, 1.96, 2.46]],
+  AFTER: [[1.55, 1.55, 3.4, 3.4, 4.5, 4.5], [1.33, 1.33, 1.96, 1.96, 2.46, 2.46]],
   /* Die Stufen 1 und 2 haben noch keine Kampfpläne und werden deshalb nicht geeicht. Gemessen mit dem großen Rucksack: Ein guter Packer schafft
      auf Stufe 1 fast jede Expedition (88 %), auf Stufe 2 etwa zwei von drei (69 %), ohne Plan jede zweite und jede fünfte. Ohne den Zuschlag
      verlor auf Stufe 1 niemand einen Kampf. */
   EARLY: { 1: [1, 1.15, 1.35], 2: [1.3, 1.7, 2.2] },
-  after(stage, sec, step) { if (this.EARLY[stage]) return sec || step ? this.EARLY[stage][sec || 0] : 1; const g = Math.floor((stage - 1) / AG.PATH_PER) - 2; return g < 0 || !(sec || step) ? 1 : this.AFTER[Math.min(g, this.AFTER.length - 1)][Math.max(0, Math.min(2, sec || 0))]; },
+  after(stage, sec, step) { if (this.EARLY[stage]) return sec || step ? this.EARLY[stage][sec || 0] : 1; const g = Math.floor((stage - 1) / AG.PATH_PER) - 2, A = this.AFTER[Math.max(0, Math.min(g, this.AFTER.length - 1))]; return g < 0 || !(sec || step) ? 1 : A[Math.max(0, Math.min(2, sec || 0)) * 2 + (step === 3 ? 1 : 0)]; },
   /* Feste Tabelle für Fundstücke, für alle gleich: Um so viel sind die Gegner je Abschnitt stärker, weil eine ordentliche Gruppe
      Fundstücke packt. Flüsterwald: 1 – dort sind die Kämpfe an der Mustergruppe geeicht, die ihre Fundstücke schon trägt (AG.MUSTER).
      Ab der Kristallgrotte: gemessen mit echten Kämpfen an zwei Spielern – einer packt erst alle Ausrüstung und Fundstücke vom
