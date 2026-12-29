@@ -1048,6 +1048,7 @@ img.tw-echo { opacity: .86; filter: sepia(.35) hue-rotate(220deg) saturate(1.4) 
 .cx-pager span { display: flex; justify-content: center; gap: 6px; }
 .cx-pager i { width: 8px; height: 8px; border-radius: 50%; background: rgba(110,67,29,.25); }
 .cx-pager i.on { background: #8a5a1a; }
+.cx-pager b { font: 700 13.5px/1.2 var(--head); color: #6b4a22; white-space: nowrap; }
 /* Kampfplan: Erklärung mit seinen Rollen */
 .pl-ics { display: inline-flex; flex: none; }
 .pl-ics .afx { width: 46px; height: 46px; }

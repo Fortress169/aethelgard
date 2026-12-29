@@ -1,26 +1,27 @@
-/* Die Tafel „Welches Stück wozu?“: alle Waldfunde mit Zeichen auf einen Blick. Links steht, wann ein Stück loslegt, oben, was dann passiert.
+/* Die Tafel „Welches Stück wozu?“: alle Fundstücke mit Zeichen auf einen Blick, je Gebietsschatz fünf Familien. Links steht, wann ein Stück loslegt, oben, was dann passiert.
    Stücke mit zwei Zeichen sitzen im Kreuzungspunkt, die mit einem auf der Schräge. Noch nicht Entdecktes (S.pk.fs) bleibt ein Schattenriss.
    Antippen zeigt unten, was es macht, und hebt die Reihe hervor, zu der es passt.
      AG.Tafel.open({ id: gleich markiertes Stück, onClose })   aus dem Laden (js/screens/shop.js) */
 (function () {
-  const FAM = ['jagd', 'dorn', 'bluete', 'mond', 'pilz'];
-  const WENN = { jagd: 'trifft kritisch', dorn: 'wird getroffen', mond: 'nutzt Fähigkeit', bluete: 'wird geheilt', pilz: 'vergiftet' };
-  const DANN = { jagd: 'Angriff', dorn: 'Schild', mond: 'Mana', bluete: 'Heilung', pilz: 'Gift' };
+  let FAM = ['jagd', 'dorn', 'bluete', 'mond', 'pilz'];
+  const ts = () => { const r = AG.Expedition.run(); return r && r.ts ? 1 : 0; };
+  const WENN = { jagd: 'trifft kritisch', dorn: 'wird getroffen', mond: 'nutzt Fähigkeit', bluete: 'wird geheilt', pilz: 'vergiftet', kristall: 'bekommt Schild', erz: 'trifft' };
+  const DANN = { jagd: 'Angriff', dorn: 'Schild', mond: 'Mana', bluete: 'Heilung', pilz: 'Gift', kristall: 'Schild', erz: 'Wucht' };
   /* Was das Ergebnis in der nächsten Reihe bewirkt (Regel: js/chain.js) */
-  const PASST = { jagd: 'Mehr Angriff macht Krits stärker', dorn: 'Mit Schild hält er mehr Treffer aus', mond: 'Mana bringt die Fähigkeit schneller', bluete: 'Heilung löst diese Reihe aus', pilz: 'Gift löst diese Reihe aus' };
+  const PASST = { jagd: 'Mehr Angriff macht Krits stärker', dorn: 'Mit Schild hält er mehr Treffer aus', mond: 'Mana bringt die Fähigkeit schneller', bluete: 'Heilung löst diese Reihe aus', pilz: 'Gift löst diese Reihe aus', kristall: 'Schild löst diese Reihe aus', erz: 'Wucht bricht die Rüstung der Gegner' };
   const plain = s => String(s).replace(/\u00ad/g, '');
   AG.Tafel = {
     /* → { rein: { Familie: [Stücke] }, zwei: { 'a>c': Stück } } */
     ordnung() {
-      const F = AG.FINDS, rein = {}, zwei = {}; FAM.forEach(f => { rein[f] = []; });
-      Object.keys(F).forEach(id => { const D = F[id]; if (!D.wald || D.mix || D.glanz || !D.fam) return; if (D.fam.length > 1) zwei[D.fam[0] + '>' + D.fam[1]] = id; else rein[D.fam[0]].push(id); });
-      FAM.forEach(f => rein[f].sort((a, b) => F[a].ex - F[b].ex));
+      const F = AG.FINDS, rein = {}, zwei = {}; FAM = ts() ? ['jagd', 'mond', 'pilz', 'kristall', 'erz'] : ['jagd', 'dorn', 'bluete', 'mond', 'pilz']; FAM.forEach(f => { rein[f] = []; });
+      Object.keys(F).forEach(id => { const D = F[id]; if (D.mix || D.glanz || D.ei || !D.fam || !AG.inTreasure(id, ts())) return; if (D.fam.length > 1) zwei[D.fam[0] + '>' + D.fam[1]] = id; else rein[D.fam[0]].push(id); });
+      FAM.forEach(f => rein[f].sort((a, b) => (F[a].gx == null ? 0 : 1 + F[a].gx) - (F[b].gx == null ? 0 : 1 + F[b].gx) || F[a].ex - F[b].ex));
       return { rein, zwei };
     },
     open({ id, onClose } = {}) {
       if (document.querySelector('.sheet.tf')) return;
       const F = AG.FINDS, O = this.ordnung(), seen = () => (AG.Save.state.pk || {}).fs || {}, neu = k => !seen()[k], pic = k => `<img src="${AG.iconSrc(F[k].icon)}" alt="" draggable="false"${neu(k) ? ' class="un"' : ''}>`;
-      const sg = f => `<i style="--c:${AG.FAMS[f].col}">${AG.famSvg(f)}</i>`, D = k => F[k] && F[k].wald && F[k].fam && !F[k].mix && !F[k].glanz;
+      const sg = f => `<i style="--c:${AG.FAMS[f].col}">${AG.famSvg(f)}</i>`, D = k => F[k] && F[k].fam && !F[k].mix && !F[k].glanz && !F[k].ei;
       // sel = angetipptes Stück, eck = aufgeschlagenes Feld auf der Schräge
       let sel = D(id) ? id : null, eck = sel && F[sel].fam.length < 2 ? F[sel].fam[0] : null;
       const s = AG.UI.sheet('', { center: true, bare: true, wrap: 'tf-wrap', cls: 'tf', onClose });

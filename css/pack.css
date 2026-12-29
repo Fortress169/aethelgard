@@ -142,16 +142,6 @@
 
 /* ---------- Fundstücke und Vereinen ---------- */
 .sp-card.find .for { font-weight: 800; letter-spacing: .03em; color: #3d7a1e; }
-/* Kristalle: Oben links steht, alle wie viel Sekunden sie sich entladen */
-.sp-secs { position: absolute; z-index: 3; left: 2px; top: 2px; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; display: block; text-align: center; pointer-events: none;
-  background: radial-gradient(circle at 40% 30%, #6a59c4, #3a2c86); border: 1.5px solid #d9d2ff; box-shadow: 0 1px 2px rgba(0,0,0,.5); color: #fff; font: 800 8px/17px var(--body); font-style: normal; white-space: nowrap; }
-.sp-secs b { font: 800 11.5px/17px var(--body); }
-/* neben dem Prisma: entlädt sich doppelt */
-.sp-x2 { position: absolute; z-index: 3; right: 3px; top: 4px; width: 19px; height: 14px; box-sizing: border-box; border-radius: 7px; display: block; text-align: center; pointer-events: none;
-  background: linear-gradient(180deg, #fff3b8, #f0ae2c); border: 1.5px solid #6b3d00; color: #5a3200; font: 800 11.5px/11px var(--body); font-style: normal; white-space: nowrap; }
-.sp-it.fz.used .sp-x2 { opacity: .45; }
-.sp-secs.up { background: radial-gradient(circle at 40% 32%, #fff6c4, #f2b02e); border-color: #6b3d00; color: #5a3200; }
-.sp-it.fz.used .sp-secs { opacity: .45; }
 /* ---------- Zustände eines Stücks ---------- */
 /* Golden: Partner des gewählten Stücks (.mit), ein Ziel zum Draufziehen (.goal), es hilft oder wacht hier auf (.passt, .wach), rückt zur Seite (.slid, .sp-new) oder steckt in der Vorschau (.fz) */
 .sp-it:is(.mit, .goal, .passt, .wach, .fz, .hit, .slid, .sp-new, .gold) { --rim: #e9a92c; --ring: #ffd24a; --glanz: 0 0 9px 2px rgba(255,180,60,.9); --glow: drop-shadow(0 0 4px rgba(255,180,60,.9)); }
@@ -162,7 +152,7 @@
 .sp-it.sel { z-index: 4; --rim: #fffdf4; --rw: 2px; --ring: #ffc62e; --gw: 3px; --glanz: 0 0 11px 4px rgba(255,190,60,.95); --glow: drop-shadow(0 0 5px rgba(255,190,60,1)); }
 .sp-it.fz.used .sp-im { opacity: .45; }
 /* Wem ein Stück gehört, seine Familie und seine Zahlen stehen erst da, wenn man danach fragt: am gewählten Stück und seinen Partnern, an Zielen und an dem, was am Finger hängt */
-:is(.sp-table, .sp-side) .sp-it:not(.sel, .mit, .goal, .passt, .near, .fz) > :is(.sp-who, .fsg, .sp-secs:not(.up), .sp-x2, .num) { display: none; }
+:is(.sp-table, .sp-side) .sp-it:not(.sel, .mit, .goal, .passt, .near, .fz) > :is(.sp-who, .fsg, .num) { display: none; }
 /* Ist im Rucksack etwas gewählt, tritt der Rest zurück */
 .wahl .sp-it:not(.mit) { --t1: #a48a62; --t2: #8a7049; --rim: #b39a72; } .wahl .sp-it:not(.mit) > .sp-im { filter: brightness(.74) saturate(.7); }
 .sp-cell.mate { box-shadow: inset 0 0 0 2px #ffd24a, inset 0 0 8px 1px rgba(255,190,70,.55), 0 0 7px 1px rgba(255,180,60,.75); }
@@ -195,7 +185,7 @@
 .pill.stars img.up { filter: hue-rotate(-75deg) saturate(1.2) brightness(1.15); }
 /* schmale Schirme (360 Punkte): eine Spur kleiner, damit nichts abgeschnitten wird */
 @media (max-width: 380px) { .sheet.shop .rc-role { font-size: 10.8px; letter-spacing: -.01em; } }
-@media (max-width: 370px) { .sheet.shop .sp-fx { font-size: 12px; } .sheet.shop .sp-tab { font-size: 11.5px; } }
+@media (max-width: 370px) { .sheet.shop .sp-fx { font-size: 12px; } .sheet.shop .sp-tab { font-size: 11px; gap: 3px; } .sheet.shop .sp-tab svg { width: 14px; height: 14px; } }
 /* niedrige Schirme (iPhone SE): Das Fenster nutzt die ganze Höhe, der Rucksack bekommt weniger davon (fitCell) */
 @media (max-height: 740px) {
   #sheet-layer .sheet.shop { max-height: calc(100dvh - 16px); }
@@ -266,21 +256,8 @@
 .mx-slot.base .ic { filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)) saturate(.85); }
 
 /* ---------- Kodex: Reiter „Funde“ ---------- */
-/* Kodex, Reiter „Funde“: das Sammelalbum eines Gebiets – 16 Kacheln in vier Reihen, darunter das Feld zum angetippten Fundstück */
 .cx-sub.alb { display: flex; justify-content: center; align-items: baseline; gap: 8px; margin: 0 0 4px; }
 .cx-sub.alb .cx-from { letter-spacing: 0; }
-.cx-alb { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 58px; gap: 5px; }
-.cx-alb button { position: relative; display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; border: 0; border-radius: 10px;
-  background: linear-gradient(165deg, #f6f9de, #cde0a0); box-shadow: inset 0 0 0 1.5px #86c25c; -webkit-tap-highlight-color: transparent; }
-.cx-alb button img { flex: none; width: 42px; height: 42px; display: block; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(60,35,10,.35)); }
-.cx-alb button.gl { background: linear-gradient(165deg, #fff8d8, #f1d282); box-shadow: inset 0 0 0 1.5px #d9a22c; }
-.cx-alb button.kri { background: linear-gradient(165deg, #f3f0ff, #c9c4f0); box-shadow: inset 0 0 0 1.5px #8f83dc; }
-.cx-alb button.un { background: rgba(110,67,29,.06); box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.3); }
-.cx-alb button.un img { filter: brightness(0); opacity: .2; }
-.cx-alb button.on { z-index: 1; box-shadow: inset 0 0 0 1.5px #86c25c, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
-.cx-alb button.gl.on { box-shadow: inset 0 0 0 1.5px #d9a22c, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
-.cx-alb button.kri.on { box-shadow: inset 0 0 0 1.5px #8f83dc, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
-.cx-alb button.un.on { box-shadow: inset 0 0 0 1.5px rgba(110,67,29,.3), 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
 .cx-ic.q { --r: rgba(110,67,29,.35); font: 800 15px var(--head); color: rgba(110,67,29,.5); background: rgba(110,67,29,.06); box-shadow: inset 0 0 0 1.5px var(--r); }
 /* sechs Reiter: gleich breit, Schrift etwas kleiner, damit „Gegner“ Luft hat */
 .cx-tabs.n6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
@@ -297,7 +274,6 @@
 .mxr { flex: none; box-sizing: border-box; width: var(--m); height: var(--m); display: flex; align-items: center; justify-content: center; border-radius: 12px;
   background: linear-gradient(165deg, #f6f9de, #cde0a0); box-shadow: inset 0 0 0 1.5px #86c25c, 0 2px 4px rgba(0,0,0,.35); font: 800 17px/1 var(--head); }
 .mxr img, .ul-pic.pk-pic .mxr img { flex: none; width: calc(var(--m) * .76); height: calc(var(--m) * .76); display: block; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(60,35,10,.35)); }
-.mxr.kri { background: linear-gradient(165deg, #f3f0ff, #c9c4f0); box-shadow: inset 0 0 0 1.5px #8f83dc, 0 2px 4px rgba(0,0,0,.35); }
 .mxr.to { box-shadow: inset 0 0 0 1.5px #e9a92c, 0 0 0 2.5px #ffd24a, 0 0 9px 2px rgba(255,180,60,.9); }
 .mxr-card .mxr-row { --m: 72px; gap: 8px; }
 @media (max-width: 380px) { .mxr-card .mxr-row { --m: 66px; } }
@@ -345,14 +321,10 @@
    Der Ring ist in die Farben der Helden geteilt, für die es wirkt (.lt = das leuchtende Stück, Farbe am Element). */
 .rk-m.fd .rk-d { background: radial-gradient(circle at 50% 32%, #fbfde9, #dcebb4 62%, #b5cf85); border-color: #3f5e1c; }
 .rk-m.gl .rk-d { background: radial-gradient(circle at 50% 32%, #fff9dc, #f6dc8c 62%, #dcae48); border-color: #6b4708; }
-/* Kristalle: blauviolette Scheibe; der Ring ist ihre Uhr, beim Entladen blitzt sie */
-.rk-m.fd.kri .rk-d { background: radial-gradient(circle at 50% 32%, #ffffff, #dcd6fa 62%, #b3a9ec); border-color: #3a2c86; }
 .rk-m.fd.ready { box-shadow: 0 3px 0 #1a0f07, 0 5px 9px rgba(0,0,0,.55), 0 0 9px 1px #a9dc74; }
 .rk-m.gl.ready { box-shadow: 0 3px 0 #1a0f07, 0 5px 9px rgba(0,0,0,.55), 0 0 9px 1px #f2c14e; }
 .rk-m.fd.fire, .rk-m.gl.fire { box-shadow: 0 3px 0 #1a0f07, 0 0 0 2px #fff0bd, 0 0 15px 5px rgba(255,208,96,.95); }
 .rk-m.fd.fire .rk-d, .rk-m.gl.fire .rk-d { background: radial-gradient(circle at 50% 40%, #ffffff, #fff1c4 60%, #f2d489); }
-.rk-m.fd.kri.fire { box-shadow: 0 3px 0 #1a0f07, 0 0 0 2px #efeaff, 0 0 15px 5px rgba(178,160,255,.95); }
-.rk-m.fd.kri.fire .rk-d { background: radial-gradient(circle at 50% 40%, #ffffff, #efeaff 60%, #c3b8f6); }
 .rk-m.fd.flat, .rk-m.gl.flat { box-shadow: 0 1.5px 0 #1a0f07, 0 2px 4px rgba(0,0,0,.35); }
 /* der Träger des angetippten Medaillons: goldener Ring zu seinen Füßen. In der Pause liegt er als eigene kleine Fläche über der
    abgedunkelten Kampffläche (battle.js drawHl), sonst zeichnet ihn die Kampffläche selbst. */
@@ -452,7 +424,6 @@
 .en-o.off { filter: grayscale(.75); opacity: .62; }
 .en-ic { flex: none; width: 54px; height: 54px; box-sizing: border-box; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(165deg, #fffbe6, #f4d785); border: 2px solid #c98a12; }
 .en-ic.find { background: linear-gradient(165deg, #f4fbe9, #cfe6ae); border-color: #6ea24a; }
-.en-ic.kri { background: linear-gradient(165deg, #f3f0ff, #c9c4f0); border-color: #8f83dc; }
 .en-ic img { width: 38px; height: 38px; display: block; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(60,35,10,.35)); }
 .en-risk { position: absolute; top: -7px; right: 12px; height: 18px; padding: 0 8px; border-radius: 9px; background: #a5381f; color: #ffeeda; font: 800 11.5px/18px var(--body); letter-spacing: .04em; box-shadow: 0 1px 2px rgba(40,20,5,.4); }
 .en .gf-note { height: 17px; } .en .gf-note .far { color: #8a3a22; }
@@ -464,7 +435,6 @@
 .en-ts.b { --t: 46px; --i: 32px; gap: 7px; } .en-ts.c { --t: 39px; --i: 28px; gap: 6px; }
 .en-t { position: relative; flex: none; width: var(--t); height: var(--t); box-sizing: border-box; padding: 0; margin: 0; border-radius: 12px; border: 2px solid #6ea24a; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent;
   background: linear-gradient(165deg, #f4fbe9, #cfe6ae); box-shadow: 0 2px 4px rgba(40,20,5,.28); }
-.en-t.kri { background: linear-gradient(165deg, #f3f0ff, #c9c4f0); border-color: #8f83dc; }
 .en-t.gl { background: linear-gradient(165deg, #fffbe6, #f4d785); border-color: #c98a12; }
 .en-im { width: var(--i); height: var(--i); display: block; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(60,35,10,.35)); }
 .en-t.hero { border-radius: 50%; border: 3px solid var(--c); background: var(--c); } .en-t.hero .face { width: 100%; height: 100%; border-radius: 50%; display: block; object-fit: cover; }
@@ -472,7 +442,6 @@
 .en-t.same { opacity: .4; filter: grayscale(.8); }
 .en-t .pill { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; display: flex; justify-content: center; pointer-events: none; }
 .en-t .pill.stars { bottom: -6px; } .en-t .pill.num { top: -7px; bottom: auto; } .en-ts.b .pill.stars img { width: 11px; height: 11px; }
-.en-t .sp-secs { left: -5px; top: -5px; }
 /* Was es bewirkt: Name und bis zu zwei Zeilen, immer gleich hoch */
 .en-say { flex: none; height: 84px; margin-top: 18px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; background: rgba(110,67,29,.09); display: flex; flex-direction: column; justify-content: center; gap: 4px; color: var(--ink); text-align: center; }
 .en-say > b, .en-n b { font: 700 15px/1.2 var(--head); white-space: nowrap; }

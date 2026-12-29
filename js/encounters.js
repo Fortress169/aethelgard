@@ -7,7 +7,7 @@
      run.glas = so viele Siege bringen noch K.glas Sternfunken mehr · run.dop = so viele zahlen noch doppelt
      run.rab  = um so viel billiger sind Fundstücke · run.leben = Zuwachs an Leben für alle (Pilzkreis)
      run.bf   = von wem der offene Segen kommt (Überschrift der Wahl)
-     Stück im Rucksack: fr = geschenkt, liegt kostenlos im Angebot, bis man es packt · sl = Sekunden, die ein geschliffener Kristall spart */
+     Stück im Rucksack: fr = geschenkt, liegt kostenlos im Angebot, bis man es packt */
 (function () {
   const E = AG.Expedition, P = AG.PACK;
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -16,8 +16,7 @@
     schuhe: 6, wachs: 5, moos: 5, erz: 4,        // Sternfunken
     glas: 3, glasN: 3, dopN: 2,                  // Funkenglas: so viel mehr, so viele Siege · Echo: so viele doppelte Siege
     stern: 3,                                    // Sternfunken, die es zu einem Stern dazugibt (Honigbaum, Steinschleifer)
-    tausch: 5, rab: 1, spiegel: 3,               // Tauschhändlerin: Zugabe · Nachlass · Spiegelsee: Zugabe
-    schliff: 3,                                  // Steinschleifer: Sekunden
+    tausch: 5, rab: 2, spiegel: 3,               // Tauschhändlerin: Zugabe · Nachlass · Spiegelsee: Zugabe
     pilz: 0.75, pilzS: 2, leben: 0.3,            // Pilzkreis: Glück, Sterne, Leben
     falle: 0.25                                  // Truhe: so oft kostet es ein Herz
   };
@@ -62,7 +61,7 @@
     /* Ein Fundstück geschenkt bekommen: Es liegt kostenlos im Angebot und bleibt dort, bis es gepackt ist. → { i } oder { side } */
     giveFind(r, id, o = {}) {
       const g = { k: this.nextK(r), h: null, id, p: 0, fr: 1 };
-      if (o.s > 1) g.s = o.s; if (o.gr) g.gr = o.gr; if (o.sl) g.sl = o.sl;
+      if (o.s > 1) g.s = o.s; if (o.gr) g.gr = o.gr;
       return this.giftPut(g, r);
     },
     /* Fundstück k um n Sterne heben (höchstens drei) → neue Sterne */
@@ -92,14 +91,14 @@
   });
 
   /* ---------- Bausteine der Angebote ----------
-     t = Titel · d = Text (oder Funktion des Laufs) · ic = Bild auf der Karte, tone = Farbe seiner Kachel ('' gold, 'find' grün, 'kri' blauviolett)
+     t = Titel · d = Text (oder Funktion des Laufs) · ic = Bild auf der Karte, tone = Farbe seiner Kachel ('' gold, 'find' grün)
      risk = der Ausgang ist ungewiss · no(r) = warum es gerade nicht geht ('' = geht)
-     ask(r, n) = was man dazu auswählt: [{ q: Frage, list: [Kachel], }] (Kachel: { f: Sorte, s, k, gr, e } oder { h: Held, u, st }),
+     ask(r, n) = was man dazu auswählt: [{ q: Frage, list: [Kachel], }] (Kachel: { f: Sorte, s, k, gr } oder { h: Held, u, st }),
        ok = Beschriftung des Knopfs, say(r, wahl) = [Zeilen] unter den Kacheln
      run(r, wahl, n) = nehmen → { toast } oder { res: { pic, t, x, bad } } (eigene Seite, wenn der Ausgang ungewiss war) */
-  const X = r => E.purse(r);   // im Flüsterwald gibt es überall doppelt so viele Sternfunken
+  const X = r => E.purse(r);   // mit dem großen Rucksack gibt es überall doppelt so viele Sternfunken
   const coins = (t, n, d) => ({ t, d: r => (d || (v => `Bringt ${v} Sternfunken.`))(n * X(r)), ic: 'i-star', run(r) { r.coins += n * X(r); return { toast: `+${n * X(r)} Sternfunken` }; } });
-  const tile = g => Object.assign({ f: g.id, s: s1(g), k: g.k }, AG.FINDS[g.id].fx.grow ? { gr: g.gr || 0 } : null, AG.FINDS[g.id].kri ? { e: E.findState(g.k).e } : null);
+  const tile = g => Object.assign({ f: g.id, s: s1(g), k: g.k }, AG.FINDS[g.id].fx.grow ? { gr: g.gr || 0 } : null);
   const where = to => to.side != null ? 'in deiner Seitentasche' : 'kostenlos in deinem Angebot';
   /* Ein Fundstück mit seinen Sternen: Oben stehen die Sterne, darunter, was es macht (js/regel.js) */
   const eff = (id, s, gr) => ({ s: AG.FINDS[id].glanz ? 0 : s, f: { id, s, gr } });
@@ -156,33 +155,31 @@
         run(r) { E.heartPay(r); r.leben = (r.leben || 0) + K.leben; return { toast: `−1 Herz, alle Helden: +${K.leben * 100}\u00a0% Leben` }; } }] },
 
     spiegelsee: { gb: 1, at: 11, name: 'Der Spiegelsee', say: 'Was sich hier spiegelt, gibt es auf einmal zweimal.', a: [
-      { t: 'Fundstück spiegeln', d: `Du bekommst es ein zweites Mal, mit einem Stern mehr. Dazu ${K.spiegel} Sternfunken.`, ic: 'itm-f_geode', tone: 'find', no: needFind, ok: 'Spiegeln',
+      { t: 'Fundstück spiegeln', d: r => `Du bekommst es ein zweites Mal, mit einem Stern mehr. Dazu ${K.spiegel * X(r)} Sternfunken.`, ic: 'itm-f_spiegelkatze', tone: 'find', no: needFind, ok: 'Spiegeln',
         ask: r => [{ q: 'Welches Fundstück?', list: E.encOwn(r).map(tile) }],
-        say: (r, [a]) => ({ n: `Ein zweites Mal: ${plain(a.f)}`, l: [eff(a.f, a.s, a.gr), more(a.s) > a.s && Object.assign(eff(a.f, more(a.s), a.gr), { up: 1 })].filter(Boolean) }),
-        run(r, [a]) { const g = E.piece(a.k, r), to = E.giveFind(r, g.id, { s: more(s1(g)), gr: g.gr, sl: g.sl }); r.coins += K.spiegel; return { toast: `<b>${plain(a.f)}</b> liegt ${where(to)}, dazu +${K.spiegel} Sternfunken` }; } },
+        say: (r, [a]) => ({ n: plain(a.f), l: [eff(a.f, a.s, a.gr), more(a.s) > a.s && Object.assign(eff(a.f, more(a.s), a.gr), { up: 1 })].filter(Boolean) }),
+        run(r, [a]) { const g = E.piece(a.k, r), to = E.giveFind(r, g.id, { s: more(s1(g)), gr: g.gr }); r.coins += K.spiegel * X(r); return { toast: `<b>${plain(a.f)}</b> liegt ${where(to)}, dazu +${K.spiegel * X(r)} Sternfunken` }; } },
       held('Held spiegeln', 'Ein Held mit einem Stern steigt auf zwei Sterne.', 'Spiegeln')] },
     tausch: { gb: 1, at: 11, name: 'Die Tauschhändlerin', say: '„Kopfüber sieht man erst, was etwas wert ist, Liebes.“', a: [
-      { t: 'Tauschen', d: `Ein Fundstück gegen ein anderes mit einem Stern mehr, dazu ${K.tausch} Sternfunken.`, ic: 'i-shop', tone: 'find', no: needFind, ok: 'Tauschen',
+      { t: 'Tauschen', d: r => `Ein Fundstück gegen ein anderes mit einem Stern mehr, dazu ${K.tausch * X(r)} Sternfunken.`, ic: 'i-shop', tone: 'find', no: needFind, ok: 'Tauschen',
         ask(r, n) { return [{ q: 'Was gibst du her?', list: E.encOwn(r).map(tile) }, { q: 'Was nimmst du dafür?', list: E.encRoll(n, 'a', () => E.kinPick(E.encFinds(r), 3, r)).map(f => ({ f })) }]; },
-        say: (r, [a, b]) => ({ n: b ? (a ? `${plain(a.f)} › ${plain(b.f)}` : plain(b.f)) : plain(a.f), l: [a && eff(a.f, a.s, a.gr), b && Object.assign(eff(b.f, a ? more(a.s) : 1), a && { up: 1 })].filter(Boolean) }),
-        run(r, [a, b]) { const g = E.piece(a.k, r); g.s = more(s1(g)); g.id = b.f; ['gr', 'sl', 'nw', 'b'].forEach(x => delete g[x]); r.coins += K.tausch; E.findSeen(g.k, r); delete g.nw; return { toast: `<b>${plain(b.f)}</b> liegt jetzt an derselben Stelle, dazu +${K.tausch} Sternfunken` }; } },
-      { t: 'Handeln', d: 'Fundstücke kosten bis zum Ende der Expedition nur noch 1 Sternfunken.', ic: 'i-star', run(r) { r.rab = K.rab; return { toast: 'Fundstücke kosten jetzt weniger' }; } }] },
+        say: (r, [a, b]) => ({ n: plain((b || a).f), l: [a && eff(a.f, a.s, a.gr), b && Object.assign(eff(b.f, a ? more(a.s) : 1), a && { up: 1 })].filter(Boolean) }),
+        run(r, [a, b]) { const g = E.piece(a.k, r); g.s = more(s1(g)); g.id = b.f; ['gr', 'br', 'nw', 'b'].forEach(x => delete g[x]); r.coins += K.tausch * X(r); E.findSeen(g.k, r); delete g.nw; return { toast: `<b>${plain(b.f)}</b> liegt jetzt an derselben Stelle, dazu +${K.tausch * X(r)} Sternfunken` }; } },
+      { t: 'Handeln', d: `Fundstücke kosten bis zum Ende der Expedition ${K.rab} Sternfunken weniger, mindestens aber 1.`, ic: 'i-star', run(r) { r.rab = K.rab; return { toast: 'Fundstücke kosten jetzt weniger' }; } }] },
     echo: { gb: 1, at: 11, name: 'Das Echo', say: 'Du rufst in den Stollen. Er antwortet, bevor du fertig bist.', a: [
       segen('Einen Segen rufen', 'Das Echo'),
       { t: 'Den Sieg rufen', d: `Die nächsten ${zahl(K.dopN)} Siege bringen doppelt so viele Sternfunken.`, ic: 'i-star', run(r) { r.dop = (r.dop || 0) + K.dopN; return { toast: `Die nächsten ${zahl(K.dopN)} Siege bringen doppelt so viele Sternfunken` }; } }] },
     schleifer: { gb: 1, at: 14, late: 1, name: 'Der Steinschleifer', say: '„Zeig her. Da steckt noch mehr drin, das höre ich.“', a: [
-      { t: 'Kristall schleifen', d: `Ein Kristall deiner Wahl lädt ${K.schliff}\u00a0Sekunden schneller.`, ic: 'itm-f_blitzkristall', tone: 'kri', ok: 'Schleifen',
-        no: r => E.encOwn(r, g => AG.FINDS[g.id].kri && !g.sl).length ? '' : 'Dafür brauchst du einen Kristall.',
-        ask: r => [{ q: 'Welcher Kristall?', list: E.encOwn(r, g => AG.FINDS[g.id].kri && !g.sl).map(tile) }],
-        say: (r, [a]) => { const g = E.piece(a.k, r), f = E.fieldArmy(r, true), now = E.findState(a.k, r, f).e; g.sl = K.schliff; const then = E.findState(a.k, r, f).e; delete g.sl;
-          return { n: plain(a.f), l: [{ x: `lädt sich in ${now}\u00a0Sekunden auf` }, { x: `lädt sich in ${then}\u00a0Sekunden auf`, up: 1 }] }; },
-        run(r, [a]) { E.piece(a.k, r).sl = K.schliff; return { toast: `<b>${plain(a.f)}</b> lädt jetzt ${K.schliff}\u00a0Sekunden schneller` }; } },
+      { t: 'Rohling aussuchen', d: () => `Eins von drei Fundstücken der Familien Kristall und Erz${E.mergeOn() ? ', schon mit zwei Sternen' : ''}.`, ic: 'itm-f_echogeode', tone: 'find', ok: 'Nehmen',
+        ask(r, n) { const s = E.mergeOn() ? 2 : 1; return [{ q: 'Was nimmst du?', list: E.encRoll(n, 'a', () => shuffle(E.encFinds(r).filter(id => AG.famsOf(id).some(f => f === 'kristall' || f === 'erz'))).slice(0, 3)).map(f => ({ f, s })) }]; },
+        say: (r, [a]) => ({ n: plain(a.f), l: [eff(a.f, a.s)] }),
+        run(r, [a]) { const to = E.giveFind(r, a.f, { s: a.s }); return { toast: `<b>${plain(a.f)}</b> liegt ${where(to)}` }; } },
       stern('Fundstück polieren', 'Polieren')] },
     schacht: { gb: 1, at: 18, name: 'Der alte Schacht', say: 'Eine morsche Leiter führt hinab. Unten glitzert etwas Großes.', a: [
-      { t: 'Hinabsteigen', d: 'Du findest zwei Leitstücke und nimmst eins davon mit.', ic: 'itm-f_diamantherz', no: r => E.giftIds(r).length ? '' : 'Hier liegt kein Leitstück mehr.', ok: 'Nehmen',
+      { t: 'Hinabsteigen', d: 'Kostet ein Herz. Dafür findest du zwei Leitstücke und nimmst eins davon mit.', ic: 'itm-f_bergherz', no: r => E.giftIds(r).length ? needHeart(r) : 'Hier liegt kein Leitstück mehr.', ok: 'Nehmen',
         ask: (r, n) => [{ q: 'Welches Leitstück?', list: E.encRoll(n, 'a', () => shuffle(E.giftIds(r)).slice(0, 2)).filter(id => !E.giftOwn(id, r)).map(f => ({ f, s: 1 })) }],
         say: (r, [a]) => ({ n: plain(a.f), l: [eff(a.f, 1)] }),
-        run(r, [a]) { const to = E.giveFind(r, a.f), K0 = AG.Save.state.pk = AG.Save.state.pk || {}; (K0.fs = K0.fs || {})[a.f] = 1; return { toast: `<b>${plain(a.f)}</b> liegt ${where(to)}` }; } },
+        run(r, [a]) { E.heartPay(r); const to = E.giveFind(r, a.f), K0 = AG.Save.state.pk = AG.Save.state.pk || {}; (K0.fs = K0.fs || {})[a.f] = 1; return { toast: `−1 Herz, <b>${plain(a.f)}</b> liegt ${where(to)}` }; } },
       coins('Erz sammeln', K.erz)] }
   };
   /* Der Honigbaum: Wachs hebt ein Fundstück, sobald es Sterne gibt (mit dem Verschmelzen), vorher bringt es Sternfunken */

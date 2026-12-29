@@ -17,7 +17,8 @@ w=np.clip(np.clip(1-np.abs(h-288)/48,0,1)*3,0,1)*np.clip((s-.18)/.2,0,1)
 def rgb(H,S,V):
     H=(H%360)/60;c=V*S;x=c*(1-np.abs(H%2-1));z=np.zeros_like(c);k=H.astype(int)%6
     return np.stack([np.choose(k,[c,x,z,z,x,c]),np.choose(k,[x,c,c,x,z,z]),np.choose(k,[z,z,x,c,c,x])],-1)+(V-c)[...,None]
-FA={'jagd':(8,1.12,.72),'dorn':(98,.95,.95),'bluete':(40,1.15,.62),'mond':(214,1.05,.85),'pilz':(284,1,.95),'silber':(222,.24,.42),'kristall':(250,.95,.85)}
+FA={'jagd':(8,1.12,.72),'dorn':(98,.95,.95),'bluete':(40,1.15,.62),'mond':(214,1.05,.85),'pilz':(284,1,.95),'silber':(222,.24,.42),'kristall':(184,1,.8),'erz':(24,1.05,.72)}
+WARM=('bluete','erz')   # diese Farben sind selbst goldbraun
 RR={}
 for n,(t,sk,ex) in FA.items():
     c=rgb(t+(h-288)*.2,np.clip(s*sk,0,1),np.clip(mx**ex,0,1));o=a.copy();o[...,:3]=a[...,:3]*(1-w[...,None])+c*w[...,None];RR[n]=o
@@ -26,10 +27,10 @@ s=.77
 def heller(im,n):
     a=np.asarray(im).astype(float)/255;mx=a[...,:3].max(-1);mn=a[...,:3].min(-1);d=mx-mn+1e-6;s0=d/np.maximum(mx,1e-6)
     r,g,b=a[...,0],a[...,1],a[...,2];h=np.where(mx==r,((g-b)/d)%6,np.where(mx==g,(b-r)/d+2,(r-g)/d+4))*60
-    gold=(h>18)&(h<62) if n!='bluete' else np.zeros_like(h,bool)
+    gold=(h>18)&(h<62) if n not in WARM else np.zeros_like(h,bool)
     w=np.where(gold,0,np.clip((s0-.25)/.2,0,1));yy=np.arange(a.shape[0])[:,None];xx=np.arange(a.shape[1])[None]
-    if n=='bluete': w=np.where((np.minimum(xx,a.shape[1]-1-xx)>24)&(np.minimum(xx,a.shape[1]-1-xx)<45)|(yy>a.shape[0]-48)&(yy<a.shape[0]-22),.8,0)*(s0>.3)
-    f=1+w*(.38 if n!='bluete' else .22)
+    if n in WARM: w=np.where((np.minimum(xx,a.shape[1]-1-xx)>24)&(np.minimum(xx,a.shape[1]-1-xx)<45)|(yy>a.shape[0]-48)&(yy<a.shape[0]-22),.8,0)*(s0>.3)
+    f=1+w*(.38 if n not in WARM else .22)
     a[...,:3]=np.clip(a[...,:3]*f[...,None],0,1);return Image.fromarray((a*255).round().astype('uint8'))
 def bau(n):
     im=heller(Image.fromarray((RR[n]*255).round().astype('uint8')),n)

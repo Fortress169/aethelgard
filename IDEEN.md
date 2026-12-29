@@ -167,7 +167,7 @@ Wunsch des Nutzers: „Kann man da bei der Zusammenfassung irgendwie detailliert
 - **Dabei behoben:** Bei den längsten Rezepten (Hummelbär, Nebelgeist) lag die letzte Zeile der Vorschau unter dem Rahmen, und der Satz zu den Nachbarn fehlte. Das Infofeld ist jetzt etwas höher, der Knopf „Verschmelzen“ sitzt in der Zeile mit dem Namen, und der Text endet immer über dem Rahmen.
 
 ## Kristallgrotte mit großem Schatz – OK vom Nutzer („Ja“, 29.12.2026), im Bau (Skizzen 77 bis 82)
-- Auftrag: „Ja arbeite den Vorschlag für die Kristallgrotte aus“. Gleiche Regeln wie im Wald, zwei neue Familien (Kristall, Erz) statt Dorn und Blüte, 64 neue Stücke, Aufladen fällt weg. Beschreibung in KONZEPT.md, Paket H. Gebaut wird auf dem Zweig `grotte-gross`; veröffentlicht wird erst mit seinen vier Sammelbildern (Prompts: skizzen/grotte/prompts.md).
+- Auftrag: „Ja arbeite den Vorschlag für die Kristallgrotte aus“. Gleiche Regeln wie im Wald, zwei neue Familien (Kristall, Erz) statt Dorn und Blüte, 64 neue Stücke, Aufladen fällt weg. Beschreibung in KONZEPT.md, Paket H. Veröffentlicht mit 0.9.154, mit seinen vier Sammelbildern (Prompts: skizzen/grotte/prompts.md).
 
 ## Ausrüstung im Angebot – Fehler behoben in Version 0.9.151 (27.12.2026)
 - „Hier kommen irgendwie nur Fundstücke. Ist das normal?“ Im Wald lag Ausrüstung nur auf dem ersten Platz. Ungepackte Gratis-Stücke blieben dort liegen und versperrten ihn: 0 von 400 Angeboten mit Ausrüstung.
@@ -179,3 +179,7 @@ Wunsch des Nutzers: „Kann man da bei der Zusammenfassung irgendwie detailliert
 - Boss-Mechaniken mit Umstell-Pause
 - Fallen unter Helden besser sichtbar, Kampfpläne im Kodex
 - Prestige (bewusst zurückgestellt), Schrittweise Freischaltung, neue Helden/Synergien
+
+## Echte Zahlen im Infofeld – Wunsch vom 29.12.2026 (gebaut, kommt mit 0.9.154)
+„Es gibt ja so Sachen wie wenn man zwei Gift Fundstücke nebeneinander hat verstärkt sich das um X Prozent. Das könnte man doch irgendwie gleich im tooltip anzeigen oder? Also nicht nebeneinander-> macht z.B. 5 Schaden pro Sekunde und wenn man dann ein zweites gift Teil daneben tut wir die Zahl grün und es sind z.B. 9 Schaden.“
+- Die Zahl im Satz ist immer die, die das Stück an dieser Stelle hat. Verstärken Nachbarn sie, ist sie grün. Einzelheiten in KONZEPT.md, „Echte Zahlen im Infofeld“.

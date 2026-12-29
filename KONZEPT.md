@@ -1966,7 +1966,7 @@ Empfehlung: erst V1, dann spielt der Nutzer damit. Gefällt es, folgen V2 und V3
 
 In den Skizzen sind die neuen Funde und das Gelände nur Platzhalter.
 
-### Paket H im Feinen: Die Kristallgrotte mit großem Schatz (Skizzen 77 bis 82; Vorschlag und OK vom 29.12.2026, im Bau auf dem Zweig `grotte-gross`)
+### Paket H im Feinen: Die Kristallgrotte mit großem Schatz (Skizzen 77 bis 82; Vorschlag und OK vom 29.12.2026, gebaut mit Version 0.9.154)
 **Anlass:** „Ja arbeite den Vorschlag für die Kristallgrotte aus“ auf meine Empfehlung, dass die Grotte nach dem Wald ein Rückschritt ist: Vor Stufe 11 liegen 78 verschiedene Funde im Angebot, auf Stufe 11 noch 6, ab Stufe 18 dann 16, alle ein Feld groß, ohne Familien, mit 4 Rezepten. Die Aschewacht bietet dieselben Stücke an.
 
 **Grundsatz (24.12.):** Tiefe kommt aus Stücken, nicht aus neuen Regeln. In der Grotte gelten genau die Regeln des Waldes: Rucksack wächst bis 6×6, fünf Angebote, eins von drei nach jedem Sieg, Leitstück vor dem ersten Kampf, Formen, Familien, Verschmelzen, Rezepte, Tafel „Welches Stück wozu?“. **Das Aufladen der Kristalle fällt weg**, mit ihm die 24 alten Kristallstücke und die Freischaltung auf Stufe 14.
@@ -1976,7 +1976,7 @@ In den Skizzen sind die neuen Funde und das Gelände nur Platzhalter.
 - **Erz** (bronze, Amboss): legt los, wenn ein Held trifft. Bricht Rüstung, schlägt nach, betäubt kurz (derselbe Gegner höchstens alle 3 Sekunden).
 So bleibt es bei fünf Zeichen auf der Tafel und der Überblick erhalten („Ich tu mich nämlich gerade auch schwer einen Überblick zu behalten über die ganzen items“). Spätere Gebiete nach demselben Muster: drei bekannte Familien kommen mit, zwei sind neu (Aschewacht: Glut, Frostpass: Frost).
 
-**Der Schatz: 128 Stücke, 64 bekannt, 64 neu** (Wortlaut aller neuen Stücke in `skizzen/grotte/texte.js`, Werte in js/cave.js auf dem Zweig `grotte-gross`):
+**Der Schatz: 128 Stücke, 64 bekannt, 64 neu** (Wortlaut aller neuen Stücke in `skizzen/grotte/texte.js`, Werte in js/cave.js):
 - **Kristall (10):** Echogeode, Kristallfee, Kristallmammut, Glasskorpion, Glasqualle, Prismalaterne, Kristallthron, Diamantkäfer, Kronleuchter, Geisterharfe
 - **Erz (10):** Klopfgeist, Beißhacke, Eisennashorn, Donnerhammer, Magnetwicht, Erzwurm, Goldesel, Zahnradmaus, Wanderamboss, Maulwurfgraf
 - **Brücken (14):** Splitterluchs, Steinadler, Spiegelkatze, Kristallkugel, Smaragdkröte, Kristallwidder, Kristallschwan, Meteor, Pilzkrabbe, Rostschnecke, Uhrwerkfalke, Sternenlore, Quecksilbergeist, Panzerassel
@@ -2011,12 +2011,40 @@ So bleibt es bei fünf Zeichen auf der Tafel und der Überblick erhalten („Ich
 - Die 15 Wege aus einer oder zwei Familien liegen noch zwischen ×0,53 (Mond und Erz) und ×1,98 (Pilz und Kristall). Kristall ist noch zu stark, Erz und Mond zu schwach, und manche Wege sind nach 5 Sekunden fertig.
 
 **Beim Bau zu tun:**
-1. Wege bis auf ein Drittel angleichen, Kämpfe 30 bis 45 Sekunden (wie Paket G6). Glockengeist ist zu stark; Höhlenkrake, Kristallmammut und Drachenei sind zu schwach.
+1. (Erledigt, Werte unten.) Wege bis auf ein Drittel angleichen, Kämpfe 30 bis 45 Sekunden (wie Paket G6). Glockengeist ist zu stark; Höhlenkrake, Kristallmammut und Drachenei sind zu schwach.
 2. Stufen 11 bis 20 neu eichen, schwer: ab Stufe 11 höchstens jede dritte Expedition für einen guten Packer, Boss höchstens jede vierte, ohne Plan höchstens halb so oft. Ganze Spieler, die oft verlieren, echte Karten. Mustergruppe der Grotte mit neuen Stücken packen. Stufen ab 21 nachmessen.
 3. Begegnungen Steinschleifer und Schacht brauchen neue Angebote (hingen am Aufladen).
 4. Laufende Expeditionen in der Grotte dürfen nicht kaputtgehen: Alte Kristalle bleiben darin bis zum Ende nutzbar oder werden zum vollen Preis zurückgegeben.
 5. Kodex (Album der Grotte), Bilanz, Wahl nach dem Kampf, Kampfleiste, „Was fehlt“ für die neuen Wirkungen; Sätze mit doppeltem Wort glätten (Kronleuchter, Froschkönig).
 6. 64 Bilder: vier Sammelbilder zu je 16.
+
+Alles davon ist erledigt.
+
+**Die Bilder (vier Sammelbilder vom Nutzer, 29.12.2026):** liegen als `art/raw/items_x1.webp` bis `items_x4.webp`, `tools/build_items.py` schneidet sie aus. Was dabei angepasst wurde:
+- Kristallthron, Erzwurm und Sternenzug wirkten in drei Feldern untereinander winzig. Sie liegen jetzt als Winkel im Rucksack (weiter drei Felder, gleicher Preis) und sind dadurch bis zu doppelt so groß zu sehen.
+- Goldesel, Splitterluchs und Kristallwidder stehen gerade, obwohl ihr Feld breiter als hoch ist. Kronleuchter, Thron und Zug werden nie schräg gelegt (`GERADE` in tools/build_fit.py). Dieselbe Regel hilft zwei Waldstücken: Jagdhorn und Seelenfalter lagen bisher klein und gekippt in ihrem breiten Feld, jetzt füllen sie es aus.
+- Der Rauch des Sternenzugs ist gekürzt, lose Sterne um den Kometendrachen und gemalte Lichthöfe sind entfernt (sie wären als heller Rand zu sehen gewesen).
+
+**Schwierigkeit, wie sie jetzt eingestellt ist (gemessen 29.12.2026):** immer ganze Expeditionen auf echten Karten, mit Spielern, die oft verlieren und dabei mitwachsen (Beute, Training, Häuser, Aufstieg in der Sternwarte, sechster Held).
+- **Stufen 11 bis 20** (je 32 gute Packer): Stufe 11 34 %, 12 25 %, 13 22 %, 14 25 %, 15 19 %, 16 16 %, 17 25 %, 18 19 %, 19 9 %, Boss auf Stufe 20 9 %. Danach auf Stufe 11 die letzten Kämpfe noch angezogen. Ohne Plan (Stufen 11, 14, 17, 20) gelingt keine einzige.
+- **Ab Stufe 21** hat jedes Gebiet jetzt seine eigene Zeile (`AG.PACK.AFTER`, vorher galt eine für alles ab Stufe 31). Je 16 Spieler: Stufe 21 25 %, 25 31 %, 30 19 %, 31 bis 40 im Schnitt 34 % (danach noch angezogen), 45 25 %, 50 19 %, 55 38 % und 60 38 bis 50 % (danach angezogen), 65 31 %, 70 25 %, 75 25 %, 80 19 %, 85 6 %, 90 31 %, 100 19 %. Eine einzelne Zahl schwankt um etwa 11 Punkte. Jedes Gebiet bekommt mit seinem eigenen Schatz später eine eigene Eichung.
+- **Der Test-Spieler war ab Stufe 20 zu schwach gerechnet:** Er ließ niemanden aufsteigen und stellte nie einen sechsten Helden auf. Richtig wächst seine Kampfkraft von 15.800 (Stufe 20) auf 24.500 (Stufe 41), 29.200 (Stufe 65) und 37.000 (Stufe 95). Damit ist gemessen.
+- **Einschätzung auf der Gebietskarte ab Stufe 21:** Sie kam bisher aus einer Probe mit Kämpfen und sagte mit dem neuen Zuschlag fast überall „Gut machbar“. Jetzt vergleicht sie wie auf den Stufen 3 bis 20 die Kampfkraft am Ende der Expedition mit einer festen, gemessenen Kurve (`AG.PACK.NEED`). Wer der Stufe gerade gewachsen ist, liest „Schwer“. Ein Spieler der Stufe 20 liest auf Stufe 25 „Sehr schwer“. Dauert unter 10 ms statt mehrerer Sekunden.
+- **Laufende Expeditionen** ab Stufe 21 bekommen den neuen Zuschlag nur, wenn der erste Abschnitt noch nicht vorbei ist (nachgeprüft auf den Stufen 21, 30, 35, 65 und 95: Die Kämpfe sind dann genau so stark wie in einer neu begonnenen).
+
+**Stärke der Wege, wie sie jetzt eingestellt ist (gemessen 29.12.2026, je Weg 16 fertige Rucksäcke auf den Stufen 14 und 18, 1 = Mittel aller Wege):**
+- Alle 15 Wege liegen zwischen ×0,73 und ×1,28 (in der Probe ×0,53 bis ×1,98), jeder Wert schwankt um etwa 0,12: Erz 1,28 · Kristall und Erz 1,22 · Jagd und Pilz 1,21 · Pilz 1,16 · Pilz und Kristall 1,12 · Jagd und Erz 1,07 · Pilz und Erz 1,06 · Kristall 1,06 · Jagd 1,02 · Mond und Erz 1,00 · Jagd und Kristall 0,91 · Jagd und Mond 0,85 · Mond und Pilz 0,76 · Mond und Kristall 0,76 · Mond 0,73. Schwächer sind die Wege mit Mond, obwohl Mond angehoben wurde.
+- **Kampfdauer:** in dieser Messung im Mittel 18 Sekunden, weil die Rucksäcke dort fertig gepackt sind. Reines Kristall kämpft am längsten (75 Sekunden), Jagd am kürzesten (8 bis 9). In ganzen Expeditionen dauern die Kämpfe im Mittel 20 bis 41 Sekunden.
+- **Ein Schild wird höchstens halb so groß wie das Leben des Helden** (`AG.SHIELD_MAX`). Ohne diese Grenze wurden Rucksäcke mit viel Kristall unverwundbar. Das gilt überall im Spiel, auch im Wald, und steht in der Erklärung zum Wert „Leben“.
+- **Auch der Wald ändert sich dadurch ein wenig:** Mond-Stücke sind dort etwas stärker (`AG.CHAIN_FAM` 1,3 → 1,45), Pilz-Stücke etwas schwächer (0,92 → 0,8). Auf den Stufen 4, 6, 8 und 10 gelingen damit 14 von 64 Expeditionen statt 16 von 64, es ist also nicht leichter geworden. An den Texten der 120 Waldstücke haben sich nur diese Zahlen geändert.
+
+### Echte Zahlen im Infofeld (Wunsch vom 29.12.2026, Version 0.9.154)
+**Wortlaut:** „Es gibt ja so Sachen wie wenn man zwei Gift Fundstücke nebeneinander hat verstärkt sich das um X Prozent. Das könnte man doch irgendwie gleich im tooltip anzeigen oder? Also nicht nebeneinander-> macht z.B. 5 Schaden pro Sekunde und wenn man dann ein zweites gift Teil daneben tut wir die Zahl grün und es sind z.B. 9 Schaden.“
+- **Im Rucksack** steht im Satz die Zahl, die das Stück an genau dieser Stelle hat, mit allem, was der Rucksack beiträgt: Stücke derselben Familie daneben (je 15 %), Verstärker (Zauberspiegel, Hexenring), „öfter“ (Hexenbesen, Geisterköcher), Feenstaub, Leitstücke (Krötenkrone). Ist sie dadurch anders als allein, wird sie grün. Trifft „Für jedes anliegende Pilz-Stück 15 % stärker“ gerade zu, ist auch dieser Satz grün. Beispiel Giftphiole: allein 7,6 Schaden pro Sekunde, neben einem Pilz-Stück **8,8**, neben zweien **9,9**.
+- **Beim Ziehen** ändert sich die Zahl schon, bevor man loslässt. **Beim Verschmelzen** stehen beide echten Zahlen da („24 statt 12“).
+- **Stücke, die zählen** („für jedes Erz-Stück im Rucksack“), nennen ab zwei auch die Summe: „Jetzt sind es 96 % mehr Angriff.“
+- **Nicht im Rucksack** (Angebot, Wahl nach dem Kampf, Kodex) bleibt es bei der Zahl des einzelnen Stücks. Im Kampf und auf dem Heldenblatt gilt dasselbe wie im Rucksack.
+- Gerechnet in js/zahlen.js (`up` = verstärkt) aus dem Stand `AG.Expedition.findState`, Sätze in js/regel.js. Nachgemessen: jedes Stück mit und ohne Verstärkung, ein und drei Sterne, auf 393×852, 375×667 und 360×780 – alles passt ins Feld.
 
 ### Paket G: gebaut und gemessen (Version 0.9.122)
 Gebaut nach dem Vorschlag darunter. Hier steht, was dabei anders geworden ist, die endgültige Stückliste und was die Messung ergab.

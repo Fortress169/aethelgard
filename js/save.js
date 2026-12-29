@@ -31,7 +31,7 @@
       chal: { day: '', won: {}, loss: {} },
       shards: 0, shardBack: 1,
       unl: {},
-      ex: 0,
+      ex: 0, gx: 0,
       pk: { b1: 1, gr: 1 }
     };
   }
@@ -50,8 +50,8 @@
     (M.FREE[N] || '').split(' ').filter(Boolean).forEach(id => own(id));
     s.path.reached = N; for (let k = 1; k < N; k++) s.path.stars[k] = 2;
     // gewertete Expeditionen: so viele hat man bis dahin üblicherweise hinter sich (AG.MUSTER.EX); was die letzte davon brachte, ist noch neu
-    s.ex = M.ex(N);
-    AG.UNLOCKS.forEach(u => { if (u.ex ? u.ex < s.ex : u.at < N) s.unl[u.id] = 1; });
+    s.ex = M.ex(N); s.gx = Math.max(0, N - AG.PATH_PER - 1);
+    AG.UNLOCKS.forEach(u => { if (u.gx ? u.gx < s.gx : u.ex ? u.ex < s.ex : u.at < N) s.unl[u.id] = 1; });
     // Einführungen: alles, was vor dieser Stufe schon vorkam
     const seen = s.tut.seen; s.tut.done = 1;
     ['heroes', 'loot', 'map', 'hero', 'pos', 'forge', 'village', 'prep', 'shop', 'rk'].forEach(k => { seen[k] = 1; });
@@ -64,7 +64,7 @@
     Object.keys(AG.FOE_ROLES).forEach(k => { if (AG.roleFirst(k) < N) seen['role_' + k] = 1; });
     // Rucksack: bekannt, Fundstücke früherer Stufen entdeckt
     s.pk = { b1: 1, open: 1, seen: 2, fs: {} }; if (s.unl.fundstuecke) seen.rkF = 1;
-    Object.keys(AG.FINDS).forEach(id => { const F = AG.FINDS[id]; if (!F.mix && (F.wald ? F.ex < s.ex : F.at < N) && (!F.pick || s.unl.glanzwahl)) s.pk.fs[id] = 1; });
+    Object.keys(AG.FINDS).forEach(id => { const F = AG.FINDS[id]; if (!F.mix && (F.gx != null ? N > AG.PATH_PER + 1 && F.gx < Math.max(1, s.gx) : F.ex < s.ex) && (!F.pick || s.unl.glanzwahl)) s.pk.fs[id] = 1; });
     return s;
   }
 
@@ -85,7 +85,7 @@
       if (s.run && !s.run.stage) s.run.stage = (AG.pathRegions().findIndex(r => r.id === s.run.region) + 1) * AG.PATH_PER;
     }
     // v0.9.63: schrittweise Freischaltung – was nach dem Fortschritt schon offen ist, gilt als gesehen (keine Karten nachträglich)
-    if (!s.unl) { s.unl = {}; const at = (s.path && s.path.reached) || 1; AG.UNLOCKS.forEach(u => { if (u.at ? at >= u.at : at > 1 && !u.shop) s.unl[u.id] = 1; }); }
+    if (!s.unl) { s.unl = {}; const at = (s.path && s.path.reached) || 1; AG.UNLOCKS.forEach(u => { if (u.gx) return; if (u.at ? at >= u.at : at > 1 && !u.shop) s.unl[u.id] = 1; }); }
     // Altlasten: Ton-Schalter gibt es nicht mehr, Anlegedatum wurde nie gelesen
     if (s.settings) { delete s.settings.music; delete s.settings.sfx; delete s.settings.speed; }   // speed: Kampftempo bis 0.9.107, jetzt tempo
     delete s.created;
@@ -112,6 +112,15 @@
     }
     // v0.9.122: Synergien gibt es nicht mehr. Gildenaufträge, die eine wünschten, wünschen jetzt die Rolle, die ihr am nächsten kommt.
     ((s.guild && s.guild.list) || []).forEach(m => { if (m.wish && m.wish.k === 'trait') m.wish = { k: 'role', v: { eisenklan: 'tank', waechter: 'tank', lunari: 'mage', arkan: 'mage', sylvaner: 'support', alchemie: 'support', klinge: 'assassin', grenzlaeufer: 'assassin' }[m.wish.v] || 'ranger' }; });
+    // v0.9.154 (Paket H): der große Schatz der Kristallgrotte. Was dort zu finden ist, hängt an den gewerteten Expeditionen in der Grotte (gx). Wer die
+    // Stufe 15 erreicht hat, findet gleich alles. Die alten Kristalle gibt es nicht mehr; die Kristallkugel ist jetzt ein anderes Stück.
+    if (!('gx' in s)) {
+      const at = (s.path && s.path.reached) || 1, K = s.pk;
+      s.gx = at >= AG.PATH_PER + 5 ? AG.GX_ALL : Math.max(0, Math.min(AG.GX_ALL, at - AG.PATH_PER - 1));
+      AG.UNLOCKS.forEach(u => { if (u.gx && u.gx <= s.gx) s.unl[u.id] = 1; });
+      delete s.unl.aufladen; delete s.unl.grotte;
+      [K.fs, K.fuse].forEach(L => Object.keys(L || {}).forEach(id => { if (!AG.FINDS[id] || id === 'f_kristallkugel') delete L[id]; }));
+    }
     const base = fresh();
     // v0.9.93: Rucksack – bestehende Spielstände bekommen die Sattlerei so weit ausgebaut, wie es zu ihrer erreichten Stufe passt
     if (s.buildings && s.buildings.sattlerei == null) {

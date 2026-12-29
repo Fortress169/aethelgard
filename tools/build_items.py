@@ -39,11 +39,6 @@ SHEETS = {
     'items_h': ['f_wolfsfaehrte', 'f_dornenranke', 'f_keimling', 'f_honigwabe',
                 'f_moosherz', 'f_jagdhorn', 'f_feenstaub', 'f_bernsteintropfen',
                 'f_reisszahn', 'f_dornenrinde', 'f_honigpilz', 'f_mondlaterne'],
-    # Schatz der Kristallgrotte (Paket C, Raster 6×4). f_prisma bis f_diamantherz sind die Glanzstücke, die letzten vier die Rezepte (C3).
-    'items_k': ['f_quarzsplitter', 'f_grubenhacke', 'f_tropfstein', 'f_katzengold', 'f_geode', 'f_spinnenseide',
-                'f_blitzkristall', 'f_bergkristall', 'f_rosenquarz', 'f_saphir', 'f_sonnenstein', 'f_eiskristall',
-                'f_stimmgabel', 'f_echokristall', 'f_klangschale', 'f_kristallkugel', 'f_prisma', 'f_wunschstern',
-                'f_kristallharfe', 'f_diamantherz', 'f_frostblitz', 'f_lebenskristall', 'f_sternsaphir', 'f_singkristall'],
     # Die Familien des Flüsterwalds (Paket V1, Raster 5×4). Leitwolf bis Vollmond sind Glanzstücke, die letzten drei die Brücken-Rezepte.
     'items_v': ['f_baerenkralle', 'f_natternzahn', 'f_klettenkranz', 'f_schlehenzweig', 'f_fliegenpilz',
                 'f_nebelmorchel', 'f_sporenbeutel', 'f_hexenroehrling', 'f_irrlicht', 'f_morgentau',
@@ -66,11 +61,29 @@ SHEETS = {
                  'f_keilerreiter', 'f_dornentroll', 'f_waldkoenig', 'f_dornenkobra', 'f_mondritter',
                  'f_drachenmet', 'f_kerzenwicht', 'f_traumschaf', 'f_hummelbaer', 'f_totenblume',
                  'f_sternenfuchs', 'f_einhorn', 'f_nebelgeist', 'f_himmelswal', 'f_sternenpilz'],
+    # Der große Schatz der Kristallgrotte (Paket H, vier Bögen 4×4): Kristall, Erz und Leitstücke, Brücken, Rezepte
+    'items_x1': ['f_echogeode', 'f_kristallfee', 'f_kristallmammut', 'f_glasskorpion',
+                 'f_glasqualle', 'f_prismalaterne', 'f_kristallthron', 'f_diamantkaefer',
+                 'f_kronleuchter', 'f_geisterharfe', 'f_grubenlaterne', 'f_einsiedlerkrebs',
+                 'f_hoehlenkrake', 'f_sternmull', 'f_siebenschlaefer', 'f_drachenei'],
+    'items_x2': ['f_klopfgeist', 'f_beisshacke', 'f_eisennashorn', 'f_donnerhammer',
+                 'f_magnetwicht', 'f_erzwurm', 'f_goldesel', 'f_zahnradmaus',
+                 'f_wanderamboss', 'f_maulwurfgraf', 'f_bergherz', 'f_zwergenkoenig',
+                 'f_spiegelkoenigin', 'f_runenschmied', 'f_goldenegans', 'f_bodenlosetasche'],
+    'items_x3': ['f_splitterluchs', 'f_steinadler', 'f_spiegelkatze', 'f_kristallkugel',
+                 'f_smaragdkroete', 'f_kristallwidder', 'f_kristallschwan', 'f_meteor',
+                 'f_pilzkrabbe', 'f_rostschnecke', 'f_uhrwerkfalke', 'f_sternenlore',
+                 'f_quecksilbergeist', 'f_panzerassel', 'f_glockengeist', 'f_kristalldrache'],
+    'items_x4': ['f_kristallnixe', 'f_glasnatter', 'f_bohrkaefer', 'f_donnerbueffel',
+                 'f_diamantbaer', 'f_orakel', 'f_goldphoenix', 'f_froschkoenig',
+                 'f_saeuredrache', 'f_sternenzug', 'f_schwanenkoenigin', 'f_uhrwerkeule',
+                 'f_goldenesvlies', 'f_kometendrache', 'f_geisterkapelle', 'f_saebelzahntiger'],
 }
 # Raster je Bogen (Spalten, Zeilen); ohne Angabe 3×3
-GRID = {'items_g': (5, 2), 'items_f': (4, 3), 'items_h': (4, 3), 'items_k': (6, 4), 'items_v': (5, 4), **{f'items_w{i}': (5, 4) for i in range(1, 5)}}
+GRID = {'items_g': (5, 2), 'items_f': (4, 3), 'items_h': (4, 3), 'items_v': (5, 4), **{f'items_w{i}': (5, 4) for i in range(1, 5)},
+        **{f'items_x{i}': (4, 4) for i in range(1, 5)}}
 # Bögen, auf denen die Stücke nicht genau im Raster sitzen: geschnitten wird in der Mitte der breitesten Lücke nahe der Rasterlinie
-FREE = {'items_v', 'items_w1', 'items_w2', 'items_w3', 'items_w4'}
+FREE = {'items_v', *(f'items_{b}{i}' for b in 'wx' for i in range(1, 5))}
 
 
 # Eingeschlossener Hintergrund (Loch im Ring, Mitte vom Kranz): wie streng, und nur das größte Loch?
@@ -84,11 +97,6 @@ HOLES = {'blutstein': (6.5, True, 600), 'dornenkranz': (24.0, False, 30), 'gluec
          'f_keimling': (0, False, 0),
          # Rezepte: helle Glanzlichter an Zahn und Wabe bleiben
          'f_reisszahn': (0, False, 0), 'f_honigpilz': (0, False, 0),
-         'f_eiskristall': (7.0, False, 40),
-         # Kristallgrotte: die hellen Schliffe der Kristalle bleiben
-         **{k: (0, False, 0) for k in ('f_quarzsplitter', 'f_katzengold', 'f_geode', 'f_spinnenseide', 'f_blitzkristall', 'f_bergkristall',
-                                       'f_rosenquarz', 'f_saphir', 'f_sonnenstein', 'f_echokristall', 'f_klangschale', 'f_kristallkugel', 'f_prisma',
-                                       'f_diamantherz', 'f_frostblitz', 'f_lebenskristall', 'f_sternsaphir')},
          # Familien des Flüsterwalds: helle Stellen (Zahn, Stiele, Pusteblume, Mond, Glanzlichter) bleiben
          **{k: (0, False, 0) for k in ('f_baerenkralle', 'f_natternzahn', 'f_fliegenpilz', 'f_nebelmorchel', 'f_sporenbeutel', 'f_hexenroehrling',
                                        'f_irrlicht', 'f_morgentau', 'f_bienenkorb', 'f_wachssiegel', 'f_loewenzahn', 'f_leitwolf', 'f_giftpfeil',
@@ -102,14 +110,9 @@ SOFT = {'g_zahnrad': (9.0, 60, 44.0), 'g_gloeckchen': (9.0, 60, 44.0), 'g_jagdbo
         'f_dornenranke': (16.0, 12, 38.0), 'f_jagdhorn': (9.0, 40, 26.0), 'f_bernsteintropfen': (20.0, 3, 44.0),
         # Lücken zwischen Ranke und Rinde, zwischen Bügel und Glas der Laterne
         'f_dornenrinde': (12.0, 30, 44.0), 'f_mondlaterne': (9.0, 60, 40.0),
-        # Lücken zwischen den Saiten der Harfe
-        'f_kristallharfe': (16.0, 3, 34.0),
         # Mitte des Kletten- und Zweigwerks, Lücken zwischen Wurzeln, Kronenzacken und in der Öse des Vollmonds
         'f_klettenkranz': (16.0, 4, 44.0), 'f_schlehenzweig': (12.0, 20, 44.0), 'f_urwurzel': (12.0, 20, 44.0), 'f_kroetenkrone': (12.0, 40, 40.0),
         'f_vollmond': (9.0, 60, 40.0), 'f_stachelwabe': (14.0, 8, 44.0)}
-# Lichtstrahl, der ins Weiß ausläuft (Regenbogen am Prisma): ab dieser Schräge rechts vom Stück wird das Weiß herausgerechnet, statt den
-# Strahl hart abzuschneiden. (x oben, y oben, x unten, y unten) der Kante in Anteilen des Feldes
-RAY = {'f_prisma': (0.530, 0.18, 0.800, 0.673)}
 # Blasser Schein neben dem Stück (gemalter Schimmer auf dem Weiß): alles, was von außen her heller ist als (ab hier ganz weg, bis hier
 # weich auslaufend) – der dunkle Umriss des Stücks hält die Grenze
 HALO = {'f_feenstaub': (40.0, 70.0)}
@@ -165,7 +168,7 @@ def holes(px, cell_dist, region_a, iid):
 
 # Bögen des großen Rucksacks: feines Freistellen (fine). Jede Randfarbe wird aus dem Weiß herausgerechnet, deshalb bleibt kein heller Saum,
 # und gemaltes Leuchten wird durchscheinend statt milchig.
-FINE = {'items_w1', 'items_w2', 'items_w3', 'items_w4'}
+FINE = {f'items_{b}{i}' for b in 'wx' for i in range(1, 5)}
 # Eingeschlossener Hintergrund, je Loch ein Punkt (Bildpunkte im Feld 448×447); True = alles Helle, 'fein' = auch winzige Flecken
 HOLE_AT = {'f_geisterkoecher': [(259, 330), (282, 224), (229, 116)], 'f_drachenfalle': True, 'f_zauberkauz': [(232, 396)], 'f_trollblut': [(282, 170)],
            'f_schlangenranke': [(220, 268), (184, 324)], 'f_spinnenkoenigin': [(223, 163)], 'f_nimmersatt': [(319, 198)],
@@ -175,7 +178,20 @@ HOLE_AT = {'f_geisterkoecher': [(259, 330), (282, 224), (229, 116)], 'f_drachenf
            'f_giftphiole': [(267, 175), (288, 384)], 'f_pilzritter': [(157, 305)], 'f_runenrabe': [(372, 128), (372, 168)],
            'f_hexenkessel': [(86, 222), (360, 223), (80, 266), (366, 266)], 'f_steinriese': 'fein', 'f_giftkobold': 'fein',
            'f_falkenbogen': True, 'f_hydra': [(187, 194)], 'f_greif': [(156, 361)], 'f_dornentroll': 'fein',
-           'f_dornenkobra': [(288, 348)], 'f_drachenmet': [(177, 338)], 'f_nebelgeist': [(358, 186), (158, 373)]}
+           'f_dornenkobra': [(288, 348)], 'f_drachenmet': [(177, 338)], 'f_nebelgeist': [(358, 186), (158, 373)],
+           # Kristallgrotte (Punkte im Feld 512×512)
+           'f_glasskorpion': [(188, 296), (219, 274)], 'f_prismalaterne': [(255, 71)],
+           'f_kronleuchter': [(256, 50), (256, 89), (256, 125), (225, 250), (286, 251), (233, 166), (289, 211), (214, 234), (188, 322), (323, 322), (172, 353), (339, 352)],
+           'f_geisterharfe': [(193, 235), (231, 217), (247, 222), (263, 229), (278, 237), (293, 243), (309, 248), (326, 251), (342, 251), (360, 249), (379, 244), (400, 236)],
+           'f_grubenlaterne': [(239, 117), (256, 106), (255, 146), (194, 272), (317, 272), (193, 369), (318, 369)],
+           'f_hoehlenkrake': [(116, 183), (99, 210), (136, 162), (317, 382)], 'f_siebenschlaefer': [(155, 159), (133, 180), (399, 341)],
+           'f_magnetwicht': [(199, 376)], 'f_zahnradmaus': [(295, 133), (350, 153)], 'f_bodenlosetasche': [(100, 342), (414, 368)],
+           'f_steinadler': [(256, 411)], 'f_bergherz': [(358, 380), (422, 294)], 'f_kristallwidder': [(303, 152), (402, 155)], 'f_rostschnecke': [(219, 202), (162, 209), (141, 257), (161, 302), (216, 311)],
+           'f_uhrwerkfalke': [(333, 125), (368, 176), (237, 395)], 'f_sternenlore': [(326, 354), (225, 382), (312, 386), (183, 412)],
+           'f_panzerassel': [(196, 307)], 'f_glockengeist': [(276, 80)], 'f_kristalldrache': [(195, 405)],
+           'f_kristallnixe': [(325, 144), (166, 143), (360, 192)], 'f_glasnatter': [(173, 177), (274, 342), (165, 366), (360, 383)],
+           'f_donnerbueffel': [(146, 140)], 'f_diamantbaer': [(230, 375)], 'f_froschkoenig': [(109, 329)], 'f_schwanenkoenigin': [(197, 409)],
+           'f_goldenesvlies': [(197, 121), (225, 129), (289, 159), (345, 154), (381, 159)]}
 # Helles, das trotzdem bleibt (Glanz auf dem Mond im Traumfänger)
 KEEP_AT = {'f_traumfaenger': [(189, 149), (184, 166), (190, 200)]}
 # Gemaltes Leuchten rund ums Stück: bis zu diesem Farbabstand gehört die Fläche außen zum Leuchten (sonst 48)
@@ -184,11 +200,23 @@ GLOW = {'f_phoenixfeder': 130, 'f_geisterkoecher': 80, 'f_sturmfalke': 40, 'f_bo
 # Leuchten nur entlang einer Strecke: (x1, y1, x2, y2, Umkreis, Farbabstand) – das Horn, während das helle Fell unberührt bleibt
 BEAM = {'f_einhorn': (306, 132, 392, 28, 34, 70), 'f_jungbrunnen': (40, 402, 410, 402, 14, 120)}
 # Immer deckend, auch wenn es an das Leuchten grenzt: Ellipsen (x, y, Halbmesser x, Halbmesser y)
-SOLID = {'f_kerzenwicht': [(225, 116, 39, 47), (225, 320, 140, 160)]}
+SOLID = {'f_kerzenwicht': [(225, 116, 39, 47), (225, 320, 140, 160)],
+         'f_kronleuchter': [(187, 240, 16, 32), (326, 242, 16, 32), (195, 290, 28, 32), (315, 290, 28, 32)],
+         'f_kristallnixe': [(393, 125, 32, 32), (412, 100, 22, 22), (424, 86, 8, 12)],
+         'f_donnerbueffel': [(78, 340, 34, 30), (103, 320, 20, 16)]}
 # So kräftig muss eine Farbe mindestens sein, um ganz zu decken (sonst 150): blasser Rauch und blasse Blitze sollen blass bleiben
 FULL = {'f_mondwolf': 64.0, 'f_sturmfalke': 90.0}
 # Weich auslaufender Ansatz (Hals des Einhorns): ab x, von y bis y
 FADE = {'f_einhorn': (150, 352, 402)}
+# Weich auslaufender Rauch nach rechts: oberhalb von y, von x0 bis x1
+RAUCH = {'f_sternenzug': (196, 172, 262)}
+# Gemalter Lichtschein auf dem Weiß soll ganz weg: außen blasser als der erste Wert ist leer, ab dem zweiten bleibt es unverändert
+CLEAN = {'f_prismalaterne': (90, 140), 'f_sternmull': (90, 140), 'f_kronleuchter': (50, 110), 'f_sternenlore': (70, 120), 'f_kristallnixe': (80, 130),
+         'f_glasskorpion': (70, 120), 'f_goldphoenix': (60, 110)}
+# Nur das Hauptstück ohne lose Funken ringsum
+SOLO = {'f_kometendrache'}
+# Heller Kern eines Blitzes bleibt deckend: (x0, y0, x1, y1) im Feld
+BOLT = {'f_donnerbueffel': (0, 60, 270, 190)}
 # Krümel, die nicht zum Stück gehören: (x0, y0, x1, y1) im Feld
 WIPE = {'f_bienenritter': [(228, 340, 252, 372)]}
 
@@ -197,7 +225,7 @@ def fine(px, iid):
     """Weiche Deckkraft und reine Farbe eines Feldes: Deckkraft = Abstand zum Weiß geteilt durch den kräftigsten Abstand gleich daneben."""
     bg = np.array([254.0, 254.0, 254.0])
     d = np.clip((bg - px).max(axis=2), 0, 255)
-    lim = np.full(d.shape, float(GLOW.get(iid, 48)))
+    lim = np.full(d.shape, float(GLOW.get(iid, CLEAN[iid][1] if iid in CLEAN else 48)))
     yy, xx = np.mgrid[0:d.shape[0], 0:d.shape[1]] - 80
     if iid in BEAM:
         x1, y1, x2, y2, r, t = BEAM[iid]
@@ -229,10 +257,23 @@ def fine(px, iid):
     D = np.maximum(ndimage.maximum_filter(d, 7), FULL.get(iid, 150.0))
     a = np.ones_like(d)
     a[zone] = np.clip((d[zone] - 5) / (D[zone] * 0.92 - 5), 0, 1)
+    if iid in CLEAN:
+        lo, hi = CLEAN[iid]
+        a[region] *= np.clip((d[region] - lo) / (hi - lo), 0, 1)
+    if iid in BOLT:
+        x0, y0, x1, y1 = (v + 80 for v in BOLT[iid])
+        m = d[y0:y1, x0:x1] >= 60
+        ker = np.hypot(*np.mgrid[-4:5, -4:5]) <= 4
+        core = ndimage.binary_closing(m, ker) & ~m
+        a[y0:y1, x0:x1][core] = 1
     if iid in FADE:
         x0, y0, y1 = FADE[iid]
         k = np.clip((yy - y0) / (y1 - y0), 0, 1)
         a = np.where(xx > x0, a * (1 - k * k * (3 - 2 * k)), a)
+    if iid in RAUCH:
+        y0, x0, x1 = RAUCH[iid]
+        k = np.clip((xx - x0) / (x1 - x0), 0, 1)
+        a = np.where(yy < y0, a * (1 - k * k * (3 - 2 * k)), a)
     for x0, y0, x1, y1 in WIPE.get(iid, []):
         y0, y1, x0, x1 = y0 + 80, y1 + 80, x0 + 80, x1 + 80
         a[y0:y1, x0:x1][d[y0:y1, x0:x1] < 90] = 0
@@ -255,9 +296,10 @@ def gap(line, at, end, cell):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    only = sys.argv[1:]   # nur diese Bögen neu schneiden (ohne Angabe: alle)
+    only = sys.argv[1:]   # nur diese Bögen oder Stücke neu schneiden (ohne Angabe: alle)
     for sheet, ids in SHEETS.items():
-        if only and sheet not in only:
+        nur = {k for k in only if k in ids}
+        if only and sheet not in only and not nur:
             continue
         cols, rows = GRID.get(sheet, (3, 3))
         px = b.load(sheet)
@@ -266,7 +308,7 @@ def main():
         dist = np.sqrt(((px - np.median(border, axis=0)) ** 2).sum(axis=2))
         h, w = alpha.shape
         for i, iid in enumerate(ids):
-            if not iid:
+            if not iid or (nur and iid not in nur):
                 continue
             r, c = divmod(i, cols)
             y0, y1, x0, x1 = r * h // rows, (r + 1) * h // rows, c * w // cols, (c + 1) * w // cols
@@ -299,19 +341,6 @@ def main():
                 k = np.clip((rad - np.hypot(xx - mx, yy - my)) / 5.0, 0, 1)
                 a = np.maximum(a, k)
                 cell_rgb = np.where(k[..., None] > 0, px[y0:y1, x0:x1], cell_rgb)
-            if iid in RAY:
-                xa, ya, xb, yb = RAY[iid]
-                H, W = a.shape
-                yy, xx = np.mgrid[0:H, 0:W]
-                right = xx / W > xa + (yy / H - ya) / (yb - ya) * (xb - xa)
-                p = px[y0:y1, x0:x1]
-                bg = np.median(border, axis=0)
-                ra = np.clip((bg - p).max(axis=2) / 150.0, 0, 1)   # wie kräftig die Farbe über dem Weiß liegt
-                ra = np.where(ra < 0.03, 0, ra)
-                fade = np.clip((0.97 - xx / W) / 0.12, 0, 1)        # am Feldrand ganz ausgelaufen
-                rc = np.clip((p - (1 - ra[..., None]) * bg) / np.maximum(ra, 1e-3)[..., None], 0, 255)
-                a = np.where(right, ra * fade, a)
-                cell_rgb = np.where(right[..., None], rc, cell_rgb)
             if iid in HALO:
                 lo, hi = HALO[iid]
                 cd = dist[y0:y1, x0:x1]
@@ -321,7 +350,7 @@ def main():
                 a = a.copy()
                 a[hm] = np.minimum(a[hm], np.clip((cd[hm] - lo) / (hi - lo), 0, 1))
             # nur das Hauptstück und was dicht daran hängt (Funken, Glühen) – keine Krümel vom Nachbarfeld
-            lab, n = ndimage.label(ndimage.binary_dilation(a > 0.05, iterations=18))
+            lab, n = ndimage.label(ndimage.binary_dilation(a > 0.05, iterations=1 if iid in SOLO else 18))
             if n > 1:
                 sizes = ndimage.sum(a, lab, range(1, n + 1))
                 a[lab != (int(np.argmax(sizes)) + 1)] = 0

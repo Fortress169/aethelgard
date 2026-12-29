@@ -310,7 +310,7 @@ AG.Screens.expedition = {
     /* Kachel eines Fundstücks oder Helden */
     const tile = (t, l, j) => t.h
       ? `<button class="en-t hero" data-l="${l}" data-j="${j}" style="--c:${AG.HEROES[t.h].color}" aria-label="${AG.HEROES[t.h].name}">${AG.face(t.h)}<i class="pill stars"><img src="${src('i-star')}" alt=""></i></button>`
-      : `<button class="en-t ${AG.findCls(t.f)}${AG.famsOf(t.f).length ? ' fam' : ''}" style="${AG.famVars(t.f)}" data-l="${l}" data-j="${j}" aria-label="${AG.FINDS[t.f].name.replace(/\u00ad/g, '')}"><img class="en-im" src="${src(AG.FINDS[t.f].icon)}" alt="" draggable="false">${t.e ? `<i class="sp-secs"><b>${t.e}</b>s</i>` : ''}${t.gr != null ? `<i class="pill num"><u>+${t.gr}\u00a0%</u></i>` : ''}${t.s > 1 ? `<i class="pill stars">${`<img src="${src('i-star')}" alt="">`.repeat(t.s)}</i>` : ''}</button>`;
+      : `<button class="en-t ${AG.findCls(t.f)}${AG.famsOf(t.f).length ? ' fam' : ''}" style="${AG.famVars(t.f)}" data-l="${l}" data-j="${j}" aria-label="${AG.FINDS[t.f].name.replace(/\u00ad/g, '')}"><img class="en-im" src="${src(AG.FINDS[t.f].icon)}" alt="" draggable="false">${t.gr != null ? `<i class="pill num"><u>+${t.gr}\u00a0%</u></i>` : ''}${t.s > 1 ? `<i class="pill stars">${`<img src="${src('i-star')}" alt="">`.repeat(t.s)}</i>` : ''}</button>`;
     const asks = O.map((o, i) => open && o.ask && !why[i] ? o.ask(r, n) : null);
     const size = k => k <= 8 ? 'a' : k <= 18 ? 'b' : 'c';
     const page = (A, i) => A ? `<div class="en-p en-ask" data-p="${i}">${A.map((q, l) => `<p class="en-q">${q.q}</p><div class="en-ts ${size(A.length > 1 ? Math.max(q.list.length, 9) : q.list.length)}">${q.list.map((t, j) => tile(t, l, j)).join('')}</div>`).join('')}<div class="en-say"></div></div>` : '';
@@ -340,8 +340,8 @@ AG.Screens.expedition = {
       AG.UI.lock(go, !none && (L.on === 'm' ? L.cur == null : A.some((_, l) => !L.pick[l])) ? (L.on === 'm' ? 'Tippe zuerst eines der Angebote an.' : 'Tippe zuerst an, was du auswählen willst.') : '');
     };
     const say = () => { const o = O[L.cur], box = q(`.en-p[data-p="${L.cur}"] .en-say`), any = L.pick.some(Boolean), t = any && o.say(r, L.pick);
-      const w = t && t.l[t.l.length - 1].f, f0 = asks[L.cur][0].list[0].f, wd = !!f0; box.classList.toggle('wd', wd);
-      box.innerHTML = wd && w ? `<span class="en-n"><b>${t.n}</b>${t.l.map(l => stars(l.s)).join('<i>→</i>')}</span>${AG.Info.regel(AG.Regel.fund(Object.assign({}, w, { von: t.l.length > 1 && t.l[0].f.id === w.id ? t.l[0].s : 0 })))}` : t ? `<b>${t.n}</b>${t.l.map(l => `<span class="${l.up ? 'up' : ''}">${stars(l.s)}<em>${l.x}</em></span>`).join('')}` : '<small>Tippe an, was du auswählen willst.</small>'; AG.Info.passt(box, 14.5, 12); };
+      const w = t && t.l[t.l.length - 1].f, f0 = asks[L.cur][0].list[0].f, wd = !!f0, hier = w && L.pick.find(a => a && a.k != null && a.f === w.id && AG.Expedition.packHas(a.k, r)); box.classList.toggle('wd', wd);
+      box.innerHTML = wd && w ? `<span class="en-n"><b>${t.n}</b>${t.l.map(l => stars(l.s)).join('<i>→</i>')}</span>${AG.Info.regel(AG.Regel.fund(hier ? Object.assign(AG.Expedition.findNach(hier.k, w.s, r), { gr: w.gr || 0 }) : Object.assign({}, w, { von: t.l.length > 1 && t.l[0].f.id === w.id ? t.l[0].s : 0 }), hier && { hs: AG.Expedition.findFor(hier.k, r) }))}` : t ? `<b>${t.n}</b>${t.l.map(l => `<span class="${l.up ? 'up' : ''}">${stars(l.s)}<em>${l.x}</em></span>`).join('')}` : '<small>Tippe an, was du auswählen willst.</small>'; AG.Info.passt(box, 14.5, 12); };
     // Das Feld unter der Auswahl ist so hoch, wie es der längste der Texte braucht. So bleibt es beim Antippen gleich groß
     asks.forEach((A, i) => { if (!A || !O[i].say(r, A.map(a => a.list[0])).l.some(l => l.f)) return; const box = q(`.en-p[data-p="${i}"] .en-say`); let h = 117; box.classList.add('wd'); box.style.height = 'auto';
       A.forEach(a => a.list.forEach(t => { box.innerHTML = `<span class="en-n"><b>${t.f}</b></span>${AG.Info.regel(AG.Regel.fund({ id: t.f, s: Math.min(AG.FIND.MAX, (t.s || 1) + 1), von: t.s || 1 }))}`; box.querySelector('.rt').style.setProperty('--t', '13px'); h = Math.max(h, box.offsetHeight); }));
@@ -446,6 +446,8 @@ AG.Screens.expedition = {
       ${big ? '' : `<button class="fw-q" data-a="skip">Keins nehmen: +${E.skipCoins(r)}${star}</button>`}`,
       { center: true, noClose: true, bare: true, wrap: 'fw-wrap', cls: 'gift fw' });
     const q = x => s.el.querySelector(x), take = q('[data-a=take]'), skip = q('[data-a=skip]'), box = q('.fw-d'), cards = [...s.el.querySelectorAll('[data-g]')];
+    // ein sehr langer Name wird etwas kleiner geschrieben, damit er in der Karte bleibt
+    cards.forEach(c => { const b = c.querySelector('b'), g = document.createRange(); g.selectNodeContents(b); for (let f = parseFloat(getComputedStyle(b).fontSize); f > 11.5 && g.getBoundingClientRect().width > b.clientWidth + 3;) b.style.fontSize = `${f -= 0.5}px`; });
     let sel = null; const sagt = AG.Igel && AG.Igel.wahl(w, big && wald);   // im Flüsterwald erklärt der Igel, was ein Leitstück ist
     const mark = id => {
       sel = id;
@@ -474,10 +476,10 @@ AG.Screens.expedition = {
      Ein Stück aus zwei Familien trägt links die eine und rechts die andere Farbe.
      Liegt das gleiche schon im Rucksack, zeigt ein goldenes Schild, wie viele Sterne die beiden zusammen ergeben. */
   findCard(id) {
-    const D = AG.FINDS[id], up = AG.Expedition.twinStars(id), f = AG.famsOf(id), art = D.wald ? 'silber' : 'kristall', fr = (x, c) => `<i class="r${c}" style="background-image:url(assets/ui/fund_${x}.webp)"></i>`, mix = x => `color-mix(in srgb,${AG.FAMS[x].col} 48%,${AG.FAMS[x].bg})`, a = f[0], z = f[f.length - 1];
+    const D = AG.FINDS[id], up = AG.Expedition.twinStars(id), f = AG.famsOf(id), art = 'silber', fr = (x, c) => `<i class="r${c}" style="background-image:url(assets/ui/fund_${x}.webp)"></i>`, mix = x => `color-mix(in srgb,${AG.FAMS[x].col} 48%,${AG.FAMS[x].bg})`, a = f[0], z = f[f.length - 1];
     return `<button class="fw-k${a ? '' : ' ' + art}${f.length > 1 ? ' zwei' : ''}" data-g="${id}" aria-pressed="false"${a ? ` style="--c1:${mix(a)};--c2:${mix(z)}"` : ''}>
       <span class="in"><span class="a"><img src="${AG.iconSrc(D.icon)}" alt="" draggable="false"></span></span><b>${AG.kartenName(id)}</b><p>${AG.kurzText(id)}</p>${fr(a || art, '')}${f.length > 1 ? fr(z, ' r2') : ''}${up ? `<span class="up2">${AG.icon('i-star').repeat(up)}</span>` : ''}
-      ${a ? `<span class="f">${f.map(x => `<i style="background:${AG.FAMS[x].col}">${AG.famSvg(x)}</i>`).join('')}</span>` : ''}${D.wald ? `<span class="s">${AG.shapeGlyph(id, 0, 8)}</span>` : ''}</button>`;
+      ${a ? `<span class="f">${f.map(x => `<i style="background:${AG.FAMS[x].col}">${AG.famSvg(x)}</i>`).join('')}</span>` : ''}<span class="s">${AG.shapeGlyph(id, 0, 8)}</span></button>`;
   },
   /* Das Pergament unter den Karten: Name, Familie und was es macht, mit denselben Sätzen wie im Rucksack (js/regel.js). n = Karte, auf die der Zeiger deutet.
      Liegt das gleiche schon im Rucksack, stehen die Zahlen vorher und nachher da und wie man die beiden zusammenbringt. */

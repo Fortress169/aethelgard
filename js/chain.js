@@ -18,6 +18,9 @@
   const aim = (sim, u) => u.target && u.target.alive && u.target.side !== u.side && !(u.target.riseT > sim.time) ? u.target : near(sim, u, 1)[0];
   const plus = (u, key, k, v) => { const o = u[key] = u[key] || {}; o[k] = (o[k] || 0) + v; };
 
+  AG.Sim.holdOf = u => { let v = 1; for (const k in u.fd) v += u.fd[k].hold || 0; return v; };
+  P.crack = function (u, f, e, v) { if (e.def0 == null) e.def0 = e.def; const d = Math.min(e.def, e.def0 * v); if (d <= 0) return; e.def -= d; const o = e.fdCk = e.fdCk || {}; o[f.k] = (o[f.k] || 0) + d; o[f.k + '#'] = u.uid; };
+
   /* Zu Kampfbeginn: je Stück ein Zählwerk für alle seine Träger */
   P.chStart = function (heroes) {
     const c = {}; let any = 0;
@@ -60,7 +63,7 @@
 
   /* Schaden durch ein Stück: kein Treffer im Sinn der Regel. Ein Stich (th) trifft mit der Urwurzel auch die Gegner daneben. */
   P.chHurt = function (u, f, e, v, o) {
-    const d0 = u.sDmg || 0, O = Object.assign({ noCrit: true, guarded: true, back: true, kri: 1, star: f.k, q: f.k }, o); delete O.th;
+    const d0 = u.sDmg || 0, O = Object.assign({ noCrit: true, guarded: true, back: true, star: f.k, q: f.k }, o); delete O.th;
     this.damage(u, e, Math.max(1, Math.round(v)), O); f.gd += (u.sDmg || 0) - d0;
     if (!o.th) return;
     let r = null; for (const k in u.fd) if (u.fd[k].root) r = u.fd[k]; if (!r) return;
@@ -86,12 +89,20 @@
     hieb(S, u, f, v) { const e = aim(S, u); if (e) { S.fx('slash', e, { h: 0.5, s: 1, dur: 0.35 }); S.chHurt(u, f, e, u.atk * v, { raw: true }); } },
     biene(S, u, f, v) { const e = near(S, u, 1)[0]; if (e) { S.emit({ t: 'fly', kind: 'bee', u, to: e }); S.chHurt(u, f, e, u.atk * v, { raw: true }); } },
     irr(S, u, f, v) { near(S, u, 3).forEach(e => { S.emit({ t: 'fly', kind: 'wisp', u, to: e }); S.chHurt(u, f, e, u.atk * v, { magic: true }); }); },
+    /* Splitter: so viel vom eigenen Schild trifft den Gegner */
+    prall(S, u, f, v) { const e = aim(S, u); if (e && u.shield > 0) { S.fx('shard', e, { h: 0.5, s: 0.9, dur: 0.35 }); S.chHurt(u, f, e, u.shield * v, { raw: true }); } },
+    /* Rüstung brechen: ein Anteil dessen, was der Gegner am Anfang hatte, bis zum Ende des Kampfes */
+    bruch(S, u, f, v) { const e = aim(S, u); if (e) S.crack(u, f, e, v); },
+    beben(S, u, f, v) { foes(S, u).forEach(e => S.crack(u, f, e, v)); },
+    /* betäubt; danach ist der Gegner DUMPF_T Sekunden geschützt, dann trifft es einen anderen */
+    dumpf(S, u, f, v, c, i) { if (i) return; const ok = e => !(e.dumpfT > S.time), t = aim(S, u), e = t && ok(t) ? t : near(S, u, 9).find(ok); if (!e) return;
+      e.stun = Math.max(e.stun, v); e.wind = null; e.dumpfT = S.time + v + 3; if (e.bigT != null) e.bigSt = Math.max(e.bigSt || 0, e.stun); f.gt = (f.gt || 0) + v; S.fx('impact', e, { s: 0.9, dur: 0.35 }); },
     /* wächst einmal je Auslösen und bleibt für die Expedition (Expedition.packWin) */
     wolf(S, u, f, v, c, i) { S.fdGrow(u, f, v, 0); if (!i) c.gr = (c.gr || 0) + v * 100; }
   };
 
   /* ---------- Ereignisse ---------- */
-  P.fdHit = function (u, t, crit) { this.chEv(u, 'treffer'); if (crit) this.chEv(u, 'krit'); };
+  P.fdHit = function (u, t, crit) { for (const k in u.fd) if (u.fd[k].rost && t.alive) this.crack(u, u.fd[k], t, u.fd[k].rost); this.chEv(u, 'treffer'); if (crit) this.chEv(u, 'krit'); };
   P.fdTaken = function (u) { this.chEv(u, 'getroffen'); };
   P.fdHeal = function (u, real, over, by) { if (real > 0 || over > 0) this.chEv(u, 'heil', by); };
   P.fdShield = function (u, v, by) { if (v > 0) this.chEv(u, 'schild', by); };

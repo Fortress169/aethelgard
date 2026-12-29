@@ -1,20 +1,22 @@
 /* Was ein Stück macht, in ganzen Sätzen – überall dieselben: im Infofeld des Ladens (js/screens/shop.js), bei der Wahl nach dem Kampf, in Begegnungen,
    im Kampf, in der Auswertung, auf dem Heldenblatt, in der Beute und im Kodex (dort über AG.Info.regel). Aussehen: css/regel.css.
-   Hier steht nur die Regel, so wie sie immer gilt: was es für den anliegenden Helden tut, wann und wie oft. Was gerade dabei herauskommt
-   und durch welche Nachbarn, steht nicht da – das rechnet sich der Spieler selbst zusammen.
+   Hier steht die Regel, so wie sie immer gilt: was es für den anliegenden Helden tut, wann und wie oft. Liegt das Stück im Rucksack und
+   verstärken es gerade seine Nachbarn, stehen gleich die besseren Zahlen da, und zwar grün. Welche Nachbarn und welcher Held, steht nicht da.
    Niemand schreibt die Sätze einzeln: Sie entstehen aus den Daten (js/forest.js, js/data.js), die Zahlen kommen aus AG.zahlen.
    Damit stimmen sie immer mit dem Kampf überein.
 
-     AG.Regel.fund(f, { hs, k })    f = { id, s, gr, von } (von = Sterne vor dem Verschmelzen: Dann steht dabei, was es vorher war)
+     AG.Regel.fund(f, { hs, k })    f = { id, s, gr, von } (von = Sterne vor dem Verschmelzen: Dann steht dabei, was es vorher war), im Rucksack
+                                    der ganze Stand (AG.Expedition.findState): Dann sind verstärkte Zahlen grün
      AG.Regel.zeug(id, plus, held, sterne)   held: wer es trägt (null = noch niemand) · sterne: Sternfelder sind schon freigeschaltet
        → { art: Wort hinter dem Namen, t: Text, d: wichtige letzte Zeile } */
 (function () {
   const NB = '\u00a0', R = AG.Regel = {}, Q = AG.FIND, F = AG.FINDS;
   const und = L => L.length < 2 ? L.join('') : `${L.slice(0, -1).join(', ')} und ${L[L.length - 1]}`, oder = L => L.length < 2 ? L.join('') : `${L.slice(0, -1).join(', ')} oder ${L[L.length - 1]}`;
   const gross = s => s.replace(/^./, c => c.toUpperCase()), pct = v => `${Math.round(v * 100)}${NB}%`, zahl = v => AG.Info.num(v);
-  const sek = s => `${s}${NB}${s === '1' ? 'Sekunde' : 'Sekunden'}`, alle = s => s === '1' ? 'jede Sekunde' : `alle ${sek(s)}`, lv = (v, s) => Array.isArray(v) ? v[s - 1] : v * s;
+  const sek = s => `${s}${NB}${s === '1' ? 'Sekunde' : 'Sekunden'}`, alle = s => s === '1' ? 'jede Sekunde' : s === '<b>1</b>' ? '<b>jede Sekunde</b>' : `alle ${sek(s)}`;
   /* „68 statt 34“: Beim Verschmelzen steht die alte Zahl dabei */
-  const statt = (n, o) => o && o !== n ? `<b>${n.replace(`${NB}%`, '')}</b> statt ${o}` : n;
+  /* … und wenn Nachbarn die Zahl gerade verbessern (g), steht sie grün da */
+  const statt = (n, o, g) => o && o !== n ? `<b>${n.replace(`${NB}%`, '')}</b> statt ${o}` : g ? `<b>${n}</b>` : n;
 
   /* ---------- Wann ---------- */
   /* Bedingung mit dem Verb voran („Trifft der anliegende Held kritisch“). Der Held wird beim ersten Mal genannt, danach heißt es „er“. */
@@ -50,21 +52,25 @@
     gift: { g: 'gift', s: wer, v: 'vergiftet', r: () => 'einen Gegner' }, nebel: { g: 'gift', s: wer, v: 'vergiftet', r: () => 'alle Gegner' },
     knall: { g: 'knall', s: () => 'das Gift', v: 'explodiert', r: n => `beim Gegner mit dem meisten Gift und macht den Schaden von ${n} Sekunden auf einmal` },
     stich: { g: 'stich', s: () => 'Dornen', v: 'stechen', r: n => `einen Gegner und machen ${n} Schaden` }, stachel: { g: 'stich', s: () => 'Dornen', v: 'stechen', r: n => `einen Gegner und machen ${n} Schaden, mehr mit jeder Rüstung` },
-    biene: { g: 'biene', s: () => 'eine Biene', v: 'sticht', r: n => `einen Gegner und macht ${n} Schaden` }, irr: { g: 'irr', s: () => 'Irrlichter', v: 'treffen', r: n => `drei Gegner und machen je ${n} Schaden` }
+    biene: { g: 'biene', s: () => 'eine Biene', v: 'sticht', r: n => `einen Gegner und macht ${n} Schaden` }, prall: { g: 'prall', s: () => 'Splitter', v: 'treffen', r: n => `einen Gegner und machen ${n} der Schildstärke als Schaden` },
+    bruch: { g: 'bruch', s: () => 'ein Gegner', v: 'verliert', r: n => `${n} seiner Rüstung${ENDE}` }, beben: { g: 'bruch', s: () => 'alle Gegner', v: 'verlieren', r: n => `${n} ihrer Rüstung${ENDE}` },
+    dumpf: { g: 'dumpf', s: () => 'ein Gegner', v: 'wird', r: n => `für ${n} ${/^(<b>)?1(<\/b>)?$/.test(n) ? 'Sekunde' : 'Sekunden'} betäubt` }, irr: { g: 'irr', s: () => 'Irrlichter', v: 'treffen', r: n => `drei Gegner und machen je ${n} Schaden` }
   };
   /* Wird der Held ohnehin gerade geheilt, trifft er ohnehin einen Gegner oder nutzt er seine Fähigkeit, klingt es anders */
-  const NOCH = { heil: { bei: 'heil', w: { g: 'heil', s: wer, v: 'bekommt', r: n => `weitere ${n} Leben` } }, gift: { bei: 'treffer', w: { g: 'gift', s: wer, v: 'vergiftet', r: () => 'ihn' } }, amp: { bei: 'faehig', nur: 1, w: { g: 'amp', s: () => 'sie', v: 'wird', r: n => `${n} stärker` } } };
-  const FOLGE = ['mehr', 'wolf', 'heil', 'gibt', 'amp', 'tempo', 'hieb', 'gift', 'knall', 'stich', 'biene', 'irr'];
+  const NOCH = { bruch: { bei: 'treffer', allein: 1, w: { g: 'bruch', s: () => 'der Gegner', v: 'verliert', r: n => `${n} seiner Rüstung${ENDE}` } }, heil: { bei: 'heil', w: { g: 'heil', s: wer, v: 'bekommt', r: n => `weitere ${n} Leben` } }, gift: { bei: 'treffer', w: { g: 'gift', s: wer, v: 'vergiftet', r: () => 'ihn' } }, schild: { bei: 'schild', w: { g: 'gibt', s: wer, v: 'bekommt', r: n => `noch einen, der ${n} Schaden abfängt` } }, amp: { bei: 'faehig', nur: 1, w: { g: 'amp', s: () => 'sie', v: 'wird', r: n => `${n} stärker` } } };
+  const WEITER = { bei: '*', w: { g: 'gift', s: wer, v: 'vergiftet', r: () => 'noch einen Gegner' } };   // er hat gerade schon jemanden vergiftet
+  const FOLGE = ['mehr', 'wolf', 'heil', 'gibt', 'amp', 'tempo', 'hieb', 'gift', 'knall', 'stich', 'prall', 'bruch', 'dumpf', 'biene', 'irr'];
   /* Alle Wirkungen a (Reihenfolge nach FOLGE) als Sätze hinter dem Satzanfang w */
   const taten = (w, a, n, z, ev, ruht) => {
     /* Bei mehreren Wirkungen steht der Schaden gleich beim Gift, und was bis zum Ende hält, steht nur einmal da */
     const gi = a.gift ? 'gift' : a.nebel ? 'nebel' : '', viel = gi && Object.keys(a).length > 1, haelt = viel ? { atk: 'Angriff', krit: 'Krit-Chance', def: 'Rüstung', amp: 'Fähigkeit' }[Object.keys(a).find(k => k === 'atk' || k === 'krit' || k === 'def' || k === 'amp')] : '';
-    const wie = k => { const N = NOCH[k]; return N && ev.includes(N.bei) && (!N.nur || ev.length === 1 && K[0] === k) ? N.w : WAS[k]; }, K = Object.keys(a).sort((x, y) => FOLGE.indexOf(WAS[x].g) - FOLGE.indexOf(WAS[y].g)), G = [...new Set(K.map(k => WAS[k].g))].map(g => K.filter(k => WAS[k].g === g)); let er = w.er;
+    const wie = k => { const N = k === 'gift' && ev.includes('gift') && !ev.includes('treffer') ? WEITER : NOCH[k]; return N && (N.bei === '*' || ev.includes(N.bei)) && (!N.allein || ev.length === 1) && (!N.nur || ev.length === 1 && K[0] === k) ? N.w : WAS[k]; }, K = Object.keys(a).sort((x, y) => FOLGE.indexOf(WAS[x].g) - FOLGE.indexOf(WAS[y].g)), G = [...new Set(K.map(k => WAS[k].g))].map(g => K.filter(k => WAS[k].g === g)); let er = w.er;
     /* Eine Gruppe: umgestellt („steigt sein Angriff um 5“) oder gerade („sein Angriff steigt um 5“), ohne Subjekt, wenn es dasselbe ist wie davor */
     const satz = (L, art) => { const T = L.map(wie), s = T[0].s(er), mehr = T.slice(1).map((t, i) => t.g === 'mehr' ? `${t.s(1)} ${t.r(n(L[i + 1]))}` : t.r(n(L[i + 1]))), mit = viel && L.includes(gi) ? ` mit ${n(gi)} Schaden pro Sekunde${haelt ? '' : ENDE}` : ''; er = 1;
       return `${art === 'um' ? `${T[0].v} ${s}` : art === 'ohne' ? T[0].v : `${s} ${T[0].v}`} ${und([T[0].r(n(L[0])), ...mehr])}${art === 'um' && (T[0].g === 'mehr' || T[0].g === 'amp') && !haelt ? ENDE : ''}${mit}`; };
     const S = [`${w.t} ${satz(G[0], 'um')}.`], selbst = q => wie(q[0]).s(1) === 'er';
-    if (G[1]) S.push(`Dazu ${satz(G[1], 'um')}${G[2] ? ` und ${satz(G[2], selbst(G[1]) && selbst(G[2]) ? 'ohne' : 'gerade')}` : ''}.`);
+    const S1 = G[1] ? satz(G[1], 'um') : '';
+    if (G[1]) S.push(`Dazu ${S1}${G[2] ? `${/, der \S+ Schaden abfängt$/.test(S1) ? ',' : ''} und ${satz(G[2], selbst(G[1]) && selbst(G[2]) ? 'ohne' : 'gerade')}` : ''}.`);
     if (a.wolf) S.push(...(z ? ['Das bleibt'] : [...ruht, 'Der Angriff bleibt']).map((t, i, L) => i === L.length - 1 ? `${t} für die ganze Expedition.` : t));
     if (haelt) S.push(`${haelt} und Gift bleiben${ENDE}.`); else if (gi && !viel) S.push(`Jedes Gift macht ${n(gi)} Schaden pro Sekunde${ENDE}.`);
     if (z) S.push((G[1] ? 'Außerdem' : 'Dazu') + ' lösen alle anliegenden Fundstücke aus.');
@@ -78,78 +84,64 @@
   };
 
   /* ---------- Was immer gilt ---------- */
-  const GIB = { atkP: n => `${n} mehr Angriff`, hpP: n => `${n} mehr Leben`, crit: n => `${n} Krit-Chance`, def: n => `${n} Rüstung`, amp: n => `${n} stärkere Fähigkeiten`, healUp: n => `${n} mehr Heilung` };
+  const GIB = { atkP: n => `${n} mehr Angriff`, hpP: n => `${n} mehr Leben`, crit: n => `${n} Krit-Chance`, def: n => `${n} Rüstung`, amp: n => `${n} stärkere Fähigkeiten`, healUp: n => `${n} mehr Heilung`, hold: n => `${n} stärkere Schilde` };
   const stueck = f => `${AG.FAMS[f].name}-Stück`, stuecke = f => f === '*' ? 'Fundstücke' : f === 'uhr' ? 'Fundstücke' : `${AG.FAMS[f].name}-Stücke`;
-  const MAL = { 1: 'einmal', 2: 'zweimal', 3: 'dreimal' }, FACH = { 2: 'doppelt', 3: 'dreifach', 4: 'vierfach', 5: 'fünffach', 6: 'sechsfach' };
+  const FACH = { 2: 'doppelt', 3: 'dreifach', 4: 'vierfach', 5: 'fünffach', 6: 'sechsfach' };
   const wald = (f, a) => {
-    const D = AG.waldDef({ id: f.id }), s = AG.findStars(f), v0 = f.von || 0, P = x => zahl(AG.waldP({ id: f.id, s: x })), p = statt(P(s), v0 && P(v0)), n = k => { const x = a.find(y => y.q === k); return statt(x.n.replace(/^\+/, ''), x.o && x.o.replace(/^\+/, '')); };
-    const pr = v => statt(pct(v * s), v0 && pct(v * v0));
+    const D = AG.waldDef({ id: f.id }), s = AG.findStars(f), v0 = f.von || 0, V = f.vor || {}, hebt = s > (f.s0 || s), P = (x, fl) => zahl(AG.waldP({ id: f.id, s: x, fl })), p = statt(P(s, f.fl), v0 && P(v0, V.fl), P(s, f.fl) !== P(f.s0 || s)), n = k => { const x = a.find(y => y.q === k); return statt(x.n.replace(/^\+/, ''), x.o && x.o.replace(/^\+/, ''), x.up); };
+    const mal = z => (1 + AG.REL * (z.v || 0)) * (z.st || 1), M = mal(f), M0 = mal(V), besser = hebt || M > 1.001;
+    const pr = v => statt(pct(v * s), v0 && pct(v * v0), hebt), prM = v => statt(pct(v * s * M), v0 && pct(v * v0 * M0), besser), zM = v => statt(zahl(v * s * M), v0 && zahl(v * v0 * M0), besser);   // M: so viel stärker durch Nachbarn
+    const jetzt = t => f.k != null && f.jn > 1 ? ` Jetzt sind es <b>${t}</b>.` : '';   // zusammengezählt, ab zwei
     if (D.kopie) return [`Macht das Fundstück links daneben nach und wirkt genauso, aber mit ${s > 1 ? `${s} Sternen` : 'einem Stern'}.`];
     if (D.w.length) {
       const w = wann(D.w, p), K = Object.keys(D.a), da = D.w.filter(e => e !== 'uhr' && e !== 'start').length, ruht = da && !D.w.includes('uhr') ? [`${da > 1 ? 'Jeweils höchstens' : 'Höchstens'} ${alle(p)}.`] : [];
       if (!K.length) return [`${w.t} lösen alle ${D.zs ? `${stuecke(D.zs)} im Rucksack` : 'anliegenden Fundstücke'} sofort aus.`, ...ruht];
       const kurz = K.length === 1 && !D.z && D.w.join() === 'uhr' && TAKT[K[0]], extra = K.length === 1 && K[0] === 'mana' && !D.z ? ['Damit setzt er seine Fähigkeit öfter ein.'] : [];
       if (kurz) return [`${kurz(n(K[0]), alle(p))}.`, ...extra, ...(D.a.gift ? [`Jedes Gift macht ${n('gift')} Schaden pro Sekunde${ENDE}.`] : [])];
-      const S = taten(w, D.a, k => k === 'wolf' ? pr(D.a.wolf) : n(k), D.z, D.w, [...extra, ...ruht]);
+      const S = taten(w, D.a, k => k === 'wolf' ? prM(D.a.wolf) : n(k), D.z, D.w, [...extra, ...ruht]);
       if (D.a.wolf && f.gr) S.push(`Bisher sind es ${zahl(f.gr)}${NB}%.`);
       return S;
     }
     const j = D.je;
-    if (j && j.st) return [`Für jedes ${stueck(j.f)} im Rucksack wirken alle anderen ${stuecke(j.f)} ${pr(j.st)} stärker. Es zählt selbst mit.`];
+    if (j && j.st) return [`Für jedes ${stueck(j.f)} im Rucksack wirken alle anderen ${stuecke(j.f)} ${pr(j.st)} stärker. Es zählt selbst mit.${jetzt(pct(j.st * s * f.jn))}`];
     if (j) {
-      const g = und(Object.keys(j.fx).map(k => GIB[k](k === 'def' ? statt(zahl(j.fx.def * s), v0 && zahl(j.fx.def * v0)) : pr(j.fx[k]))));
+      const g = und(Object.keys(j.fx).map(k => GIB[k](k === 'def' ? zM(j.fx.def) : prM(j.fx[k]))));
       if (j.t === 'ecke') return [`Liegt es in einer Ecke des Rucksacks, bekommt der anliegende Held ${g}.`];
-      const fuer = { sack: () => `jedes ${stueck(j.f)} im Rucksack. Es zählt selbst mit`, zeug: () => 'jede anliegende Ausrüstung', waffe: () => 'jede anliegende Waffe', farben: () => 'jede Familie, von der ein Fundstück anliegt', leer: () => 'jedes leere Feld daneben' }[j.t]();
-      return [`Gibt dem anliegenden Helden ${g} für ${fuer}.`];
+      const fuer = { sack: () => `jedes ${stueck(j.f)} im Rucksack. Es zählt selbst mit`, zeug: () => 'jede anliegende Ausrüstung', waffe: () => 'jede anliegende Waffe', farben: () => 'jede Familie, von der ein Fundstück anliegt', leer: () => 'jedes leere Feld daneben', funde: () => 'jedes anliegende Fundstück', sterne: () => 'jeden Stern der anliegenden Fundstücke' }[j.t]();
+      return [`Gibt dem anliegenden Helden ${g} für ${fuer}.${jetzt(und(Object.keys(j.fx).map(k => GIB[k](k === 'def' ? zahl(j.fx.def * s * M * f.jn) : pct(j.fx[k] * s * M * f.jn)))))}`];
     }
+    if (D.nb && D.nb.f === 'reihe') return [`Alle Fundstücke in derselben Reihe lösen ${pr(D.nb.fl)} öfter aus.`];
+    if (D.nb && D.nb.f === 'einzig') return [`Liegt genau ein Fundstück an, wirkt dieses ${pr(D.nb.st)} stärker.`];
     if (D.nb) { const b = D.nb; return [b.f === 'uhr' ? `Anliegende Fundstücke, die alle paar Sekunden wirken, tun das ${pr(b.fl)} öfter.` : `Alle anliegenden ${stuecke(b.f)} ${b.st ? 'wirken' : 'lösen'} ${pr(b.st || b.fl)} ${b.st ? 'stärker' : 'öfter aus'}.`]; }
+    if (D.eq && D.eq.schild) return ['Bekommt einer deiner Helden einen Schild, zählt das auch als genutzte Fähigkeit und löst die gleichen Fundstücke aus.'];
+    if (D.eq && D.eq.treffer) return ['Jeder Treffer deiner Helden zählt auch als kritischer Treffer und löst die gleichen Fundstücke aus.'];
     if (D.eq) return [{ faehig: 'Jeder kritische Treffer deiner Helden zählt auch als genutzte Fähigkeit und löst die gleichen Fundstücke aus.', krit: 'Wird einer deiner Helden getroffen, zählt das auch als kritischer Treffer und löst die gleichen Fundstücke aus.', gift: 'Wird einer deiner Helden geheilt, zählt das auch als Vergiftung und löst die gleichen Fundstücke aus.' }[Object.values(D.eq)[0]]];
-    if (D.alle) { const A = D.alle; return [A.t === 'farben' ? `Alle Fundstücke wirken ${pct(A.st)} stärker für jede Familie, die im Rucksack liegt.` : `Alle Fundstücke, die ${A.t === 'gross' ? 'mehr als ein' : 'nur ein'} Feld brauchen, wirken ${pct(A.st)} stärker.`]; }
+    if (D.alle) { const A = D.alle; return [A.t === 'farben' ? `Alle Fundstücke wirken ${pct(A.st)} stärker für jede Familie, die im Rucksack liegt.${jetzt(pct(A.st * f.jn))}` : `Alle Fundstücke, die ${A.t === 'gross' ? 'mehr als ein' : 'nur ein'} Feld brauchen, wirken ${pct(A.st)} stärker.`]; }
     const x = D.fx;
+    if (x.gold) return [`Nach jedem Sieg bekommst du ${statt(String(x.gold * s), v0 && String(x.gold * v0))} Sternfunken mehr.`];
+    if (x.egg) return [`Nach ${x.egg} Siegen schlüpft daraus der Kristalldrache.${f.br ? ` Noch ${x.egg - f.br}.` : ''}`];
+    if (x.bag) return ['Der Rucksack ist sofort so groß wie sonst erst im letzten Abschnitt.'];
+    if (x.rost) return [`Jeder Treffer deiner Helden nimmt dem Gegner ${pct(x.rost)} seiner Rüstung${ENDE}.`];
+    if (x.hold && D.glanz) return ['Alle Schilde deiner Helden halten doppelt so viel aus.'];
     if (x.lift) return ['Alle anliegenden Fundstücke zählen einen Stern mehr, höchstens aber drei Sterne.'];
-    if (x.grow) { const w = v => `${zahl(x.grow * v)}${NB}%`; return [`Nach jedem Sieg bekommt der anliegende Held ${statt(w(s), v0 && w(v0))} mehr Angriff und Leben. Das bleibt für die ganze Expedition.${f.gr ? ` Bisher sind es ${zahl(f.gr)}${NB}%.` : ''}`]; }
+    if (x.grow) { const w = v => `${zahl(v)}${NB}%`; return [`Nach jedem Sieg bekommt der anliegende Held ${statt(w(x.grow * s * M), v0 && w(x.grow * v0 * M0), besser)} mehr Angriff und Leben. Das bleibt für die ganze Expedition.${f.gr ? ` Bisher sind es ${statt(w(f.gr * M), '', M > 1.001)}.` : ''}`]; }
     if (x.ward) { const q = z => z > 1 ? `Die ersten ${z}` : 'Der erste'; return [s > 1 ? `Die ersten ${v0 ? `<b>${s}</b>` : s} Großangriffe auf den anliegenden Helden gehen in jedem Kampf daneben.` : 'Der erste Großangriff auf den anliegenden Helden geht in jedem Kampf daneben.', `Dabei bekommen alle Helden einen Schild, der ${a[0].n.replace(/^\+/, '')} Schaden abfängt.`]; }
     if (x.rise) return [`Fällt einer deiner Helden, steht er einmal je Kampf mit ${pct(x.rise)} seines Lebens wieder auf.`];
     if (x.full) return ['Jede Fähigkeit deiner Helden wirkt sofort noch einmal.'];
     if (x.crown) return [`Jedes Gift deiner Helden macht ${FACH[1 + x.crown]} so viel Schaden.`];
     if (x.root) return ['Stechen Dornen einen Gegner, treffen sie auch alle Gegner direkt daneben.'];
-    return [`Gibt dem anliegenden Helden ${und(Object.keys(x).filter(k => GIB[k]).map(k => GIB[k](k === 'def' ? zahl(x.def * s) : pr(x[k]))))}.`];
-  };
-
-  /* ---------- Kristallgrotte ---------- */
-  const grotte = (f, a) => {
-    const D = F[f.id], x = D.fx, s = AG.findStars(f), v0 = f.von || 0, pr = v => statt(pct(lv(v, s)), v0 && pct(lv(v, v0))), z = (v, e = q => String(q)) => statt(e(lv(v, s)), v0 && e(lv(v, v0))), n = i => { const y = a[i]; return statt(y.n.replace(/^[+−]/, ''), y.o && y.o.replace(/^[+−]/, '')); };
-    const frueher = (wen, q) => { const w = lv(q, s); return `${wen} ${z(q)} ${w > 1 ? 'Sekunden' : 'Sekunde'} früher`; };
-    const S = {
-      f_quarzsplitter: () => `Die Fähigkeit des anliegenden Helden wirkt ${pr(x.amp)} stärker.`, f_grubenhacke: () => `Die Treffer des anliegenden Helden ignorieren ${pr(x.pierce)} der Rüstung.`, f_tropfstein: () => `Gibt dem anliegenden Helden ${pr(x.hpP)} mehr Leben.`,
-      f_katzengold: () => `Gibt dem anliegenden Helden ${pr(x.crit)} Krit-Chance. Seine kritischen Treffer machen ${pr(x.critDmg)} mehr Schaden.`, f_geode: () => `Der anliegende Held beginnt jeden Kampf mit einem Schild, der ${n(0)} Schaden abfängt.`,
-      f_spinnenseide: () => `Jeder Treffer des anliegenden Helden macht den Gegner für ${sek(String(Q.SLOW_T))} ${pr(x.slow)} langsamer.`, f_stimmgabel: () => frueher('Alle anliegenden Kristalle wirken', 1) + '.',
-      f_klangschale: () => `Wirkt ein Kristall des anliegenden Helden, steigt sein Angriff um ${pr(x.tone)}${ENDE}.`, f_kristallkugel: () => frueher('Nutzt der anliegende Held seine Fähigkeit, wirken seine Kristalle', x.orb) + '.',
-      f_prisma: () => 'Alle anliegenden Kristalle wirken jedes Mal doppelt.', f_wunschstern: () => 'Die Sternfelder anliegender Ausrüstung sind immer erfüllt, egal was daneben liegt.',
-      f_kristallharfe: () => 'Nutzt der anliegende Held seine Fähigkeit, wirken alle seine Kristalle sofort.', f_diamantherz: () => 'Alle Schilde des anliegenden Helden halten doppelt so viel aus.'
-    }[f.id];
-    if (S) return [S()];
-    if (!D.kri) return [`Gibt dem anliegenden Helden ${und(Object.keys(x).filter(k => GIB[k]).map(k => GIB[k](pr(x[k]))))}.`];
-    /* Kristalle: alle paar Sekunden, die Zahlen in der Reihenfolge von AG.zahlen */
-    if (!x.amp && !x.fork) { const t = alle(String(AG.krSec(f.id, 0, s))), nur = Object.keys(x).length === 1 && { kshield: TAKT.schild, kheal: TAKT.heil, kmana: TAKT.mana }[Object.keys(x)[0]]; if (nur) return [`${nur(n(0), t)}.`, ...(x.kmana ? ['Damit setzt er seine Fähigkeit öfter ein.'] : [])]; }
-    const K = ['zap', 'kshield', 'kheal', 'kmana', 'khaste', 'kice', 'kecho'].filter(k => x[k]), T = [], w = `Alle ${sek(String(AG.krSec(f.id, 0, s)))}`; let er = 0;
-    const ist = { zap: i => `treffen Blitze zwei Gegner und machen je ${n(i)} Schaden`, kshield: i => `bekommt ${wer(er)} einen Schild, der ${n(i)} Schaden abfängt`, kheal: i => `wird ${wer(er)} um ${n(i)} Leben geheilt`, kmana: i => `bekommt ${wer(er)} ${n(i)} Mana`,
-      khaste: i => `schlägt ${wer(er)} ${sek(String(Q.SUN_T))} lang ${n(i)} schneller zu`, kice: i => `friert ein Gegner für ${n(i)} Sekunden ein`, kecho: () => `lösen alle goldenen Sterne an anliegender Ausrüstung sofort ${s > 1 ? `${v0 ? `<b>${MAL[s]}</b>` : MAL[s]} ` : ''}aus` };
-    K.forEach((k, i) => { T.push(`${i ? 'Dazu' : w} ${ist[k](i)}.`); if (!['zap', 'kice', 'kecho'].includes(k)) er = 1; });
-    if (x.amp) T.push(`${er ? 'Seine Fähigkeit' : 'Die Fähigkeit des anliegenden Helden'} wirkt immer ${pr(x.amp)} stärker.`);
-    if (x.fork) T.push(frueher('Alle anliegenden Kristalle wirken', 1) + '.');
-    return T;
+    return [`Gibt dem anliegenden Helden ${und(Object.keys(x).filter(k => GIB[k]).map(k => GIB[k](k === 'def' ? zM(x.def) : prM(x[k]))))}.`];
   };
 
   /* Zahl und Wort bleiben in einer Zeile */
   const fest = t => t.replace(/(\d(?:<\/b>)?) (?=Mana|Schaden|Leben|Angriff|Rüstung|Gegner|Felder)/g, `$1${NB}`);
   const FAM = id => AG.famsOf(id).map(q => AG.FAMS[q].name);
   R.fund = (f, o) => {
-    const D = F[f.id], a = AG.zahlen(Object.assign({ s: 1 }, f), o), fam = FAM(f.id), art = [...fam, ...(D.glanz ? [AG.findKind(f.id)] : [])], S = D.wald ? wald(f, a) : grotte(f, a);
+    const D = F[f.id], a = AG.zahlen(Object.assign({ s: 1 }, f), o), fam = FAM(f.id), art = [...fam, ...(D.glanz ? [AG.findKind(f.id)] : [])], S = wald(f, a);
     /* Was seine Zahlen verbessert */
-    const mehr = D.wald && !D.glanz && fam.length && (Object.keys(D.a).length || (D.je && D.je.fx) || D.fx.grow) ? `Für jedes anliegende ${fam.length > 1 ? `${fam[0]}- oder ${fam[1]}` : fam[0]}-Stück ${pct(AG.REL)} stärker.` : '';
-    const d = D.wald ? D.glanz ? D.fx.lift ? '' : 'Wirkt überall im Rucksack.' : mehr : D.kri ? `Für jeden goldenen Stern daneben 1${NB}Sekunde schneller.` : '';
-    return { art: art.length ? art.join(', ') : D.wald ? 'Fundstück' : AG.findKind(f.id), fam: fam.length > 0, t: fest(S.join(' ')), d, eine: 1 };
+    const mehr = !D.glanz && fam.length && (Object.keys(D.a).length || (D.je && D.je.fx) || D.fx.grow) ? `Für jedes anliegende ${fam.length > 1 ? `${fam[0]}- oder ${fam[1]}` : fam[0]}-Stück ${pct(AG.REL)} stärker.` : '';
+    const d = D.glanz ? D.fx.lift ? '' : 'Wirkt überall im Rucksack.' : mehr;
+    return { art: art.length ? art.join(', ') : 'Fundstück', fam: fam.length > 0, t: fest(S.join(' ')), d, eine: 1, ja: !!(mehr && f.v) };
   };
 
   /* ---------- Ausrüstung ---------- */
@@ -202,5 +194,5 @@
   R.schlaf = n => {
     const t = n.t, nah = /^(direkt|links) daneben (.*)/.exec(t), bei = /^ein Stück, das bei (.*) wirkt$/.exec(t), gift = /^ein Stück, das für (.*) vergiftet$/.exec(t);
     return `Schläft: ${n.art === 'erst' ? `${t}.` : bei ? `Kein Stück wirkt bei ${bei[1]}.` : gift ? gift[1] === 'dieselben Helden' ? 'Seine Helden vergiften noch niemanden.' : `${gift[1]} vergiftet noch niemanden.`
-      : /ohne drei Sterne$/.test(t) ? 'Daneben ist nichts zu verstärken.' : /mit Uhr$/.test(t) ? 'Nichts daneben wirkt alle paar Sekunden.' : nah ? `${nah[1] === 'links' ? 'Links daneben' : 'Daneben'} fehlt ${nah[2]}.` : `Es fehlt ${t}.`}`; };
+      : n.art === 'viel' ? 'Daneben liegt mehr als ein Fundstück.' : n.reihe ? `In dieser Reihe fehlt ${t.replace('in derselben Reihe ', '')}.` : /ohne drei Sterne$/.test(t) ? 'Daneben ist nichts zu verstärken.' : /mit Uhr$/.test(t) ? 'Nichts daneben wirkt alle paar Sekunden.' : nah ? `${nah[1] === 'links' ? 'Links daneben' : 'Daneben'} fehlt ${nah[2]}.` : `Es fehlt ${t}.`}`; };
 })();

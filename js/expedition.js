@@ -130,9 +130,9 @@
       item: kind === 'elite' || kind === 'boss', chance: kind === 'fight' };
     // Gegner wachsen mit: später hat man meist schon verschmolzene ★★-Helden. Dazu der Ausgleich für den Rucksack (AG.PACK.EASE),
     // für die Fundstücke (AG.PACK.FIND; fm merkt sich der Kampf, damit die Probe ihn der Gruppe zurechnen kann) und der feste
-    // Aufschlag für Sternfelder (AG.PACK.STARS; für alle gleich, sx merkt sich der Kampf)
-    const fm = AG.PACK.finds(st.n, sec), sx = AG.PACK.stars(st.n, sec), mul = (1 + sec * 0.1) * AG.PACK.ease(st.n, sec) * AG.PACK.after(st.n, sec, step) * fm * sx;
-    const out = { name, plan: hasPlan ? plan : undefined, big: big.length ? big : undefined, boss: kind === 'boss', guard, elite: kind === 'elite', scale, mul, fm: fm > 1 ? fm : undefined, sx: sx > 1 ? sx : undefined, foes, reward, aff, call: [...P0.base].sort((a, b) => AG.COMBAT[a].hp - AG.COMBAT[b].hp)[0] };
+    // Aufschlag für Sternfelder (AG.PACK.STARS; für alle gleich, sx merkt sich der Kampf). af: der Zuschlag ab Stufe 21 (AG.PACK.AFTER)
+    const fm = AG.PACK.finds(st.n, sec), sx = AG.PACK.stars(st.n, sec), af = AG.PACK.after(st.n, sec, step), mul = (1 + sec * 0.1) * AG.PACK.ease(st.n, sec) * af * fm * sx;
+    const out = { name, plan: hasPlan ? plan : undefined, big: big.length ? big : undefined, boss: kind === 'boss', guard, elite: kind === 'elite', scale, mul, zh: st.n > 2 * AG.PATH_PER && af > 1 ? AG.zaeh(st.n, af) : undefined, fm: fm > 1 ? fm : undefined, sx: sx > 1 ? sx : undefined, foes, reward, aff, call: [...P0.base].sort((a, b) => AG.COMBAT[a].hp - AG.COMBAT[b].hp)[0] };
     // Endboss: welche zwei Echos er bei der Verwandlung ruft
     if (kind === 'boss' && P.boss && AG.COMBAT[P.boss].next) out.echoes = echoesFor(st);
     return out;
@@ -526,9 +526,9 @@
     },
     fightKind(f) { return f.boss ? (f.guard ? 'guard' : 'boss') : f.elite ? 'elite' : 'fight'; },
     /* Mit welchem Anteil ihrer Aufstellungen soll die Mustergruppe diesen Kampf gewinnen? Von Abschnitt zu Abschnitt weniger, denn
-       mit dem Rucksack wächst, was man selbst dazutun kann. Vor den Fundstücken (Stufen 3 und 4) bleibt es beim ersten Abschnitt. */
+       mit dem Rucksack wächst, was man selbst dazutun kann. Vor der Stufe 5 bleibt es beim ersten Abschnitt. */
     shareFor(f, sec, stage) { const v = AG.PLAN_K.share[this.fightKind(f)];
-      return Array.isArray(v) ? v[(stage || 1) < AG.PACK.FIND_AT ? 0 : Math.max(0, Math.min(v.length - 1, sec || 0))] : v; },
+      return Array.isArray(v) ? v[(stage || 1) < 5 ? 0 : Math.max(0, Math.min(v.length - 1, sec || 0))] : v; },
     measure(r, n) { return AG.Battle.calSteps(n.fight, r.stage, n.sec || 0, this.packIndex(n), this.shareFor(n.fight, n.sec, r.stage)); },
     /* Feste, geeichte Gegner: überall, wo es die Mustergruppe gibt und die Kämpfe Kampfplan oder Großangriff haben (Flüsterwald ab Stufe 3) */
     fixedOn(stage) { const s = AG.stage(stage), R = AG.MUSTER.on(stage) && s.region; return !!(R && (R.oldPlans || Object.keys(R.plans || {}).some(k => k <= s.k))); },
@@ -538,9 +538,9 @@
       if (f.need != null) return;
       // Karte aus einer älteren Version: Was dort noch ungeeicht ist, bekommt den Zuschlag von damals
       const tab = r && r.tt ? r.tt : !r || r.w3 ? 'tune' : r.enc ? 'tune118' : 'before', t = AG.planTune(stage, n.sec || 0, i, n.step === 3, tab);
-      const r3 = v => Math.round(v * 1000) / 1000, K = AG.PLAN_K, neu = /^tune(121)?$/.test(tab), [lo, up] = neu ? K.cal : [0.5, 4.5], c = Math.max(lo, Math.min(up, t / hi));
+      const r3 = v => Math.round(v * 1000) / 1000, K = AG.PLAN_K, neu = /^tune(121|153)?$/.test(tab), [lo, up] = neu ? K.cal : [0.5, 4.5], c = Math.max(lo, Math.min(up, t / hi));
       f.cal = r3(c); f.mul = (f.mul || 1) * c; f.need = r3(hi * c); f.av = 4;
-      if (neu && t > 1) f.zh = r3(Math.pow(t, K.tough[Math.floor((stage - 1) / AG.PATH_PER)] || 0));
+      if (neu && t > 1) f.zh = AG.zaeh(stage, t, tab === 'tune153' ? [0.2] : undefined);
       AG.Save.write();
     },
     /* Hintergrund: alle Kämpfe, die noch kommen, vorab eichen – pro Bild höchstens ein paar Millisekunden, nie während eines Kampfes */
@@ -578,7 +578,7 @@
       if (!r.sx) this.starFix(r);
       if ((r.mg || 0) < 2) this.oldFights(r);
       if ((r.bg || 0) < 2) this.bigFix(r);
-      if (r.pack && !r.gr && !r.ts && !r.daily && !AG.treasureAt(r.stage)) this.waldFix(r);
+      if (r.pack && !r.gr && !r.daily) { if (AG.treasureAt(r.stage)) this.grotteFix(r); else this.waldFix(r); }
       if (!r.army) {   // Expedition aus einer älteren Version: alle Helden der Sammlung mitnehmen
         const f = AG.Save.state.formation || {};
         this.initArmy(r, this.collection().slice(0, this.truppSize()));
@@ -854,7 +854,7 @@
     counts(r) { return !!r && !r.daily && r.done.some(id => { const n = r.floors.flat().find(x => x.id === id); return n && n.fight && !(r.lost || []).includes(id); }); },
     end() {
       const S = AG.Save.state;
-      if (this.counts(S.run)) S.ex = (S.ex || 0) + 1;
+      if (this.counts(S.run)) { S.ex = (S.ex || 0) + 1; if (S.run.ts) S.gx = (S.gx || 0) + 1; }
       if (S.run && S.run.daily) AG.Challenge.leave(); else delete S.run;
       AG.Save.write();
       AG.UI.refreshTop();

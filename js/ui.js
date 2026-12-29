@@ -45,7 +45,7 @@
     } else ring += circ('tr') + circ('ar', `stroke-dasharray="${(C * Math.max(0, Math.min(1, o.p || 0))).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 ${c} ${c})"`);
     // Scheibe und Bild auf ganzen Pixeln
     const dd = 2 * Math.round((D - 2 * (rw + 1.1 * k)) / 2), off = (D - dd) / 2, F = (AG.FITC && AG.FITC[I.icon]) || [0, 0, 0.5], S = (dd / 2 - 1.5 - 1.5 * k) / F[2];
-    return `<span class="rk-m ${FD ? (FD.glanz ? 'gl ' : FD.kri ? 'fd kri ' : FD.fam ? 'fd fam ' : 'fd ') : ''}${o.cls || ''}"${o.k != null ? ` data-k="${o.k}"` : ''} style="--D:${D}px;${FD ? AG.famVars(o.id) + ';' : ''}--hc:${(AG.HEROES[o.hs ? o.hs[0] : o.h] || { color: '#a08a68' }).color}" data-c="${C.toFixed(2)}"><svg viewBox="0 0 ${D} ${D}">${ring}</svg>`
+    return `<span class="rk-m ${FD ? (FD.glanz ? 'gl ' : FD.fam ? 'fd fam ' : 'fd ') : ''}${o.cls || ''}"${o.k != null ? ` data-k="${o.k}"` : ''} style="--D:${D}px;${FD ? AG.famVars(o.id) + ';' : ''}--hc:${(AG.HEROES[o.hs ? o.hs[0] : o.h] || { color: '#a08a68' }).color}" data-c="${C.toFixed(2)}"><svg viewBox="0 0 ${D} ${D}">${ring}</svg>`
       + `<i class="rk-d" style="left:${off}px;top:${off}px;width:${dd}px;height:${dd}px"></i>`
       + `<img src="${AG.iconSrc(I.icon)}" alt="" draggable="false" style="width:${S.toFixed(2)}px;height:${S.toFixed(2)}px;left:${(c - (0.5 + F[0]) * S).toFixed(2)}px;top:${(c - (0.5 + F[1]) * S).toFixed(2)}px"><b class="rk-n" hidden></b></span>`;
   };
@@ -92,10 +92,10 @@
       // erfülltes Sternfeld (nur im Rucksack): die Wirkung weckt der Kampf (u.sf)
       if (it.star) (st.stars = st.stars || []).push({ k: it.k, id: it.id, lv: it.star });
     });
-    // Fundstücke aus dem Rucksack ({ id, s, n, gr, k }): jede Sorte einmal, die stärkste. Anteilige Werte zählen am Ende auf alles;
+    // Fundstücke aus dem Rucksack ({ id, s, n, gr, k }). Anteilige Werte zählen am Ende auf alles;
     // was im Kampf geschieht (zurückwerfen, Schild, Tempo, Wiederaufstehen …), weckt der Kampf (u.fd)
-    AG.findBest(items.filter(it => AG.FINDS[it.id])).forEach(f => {
-      const e = AG.findFx(f), w = st.fw = st.fw || { hp: 0, cd: 0, cr: 0, at: 0, def: 0 }; let live = null;
+    items.filter(it => AG.FINDS[it.id]).forEach(f => {
+      const e = AG.waldFx(f), w = st.fw = st.fw || { hp: 0, cd: 0, cr: 0, at: 0, def: 0 }; let live = null;
       w.hp += e.hpP || 0; w.cd += e.critDmg || 0; w.cr += e.critDmg ? 0 : e.crit || 0; w.at += (e.atkP || 0) + (e.spdP || 0); w.def += e.def || 0;   // für die Kampfkraft
       for (const k in e) {
         if (k === 'atkP') atkP += e[k]; else if (k === 'hpP') hpP += e[k]; else if (k === 'spdP') spdP += e[k];
@@ -103,9 +103,8 @@
         else if (k in st) st[k] += e[k];
         else (live = live || { id: f.id, k: f.k || 0, s: AG.findStars(f) })[k] = e[k];
       }
-      if (AG.FINDS[f.id].kri) Object.assign(live, { every: f.e || AG.krSec(f.id, 0, f.s), ek: f.ek || [] }, f.x2 ? { x2: 1 } : null);   // Kristall: Sekunden bis zur Entladung, Stücke für den Echokristall, doppelt neben dem Prisma
-      // Waldstück mit einem Wann: was der Kampf davon braucht (js/chain.js)
-      if (AG.FINDS[f.id].wald && AG.waldDef(f).w.length) live = Object.assign(live || { id: f.id, k: f.k || 0, s: AG.findStars(f) }, { m: AG.waldM(f), p: AG.waldP(f), nb: f.nb || [], rt: f.rt || 0 }, f.as ? { as: f.as } : null, f.eq ? { eq: f.eq } : null);
+      // mit einem Wann: was der Kampf davon braucht (js/chain.js)
+      if (AG.waldDef(f).w.length) live = Object.assign(live || { id: f.id, k: f.k || 0, s: AG.findStars(f) }, { m: AG.waldM(f), p: AG.waldP(f), nb: f.nb || [], rt: f.rt || 0 }, f.as ? { as: f.as } : null, f.eq ? { eq: f.eq } : null);
       if (live) (st.finds = st.finds || []).push(live);
     });
     st.atk *= 1 + atkP; st.hp *= 1 + hpP; st.spd *= 1 + spdP;
@@ -155,28 +154,17 @@
     p += s.hp * 0.35 * FW.hp / (1 + FW.hp) * W.d + FW.def * 12 * W.d;
     // … Angriff, Tempo und reiner Krit etwa halb so viel, Rüstung deutlich mehr (KONZEPT.md, Waldfunde 0.9.115)
     p -= dps * W.a * 0.45 * (1 - 1 / ((1 + FW.at) * (1 + FW.cr * 0.6)));
-    let kr = 0, rate = 0, tone = 0, orb = 0, sh = (P.startShield || 0) * 0.25 * s.hp * 0.35 * W.d * 3;   // kr = was die Kristalle bringen, rate = Entladungen je Sekunde, sh = was davon Schilde sind
-    const harp = (s.finds || []).some(f => f.harp) ? AG.FIND.HARP_W : 0, hold = (s.finds || []).reduce((a, f) => a + (f.hold || 0), 0);
-    let po = 0, th = 0;   // was davon Gift und Stiche sind (Krötenkrone, Urwurzel)
+    const hold = (s.finds || []).reduce((a, f) => a + (f.hold || 0), 0);
+    let po = 0, th = 0, sh = (P.startShield || 0) * 0.25 * s.hp * 0.35 * W.d * 3;   // was davon Gift, Stiche und Schilde sind (Krötenkrone, Urwurzel, Herz des Berges)
     (s.finds || []).forEach(f => {
       p += ((f.rise || 0) * 0.45 + (f.healUp || 0) * 0.2 + (f.ward || 0) * 0.1 + (f.wardUp || 0) * 0.08) * s.hp * 0.35 * W.d * 3;
-      p += ((f.pierce || 0) * 0.75) * dps * W.a + (f.slow || 0) * 1.3 * tough * W.d;
-      // Waldstücke: wie oft sie auslösen (geschätzt, Expedition.waldRate) mal dem, was es bringt – über einen halben Kampf gerechnet
-      if (f.m && f.rt) { const a = AG.waldDef(f).a, q = b => AG.chainPower(b, f.m * f.rt, s, dps * W.a, tough * W.d, W.m); p += q(a); if (a.gift || a.nebel) po += q({ gift: a.gift, nebel: a.nebel }); if (a.stich || a.stachel) th += q({ stich: a.stich, stachel: a.stachel }); }
-      p += (f.full || 0) * 0.3 * dps * W.a;
-      tone += f.tone || 0; orb += f.orb || 0;
-      if (f.every) {
-        // Kristallharfe: Entladungen nach jeder Fähigkeit dazu, zusammen höchstens eine alle K.min Sekunden · Prisma: jede doppelt
-        const q = Math.min(1 / AG.FIND.K.min, 1 / f.every + harp) * (f.x2 ? 1.7 : 1), ks = (f.kshield || 0) * s.hp * 8 * W.d * q;
-        rate += q; sh += ks;
-        kr += ks + ((f.zap || 0) * 1.1 * s.atk * 4 * W.a + (f.kheal || 0) * s.hp * 6 * W.d + (f.kmana || 0) * 20 * W.m
-          + (f.khaste || 0) * AG.FIND.SUN_T * 0.27 * dps * W.a + (f.kice || 0) * 1.3 * tough * W.d) * q
-          + (f.kecho || 0) * 5 * q * p * AG.STAR.powSum((s.stars || []).filter(x => (f.ek || []).includes(x.k)));
-      }
+      // wie oft sie auslösen (geschätzt, Expedition.waldRate) mal dem, was es bringt – über einen halben Kampf gerechnet
+      if (f.m && f.rt) { const a = AG.waldDef(f).a, q = b => AG.chainPower(b, f.m * f.rt, s, dps * W.a, tough * W.d, W.m); p += q(a); if (a.gift || a.nebel) po += q({ gift: a.gift, nebel: a.nebel }); if (a.stich || a.stachel) th += q({ stich: a.stich, stachel: a.stachel }); if (a.schild) sh += q({ schild: a.schild }); }
+      p += (f.full || 0) * 0.3 * dps * W.a + (f.rost || 0) * 8 * dps * W.a;
     });
     (s.finds || []).forEach(f => { p += (f.crown || 0) * po + (f.root || 0) * th; });
-    // Klangschale und Kristallkugel leben von den Kristallen ihres Trägers: ohne sie bringen sie nichts
-    p += kr * (1 + orb * 0.15) + tone * 8 * rate * dps * W.a + hold * (sh + AG.FIND.HOLD_W * tough * W.d);
+    // Haltbarere Schilde: auch die der Fähigkeiten, deshalb ein fester Anteil der Zähigkeit dazu
+    p += hold * (sh + 0.3 * tough * W.d);
     // erfüllte Sternfelder aus dem Rucksack
     if (s.stars) p *= 1 + AG.STAR.powSum(s.stars);
     // Talent (Rang III) und Meisterstück (Rang V) machen den Helden spürbar stärker
@@ -184,10 +172,11 @@
   };
   /* Kampfkraft einer Wirkung a (js/worte.js, WAS), die r-mal je Sekunde kommt: D = Schaden, T = Zähigkeit, M = Wert eines Punkts Mana des Trägers.
      Was bis zum Kampfende bleibt, zählt mit dem, was sich in etwa 10 Sekunden ansammelt. */
+  const satt = v => v > 0.06 ? 0.06 * (1 + Math.log(v / 0.06)) : v;   // immer noch mehr Schild bringt immer weniger: Unverwundbar allein gewinnt keinen Kampf
   AG.chainPower = (a, r, s, D, T, M) => {
     const A = s.atk * 3.2, V = k => (a[k] || 0) * r;
     return D * (V('atk') * 7 + V('krit') * 8 + V('tempo') * 1.4 + V('amp') * 2 + V('wolf') * 20) + A * (V('gift') * 6 + V('nebel') * 24 + V('biene') * 0.8 + V('hieb') * 0.8 + V('irr') * 1.2 + V('knall') * 0.6)
-      + s.hp * 3.2 * V('stich') + s.def * 2.2 * V('stachel') + T * (15 * V('heil') + 44 * V('schild')) + V('def') * 60 + V('mana') * M * 8;
+      + s.hp * 0.7 * V('prall') + D * (V('bruch') * 5 + V('beben') * 20 + V('dumpf') * 1.2) + s.hp * 3.2 * V('stich') + s.def * 2.2 * V('stachel') + T * (15 * V('heil') + 44 * satt(V('schild'))) + V('def') * 60 + V('mana') * M * 8;
   };
   AG.teamPower = () => Object.keys(AG.Save.state.heroes).filter(k => AG.Save.state.heroes[k].unlocked)
     .reduce((a, k) => a + AG.heroPower(k), 0);
@@ -219,7 +208,7 @@
     const red = m => 1 - 100 / (100 + s.def * 3 * m);
     return ({
       power: `<b>Kampfkraft</b><br>Alle Werte, Ausrüstung und Kniffe in einer Zahl. Je höher, desto stärker ist ${n} im Kampf.`,
-      hp: `<b>Leben ${Math.round(s.hp)}</b><br>So viel Schaden hält ${n} aus, bevor die Figur fällt.`,
+      hp: `<b>Leben ${Math.round(s.hp)}</b><br>So viel Schaden hält ${n} aus, bevor die Figur fällt. Ein Schild kommt obendrauf. Er wird höchstens halb so groß wie das Leben.`,
       atk: `<b>Angriff ${Math.round(s.atk)}</b><br>Schaden pro Treffer, bevor die Rüstung des Gegners ihn mindert. Auch die Fähigkeit wird damit stärker.`,
       def: `<b>Rüstung ${Math.round(s.def)}</b><br>Hält <span class="tip-v">${pct(red(1))}</span> des Schadens ab, bei Magie <span class="tip-v">${pct(red(0.5))}</span>.`,
       spd: `<b>Tempo ${Math.round(s.spd * 100)}</b><br><span class="tip-v">${String(Math.round(s.spd * 100) / 100).replace('.', ',')}</span> Angriffe pro Sekunde.`,
@@ -386,8 +375,11 @@
         const zuviel = this.toastMax ? t.offsetLeft + t.offsetWidth - this.toastMax : 0; if (zuviel > 0) t.style.marginRight = 2 * zuviel + 'px';   // rückt nur so weit nach links, dass der Knopf daneben frei bleibt
       }
       const zeit = Math.min(4500, Math.max(2200, 900 + t.textContent.length * 34));   // lange Meldungen bleiben zum Lesen länger stehen
-      t._t = [setTimeout(() => t.classList.add('out'), zeit), setTimeout(() => { t.remove(); if (!$('#toast-layer').children.length) document.body.classList.remove('meldet'); }, zeit + 500)];
+      t._t = this.toastEnde(t, zeit);
     },
+    toastEnde: (t, zeit) => [setTimeout(() => t.classList.add('out'), zeit), setTimeout(() => { t.remove(); if (!$('#toast-layer').children.length) document.body.classList.remove('meldet'); }, zeit + 500)],
+    /* Öffnet sich der Laden, gehen alte Meldungen der Karte weg, sonst lägen sie über seinen Reitern */
+    toastWeg() { [...$('#toast-layer').children].forEach(t => { t._t.forEach(clearTimeout); t._t = this.toastEnde(t, 0); }); },
 
     /* ---------- Erklär-Blase: kurz antippen, erscheint direkt am Element, nächster Tipp schließt sie ---------- */
     tip(el, html, cls) {
@@ -456,7 +448,7 @@
     codex(tab = 'run') {
       const pg = { run: 0, perks: 0, foes: 0, roles: 0, finds: -1 };   // Blätterstand je Reiter
       let alb = null, grp = null, stf = 1;                  // im Sammelalbum angetipptes Fundstück, im Wald dazu die aufgeschlagene Gruppe, und mit wie vielen Sternen es gezeigt wird
-      const pager = (np, cur) => np > 1 ? `<div class="cx-pager"><button class="mx-f" data-pg="-1" ${cur ? '' : 'disabled'}>‹</button><span>${Array.from({ length: np }, (_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('')}</span><button class="mx-f" data-pg="1" ${cur < np - 1 ? '' : 'disabled'}>›</button></div>` : '';
+      const pager = (np, cur, name) => np > 1 ? `<div class="cx-pager"><button class="mx-f" data-pg="-1" ${cur ? '' : 'disabled'}>‹</button><span>${name ? `<b>${name}</b>` : Array.from({ length: np }, (_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('')}</span><button class="mx-f" data-pg="1" ${cur < np - 1 ? '' : 'disabled'}>›</button></div>` : '';
       const L = AG.Screens.loot;
       const row = (ic, t, d) => `<div class="cx-row">${ic}<div><b>${t}</b><p>${d}</p></div></div>`;
       const pages = {
@@ -514,37 +506,12 @@
               + '<p class="cx-note">Ab der Kristallgrotte. Einen Gegner antippen zeigt seine Eigenschaften.</p>')
             + pager(np, pg.foes); },
         // Fundstücke: die Sammelalben, je Gebietsschatz (AG.TREASURES) eine Seite. Entdeckt ist, was der Laden oder eine Wahl schon einmal gezeigt
-        // hat (S.pk.fs), alles andere bleibt ein Schattenriss. Der Waldschatz hat seine eigene Seite (waldAlbum). In der Grotte kommt mit den
-        // Rezepten eine Seite dazu: Zeilen „? + ? = ?“, bis man sie findet. Sternstufen stehen erst da, wenn das Verschmelzen offen ist.
-        finds: () => { const E = AG.Expedition, K = AG.Save.state.pk || {}, seen = K.fs || {}, known = K.fuse || {}, nt = AG.treasureAt(AG.Save.state.path.reached) + 1, np = nt > 1 && E.mixOn() ? 3 : nt;   // Wald (mit seinen Rezepten), Grotte, Rezepte der Grotte
+        // hat (S.pk.fs), alles andere bleibt ein Schattenriss.
+        finds: () => { const r = AG.Expedition.run(), np = AG.treasureAt(AG.Save.state.path.reached) + 1;
           // aufgeschlagen ist zuerst der Schatz, um den es gerade geht: der dieser Expedition, sonst der des neuesten Gebiets
-          if (pg.finds < 0) pg.finds = E.run() ? E.run().ts || 0 : nt - 1;
+          if (pg.finds < 0) pg.finds = r ? r.ts || 0 : np - 1;
           pg.finds = Math.min(pg.finds, np - 1);
-          if (!pg.finds) return this.waldAlbum({ alb, grp, stf, set: (a, g) => { alb = a; grp = g; } }) + pager(np, 0);
-          const ids = Object.keys(AG.FINDS).filter(k => !AG.FINDS[k].mix && (AG.FINDS[k].gb || 0) === pg.finds && (!AG.FINDS[k].pick || AG.unl('glanzwahl')));
-          const IF = AG.Info, nm = I => IF.clean(I.name), rec = pg.finds > 1, merge = E.mergeOn(), ab = 1;
-          const list = rec ? AG.MIXES.filter(k => (AG.FINDS[k].gb || 0) === ab) : ids;
-          if (!list.includes(alb)) alb = list.find(k => seen[k]) || list[0];
-          const cell = k => `<button class="${seen[k] ? AG.findCls(k) + (AG.famsOf(k).length ? ' fam' : '') : 'un'}${k === alb ? ' on' : ''}" style="${AG.famVars(k)}" data-f="${k}" aria-label="${seen[k] ? nm(AG.FINDS[k]) : 'Noch nicht entdeckt'}"><img src="${AG.iconSrc(AG.FINDS[k].icon)}" alt="" draggable="false"></button>`;
-          const tile = (id, on, cls = '') => `<span class="mxr ${cls} ${on ? AG.FINDS[id].kri ? 'kri' : AG.famsOf(id).length ? 'fam' : '' : 'q'}" style="${on ? AG.famVars(id) : ''}">${on ? `<img src="${AG.iconSrc(AG.FINDS[id].icon)}" alt="" draggable="false">` : '?'}</span>`;
-          // oben: das Album oder die Rezepte als „a + b = c“
-          const top = () => {
-            if (rec) { const few = list.length < 5; return `<div class="cx-mix${few ? ' few' : ''}">${list.map(k => { const F = AG.FINDS[k], on = !!seen[k];
-              return `<button class="cx-mr${on ? '' : ' un'}${k === alb ? ' on' : ''}" data-f="${k}" aria-label="${on ? nm(F) : 'Noch nicht entdeckt'}"><span class="mxr-row">${tile(F.mix[0], on)}<b>+</b>${tile(F.mix[1], on)}<b>=</b>${tile(k, on, 'to')}</span>${few ? `<b class="n">${on ? nm(F) : '?'}</b>` : ''}</button>`; }).join('')}</div>`
-              + '<p class="cx-note">Zieh zwei verschiedene Fundstücke mit gleich vielen Sternen aufeinander und sieh, was daraus wird.</p>'; }
-            return `<div class="cx-alb${ids.length > 16 ? ' five' : ''}">${ids.map(cell).join('')}</div>`; };
-          // unten: das angetippte Fundstück mit denselben Bausteinen wie im Laden, dazu die Sternleiter und das Kleingedruckte
-          const det = () => {
-            const F = AG.FINDS[alb], T = AG.ITEMS[F.to], fuse = F.fits && E.fuseOn();
-            if (!seen[alb]) return [IF.head({ id: alb, q: 1, name: 'Noch nicht entdeckt', line: rec ? 'Rezept' : AG.findOpen(alb) ? 'Schon zu finden' : `Ab Stufe ${F.at}` })
-                + (rec ? IF.say('Zwei verschiedene', 'mit gleich vielen Sternen aufeinander ziehen', 'big') : F.pick ? IF.say('Eins von drei', 'nach dem ersten Elitekampf', 'big') : IF.say('Im Laden', 'oder nach einem Sieg', 'big')), 'aus'];
-            if (!merge || F.glanz) stf = 1;
-            return [IF.head({ id: alb, line: rec ? `Aus ${F.mix.map(k => IF.name(k)).join(' und ')}` : AG.famText(alb) })
-              + IF.regel(AG.Regel.fund({ id: alb, s: stf }))
-              + (fuse ? `<p>Vereinen mit <b>${F.fits.map(x => AG.KINDS[x].name).join(' oder ')}</b> ergibt ${known[alb] ? `<span class="cx-ic" style="--r:${AG.RARITY[T.rarity].color}">${icon(T.icon, 'item')}</span><b>${nm(T)}</b>` : '<span class="cx-ic q">?</span>'}</p>` : F.pick ? '<p>Je Expedition wählst du eins von dreien.</p>' : F.note ? `<p>${F.note}</p>` : '') + `<p class="fl">„${F.desc}“</p>` + (merge && !F.glanz ? IF.stufen(stf) : ''), '']; };
-          const [html, cls] = det();
-          return `<h4 class="cx-sub alb">${rec ? AG.TREASURES[ab].replace('Schatz', 'Rezepte') : AG.TREASURES[ab]}<small class="cx-from">${list.filter(k => seen[k]).length} von ${list.length} entdeckt</small></h4>`
-            + `<div class="cx-top gr">${top()}</div><div class="cx-det gr if ${cls}">${html}</div>` + pager(np, pg.finds); },
+          return this.schatzAlbum({ ts: pg.finds, alb, grp, stf, set: (a, g) => { alb = a; grp = g; } }) + pager(np, pg.finds, AG.TREASURES[pg.finds]); },
         roles: () => { const all = Object.keys(AG.FOE_ROLES).sort((a, b) => AG.roleFirst(a) - AG.roleFirst(b)), N = 4, np = Math.ceil(all.length / N); pg.roles = Math.min(pg.roles, np - 1);
           return all.slice(pg.roles * N, pg.roles * N + N).map(k => { const R = AG.FOE_ROLES[k];
           return `<div class="cx-row sm cx-afx">${AG.roleIcon(k)}<div><span class="cx-rh"><b style="color:${R.color}">${R.name}</b><small class="cx-from">ab Stufe ${AG.roleFirst(k)}</small></span><p>${R.short}</p>`
@@ -563,7 +530,7 @@
           <div class="cx-page">${pages[tab]()}</div>
           <div class="mx-row"><button class="mx-btn gold" data-a="x">Schließen</button></div>`;
         const D = box.querySelector('.cx-det'), fl = D && D.querySelector('.fl');
-        if (AG.Info.passt(D, 15, 12) < 13.5 && fl) { fl.remove(); AG.Info.passt(D, 15, 12); }   // ein langer Text geht vor: Dann weicht der Spruch
+        if (AG.Info.passt(D, 15, 11) < 13.5 && fl) { fl.remove(); AG.Info.passt(D, 15, 11); }   // ein langer Text geht vor: Dann weicht der Spruch
         box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
         box.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { pg[tab] += +b.dataset.pg; draw(); });
         box.querySelectorAll('.cx-top [data-g]').forEach(b => b.onclick = () => { grp = b.dataset.g; alb = null; stf = 1; draw(); });
@@ -574,31 +541,33 @@
       draw();
     },
 
-    /* Kodex, Schatz des Flüsterwalds: oben die Gruppen (fünf Familien, ohne Familie, Leitstücke, Rezepte), darunter ihre Stücke mit ihrer Form,
-       unten das angetippte mit seinem Text. o = { alb, grp: was aufgeschlagen ist, stf: mit wie vielen Sternen, set: merken } */
-    waldAlbum(o) {
+    /* Kodex, ein Gebietsschatz (o.ts): oben die Gruppen, darunter ihre Stücke mit ihrer Form, unten das angetippte mit seinem Text. Im Flüsterwald sind es
+       fünf Familien, ohne Familie, Leitstücke und Rezepte. In der Kristallgrotte steht nur, was dort neu ist: zwei Familien, was sie mit einer anderen teilen (duo),
+       ohne Familie, Leitstücke und Rezepte. o = { alb, grp: was aufgeschlagen ist, stf: mit wie vielen Sternen, set: merken } */
+    schatzAlbum(o) {
       const E = AG.Expedition, IF = AG.Info, F = AG.FINDS, S = AG.Save.state, K = S.pk || {}, seen = K.fs || {}, known = K.fuse || {}, merge = E.mergeOn(), nm = k => IF.name(k, 99);
-      const GL = { frei: 'M12 2.500l2.600 6.900 6.900 2.600-6.900 2.600L12 21.500l-2.600-6.900L2.500 12l6.900-2.600z', leit: 'M3 7.500l4.700 3.700L12 4l4.300 7.200L21 7.500 19.300 18H4.700zM4.900 19.500h14.200V21H4.900z', mix: 'M10.300 4h3.400v6.300H20v3.400h-6.300V20h-3.400v-6.300H4v-3.400h6.300z' };
-      const all = Object.keys(F).filter(k => F[k].wald), of = { leit: all.filter(k => F[k].glanz), mix: AG.MIXES.filter(k => F[k].wald) }, rest = all.filter(k => !F[k].glanz && !F[k].mix);
-      Object.keys(AG.FAMS).forEach(f => { of[f] = rest.filter(k => AG.famsOf(k)[0] === f); }); of.frei = rest.filter(k => !AG.famsOf(k).length);
-      const G = [...Object.keys(AG.FAMS), 'frei', 'leit', ...(E.mixOn() ? ['mix'] : [])], NAME = { frei: 'Ohne Familie', leit: 'Leitstücke', mix: 'Rezepte' };
+      const GL = { frei: 'M12 2.500l2.600 6.900 6.900 2.600-6.900 2.600L12 21.500l-2.600-6.900L2.500 12l6.900-2.600z', leit: 'M3 7.500l4.700 3.700L12 4l4.300 7.200L21 7.500 19.300 18H4.700zM4.900 19.500h14.200V21H4.900z', mix: 'M10.300 4h3.400v6.300H20v3.400h-6.300V20h-3.400v-6.300H4v-3.400h6.300z', duo: 'M8.300 3.500l5 5.300-5 11.700-5-11.700zM15.700 3.500l5 5.300-5 11.700-1.700-4 3.300-7.700-3.300-3.600z' };
+      const all = Object.keys(F).filter(k => (F[k].gb || 0) === o.ts), of = { leit: all.filter(k => F[k].glanz), mix: all.filter(k => F[k].mix || F[k].ei) }, tief = o.ts > 0, rest = all.filter(k => !F[k].glanz && !F[k].mix && !F[k].ei);
+      const FA = Object.keys(AG.FAMS).filter(f => rest.some(k => AG.famsOf(k).length === 1 && AG.famsOf(k)[0] === f)); FA.forEach(f => { of[f] = rest.filter(k => AG.famsOf(k)[0] === f && !(tief && AG.famsOf(k).length > 1)); });
+      if (tief) of.duo = rest.filter(k => AG.famsOf(k).length > 1); of.frei = rest.filter(k => !AG.famsOf(k).length);
+      const G = [...FA, ...(tief ? ['duo'] : []), 'frei', 'leit', ...(E.mixOn() ? ['mix'] : [])], NAME = { duo: 'Zwei Familien', frei: 'Ohne Familie', leit: 'Leitstücke', mix: 'Rezepte' };
       const stern = k => merge && !F[k].glanz; let { alb, grp } = o; if (!G.includes(grp)) grp = G.find(g => of[g].some(k => seen[k])) || G[0];
       const L = of[grp]; if (!L.includes(alb)) alb = L.find(k => seen[k]) || L[0];
       o.set(alb, grp);
-      const chip = g => { const A = AG.FAMS[g]; return `<button class="cx-sg${g === grp ? ' on' : ''}" style="--c:${A ? A.col : { frei: '#7c8b58', leit: '#d39a1f', mix: '#8a5a1a' }[g]}" data-g="${g}" aria-label="${A ? `Familie ${A.name}` : NAME[g]}">${A ? AG.famSvg(g) : `<svg viewBox="0 0 24 24"><path d="${GL[g]}"/></svg>`}</button>`; };
+      const chip = g => { const A = AG.FAMS[g]; return `<button class="cx-sg${g === grp ? ' on' : ''}" style="--c:${A ? A.col : { duo: '#4c7a94', frei: '#7c8b58', leit: '#d39a1f', mix: '#8a5a1a' }[g]}" data-g="${g}" aria-label="${A ? `Familie ${A.name}` : NAME[g]}">${A ? AG.famSvg(g) : `<svg viewBox="0 0 24 24"><path d="${GL[g]}"/></svg>`}</button>`; };
       const pic = k => `<img src="${AG.iconSrc(F[k].icon)}" alt="" draggable="false">`;
       const cell = k => `<button class="${seen[k] ? AG.findCls(k) + (AG.famsOf(k).length ? ' fam' : '') : 'un'}${k === alb ? ' on' : ''}" style="${AG.famVars(k)}" data-f="${k}" aria-label="${seen[k] ? nm(k) : 'Noch nicht entdeckt'}">${pic(k)}${grp === 'mix' ? '' : `<span>${seen[k] ? AG.shapeGlyph(k, 0, 5) : ''}</span>`}</button>`;
       const tile = (k, cls = '') => k ? `<span class="mxr ${cls} ${AG.famsOf(k).length ? 'fam' : ''}" style="${AG.famVars(k)}">${pic(k)}</span>` : `<span class="mxr q ${cls}">?</span>`;
-      const D = F[alb], T = AG.ITEMS[D.to], sum = on => `<div class="mxr-row">${tile(on && D.mix[0])}<b>+</b>${tile(on && D.mix[1])}<b>=</b>${tile(on && alb, 'to')}</div>`;
+      const D = F[alb], T = AG.ITEMS[D.to], [ab, war] = tief ? [D.gx, S.gx || 0] : [D.ex, S.ex || 0], sum = on => `<div class="mxr-row">${tile(on && D.mix[0])}<b>+</b>${tile(on && D.mix[1])}<b>=</b>${tile(on && alb, 'to')}</div>`;
       let html;
-      if (!seen[alb]) html = IF.head({ id: alb, q: 1, name: 'Noch nicht entdeckt', line: D.mix ? 'Rezept' : AG.findOpen(alb) ? 'Schon zu finden' : `Nach ${D.ex} Expeditionen (${Math.min(S.ex || 0, D.ex)} von ${D.ex})` })
-        + (D.mix ? IF.say('Zwei verschiedene', 'mit gleich vielen Sternen aufeinander ziehen', 'big') + sum(false) : D.glanz ? IF.say('Eins von drei', 'vor dem ersten Kampf', 'big') : IF.say('Im Laden', 'oder nach einem Sieg', 'big'));
-      else html = IF.head({ id: alb, line: D.mix ? 'Rezept' : AG.famText(alb), end: `<span class="gf-sh">${AG.shapeGlyph(alb, 0, 9)}</span>` }) + IF.regel(AG.Regel.fund({ id: alb, s: stern(alb) ? o.stf : 1 }))
+      if (!seen[alb]) html = IF.head({ id: alb, q: 1, name: 'Noch nicht entdeckt', line: D.mix ? 'Rezept' : AG.findOpen(alb) ? 'Schon zu finden' : `Nach ${ab > 1 ? `${ab} Expeditionen` : 'einer Expedition'}${tief ? ' hier' : ''} (${Math.min(war, ab)} von ${ab})` })
+        + (D.mix ? IF.say('Zwei verschiedene', 'mit gleich vielen Sternen aufeinander ziehen', 'big') + sum(false) : D.glanz ? IF.say('Eins von drei', 'vor dem ersten Kampf', 'big') : D.ei ? IF.say('Schlüpft', 'aus einem anderen Fundstück', 'big') : IF.say('Im Laden', 'oder nach einem Sieg', 'big'));
+      else html = IF.head({ id: alb, line: D.mix ? 'Rezept' : D.ei ? 'Schlüpft aus einem Ei' : AG.famText(alb), end: `<span class="gf-sh">${AG.shapeGlyph(alb, 0, 9)}</span>` }) + IF.regel(AG.Regel.fund({ id: alb, s: stern(alb) ? o.stf : 1 }))
         + (D.mix ? `<div class="cx-ms">${sum(true)}${stern(alb) ? IF.stufen(o.stf) : ''}</div>`   // Rezepte haben die längsten Texte; ihr Spruch steht auf der Karte „Rezept entdeckt“
           : (D.glanz ? '<p>Je Expedition wählst du eins von dreien.</p>' : D.fits && E.fuseOn() ? `<p>Vereinen mit <b>${D.fits.map(x => AG.KINDS[x].name).join(' oder ')}</b> ergibt ${known[alb] ? `<span class="cx-ic" style="--r:${AG.RARITY[T.rarity].color}">${AG.icon(T.icon, 'item')}</span><b>${IF.clean(T.name)}</b>` : '<span class="cx-ic q">?</span>'}</p>` : '') + `<p class="fl">„${D.desc}“</p>` + (stern(alb) ? IF.stufen(o.stf) : ''));
       const got = g => of[g].filter(k => seen[k]).length;
       return `<h4 class="cx-sub alb">${AG.FAMS[grp] ? `Familie ${AG.FAMS[grp].name}` : NAME[grp]}<small class="cx-from">${got(grp)} von ${L.length} entdeckt</small></h4>`
-        + `<div class="cx-top wd"><div class="cx-gr" style="--n:${G.length}">${G.map(chip).join('')}</div><div class="cx-wd ${grp}">${L.map(cell).join('')}</div></div><div class="cx-det if wd${seen[alb] ? '' : ' aus'}${D.mix ? ' mix' : ''}">${html}</div>`;
+        + `<div class="cx-top wd"><div class="cx-gr" style="--n:${G.length}">${G.map(chip).join('')}</div><div class="cx-wd ${grp}${tief ? ` n${L.length}` : ''}">${L.map(cell).join('')}</div></div><div class="cx-det if wd${seen[alb] ? '' : ' aus'}${D.mix ? ' mix' : ''}">${html}</div>`;
     },
 
     /* ---------- Einstellungen & Spielstand ---------- */
