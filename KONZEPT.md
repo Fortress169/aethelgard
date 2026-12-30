@@ -3191,3 +3191,35 @@ Ein aufmerksamer Mensch packt eher besser als der „perfekte“ Testspieler. Da
 - **Tabellen:** `AG.PLAN_K.tune` (Stufen 3 bis 20), `AG.PACK.EARLY` (1 und 2), `AG.PACK.AFTER` und `NIVEAU` (ab 21, je Gebiet sieben Werte und ein Niveau je Stufe). Laufende Expeditionen bekommen beim Laden die neue Stärke für alles, was noch kommt (`AG.Pack.staerkeFix`).
 - **Gefahr auf der Karte:** Wer eine Stufe gerade erreicht, sieht meist „Schwer“ (`Battle.REC`).
 - **Messfehler, der nicht noch einmal passieren soll:** Mein Messprogramm rechnete ab Stufe 21 ohne die zähen Gegner (mehr Leben, weniger Angriff, `AG.zaeh`). Damit sahen die Gebiete ab 21 viel härter aus, als sie sind. Aufgefallen ist es nur, weil die Zahlen einer älteren Messung widersprachen. Ergebnisse immer gegen eine zweite, unabhängige Messung im echten Ablauf halten.
+
+## Flüsterwald wieder schwerer (Wunsch vom 30.12.2026, Version 0.9.156)
+
+Wörtlich, nachdem der Nutzer die 0.9.155 gespielt hatte: „Also mittlerweile ist's wieder zu einfach“. Auf meinen Plan, alle Stufen anzuziehen: „Nein mach erst mal nur flüsterwald. Den Rest machen wir dann wenn der flüsterwald passt“. Darum sind nur die Stufen 1 bis 10 neu, ab Stufe 11 gilt alles aus 0.9.155 weiter.
+
+**Woran es lag (zwei Messlücken):**
+
+- **Spieler mit vielen Anläufen fehlten.** Wer lange gescheitert ist (das war bis 0.9.154 normal), hat viel Beute und hohe Heldenstufen. Gut gepackt schaffte so ein Spieler in 0.9.155 rund 85 % der Expeditionen (Stufen 4, 6, 8, 10), nicht 65 %. Künftig immer beide messen: wenig Beute (zwei Anläufe je Stufe) und viel Beute.
+- **Der „perfekte“ Testspieler war nicht perfekt.** Er probierte 500 Umbauten je Laden und 8 Aufstellungen. Ein stärkerer mit 2500 Umbauten und 24 Aufstellungen kommt bei gleichen Gegnern deutlich weiter. An ihm ist jetzt gemessen, wie stark die Gegner werden dürfen („beste Packer“).
+
+**Was sich geändert hat (Gegnerstärke gegen 0.9.155):** Auftakt +4 bis +14 %, erster Abschnitt +14 bis +26 %, zweiter Abschnitt +22 bis +36 %, dritter Abschnitt +5 bis +15 %, Schlusskampf +20 bis +31 %. Ausnahme Stufe 3: Dort bleiben dritter Abschnitt und Schlusskampf gleich, weil mit den wenigen Funden dieser Stufe auch die besten Packer sonst öfter verlieren. Stufe 1 und 2: +4 bis +11 % ab dem zweiten Abschnitt. Werte: `AG.PLAN_K.tune` und `AG.PACK.EARLY`, die alten liegen in `tune155` und `EARLY155`.
+
+**Expeditionen geschafft (Prozent, aus allen Läufen mit den endgültigen Werten durchgerechnet):**
+
+| Stufe | beste Packer | gut gepackt | schlecht gepackt |
+|---|---|---|---|
+| 1 | 90 | 82 | 59 |
+| 2 | 87 | 79 | 64 |
+| 3 | 83 | 68 | 34 |
+| 4 | 86 | 40 | 8 |
+| 5 | 88 | 53 | 6 |
+| 6 | 90 | 39 | 4 |
+| 7 | 87 | 39 | 9 |
+| 8 | 93 | 43 | 20 (wenige Läufe) |
+| 9 | 92 | 33 | nicht gemessen |
+| 10 | 86 | 38 | nicht gemessen |
+
+**Kontrolle im echten Ablauf auf neuen Karten, Stufen 3 bis 10:** beste Packer 44 von 48 geschafft, gut gepackt 40 von 86 (mit viel Beute 15 von 30, mit zwei Anläufen je Stufe 25 von 56). Ziel des Nutzers: perfekt praktisch immer, gut 5 von 9.
+
+**Laufende Expeditionen** (`AG.Pack.staerkeFix`): Wer noch im ersten Abschnitt ist, bekommt die neuen Gegner für alles, was noch kommt. Wer weiter ist, spielt mit denen aus 0.9.155 zu Ende.
+
+**Danach:** Erst wenn der Nutzer sagt, dass der Wald passt, kommen die Kristallgrotte und die Gebiete ab Stufe 21 dran, mit denselben drei Spielern (beste Packer, gut mit wenig und gut mit viel Beute).

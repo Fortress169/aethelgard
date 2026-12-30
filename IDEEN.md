@@ -194,3 +194,8 @@ Anlass: Die Freunde kamen nicht über Stufe 4 hinaus. Nur Tatsachen, keine Lösu
 1. Nach einer Niederlage leuchten die Stücke auf, die still blieben. Ein Tipp zeigt, was ihnen fehlte.
 2. Lagen zwei gleiche Stücke getrennt, zeigt der Igel den Handgriff zum Verschmelzen im Laden wieder, bis man ihn einmal selbst gemacht hat.
 3. Auf der Karte steht bei „Sehr gefährlich“ dazu, dass ein gut gepackter Rucksack am meisten Kraft bringt.
+
+## Flüsterwald wieder schwerer – Wunsch vom 30.12.2026 (gebaut, Version 0.9.156)
+„Also mittlerweile ist's wieder zu einfach“ · „Nein mach erst mal nur flüsterwald. Den Rest machen wir dann wenn der flüsterwald passt“
+- Nur die Stufen 1 bis 10 sind schwerer. Zahlen in KONZEPT.md, „Flüsterwald wieder schwerer“.
+- **Offen, wartet auf sein Wort, dass der Wald passt:** Kristallgrotte und alles ab Stufe 21 genauso anziehen.
