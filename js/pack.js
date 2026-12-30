@@ -105,16 +105,19 @@
       if (this.findsOn()) this.packFill(r);
       AG.Save.write();
     },
-    /* Expedition aus einer Version vor 0.9.155: Seitdem sind die Gegner neu eingestellt (AG.PLAN_K.tune, AG.PACK.EARLY und AFTER). Alles, was noch
-       kommt, bekommt die neue Stärke. Ein Kampf, der gerade läuft, geht zu Ende, wie er angefangen hat. */
+    /* Expedition aus einer Version vor 0.9.156: Die Gegner sind seitdem neu eingestellt (AG.PLAN_K.tune, AG.PACK.EARLY und AFTER), schwerer als
+       in 0.9.155, leichter als davor. Alles, was noch kommt, bekommt die neue Stärke. Wer den ersten Abschnitt schon hinter sich hat, spielt
+       zu Ende, wie der Rucksack gepackt wurde: mit den Stärken aus 0.9.155. Ein Kampf, der gerade läuft, geht zu Ende, wie er angefangen hat. */
     staerkeFix(r) {
-      r.e5 = 1;
+      const von = r.e5 || 0; r.e5 = 2;
       if (r.daily || r.tt || !r.floors) return AG.Save.write();
       const here = r.at == null ? null : r.floors.flat().find(n => n.id === r.at), at = here ? here.f : -1, fest = r.stage <= 2 || r.stage > 2 * AG.PATH_PER;
-      r.floors.flat().forEach(n => { const f = n.fight; if (!f || n.f <= at) return;
-        if (fest) { const neu = P.after(r.stage, n.sec, n.step), alt = P.after(r.stage, n.sec, n.step, P.AFTER154, P.EARLY154); if (neu === alt) return; f.mul = (f.mul || 1) * neu / alt; if (r.stage > 2 * AG.PATH_PER) f.zh = AG.zaeh(r.stage, neu); return; }
+      const weit = here && (here.sec || here.step === 3), T155 = [P.AFTER155, P.EARLY155, P.NIVEAU155]; if (weit) r.tt = 'tune155';
+      const wert = (n, T) => P.after(r.stage, n.sec, n.step, ...T);
+      if (!weit || !von) r.floors.flat().forEach(n => { const f = n.fight; if (!f || n.f <= at) return;
+        if (fest) { const neu = wert(n, weit ? T155 : []), alt = wert(n, von ? T155 : [P.AFTER154, P.EARLY154]); if (neu === alt) return; f.mul = (f.mul || 1) * neu / alt; if (r.stage > 2 * AG.PATH_PER) f.zh = AG.zaeh(r.stage, neu); return; }
         if (f.need == null || f.old) return;   // noch nicht geeicht: bekommt die neue Stärke von selbst
-        const t = AG.planTune(r.stage, n.sec || 0, this.packIndex(n), n.step === 3), k = t / f.need; f.mul = (f.mul || 1) * k; f.cal = (f.cal || 1) * k; f.need = t; if (t > 1) f.zh = AG.zaeh(r.stage, t); else delete f.zh; });
+        const t = AG.planTune(r.stage, n.sec || 0, this.packIndex(n), n.step === 3, weit ? 'tune155' : 'tune'), k = t / f.need; f.mul = (f.mul || 1) * k; f.cal = (f.cal || 1) * k; f.need = t; if (t > 1) f.zh = AG.zaeh(r.stage, t); else delete f.zh; });
       AG.Save.write();
     },
     /* Was nach der Ebene at noch an Kämpfen kommt, wird neu geeicht. Der laufende Kampf beginnt noch einmal bei der Aufstellung. */
