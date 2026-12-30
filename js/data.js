@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.155';
+AG.VERSION = '0.9.156';
 
 AG.ROLES = { tank: 'Verteidiger', mage: 'Zauberwirker', support: 'Unterstützer', assassin: 'Klingentänzer', ranger: 'Fernkämpfer' };
 
@@ -436,11 +436,12 @@ AG.PLANS = {
    (Annahme des Messverfahrens). tune: So viel stärker als die Mustergruppe sind die Gegner einer Stufe. Sieben Werte: der
    Auftaktkampf (vor ihm konnte man noch nichts aufbauen), dann je Abschnitt die Kämpfe und sein letzter (Elite, Boss). Der große Rucksack
    wächst nach jedem Abschnitt, deshalb steigt die Kurve steil: So kostet jeder Abschnitt Herzen, und der Schlusskampf ist der schwerste.
-   Ältere Tabellen (tune118 bis tune153) haben fünf Werte: Auftakt, erster, zweiter und dritter Abschnitt, Schluss.
+   Die Tabellen tune118 bis tune153 haben fünf Werte: Auftakt, erster, zweiter und dritter Abschnitt, Schluss.
    An ganzen Expeditionen auf echten Karten gemessen, mit Rast, Segen, Training, Begegnungen und eins von drei nach jedem Sieg. Der Rucksack
    entscheidet (Zielwerte des Nutzers vom 29.12.2026, CLAUDE.md): Wer perfekt packt, gewinnt praktisch immer, wer gut packt, etwa fünf von
    neun Expeditionen, wer schlecht packt, verliert. Perfekte Packer sind an Spielern gemessen, die jede Stufe gleich schaffen und deshalb
-   wenig Beute und Gold haben: Auch sie müssen durchkommen. Zum Schluss hin wird es viel schwerer, weil Funde, Segen und Begegnungen den
+   wenig Beute und Gold haben: Auch sie müssen durchkommen. Gute Packer auch an Spielern mit viel Beute aus vielen Anläufen, für die es sonst zu
+   leicht wird (Stufen 3 bis 10 seit 0.9.156, Wunsch vom 30.12.2026: „mittlerweile ist's wieder zu einfach“). Zum Schluss hin wird es viel schwerer, weil Funde, Segen und Begegnungen den
    eigenen Trupp der Mustergruppe davonwachsen lassen.
    tough: Mit den Funden wächst der Schaden der Helden viel stärker als ihr Leben. Damit Kämpfe gegen starke Gegner nicht in Sekunden
    entschieden sind, halten sie mehr aus und schlagen sanfter zu: Leben × z, Angriff ÷ z, z = tune hoch tough (Wald, Grotte und alles danach, AG.zaeh; AG.Battle.foeMul). */
@@ -476,8 +477,8 @@ AG.PLAN_K = { role: { hp: 1.6, atk: 1.35 }, rest: { hp: 0.85, atk: 0.85 }, total
     11: [0.86, 1.17, 1.31, 2, 2.37, 2.86, 3.64], 12: [0.87, 1.05, 1.11, 1.71, 2.09, 2.22, 2.93], 13: [0.87, 0.99, 1.04, 1.59, 1.99, 2.1, 2.89], 14: [0.85, 0.96, 0.98, 1.55, 1.98, 2, 2.71], 15: [0.92, 1.07, 1.11, 1.7, 2.1, 2.14, 3],
     16: [0.76, 0.79, 0.79, 1.23, 1.56, 1.59, 2.23], 17: [0.78, 0.9, 0.92, 1.42, 1.77, 1.78, 2.53], 18: [0.81, 0.96, 0.99, 1.51, 1.8, 1.85, 2.66], 19: [0.76, 0.83, 0.85, 1.31, 1.56, 1.64, 2.4], 20: [0.79, 0.89, 0.92, 1.4, 1.63, 1.72, 2.59] },
   tune: {
-    3: [0.76, 0.72, 0.71, 0.91, 1.25, 2.04, 2.37], 4: [0.85, 0.96, 0.95, 1.37, 2.06, 3.41, 3.96], 5: [0.82, 0.91, 0.92, 1.42, 2.05, 3.47, 4.05], 6: [0.81, 0.98, 1, 1.56, 2.19, 3.7, 4.11],
-    7: [0.86, 1, 1.09, 1.67, 2.41, 4.11, 4.68], 8: [0.86, 0.98, 1.12, 1.68, 2.31, 4.11, 5.04], 9: [0.9, 0.9, 1.01, 1.57, 2.22, 4.1, 4.92], 10: [1, 1.02, 1.13, 1.68, 2.74, 5.2, 5.91],
+    3: [0.87, 0.9, 0.89, 1.11, 1.52, 2.04, 2.37], 4: [0.89, 1.1, 1.1, 1.7, 2.58, 3.6, 4.76], 5: [0.86, 1.04, 1.06, 1.76, 2.57, 3.66, 4.87], 6: [0.85, 1.13, 1.16, 1.95, 2.76, 3.93, 4.97],
+    7: [0.92, 1.17, 1.29, 2.13, 3.09, 4.45, 5.77], 8: [0.93, 1.16, 1.34, 2.16, 2.99, 4.49, 6.28], 9: [1.02, 1.12, 1.27, 2.12, 3.02, 4.7, 6.44], 10: [1.04, 1.17, 1.3, 2.09, 3.43, 5.48, 7.11],
     11: [0.86, 1.17, 1.31, 2, 2.37, 2.86, 3.64], 12: [0.87, 1.05, 1.11, 1.71, 2.09, 2.22, 2.93], 13: [0.87, 0.99, 1.04, 1.59, 1.99, 2.1, 2.89], 14: [0.85, 0.96, 0.98, 1.55, 1.98, 2, 2.71], 15: [0.92, 1.07, 1.11, 1.7, 2.1, 2.14, 3],
     16: [0.76, 0.79, 0.79, 1.23, 1.56, 1.59, 2.23], 17: [0.78, 0.9, 0.92, 1.42, 1.77, 1.78, 2.53], 18: [0.81, 0.96, 0.99, 1.51, 1.8, 1.85, 2.66], 19: [0.76, 0.83, 0.85, 1.31, 1.56, 1.64, 2.4], 20: [0.79, 0.89, 0.92, 1.4, 1.63, 1.72, 2.59] } };
 /* der Wert daraus für den i-ten Kampf (0 bis 8, E.packIndex) im Abschnitt sec, end = der letzte Kampf des Abschnitts.
@@ -1191,22 +1192,20 @@ AG.PACK = {
   NEED: [[20, 13900], [30, 16400], [40, 18100], [50, 19700], [60, 20700], [70, 22000], [80, 23100], [90, 24500], [100, 25500]],
   need(stage) { const N = this.NEED, i = Math.max(1, N.findIndex(x => x[0] >= stage)), [a, p] = N[i - 1], [b, q] = N[i]; return p + (q - p) * (stage - a) / (b - a); },
   /* Die Stufen 1 und 2 haben noch keine Kampfpläne und werden deshalb nicht geeicht (drei Werte: je Abschnitt, der allererste Kampf bleibt bei 1).
-     Gemessen seit 0.9.155: Hier lernt man die Bedienung. Perfekt gepackt gelingen fast alle Expeditionen, gut gepackt etwa neun von zehn, schlecht
-     gepackt auf Stufe 2 noch zwei von drei. Ab Stufe 3 zählt der Rucksack. */
-  EARLY: { 1: [1, 1.15, 1.35], 2: [1.2, 1.25, 1.45] },
+     Gemessen für 0.9.156: Hier lernt man die Bedienung. Perfekt gepackt gelingen neun von zehn Expeditionen, gut gepackt etwa acht, schlecht
+     gepackt sechs. Ab Stufe 3 zählt der Rucksack. */
+  EARLY: { 1: [1, 1.2, 1.5], 2: [1.2, 1.3, 1.55] },
   AFTER153: [[1.55, 1.55, 3.4, 3.4, 4.5, 4.5], [1.33, 1.33, 1.96, 1.96, 2.46, 2.46]],   // so war er bis 0.9.153 (AG.Expedition.grotteFix)
   AFTER154: [[2.4, 2.6, 6.2, 8.6, 15.5, 20.5], [3.4, 3.7, 6.5, 9.2, 16, 21], [2.1, 2.5, 4.6, 6.2, 11.5, 13], [3, 3.2, 6.3, 8, 14, 18.7], [2.5, 2.55, 4.2, 6, 9.9, 13.6], [2.6, 2.9, 5.5, 7.5, 12.4, 17.5], [2.1, 2.1, 4.4, 6.6, 11, 14.5], [2, 2.15, 3.5, 4.9, 8.4, 11.2]],
   EARLY154: { 1: [1, 1.15, 1.35], 2: [1.3, 1.7, 2.2] },   // so waren beide bis 0.9.154
-  AFTER155: [[0.78, 0.84, 0.87, 1.74, 1.88, 3.3, 4], [0.66, 1.36, 1.38, 2.35, 2.85, 4.2, 5.7], [0.55, 0.82, 0.92, 1.72, 2.45, 2.95, 3.15], [0.68, 1.12, 1.2, 2.05, 3.3, 3.9, 5.7], [0.5, 0.85, 1.06, 1.2, 1.77, 1.9, 2.7], [0.4, 0.84, 0.86, 1.6, 1.75, 2.7, 2.9], [0.51, 0.88, 0.9, 1.03, 2.1, 2.2, 2.46], [0.23, 0.4, 0.42, 0.73, 1.02, 2.1, 2.15]],
-  NIVEAU155: [[21, 1.06], [25, 1.03], [30, 0.9], [31, 1.1], [35, 0.9], [40, 1], [41, 1.06], [45, 1], [50, 0.92], [51, 1.06], [55, 0.94], [60, 1], [61, 0.99], [70, 1.01], [71, 1.08], [75, 1.04], [80, 0.9], [81, 1.05], [85, 0.87], [90, 1.1], [91, 1.08], [95, 0.86], [100, 1.07]],
-  EARLY155: { 1: [1, 1.15, 1.35], 2: [1.2, 1.25, 1.45] },   // so war alles in 0.9.155 (AG.Expedition.staerkeFix)
-  after(stage, sec, step, tab = this.AFTER, early = this.EARLY, nv = this.NIVEAU) {
+  EARLY155: { 1: [1, 1.15, 1.35], 2: [1.2, 1.25, 1.45] },   // so waren beide in 0.9.155 (AG.Expedition.staerkeFix)
+  after(stage, sec, step, tab = this.AFTER, early = this.EARLY) {
     const auf = !(sec || step), s = Math.max(0, Math.min(2, sec || 0)); if (early[stage]) return auf ? 1 : early[stage][s];
     const g = Math.floor((stage - 1) / AG.PATH_PER) - 2; if (g < 0) return 1;
     const A = tab[Math.min(g, tab.length - 1)], i = s * 2 + (step === 3 ? 1 : 0); if (A.length < 7) return auf ? 1 : A[i];   // Tabellen bis 0.9.154: ohne Auftakt und Niveau
-    return Math.round(A[auf ? 0 : i + 1] * this.niveau(stage, nv) * 1000) / 1000;
+    return Math.round(A[auf ? 0 : i + 1] * this.niveau(stage) * 1000) / 1000;
   },
-  niveau(stage, L = this.NIVEAU) { const i = Math.max(1, L.findIndex(x => x[0] >= stage)), [a, p] = L[i - 1], [b, q] = L[i]; return stage <= a ? p : p + (q - p) * (stage - a) / (b - a); },
+  niveau(stage) { const L = this.NIVEAU, i = Math.max(1, L.findIndex(x => x[0] >= stage)), [a, p] = L[i - 1], [b, q] = L[i]; return stage <= a ? p : p + (q - p) * (stage - a) / (b - a); },
   /* Feste Tabelle für Fundstücke, für alle gleich: Um so viel sind die Gegner je Abschnitt stärker, weil eine ordentliche Gruppe
      Fundstücke packt. Flüsterwald: 1 – dort sind die Kämpfe an der Mustergruppe geeicht, die ihre Fundstücke schon trägt (AG.MUSTER).
      Ab der Kristallgrotte: gemessen mit echten Kämpfen an zwei Spielern – einer packt erst alle Ausrüstung und Fundstücke vom

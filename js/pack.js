@@ -105,14 +105,14 @@
       if (this.findsOn()) this.packFill(r);
       AG.Save.write();
     },
-    /* Expedition aus einer Version vor 0.9.156: Die Gegner sind seitdem neu eingestellt (AG.PLAN_K.tune, AG.PACK.EARLY und AFTER), schwerer als
-       in 0.9.155, leichter als davor. Alles, was noch kommt, bekommt die neue Stärke. Wer den ersten Abschnitt schon hinter sich hat, spielt
-       zu Ende, wie der Rucksack gepackt wurde: mit den Stärken aus 0.9.155. Ein Kampf, der gerade läuft, geht zu Ende, wie er angefangen hat. */
+    /* Expedition aus einer Version vor 0.9.156: Die Gegner sind neu eingestellt, in 0.9.155 auf allen Stufen, in 0.9.156 noch einmal im Flüsterwald
+       (AG.PLAN_K.tune, AG.PACK.EARLY und AFTER). Alles, was noch kommt, bekommt die neue Stärke. Wer den ersten Abschnitt schon hinter sich hat,
+       bekommt die aus 0.9.155: Mit ihr wurde der Rucksack gepackt. Ein Kampf, der gerade läuft, geht zu Ende, wie er angefangen hat. */
     staerkeFix(r) {
       const von = r.e5 || 0; r.e5 = 2;
       if (r.daily || r.tt || !r.floors) return AG.Save.write();
       const here = r.at == null ? null : r.floors.flat().find(n => n.id === r.at), at = here ? here.f : -1, fest = r.stage <= 2 || r.stage > 2 * AG.PATH_PER;
-      const weit = here && (here.sec || here.step === 3), T155 = [P.AFTER155, P.EARLY155, P.NIVEAU155]; if (weit) r.tt = 'tune155';
+      const weit = here && (here.sec || here.step === 3), T155 = [P.AFTER, P.EARLY155]; if (weit) r.tt = 'tune155';
       const wert = (n, T) => P.after(r.stage, n.sec, n.step, ...T);
       if (!weit || !von) r.floors.flat().forEach(n => { const f = n.fight; if (!f || n.f <= at) return;
         if (fest) { const neu = wert(n, weit ? T155 : []), alt = wert(n, von ? T155 : [P.AFTER154, P.EARLY154]); if (neu === alt) return; f.mul = (f.mul || 1) * neu / alt; if (r.stage > 2 * AG.PATH_PER) f.zh = AG.zaeh(r.stage, neu); return; }
