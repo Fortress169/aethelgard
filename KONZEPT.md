@@ -3218,7 +3218,7 @@ Wörtlich, nachdem der Nutzer die 0.9.155 gespielt hatte: „Also mittlerweile i
 | 9 | 92 | 33 | nicht gemessen |
 | 10 | 86 | 38 | nicht gemessen |
 
-**Kontrolle im echten Ablauf auf neuen Karten, Stufen 3 bis 10:** beste Packer 44 von 48 geschafft, gut gepackt 40 von 86 (mit viel Beute 15 von 30, mit zwei Anläufen je Stufe 25 von 56). Ziel des Nutzers: perfekt praktisch immer, gut 5 von 9.
+**Kontrolle im echten Ablauf auf neuen Karten, Stufen 3 bis 10:** beste Packer 44 von 48 geschafft, gut gepackt 40 von 86 (mit viel Beute 15 von 30, mit zwei Anläufen je Stufe 25 von 56), schlecht gepackt auf den Stufen 4, 6 und 8 2 von 21. Ziel des Nutzers: perfekt praktisch immer, gut 5 von 9.
 
 **Laufende Expeditionen** (`AG.Pack.staerkeFix`): Wer noch im ersten Abschnitt ist, bekommt die neuen Gegner für alles, was noch kommt. Wer weiter ist, spielt mit denen aus 0.9.155 zu Ende.
 
