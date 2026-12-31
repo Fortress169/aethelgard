@@ -211,7 +211,5 @@ Anlass: Die Freunde kamen nicht über Stufe 4 hinaus. Nur Tatsachen, keine Lösu
 - Stufen 11 bis 20 so angezogen wie der Wald. Zahlen in KONZEPT.md, „Kristallgrotte wieder schwerer“.
 - **Offen, wartet auf sein Wort, dass die Grotte passt:** alles ab Stufe 21 genauso anziehen.
 
-## Rucksack-Zeichen am Träger – Vorschlag vom 31.12.2026 (Skizze angeboten, wartet auf Antwort)
-Der Nutzer hatte vier Borins aufgestellt und konnte nicht sehen, dass nur einer den Rucksack trägt.
-- Vorschlag: ein kleines Rucksack-Zeichen an dem Helden, der die Ausrüstung trägt, nur wenn mehrere gleiche aufgestellt sind.
-- Die Regel „nur einer trägt“ bleibt (sonst wäre viermal derselbe Held immer das Beste).
+## Rucksack-Zeichen am Träger – abgelehnt (31.12.2026)
+Vorschlag war ein kleines Rucksack-Zeichen auf dem Brett an dem Helden, der die Ausrüstung trägt, wenn mehrere gleiche aufgestellt sind. Antwort des Nutzers: „Ne passt schon“. Nicht noch einmal vorschlagen. Wer die Ausrüstung trägt, steht im Laden und auf dem Heldenbild.
