@@ -3223,3 +3223,21 @@ Wörtlich, nachdem der Nutzer die 0.9.155 gespielt hatte: „Also mittlerweile i
 **Laufende Expeditionen** (`AG.Pack.staerkeFix`): Wer noch im ersten Abschnitt ist, bekommt die neuen Gegner für alles, was noch kommt. Wer weiter ist, spielt mit denen aus 0.9.155 zu Ende.
 
 **Danach:** Erst wenn der Nutzer sagt, dass der Wald passt, kommen die Kristallgrotte und die Gebiete ab Stufe 21 dran, mit denselben drei Spielern (beste Packer, gut mit wenig und gut mit viel Beute).
+
+## Kampfkraft immer sichtbar und das gewählte Stück in Gold (Wunsch vom 31.12.2026, Version 0.9.157, Skizze 84)
+
+Wörtlich: „Können wir die Kampfkraft des Rucksacks irgendwo hinpacken dass man es immer sieht? Ich würd halt gerne items umpacken wollen und gleich sehen können was es an Kampfkraft geändert hat. Und kann man es irgendwie noch schöner machen dass man sieht welches item man aktuell angewählt hat?“
+
+**Schild (js/screens/shop.js, css/gross.css):** Der obere Balken des Rucksack-Rahmens trägt Zeichen, „Kampfkraft“ und die Zahl: `AG.statPower` aller aufgestellten Helden zusammengezählt, also dieselben Zahlen wie auf den Helden-Bildschirmen.
+
+- **Nach einem Handgriff** (umlegen, kaufen, drehen, verschmelzen, vereinen, zurückgeben, Seitentasche) steht daneben grün oder rot die Änderung (`kraftStand`, `ui.kd`). Sie bleibt, bis man wieder etwas antippt oder zieht.
+- **Beim Ziehen** zeigt es, was herauskäme, ließe man hier los (`schildLive`), auch über „Zurückgeben“, über der Seitentasche und auf einem passenden Stück (`kraftAuf`). In der Vorschau mit dem Knopf „Verschmelzen“ oder „Vereinen“ steht dieselbe Zahl.
+- **Unbekannte Rezepte bleiben geheim:** Dort ändert sich die Zahl vorher nicht.
+- Schmale Rucksäcke (kleine Handys) und Zahlen ab 100.000: nur das Zeichen statt des Worts, sonst ist kein Platz.
+- `E.packAfter` behält jetzt die Reihenfolge der Stücke wie nach dem echten Ablegen, damit die Vorschau aufs Haar stimmt.
+
+**Gewähltes Stück:** Nur es hat eine goldene Fläche, einen weißen Rand und ist leicht angehoben (`--hoch`: rundum 1,5 px, damit kein Nachbar verdeckt wird). Was dazu passt, trägt nur noch einen dünnen goldenen Rand ohne Schein. Vorher leuchteten bis zu acht Stücke fast gleich. Karten im Angebot sehen gewählt genauso aus.
+
+**Wie ehrlich ist die Zahl?** Verglichen mit echten Kämpfen: Bei deutlich verschiedenen Rucksäcken zeigt sie in rund neun von zehn Fällen auf den stärkeren (2.538 Paare gemischt: 93 %, 10.205 Paare aus je einer Familie: 90 %). Sind beide schon gut gepackt, sind es rund acht von zehn. Die Familien liegen im Mittel höchstens 6 % daneben. Den nächsten Gegner und die Aufstellung kennt sie nicht. Die Formel blieb deshalb, wie sie ist.
+
+**Zu beachten:** Packen wird etwas leichter, weil man Fehler sofort sieht. An den Gegnern ist nichts geändert, weil der Nutzer den Flüsterwald gerade prüft. Sagt er, dass es zu einfach ist, kommt das hier als Ursache mit in Frage.

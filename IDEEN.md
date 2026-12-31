@@ -199,3 +199,9 @@ Anlass: Die Freunde kamen nicht über Stufe 4 hinaus. Nur Tatsachen, keine Lösu
 „Also mittlerweile ist's wieder zu einfach“ · „Nein mach erst mal nur flüsterwald. Den Rest machen wir dann wenn der flüsterwald passt“
 - Nur die Stufen 1 bis 10 sind schwerer. Zahlen in KONZEPT.md, „Flüsterwald wieder schwerer“.
 - **Offen, wartet auf sein Wort, dass der Wald passt:** Kristallgrotte und alles ab Stufe 21 genauso anziehen.
+
+## Kampfkraft immer sichtbar, gewähltes Stück in Gold – Wunsch vom 31.12.2026 (gebaut, Version 0.9.157, Skizze 84, „Ja“)
+
+- Der obere Balken des Rucksack-Rahmens zeigt die Kampfkraft und was der letzte Handgriff geändert hat, beim Ziehen schon vorher.
+- Nur das gewählte Stück ist golden, was dazu passt, hat einen dünnen Rand.
+- Einzelheiten und Messung in KONZEPT.md.

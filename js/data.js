@@ -1,7 +1,7 @@
 /* Aethelgard – Spieldaten. Neue Helden/Monster/Gebäude sind nur Einträge hier. */
 window.AG = window.AG || {};
 
-AG.VERSION = '0.9.156';
+AG.VERSION = '0.9.157';
 
 AG.ROLES = { tank: 'Verteidiger', mage: 'Zauberwirker', support: 'Unterstützer', assassin: 'Klingentänzer', ranger: 'Fernkämpfer' };
 
@@ -441,7 +441,7 @@ AG.PLANS = {
    entscheidet (Zielwerte des Nutzers vom 29.12.2026, CLAUDE.md): Wer perfekt packt, gewinnt praktisch immer, wer gut packt, etwa fünf von
    neun Expeditionen, wer schlecht packt, verliert. Perfekte Packer sind an Spielern gemessen, die jede Stufe gleich schaffen und deshalb
    wenig Beute und Gold haben: Auch sie müssen durchkommen. Gute Packer auch an Spielern mit viel Beute aus vielen Anläufen, für die es sonst zu
-   leicht wird (Stufen 3 bis 10 seit 0.9.156, Wunsch vom 30.12.2026: „mittlerweile ist's wieder zu einfach“). Zum Schluss hin wird es viel schwerer, weil Funde, Segen und Begegnungen den
+   leicht wird (Stufen 3 bis 10 seit 0.9.157, Wunsch vom 30.12.2026: „mittlerweile ist's wieder zu einfach“). Zum Schluss hin wird es viel schwerer, weil Funde, Segen und Begegnungen den
    eigenen Trupp der Mustergruppe davonwachsen lassen.
    tough: Mit den Funden wächst der Schaden der Helden viel stärker als ihr Leben. Damit Kämpfe gegen starke Gegner nicht in Sekunden
    entschieden sind, halten sie mehr aus und schlagen sanfter zu: Leben × z, Angriff ÷ z, z = tune hoch tough (Wald, Grotte und alles danach, AG.zaeh; AG.Battle.foeMul). */
@@ -1192,7 +1192,7 @@ AG.PACK = {
   NEED: [[20, 13900], [30, 16400], [40, 18100], [50, 19700], [60, 20700], [70, 22000], [80, 23100], [90, 24500], [100, 25500]],
   need(stage) { const N = this.NEED, i = Math.max(1, N.findIndex(x => x[0] >= stage)), [a, p] = N[i - 1], [b, q] = N[i]; return p + (q - p) * (stage - a) / (b - a); },
   /* Die Stufen 1 und 2 haben noch keine Kampfpläne und werden deshalb nicht geeicht (drei Werte: je Abschnitt, der allererste Kampf bleibt bei 1).
-     Gemessen für 0.9.156: Hier lernt man die Bedienung. Perfekt gepackt gelingen neun von zehn Expeditionen, gut gepackt etwa acht, schlecht
+     Gemessen für 0.9.157: Hier lernt man die Bedienung. Perfekt gepackt gelingen neun von zehn Expeditionen, gut gepackt etwa acht, schlecht
      gepackt sechs. Ab Stufe 3 zählt der Rucksack. */
   EARLY: { 1: [1, 1.2, 1.5], 2: [1.2, 1.3, 1.55] },
   AFTER153: [[1.55, 1.55, 3.4, 3.4, 4.5, 4.5], [1.33, 1.33, 1.96, 1.96, 2.46, 2.46]],   // so war er bis 0.9.153 (AG.Expedition.grotteFix)

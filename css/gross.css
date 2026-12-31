@@ -132,3 +132,29 @@
 
 /* „Rezept entdeckt“: was das neue Waldstück macht */
 .mxr-say { margin: 2px 2px 9px; } .mxr-fl.mxr-fl { margin: 0 0 13px; font: italic 500 13px/17px var(--body); color: #7a6243; text-align: center; text-wrap: balance; }
+
+/* ---------- Kampfkraft: Der obere Balken des Rahmens ist ein Schild ---------- */
+.gross .sp-page.rs { gap: 8px; padding-top: 10px; }
+.gross .sp-table { padding-top: 19px; box-sizing: border-box; } .gross .sp-table .rh-w { position: relative; top: -4px; }
+.sp-kraft { position: absolute; z-index: 5; left: -6px; right: -6px; top: -23px; height: 32px; display: flex; align-items: center; padding: 0 15px 0 41px; pointer-events: none; color: #ffe9a8; white-space: nowrap; }
+.sp-kraft::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 9px solid transparent; border-image: url(../assets/ui/plaque.webp) 60 fill / 9px stretch; filter: drop-shadow(0 2px 2px rgba(50,25,5,.5)); }
+.sp-kraft .ic { position: absolute; left: 12px; top: 50%; width: 25px; height: 25px; margin-top: -12.5px; }
+.sp-kraft span { font: 700 14px/20px var(--head); letter-spacing: .02em; color: #f3dcae; text-shadow: 0 1px 2px #000; }
+.sp-kraft b { font: 700 18px/22px var(--head); text-shadow: 0 1px 2px #000; min-width: 54px; text-align: right; }
+.sp-kraft em { margin: 0 6px 0 auto; padding: 0 7px; height: 18px; border-radius: 9px; font: 800 14px/18.5px var(--body); font-style: normal; visibility: hidden; color: #fff; }
+.sp-kraft.up em, .sp-kraft.dn em { visibility: visible; } .sp-kraft.up em { background: linear-gradient(180deg, #4f9d2f, #35761c); box-shadow: 0 0 0 1.5px #a9e57e; } .sp-kraft.dn em { background: linear-gradient(180deg, #c04a35, #93281a); box-shadow: 0 0 0 1.5px #f3a48f; }
+.sp-kraft.up b { color: #c9f7a6; } .sp-kraft.dn b { color: #ffa48c; }
+
+/* ---------- Gewählt: goldene Fläche, etwas angehoben; was dazu passt, trägt nur einen dünnen goldenen Rand ---------- */
+.sp-it.sel { z-index: 5; --t1: #fff9dc; --t2: #ffc94a; --rim: #fffef6; --rw: 2.5px; --ring: #f6a90f; --gw: 3.5px; --glanz: 0 0 14px 5px rgba(255,196,64,.95), 0 5px 8px 2px rgba(30,12,0,.5); --glow: drop-shadow(0 0 6px rgba(255,196,64,1)) drop-shadow(0 3px 3.5px rgba(30,12,0,.5)); transform: scale(var(--hoch, 1.03)); }
+.sp-it.poly.sel .ring { stroke-width: 7; } .sp-it.poly.sel .rim { stroke-width: 3; }
+.sp-it.sel > .zz { color: #27407f; text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 1px 3px #fff; }
+.sp-it:is(.mit, .passt):not(.sel, .goal) { --rim: #f3cf83; --ring: #e6a526; --gw: 2px; --glanz: 0 1.5px 2.5px rgba(0,0,0,.5); --glow: drop-shadow(0 1.5px 1.2px rgba(0,0,0,.55)); }
+.sp-it.poly:is(.mit, .passt):not(.sel, .goal) .ring { stroke-width: 4; }
+.gross .sp-offers .sp-card.sel:not(.gone) { background: linear-gradient(170deg, #fff9dc 25%, #ffc94a); transform: scale(1.04); box-shadow: inset 0 0 0 2.5px #fffef6, 0 0 0 3.5px #f6a90f, 0 0 14px 5px rgba(255,196,64,.95), 0 7px 10px 3px rgba(80,40,0,.45); }
+.sp-kraft.neu em { animation: skNeu .45s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes skNeu { 0% { transform: scale(.4); opacity: 0; } 55% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); } }
+/* niedrige Schirme: Der Balken ist flacher; ist der Rucksack schmal, genügt das Zeichen */
+@media (max-height: 740px) { .gross .sp-table { padding-top: 13px; } .sp-kraft { top: -19px; height: 28px; padding: 0 13px 0 36px; } .sp-kraft .ic { width: 22px; height: 22px; margin-top: -11px; } .sp-kraft b { font-size: 16.5px; min-width: 0; } .sp-kraft em { font-size: 13px; line-height: 16.5px; height: 16px; padding: 0 7px; } }
+.sp-kraft.eng span { display: none; } .sp-kraft.eng em { margin: 0 0 0 3px; } .sp-kraft.eng b { margin-left: auto; }
+@media (max-width: 370px) { .sp-kraft span { font-size: 12.5px; letter-spacing: 0; } }

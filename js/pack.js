@@ -420,7 +420,9 @@
     /* Die Lage im Rucksack, nachdem k an (x, y) abgelegt wurde und die Stücke aus shift gerückt sind: [{ k, x, y, r }] */
     packAfter(k, x, y, rot, shift, r = this.run()) {
       const by = new Map((shift || []).map(s => [s.k, s]));
-      return [...r.pack.it.filter(it => it.k !== k).map(it => by.get(it.k) || it).filter(it => it.side == null).map(it => ({ k: it.k, x: it.x, y: it.y, r: it.r || 0 })), { k, x, y, r: rot || 0 }];
+      if (this.packHas(k, r)) by.set(k, { k, x, y, r: rot || 0 });   // dieselbe Reihenfolge wie nach dem Ablegen (packMove), damit die Vorschau aufs Haar genauso rechnet
+      const list = r.pack.it.map(it => by.get(it.k) || it).filter(it => it.side == null).map(it => ({ k: it.k, x: it.x, y: it.y, r: it.r || 0 }));
+      return this.packHas(k, r) ? list : [...list, { k, x, y, r: rot || 0 }];
     },
     /* Die Stücke aus shift rücken lassen (k selbst ist schon weg von seinem alten Platz) */
     packShift(shift, r) {

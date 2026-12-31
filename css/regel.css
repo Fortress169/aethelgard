@@ -51,7 +51,7 @@
 /* Pfeil von einem Stück zum nächsten: golden und größer */
 .sp-arr path { fill: #ffc531; } .sp-arr path:first-child { stroke: #4a2406; stroke-width: 5; } .sp-arr path + path { stroke: #fff6da; stroke-width: 1.6; }
 /* Passt zum Gewählten: goldener Rand. Gewählt ist nur eins, das trägt den weißen Ring. */
-.sp-offers .sp-card.passt { box-shadow: 0 0 0 2.5px #f0b030, 0 0 12px 3px rgba(255,190,60,.9); }
+.sp-offers .sp-card.passt { box-shadow: 0 0 0 2.5px #f0b030, 0 2px 4px rgba(70,35,5,.3); }
 
 /* ---------- Nichts gewählt: derselbe Rahmen, dahinter der Himmel ---------- */
 .ruhe > .hi { background: #f7e3b4 url(../assets/backgrounds/abspann.webp) no-repeat -60px -132px / 480px auto; } .ruhe > .hi::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255,246,220,.35), rgba(255,246,220,.86) 30%, rgba(255,246,220,.86) 70%, rgba(255,246,220,.35)); }
