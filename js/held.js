@@ -93,7 +93,7 @@
     else if (r.pack) (r.gear || []).filter(g => g.h === id).forEach(g => { const t = AG.ITEMS[g.id].type; if (!teile[t] || drin.has(g.k)) teile[t] = { k: g.k, id: g.id, p: g.p, g, drin: drin.has(g.k), ok: drin.has(g.k) && traegt }; });
     else AG.wornBy(id).forEach(x => { teile[x.slot] = { id: x.id, p: x.plus || 0, ok: true }; });
     const T = Object.values(teile);
-    return { E, r, a, F, daily, auf, traegt, teile, n: T.length, gepackt: T.filter(t => t.drin).length, st, st0, lv: auf ? E.starLevels(r) : new Map(),
+    return { E, r, a, F, daily, auf, traegt, anderer: !traegt && !!E.wearer(id, F), teile, n: T.length, gepackt: T.filter(t => t.drin).length, st, st0, lv: auf ? E.starLevels(r) : new Map(),
       finds: auf && traegt ? E.packBoosts(a, F, r) : [], p1: AG.statPower(id, st), p0: AG.statPower(id, st0) };
   };
   const doppelt = (Z, id) => { const w = Z.teile.weapon; return !!(w && !Z.teile.offhand && AG.twoHand(w.id)); };
@@ -115,7 +115,7 @@
     e._Z = Z;
     const diff = (k, m = 1) => { const v = Math.round(st[k] * m), d = v - Math.round(Z.st0[k] * m); return d ? `${d > 0 ? '+' : '−'}${Math.abs(d)}` : ''; };
     const gain = Math.round((Z.p1 / Z.p0 - 1) * 100), n = Z.finds.length;
-    const links = !Z.auf ? '<q>Kampfkraft</q>' : `${SACK}<q>${!Z.gepackt ? 'Noch nichts gepackt' : Z.traegt ? `<b>${Z.gepackt} von ${Z.n}</b> Teilen gepackt` : e.bench ? 'Wirkt erst auf dem Feld' : 'Wirkt beim Stärkeren'}</q>`;
+    const links = !Z.auf ? '<q>Kampfkraft</q>' : `${SACK}<q>${!Z.gepackt ? 'Noch nichts gepackt' : Z.traegt ? `<b>${Z.gepackt} von ${Z.n}</b> Teilen gepackt` : Z.anderer ? `Wirkt bei${AG.Regel.SIE.has(e.id) ? ' der' : 'm'} anderen ${H.name}` : 'Wirkt erst auf dem Feld'}</q>`;
     const amp = (1 + ((st.perks || {}).amp || 0)) * (st.rank >= 5 ? 1.4 : 1), hps = Z.F.map(x => x === Z.a ? st.hp : Z.E.unitStats(x, Z.F).hp);
     const c = { hp: st.hp, atk: st.atk, mean: hps.reduce((s, x) => s + x, 0) / Math.max(1, hps.length), g: (v, w, fest = 0) => `<strong>${zahl(fest + (v - fest) * amp)}${NB}${w}</strong>` };
     const titel = AG.titleOf(e.id), rolle = AG.ROLES[H.role];
@@ -135,7 +135,7 @@
     on('.cb-i', b => {
       const sl = b.dataset.sl, t = Z.teile[sl];
       if (!t) return blase(b, AG.ITEM_TYPES[sl], [sl === 'offhand' && doppelt(Z, e.id) ? `${IF.name(Z.teile.weapon.id, 99)} braucht beide Hände.` : `${H.name} trägt hier noch nichts.`]);
-      IF.open(b, AG.Battle.gearHtml(t.g || { id: t.id, p: t.p, h: e.id }, t.g && !t.drin ? 'Wirkt erst, wenn es im Rucksack liegt.' : t.g && !t.ok ? e.bench ? `Wirkt erst, wenn ${AG.Regel.fehlt(e.id, true)}.` : `Wirkt nur ${AG.Regel.SIE.has(e.id) ? 'bei der' : 'beim'} Stärkeren der beiden.` : ''));
+      IF.open(b, AG.Battle.gearHtml(t.g || { id: t.id, p: t.p, h: e.id }, t.g && !t.drin ? 'Wirkt erst, wenn es im Rucksack liegt.' : t.g && !t.ok ? e._Z.anderer ? `Das trägt schon ${AG.Regel.SIE.has(e.id) ? 'die' : 'der'} andere ${AG.HEROES[e.id].name}.` : `Wirkt erst, wenn ${AG.Regel.fehlt(e.id, true)}.` : ''));
     });
     on('.cb-f button', b => { const k = +b.dataset.f, id = b.dataset.id, g = Z.finds.find(x => x.k === k && x.id === id);
       IF.open(b, AG.Battle.findHtml({ k, id, us: [{ kind: e.id, st: e.st }], hs: [Z.a], st: g }, true)); });

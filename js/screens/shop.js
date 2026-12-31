@@ -294,7 +294,7 @@
           const gain = Math.round((AG.heroPower(a.id, null, E.packItems(a, fld, r), a.st) / AG.heroPower(a.id, null, [], a.st) - 1) * 100);
           const cnt = `${mine.length} ${mine.length === 1 ? 'Stück' : 'Stücke'}${nf ? `<i>·</i>${nf} ${nf === 1 ? 'Fundstück' : 'Fundstücke'}` : ''}`;
           lines.push(`<div class="sp-l2">${!mine.length ? '<span class="mut">Im Rucksack liegt noch nichts für diesen Helden.</span>'
-            : wears ? `<span class="mut">Rucksack:</span> ${cnt}<i>·</i><span class="up">${gain < 0 ? '−' : '+'}${Math.abs(gain)} % Kampfkraft</span>` : '<span class="warn">Steht nicht auf dem Feld – die Ausrüstung im Rucksack ruht.</span>'}</div>`);
+            : wears ? `<span class="mut">Rucksack:</span> ${cnt}<i>·</i><span class="up">${gain < 0 ? '−' : '+'}${Math.abs(gain)} % Kampfkraft</span>` : E.wearer(a.id, fld) ? `<span class="mut">Die Ausrüstung trägt schon ${AG.Regel.SIE.has(a.id) ? 'die' : 'der'} andere ${H.name}.</span>` : '<span class="warn">Steht nicht auf dem Feld – die Ausrüstung im Rucksack ruht.</span>'}</div>`);
         }
         lines.push(`<div class="sp-l3">${can ? `Verkaufen: auf <b>Verkauf</b> ziehen oder dort antippen <span class="val">+${E.sellValue(a)}</span>${coin()}` : 'Dein letzter Held – er bleibt bei dir.'}</div>`);
         return `<div class="sp-info det"><div class="sp-dt">${lines.join('')}</div></div>`;
