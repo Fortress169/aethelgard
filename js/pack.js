@@ -105,12 +105,12 @@
       if (this.findsOn()) this.packFill(r);
       AG.Save.write();
     },
-    /* Expedition aus einer Version vor 0.9.156: Die Gegner sind neu eingestellt, in 0.9.155 auf allen Stufen, in 0.9.156 noch einmal im Flüsterwald
-       (AG.PLAN_K.tune, AG.PACK.EARLY und AFTER). Alles, was noch kommt, bekommt die neue Stärke. Wer den ersten Abschnitt schon hinter sich hat,
+    /* Expedition aus einer Version vor 0.9.158: Die Gegner sind neu eingestellt, in 0.9.155 auf allen Stufen, in 0.9.156 noch einmal im Flüsterwald,
+       in 0.9.158 noch einmal in der Kristallgrotte (AG.PLAN_K.tune, AG.PACK.EARLY und AFTER). Alles, was noch kommt, bekommt die neue Stärke. Wer den ersten Abschnitt schon hinter sich hat,
        bekommt die aus 0.9.155: Mit ihr wurde der Rucksack gepackt. Ein Kampf, der gerade läuft, geht zu Ende, wie er angefangen hat. */
     staerkeFix(r) {
-      const von = r.e5 || 0; r.e5 = 2;
-      if (r.daily || r.tt || !r.floors) return AG.Save.write();
+      const von = r.e5 || 0; r.e5 = 3;
+      if (r.daily || r.tt || !r.floors || (von === 2 && !AG.treasureAt(r.stage))) return AG.Save.write();
       const here = r.at == null ? null : r.floors.flat().find(n => n.id === r.at), at = here ? here.f : -1, fest = r.stage <= 2 || r.stage > 2 * AG.PATH_PER;
       const weit = here && (here.sec || here.step === 3), T155 = [P.AFTER, P.EARLY155]; if (weit) r.tt = 'tune155';
       const wert = (n, T) => P.after(r.stage, n.sec, n.step, ...T);
