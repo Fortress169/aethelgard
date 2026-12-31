@@ -3241,3 +3241,34 @@ Wörtlich: „Können wir die Kampfkraft des Rucksacks irgendwo hinpacken dass m
 **Wie ehrlich ist die Zahl?** Verglichen mit echten Kämpfen: Bei deutlich verschiedenen Rucksäcken zeigt sie in rund neun von zehn Fällen auf den stärkeren (2.538 Paare gemischt: 93 %, 10.205 Paare aus je einer Familie: 90 %). Sind beide schon gut gepackt, sind es rund acht von zehn. Die Familien liegen im Mittel höchstens 6 % daneben. Den nächsten Gegner und die Aufstellung kennt sie nicht. Die Formel blieb deshalb, wie sie ist.
 
 **Zu beachten:** Packen wird etwas leichter, weil man Fehler sofort sieht. An den Gegnern ist nichts geändert, weil der Nutzer den Flüsterwald gerade prüft. Sagt er, dass es zu einfach ist, kommt das hier als Ursache mit in Frage.
+
+## Kristallgrotte wieder schwerer (Wunsch vom 31.12.2026, Version 0.9.158)
+
+Der Flüsterwald passt: „Okay, mach mit der Kristallgrotte weiter“. Darum sind jetzt die Stufen 11 bis 20 nachgezogen, mit denselben drei Spielern wie im Wald (beste Packer, gut gepackt mit wenig Beute, gut gepackt mit viel Beute) und dazu schlecht gepackten. Flüsterwald und alles ab Stufe 21 bleiben, wie sie waren.
+
+**Woran es lag:** Die besten Packer hatten im zweiten und dritten Abschnitt doppelt bis dreimal so viel Kraft wie nötig, gut gepackte schafften 65 bis 80 % der Expeditionen und schlecht gepackte auf den Stufen 17 und 20 noch jede dritte.
+
+**Was sich geändert hat (Gegnerstärke gegen 0.9.157):** Auftakt und Schlusskampf +3 bis +22 %, erster Abschnitt +7 bis +33 %, zweiter und dritter Abschnitt +9 bis +37 %. Am meisten auf den Stufen 16, 18 und 19, die vorher am leichtesten waren. Werte: `AG.PLAN_K.tune`, die alten liegen in `tune155`.
+
+**Expeditionen geschafft (Prozent, aus allen Läufen mit den endgültigen Werten durchgerechnet, in Klammern bis 0.9.157):**
+
+| Stufe | beste Packer | gut gepackt | schlecht gepackt |
+|---|---|---|---|
+| 11 | 86 (95) | 44 (70) | 8 (14) |
+| 12 | 89 (98) | 38 (65) | nicht gemessen |
+| 13 | 81 (87) | 34 (52) | 1 (4) |
+| 14 | 96 (100) | 37 (64) | 1 (12) |
+| 15 | 88 (98) | 44 (72) | 0 (1) |
+| 16 | 97 (100) | 48 (81) | nicht gemessen |
+| 17 | 87 (92) | 47 (66) | 14 (27) |
+| 18 | 87 (99) | 60 (84) | nicht gemessen |
+| 19 | 93 (100) | 54 (83) | nicht gemessen |
+| 20 | 80 (95) | 47 (70) | 18 (34) |
+
+**Kontrolle im echten Ablauf auf neuen Karten:** beste Packer 54 von 60 geschafft, gut gepackt 67 von 160 (wenig Beute 13 von 40, viele Anläufe in der Grotte 22 von 60, sehr viel Beute aus dem Wald 32 von 60), schlecht gepackt 1 von 24. Das liegt genau da, wo der Wald seit 0.9.156 ist.
+
+**Laufende Expeditionen:** wie in 0.9.156. Wer noch im ersten Abschnitt ist, bekommt die neuen Gegner für alles, was noch kommt. Wer weiter ist, spielt mit den alten zu Ende.
+
+**Dazu ein falscher Satz berichtigt (Frage des Nutzers vom 31.12.2026: „Warum wirkt der golem (scheinbar) nur für einen?“):** Stehen mehrere gleiche Helden auf dem Feld, trägt nur einer die Ausrüstung (der mit den meisten Sternen, bei Gleichstand der zuerst angeheuerte), und Fundstücke wirken nur für ihn. Der Laden sagte beim zweiten „Steht nicht auf dem Feld“, obwohl er dort stand. Jetzt heißt es „Die Ausrüstung trägt schon der andere Borin.“, auf dem Heldenbild „Wirkt beim anderen Borin“. Die Regel selbst bleibt: Würde der Rucksack für jeden zählen, wäre es immer am besten, nur einen Helden mehrfach aufzustellen.
+
+**Danach:** Die Gebiete ab Stufe 21, wenn dem Nutzer die Grotte passt.

@@ -198,10 +198,20 @@ Anlass: Die Freunde kamen nicht über Stufe 4 hinaus. Nur Tatsachen, keine Lösu
 ## Flüsterwald wieder schwerer – Wunsch vom 30.12.2026 (gebaut, Version 0.9.156)
 „Also mittlerweile ist's wieder zu einfach“ · „Nein mach erst mal nur flüsterwald. Den Rest machen wir dann wenn der flüsterwald passt“
 - Nur die Stufen 1 bis 10 sind schwerer. Zahlen in KONZEPT.md, „Flüsterwald wieder schwerer“.
-- **Offen, wartet auf sein Wort, dass der Wald passt:** Kristallgrotte und alles ab Stufe 21 genauso anziehen.
+- Der Wald passt (31.12.2026), die Kristallgrotte ist mit 0.9.158 nachgezogen, siehe unten. Offen: alles ab Stufe 21.
 
 ## Kampfkraft immer sichtbar, gewähltes Stück in Gold – Wunsch vom 31.12.2026 (gebaut, Version 0.9.157, Skizze 84, „Ja“)
 
 - Der obere Balken des Rucksack-Rahmens zeigt die Kampfkraft und was der letzte Handgriff geändert hat, beim Ziehen schon vorher.
 - Nur das gewählte Stück ist golden, was dazu passt, hat einen dünnen Rand.
 - Einzelheiten und Messung in KONZEPT.md.
+
+## Kristallgrotte wieder schwerer – Wunsch vom 31.12.2026 (gebaut, Version 0.9.158)
+„Okay, mach mit der Kristallgrotte weiter“
+- Stufen 11 bis 20 so angezogen wie der Wald. Zahlen in KONZEPT.md, „Kristallgrotte wieder schwerer“.
+- **Offen, wartet auf sein Wort, dass die Grotte passt:** alles ab Stufe 21 genauso anziehen.
+
+## Rucksack-Zeichen am Träger – Vorschlag vom 31.12.2026 (Skizze angeboten, wartet auf Antwort)
+Der Nutzer hatte vier Borins aufgestellt und konnte nicht sehen, dass nur einer den Rucksack trägt.
+- Vorschlag: ein kleines Rucksack-Zeichen an dem Helden, der die Ausrüstung trägt, nur wenn mehrere gleiche aufgestellt sind.
+- Die Regel „nur einer trägt“ bleibt (sonst wäre viermal derselbe Held immer das Beste).
